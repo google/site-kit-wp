@@ -59,6 +59,13 @@ class Google_Proxy {
 	 */
 	const AI_OPERATION_URI = '/v1/ai/operations/%s';
 
+	/**
+	 * Endpoint of a vote on an AI insight.
+	 *
+	 * @since n.e.x.t
+	 */
+	const AI_FEEDBACK_URI = '/v1/ai/feedback';
+
 	const ACTION_EXCHANGE_SITE_CODE = 'googlesitekit_proxy_exchange_site_code';
 	const ACTION_SETUP              = 'googlesitekit_proxy_setup';
 	const ACTION_SETUP_START        = 'googlesitekit_proxy_setup_start';
@@ -903,6 +910,38 @@ class Google_Proxy {
 			array(
 				'access_token' => $access_token,
 				'method'       => 'GET',
+			)
+		);
+	}
+
+	/**
+	 * Sends a vote on an AI insight to the proxy.
+	 *
+	 * The vote also includes the current user's WordPress locale as `locale`,
+	 * the same value the insight request sends as `hl`, and the time it is
+	 * sent, in UTC, as `client_timestamp`.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param Credentials $credentials  Credentials instance.
+	 * @param string      $access_token Access token.
+	 * @param array       $feedback     The vote, with `interaction_id`, `feature`, `scenario_code`, `sentiment`, and `reasons` when it has any.
+	 * @return array|WP_Error Decoded JSON body of the proxy's response, or WP_Error on failure.
+	 */
+	public function send_ai_feedback( Credentials $credentials, $access_token, array $feedback ) {
+		return $this->request(
+			self::AI_FEEDBACK_URI,
+			$credentials,
+			array(
+				'access_token' => $access_token,
+				'json_request' => true,
+				'body'         => array_merge(
+					$feedback,
+					array(
+						'locale'           => get_user_locale(),
+						'client_timestamp' => gmdate( 'Y-m-d\TH:i:s\Z' ),
+					)
+				),
 			)
 		);
 	}
