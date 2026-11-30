@@ -54,8 +54,12 @@ runs:
           key="${line%%:*}"
           value="${line#*:}"
           # Trim surrounding whitespace.
-          key="$(sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' <<< "$key")"
-          value="$(sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' <<< "$value")"
+          key="${key#"${key%%[![:space:]]*}"}"
+          key="${key%"${key##*[![:space:]]}"}"
+          value="${value#"${value%%[![:space:]]*}"}"
+          value="${value%"${value##*[![:space:]]}"}"
+          # Keys must be lowercase: upload-cloud-storage keeps their case, custom metadata keys are
+          # case-sensitive in the JSON API, and consumers (e.g. Site Kit Tester) look them up in lowercase.
           if ! [[ "$key" =~ ^[a-z0-9][a-z0-9_-]*$ ]]; then
             echo "::error::Invalid metadata key: $key"
             exit 1
