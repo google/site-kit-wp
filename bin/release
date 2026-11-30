@@ -87,7 +87,8 @@ function generateFilename() {
  *
  * The data is read from an allowlist of `SITEKIT_BUILD_*` environment
  * variables only, which CI sets for pre-release builds. Empty values are
- * omitted.
+ * omitted, and nothing is included without a ref, which consumers such as
+ * Site Kit Tester require.
  *
  * @since n.e.x.t
  *
@@ -95,7 +96,7 @@ function generateFilename() {
  * @return {Object|null} Build information, or `null` if it should not be included.
  */
 function getBuildInfo( env ) {
-	if ( env.SITEKIT_BUILD_INFO !== '1' ) {
+	if ( env.SITEKIT_BUILD_INFO !== '1' || ! env.SITEKIT_BUILD_REF ) {
 		return null;
 	}
 
