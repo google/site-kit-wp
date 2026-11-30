@@ -83,6 +83,40 @@ function generateFilename() {
 }
 
 /**
+ * Gets the build information to include in pre-release zips.
+ *
+ * The data is read from an allowlist of `SITEKIT_BUILD_*` environment
+ * variables only, which CI sets for pre-release builds. Empty values are
+ * omitted.
+ *
+ * @since n.e.x.t
+ *
+ * @param {Object} env Environment variables, e.g. `process.env`.
+ * @return {Object|null} Build information, or `null` if it should not be included.
+ */
+function getBuildInfo( env ) {
+	if ( env.SITEKIT_BUILD_INFO !== '1' ) {
+		return null;
+	}
+
+	const buildType = [ 'dev', 'production' ].includes( env.SITEKIT_BUILD_TYPE )
+		? env.SITEKIT_BUILD_TYPE
+		: undefined;
+
+	const buildInfo = {
+		ref: env.SITEKIT_BUILD_REF,
+		sha: env.SITEKIT_BUILD_SHA,
+		head_sha: env.SITEKIT_BUILD_HEAD_SHA,
+		build_type: buildType,
+		run_id: env.SITEKIT_BUILD_RUN_ID,
+	};
+
+	return Object.fromEntries(
+		Object.entries( buildInfo ).filter( ( [ , value ] ) => !! value )
+	);
+}
+
+/**
  * Makes a new release.
  *
  * @since 1.20.0
@@ -121,6 +155,15 @@ async function makeRelease() {
 		cp( 'gtg' ),
 	];
 	await Promise.all( fileCopyPromises );
+
+	// Add build information to pre-release zips.
+	const buildInfo = getBuildInfo( process.env );
+	if ( buildInfo ) {
+		await fse.writeFile(
+			resolve( pluginDir, 'build-info.json' ),
+			`${ JSON.stringify( buildInfo, null, '\t' ) }\n`
+		);
+	}
 
 	// Archive the release directory.
 	const archive = new ZipArchive( { zlib: { level: 9 } } );
