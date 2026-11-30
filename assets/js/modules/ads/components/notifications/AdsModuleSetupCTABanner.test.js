@@ -45,6 +45,7 @@ import {
 	provideUserAuthentication,
 	provideUserCapabilities,
 	render,
+	waitFor,
 } from '@tests/js/test-utils';
 import AdsModuleSetupCTABanner from './AdsModuleSetupCTABanner';
 
@@ -231,6 +232,15 @@ describe( 'AdsModuleSetupCTABanner', () => {
 			fireEvent.click( getByText( 'Set up Ads' ) );
 
 			await waitForRegistry();
+
+			// Let the modal finish opening, as a user would. Its focus trap
+			// activates at the end of the opening animation, and throws if the
+			// buttons are already disabled by the click below.
+			await waitFor( () => {
+				expect(
+					document.querySelector( '.mdc-dialog' )
+				).not.toHaveClass( 'mdc-dialog--opening' );
+			} );
 
 			fireEvent.click(
 				getByRole( 'button', { name: /continue with site kit/i } )
