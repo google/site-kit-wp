@@ -65,6 +65,10 @@ export interface ThumbsFeedbackProps {
 	ariaLabel?: string;
 	popperPlacement?: PopperPlacement;
 	feedbackMenuPlacement?: FeedbackMenuProps[ 'placement' ];
+	/** The heading of the feedback menu. */
+	feedbackMenuHeading?: FeedbackMenuProps[ 'heading' ];
+	/** A line below the options of the feedback menu. */
+	feedbackMenuNotice?: FeedbackMenuProps[ 'notice' ];
 	voteDirection?: VoteDirection | null;
 	feedbackOptions?: Partial< Record< VoteDirection, FeedbackMenuOption[] > >;
 	onSelectFeedback?: ( value: string | undefined ) => void;
@@ -76,7 +80,7 @@ export interface ThumbsFeedbackProps {
  *
  * @since 1.182.0
  * @since 1.192.0 Replaced the `voteID` prop with `feedbackNamespace` and `feedbackGroup`, and send votes to the feedback endpoint instead of triggering a survey.
- * @since n.e.x.t Send the selected feedback option's value to the feedback endpoint, and added the `feedbackMenuPlacement` prop.
+ * @since n.e.x.t Send the selected feedback option's value to the feedback endpoint, and added the `feedbackMenuPlacement`, `feedbackMenuHeading` and `feedbackMenuNotice` props.
  *
  * @param props                       Component props.
  * @param props.feedbackNamespace     The product area the feedback is about.
@@ -85,6 +89,8 @@ export interface ThumbsFeedbackProps {
  * @param props.ariaLabel             Accessible label for the button group.
  * @param props.popperPlacement       Popper position, defaults to `top-end`.
  * @param props.feedbackMenuPlacement Feedback menu position, defaults to `top-start`.
+ * @param props.feedbackMenuHeading   Feedback menu heading, defaults to `Help us improve`.
+ * @param props.feedbackMenuNotice    Optional line below the feedback menu's options.
  * @param props.voteDirection         Controlled vote; null selects neither thumb. Omit to manage selection internally.
  * @param props.feedbackOptions       Feedback options for each vote direction.
  * @param props.onSelectFeedback      Callback run with the chosen option's value, or `undefined` for an option without one. The value is already sent as `vote_reason` feedback.
@@ -97,6 +103,8 @@ const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
 	ariaLabel,
 	popperPlacement = 'top-end',
 	feedbackMenuPlacement = 'top-start',
+	feedbackMenuHeading,
+	feedbackMenuNotice,
 	voteDirection,
 	feedbackOptions,
 	onSelectFeedback,
@@ -289,8 +297,10 @@ const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
 				/>
 				{ !! selectedFeedbackOptions?.length && (
 					<FeedbackMenu
+						heading={ feedbackMenuHeading }
 						id={ menuID }
 						isOpen={ isFeedbackMenuOpen }
+						notice={ feedbackMenuNotice }
 						onClose={ closeFeedbackMenu }
 						onSelect={ selectFeedback }
 						placement={ feedbackMenuPlacement }
