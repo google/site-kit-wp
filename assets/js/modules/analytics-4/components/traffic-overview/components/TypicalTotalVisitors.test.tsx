@@ -224,7 +224,7 @@ describe( 'TypicalTotalVisitors', () => {
 		expect( getByText( 'Unique visitors' ) ).toBeInTheDocument();
 		expect(
 			getByRole( 'button', {
-				name: 'Shows how many people visited your site, counting each person once.',
+				name: 'The number of individual visitors to your site. Someone who returns is counted once, but each of their visits counts in total visits. Learn more',
 			} )
 		).toBeInTheDocument();
 	} );

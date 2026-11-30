@@ -24,7 +24,7 @@ import { FC } from 'react';
 /**
  * WordPress dependencies
  */
-import { Fragment } from '@wordpress/element';
+import { Fragment, createInterpolateElement } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 
 /**
@@ -35,6 +35,7 @@ import GatheringDataNotice, {
 	NOTICE_STYLE,
 } from '@/js/components/GatheringDataNotice';
 import InfoTooltip from '@/js/components/InfoTooltip';
+import Link from '@/js/components/Link';
 import PreviewBlock from '@/js/components/PreviewBlock';
 import Typography from '@/js/components/Typography';
 import {
@@ -158,9 +159,19 @@ const TypicalTotalVisitors: FC< TypicalTotalVisitorsProps > = ( {
 								{ __( 'Unique visitors', 'google-site-kit' ) }
 							</P>
 							<InfoTooltip
-								title={ __(
-									'Shows how many people visited your site, counting each person once.',
-									'google-site-kit'
+								title={ createInterpolateElement(
+									__(
+										'The number of individual visitors to your site. Someone who returns is counted once, but each of their visits counts in total visits. <a>Learn more</a>',
+										'google-site-kit'
+									),
+									{
+										a: (
+											// TODO: Replace the `href` value with
+											// the documentation URL once the page
+											// exists. `#` is a placeholder.
+											<Link href="#" />
+										),
+									}
 								) }
 							/>
 						</div>
