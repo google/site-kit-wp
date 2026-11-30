@@ -259,11 +259,12 @@ fixed shape, but when a doc runs long, these can help:
 - **Reserve bold** for terms being defined and for decisions. Bolding several phrases per
   paragraph drains emphasis of its signal.
 - **Use US English** (color, behavior, catalog), to match the codebase style guide.
-- **Keep current and planned behavior apart by tense.** Use the present tense for what's on
-  `develop`, and "will" for changes to something that exists there ("`getLatestSelectableDate()`
-  will return yesterday"). Anything plainly new or proposed can take the present tense, since
-  it reads faster and can't be misread ("A new `DataAvailabilityNotice` renders below…").
-  Keep "would" for hypotheticals and open questions.
+- **Keep current and planned behavior apart by tense.** Use the present tense for what exists
+  before the change, and "will" for changes to it ("`getLatestSelectableDate()` will return
+  yesterday"). Say "existing", "already" or "today" rather than "on `develop`", which will hold
+  the change once engineering starts. Anything plainly new or proposed can take the present
+  tense, since it reads faster and can't be misread ("A new `DataAvailabilityNotice` renders
+  below…"). Keep "would" for hypotheticals and open questions.
 - **Avoid vague magic constants.** Give a concrete value, or explicitly defer it to UX polish.
 - **Edit cleanly, leaving no trace of the edit.** When editing the document in response to a
   prompt, write the updated content as if the document had always been written that way.
