@@ -29,7 +29,10 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
 /**
  * Internal dependencies
  */
-import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
+import {
+	VIEW_CONTEXT_MAIN_DASHBOARD,
+	VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY,
+} from '@/js/googlesitekit/constants';
 import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
 import { GoalType } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
 import * as tracking from '@/js/util/tracking';
@@ -100,6 +103,29 @@ describe( 'SiteGoalsWidgetFeedback', () => {
 			await waitForRegistry();
 		}
 	);
+
+	it( 'should track the vote with the `mainDashboardViewOnly_site-goals-widget-survey` category on the view-only dashboard', async () => {
+		const { getByRole, waitForRegistry } = render(
+			<SiteGoalsWidgetFeedback goalType={ GOAL_TYPES.LEAD } />,
+			{ registry, viewContext: VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY }
+		);
+
+		fireEvent.click(
+			getByRole( 'button', { name: 'Yes, this was helpful' } )
+		);
+
+		expect( mockTrackEvent ).toHaveBeenCalledWith(
+			'mainDashboardViewOnly_site-goals-widget-survey',
+			'vote_up',
+			GOAL_TYPES.LEAD
+		);
+
+		await waitFor( () =>
+			expect( fetchMock ).toHaveFetched( feedbackEndpoint )
+		);
+
+		await waitForRegistry();
+	} );
 
 	describe.each( [
 		[
