@@ -1,0 +1,1 @@
+../../../.agents/skills/steps/google-oauth-consent/SKILL.md

@@ -1,0 +1,1 @@
+../../../.agents/skills/steps/wp-sign-in/SKILL.md

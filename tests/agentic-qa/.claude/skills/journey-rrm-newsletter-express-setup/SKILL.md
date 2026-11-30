@@ -1,0 +1,1 @@
+../../../.agents/skills/journey-rrm-newsletter-express-setup/SKILL.md

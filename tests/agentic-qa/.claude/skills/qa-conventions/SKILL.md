@@ -1,0 +1,1 @@
+../../../.agents/skills/shared/qa-conventions/SKILL.md
