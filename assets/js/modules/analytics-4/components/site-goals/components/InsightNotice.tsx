@@ -61,6 +61,9 @@ const InsightNotice: FC< InsightNoticeProps > = ( { goalType, tabID } ) => {
 					className="googlesitekit-ai-insight-preview"
 					width="100%"
 					height="72px"
+					// On phones the icon sits above the text, so the notice of
+					// a usual insight is 140px tall.
+					smallHeight="140px"
 				/>
 			) }
 			{ !! insight && (
