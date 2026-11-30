@@ -236,7 +236,7 @@ describe( 'AdsModuleSetupCTABanner', () => {
 			// Let the modal finish opening, as a user would. Its focus trap
 			// activates at the end of the opening animation, and throws if the
 			// buttons are already disabled by the click below.
-await waitFor( () => {
+			await waitFor( () => {
 				const dialog = document.querySelector( '.mdc-dialog' );
 				expect( dialog ).toBeInTheDocument();
 				expect( dialog ).not.toHaveClass( 'mdc-dialog--opening' );
