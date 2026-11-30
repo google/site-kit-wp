@@ -80,6 +80,9 @@ concurrency:
 
 env:
   GCS_BUCKET: site-kit-github-artifacts
+  # Zips are uploaded to `builds/<github.ref>/` with `build-type` custom
+  # metadata. Both are a contract with the Site Kit Tester plugin: it finds
+  # the zips by listing that folder and matching `build-type`, not by filename.
   GCS_ROOT_PATH: builds
 
 jobs:
@@ -126,10 +129,26 @@ jobs:
           mkdir -p "${GITHUB_REF}"
           sudo chown -R "$(id -u):$(id -g)" .
       - name: Build develop version
+        env:
+          # Adds build-info.json to pre-release zips only. Release zips
+          # (workflow_dispatch) must never contain it.
+          SITEKIT_BUILD_INFO: ${{ github.event_name != 'workflow_dispatch' && '1' || '' }}
+          SITEKIT_BUILD_REF: ${{ github.ref }}
+          SITEKIT_BUILD_SHA: ${{ github.sha }}
+          SITEKIT_BUILD_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          SITEKIT_BUILD_RUN_ID: ${{ github.run_id }}
+          SITEKIT_BUILD_TYPE: dev
         run: |
           npm run dev-zip
           mv ./*.zip "${GITHUB_REF}/google-site-kit-dev.zip"
       - name: Build release version
+        env:
+          SITEKIT_BUILD_INFO: ${{ github.event_name != 'workflow_dispatch' && '1' || '' }}
+          SITEKIT_BUILD_REF: ${{ github.ref }}
+          SITEKIT_BUILD_SHA: ${{ github.sha }}
+          SITEKIT_BUILD_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          SITEKIT_BUILD_RUN_ID: ${{ github.run_id }}
+          SITEKIT_BUILD_TYPE: production
         run: |
           npm run release-zip
           mv ./*.zip "${GITHUB_REF}/google-site-kit.zip"
@@ -170,12 +189,65 @@ jobs:
           name: zip-files
           path: ${{ github.ref }}
 
+      # Each zip is uploaded on its own so it can carry its own `build-type`
+      # metadata (see the contract note on GCS_ROOT_PATH above).
+      # `head-sha` is empty on push builds; the action skips empty values.
       - uses: ./.github/actions/upload-to-gcs
         id: upload
         with:
           credentials-json: ${{ secrets.GCP_CREDENTIALS }}
           path: ${{ github.ref }}
+          glob: google-site-kit-dev.zip
           destination: ${{ env.GCS_ROOT_PATH }}/${{ github.ref }}
+          metadata: |
+            build-type: dev
+            commit-sha: ${{ github.sha }}
+            head-sha: ${{ github.event.pull_request.head.sha }}
+            run-id: ${{ github.run_id }}
+
+      - uses: ./.github/actions/upload-to-gcs
+        with:
+          credentials-json: ${{ secrets.GCP_CREDENTIALS }}
+          path: ${{ github.ref }}
+          glob: google-site-kit.zip
+          destination: ${{ env.GCS_ROOT_PATH }}/${{ github.ref }}
+          metadata: |
+            build-type: production
+            commit-sha: ${{ github.sha }}
+            head-sha: ${{ github.event.pull_request.head.sha }}
+            run-id: ${{ github.run_id }}
+
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # ratchet:google-github-actions/setup-gcloud@v3
+        if: github.event_name == 'pull_request'
+
+      # Pins each link to the uploaded object generation, so a copied link keeps
+      # downloading this exact build. Falls back to the unpinned URL when a newer
+      # run has already replaced the object. Hashes can't be compared because
+      # the objects are stored gzip-encoded, so the `run-id` metadata is used.
+      - name: Get pinned download links
+        id: links
+        if: github.event_name == 'pull_request'
+        env:
+          GCS_OBJECT_PREFIX: gs://${{ env.GCS_BUCKET }}/${{ env.GCS_ROOT_PATH }}/${{ github.ref }}
+          PUBLIC_URL: ${{ steps.upload.outputs.public-url }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          get_link() {
+            local zip="$1" object generation object_run_id
+            if object="$(gcloud storage objects describe "${GCS_OBJECT_PREFIX}/${zip}" --format=json)"; then
+              generation="$(jq -r '.generation // empty' <<< "$object")"
+              object_run_id="$(jq -r '(.custom_fields // .metadata // {})["run-id"] // empty' <<< "$object")"
+              if [[ "$generation" =~ ^[0-9]+$ ]] && [ "$object_run_id" = "$RUN_ID" ]; then
+                echo "${PUBLIC_URL}/${zip}?generation=${generation}"
+                return
+              fi
+            fi
+            echo "${PUBLIC_URL}/${zip}"
+          }
+          {
+            echo "dev=$(get_link google-site-kit-dev.zip)"
+            echo "production=$(get_link google-site-kit.zip)"
+          } >> "$GITHUB_OUTPUT"
 
       - uses: ./.github/actions/update-pr-comment
         if: github.event_name == 'pull_request'
@@ -184,8 +256,8 @@ jobs:
           section-id: zips
           section-content: |
             📦 **Build files for ${{ github.event.pull_request.head.sha }}:**
-            - Download [development build](${{ steps.upload.outputs.public-url }}/google-site-kit-dev.zip?${{ github.sha }})
-            - Download [production build](${{ steps.upload.outputs.public-url }}/google-site-kit.zip?${{ github.sha }})
+            - Download [development build](${{ steps.links.outputs.dev }})
+            - Download [production build](${{ steps.links.outputs.production }})
 
   remove-zips:
     name: Remove Zips
