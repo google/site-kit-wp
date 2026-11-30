@@ -23,7 +23,10 @@
  * Internal dependencies
  */
 import { surveyQuestionCatalog } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
-import { type CustomQuestion } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
+import {
+	type CustomQuestion,
+	type IdentifiedSurveyQuestion,
+} from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 import {
 	createCustomQuestionID,
 	createPresetQuestionEntry,
@@ -34,6 +37,7 @@ import {
 	getPresetQuestionID,
 	getQuestionAnswerLabels,
 	getQuestionText,
+	getSurveyConfig,
 	toCustomQuestion,
 	toCustomSurveyQuestion,
 } from './utils';
@@ -306,5 +310,67 @@ describe( 'SetupCTASurvey utils', () => {
 				)
 			).toEqual( [] );
 		} );
+	} );
+
+	describe( 'getSurveyConfig', () => {
+		const selectedQuestions: IdentifiedSurveyQuestion[] = [
+			{
+				id: 'custom-question-1',
+				question: {
+					customQuestion: {
+						displayText: 'How did you find us?',
+						answerChoices: [
+							{ displayText: 'Search' },
+							{ displayText: 'Social media' },
+						],
+						categoryLabel: 'Interests',
+					},
+				},
+			},
+			{
+				id: 'preset-2',
+				question: { presetQuestion: { questionId: 2 } },
+			},
+			{
+				id: 'preset-1',
+				question: {
+					presetQuestion: { questionId: 1, answerIds: [ 3, 1 ] },
+				},
+			},
+		];
+
+		it( 'returns the questions in the order of the selection', () => {
+			expect(
+				getSurveyConfig( selectedQuestions, 'Tell us about you' )
+					.questions
+			).toEqual( [
+				selectedQuestions[ 0 ].question,
+				selectedQuestions[ 1 ].question,
+				selectedQuestions[ 2 ].question,
+			] );
+		} );
+
+		it( 'returns the survey text from the form, trimmed', () => {
+			expect(
+				getSurveyConfig( selectedQuestions, '  Tell us about you  ' )
+					.customMessage
+			).toBe( 'Tell us about you' );
+		} );
+
+		it.each( [
+			[ 'undefined', undefined ],
+			[ 'empty', '' ],
+			[ 'only spaces', '   ' ],
+		] )(
+			'returns the default survey text when the survey text is %s',
+			( _description, surveyText ) => {
+				expect(
+					getSurveyConfig( selectedQuestions, surveyText )
+						.customMessage
+				).toBe(
+					'Help us learn more about you by answering a few questions'
+				);
+			}
+		);
 	} );
 } );

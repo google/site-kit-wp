@@ -35,6 +35,7 @@ import { __ } from '@wordpress/i18n';
 import {
 	type CustomQuestion,
 	type IdentifiedSurveyQuestion,
+	type SurveyConfig,
 } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 import { type SurveyQuestion as CatalogQuestion } from '@/js/modules/reader-revenue-manager/datastore/types';
 import { MAX_PRESET_ANSWERS } from './constants';
@@ -265,4 +266,24 @@ export function getQuestionAnswerLabels(
 	return getCatalogQuestionAnswers( catalogQuestion )
 		.filter( ( { id } ) => ! answerIDs || answerIDs.includes( id ) )
 		.map( ( { label } ) => label );
+}
+
+/**
+ * Gets the survey configuration of the selected questions and survey text.
+ *
+ * @since n.e.x.t
+ *
+ * @param  selectedQuestions Selected survey form entries, in order.
+ * @param  surveyText        Optional. Survey text; the default survey text is
+ *                           used when it is empty or only spaces.
+ * @return {Object} Survey configuration.
+ */
+export function getSurveyConfig(
+	selectedQuestions: IdentifiedSurveyQuestion[],
+	surveyText?: string
+): SurveyConfig {
+	return {
+		questions: selectedQuestions.map( ( { question } ) => question ),
+		customMessage: surveyText?.trim() || getDefaultSurveyText(),
+	};
 }
