@@ -35,6 +35,7 @@ import P from '@/js/components/Typography/P';
 import { AIIcon, AIText } from '@/js/modules/analytics-4/components/ai-insight';
 import { GoalType } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
 import { useSiteGoalsInsight } from '@/js/modules/analytics-4/components/site-goals/hooks/useSiteGoalsInsight';
+import InsightFeedback from './InsightFeedback';
 
 interface InsightNoticeProps {
 	/** The goal type of the widget: `lead` or `ecommerce`. */
@@ -55,6 +56,10 @@ const InsightNotice: FC< InsightNoticeProps > = ( { goalType, tabID } ) => {
 			className="googlesitekit-site-goals-insight"
 			role="status"
 			aria-live="polite"
+			// A screen reader reads a `status` region whole at each change
+			// inside it, by default. Here it reads only what changed, such as
+			// the reasons menu or the thank-you message.
+			aria-atomic="false"
 		>
 			{ insight === undefined && (
 				<PreviewBlock
@@ -83,6 +88,13 @@ const InsightNotice: FC< InsightNoticeProps > = ( { goalType, tabID } ) => {
 							</Fragment>
 						) }
 					</P>
+					<InsightFeedback
+						// Each insight gets thumbs of its own, so a vote on one
+						// tab's insight leaves the next tab's insight unrated.
+						key={ insight.interactionID }
+						goalType={ goalType }
+						insight={ insight }
+					/>
 				</div>
 			) }
 		</div>
