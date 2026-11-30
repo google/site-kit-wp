@@ -73,12 +73,12 @@ export function useSiteGoalsInsight(
 
 	const isPartialData = useInViewSelect(
 		( select: Select ) =>
-			hasTabs && ! isOtherSourcesTab && isLast28DaysPreset
+			hasTabs
 				? select( MODULES_ANALYTICS_4 ).isCustomDimensionPartialData(
 						breakdownDimension
 				  )
 				: false,
-		[ hasTabs, isOtherSourcesTab, isLast28DaysPreset, breakdownDimension ]
+		[ hasTabs, breakdownDimension ]
 	);
 
 	const isEligible =
@@ -86,7 +86,7 @@ export function useSiteGoalsInsight(
 
 	const insight = useInViewSelect(
 		( select: Select ) =>
-			isEligible && tabID !== undefined
+			isEligible
 				? select( MODULES_ANALYTICS_4 ).getConversionInsight(
 						goalType,
 						tabID,
