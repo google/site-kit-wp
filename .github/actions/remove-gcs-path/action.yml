@@ -35,4 +35,7 @@ runs:
 
     - name: Remove files
       shell: bash
-      run: gcloud storage rm "gs://site-kit-github-artifacts/${{ inputs.path }}/**"
+      env:
+        GCS_PATH: ${{ inputs.path }}
+      # --all-versions also removes noncurrent versions kept by bucket versioning.
+      run: gcloud storage rm --all-versions "gs://site-kit-github-artifacts/${GCS_PATH}/**"
