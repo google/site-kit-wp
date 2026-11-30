@@ -57,29 +57,26 @@
 	}
 
 	.googlesitekit-site-goals-widget__footer {
+		align-items: center;
 		display: flex;
-		flex-direction: column;
+
+		// The AI disclosure line and the feedback prompt share a line where
+		// both fit on it, with the prompt on the right. Elsewhere the prompt
+		// wraps below the line, on the left.
+		flex-wrap: wrap;
 		gap: 12px;
-		margin-top: 20px;
+		justify-content: space-between;
+		@include googlesitekit-feedback-prompt-margin;
 
-		@media (min-width: $bp-tablet) {
-			align-items: center;
-			flex-direction: row;
-			margin-top: 14px;
-		}
-
-		@media (min-width: $bp-desktop) {
-			margin-top: 28px;
-		}
-
-		// The footer takes over the prompt's spacing, and keeps the prompt on
-		// the right as it is without the footer.
+		// The footer takes over the prompt's spacing.
 		.googlesitekit-feedback-prompt {
 			margin-top: 0;
+		}
 
-			@media (min-width: $bp-tablet) {
-				margin-left: auto;
-			}
+		// Without the AI disclosure line, the prompt fills the footer, so it
+		// sits where it does in a widget without the footer.
+		.googlesitekit-feedback-prompt:only-child {
+			flex-grow: 1;
 		}
 	}
 }
