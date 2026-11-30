@@ -11,6 +11,16 @@ inputs:
   destination:
     description: Path within the GCS bucket (e.g., storybook/pull/123)
     required: true
+  glob:
+    description: Optional glob pattern, relative to `path`, that limits which files are uploaded (e.g., google-site-kit.zip). Uploads all files when empty.
+    required: false
+    default: ''
+  metadata:
+    description: |-
+      Optional custom metadata for the uploaded objects, as newline-separated `key: value` lines.
+      Each line is stored as `x-goog-meta-<key>: <value>`. Lines with an empty value are skipped.
+    required: false
+    default: ''
 
 outputs:
   public-url:
@@ -25,6 +35,44 @@ runs:
       shell: bash
       run: echo "public-url=https://storage.googleapis.com/site-kit-github-artifacts/${{ inputs.destination }}" >> "$GITHUB_OUTPUT"
 
+    - name: Build upload headers
+      id: headers
+      shell: bash
+      env:
+        METADATA: ${{ inputs.metadata }}
+      run: |
+        headers='cache-control: no-store'
+        while IFS= read -r line || [ -n "$line" ]; do
+          line="${line%$'\r'}"
+          if [ -z "${line//[[:space:]]/}" ]; then
+            continue
+          fi
+          if [[ "$line" != *:* ]]; then
+            echo "::error::Invalid metadata line, expected \"key: value\": $line"
+            exit 1
+          fi
+          key="${line%%:*}"
+          value="${line#*:}"
+          # Trim surrounding whitespace.
+          key="$(sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' <<< "$key")"
+          value="$(sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' <<< "$value")"
+          if ! [[ "$key" =~ ^[a-z0-9][a-z0-9_-]*$ ]]; then
+            echo "::error::Invalid metadata key: $key"
+            exit 1
+          fi
+          if [ -z "$value" ]; then
+            continue
+          fi
+          headers+=$'\n'"x-goog-meta-${key}: ${value}"
+        done <<< "$METADATA"
+
+        delimiter="EOF_$(openssl rand -hex 16)"
+        {
+          echo "headers<<${delimiter}"
+          echo "$headers"
+          echo "${delimiter}"
+        } >> "$GITHUB_OUTPUT"
+
     - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # ratchet:google-github-actions/auth@v3
       with:
         credentials_json: ${{ inputs.credentials-json }}
@@ -36,5 +84,6 @@ runs:
         destination: site-kit-github-artifacts/${{ inputs.destination }}
         parent: false
         process_gcloudignore: false
-        headers: |-
-          cache-control: no-store
+        # An empty glob uploads every file under `path`, as before.
+        glob: ${{ inputs.glob }}
+        headers: ${{ steps.headers.outputs.headers }}
