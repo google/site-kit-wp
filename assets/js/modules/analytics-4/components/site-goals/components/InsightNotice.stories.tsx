@@ -19,6 +19,7 @@
 /**
  * External dependencies
  */
+import fetchMock from 'fetch-mock';
 import { ComponentType } from 'react';
 
 /**
@@ -32,9 +33,13 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
 import { GoalType } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
+import { conversionInsightsFeedbackEndpoint } from '@/js/modules/analytics-4/components/site-goals/test-utils';
 import { conversionInsight } from '@/js/modules/analytics-4/datastore/__fixtures__';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import { Story } from '@/js/types/Story';
+import { dismissItemEndpoint } from '@tests/js/mock-dismiss-item-endpoints';
+import { feedbackEndpoint } from '@tests/js/mock-feedback-endpoint';
+import { provideUserCapabilities } from '@tests/js/utils';
 import WithRegistrySetup from '@tests/js/WithRegistrySetup';
 import InsightNotice from './InsightNotice';
 
@@ -47,9 +52,36 @@ interface InsightNoticeStoryProps {
 
 function Template( { goalType, setupRegistry }: InsightNoticeStoryProps ) {
 	return (
-		<WithRegistrySetup func={ setupRegistry }>
+		<WithRegistrySetup
+			func={ ( registry: WPDataRegistry ) => {
+				// The thumbs show once the user's stored votes have loaded.
+				registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
+				setupRegistry( registry );
+			} }
+		>
 			<InsightNotice goalType={ goalType } tabID="" />
 		</WithRegistrySetup>
+	);
+}
+
+function provideVoteRequests( registry: WPDataRegistry ) {
+	provideUserCapabilities( registry );
+	fetchMock.post(
+		conversionInsightsFeedbackEndpoint,
+		{ body: { success: true } },
+		{ overwriteRoutes: true }
+	);
+	fetchMock.post(
+		feedbackEndpoint,
+		{ body: { success: true } },
+		{ overwriteRoutes: true }
+	);
+	fetchMock.post(
+		dismissItemEndpoint,
+		( _url, { body } ) => ( {
+			body: [ JSON.parse( body as string ).data.slug ],
+		} ),
+		{ overwriteRoutes: true }
 	);
 }
 
@@ -144,6 +176,67 @@ Loading.decorators = [
 	),
 ];
 Loading.scenario = {};
+
+export const ThumbsUpMenu = Template.bind(
+	{}
+) as Story< InsightNoticeStoryProps >;
+ThumbsUpMenu.storyName = 'Thumbs up menu';
+ThumbsUpMenu.args = {
+	goalType: GOAL_TYPES.LEAD,
+	setupRegistry: ( registry: WPDataRegistry ) => {
+		LeadGeneration.args?.setupRegistry?.( registry );
+		provideVoteRequests( registry );
+	},
+};
+ThumbsUpMenu.parameters = {
+	// Leaves room below the notice for the menu.
+	padding: '24px 24px 320px',
+};
+ThumbsUpMenu.scenario = {
+	clickSelector: '.googlesitekit-thumbs-feedback__button--up',
+	postInteractionWait: 200,
+};
+
+// This story runs its visual check at one width alone, because only the
+// reasons are different from `ThumbsUpMenu`.
+export const ThumbsDownMenu = Template.bind(
+	{}
+) as Story< InsightNoticeStoryProps >;
+ThumbsDownMenu.storyName = 'Thumbs down menu';
+ThumbsDownMenu.args = {
+	goalType: GOAL_TYPES.LEAD,
+	setupRegistry: ( registry: WPDataRegistry ) => {
+		LeadGeneration.args?.setupRegistry?.( registry );
+		provideVoteRequests( registry );
+	},
+};
+ThumbsDownMenu.parameters = {
+	padding: '24px 24px 320px',
+};
+ThumbsDownMenu.scenario = {
+	viewport: 'large',
+	clickSelector: '.googlesitekit-thumbs-feedback__button--down',
+	postInteractionWait: 200,
+};
+
+export const StoredVote = Template.bind(
+	{}
+) as Story< InsightNoticeStoryProps >;
+StoredVote.storyName = 'Stored vote';
+StoredVote.args = {
+	goalType: GOAL_TYPES.LEAD,
+	setupRegistry: ( registry: WPDataRegistry ) => {
+		LeadGeneration.args?.setupRegistry?.( registry );
+		registry
+			.dispatch( CORE_USER )
+			.receiveGetDismissedItems( [
+				'conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321F9-up',
+			] );
+	},
+};
+StoredVote.scenario = {
+	viewport: 'large',
+};
 
 export default {
 	title: 'Modules/Analytics4/Components/Site Goals/Components/InsightNotice',
