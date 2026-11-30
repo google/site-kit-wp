@@ -520,17 +520,9 @@ class Create_Conversion_InsightTest extends TestCase {
 			)
 		);
 
-		// The reports of the payload run with the module's client. The
-		// stand-in, which the request to the service runs with, throws in
-		// `authorize()`, as the Google client does for a token refresh that
-		// Google refuses.
-		$client = new class() {
-			public function authorize() {
-				throw new Google_OAuth_Exception( 'invalid_grant' );
-			}
-		};
-
-		$response = $request( $client );
+		// The reports of the payload run with the module's client, and the
+		// request to the service runs with the stand-in.
+		$response = $request( $this->create_client_whose_token_refresh_fails( new Google_OAuth_Exception( 'invalid_grant' ) ) );
 
 		$this->assertSame( 1, $this->batch_request_count, 'The reports of the payload should run before the token is refreshed.' );
 		$this->assertWPError( $response, 'A client whose token refresh fails should give an error.' );
