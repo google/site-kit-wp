@@ -83,3 +83,17 @@
 	min-block-size: 32px;
 	padding-block: 6px;
 }
+
+// The space above the "Is this section helpful?" prompt. A footer that holds
+// the prompt next to other content takes it over, so both stay the same.
+@mixin googlesitekit-feedback-prompt-margin {
+	margin-top: 20px;
+
+	@media (min-width: $bp-tablet) {
+		margin-top: 14px;
+	}
+
+	@media (min-width: $bp-desktop) {
+		margin-top: 28px;
+	}
+}

@@ -42,25 +42,25 @@ import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import WidgetHeaderTitle from '@/js/googlesitekit/widgets/components/WidgetHeaderTitle';
 import { getWidgetComponentProps } from '@/js/googlesitekit/widgets/util';
+import { useFeature } from '@/js/hooks/useFeature';
 import useViewContext from '@/js/hooks/useViewContext';
-import FeedbackPrompt from '@/js/modules/analytics-4/components/common/FeedbackPrompt';
 import { TilesGroup } from '@/js/modules/analytics-4/components/common/tiles';
 import ChangeGoalDriversLink from '@/js/modules/analytics-4/components/site-goals/ChangeGoalDriversLink';
 import BreakdownTabs from '@/js/modules/analytics-4/components/site-goals/components/BreakdownTabs';
 import EventProviderDeactivatedNotice from '@/js/modules/analytics-4/components/site-goals/components/EventProviderDeactivatedNotice';
 import GatheringBreakdownDataBadge from '@/js/modules/analytics-4/components/site-goals/components/GatheringBreakdownDataBadge';
+import InsightNotice from '@/js/modules/analytics-4/components/site-goals/components/InsightNotice';
 import KeyActionTiles from '@/js/modules/analytics-4/components/site-goals/components/KeyActionTiles';
 import OtherSourcesNotice from '@/js/modules/analytics-4/components/site-goals/components/OtherSourcesNotice';
 import PartialDataBadge from '@/js/modules/analytics-4/components/site-goals/components/PartialDataBadge';
 import SiteGoalsRemovalNotice from '@/js/modules/analytics-4/components/site-goals/components/SiteGoalsRemovalNotice';
+import SiteGoalsWidgetFooter from '@/js/modules/analytics-4/components/site-goals/components/SiteGoalsWidgetFooter';
 import {
 	BREAKDOWN_ORIGIN_WIDGET,
 	SITE_GOALS_BREAKDOWN_ECOMMERCE_PROVIDERS,
 	SITE_GOALS_BREAKDOWN_ECOMMERCE_PROVIDER_LABELS,
 	SITE_GOALS_DEFAULT_SELECTED_DRIVERS,
 	SITE_GOALS_DEFAULT_SELECTED_VISITOR_ENGAGEMENT,
-	SITE_GOALS_FEEDBACK_GROUP_WIDGET_ONLINE_STORE,
-	SITE_GOALS_FEEDBACK_NAMESPACE,
 } from '@/js/modules/analytics-4/components/site-goals/constants';
 import {
 	GOAL_DRIVER_CATALOG,
@@ -76,8 +76,13 @@ import { useShouldShowSiteGoalsRemovalNotice } from '@/js/modules/analytics-4/co
 import { useSiteGoalsBreakdown } from '@/js/modules/analytics-4/components/site-goals/hooks/useSiteGoalsBreakdown';
 import { useSiteGoalsWidgetViewAction } from '@/js/modules/analytics-4/components/site-goals/hooks/useSiteGoalsWidgetViewAction';
 import BreakdownNoticeArea from '@/js/modules/analytics-4/components/site-goals/notifications/BreakdownNoticeArea';
+import { buildKeyActionSessionsReportOptions } from '@/js/modules/analytics-4/components/site-goals/utils/headlineMetrics';
 import { EcommerceKeyActionEvent } from '@/js/modules/analytics-4/components/site-goals/utils/keyActionText';
-import { processReports } from '@/js/modules/analytics-4/components/site-goals/utils/reports';
+import {
+	getKeyActionRates,
+	getReportsToCheck,
+	processReports,
+} from '@/js/modules/analytics-4/components/site-goals/utils/reports';
 import {
 	VisitorEngagementTiles,
 	resolveVisitorEngagementSelectionState,
@@ -159,34 +164,30 @@ function getWidgetReportOptions(
 		  }
 		: null;
 
+	// Each session counts once, however many Key action events it holds, so
+	// the rate never goes above 100%.
+	const keyActionSessionsReportOptions: ReportOptions | null =
+		buildKeyActionSessionsReportOptions(
+			dates,
+			primaryEvent,
+			breakdownFilter
+		) ?? null;
+
+	// The rate is out of all site sessions on every breakdown tab, so this
+	// report never takes the breakdown filter.
 	const engagementReportOptions: ReportOptions | null = primaryEvent
 		? {
 				...dates,
 				metrics: [ { name: 'engagementRate' }, { name: 'sessions' } ],
-				...( breakdownFilter
-					? {
-							dimensionFilters:
-								breakdownFilter as ReportOptions[ 'dimensionFilters' ],
-					  }
-					: {} ),
 				reportID: 'analytics-4_site-goals_engagementReportOptions',
 		  }
 		: null;
 
 	return {
 		primaryEventReportOptions,
+		keyActionSessionsReportOptions,
 		engagementReportOptions,
 	};
-}
-
-function getReportsToCheck(
-	primaryEventReportOptions: ReportOptions | null,
-	engagementReportOptions: ReportOptions | null
-): ReportOptions[] {
-	return [ primaryEventReportOptions, engagementReportOptions ].filter(
-		( reportOptions ): reportOptions is ReportOptions =>
-			Boolean( reportOptions )
-	);
 }
 
 const OnlineStorePerformanceWidget = forwardRef<
@@ -350,6 +351,7 @@ const OnlineStorePerformanceWidget = forwardRef<
 			breakdownValues,
 			hasBreakdownTabs,
 			activeTabID,
+			knownActiveTabID,
 			setSelectedTab,
 			isOtherSourcesTab,
 			hasOtherSources,
@@ -363,6 +365,8 @@ const OnlineStorePerformanceWidget = forwardRef<
 			detectionEventNames: keyActionEventNames,
 			supportedValues: SITE_GOALS_BREAKDOWN_ECOMMERCE_PROVIDERS,
 		} );
+
+		const isSiteGoalsInsightsEnabled = useFeature( 'siteGoalsInsights' );
 
 		// Only the tabbed breakdown shows the partial-data badge, and only when
 		// the dimension is in the partial-data state.
@@ -405,8 +409,11 @@ const OnlineStorePerformanceWidget = forwardRef<
 			}
 		}, [ hasBeenInView, hasTrackedView, viewAction, widgetEventCategory ] );
 
-		const { primaryEventReportOptions, engagementReportOptions } =
-			getWidgetReportOptions( dates, primaryEvent, breakdownFilter );
+		const {
+			primaryEventReportOptions,
+			keyActionSessionsReportOptions,
+			engagementReportOptions,
+		} = getWidgetReportOptions( dates, primaryEvent, breakdownFilter );
 
 		const primaryEventReport =
 			useInViewSelect(
@@ -417,6 +424,17 @@ const OnlineStorePerformanceWidget = forwardRef<
 						  )
 						: null,
 				[ primaryEventReportOptions ]
+			) || [];
+
+		const keyActionSessionsReport =
+			useInViewSelect(
+				( select: Select ) =>
+					keyActionSessionsReportOptions
+						? select( MODULES_ANALYTICS_4 ).getReport(
+								keyActionSessionsReportOptions
+						  )
+						: null,
+				[ keyActionSessionsReportOptions ]
 			) || [];
 
 		const engagementReport =
@@ -434,6 +452,7 @@ const OnlineStorePerformanceWidget = forwardRef<
 			( select: Select ) => {
 				const reportsToCheck = getReportsToCheck(
 					primaryEventReportOptions,
+					keyActionSessionsReportOptions,
 					engagementReportOptions
 				);
 
@@ -446,7 +465,11 @@ const OnlineStorePerformanceWidget = forwardRef<
 					),
 				];
 			},
-			[ primaryEventReportOptions, engagementReportOptions ]
+			[
+				primaryEventReportOptions,
+				keyActionSessionsReportOptions,
+				engagementReportOptions,
+			]
 		);
 
 		useEffect( () => {
@@ -500,13 +523,12 @@ const OnlineStorePerformanceWidget = forwardRef<
 			);
 		}
 
-		const {
-			currentPrimaryCount,
-			previousPrimaryCount,
-			currentSessions,
-			currentRate,
-			previousRate,
-		} = processReports( primaryEventReport, engagementReport );
+		const { currentPrimaryCount, previousPrimaryCount } = processReports(
+			primaryEventReport,
+			engagementReport
+		);
+		const { currentRate, previousRate, currentSessions } =
+			getKeyActionRates( keyActionSessionsReport, engagementReport );
 
 		return (
 			<WidgetComponent
@@ -553,6 +575,13 @@ const OnlineStorePerformanceWidget = forwardRef<
 				{ isOtherSourcesTab && (
 					<OtherSourcesNotice
 						learnMoreURL={ otherSourcesDocumentationURL }
+					/>
+				) }
+
+				{ isSiteGoalsInsightsEnabled && (
+					<InsightNotice
+						goalType={ GOAL_TYPES.ECOMMERCE }
+						tabID={ knownActiveTabID }
 					/>
 				) }
 
@@ -684,15 +713,10 @@ const OnlineStorePerformanceWidget = forwardRef<
 					</Fragment>
 				) }
 
-				<FeedbackPrompt
-					feedbackNamespace={ SITE_GOALS_FEEDBACK_NAMESPACE }
-					feedbackGroup={
-						SITE_GOALS_FEEDBACK_GROUP_WIDGET_ONLINE_STORE
-					}
-					gaTrackingEventArgs={ {
-						category: `${ viewContext }_site-goals-widget-survey`,
-						label: GOAL_TYPES.ECOMMERCE,
-					} }
+				<SiteGoalsWidgetFooter
+					goalType={ GOAL_TYPES.ECOMMERCE }
+					tabID={ knownActiveTabID }
+					isInsightEnabled={ isSiteGoalsInsightsEnabled }
 				/>
 			</WidgetComponent>
 		);
