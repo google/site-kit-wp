@@ -152,14 +152,18 @@ class Tag_PlacementTest extends TestCase {
 		$requests = 0;
 		add_filter(
 			'pre_http_request',
-			function () use ( &$requests ) {
+			function ( $preempt, $args, $url ) use ( &$requests ) {
 				++$requests;
+
+				$this->assertMatchesRegularExpression( '/^' . preg_quote( home_url(), '/' ) . '\/?\?timestamp=\d+$/', $url, 'The Tag Placement test should request the home page, with a timestamp.' );
 
 				return array(
 					'body'     => self::get_google_tag_script( 'G-1234567' ) . self::get_google_tag_script( 'AW-123456789' ),
 					'response' => array( 'code' => 200 ),
 				);
-			}
+			},
+			10,
+			3
 		);
 
 		$tag_placement_test = $this->get_accessible_method( $this->tag_placement, 'tag_placement_test' );
