@@ -154,7 +154,7 @@ abstract class Module_Web_Tag extends Module_Tag implements Blockable_Tag_Interf
 			}
 
 			$parts[ $index ] = substr( $part, 0, $start ) . preg_replace(
-				'/^(<script)\b([^>]*?src=)/i',
+				'/^(<script)\b([^>]*?\ssrc\s*=)/i',
 				'$1' . $attributes . '$2',
 				substr( $part, $start )
 			);
