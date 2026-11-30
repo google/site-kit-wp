@@ -98,6 +98,30 @@ describe( 'useSiteGoalsInsight', () => {
 		);
 	} );
 
+	it( 'should return `undefined` and request no insight while the widget is out of view', async () => {
+		fetchMock.post(
+			new RegExp(
+				'^/google-site-kit/v1/modules/analytics-4/data/conversion-insights'
+			),
+			{ body: {}, status: 200 }
+		);
+
+		const { result } = renderHook(
+			() => useSiteGoalsInsight( GOAL_TYPES.LEAD, '' ),
+			{ registry, inView: false }
+		);
+		// No selector resolves out of view, so `waitForRegistry()` would see no
+		// change.
+		await waitForDefaultTimeouts();
+
+		expect( result.current ).toBeUndefined();
+		expect( fetchMock ).not.toHaveFetched(
+			new RegExp(
+				'^/google-site-kit/v1/modules/analytics-4/data/conversion-insights'
+			)
+		);
+	} );
+
 	it( 'should request the insight of the whole widget while its breakdown data is still being gathered', async () => {
 		// A dimension without data is in the partial data state.
 		registry.dispatch( MODULES_ANALYTICS_4 ).receiveModuleData( {
