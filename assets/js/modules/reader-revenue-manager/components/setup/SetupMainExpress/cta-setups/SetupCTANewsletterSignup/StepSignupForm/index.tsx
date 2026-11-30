@@ -234,8 +234,8 @@ const StepSignupForm: FC< SetupStepProps > = ( { onComplete, onGoBack } ) => {
 								<FormText />
 							</div>
 							<div className="googlesitekit-rrm-express-setup-step__cta-setup-fields-secondary">
-								<CTAsPlacementFormSection />
 								<CTASettings />
+								<CTAsPlacementFormSection />
 							</div>
 						</div>
 

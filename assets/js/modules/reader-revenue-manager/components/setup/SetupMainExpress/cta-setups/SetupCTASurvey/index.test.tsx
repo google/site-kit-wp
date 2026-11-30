@@ -94,7 +94,7 @@ const STEP_CONTENT = {
 	'publication-policies':
 		'To set up a survey using Reader Revenue Manager, you will need to add URLs to your publication’s policies.',
 	'survey-questions': 'Select up to 3 questions for your survey',
-	'survey-cta': 'Survey CTA placeholder',
+	'survey-cta': 'Set up your survey CTA',
 	'setup-complete': 'Your survey is published!',
 };
 

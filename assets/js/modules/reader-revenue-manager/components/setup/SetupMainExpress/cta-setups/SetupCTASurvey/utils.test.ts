@@ -30,7 +30,9 @@ import {
 	getCatalogQuestionAnswers,
 	getCustomQuestionAnswers,
 	getDefaultPresetAnswerIDs,
+	getDefaultSurveyText,
 	getPresetQuestionID,
+	getQuestionAnswerLabels,
 	getQuestionText,
 	toCustomQuestion,
 	toCustomSurveyQuestion,
@@ -231,6 +233,78 @@ describe( 'SetupCTASurvey utils', () => {
 			expect( entry.question.presetQuestion ).not.toHaveProperty(
 				'answerIds'
 			);
+		} );
+	} );
+
+	describe( 'getDefaultSurveyText', () => {
+		it( 'should return the default survey text', () => {
+			expect( getDefaultSurveyText() ).toBe(
+				'Help us learn more about you by answering a few questions'
+			);
+		} );
+	} );
+
+	describe( 'getQuestionAnswerLabels', () => {
+		const [ topicsQuestion, ageQuestion ] = surveyQuestionCatalog;
+
+		it( 'should return the answers of a custom question', () => {
+			expect(
+				getQuestionAnswerLabels( {
+					id: 'custom-question-1',
+					question: {
+						customQuestion: {
+							displayText: 'What is your favorite color?',
+							answerChoices: [
+								{ displayText: 'Red' },
+								{ displayText: 'Blue' },
+							],
+						},
+					},
+				} )
+			).toEqual( [ 'Red', 'Blue' ] );
+		} );
+
+		it( 'should return only the chosen answers of a predefined question, in catalog order', () => {
+			expect(
+				getQuestionAnswerLabels(
+					{
+						id: 'preset-4',
+						question: {
+							presetQuestion: {
+								questionId: topicsQuestion.id,
+								answerIds: [ 4, 2 ],
+							},
+						},
+					},
+					surveyQuestionCatalog
+				)
+			).toEqual( [ 'Business', 'Technology' ] );
+		} );
+
+		it( 'should return every answer of a predefined question without chosen answers', () => {
+			expect(
+				getQuestionAnswerLabels(
+					{
+						id: 'preset-1',
+						question: {
+							presetQuestion: { questionId: ageQuestion.id },
+						},
+					},
+					surveyQuestionCatalog
+				)
+			).toEqual( ageQuestion.answers.map( ( { label } ) => label ) );
+		} );
+
+		it( 'should return no answers for a predefined question that is not in the catalog', () => {
+			expect(
+				getQuestionAnswerLabels(
+					{
+						id: 'preset-999',
+						question: { presetQuestion: { questionId: 999 } },
+					},
+					surveyQuestionCatalog
+				)
+			).toEqual( [] );
 		} );
 	} );
 } );
