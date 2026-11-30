@@ -47,6 +47,7 @@ import {
 	provideUserAuthentication,
 	provideUserCapabilities,
 	untilResolved,
+	waitForDefaultTimeouts,
 } from '@tests/js/utils';
 import { useSiteGoalsBreakdown } from './useSiteGoalsBreakdown';
 
@@ -315,6 +316,23 @@ describe( 'useSiteGoalsBreakdown', () => {
 		expect( result.current.breakdownFilter ).toEqual( {
 			[ FORM_DIMENSION ]: '5',
 		} );
+	} );
+
+	it( 'should return an undefined `knownActiveTabID` while the widget is out of view', async () => {
+		seedSiteGoalsBreakdownValuesReport( registry, GOAL_TYPES.LEAD, [
+			'5',
+			'12',
+		] );
+
+		const { result } = renderHook(
+			() => useSiteGoalsBreakdown( GOAL_TYPES.LEAD ),
+			{ registry, inView: false }
+		);
+		// No selector resolves out of view, so `waitForRegistry()` would see no
+		// change.
+		await waitForDefaultTimeouts();
+
+		expect( result.current.knownActiveTabID ).toBeUndefined();
 	} );
 
 	it( 'returns no breakdown tabs and no section filter when the discovery report finds no values', () => {
