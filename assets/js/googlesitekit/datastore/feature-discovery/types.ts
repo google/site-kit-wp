@@ -69,7 +69,9 @@ export interface FeatureDetail {
 	requirements?: {
 		serviceRequirements?: ReactNode;
 		setupList?: ( ReactNode | FeatureSetupListStep )[];
-		documentationURL?: string;
+		documentationURL?:
+			| string
+			| ( ( select: Select ) => string | undefined );
 	};
 	screenshots?: FeatureScreenshot[];
 }
