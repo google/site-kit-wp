@@ -365,7 +365,10 @@ class Tag_PlacementTest extends TestCase {
 			),
 			'Analytics by the attribute of its AMP tag' => array(
 				Analytics_4::class,
-				array( 'measurementID' => 'G-1234567' ),
+				array(
+					'measurementID' => 'G-1234567',
+					'googleTagID'   => 'GT-ABC1234',
+				),
 				false,
 				'<amp-analytics type="gtag" data-credentials="include" data-googlesitekit-tag="G-1234567"><script type="application/json">{"vars":{"gtag_id":"G-1234567"}}</script></amp-analytics>',
 				'<li><strong>Analytics</strong>: Tag detected and placed by Site Kit.</li>',
@@ -385,6 +388,13 @@ class Tag_PlacementTest extends TestCase {
 				array( 'measurementID' => 'G-1234567' ),
 				false,
 				"<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date);gtag('set','developer_id.dZTNiMT',!0);gtag('config','G-1234567',{'googlesitekit_post_type':'post'});</script>",
+				'<li><strong>Analytics</strong>: Tag detected and placed by Site Kit.</li>',
+			),
+			'Analytics after a 1.1 MB inline script'    => array(
+				Analytics_4::class,
+				array( 'measurementID' => 'G-1234567' ),
+				false,
+				'<script>var data = "' . str_repeat( 'x', 1100000 ) . "\";</script>\n" . self::get_google_tag_script( 'G-1234567' ),
 				'<li><strong>Analytics</strong>: Tag detected and placed by Site Kit.</li>',
 			),
 			'Ads with Google tag gateway off'           => array(
@@ -428,28 +438,28 @@ class Tag_PlacementTest extends TestCase {
 	public function data_not_placed_by_site_kit() {
 		// phpcs:disable WordPress.WP.EnqueuedResources.NonEnqueuedScript -- Page HTML for the tag check to read.
 		return array(
-			'another ID in the attribute'                 => array(
+			'another ID in the attribute'                  => array(
 				AdSense::class,
 				array( 'clientID' => 'ca-pub-1234567890' ),
 				false,
 				'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9876543210" data-googlesitekit-tag="ca-pub-9876543210"></script>',
 				'<li><strong>AdSense</strong>: Tag detected but could not verify that Site Kit placed the tag.</li>',
 			),
-			'a longer ID in the attribute'                => array(
+			'a longer ID in the attribute'                 => array(
 				AdSense::class,
 				array( 'clientID' => 'ca-pub-123' ),
 				false,
 				'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1234" data-googlesitekit-tag="ca-pub-1234"></script>',
 				'<li><strong>AdSense</strong>: Tag detected but could not verify that Site Kit placed the tag.</li>',
 			),
-			'a longer ID in the attribute with no quotes' => array(
+			'a longer ID in the attribute with no quotes'  => array(
 				AdSense::class,
 				array( 'clientID' => 'ca-pub-123' ),
 				false,
 				'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1234" data-googlesitekit-tag=ca-pub-1234></script>',
 				'<li><strong>AdSense</strong>: Tag detected but could not verify that Site Kit placed the tag.</li>',
 			),
-			'a longer ID in the Google tag'               => array(
+			'a longer ID in the Google tag'                => array(
 				Analytics_4::class,
 				array( 'measurementID' => 'G-123' ),
 				false,
@@ -513,6 +523,13 @@ class Tag_PlacementTest extends TestCase {
 					. "gtag(\"config\", \"G-1234567\");\n"
 					. "</script>\n",
 				'<li><strong>Ads</strong>: No tag detected.</li>',
+			),
+			"the Ads ID in a script that isn't Site Kit's" => array(
+				Ads::class,
+				array( 'conversionID' => 'AW-123456789' ),
+				false,
+				self::get_google_tag_script( 'G-1234567' ) . "<script>gtag('config', 'AW-123456789');</script>\n",
+				'<li><strong>Ads</strong>: Tag detected but could not verify that Site Kit placed the tag.</li>',
 			),
 		);
 		// phpcs:enable WordPress.WP.EnqueuedResources.NonEnqueuedScript

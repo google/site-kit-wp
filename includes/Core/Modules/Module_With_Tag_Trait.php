@@ -103,22 +103,31 @@ trait Module_With_Tag_Trait {
 	private function has_google_tag_id_in_content( $content ) {
 		$tag_ids = array_filter( $this->get_google_tag_ids() );
 
-		if ( empty( $tag_ids ) || ! preg_match_all( '/<script\b[^>]*>(.*?)<\/script>/is', $content, $scripts ) ) {
+		if ( empty( $tag_ids ) ) {
 			return false;
 		}
 
-		foreach ( $scripts[1] as $script ) {
-			if ( false === strpos( $script, 'developer_id.' . GTag::DEVELOPER_ID ) ) {
-				continue;
-			}
+		$developer_id = 'developer_id.' . GTag::DEVELOPER_ID;
+		$position     = strpos( $content, $developer_id );
 
-			foreach ( $tag_ids as $tag_id ) {
-				$pattern = '/gtag\s*\(\s*([\'"])config\1\s*,\s*([\'"])' . preg_quote( $tag_id, '/' ) . '\2/';
+		while ( false !== $position ) {
+			// Site Kit's Google tag is the script element around its developer ID.
+			$start = strripos( substr( $content, 0, $position ), '<script' );
+			$end   = stripos( $content, '</script>', $position );
 
-				if ( preg_match( $pattern, $script ) ) {
-					return true;
+			if ( false !== $start && false !== $end ) {
+				$script = substr( $content, $start, $end - $start );
+
+				foreach ( $tag_ids as $tag_id ) {
+					$pattern = '/gtag\s*\(\s*([\'"])config\1\s*,\s*([\'"])' . preg_quote( $tag_id, '/' ) . '\2/';
+
+					if ( preg_match( $pattern, $script ) ) {
+						return true;
+					}
 				}
 			}
+
+			$position = strpos( $content, $developer_id, $position + 1 );
 		}
 
 		return false;
