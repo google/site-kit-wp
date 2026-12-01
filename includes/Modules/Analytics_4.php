@@ -61,6 +61,7 @@ use Google\Site_Kit\Modules\Analytics_4\AMP_Tag;
 use Google\Site_Kit\Modules\Analytics_4\Audience_Utilities;
 use Google\Site_Kit\Modules\Analytics_4\Custom_Dimensions_Data_Available;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Acknowledge_User_Data_Collection;
+use Google\Site_Kit\Modules\Analytics_4\Datapoints\Conversion_Insight_Reader;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Account_Ticket;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Audience;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Conversion_Insight;
@@ -72,6 +73,7 @@ use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Webdatastream;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_Account_Summaries;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_Accounts;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_Advanced_Data_Breakdowns_Settings;
+use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_AI_Insight_Operation;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_Ads_Links;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_Adsense_Links;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_Audience_Settings;
@@ -79,7 +81,6 @@ use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_Batch_Report;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_Benchmarking_Data;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_Container_Lookup;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_Container_Destinations;
-use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_Conversion_Insight;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_Custom_Dimensions;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_Enhanced_Measurement_Settings;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_Form_Metadata;
@@ -1255,24 +1256,26 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 			);
 		}
 
+		$insight_definition = array(
+			'google_proxy' => fn() => $this->authentication->get_google_proxy(),
+			'credentials'  => fn() => $this->authentication->credentials(),
+		);
+
 		if ( Feature_Flags::enabled( 'siteGoalsInsights' ) ) {
-			$conversion_insights_definition = array(
-				'google_proxy' => $this->authentication->get_google_proxy(),
-				'credentials'  => $this->authentication->credentials(),
-			);
+			$conversion_insight_definition = array_merge( $insight_definition, array( 'insight_reader' => new Conversion_Insight_Reader() ) );
 
 			$this->datapoints['POST:conversion-insights'] = new Create_Conversion_Insight(
 				array_merge(
-					$conversion_insights_definition,
+					$conversion_insight_definition,
 					array(
 						'module'  => $this,
 						'context' => $this->context,
 					)
 				)
 			);
-			$this->datapoints['GET:conversion-insights']  = new Get_Conversion_Insight( $conversion_insights_definition );
+			$this->datapoints['GET:conversion-insights']  = new Get_AI_Insight_Operation( $conversion_insight_definition );
 
-			$this->datapoints['POST:conversion-insights-feedback'] = new Create_Conversion_Insight_Feedback( $conversion_insights_definition );
+			$this->datapoints['POST:conversion-insights-feedback'] = new Create_Conversion_Insight_Feedback( $conversion_insight_definition );
 		}
 
 		if ( Feature_Flags::enabled( 'serverSideEvents' ) ) {
