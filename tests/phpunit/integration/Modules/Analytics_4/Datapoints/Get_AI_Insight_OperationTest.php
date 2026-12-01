@@ -749,6 +749,53 @@ class Get_AI_Insight_OperationTest extends TestCase {
 		);
 	}
 
+	public function test_rest_endpoint__answers_a_null_insight_for_a_succeeded_operation_without_one() {
+		$this->enable_insight_datapoints( array( 'siteGoalsInsights' ) );
+		$this->answer_service_with(
+			200,
+			array(
+				'done'     => true,
+				'state'    => 'SUCCEEDED',
+				'response' => array(
+					'interaction_id' => '01M4B0KB2E2VWF72GMV1X4BE08',
+					'scenario'       => 'NO_INSIGHT',
+					'insights'       => array(),
+				),
+			)
+		);
+
+		$this->assertSame(
+			array(
+				'done'    => true,
+				'state'   => 'SUCCEEDED',
+				'insight' => null,
+			),
+			$this->request( array( 'operationID' => self::OPERATION_ID ), 'conversion-insights' )->get_data(),
+			'A succeeded operation without an insight should answer with a null insight.'
+		);
+	}
+
+	public function test_rest_endpoint__answers_the_error_of_the_reader_for_an_insight_it_cannot_read() {
+		$this->enable_insight_datapoints( array( 'siteGoalsInsights' ) );
+		$this->answer_service_with(
+			200,
+			array(
+				'done'     => true,
+				'state'    => 'SUCCEEDED',
+				'response' => array(
+					'interaction_id' => '01M4B0KB2E2VWF72GMV1X4BE08',
+					'scenario'       => 'DECLINE_VOL_DOWN_CR_FLAT',
+					'insights'       => array( array( 'code' => 'DECLINE_VOL_DOWN' ) ),
+				),
+			)
+		);
+
+		$response = $this->request( array( 'operationID' => self::OPERATION_ID ), 'conversion-insights' );
+
+		$this->assertSame( 500, $response->get_status(), 'An insight the reader cannot read should answer 500.' );
+		$this->assertSame( 'invalid_conversion_insight_response', $response->get_data()['code'], 'The error should be the one of the reader, which names the insight of the route.' );
+	}
+
 	/**
 	 * @dataProvider data_error_codes_of_each_insight
 	 *

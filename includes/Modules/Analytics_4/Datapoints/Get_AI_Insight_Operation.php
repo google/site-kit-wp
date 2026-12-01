@@ -37,6 +37,7 @@ use WP_Error;
  * account, as the reports the insight describes do.
  *
  * @since 1.193.0
+ * @since n.e.x.t Renamed from `Get_Conversion_Insight`, and reads the insight with the reader of the insight it is defined for.
  * @since n.e.x.t Declares itself shareable and checks its permission, both moved from `AI_Insight_Datapoint`.
  * @access private
  * @ignore
