@@ -1256,8 +1256,8 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 		);
 
 		$insight_definition = array(
-			'google_proxy' => fn() => $this->authentication->get_google_proxy(),
-			'credentials'  => fn() => $this->authentication->credentials(),
+			'google_proxy' => $this->authentication->get_google_proxy(),
+			'credentials'  => $this->authentication->credentials(),
 		);
 
 		if ( Feature_Flags::enabled( 'trafficInsights' ) ) {
@@ -1270,7 +1270,9 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 		if ( Feature_Flags::enabled( 'siteGoalsInsights' ) ) {
 			$conversion_insight_definition = array_merge( $insight_definition, array( 'insight_reader' => new Conversion_Insight_Reader() ) );
 
-			$this->datapoints['POST:conversion-insights'] = new Create_Conversion_Insight(
+			$this->datapoints['GET:conversion-insights']           = new Get_AI_Insight_Operation( $conversion_insight_definition );
+			$this->datapoints['POST:conversion-insights-feedback'] = new Create_Conversion_Insight_Feedback( $insight_definition );
+			$this->datapoints['POST:conversion-insights']          = new Create_Conversion_Insight(
 				array_merge(
 					$conversion_insight_definition,
 					array(
@@ -1279,9 +1281,6 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 					)
 				)
 			);
-			$this->datapoints['GET:conversion-insights']  = new Get_AI_Insight_Operation( $conversion_insight_definition );
-
-			$this->datapoints['POST:conversion-insights-feedback'] = new Create_Conversion_Insight_Feedback( $conversion_insight_definition );
 		}
 
 		if ( Feature_Flags::enabled( 'serverSideEvents' ) ) {
