@@ -20,8 +20,10 @@ runs:
 
     - name: Validate path
       shell: bash
+      env:
+        GCS_PATH: ${{ inputs.path }}
       run: |
-        path="${{ inputs.path }}"
+        path="$GCS_PATH"
         if [ -z "$path" ]; then
           echo "::error::Path must not be empty."
           exit 1

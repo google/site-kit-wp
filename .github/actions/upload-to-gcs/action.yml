@@ -1,5 +1,5 @@
 name: Upload to GCS
-description: Authenticates with GCP and uploads files to Cloud Storage, with an optional no-cache variant.
+description: Authenticates with GCP and uploads files to Cloud Storage, with optional file filtering and custom metadata.
 
 inputs:
   credentials-json:
