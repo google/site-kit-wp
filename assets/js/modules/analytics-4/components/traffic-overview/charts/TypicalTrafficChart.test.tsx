@@ -812,8 +812,25 @@ describe( 'TypicalTrafficChart', () => {
 			} ),
 		};
 
+		let chartWidthSpy: jest.SpyInstance;
+		let tooltipWidthSpy: jest.SpyInstance;
+
+		beforeEach( () => {
+			// JSDOM has no layout, so every element is 0px wide. Make the
+			// chart 600px wide and the tooltip 200px wide, so the tooltip fits
+			// in the chart over the day's dot and doesn't move sideways.
+			chartWidthSpy = jest
+				.spyOn( Element.prototype, 'clientWidth', 'get' )
+				.mockReturnValue( 600 );
+			tooltipWidthSpy = jest
+				.spyOn( HTMLElement.prototype, 'offsetWidth', 'get' )
+				.mockReturnValue( 200 );
+		} );
+
 		afterEach( () => {
 			jest.useRealTimers();
+			chartWidthSpy.mockRestore();
+			tooltipWidthSpy.mockRestore();
 		} );
 
 		/**
