@@ -89,8 +89,9 @@ const InsightNotice: FC< InsightNoticeProps > = ( { goalType, tabID } ) => {
 						) }
 					</P>
 					<InsightFeedback
-						// Each insight gets thumbs of its own, so a vote on one
-						// tab's insight leaves the next tab's insight unrated.
+						// Each insight gets thumbs of its own, so one insight's
+						// open menu or thank-you message never shows beside the
+						// next tab's insight.
 						key={ insight.interactionID }
 						goalType={ goalType }
 						insight={ insight }

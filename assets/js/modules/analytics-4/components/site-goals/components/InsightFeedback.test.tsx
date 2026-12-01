@@ -34,7 +34,6 @@ import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-
 import { GoalType } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
 import { conversionInsightsFeedbackEndpoint } from '@/js/modules/analytics-4/components/site-goals/test-utils';
 import { conversionInsight } from '@/js/modules/analytics-4/datastore/__fixtures__';
-import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import * as tracking from '@/js/util/tracking';
 import {
 	dismissItemEndpoint,
@@ -42,6 +41,7 @@ import {
 } from '@tests/js/mock-dismiss-item-endpoints';
 import { feedbackEndpoint } from '@tests/js/mock-feedback-endpoint';
 import {
+	act,
 	createTestRegistry,
 	fireEvent,
 	freezeFetch,
@@ -49,6 +49,7 @@ import {
 	render,
 	waitFor,
 	waitForDefaultTimeouts,
+	waitForTimeouts,
 } from '@tests/js/test-utils';
 import InsightFeedback from './InsightFeedback';
 
@@ -218,7 +219,7 @@ describe( 'InsightFeedback', () => {
 	} );
 
 	it( 'should send no second vote on a second click before the service answers', async () => {
-		freezeFetch( conversionInsightsFeedbackEndpoint );
+		freezeFetch( conversionInsightsFeedbackEndpoint, { repeat: 2 } );
 
 		const { getByRole, waitForRegistry } = render(
 			<InsightFeedback
@@ -339,6 +340,47 @@ describe( 'InsightFeedback', () => {
 		}
 	);
 
+	it( 'should keep the focus on a reason when the thumbs render again', async () => {
+		freezeFetch( conversionInsightsFeedbackEndpoint );
+
+		const { getByRole, rerender, waitForRegistry } = render(
+			<InsightFeedback
+				goalType={ GOAL_TYPES.LEAD }
+				insight={ conversionInsight }
+			/>,
+			{ registry, viewContext: VIEW_CONTEXT_MAIN_DASHBOARD }
+		);
+
+		fireEvent.click(
+			getByRole( 'button', { name: 'Yes, this was helpful' } )
+		);
+
+		// The menu moves the focus to its list once it opened.
+		await waitFor( () => expect( getByRole( 'menu' ) ).toHaveFocus() );
+
+		const reason = getByRole( 'menuitem', {
+			name: 'Told me something I hadn’t noticed',
+		} );
+		reason.focus();
+
+		rerender(
+			<InsightFeedback
+				goalType={ GOAL_TYPES.LEAD }
+				insight={ conversionInsight }
+			/>
+		);
+
+		// A menu that opens again moves the focus to its list in the next
+		// animation frame, so this waits longer than one frame.
+		await act( async () => {
+			await waitForTimeouts( 50 );
+		} );
+
+		expect( reason ).toHaveFocus();
+
+		await waitForRegistry();
+	} );
+
 	it( 'should send no reason of the other thumb to the service', async () => {
 		fetchMock.post( conversionInsightsFeedbackEndpoint, {
 			body: { success: true },
@@ -358,11 +400,7 @@ describe( 'InsightFeedback', () => {
 
 		// The second click comes once the service accepted the first vote.
 		await waitFor( () =>
-			expect(
-				registry
-					.select( MODULES_ANALYTICS_4 )
-					.getConversionInsightVote( '01M7Q3WVB3D4G1X62C99R321F9' )
-			).not.toBeNull()
+			expect( fetchMock ).toHaveFetched( dismissItemEndpoint )
 		);
 
 		fireEvent.click(
@@ -412,11 +450,7 @@ describe( 'InsightFeedback', () => {
 
 		// The second click comes once the service accepted the first vote.
 		await waitFor( () =>
-			expect(
-				registry
-					.select( MODULES_ANALYTICS_4 )
-					.getConversionInsightVote( '01M7Q3WVB3D4G1X62C99R321F9' )
-			).not.toBeNull()
+			expect( fetchMock ).toHaveFetched( dismissItemEndpoint )
 		);
 
 		fireEvent.click(
@@ -447,6 +481,9 @@ describe( 'InsightFeedback', () => {
 	} );
 
 	it( 'should press the stored vote’s thumb, and send the GA event but no vote or reason to the service', async () => {
+		fetchMock.post( conversionInsightsFeedbackEndpoint, {
+			body: { success: true },
+		} );
 		registry
 			.dispatch( CORE_USER )
 			.receiveGetDismissedItems( [
@@ -495,7 +532,7 @@ describe( 'InsightFeedback', () => {
 		);
 	} );
 
-	it( 'should send the vote again on the next load after a failed vote', async () => {
+	it( 'should send no second vote after a failed vote, and send it again on the next load', async () => {
 		fetchMock.post( conversionInsightsFeedbackEndpoint, {
 			body: {
 				code: 'internal_server_error',
@@ -526,18 +563,39 @@ describe( 'InsightFeedback', () => {
 		await waitForRegistry();
 		expect( console ).toHaveErrored();
 
+		fireEvent.click(
+			getByRole( 'button', { name: 'No, this was not helpful' } )
+		);
+		await waitForRegistry();
+
+		expect( fetchMock ).toHaveFetchedTimes(
+			1,
+			conversionInsightsFeedbackEndpoint
+		);
+
 		unmount();
 
-		const remount = render(
+		const nextLoadRegistry = createTestRegistry();
+		provideUserCapabilities( nextLoadRegistry );
+		nextLoadRegistry
+			.dispatch( CORE_USER )
+			.receiveGetDismissedItems(
+				registry.select( CORE_USER ).getDismissedItems()
+			);
+
+		const nextLoad = render(
 			<InsightFeedback
 				goalType={ GOAL_TYPES.LEAD }
 				insight={ conversionInsight }
 			/>,
-			{ registry, viewContext: VIEW_CONTEXT_MAIN_DASHBOARD }
+			{
+				registry: nextLoadRegistry,
+				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
+			}
 		);
 
 		fireEvent.click(
-			remount.getByRole( 'button', {
+			nextLoad.getByRole( 'button', {
 				name: 'Yes, this was helpful',
 				pressed: false,
 			} )
@@ -549,7 +607,7 @@ describe( 'InsightFeedback', () => {
 				conversionInsightsFeedbackEndpoint
 			)
 		);
-		await remount.waitForRegistry();
+		await nextLoad.waitForRegistry();
 	} );
 
 	it( 'should keep separate votes for two insights with different interactionIDs', async () => {
@@ -774,6 +832,7 @@ describe( 'InsightFeedback', () => {
 
 	it( 'should request no stored votes for an insight without its interactionID', async () => {
 		registry = createTestRegistry();
+		fetchMock.get( dismissedItemsEndpoint, { body: [] } );
 
 		render(
 			<InsightFeedback

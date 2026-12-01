@@ -1184,15 +1184,13 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 			[ 'interactionID', { ...conversionInsight, interactionID: null } ],
 			[ 'scenario', { ...conversionInsight, scenario: null } ],
 		] )(
-			'should post nothing for an insight without its %s',
-			async ( field, insightWithoutField ) => {
-				await expect(
+			'should throw for an insight without its %s',
+			( field, insightWithoutField ) => {
+				expect( () =>
 					registry
 						.dispatch( MODULES_ANALYTICS_4 )
 						.voteOnConversionInsight( insightWithoutField, 'up' )
-				).rejects.toThrow( `${ field } is required.` );
-
-				expect( fetchMock ).not.toHaveFetched();
+				).toThrow( `${ field } is required.` );
 			}
 		);
 
@@ -1201,6 +1199,7 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 				conversionInsightsFeedbackEndpoint,
 				errorResponse( 500 )
 			);
+			fetchMock.post( dismissItemEndpoint, { body: [] } );
 
 			const { error } = await registry
 				.dispatch( MODULES_ANALYTICS_4 )
@@ -1216,16 +1215,19 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 			expect( fetchMock ).not.toHaveFetched( dismissItemEndpoint );
 		} );
 
-		it( 'should post the reason as the one entry of `reasons`, and write no dismissed item where the vote is stored', async () => {
-			registry
-				.dispatch( CORE_USER )
-				.receiveGetDismissedItems( [
-					'conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321F9-down',
-				] );
-			fetchMock.postOnce( conversionInsightsFeedbackEndpoint, {
+		it( 'should post the reason as the one entry of `reasons`, and write no second dismissed item', async () => {
+			fetchMock.post( conversionInsightsFeedbackEndpoint, {
 				body: { success: true },
 			} );
+			fetchMock.post( dismissItemEndpoint, {
+				body: [
+					'conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321F9-down',
+				],
+			} );
 
+			await registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.voteOnConversionInsight( conversionInsight, 'down' );
 			await registry
 				.dispatch( MODULES_ANALYTICS_4 )
 				.voteOnConversionInsight(
@@ -1247,10 +1249,14 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 					},
 				}
 			);
-			expect( fetchMock ).not.toHaveFetched( dismissItemEndpoint );
+			expect( fetchMock ).toHaveFetchedTimes( 1, dismissItemEndpoint );
 		} );
 
-		it( 'should dismiss the vote of a reason after a 200, where no vote is stored', async () => {
+		it( 'should write the dismissed item for a reason after a 200, when the vote before it failed', async () => {
+			fetchMock.postOnce(
+				conversionInsightsFeedbackEndpoint,
+				errorResponse( 500 )
+			);
 			fetchMock.postOnce( conversionInsightsFeedbackEndpoint, {
 				body: { success: true },
 			} );
@@ -1262,6 +1268,11 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 
 			await registry
 				.dispatch( MODULES_ANALYTICS_4 )
+				.voteOnConversionInsight( conversionInsight, 'down' );
+			expect( console ).toHaveErrored();
+
+			await registry
+				.dispatch( MODULES_ANALYTICS_4 )
 				.voteOnConversionInsight(
 					conversionInsight,
 					'down',
@@ -1269,6 +1280,72 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 				);
 
 			expect( fetchMock ).toHaveFetched( dismissItemEndpoint );
+		} );
+
+		it( "should remove the other direction's item only where the dismissed items still have it after the write", async () => {
+			fetchMock.post( conversionInsightsFeedbackEndpoint, {
+				body: { success: true },
+			} );
+			fetchMock.postOnce( dismissItemEndpoint, {
+				body: [
+					'conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321F9-up',
+				],
+			} );
+			fetchMock.postOnce( dismissItemEndpoint, {
+				body: [
+					'conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321FA-up',
+					'conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321FA-down',
+				],
+			} );
+			fetchMock.post(
+				dismissedItemsEndpoint,
+				{
+					body: [
+						'conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321FA-up',
+					],
+				},
+				{
+					headers: {
+						// The @wordpress/api-fetch middleware uses this header to
+						// tunnel DELETE requests through POST.
+						'X-HTTP-Method-Override': 'DELETE',
+					},
+				}
+			);
+
+			await registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.voteOnConversionInsight( conversionInsight, 'up' );
+
+			expect( fetchMock ).not.toHaveFetched( dismissedItemsEndpoint );
+
+			await registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.voteOnConversionInsight(
+					{
+						...conversionInsight,
+						interactionID: '01M7Q3WVB3D4G1X62C99R321FA',
+					},
+					'up'
+				);
+
+			expect( fetchMock ).toHaveFetched( dismissedItemsEndpoint, {
+				headers: { 'X-HTTP-Method-Override': 'DELETE' },
+				body: {
+					data: {
+						slugs: [
+							'conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321FA-down',
+						],
+					},
+				},
+			} );
+			expect(
+				registry
+					.select( CORE_USER )
+					.isItemDismissed(
+						'conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321FA-down'
+					)
+			).toBe( false );
 		} );
 	} );
 

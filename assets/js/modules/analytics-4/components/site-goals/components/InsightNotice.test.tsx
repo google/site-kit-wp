@@ -281,14 +281,15 @@ describe( 'InsightNotice', () => {
 		}
 	);
 
-	it( 'should show another tab’s insight with unpressed thumbs and send its own vote, after a vote on the first tab', async () => {
-		fetchMock.post( conversionInsightsFeedbackEndpoint, {
-			body: { success: true },
-		} );
-		fetchMock.post( feedbackEndpoint, { body: { success: true } } );
-		fetchMock.post( dismissItemEndpoint, ( _url, { body } ) => [
-			JSON.parse( body as string ).data.slug,
-		] );
+	/**
+	 * Makes the form tabs `contact-form` and `newsletter` ready, each with an
+	 * insight in the store.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return {void}
+	 */
+	function receiveTabInsights() {
 		registry
 			.dispatch( MODULES_ANALYTICS_4 )
 			.receiveIsGatheringData( false );
@@ -317,6 +318,12 @@ describe( 'InsightNotice', () => {
 				endDate: '2026-11-24',
 			}
 		);
+	}
+
+	it( 'should keep a vote for each tab’s insight, and send no second one when a tab shows again before the service answers', async () => {
+		freezeFetch( conversionInsightsFeedbackEndpoint, { repeat: 3 } );
+		fetchMock.post( feedbackEndpoint, { body: { success: true } } );
+		receiveTabInsights();
 
 		const { getByRole, rerender, waitForRegistry } = render(
 			<InsightNotice goalType={ GOAL_TYPES.LEAD } tabID="contact-form" />,
@@ -368,6 +375,77 @@ describe( 'InsightNotice', () => {
 				}
 			)
 		);
+
+		rerender(
+			<InsightNotice goalType={ GOAL_TYPES.LEAD } tabID="contact-form" />
+		);
+
+		expect(
+			getByRole( 'button', {
+				name: 'Yes, this was helpful',
+				pressed: true,
+			} )
+		).toBeInTheDocument();
+
+		fireEvent.click(
+			getByRole( 'button', { name: 'No, this was not helpful' } )
+		);
+		await waitForRegistry();
+
+		expect( fetchMock ).toHaveFetchedTimes(
+			1,
+			conversionInsightsFeedbackEndpoint,
+			{
+				body: {
+					data: { interactionID: '01M7Q3WVB3D4G1X62C99R321F9' },
+				},
+				matchPartialBody: true,
+			}
+		);
+	} );
+
+	it( 'should show no “Thanks for the feedback!” beside the next tab’s insight, after a reason on the first tab', async () => {
+		fetchMock.post( conversionInsightsFeedbackEndpoint, {
+			body: { success: true },
+		} );
+		fetchMock.post( feedbackEndpoint, { body: { success: true } } );
+		fetchMock.post( dismissItemEndpoint, ( _url, { body } ) => [
+			JSON.parse( body as string ).data.slug,
+		] );
+		receiveTabInsights();
+
+		const { getByRole, getByText, queryByText, rerender, waitForRegistry } =
+			render(
+				<InsightNotice
+					goalType={ GOAL_TYPES.LEAD }
+					tabID="contact-form"
+				/>,
+				{ registry, viewContext: VIEW_CONTEXT_MAIN_DASHBOARD }
+			);
+
+		fireEvent.click(
+			getByRole( 'button', { name: 'Yes, this was helpful' } )
+		);
+		fireEvent.click(
+			getByRole( 'menuitem', {
+				name: 'Told me something I hadn’t noticed',
+			} )
+		);
+
+		await waitFor( () =>
+			expect(
+				getByText( 'Thanks for the feedback!' )
+			).toBeInTheDocument()
+		);
+
+		rerender(
+			<InsightNotice goalType={ GOAL_TYPES.LEAD } tabID="newsletter" />
+		);
+
+		expect(
+			queryByText( 'Thanks for the feedback!' )
+		).not.toBeInTheDocument();
+
 		await waitForRegistry();
 	} );
 } );

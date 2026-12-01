@@ -24,7 +24,7 @@ import { FC } from 'react';
 /**
  * WordPress dependencies
  */
-import { useRef, useState } from '@wordpress/element';
+import { useCallback } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
 /**
@@ -123,7 +123,7 @@ const InsightFeedback: FC< InsightFeedbackProps > = ( {
 	const viewContext = useViewContext();
 	const { interactionID, scenario } = insight;
 
-	const storedVote = useSelect(
+	const vote = useSelect(
 		( select: Select ) =>
 			interactionID
 				? select( MODULES_ANALYTICS_4 ).getConversionInsightVote(
@@ -135,12 +135,6 @@ const InsightFeedback: FC< InsightFeedbackProps > = ( {
 
 	const { voteOnConversionInsight } = useDispatch( MODULES_ANALYTICS_4 );
 
-	// The insight takes one vote and one reason, so this mount keeps the
-	// direction it sent, and whether it sent a reason.
-	const [ sentDirection, setSentDirection ] =
-		useState< VoteDirection | null >( null );
-	const hasSentReason = useRef( false );
-
 	function handleVote( direction: VoteDirection ) {
 		trackEvent(
 			`${ viewContext }_site-goals-insight-survey`,
@@ -148,40 +142,35 @@ const InsightFeedback: FC< InsightFeedbackProps > = ( {
 			`${ goalType }:${ scenario }`
 		);
 
-		if ( storedVote !== null || sentDirection !== null ) {
-			return;
-		}
-
-		setSentDirection( direction );
 		voteOnConversionInsight( insight, direction );
 	}
 
-	function handleSelectFeedback( value: string | undefined ) {
-		// A reason of the other thumb would go with the wrong sentiment.
-		const isReasonOfSentVote =
-			sentDirection !== null &&
-			FEEDBACK_OPTIONS[ sentDirection ].some(
+	// When the menu's callback changes, the menu opens again and moves the focus
+	// to its list, so this callback stays the same across renders.
+	const handleSelectFeedback = useCallback(
+		( value: string | undefined ) => {
+			if ( ! value ) {
+				return;
+			}
+
+			// The other thumb's menu can open after a vote. Its reasons have the
+			// other direction, so the store sends none of them.
+			const direction = FEEDBACK_OPTIONS[ VOTE_DIRECTION_UP ].some(
 				( option ) => option.value === value
+			)
+				? VOTE_DIRECTION_UP
+				: VOTE_DIRECTION_DOWN;
+
+			voteOnConversionInsight(
+				insight,
+				direction,
+				SITE_GOALS_INSIGHT_REASON_CODES[ value ]
 			);
+		},
+		[ insight, voteOnConversionInsight ]
+	);
 
-		if ( ! value || ! isReasonOfSentVote || hasSentReason.current ) {
-			return;
-		}
-
-		hasSentReason.current = true;
-		voteOnConversionInsight(
-			insight,
-			sentDirection,
-			SITE_GOALS_INSIGHT_REASON_CODES[ value ]
-		);
-	}
-
-	if (
-		isViewOnly ||
-		! interactionID ||
-		! scenario ||
-		storedVote === undefined
-	) {
+	if ( isViewOnly || ! interactionID || ! scenario || vote === undefined ) {
 		return null;
 	}
 
@@ -202,7 +191,7 @@ const InsightFeedback: FC< InsightFeedbackProps > = ( {
 			onSelectFeedback={ handleSelectFeedback }
 			onVote={ handleVote }
 			popperPlacement="bottom-end"
-			voteDirection={ sentDirection ?? storedVote }
+			voteDirection={ vote }
 		/>
 	);
 };
