@@ -38,9 +38,9 @@ import Typography from '@/js/components/Typography';
 import {
 	SIZE_LARGE,
 	SIZE_SMALL,
-	TYPE_BODY,
 	TYPE_LABEL,
 } from '@/js/components/Typography/constants';
+import P from '@/js/components/Typography/P';
 import { useKeyInside } from '@/js/hooks/useKeyInside';
 
 export interface FeedbackMenuOption {
@@ -128,15 +128,13 @@ const FeedbackMenu: FC< FeedbackMenuProps > = ( {
 			) }
 			footer={
 				!! notice && (
-					<Typography
-						as="p"
+					<P
 						className="googlesitekit-feedback-menu__notice"
 						id={ noticeID }
 						size={ SIZE_SMALL }
-						type={ TYPE_BODY }
 					>
 						{ notice }
-					</Typography>
+					</P>
 				)
 			}
 			heading={
