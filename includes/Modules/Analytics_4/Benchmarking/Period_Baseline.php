@@ -518,47 +518,37 @@ class Period_Baseline {
 	}
 
 	/**
-	 * Gets the visits of the last days of history up to and including a day.
+	 * Gets the most visits of a day of the period that ends on a day.
 	 *
-	 * The window is the days that end on the day, cut to the days from the
-	 * earliest row on, so a site with a shorter history is measured over the
-	 * days it has. A day of the window without a row counts no visits, since
-	 * Analytics reports no row for a day without visits.
+	 * The period is cut to the days from the earliest row on, so a period that
+	 * starts before the history is read over the days it has. A day of the
+	 * period without a row counts no visits, since Analytics reports no row for
+	 * a day without visits.
 	 *
 	 * @since n.e.x.t
 	 *
-	 * @param string $target_date The last day, as `YYYY-MM-DD`.
-	 * @param int    $days        The number of days to read, at most. A number that is not above `0` is read as 1.
-	 * @return array|null {
-	 *     The visits, or null when no row is on or before the day.
-	 *
-	 *     @type int $visits The visits of the days read.
-	 *     @type int $days   The number of days read: `$days`, or the days of history when there are fewer.
-	 * }
+	 * @param string $target_date The period's last day, as `YYYY-MM-DD`.
+	 * @param int    $period_days The period's length in days. A length that is not above `0` is read as 28.
+	 * @return int|null The most visits of a day of the period, or null when no row is on or before the period's last day.
 	 */
-	public function get_recent_visits( $target_date, $days ) {
+	public function get_most_daily_visits( $target_date, $period_days ) {
 		$history_days = $this->get_history_days( $target_date );
-
 		if ( 0 === $history_days ) {
 			return null;
 		}
 
-		$end    = self::parse_date( $target_date );
-		$days   = min( max( 1, (int) $days ), $history_days );
-		$visits = 0;
+		$end  = self::parse_date( $target_date );
+		$days = min( self::get_period_days( $period_days ), $history_days );
+		$most = 0;
 
 		for ( $offset = 0; $offset < $days; $offset++ ) {
 			$date = self::shift_day( $end, -$offset )->format( 'Y-m-d' );
-
 			if ( isset( $this->visits_by_date[ $date ] ) ) {
-				$visits += $this->visits_by_date[ $date ];
+				$most = max( $most, $this->visits_by_date[ $date ] );
 			}
 		}
 
-		return array(
-			'visits' => $visits,
-			'days'   => $days,
-		);
+		return $most;
 	}
 
 	/**
@@ -584,7 +574,6 @@ class Period_Baseline {
 	 */
 	public function get_last_year_visits( $target_date, $period_days ) {
 		$end = self::parse_date( $target_date );
-
 		if ( null === $end ) {
 			return null;
 		}
@@ -654,14 +643,12 @@ class Period_Baseline {
 		$end          = self::parse_date( $target_date );
 		$days         = self::get_period_days( $period_days );
 		$period_delta = (int) $period_delta;
-
 		if ( null === $end || ! isset( $range['expected_range_min'], $range['expected_range_max'] ) || $period_delta <= 0 ) {
 			return null;
 		}
 
 		$range_max  = (int) $range['expected_range_max'];
 		$flat_bound = (float) $range_max / $days;
-
 		if ( $flat_bound <= 0 ) {
 			return null;
 		}
@@ -686,7 +673,6 @@ class Period_Baseline {
 			// row, since the days of a run follow each other.
 			if ( null === $visits || $visits <= $bound ) {
 				$in_run = false;
-
 				continue;
 			}
 
@@ -724,7 +710,6 @@ class Period_Baseline {
 			}
 
 			$share = $excess / $period_delta;
-
 			if ( $share < self::IN_PERIOD_SPIKE_MIN_GAIN_SHARE ) {
 				continue;
 			}
@@ -790,7 +775,6 @@ class Period_Baseline {
 	 */
 	public function get_model( $target_date, $period_days ) {
 		$end = self::parse_date( $target_date );
-
 		if ( null === $end ) {
 			return null;
 		}
@@ -798,7 +782,6 @@ class Period_Baseline {
 		list( $visits, $dates, $weekdays ) = $this->get_daily_series( $end );
 
 		$model = self::fit_series( $visits, $dates, $weekdays, self::get_period_days( $period_days ) );
-
 		if ( null === $model ) {
 			return null;
 		}
@@ -823,7 +806,6 @@ class Period_Baseline {
 	 */
 	private static function fit_series( array $visits, array $dates, array $weekdays, $period_days ) {
 		$history_days = count( $visits );
-
 		if ( $history_days < self::get_min_range_history_days( $period_days ) ) {
 			return null;
 		}
@@ -858,7 +840,6 @@ class Period_Baseline {
 		list( $visits, $dates, $weekdays ) = $this->get_daily_series( $end );
 
 		$history_days = count( $visits );
-
 		if ( 0 === $history_days || $history_days < self::get_min_band_history_days( $days ) ) {
 			return null;
 		}

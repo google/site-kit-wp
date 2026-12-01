@@ -486,8 +486,8 @@ TypicalTrafficLowTraffic.args = {
 		const { startDate, endDate } = getTypicalTrafficDateRange( registry );
 		const response = createBenchmarkingResponse( startDate, endDate );
 
-		// The site's history is long enough for every part, but it had under
-		// 100 visits per 28 days over the last 8 weeks. The response has no
+		// The site's history is long enough for every part, but every day of
+		// the range had under 3 visits. The response has no
 		// band, no key factors and no insight request, and a warning above
 		// the visitor figures says why. The chart keeps the line and the
 		// published posts, as the design's Low traffic state has them.

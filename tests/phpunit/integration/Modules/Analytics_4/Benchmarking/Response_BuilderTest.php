@@ -1087,10 +1087,10 @@ class Response_BuilderTest extends TestCase {
 		$this->enable_feature( 'trafficInsights' );
 		$this->provide_key_factor_reports();
 		// The 420 days from `2025-07-23` to `2026-09-15`: a year of 100 visits a
-		// day, then 3 a day over the last 56 days, 168 visits in all, which is
-		// under 100 per 28 days. The year gives the period the history of its
+		// day, then 2 a day over the last 56 days, so every day of the period
+		// has under 3 visits. The year gives the period the history of its
 		// band, and the breakdowns would give it key factor cards.
-		$this->report_rows['date'] = $this->get_daily_report_rows( '2025-07-23', '2026-09-15', fn( $position ) => $position < 364 ? 100 : 3 );
+		$this->report_rows['date'] = $this->get_daily_report_rows( '2025-07-23', '2026-09-15', fn( $position ) => $position < 364 ? 100 : 2 );
 
 		$response = $this->builder->build( '2026-08-19', '2026-09-15' );
 
@@ -1187,8 +1187,14 @@ class Response_BuilderTest extends TestCase {
 	}
 
 	public function test_build__gives_a_day_with_no_visits_after_a_year_of_visits_an_expected_range() {
+		// A year of 100 visits a day up to `2026-08-18`, then no visits until
+		// the period's last day, `2026-09-15`, which has 3, so the site doesn't
+		// have low traffic.
 		$this->report_rows = array(
-			'date' => $this->get_daily_report_rows( '2025-07-23', '2026-08-18', fn() => 100 ),
+			'date' => array_merge(
+				$this->get_daily_report_rows( '2025-07-23', '2026-08-18', fn() => 100 ),
+				array( array( '20260915', 3 ) )
+			),
 		);
 
 		$daily_traffic = $this->builder->build( '2026-08-19', '2026-09-15' )['dailyTraffic'];
@@ -1199,8 +1205,8 @@ class Response_BuilderTest extends TestCase {
 		// Each day is forecast on the year of 100 visits a day that ends 28 days
 		// before it, as in the steady year above, so the period's own visits
 		// don't move its band.
-		foreach ( $daily_traffic as $day ) {
-			$this->assertSame( 0, $day['visits'], "`{$day['date']}` should have no visits." );
+		foreach ( $daily_traffic as $position => $day ) {
+			$this->assertSame( 27 === $position ? 3 : 0, $day['visits'], "`{$day['date']}` should have no visits, but the period's last day, which has 3." );
 			$this->assertSame( array( 83.6, 116.4 ), array( $day['expectedMin'], $day['expectedMax'] ), "`{$day['date']}` should have the expected range of a site with 100 visits a day." );
 		}
 	}

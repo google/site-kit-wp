@@ -170,16 +170,16 @@ class Typical_Traffic_AvailabilityTest extends TestCase {
 	 *
 	 * @param int $period_days The period's length in days.
 	 */
-	public function test_get__has_low_traffic_under_100_visits_per_28_days_over_the_last_56_days( $period_days ) {
-		// A year of 100 visits a day, then 199 visits over the last 56 days:
-		// 31 days of 4 visits and 25 days of 3.
+	public function test_get__has_low_traffic_under_3_visits_on_every_day_of_the_period( $period_days ) {
+		// A year of 100 visits a day, then 0, 1 or 2 visits on each day of the
+		// period.
 		$availability = Typical_Traffic_Availability::get(
-			new Period_Baseline( $this->get_rows_with_visits( '2026-09-15', array_merge( array_fill( 0, 365, 100 ), array_fill( 0, 31, 4 ), array_fill( 0, 25, 3 ) ) ) ),
+			new Period_Baseline( $this->get_rows_with_visits( '2026-09-15', array_merge( array_fill( 0, 365, 100 ), array_map( fn( $day ) => $day % 3, range( 1, $period_days ) ) ) ) ),
 			'2026-09-15',
 			$period_days
 		);
 
-		$this->assertTrue( $availability['low_traffic'], "A $period_days-day period should have low traffic with 199 visits over the last 56 days, whatever the history before them." );
+		$this->assertTrue( $availability['low_traffic'], "A $period_days-day period should have low traffic with under 3 visits on every day, whatever the history before it." );
 		$this->assertFalse( $availability['band_available'], "A $period_days-day period of a site with low traffic should have no band." );
 		$this->assertFalse( $availability['key_factors_available'], "A $period_days-day period of a site with low traffic should have no key factors." );
 		$this->assertFalse( $availability['insight_request_allowed'], "A $period_days-day period of a site with low traffic should get no insight request." );
@@ -193,16 +193,19 @@ class Typical_Traffic_AvailabilityTest extends TestCase {
 	 *
 	 * @param int $period_days The period's length in days.
 	 */
-	public function test_get__has_no_low_traffic_at_100_visits_per_28_days_over_the_last_56_days( $period_days ) {
-		// 200 visits over the last 56 days: 32 days of 4 visits and 24 of 3.
+	public function test_get__has_no_low_traffic_with_3_visits_on_a_day_of_the_period( $period_days ) {
+		// A year of 100 visits a day, then 2 visits on each day of the period
+		// but its first, which has 3.
 		$availability = Typical_Traffic_Availability::get(
-			new Period_Baseline( $this->get_rows_with_visits( '2026-09-15', array_merge( array_fill( 0, 365, 100 ), array_fill( 0, 32, 4 ), array_fill( 0, 24, 3 ) ) ) ),
+			new Period_Baseline( $this->get_rows_with_visits( '2026-09-15', array_merge( array_fill( 0, 365, 100 ), array( 3 ), array_fill( 0, $period_days - 1, 2 ) ) ) ),
 			'2026-09-15',
 			$period_days
 		);
 
-		$this->assertFalse( $availability['low_traffic'], "A $period_days-day period should not have low traffic with 200 visits over the last 56 days." );
+		$this->assertFalse( $availability['low_traffic'], "A $period_days-day period with 3 visits on one of its days should not have low traffic." );
 		$this->assertTrue( $availability['band_available'], "A $period_days-day period should have its band." );
+		$this->assertTrue( $availability['key_factors_available'], "A $period_days-day period should have its key factors." );
+		$this->assertTrue( $availability['insight_request_allowed'], "A $period_days-day period should get an insight request." );
 	}
 
 	public function data_period_lengths() {
@@ -213,42 +216,40 @@ class Typical_Traffic_AvailabilityTest extends TestCase {
 		);
 	}
 
-	public function test_get__has_no_low_traffic_for_a_drop_within_the_last_56_days() {
-		// 300 visits over the 28 days before the period, then none at all: the
-		// band should show the drop rather than give way to the notice.
+	public function test_get__reads_only_the_days_of_the_period() {
+		// A year of 1 visit a day, then 3 visits on each day of the period.
 		$availability = Typical_Traffic_Availability::get(
-			new Period_Baseline( $this->get_rows_with_visits( '2026-09-15', array_merge( array_fill( 0, 337, 100 ), array( 300 ), array_fill( 0, 27, 0 ), array_fill( 0, 28, 0 ) ) ) ),
+			new Period_Baseline( $this->get_rows_with_visits( '2026-09-15', array_merge( array_fill( 0, 365, 1 ), array_fill( 0, 28, 3 ) ) ) ),
 			'2026-09-15',
 			28
 		);
 
-		$this->assertFalse( $availability['low_traffic'], 'A site with 300 visits in the 28 days before a period without visits should not have low traffic.' );
-		$this->assertTrue( $availability['band_available'], 'The period should have its band, which shows the drop.' );
-		$this->assertTrue( $availability['key_factors_available'], 'The period should have its key factors, which show what dropped.' );
+		$this->assertFalse( $availability['low_traffic'], 'A period with 3 visits on every day should not have low traffic, whatever the days before it.' );
+		$this->assertTrue( $availability['band_available'], 'The period should have its band.' );
+		$this->assertTrue( $availability['key_factors_available'], 'The period should have its key factors.' );
 	}
 
 	/**
 	 * @dataProvider data_short_histories
 	 *
-	 * @param int  $visits      The visits over the 14 days of history.
+	 * @param int  $visits      The visits on each day of the history.
 	 * @param bool $low_traffic Whether the site has low traffic.
 	 */
-	public function test_get__measures_a_history_shorter_than_56_days_over_its_own_days( $visits, $low_traffic ) {
-		// 14 days of history, with every visit on its last day.
+	public function test_get__reads_a_period_that_starts_before_the_history_over_its_own_days( $visits, $low_traffic ) {
+		// 5 days of history in a 28-day period.
 		$availability = Typical_Traffic_Availability::get(
-			new Period_Baseline( $this->get_rows_with_visits( '2026-09-15', array_merge( array( 1 ), array_fill( 0, 12, 0 ), array( $visits - 1 ) ) ) ),
+			new Period_Baseline( $this->get_rows_with_visits( '2026-09-15', array_fill( 0, 5, $visits ) ) ),
 			'2026-09-15',
-			7
+			28
 		);
 
-		$this->assertSame( $low_traffic, $availability['low_traffic'], "$visits visits over 14 days should have low traffic only under 50, which is 100 per 28 days." );
-		$this->assertSame( ! $low_traffic, $availability['key_factors_available'], 'A 7-day period with 14 days of history should have its key factors unless the site has low traffic.' );
+		$this->assertSame( $low_traffic, $availability['low_traffic'], "$visits visits on each of the 5 days of history should have low traffic only under 3." );
 	}
 
 	public function data_short_histories() {
 		return array(
-			'49 visits' => array( 49, true ),
-			'50 visits' => array( 50, false ),
+			'2 visits a day' => array( 2, true ),
+			'3 visits a day' => array( 3, false ),
 		);
 	}
 

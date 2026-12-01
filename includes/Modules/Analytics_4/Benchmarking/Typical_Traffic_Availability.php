@@ -55,27 +55,12 @@ use DateTimeZone;
 class Typical_Traffic_Availability {
 
 	/**
-	 * The number of days, up to and including the period's last day, that the
-	 * low traffic state measures the site's traffic over: the last 8 weeks.
-	 *
-	 * The window doesn't depend on the period's length, so every period that
-	 * ends on a day gets the same answer, and a drop within a short period
-	 * doesn't hide the band that shows it.
+	 * The visits a day under which every day of the period must stay for the
+	 * site to have low traffic.
 	 *
 	 * @since n.e.x.t
 	 */
-	const LOW_TRAFFIC_DAYS = 56;
-
-	/**
-	 * The visits per 28 days under which a site has low traffic.
-	 *
-	 * This is the top of the service's lowest traffic tier, T0, in its
-	 * population evaluation. At this level, the floor of the band's margin
-	 * alone is 63 visits on a center of 100, so the band says little.
-	 *
-	 * @since n.e.x.t
-	 */
-	const LOW_TRAFFIC_VISITS_PER_28_DAYS = 100;
+	const LOW_TRAFFIC_VISITS_PER_DAY = 3;
 
 	/**
 	 * Gets which parts of the typical traffic view show for the period that
@@ -103,7 +88,7 @@ class Typical_Traffic_Availability {
 	 *     @type bool        $performance_insight_available Whether the insight's analysis shows: with the band and the request.
 	 *     @type bool        $last_year_available           Whether last year's two windows are in the history, so the band can mention the season.
 	 *     @type bool        $range_too_long                Whether the period is longer than 364 days, too long for the insight, which the service caps at 364 days. The service's rules don't have it.
-	 *     @type bool        $low_traffic                   Whether the site has too little traffic for the band, the key factor cards and the insight: under 100 visits per 28 days over the 56 days that end on the period's last day. The service's rules don't have it.
+	 *     @type bool        $low_traffic                   Whether the site has too little traffic for the band, the key factor cards and the insight: under 3 visits on every day of the period. The service's rules don't have it.
 	 * }
 	 */
 	public static function get( Period_Baseline $period_baseline, $end_date, $period_days ) {
@@ -111,7 +96,7 @@ class Typical_Traffic_Availability {
 		$history_days        = $period_baseline->get_history_days( $end_date );
 		$band_history_days   = Period_Baseline::get_min_band_history_days( $days );
 		$range_too_short     = $days < Insight_Request_Builder::MIN_PERIOD_DAYS;
-		$low_traffic         = self::is_low_traffic( $period_baseline, $end_date );
+		$low_traffic         = self::is_low_traffic( $period_baseline, $end_date, $days );
 		$band_available      = ! $low_traffic && $history_days >= $band_history_days;
 		$key_factors_history = 2 * $days;
 		$key_factors         = ! $low_traffic && ! $range_too_short && $history_days >= $key_factors_history;
@@ -147,27 +132,24 @@ class Typical_Traffic_Availability {
 	 * Checks whether a site has too little traffic for the band, the key factor
 	 * cards and the insight.
 	 *
-	 * The site's visits over the last `LOW_TRAFFIC_DAYS` days of its history up
-	 * to the period's last day, or over its whole history when it is shorter,
-	 * must average under `LOW_TRAFFIC_VISITS_PER_28_DAYS` per 28 days. A site
-	 * without history up to that day has no traffic to measure, so the parts
-	 * it waits for say so instead.
+	 * Every day of the period in the site's history must have fewer than
+	 * `LOW_TRAFFIC_VISITS_PER_DAY` visits. A site without history up to the
+	 * period's last day has no traffic to measure, so the parts it waits for
+	 * say so instead.
 	 *
 	 * @since n.e.x.t
 	 *
 	 * @param Period_Baseline $period_baseline The model of the site's daily series, from its first day with visits on.
 	 * @param string          $end_date        The period's last day, as `YYYY-MM-DD`.
+	 * @param int             $period_days     The period's length in days.
 	 * @return bool True when the site has low traffic, false otherwise.
 	 */
-	private static function is_low_traffic( Period_Baseline $period_baseline, $end_date ) {
-		$recent = $period_baseline->get_recent_visits( $end_date, self::LOW_TRAFFIC_DAYS );
-
-		if ( null === $recent ) {
+	private static function is_low_traffic( Period_Baseline $period_baseline, $end_date, $period_days ) {
+		$most_daily_visits = $period_baseline->get_most_daily_visits( $end_date, $period_days );
+		if ( null === $most_daily_visits ) {
 			return false;
 		}
 
-		// Whole numbers, so a site right at the threshold doesn't depend on
-		// how a division rounds.
-		return $recent['visits'] * 28 < self::LOW_TRAFFIC_VISITS_PER_28_DAYS * $recent['days'];
+		return $most_daily_visits < self::LOW_TRAFFIC_VISITS_PER_DAY;
 	}
 }
