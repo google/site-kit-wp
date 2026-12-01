@@ -97,3 +97,12 @@
 		margin-top: 28px;
 	}
 }
+
+// The color of the thumbs on a blue insight notice. The Site Goals notice and
+// the recent activity one share it, so both keep the same color.
+@mixin googlesitekit-insight-notice-thumbs {
+
+	.googlesitekit-thumbs-feedback__button.mdc-button {
+		@include mdc-button-ink-color( $c-blue-b-700 );
+	}
+}

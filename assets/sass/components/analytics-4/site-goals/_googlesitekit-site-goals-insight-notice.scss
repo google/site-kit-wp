@@ -57,9 +57,7 @@
 			}
 		}
 
-		.googlesitekit-thumbs-feedback__button.mdc-button {
-			@include mdc-button-ink-color( $c-blue-b-700 );
-		}
+		@include googlesitekit-insight-notice-thumbs;
 
 		.googlesitekit-feedback-menu {
 			inline-size: 456px;
