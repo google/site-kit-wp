@@ -52,6 +52,7 @@ import {
 } from '@/js/modules/analytics-4/components/traffic-overview/typicalReportOptions';
 import { getTypicalBreakdownRows } from '@/js/modules/analytics-4/components/traffic-overview/utils';
 import {
+	availabilityWithoutTraffic,
 	benchmarkingInsight,
 	provideBenchmarkingData,
 	provideBenchmarkingInsight,
@@ -1394,6 +1395,26 @@ describe( 'Typical Traffic Overview getTypicalTrafficOverviewPDFData', () => {
 			registry
 				.dispatch( MODULES_ANALYTICS_4 )
 				.receiveIsGatheringData( true );
+			registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.finishResolution( 'isGatheringData', [] );
+
+			const result = await getTypicalTrafficOverviewPDFData( {
+				registry,
+				dates: DATES,
+				signal: new AbortController().signal,
+			} );
+
+			expect( result.data?.typicalTraffic ).toBeUndefined();
+		} );
+
+		it( 'should leave out the typical traffic view when the site has no recorded traffic, as for a property Analytics has no data for yet, as the dashboard does', async () => {
+			// The property is past the days `isGatheringData()` waits for, but
+			// the benchmarking response finds no day with recorded traffic.
+			provideResponse( { availability: availabilityWithoutTraffic } );
+			registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.receiveIsGatheringData( false );
 			registry
 				.dispatch( MODULES_ANALYTICS_4 )
 				.finishResolution( 'isGatheringData', [] );

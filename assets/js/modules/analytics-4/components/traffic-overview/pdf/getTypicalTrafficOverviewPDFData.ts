@@ -51,6 +51,7 @@ import {
 	getTrafficOverviewVisits,
 	getTypicalBreakdownRows,
 	getTypicalTrafficLatestDate,
+	hasNoRecordedTraffic,
 	hasTypicalTrafficRange,
 } from '@/js/modules/analytics-4/components/traffic-overview/utils';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
@@ -348,8 +349,10 @@ function getLoadedInsight(
  * dashboard shows them.
  *
  * The dashboard leaves the key factors out while the property gathers data,
- * so the PDF does too. The check reads the state only once the dashboard has
- * resolved it, so the export sends no request for it.
+ * and while the site has no recorded traffic up to the end of the date range,
+ * as for a property that Analytics has no data for yet, so the PDF does too.
+ * The check reads the property's state only once the dashboard has resolved
+ * it, so the export sends no request for it.
  *
  * @since n.e.x.t
  *
@@ -358,7 +361,7 @@ function getLoadedInsight(
  * @param {Object} dates                The date range.
  * @param {string} dates.startDate      The first day of the date range.
  * @param {string} dates.endDate        The last day of the date range.
- * @return {(Object|undefined)} The parts of the typical traffic view, or `undefined` while the property gathers data.
+ * @return {(Object|undefined)} The parts of the typical traffic view, or `undefined` while the property gathers data or the site has no recorded traffic.
  */
 function getTypicalTraffic(
 	registry: GetPDFDataParams[ 'registry' ],
@@ -368,7 +371,10 @@ function getTypicalTraffic(
 	const { hasFinishedResolution, isGatheringData } =
 		registry.select( MODULES_ANALYTICS_4 );
 
-	if ( hasFinishedResolution( 'isGatheringData' ) && isGatheringData() ) {
+	if (
+		( hasFinishedResolution( 'isGatheringData' ) && isGatheringData() ) ||
+		hasNoRecordedTraffic( benchmarkingResponse )
+	) {
 		return undefined;
 	}
 

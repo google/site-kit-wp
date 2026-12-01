@@ -359,63 +359,6 @@ describe( 'getTypicalTrafficChartData', () => {
 		expect( hasVisits ).toBe( false );
 	} );
 
-	it( 'should draw a flat line at zero while the property is gathering data, even though the daily traffic has visits', () => {
-		const { chartData, hasVisits } = getTypicalTrafficChartData( {
-			dailyTraffic,
-			startDate: '2025-01-13',
-			endDate: '2025-01-16',
-			gatheringData: true,
-		} );
-
-		expect( chartData.slice( 1 ) ).toEqual( [
-			[ new Date( 2025, 0, 13 ), 0 ],
-			[ new Date( 2025, 0, 14 ), 0 ],
-			[ new Date( 2025, 0, 16 ), 0 ],
-		] );
-		expect( hasVisits ).toBe( false );
-	} );
-
-	it( 'should show a date label under every day except the first while the property is gathering data', () => {
-		const { ticks } = getTypicalTrafficChartData( {
-			startDate: '2025-01-10',
-			endDate: '2025-01-16',
-			gatheringData: true,
-		} );
-
-		expect( ticks ).toEqual( [
-			new Date( 2025, 0, 11 ),
-			new Date( 2025, 0, 12 ),
-			new Date( 2025, 0, 13 ),
-			new Date( 2025, 0, 14 ),
-			new Date( 2025, 0, 15 ),
-			new Date( 2025, 0, 16 ),
-		] );
-	} );
-
-	it( 'should space the date labels one day apart across a 90 day range while the property is gathering data', () => {
-		const { ticks } = getTypicalTrafficChartData( {
-			startDate: '2024-10-19',
-			endDate: '2025-01-16',
-			gatheringData: true,
-		} );
-
-		expect( ticks ).toHaveLength( 89 );
-		expect( ticks[ 0 ] ).toEqual( new Date( 2024, 9, 20 ) );
-		expect( ticks[ 88 ] ).toEqual( new Date( 2025, 0, 16 ) );
-
-		// Rounding absorbs the hour a daylight-saving change adds or removes.
-		const daysBetweenTicks = ticks
-			.slice( 1 )
-			.map( ( tick, index ) =>
-				Math.round(
-					( tick.getTime() - ticks[ index ].getTime() ) /
-						( DAY_IN_SECONDS * 1000 )
-				)
-			);
-
-		expect( daysBetweenTicks ).toEqual( Array( 88 ).fill( 1 ) );
-	} );
-
 	it( 'should add no column for the typical range or the published posts when the range has neither', () => {
 		const { chartData, hasTypicalTrafficRange, hasPublishedPosts } =
 			getTypicalTrafficChartData( {
@@ -658,38 +601,6 @@ describe( 'getTypicalTrafficChartData', () => {
 		} );
 
 		expect( chartData[ 0 ] ).toHaveLength( 2 );
-		expect( hasPublishedPosts ).toBe( false );
-	} );
-
-	it( 'should draw neither the typical range nor the published posts while the property is gathering data', () => {
-		const { chartData, days, hasTypicalTrafficRange, hasPublishedPosts } =
-			getTypicalTrafficChartData( {
-				// Every day has a typical range, and the flat line at zero plots
-				// `2025-01-13`, so the band and the post would land on it.
-				dailyTraffic: withBounds( [
-					[ 10, 30 ],
-					[ 10, 30 ],
-					[ 10, 30 ],
-					[ 10, 30 ],
-				] ),
-				startDate: '2025-01-13',
-				endDate: '2025-01-16',
-				gatheringData: true,
-				publishedPosts: [
-					{
-						date: '2025-01-13',
-						title: 'Ice cream is good for your health',
-					},
-				],
-			} );
-
-		expect( chartData[ 0 ] ).toHaveLength( 2 );
-		expect( days[ 0 ] ).toEqual( {
-			date: new Date( 2025, 0, 13 ),
-			visits: 0,
-			posts: [],
-		} );
-		expect( hasTypicalTrafficRange ).toBe( false );
 		expect( hasPublishedPosts ).toBe( false );
 	} );
 } );

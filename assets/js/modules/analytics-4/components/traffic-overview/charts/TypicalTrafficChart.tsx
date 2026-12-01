@@ -79,7 +79,7 @@ export interface TypicalTrafficChartProps {
 	dailyTraffic?: BenchmarkingDailyTrafficRow[];
 	/** Whether the daily traffic has arrived. */
 	loaded?: boolean;
-	/** Whether the Analytics property is still gathering data. */
+	/** Whether the panel shows its gathering-data state: while the Analytics property is gathering data, or Analytics has no data for it yet. There are no visits to plot then, so once the daily traffic has arrived, the chart leaves its place empty, as tall as the chart and its legend. */
 	gatheringData?: boolean;
 	/** The posts published in the selected range. The chart marks the day of each with a dot on the line. */
 	publishedPosts?: PublishedPost[];
@@ -110,6 +110,30 @@ const TypicalTrafficChart: FC< TypicalTrafficChartProps > = ( {
 		[]
 	);
 
+	const dayFormatter = useMemo(
+		() =>
+			new Intl.DateTimeFormat( getLocale(), {
+				year: 'numeric',
+				month: 'long',
+				day: 'numeric',
+			} ),
+		[]
+	);
+
+	// The tooltip keeps the hovered day in its own state: a render of the
+	// chart here would make Google Charts draw it again.
+	const postTooltipRef = useRef< PublishedPostTooltipHandle >( null );
+
+	// While the panel gathers data, there are no visits to plot, so the chart
+	// draws nothing, but keeps its place, as the design has it. It keeps its
+	// placeholder until the daily traffic arrives, so the sections arrive
+	// together.
+	if ( loaded && gatheringData ) {
+		return (
+			<div className="googlesitekit-traffic-overview__chart googlesitekit-traffic-overview__chart--gathering-data" />
+		);
+	}
+
 	const {
 		chartData,
 		days,
@@ -121,7 +145,6 @@ const TypicalTrafficChart: FC< TypicalTrafficChartProps > = ( {
 		dailyTraffic,
 		startDate,
 		endDate,
-		gatheringData,
 		publishedPosts,
 	} );
 
@@ -136,9 +159,7 @@ const TypicalTrafficChart: FC< TypicalTrafficChartProps > = ( {
 			// Without a view window, Google Charts pads the axis past the first
 			// and the last day, so the line and the band would stop short of
 			// the chart area's edges. The window runs from the first day the
-			// chart plots to the last, so they reach both edges. It also keeps
-			// the ticks while the property is gathering data, which
-			// `getChartOptions()` otherwise drops.
+			// chart plots to the last, so they reach both edges.
 			viewWindow: {
 				min: days[ 0 ]?.date,
 				max: days[ days.length - 1 ]?.date,
@@ -187,20 +208,6 @@ const TypicalTrafficChart: FC< TypicalTrafficChartProps > = ( {
 		endDate
 	);
 
-	const dayFormatter = useMemo(
-		() =>
-			new Intl.DateTimeFormat( getLocale(), {
-				year: 'numeric',
-				month: 'long',
-				day: 'numeric',
-			} ),
-		[]
-	);
-
-	// The tooltip keeps the hovered day in its own state: a render of the
-	// chart here would make Google Charts draw it again.
-	const postTooltipRef = useRef< PublishedPostTooltipHandle >( null );
-
 	function handleChartMouseOver(
 		{ row }: ChartMouseEvent,
 		{ chartWrapper }: ChartMouseEventContext
@@ -237,7 +244,6 @@ const TypicalTrafficChart: FC< TypicalTrafficChartProps > = ( {
 				// ends on the last full day.
 				startDate={ startDate }
 				endDate={ endDate }
-				gatheringData={ gatheringData }
 				height="256px"
 				loaded={ loaded }
 				loadingHeight="276px"
@@ -256,7 +262,6 @@ const TypicalTrafficChart: FC< TypicalTrafficChartProps > = ( {
 			</GoogleChart>
 			{ loaded && <TypicalChartLegend items={ legendItems } /> }
 			{ loaded &&
-				! gatheringData &&
 				days.map( ( { date, visits, typicalRange, posts } ) => (
 					<Fragment key={ getDateString( date ) }>
 						<VisuallyHidden>

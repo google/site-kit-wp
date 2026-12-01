@@ -520,7 +520,7 @@ describe( 'TrafficOverviewWidget', () => {
 		).toHaveTextContent( 'Source: Analytics' );
 	} );
 
-	it( 'should not head the visitor figures of the "Traffic overview" panel with "Traffic over time" on the main dashboard when the `typicalTraffic` feature flag is enabled', async () => {
+	it( 'should head the visitor figures of the "Traffic overview" panel with "Traffic over time" on the main dashboard when the `typicalTraffic` feature flag is enabled', async () => {
 		// With the key factors, the footer links to Search Console too.
 		registry
 			.dispatch( MODULES_SEARCH_CONSOLE )
@@ -541,8 +541,8 @@ describe( 'TrafficOverviewWidget', () => {
 		expect(
 			within(
 				screen.getByRole( 'tabpanel', { name: 'Traffic overview' } )
-			).queryByRole( 'heading', { name: 'Traffic over time' } )
-		).not.toBeInTheDocument();
+			).getByRole( 'heading', { name: 'Traffic over time' } )
+		).toBeInTheDocument();
 	} );
 
 	it( 'should render nothing when Analytics is not connected and the widget is on the entity dashboard', async () => {

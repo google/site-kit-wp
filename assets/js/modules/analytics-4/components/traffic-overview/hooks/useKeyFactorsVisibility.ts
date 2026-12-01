@@ -25,8 +25,10 @@ import useDashboardType, {
 	DASHBOARD_TYPE_MAIN,
 } from '@/js/hooks/useDashboardType';
 import { useFeature } from '@/js/hooks/useFeature';
+import { hasNoRecordedTraffic } from '@/js/modules/analytics-4/components/traffic-overview/utils';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
+import { DecodedBenchmarkingResponse } from '@/js/modules/analytics-4/utils/benchmarking/types';
 
 export interface KeyFactorsVisibility {
 	/**
@@ -45,13 +47,17 @@ export interface KeyFactorsVisibility {
  * The key factors describe the whole site, so the entity dashboard, which
  * shows one page, leaves them out. A property that is still gathering data has
  * none to show, so the panel shows their placeholders until that is known, and
- * then leaves them out.
+ * then leaves them out. So does a property that Analytics has no data for yet,
+ * once the benchmarking response says the site has no recorded traffic.
  *
  * @since n.e.x.t
  *
+ * @param {Object} [benchmarkingResponse] Optional. The benchmarking response for the selected range, or `undefined` while there is none.
  * @return {KeyFactorsVisibility} Whether the tab has the key factors, and whether its panel shows them.
  */
-export function useKeyFactorsVisibility(): KeyFactorsVisibility {
+export function useKeyFactorsVisibility(
+	benchmarkingResponse?: DecodedBenchmarkingResponse
+): KeyFactorsVisibility {
 	const typicalTrafficEnabled = useFeature( 'typicalTraffic' );
 	const isMainDashboard = useDashboardType() === DASHBOARD_TYPE_MAIN;
 
@@ -71,6 +77,9 @@ export function useKeyFactorsVisibility(): KeyFactorsVisibility {
 
 	return {
 		isAvailable,
-		isShown: isAvailable && ! isGatheringData,
+		isShown:
+			isAvailable &&
+			! isGatheringData &&
+			! hasNoRecordedTraffic( benchmarkingResponse ),
 	};
 }

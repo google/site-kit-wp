@@ -218,6 +218,59 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 			provideBenchmarkingResponse( registry );
 		} );
 
+		it.each( [
+			[ 'every part of the view', () => {} ],
+			[
+				'the low traffic warning',
+				() => {
+					const { startDate, endDate } =
+						getTypicalTrafficDateRange( registry );
+					const response = createBenchmarkingResponse(
+						startDate,
+						endDate
+					);
+
+					provideBenchmarkingResponse( registry, {
+						...response,
+						availability: {
+							...response.availability,
+							bandAvailable: false,
+							keyFactorsAvailable: false,
+							insightRequestAllowed: false,
+							performanceInsightAvailable: false,
+							lowTraffic: true,
+						},
+						keyFactors: [],
+					} );
+				},
+			],
+			[
+				'the "Gathering data…" notice',
+				() => {
+					registry
+						.dispatch( MODULES_ANALYTICS_4 )
+						.receiveIsGatheringData( true );
+				},
+			],
+		] )(
+			'should render the "Traffic over time" heading at the top of the summary, with %s under it',
+			async ( _, setUp ) => {
+				setUp();
+
+				const { container, getByRole, waitForRegistry } = renderPanel();
+
+				await waitForRegistry();
+
+				expect(
+					getByRole( 'heading', { name: 'Traffic over time' } )
+				).toBe(
+					container.querySelector(
+						'.googlesitekit-traffic-overview__summary'
+					)?.firstElementChild
+				);
+			}
+		);
+
 		it( 'marks the panel as a tab panel and names it using the content in the "Traffic overview" tab', async () => {
 			const { container, waitForRegistry } = renderPanel();
 
@@ -681,6 +734,18 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 				chart: 0,
 				breakdownRows: 0,
 			} );
+			// There are no visits to plot, so the chart draws nothing, but keeps
+			// its place, as tall as the chart, under the "Gathering data…" notice.
+			expect( getSectionClassNames( container ) ).toEqual( [
+				'googlesitekit-traffic-overview__summary',
+				'googlesitekit-traffic-overview__chart googlesitekit-traffic-overview__chart--gathering-data',
+				'googlesitekit-traffic-overview__breakdown',
+			] );
+			expect(
+				container.querySelector(
+					'.googlesitekit-traffic-overview__chart--gathering-data'
+				)
+			).toBeEmptyDOMElement();
 		} );
 
 		it( 'should render 0 unique visitors when the totals report shows no traffic', async () => {
@@ -1151,11 +1216,6 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 				},
 				'We’re still learning what’s usual for your site. Check back on February 7, 2025 to see your biggest traffic shifts, and on April 3, 2025 to see your typical traffic range.',
 			],
-			[
-				'the site has no recorded traffic',
-				availabilityWithoutTraffic,
-				'There isn’t enough traffic history for a typical traffic range on these dates, and there’s no previous period to compare to.',
-			],
 		] )(
 			'should say when the key factors and the typical traffic range will show, in one notice above the visitor figures, and leave out the key factors, when the benchmarking response has neither for the selected range, as when %s',
 			async ( _, availability, notice ) => {
@@ -1206,6 +1266,45 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 				).not.toBeInTheDocument();
 			}
 		);
+
+		it( 'should render the gathering-data state, with no notice or key factors and an empty chart, when the site has no recorded traffic, as for a property Analytics has no data for yet', async () => {
+			// The property is past the days `isGatheringData()` waits for, but
+			// the benchmarking response finds no day with recorded traffic up
+			// to the end of the selected range.
+			provideBenchmarkingResponse(
+				registry,
+				createResponse( {
+					availability: availabilityWithoutTraffic,
+					keyFactors: [],
+				} )
+			);
+
+			const {
+				container,
+				getAllByText,
+				getByText,
+				queryByText,
+				waitForRegistry,
+			} = renderPanel();
+
+			await waitForRegistry();
+
+			expect( getByText( 'Gathering data…' ) ).toBeInTheDocument();
+			expect(
+				getAllByText( 'We’re still collecting data' )
+			).toHaveLength( 3 );
+			expect(
+				queryByText( /There isn’t enough traffic history/ )
+			).not.toBeInTheDocument();
+			expect(
+				container.querySelector( '.googlesitekit-notice' )
+			).not.toBeInTheDocument();
+			expect( getSectionClassNames( container ) ).toEqual( [
+				'googlesitekit-traffic-overview__summary',
+				'googlesitekit-traffic-overview__chart googlesitekit-traffic-overview__chart--gathering-data',
+				'googlesitekit-traffic-overview__breakdown',
+			] );
+		} );
 
 		it( 'should ask for a date range that ends on or after the day of each part when the selected range ends in the past, whether the day has passed or not', async () => {
 			// With recorded traffic from `2024-12-08` on, the 28 days that
@@ -2049,20 +2148,6 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 				'Published post',
 			] );
 		} );
-
-		it( 'should draw neither while the property is gathering data', async () => {
-			registry
-				.dispatch( MODULES_ANALYTICS_4 )
-				.receiveIsGatheringData( true );
-
-			const { container, waitForRegistry } = renderPanel();
-
-			await waitForRegistry();
-
-			expect( getLegendLabels( container ) ).toEqual( [
-				'Last 28 days traffic',
-			] );
-		} );
 	} );
 
 	describe( 'traffic insight', () => {
@@ -2120,6 +2205,9 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 					( { className } ) => className
 				)
 			).toEqual( [
+				expect.stringContaining(
+					'googlesitekit-traffic-overview__summary-heading'
+				),
 				'googlesitekit-traffic-overview__insight-notice googlesitekit-traffic-overview__traffic-insight',
 				'googlesitekit-traffic-overview__total-visitors',
 			] );
@@ -2235,11 +2323,15 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 					( { className } ) => className
 				)
 			).toEqual( [
+				expect.stringContaining(
+					'googlesitekit-traffic-overview__summary-heading'
+				),
 				'googlesitekit-notice-container',
 				'googlesitekit-traffic-overview__total-visitors',
 			] );
 			expect(
-				summary.firstElementChild?.querySelector(
+				// The heading leads the summary, and the notice follows it.
+				summary.children[ 1 ]?.querySelector(
 					'.googlesitekit-traffic-overview__availability-notice'
 				)
 			).toHaveTextContent(
@@ -2300,11 +2392,15 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 					( { className } ) => className
 				)
 			).toEqual( [
+				expect.stringContaining(
+					'googlesitekit-traffic-overview__summary-heading'
+				),
 				'googlesitekit-notice-container',
 				'googlesitekit-traffic-overview__total-visitors',
 			] );
 			expect(
-				summary.firstElementChild?.querySelector(
+				// The heading leads the summary, and the notice follows it.
+				summary.children[ 1 ]?.querySelector(
 					'.googlesitekit-notice--warning.googlesitekit-traffic-overview__low-traffic-notice'
 				)
 			).toHaveTextContent(

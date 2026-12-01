@@ -74,6 +74,7 @@ import { getDailyVisitsReportArgs } from '@/js/modules/analytics-4/components/tr
 import { PLACEHOLDER_KEY_FACTORS_INSIGHT } from '@/js/modules/analytics-4/components/traffic-overview/utils';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import {
+	availabilityWithoutTraffic,
 	benchmarkingInsight,
 	provideBenchmarkingInsight,
 } from '@/js/modules/analytics-4/datastore/__factories__/benchmarking';
@@ -516,6 +517,73 @@ TypicalTrafficLowTraffic.parameters = {
 };
 TypicalTrafficLowTraffic.scenario = {
 	readySelector: '[id^="googlesitekit-chart-"] svg',
+};
+
+/**
+ * The Analytics property is still gathering data. Under the "Traffic over
+ * time" heading, the panel shows the "Gathering data…" notice in place of the
+ * visitor figures, keeps the chart's place empty, leaves out the notices and
+ * the key factors, and says "We’re still collecting data" in each breakdown
+ * column, as the design's Gathering data state has them.
+ */
+export const TypicalTrafficGatheringData = Template.bind(
+	{}
+) as Story< TrafficOverviewWidgetStoryProps >;
+TypicalTrafficGatheringData.storyName =
+	'Typical Traffic, Gathering Data (typicalTraffic enabled)';
+TypicalTrafficGatheringData.args = {
+	setupRegistry: ( registry: WPDataRegistry ) => {
+		typicalTrafficSetup( registry );
+		provideTypicalTrafficOverviewReports( registry );
+		provideBenchmarkingResponse( registry );
+		registry.dispatch( MODULES_ANALYTICS_4 ).receiveIsGatheringData( true );
+	},
+};
+TypicalTrafficGatheringData.parameters = {
+	features: [ 'typicalTraffic' ],
+};
+TypicalTrafficGatheringData.scenario = {
+	viewport: 'large',
+};
+
+/**
+ * Analytics has no data for the property yet, though the property is past the
+ * days `isGatheringData()` waits for: the benchmarking response finds no day
+ * with recorded traffic. The panel shows the same gathering-data state as
+ * `TypicalTrafficGatheringData`, so this story sets no `scenario` and runs no
+ * visual check of its own.
+ */
+export const TypicalTrafficNoRecordedTraffic = Template.bind(
+	{}
+) as Story< TrafficOverviewWidgetStoryProps >;
+TypicalTrafficNoRecordedTraffic.storyName =
+	'Typical Traffic, No Recorded Traffic (typicalTraffic enabled)';
+TypicalTrafficNoRecordedTraffic.args = {
+	setupRegistry: ( registry: WPDataRegistry ) => {
+		typicalTrafficSetup( registry );
+		provideTypicalTrafficOverviewReports( registry );
+
+		const { startDate, endDate } = getTypicalTrafficDateRange( registry );
+		const response = createBenchmarkingResponse( startDate, endDate );
+
+		provideBenchmarkingResponse( registry, {
+			...response,
+			visits: { current: 0, previous: 0 },
+			dailyTraffic: response.dailyTraffic.map( ( day ) => ( {
+				...day,
+				visits: 0,
+				expectedMin: null,
+				expectedMax: null,
+			} ) ),
+			availability: availabilityWithoutTraffic,
+			bandReferenceDays: null,
+			keyFactors: [],
+			contentMarkers: [],
+		} );
+	},
+};
+TypicalTrafficNoRecordedTraffic.parameters = {
+	features: [ 'typicalTraffic' ],
 };
 
 /**

@@ -25,44 +25,32 @@ import { FC } from 'react';
  * WordPress dependencies
  */
 import { Fragment } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
 
 /**
  * Internal dependencies
  */
-import { Select, useInViewSelect } from 'googlesitekit-data';
 import ReportError from '@/js/components/ReportError';
-import Typography from '@/js/components/Typography';
-import { SIZE_MEDIUM, TYPE_TITLE } from '@/js/components/Typography/constants';
-import useCanViewSharedModule from '@/js/hooks/useCanViewSharedModule';
 import TypicalTrafficBreakdown from '@/js/modules/analytics-4/components/traffic-overview/breakdown/TypicalTrafficBreakdown';
 import TypicalTrafficChart from '@/js/modules/analytics-4/components/traffic-overview/charts/TypicalTrafficChart';
+import TrafficOverTimeHeading from '@/js/modules/analytics-4/components/traffic-overview/components/TrafficOverTimeHeading';
 import TypicalTotalVisitors from '@/js/modules/analytics-4/components/traffic-overview/components/TypicalTotalVisitors';
 import { TRAFFIC_OVERVIEW_TAB_ID } from '@/js/modules/analytics-4/components/traffic-overview/constants';
 import { useEntityTrafficReports } from '@/js/modules/analytics-4/components/traffic-overview/hooks/useEntityTrafficReports';
 import { useTypicalTrafficDateRange } from '@/js/modules/analytics-4/components/traffic-overview/hooks/useTypicalTrafficDateRange';
+import { useTypicalTrafficGatheringData } from '@/js/modules/analytics-4/components/traffic-overview/hooks/useTypicalTrafficGatheringData';
 import {
 	getDailyTrafficFromReport,
 	getMetricValue,
 } from '@/js/modules/analytics-4/components/traffic-overview/utils';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
-import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 
 const EntityTypicalTrafficOverviewPanel: FC = () => {
 	const { totalsReport, dailyVisitsReport, breakdownValues, loaded, errors } =
 		useEntityTrafficReports();
 
-	const canViewSharedAnalytics4 = useCanViewSharedModule(
-		MODULE_SLUG_ANALYTICS_4
-	);
-
-	const isGatheringData = useInViewSelect< boolean | undefined >(
-		( select: Select ) =>
-			canViewSharedAnalytics4
-				? select( MODULES_ANALYTICS_4 ).isGatheringData()
-				: undefined,
-		[ canViewSharedAnalytics4 ]
-	);
+	// The panel requests no benchmarking response, so it shows its
+	// gathering-data state only while the property is gathering data.
+	const isGatheringData = useTypicalTrafficGatheringData();
 
 	// The typical traffic view ends its ranges on the last full day.
 	const { startDate, endDate } = useTypicalTrafficDateRange();
@@ -84,14 +72,7 @@ const EntityTypicalTrafficOverviewPanel: FC = () => {
 			{ errors.length === 0 && (
 				<Fragment>
 					<div className="googlesitekit-traffic-overview__summary">
-						<Typography
-							as="h3"
-							type={ TYPE_TITLE }
-							size={ SIZE_MEDIUM }
-							className="googlesitekit-traffic-overview__summary-heading"
-						>
-							{ __( 'Traffic over time', 'google-site-kit' ) }
-						</Typography>
+						<TrafficOverTimeHeading />
 						<TypicalTotalVisitors
 							report={ totalsReport }
 							// The panel reads no visits over the range before,
@@ -112,6 +93,8 @@ const EntityTypicalTrafficOverviewPanel: FC = () => {
 							endDate
 						) }
 						loaded={ ! isLoading }
+						// While the property gathers data, the chart has no
+						// visits to plot, so it renders nothing.
 						gatheringData={ isGatheringData }
 					/>
 					<TypicalTrafficBreakdown

@@ -357,8 +357,6 @@ export interface TypicalTrafficChartDataOptions {
 	startDate: string;
 	/** The last day of the selected range, as `YYYY-MM-DD`. */
 	endDate: string;
-	/** Whether the Analytics property is still gathering data. */
-	gatheringData?: boolean;
 	/** The posts published in the selected range. */
 	publishedPosts?: PublishedPost[];
 }
@@ -562,7 +560,6 @@ export function getTrafficChartData( {
  * @param {Array.<Object>} [options.dailyTraffic]   Optional. The visits on each day of the range, oldest first, each with the bounds of the day's typical range, or null bounds on a day without one.
  * @param {string}         options.startDate        The range's first day, as `YYYY-MM-DD`.
  * @param {string}         options.endDate          The range's last day, as `YYYY-MM-DD`.
- * @param {boolean}        [options.gatheringData]  Optional. Whether the property is still gathering data.
  * @param {Array.<Object>} [options.publishedPosts] Optional. The posts published in the range.
  * @return {Object} The chart table, the plotted days, the days the axis shows a date label under, and what the range has.
  */
@@ -570,15 +567,13 @@ export function getTypicalTrafficChartData( {
 	dailyTraffic = [],
 	startDate,
 	endDate,
-	gatheringData = false,
 	publishedPosts = [],
 }: TypicalTrafficChartDataOptions ): TypicalTrafficChartData {
 	const postsByDate = groupBy( publishedPosts, 'date' );
 
-	// A property still gathering data shows no visits, so the chart draws a
-	// flat line at zero whatever the daily traffic holds, with no typical range
-	// to compare it with and no posts to mark on it.
-	const plotsDailyTraffic = ! gatheringData && dailyTraffic.length > 0;
+	// Without daily traffic, the chart draws a flat line at zero, with no
+	// typical range to compare it with and no posts to mark on it.
+	const plotsDailyTraffic = dailyTraffic.length > 0;
 
 	// The band covers the whole range or none of it, so the chart draws it only
 	// when every day has a typical range.
@@ -652,11 +647,7 @@ export function getTypicalTrafficChartData( {
 		days,
 		// Google Charts hides the first day's label against the edge of the
 		// chart area, so the labels start on the second day.
-		ticks: gatheringData
-			? getDailyTicks( startDate, endDate )
-			: days.slice( 1 ).map( ( { date } ) => date ),
-		// While the property is gathering data, every day the chart plots is
-		// at zero.
+		ticks: days.slice( 1 ).map( ( { date } ) => date ),
 		hasVisits: days.some( ( { visits } ) => visits > 0 ),
 		hasTypicalTrafficRange,
 		hasPublishedPosts,

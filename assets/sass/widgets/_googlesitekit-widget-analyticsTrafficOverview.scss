@@ -324,6 +324,23 @@ $traffic-overview-column-gap: 42px;
 			margin-top: 38px;
 		}
 
+		// While the panel gathers data, the chart draws nothing, but keeps its
+		// place, as tall as its placeholder, which covers the chart and its
+		// legend.
+		.googlesitekit-traffic-overview__chart--gathering-data {
+			height: 276px;
+		}
+
+		// The design keeps the heading, the figures and the chart in a 407px
+		// block in this state, and puts the breakdown 108px under it. The
+		// "Gathering data…" notice is shorter than the figures, so the
+		// breakdown sits further under the empty chart than under a drawn one,
+		// 470px under the notice, as in the design.
+		.googlesitekit-traffic-overview__chart--gathering-data
+			+ .googlesitekit-traffic-overview__breakdown {
+			margin-top: 124px;
+		}
+
 		// Google Charts gives the typical traffic range's area a hover of its
 		// own, with no tooltip, so a day's tooltip wouldn't open over the band.
 		// The band lets the pointer through to the chart area instead.

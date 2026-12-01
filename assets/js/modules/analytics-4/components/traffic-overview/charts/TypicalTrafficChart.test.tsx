@@ -25,10 +25,8 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
  * Internal dependencies
  */
 import GoogleChart from '@/js/components/GoogleChart';
-import { getChartOptions } from '@/js/components/GoogleChart/utils';
 import { VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY } from '@/js/googlesitekit/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
-import { BREAKPOINT_DESKTOP } from '@/js/hooks/useBreakpoint';
 import { PUBLISHED_POST_POINT_STYLE } from '@/js/modules/analytics-4/components/traffic-overview/utils';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
@@ -439,73 +437,33 @@ describe( 'TypicalTrafficChart', () => {
 		).toHaveLength( 0 );
 	} );
 
-	it( 'should draw a flat line at zero while the property is gathering data, even though the daily traffic has visits', async () => {
-		render(
+	it( 'should draw nothing while the panel gathers data, even though the daily traffic has visits, and keep its place empty', async () => {
+		const { container, waitForRegistry } = render(
 			<TypicalTrafficChart dailyTraffic={ dailyTraffic } gatheringData />,
-			{
-				registry,
-			}
+			{ registry }
 		);
 
-		const { data, options } = await getLastChartProps();
+		await waitForRegistry();
 
-		expect( data.slice( 1 ) ).toEqual( [
-			[ new Date( 2025, 0, 14 ), 0 ],
-			[ new Date( 2025, 0, 15 ), 0 ],
-			[ new Date( 2025, 0, 16 ), 0 ],
-		] );
-		expect( options.vAxis.viewWindow ).toEqual( { min: 0, max: 100 } );
+		const chart = container.firstElementChild;
+
+		expect( mockGoogleChart ).not.toHaveBeenCalled();
+		// The panel's styles give the empty place the chart's height.
+		expect( chart ).toHaveClass(
+			'googlesitekit-traffic-overview__chart',
+			'googlesitekit-traffic-overview__chart--gathering-data'
+		);
+		expect( chart ).toBeEmptyDOMElement();
 	} );
 
-	it( 'should label every day of the range while the property is gathering data', async () => {
-		registry.dispatch( CORE_USER ).setDateRange( 'last-7-days' );
-
-		render(
-			<TypicalTrafficChart dailyTraffic={ dailyTraffic } gatheringData />,
-			{
-				registry,
-			}
-		);
-
-		const { options } = await getLastChartProps();
-
-		expect( options.hAxis.viewWindow ).toEqual( {
-			min: new Date( 2025, 0, 10 ),
-			max: new Date( 2025, 0, 16 ),
+	it( 'should keep its placeholder while the daily traffic loads, even while the panel gathers data', async () => {
+		render( <TypicalTrafficChart loaded={ false } gatheringData />, {
+			registry,
 		} );
-		expect( options.hAxis.ticks ).toEqual( [
-			new Date( 2025, 0, 11 ),
-			new Date( 2025, 0, 12 ),
-			new Date( 2025, 0, 13 ),
-			new Date( 2025, 0, 14 ),
-			new Date( 2025, 0, 15 ),
-			new Date( 2025, 0, 16 ),
-		] );
-	} );
 
-	it( 'should keep the date labels once the chart has extended the options for the gathering-data state', async () => {
-		registry.dispatch( CORE_USER ).setDateRange( 'last-7-days' );
+		const { loaded } = await getLastChartProps();
 
-		render(
-			<TypicalTrafficChart dailyTraffic={ dailyTraffic } gatheringData />,
-			{
-				registry,
-			}
-		);
-
-		const { options } = await getLastChartProps();
-
-		// `getChartOptions()` lives in a JavaScript module, so its return type
-		// is `Object`.
-		const { hAxis } = getChartOptions( options, {
-			gatheringData: true,
-			chartType: 'LineChart',
-			startDate: '2025-01-10',
-			endDate: '2025-01-16',
-			breakpoint: BREAKPOINT_DESKTOP,
-		} ) as { hAxis: { ticks?: Date[] } };
-
-		expect( hAxis.ticks ).toEqual( options.hAxis.ticks );
+		expect( loaded ).toBe( false );
 	} );
 
 	it( 'should run the horizontal axis from the first day it plots to the last, so the line reaches both edges of the chart area', async () => {
@@ -519,22 +477,6 @@ describe( 'TypicalTrafficChart', () => {
 			min: new Date( 2025, 0, 14 ),
 			max: new Date( 2025, 0, 16 ),
 		} );
-	} );
-
-	it( 'reads no day to a screen reader while the property is gathering data', async () => {
-		const { container, waitForRegistry } = render(
-			<TypicalTrafficChart dailyTraffic={ dailyTraffic } gatheringData />,
-			{ registry }
-		);
-
-		await waitForRegistry();
-
-		const { gatheringData } = await getLastChartProps();
-
-		expect( gatheringData ).toBe( true );
-		expect(
-			container.querySelectorAll( '.screen-reader-text' )
-		).toHaveLength( 0 );
 	} );
 
 	it( 'sizes the placeholder to cover the chart and its legend', async () => {
@@ -555,19 +497,6 @@ describe( 'TypicalTrafficChart', () => {
 		await waitForRegistry();
 
 		expect( queryByRole( 'listitem' ) ).not.toBeInTheDocument();
-	} );
-
-	it( 'shows the legend while the property is gathering data', async () => {
-		const { getByRole, waitForRegistry } = render(
-			<TypicalTrafficChart dailyTraffic={ dailyTraffic } gatheringData />,
-			{ registry }
-		);
-
-		await waitForRegistry();
-
-		expect( getByRole( 'listitem' ) ).toHaveTextContent(
-			'Last 3 days traffic'
-		);
 	} );
 
 	it( 'gives the chart no click handler', async () => {
@@ -859,34 +788,6 @@ describe( 'TypicalTrafficChart', () => {
 				'January 15, 2025: 14 visits',
 				'January 16, 2025: 3 visits',
 			] );
-		} );
-
-		it( 'should draw neither the typical range nor the posts, nor list them in the legend, while the property is gathering data', async () => {
-			const { container, getAllByRole, waitForRegistry } = render(
-				<TypicalTrafficChart
-					dailyTraffic={ dailyTraffic.map( ( day ) => ( {
-						...day,
-						expectedMin: 10,
-						expectedMax: 30,
-					} ) ) }
-					publishedPosts={ [
-						{
-							date: '2025-01-14',
-							title: 'Ice cream is good for your health',
-						},
-					] }
-					gatheringData
-				/>,
-				{ registry }
-			);
-
-			await waitForRegistry();
-
-			const { data } = await getLastChartProps();
-
-			expect( data[ 0 ] ).toHaveLength( 2 );
-			expect( getAllByRole( 'listitem' ) ).toHaveLength( 1 );
-			expect( getScreenReaderLines( container ) ).toEqual( [] );
 		} );
 	} );
 

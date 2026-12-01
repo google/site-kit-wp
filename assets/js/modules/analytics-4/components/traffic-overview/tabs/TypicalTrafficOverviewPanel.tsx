@@ -29,15 +29,15 @@ import { Fragment } from '@wordpress/element';
 /**
  * Internal dependencies
  */
-import { Select, useInViewSelect, useSelect } from 'googlesitekit-data';
+import { Select, useSelect } from 'googlesitekit-data';
 import ReportError from '@/js/components/ReportError';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
-import useCanViewSharedModule from '@/js/hooks/useCanViewSharedModule';
 import { useFeature } from '@/js/hooks/useFeature';
 import TypicalTrafficBreakdown from '@/js/modules/analytics-4/components/traffic-overview/breakdown/TypicalTrafficBreakdown';
 import TypicalTrafficChart from '@/js/modules/analytics-4/components/traffic-overview/charts/TypicalTrafficChart';
 import TrafficInsightNotice from '@/js/modules/analytics-4/components/traffic-overview/components/TrafficInsightNotice';
 import TrafficInsightResetNotice from '@/js/modules/analytics-4/components/traffic-overview/components/TrafficInsightResetNotice';
+import TrafficOverTimeHeading from '@/js/modules/analytics-4/components/traffic-overview/components/TrafficOverTimeHeading';
 import TypicalTotalVisitors from '@/js/modules/analytics-4/components/traffic-overview/components/TypicalTotalVisitors';
 import TypicalTrafficAvailabilityNotice from '@/js/modules/analytics-4/components/traffic-overview/components/TypicalTrafficAvailabilityNotice';
 import { TRAFFIC_OVERVIEW_TAB_ID } from '@/js/modules/analytics-4/components/traffic-overview/constants';
@@ -45,6 +45,7 @@ import KeyFactors from '@/js/modules/analytics-4/components/traffic-overview/fac
 import { useBenchmarkingInsight } from '@/js/modules/analytics-4/components/traffic-overview/hooks/useBenchmarkingInsight';
 import { useKeyFactorsVisibility } from '@/js/modules/analytics-4/components/traffic-overview/hooks/useKeyFactorsVisibility';
 import { useTypicalTrafficDateRange } from '@/js/modules/analytics-4/components/traffic-overview/hooks/useTypicalTrafficDateRange';
+import { useTypicalTrafficGatheringData } from '@/js/modules/analytics-4/components/traffic-overview/hooks/useTypicalTrafficGatheringData';
 import { useTypicalTrafficOverviewReports } from '@/js/modules/analytics-4/components/traffic-overview/hooks/useTypicalTrafficOverviewReports';
 import {
 	getPublishedPosts,
@@ -52,7 +53,6 @@ import {
 	getTypicalTrafficAvailability,
 } from '@/js/modules/analytics-4/components/traffic-overview/utils';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
-import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 
 const TypicalTrafficOverviewPanel: FC = () => {
 	const {
@@ -66,19 +66,14 @@ const TypicalTrafficOverviewPanel: FC = () => {
 		retryBenchmarkingData,
 	} = useTypicalTrafficOverviewReports();
 
-	const canViewSharedAnalytics4 = useCanViewSharedModule(
-		MODULE_SLUG_ANALYTICS_4
-	);
+	// The panel shows its gathering-data state while the property is gathering
+	// data, and also while Analytics has no data for it yet, as the
+	// benchmarking response says.
+	const isGatheringData =
+		useTypicalTrafficGatheringData( benchmarkingResponse );
 
-	const isGatheringData = useInViewSelect< boolean | undefined >(
-		( select: Select ) =>
-			canViewSharedAnalytics4
-				? select( MODULES_ANALYTICS_4 ).isGatheringData()
-				: undefined,
-		[ canViewSharedAnalytics4 ]
-	);
-
-	const { isShown: isKeyFactorsShown } = useKeyFactorsVisibility();
+	const { isShown: isKeyFactorsShown } =
+		useKeyFactorsVisibility( benchmarkingResponse );
 	const trafficInsightsEnabled = useFeature( 'trafficInsights' );
 
 	// A failed benchmarking request takes only the parts that the response
@@ -174,6 +169,7 @@ const TypicalTrafficOverviewPanel: FC = () => {
 			) : (
 				<Fragment>
 					<div className="googlesitekit-traffic-overview__summary">
+						<TrafficOverTimeHeading />
 						<TrafficInsightResetNotice
 							// When the service has no record of the site,
 							// neither insight comes until Site Kit is reset
@@ -211,6 +207,8 @@ const TypicalTrafficOverviewPanel: FC = () => {
 					<TypicalTrafficChart
 						dailyTraffic={ dailyTraffic }
 						loaded={ ! isLoading }
+						// While the panel gathers data, the chart has no
+						// visits to plot, so it renders nothing.
 						gatheringData={ isGatheringData }
 						// The posts published in the range that brought it the
 						// most visits, as the benchmarking response ranks them.

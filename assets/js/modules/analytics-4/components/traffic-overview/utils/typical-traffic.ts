@@ -122,6 +122,32 @@ export function getTypicalTrafficAvailability(
 }
 
 /**
+ * Checks whether the benchmarking response says the site has no recorded
+ * traffic up to the end of the selected date range, as for a property that
+ * Analytics has no data for yet.
+ *
+ * The server counts the days each part of the typical traffic view waits for
+ * from the site's first day with recorded traffic, so the response has both
+ * days or neither, and neither only without such a day.
+ *
+ * @since n.e.x.t
+ *
+ * @param {Object} [benchmarkingResponse] Optional. The benchmarking response for the selected date range, or `undefined` while there is none.
+ * @return {boolean} `true` when the response has arrived without a day for either part, otherwise `false`.
+ */
+export function hasNoRecordedTraffic(
+	benchmarkingResponse?: DecodedBenchmarkingResponse
+): boolean {
+	const availability = benchmarkingResponse?.availability;
+
+	return (
+		!! availability &&
+		availability.bandAvailableFrom === null &&
+		availability.keyFactorsAvailableFrom === null
+	);
+}
+
+/**
  * Gets the visits on each day of the selected range from the daily visits
  * report, in the shape the Typical Traffic Overview chart plots.
  *

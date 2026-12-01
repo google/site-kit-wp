@@ -30,6 +30,7 @@ import {
 	getTypicalTrafficAvailabilityText,
 	getTypicalTrafficRangeWaitingText,
 	getTypicalTrafficWaitingText,
+	hasNoRecordedTraffic,
 	hasTypicalTrafficRange,
 } from './typical-traffic';
 
@@ -107,6 +108,58 @@ function createDailyVisitsReport( days: Array< [ string, number ] > ): Report {
 		} ) ),
 	};
 }
+
+describe( 'hasNoRecordedTraffic', () => {
+	const response = createBenchmarkingResponse( '2025-01-09', '2025-02-05' );
+
+	it( 'should find recorded traffic while there is no benchmarking response', () => {
+		expect( hasNoRecordedTraffic( undefined ) ).toBe( false );
+	} );
+
+	it( 'should find no recorded traffic when the response has no day for either part', () => {
+		expect(
+			hasNoRecordedTraffic( {
+				...response,
+				availability: {
+					...response.availability,
+					bandAvailable: false,
+					bandAvailableFrom: null,
+					keyFactorsAvailable: false,
+					keyFactorsAvailableFrom: null,
+				},
+			} )
+		).toBe( true );
+	} );
+
+	it( 'should find recorded traffic when the response has the days of both parts, even though the range has neither part yet', () => {
+		expect(
+			hasNoRecordedTraffic( {
+				...response,
+				availability: {
+					...response.availability,
+					bandAvailable: false,
+					bandAvailableFrom: '2025-04-02',
+					keyFactorsAvailable: false,
+					keyFactorsAvailableFrom: '2025-02-06',
+				},
+			} )
+		).toBe( false );
+	} );
+
+	it( 'should find recorded traffic for a site with low traffic', () => {
+		expect(
+			hasNoRecordedTraffic( {
+				...response,
+				availability: {
+					...response.availability,
+					bandAvailable: false,
+					keyFactorsAvailable: false,
+					lowTraffic: true,
+				},
+			} )
+		).toBe( false );
+	} );
+} );
 
 describe( 'getDailyTrafficFromReport', () => {
 	it( 'should return a row for each day of the range, oldest first, with the visits of the report and no typical range', () => {

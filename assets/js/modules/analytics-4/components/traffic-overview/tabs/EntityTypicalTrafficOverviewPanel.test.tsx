@@ -540,7 +540,8 @@ describe( 'EntityTypicalTrafficOverviewPanel', () => {
 		registry.dispatch( MODULES_ANALYTICS_4 ).receiveIsGatheringData( true );
 		provideReports();
 
-		const { getAllByText, getByText, waitForRegistry } = renderPanel();
+		const { container, getAllByText, getByText, waitForRegistry } =
+			renderPanel();
 
 		await waitForRegistry();
 
@@ -548,6 +549,18 @@ describe( 'EntityTypicalTrafficOverviewPanel', () => {
 		expect( getAllByText( 'We’re still collecting data' ) ).toHaveLength(
 			3
 		);
+		// There are no visits to plot, so the chart draws nothing, but keeps
+		// its place, as tall as the chart, under the "Gathering data…" notice.
+		expect( getSectionClassNames( container ) ).toEqual( [
+			'googlesitekit-traffic-overview__summary',
+			'googlesitekit-traffic-overview__chart googlesitekit-traffic-overview__chart--gathering-data',
+			'googlesitekit-traffic-overview__breakdown',
+		] );
+		expect(
+			container.querySelector(
+				'.googlesitekit-traffic-overview__chart--gathering-data'
+			)
+		).toBeEmptyDOMElement();
 	} );
 
 	it( 'should render placeholders and request no report for a view-only user who cannot view Analytics', async () => {

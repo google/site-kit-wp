@@ -81,8 +81,6 @@ interface TypicalTrafficChartStoryProps {
 	dailyTraffic: BenchmarkingDailyTrafficRow[];
 	/** Sets the registry state before the story renders. */
 	setupRegistry: ( registry: WPDataRegistry ) => void;
-	/** Whether the Analytics property is still gathering data. */
-	gatheringData?: boolean;
 	/** The posts published in the range. */
 	publishedPosts?: PublishedPost[];
 	/** The number of days of traffic the band is fitted on, which its tooltip names in weeks. */
@@ -92,7 +90,6 @@ interface TypicalTrafficChartStoryProps {
 function Template( {
 	dailyTraffic: storyDailyTraffic,
 	setupRegistry,
-	gatheringData,
 	publishedPosts,
 	bandReferenceDays,
 }: TypicalTrafficChartStoryProps ) {
@@ -104,7 +101,6 @@ function Template( {
 				<div className="googlesitekit-traffic-overview__panel googlesitekit-traffic-overview__panel--typical-traffic">
 					<TypicalTrafficChart
 						dailyTraffic={ storyDailyTraffic }
-						gatheringData={ gatheringData }
 						publishedPosts={ publishedPosts }
 						bandReferenceDays={ bandReferenceDays }
 					/>
@@ -210,28 +206,6 @@ PropertyCreatedInRange.args = {
 	},
 };
 PropertyCreatedInRange.scenario = {
-	readySelector: '[id^="googlesitekit-chart-"] svg',
-	viewport: 'large',
-};
-
-/**
- * The Analytics property is still gathering data, on the shortest range the
- * chart offers. The line runs flat along the bottom, under one date label per
- * day.
- */
-export const GatheringData = Template.bind(
-	{}
-) as Story< TypicalTrafficChartStoryProps >;
-GatheringData.storyName = 'Gathering Data';
-GatheringData.args = {
-	dailyTraffic,
-	gatheringData: true,
-	setupRegistry: ( registry: WPDataRegistry ) => {
-		commonSetup( registry );
-		registry.dispatch( CORE_USER ).setDateRange( 'last-7-days' );
-	},
-};
-GatheringData.scenario = {
 	readySelector: '[id^="googlesitekit-chart-"] svg',
 	viewport: 'large',
 };
