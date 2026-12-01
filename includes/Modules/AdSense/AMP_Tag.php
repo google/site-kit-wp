@@ -115,10 +115,10 @@ class AMP_Tag extends Module_AMP_Tag {
 		printf( "\n<!-- %s -->\n", esc_html__( 'Google AdSense AMP snippet added by Site Kit', 'google-site-kit' ) );
 
 		printf(
-			'<amp-auto-ads type="adsense" %s%s%s></amp-auto-ads>',
+			'<amp-auto-ads type="adsense"%s %s%s></amp-auto-ads>',
+			$this->get_tag_id_attribute(), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_tag_id_attribute() escapes the tag ID.
 			$attributes, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			$this->get_tag_blocked_on_consent_attribute(), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_tag_blocked_on_consent_attribute() returns a fixed attribute.
-			$this->get_tag_id_attribute() // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_tag_id_attribute() escapes the tag ID.
+			$this->get_tag_blocked_on_consent_attribute() // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_tag_blocked_on_consent_attribute() returns a fixed attribute.
 		);
 
 		printf( "\n<!-- %s -->\n", esc_html__( 'End Google AdSense AMP snippet added by Site Kit', 'google-site-kit' ) );

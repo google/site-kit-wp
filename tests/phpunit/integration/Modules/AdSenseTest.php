@@ -433,17 +433,22 @@ class AdSenseTest extends TestCase {
 
 		do_action( 'template_redirect' );
 
-		// Fails if the tag ID attribute goes through the attributes this filter replaces.
+		// Fails if the tag ID attribute goes through the attributes this filter replaces, or comes after the filter's own `googlesitekit-tag` key.
 		add_filter(
 			'googlesitekit_amp_auto_ads_attributes',
 			function () {
-				return array( 'ad-client' => 'ca-pub-12345678' );
+				return array(
+					'ad-client'         => 'ca-pub-12345678',
+					'googlesitekit-tag' => 'ca-pub-99999999',
+				);
 			}
 		);
 
 		$output = $this->capture_action( 'wp_body_open' );
 
-		$this->assertMatchesRegularExpression( '/<amp-auto-ads [^>]*data-googlesitekit-tag="ca-pub-12345678"/', $output, 'The amp-auto-ads element should have the client ID in its tag ID attribute.' );
+		preg_match( '/<amp-auto-ads [^>]*?data-googlesitekit-tag="([^"]*)"/', $output, $tag_id_attribute );
+
+		$this->assertSame( 'ca-pub-12345678', $tag_id_attribute[1] ?? '', 'The first tag ID attribute of the amp-auto-ads element should have the client ID.' );
 		$this->assertStringContainsString( '<!-- Google AdSense AMP snippet added by Site Kit -->', $output, 'The AMP snippet should keep its opening comment.' );
 		$this->assertStringContainsString( '<!-- End Google AdSense AMP snippet added by Site Kit -->', $output, 'The AMP snippet should keep its closing comment.' );
 	}
