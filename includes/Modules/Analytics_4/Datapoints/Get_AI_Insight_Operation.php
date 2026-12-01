@@ -11,6 +11,7 @@
 namespace Google\Site_Kit\Modules\Analytics_4\Datapoints;
 
 use Google\Site_Kit\Core\Modules\Schema_Aware_Datapoint;
+use Google\Site_Kit\Core\Permissions\Permissions;
 use Google\Site_Kit\Core\REST_API\Data_Request;
 use Google\Site_Kit\Core\REST_API\Exception\Invalid_Param_Exception;
 use Google\Site_Kit\Core\REST_API\Exception\Missing_Required_Param_Exception;
@@ -31,7 +32,12 @@ use WP_Error;
  * each insight's `GET` datapoint is an instance of this class, with the
  * insight's reader for the response of a succeeded operation.
  *
+ * The datapoint is shareable, so on a view-only dashboard of a role that
+ * Analytics is shared with, the request runs with the module owner's Google
+ * account, as the reports the insight describes do.
+ *
  * @since 1.193.0
+ * @since n.e.x.t Declares itself shareable and checks its permission, both moved from `AI_Insight_Datapoint`.
  * @access private
  * @ignore
  */
@@ -57,6 +63,32 @@ class Get_AI_Insight_Operation extends AI_Insight_Datapoint implements Schema_Aw
 	 * @since 1.193.0
 	 */
 	const MAX_OPERATION_ID_LENGTH = 256;
+
+	/**
+	 * Checks if the datapoint is shareable.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return bool True, so a view-only user's request runs with the module owner's Google account.
+	 */
+	public function is_shareable() {
+		return true;
+	}
+
+	/**
+	 * Checks whether the current user is allowed to access the datapoint.
+	 *
+	 * The generated insight is part of the shared dashboard, so a view-only
+	 * user has to reach the datapoint.
+	 *
+	 * @since 1.193.0
+	 * @since n.e.x.t Moved from `AI_Insight_Datapoint`.
+	 *
+	 * @return bool True if the current user can view the dashboard, false otherwise.
+	 */
+	public function permission_callback() {
+		return current_user_can( Permissions::VIEW_DASHBOARD );
+	}
 
 	/**
 	 * Gets the schema of the parameters the datapoint accepts.

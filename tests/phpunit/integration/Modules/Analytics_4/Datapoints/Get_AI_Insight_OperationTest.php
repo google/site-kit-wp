@@ -549,27 +549,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 
 		$request = $this->create_operation_request();
 
-		// The stand-in throws in `authorize()`, as the Google client does for a
-		// token refresh that fails.
-		$client = new class( $exception ) {
-
-			/**
-			 * The exception `authorize()` throws.
-			 *
-			 * @var Exception
-			 */
-			private $exception;
-
-			public function __construct( Exception $exception ) {
-				$this->exception = $exception;
-			}
-
-			public function authorize() {
-				throw $this->exception;
-			}
-		};
-
-		$response = $request( $client );
+		$response = $request( $this->create_client_whose_token_refresh_fails( $exception ) );
 
 		$this->assertWPError( $response, 'A client whose token refresh fails should give an error.' );
 		$this->assertSame( $expected_code, $response->get_error_code(), 'The error should say whether the token is missing or could not be refreshed.' );

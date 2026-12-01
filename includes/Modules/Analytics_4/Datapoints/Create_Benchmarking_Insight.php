@@ -10,6 +10,7 @@
 
 namespace Google\Site_Kit\Modules\Analytics_4\Datapoints;
 
+use Google\Site_Kit\Core\Permissions\Permissions;
 use Google\Site_Kit\Core\REST_API\Data_Request;
 use Google\Site_Kit\Core\REST_API\Exception\Invalid_Param_Exception;
 use Google\Site_Kit\Core\REST_API\Exception\Missing_Required_Param_Exception;
@@ -25,11 +26,42 @@ use Google\Site_Kit\Modules\Analytics_4\Benchmarking\Insight_Payload;
  * request is a `POST` because the payload can be longer than a server or a
  * firewall allows in a query string.
  *
+ * The datapoint is shareable, so on a view-only dashboard of a role that
+ * Analytics is shared with, the request runs with the module owner's Google
+ * account, as the reports the insight describes do.
+ *
  * @since n.e.x.t
  * @access private
  * @ignore
  */
 class Create_Benchmarking_Insight extends AI_Insight_Datapoint {
+
+	/**
+	 * Checks if the datapoint is shareable.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return bool True, so a view-only user's request runs with the module owner's Google account.
+	 */
+	public function is_shareable() {
+		return true;
+	}
+
+	/**
+	 * Checks whether the current user is allowed to access the datapoint.
+	 *
+	 * The generated insight is part of the shared dashboard, so a view-only
+	 * user has to reach the datapoint. Declaring the check matters for a
+	 * `POST` datapoint in particular: without it, the module data route lets
+	 * only users who can manage options write.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return bool True if the current user can view the dashboard, false otherwise.
+	 */
+	public function permission_callback() {
+		return current_user_can( Permissions::VIEW_DASHBOARD );
+	}
 
 	/**
 	 * Creates a request object.

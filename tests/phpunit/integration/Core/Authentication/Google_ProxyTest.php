@@ -1213,6 +1213,52 @@ class Google_ProxyTest extends TestCase {
 		$this->assertSame( $expected_error_data, $response->get_error_data(), 'The error should carry the status, the `code` of the response as `reason` when it is a non-empty string, and a numeric `Retry-After` header as `retryAfter`.' );
 	}
 
+	public function test_send_ai_feedback__should_send_the_vote_as_json_with_the_site_credentials_and_the_user_locale() {
+		list ( $credentials, $site_id, $site_secret ) = $this->get_credentials();
+
+		$expected_url = $this->google_proxy->url( '/v1/ai/feedback' );
+
+		$this->mock_http_request( $expected_url, array( 'success' => true ) );
+		wp_set_current_user( $this->factory()->user->create( array( 'locale' => 'de_DE_formal' ) ) );
+
+		$response = $this->google_proxy->send_ai_feedback(
+			$credentials,
+			'abcd',
+			array(
+				'interaction_id' => '01M4B0KB2E2VWF72GMV1X4BE08',
+				'feature'        => 'conversion',
+				'scenario_code'  => 'GROWTH_VOL_UP_CR_UP_NOT_SEASONAL',
+				'sentiment'      => 'POSITIVE',
+				'reasons'        => array( 'FOUND_NEW_TREND' ),
+			)
+		);
+
+		$this->assertSame( $expected_url, $this->request_url, 'The vote should be sent to the AI feedback endpoint.' );
+		$this->assertSame( 'POST', $this->request_args['method'], 'The vote should be sent as a POST request.' );
+		$this->assertSame( 'Bearer abcd', $this->request_args['headers']['Authorization'] ?? null, 'The vote should be authorized with the given access token.' );
+		$this->assertSame( 'application/json', $this->request_args['headers']['Content-Type'] ?? null, 'The vote should be sent as JSON.' );
+
+		$body = json_decode( $this->request_args['body'], true );
+
+		$this->assertMatchesRegularExpression( '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/', $body['client_timestamp'], 'The vote should include the time it was sent in RFC 3339 format, in UTC.' );
+		unset( $body['client_timestamp'] );
+		$this->assertEquals(
+			array(
+				'interaction_id' => '01M4B0KB2E2VWF72GMV1X4BE08',
+				'feature'        => 'conversion',
+				'scenario_code'  => 'GROWTH_VOL_UP_CR_UP_NOT_SEASONAL',
+				'sentiment'      => 'POSITIVE',
+				'reasons'        => array( 'FOUND_NEW_TREND' ),
+				'site_id'        => $site_id,
+				'site_secret'    => $site_secret,
+				'locale'         => 'de_DE',
+			),
+			$body,
+			'The vote should include the given fields unchanged, the site credentials, and the language and region of the user’s WordPress locale `de_DE_formal`.'
+		);
+		$this->assertSame( array( 'success' => true ), $response, '`send_ai_feedback()` should return the decoded response of the service.' );
+	}
+
 	public function test_get_ai_operation() {
 		list ( $credentials, $site_id ) = $this->get_credentials();
 
