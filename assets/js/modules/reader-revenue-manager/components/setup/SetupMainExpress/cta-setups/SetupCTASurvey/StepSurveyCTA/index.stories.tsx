@@ -22,6 +22,7 @@
 /**
  * External dependencies
  */
+import { cloneDeep } from 'lodash';
 import { ElementType, ReactNode } from 'react';
 
 /**
@@ -198,11 +199,13 @@ export default {
 					.dispatch( CORE_UI )
 					.setValue( EXPRESS_SETUP_CTA_ID_UI_KEY, '123' );
 
+				// The store freezes the values it is given, so it gets a copy:
+				// Storybook writes to the args again when a story re-renders.
 				registry
 					.dispatch( CORE_FORMS )
 					.setValues(
 						EXPRESS_SETUP_CTA_FORMS.SURVEY,
-						args?.formValues || {}
+						cloneDeep( args?.formValues || {} )
 					);
 
 				args?.setupRegistry?.( registry );
