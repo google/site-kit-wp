@@ -64,7 +64,16 @@ function Template( { goalType, setupRegistry }: InsightNoticeStoryProps ) {
 	);
 }
 
-function provideVoteRequests( registry: WPDataRegistry ) {
+/**
+ * Puts the user's capabilities in the store, and the answers to the thumbs'
+ * requests in the fetch mock.
+ *
+ * @since n.e.x.t
+ *
+ * @param {Object} registry The registry to put the capabilities in.
+ * @return {void}
+ */
+function provideVoteResponses( registry: WPDataRegistry ) {
 	provideUserCapabilities( registry );
 	fetchMock.post(
 		conversionInsightsFeedbackEndpoint,
@@ -185,7 +194,7 @@ ThumbsUpMenu.args = {
 	goalType: GOAL_TYPES.LEAD,
 	setupRegistry: ( registry: WPDataRegistry ) => {
 		LeadGeneration.args?.setupRegistry?.( registry );
-		provideVoteRequests( registry );
+		provideVoteResponses( registry );
 	},
 };
 ThumbsUpMenu.parameters = {
@@ -207,7 +216,7 @@ ThumbsDownMenu.args = {
 	goalType: GOAL_TYPES.LEAD,
 	setupRegistry: ( registry: WPDataRegistry ) => {
 		LeadGeneration.args?.setupRegistry?.( registry );
-		provideVoteRequests( registry );
+		provideVoteResponses( registry );
 	},
 };
 ThumbsDownMenu.parameters = {
