@@ -167,6 +167,28 @@ class Create_Conversion_InsightTest extends TestCase {
 		);
 	}
 
+	public function test_rest_endpoint__should_send_only_the_language_and_region_of_the_user_locale_as_hl() {
+		$this->enable_conversion_insights();
+		$this->answer_service_with(
+			200,
+			array(
+				'operation_id'   => 'YhMZgdgne7B3vkpA7VTLJa',
+				'interaction_id' => '01M4B0KB2E2VWF72GMV1X4BE08',
+				'model_version'  => 'model-1',
+			)
+		);
+		update_user_meta( $this->admin_id, 'locale', 'de_DE_formal' );
+
+		$this->request(
+			array(
+				'goalType' => 'lead',
+				'endDate'  => '2026-09-15',
+			)
+		);
+
+		$this->assertSame( $this->get_service_url( '/v1/ai/conversion-insights?hl=de_DE' ), $this->service_requests[0]['url'], 'The request should send the user locale `de_DE_formal` as `hl=de_DE`, without the variant the service does not accept.' );
+	}
+
 	public function test_rest_endpoint__answers_with_the_insight_the_service_had_in_its_cache() {
 		$this->enable_conversion_insights();
 		$this->answer_service_with(
@@ -520,17 +542,9 @@ class Create_Conversion_InsightTest extends TestCase {
 			)
 		);
 
-		// The reports of the payload run with the module's client. The
-		// stand-in, which the request to the service runs with, throws in
-		// `authorize()`, as the Google client does for a token refresh that
-		// Google refuses.
-		$client = new class() {
-			public function authorize() {
-				throw new Google_OAuth_Exception( 'invalid_grant' );
-			}
-		};
-
-		$response = $request( $client );
+		// The reports of the payload run with the module's client, and the
+		// request to the service runs with the stand-in.
+		$response = $request( $this->create_client_whose_token_refresh_fails( new Google_OAuth_Exception( 'invalid_grant' ) ) );
 
 		$this->assertSame( 1, $this->batch_request_count, 'The reports of the payload should run before the token is refreshed.' );
 		$this->assertWPError( $response, 'A client whose token refresh fails should give an error.' );

@@ -10,6 +10,7 @@
 
 namespace Google\Site_Kit\Modules\Analytics_4\Datapoints;
 
+use Google\Site_Kit\Context;
 use Google\Site_Kit\Core\Conversion_Tracking\Conversion_Events_Provider;
 use Google\Site_Kit\Core\Modules\Schema_Aware_Datapoint;
 use Google\Site_Kit\Core\REST_API\Data_Request;
@@ -59,16 +60,26 @@ class Create_Conversion_Insight extends Conversion_Insights_Datapoint implements
 	private $payload_builder;
 
 	/**
+	 * Plugin context.
+	 *
+	 * @since n.e.x.t
+	 * @var Context
+	 */
+	private $context;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.193.0
+	 * @since n.e.x.t Takes the plugin `context`, to get the language of the user from.
 	 *
-	 * @param array $definition Definition fields, with the `google_proxy` and the `credentials` to reach the service with, and the Analytics `module` that runs the reports.
+	 * @param array $definition Definition fields, with the `google_proxy` and the `credentials` to reach the service with, the Analytics `module` that runs the reports, and the plugin `context`.
 	 */
 	public function __construct( array $definition ) {
 		parent::__construct( $definition );
 
 		$this->payload_builder = new Insight_Payload_Builder( $definition['module'] );
+		$this->context         = $definition['context'];
 	}
 
 	/**
@@ -145,7 +156,7 @@ class Create_Conversion_Insight extends Conversion_Insights_Datapoint implements
 				$this->credentials,
 				$access_token,
 				array( 'events' => array( $entry ) ),
-				get_user_locale()
+				$this->context->get_locale( 'user', 'language-variant' )
 			);
 
 			if ( is_wp_error( $response ) ) {

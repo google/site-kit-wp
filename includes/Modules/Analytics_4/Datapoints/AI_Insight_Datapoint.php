@@ -15,29 +15,30 @@ use Google\Site_Kit\Core\Authentication\Credentials;
 use Google\Site_Kit\Core\Authentication\Exception\Google_OAuth_Exception;
 use Google\Site_Kit\Core\Authentication\Exception\Google_Proxy_Code_Exception;
 use Google\Site_Kit\Core\Authentication\Google_Proxy;
+use Google\Site_Kit\Core\Modules\Datapoint;
 use Google\Site_Kit\Core\Modules\Executable_Datapoint;
 use Google\Site_Kit\Core\Modules\Permission_Aware_Datapoint;
-use Google\Site_Kit\Core\Modules\Shareable_Datapoint;
-use Google\Site_Kit\Core\Permissions\Permissions;
 use Google\Site_Kit\Core\REST_API\Data_Request;
 use WP_Error;
 
 /**
  * Base class for the datapoints that reach the Site Kit service's generative
- * AI endpoints: a datapoint that asks for an insight, and a datapoint that
- * reads the operation that generates it.
+ * AI endpoints: a datapoint that asks for an insight, a datapoint that reads
+ * the operation that generates it, and a datapoint that sends a vote on it.
  *
- * They are shareable, so on a view-only dashboard of a role that Analytics is
- * shared with, the request runs with the module owner's Google account, as the
- * reports the insight describes do. The closure `create_request()` returns
- * receives the Google client the request runs with, and its access token
- * authenticates the call to the service.
+ * The closure `create_request()` returns receives the Google client the
+ * request runs with, and its access token authenticates the call to the
+ * service. Each datapoint says who may use it, because the module data route
+ * otherwise lets every user who can manage options send a `POST`: a view-only
+ * user couldn't ask for the insight, and an administrator who hasn't
+ * connected Site Kit could vote on it.
  *
  * @since 1.193.0
+ * @since n.e.x.t Extends `Datapoint` instead of `Shareable_Datapoint` and no longer checks permissions, so each subclass declares both.
  * @access private
  * @ignore
  */
-abstract class AI_Insight_Datapoint extends Shareable_Datapoint implements Executable_Datapoint, Permission_Aware_Datapoint {
+abstract class AI_Insight_Datapoint extends Datapoint implements Executable_Datapoint, Permission_Aware_Datapoint {
 
 	/**
 	 * The statuses of a failed service request the browser acts on. Each of
@@ -98,22 +99,6 @@ abstract class AI_Insight_Datapoint extends Shareable_Datapoint implements Execu
 	 */
 	public function parse_response( $response, Data_Request $data ) {
 		return $response;
-	}
-
-	/**
-	 * Checks whether the current user is allowed to access the datapoint.
-	 *
-	 * The generated insight is part of the shared dashboard, so a view-only
-	 * user has to reach the datapoint. Declaring the check matters for a
-	 * `POST` datapoint in particular: without it, the module data route lets
-	 * only users who can manage options write.
-	 *
-	 * @since 1.193.0
-	 *
-	 * @return bool True if the current user can view the dashboard, false otherwise.
-	 */
-	public function permission_callback() {
-		return current_user_can( Permissions::VIEW_DASHBOARD );
 	}
 
 	/**

@@ -64,6 +64,7 @@ use Google\Site_Kit\Modules\Analytics_4\Datapoints\Acknowledge_User_Data_Collect
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Account_Ticket;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Audience;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Conversion_Insight;
+use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Conversion_Insight_Feedback;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Custom_Dimension;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Measurement_Protocol_Secret;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Property;
@@ -946,7 +947,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	 * @since 1.191.0 Registers `GET:plain-permalink-top-posts` with the `freshData` feature flag on.
 	 * @since 1.192.0 Always registers `GET:plain-permalink-top-posts`.
 	 * @since 1.193.0 Registers `POST:conversion-insights` and `GET:conversion-insights` with the `siteGoalsInsights` feature flag on.
-	 * @since n.e.x.t Registers `POST:acknowledge-user-data-collection` and `POST:create-measurement-protocol-secret` with the `serverSideEvents` feature flag on.
+	 * @since n.e.x.t Registers `POST:acknowledge-user-data-collection` and `POST:create-measurement-protocol-secret` with the `serverSideEvents` feature flag on, and `POST:conversion-insights-feedback` with the `siteGoalsInsights` feature flag on.
 	 *
 	 * @return array Map of datapoints to their definitions.
 	 */
@@ -1260,8 +1261,18 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 				'credentials'  => $this->authentication->credentials(),
 			);
 
-			$this->datapoints['POST:conversion-insights'] = new Create_Conversion_Insight( array_merge( $conversion_insights_definition, array( 'module' => $this ) ) );
+			$this->datapoints['POST:conversion-insights'] = new Create_Conversion_Insight(
+				array_merge(
+					$conversion_insights_definition,
+					array(
+						'module'  => $this,
+						'context' => $this->context,
+					)
+				)
+			);
 			$this->datapoints['GET:conversion-insights']  = new Get_Conversion_Insight( $conversion_insights_definition );
+
+			$this->datapoints['POST:conversion-insights-feedback'] = new Create_Conversion_Insight_Feedback( $conversion_insights_definition );
 		}
 
 		if ( Feature_Flags::enabled( 'serverSideEvents' ) ) {
