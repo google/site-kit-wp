@@ -1261,7 +1261,15 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 				'credentials'  => $this->authentication->credentials(),
 			);
 
-			$this->datapoints['POST:conversion-insights'] = new Create_Conversion_Insight( array_merge( $conversion_insights_definition, array( 'module' => $this ) ) );
+			$this->datapoints['POST:conversion-insights'] = new Create_Conversion_Insight(
+				array_merge(
+					$conversion_insights_definition,
+					array(
+						'module'  => $this,
+						'context' => $this->context,
+					)
+				)
+			);
 			$this->datapoints['GET:conversion-insights']  = new Get_Conversion_Insight( $conversion_insights_definition );
 
 			$this->datapoints['POST:conversion-insights-feedback'] = new Create_Conversion_Insight_Feedback( $conversion_insights_definition );
