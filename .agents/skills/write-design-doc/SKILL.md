@@ -264,7 +264,9 @@ fixed shape, but when a doc runs long, these can help:
   yesterday"). Say "existing", "already" or "today" rather than "on `develop`", which will hold
   the change once engineering starts. Anything plainly new or proposed can take the present
   tense, since it reads faster and can't be misread ("A new `DataAvailabilityNotice` renders
-  below…"). Keep "would" for hypotheticals and open questions.
+  below…"). Where the present tense would make a change to something existing read as how it
+  works today, use "will", mark the existing with "today" or "already", and keep the two in
+  separate sentences. Keep "would" for hypotheticals and open questions.
 - **Avoid vague magic constants.** Give a concrete value, or explicitly defer it to UX polish.
 - **Edit cleanly, leaving no trace of the edit.** When editing the document in response to a
   prompt, write the updated content as if the document had always been written that way.
