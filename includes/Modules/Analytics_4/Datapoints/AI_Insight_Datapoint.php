@@ -15,29 +15,30 @@ use Google\Site_Kit\Core\Authentication\Credentials;
 use Google\Site_Kit\Core\Authentication\Exception\Google_OAuth_Exception;
 use Google\Site_Kit\Core\Authentication\Exception\Google_Proxy_Code_Exception;
 use Google\Site_Kit\Core\Authentication\Google_Proxy;
+use Google\Site_Kit\Core\Modules\Datapoint;
 use Google\Site_Kit\Core\Modules\Executable_Datapoint;
 use Google\Site_Kit\Core\Modules\Permission_Aware_Datapoint;
-use Google\Site_Kit\Core\Modules\Shareable_Datapoint;
-use Google\Site_Kit\Core\Permissions\Permissions;
 use Google\Site_Kit\Core\REST_API\Data_Request;
 use WP_Error;
 
 /**
  * Base class for the datapoints that reach the Site Kit service's generative
- * AI endpoints: a datapoint that asks for an insight, and a datapoint that
- * reads the operation that generates it.
+ * AI endpoints: a datapoint that asks for an insight, a datapoint that reads
+ * the operation that generates it, and a datapoint that sends a vote on it.
  *
- * They are shareable, so on a view-only dashboard of a role that Analytics is
- * shared with, the request runs with the module owner's Google account, as the
- * reports the insight describes do. The closure `create_request()` returns
- * receives the Google client the request runs with, and its access token
- * authenticates the call to the service.
+ * The closure `create_request()` returns receives the Google client the
+ * request runs with, and its access token authenticates the call to the
+ * service. Each datapoint says who may use it, because the module data route
+ * otherwise lets every user who can manage options send a `POST`: a view-only
+ * user couldn't ask for the insight, and an administrator who hasn't
+ * connected Site Kit could vote on it.
  *
- * @since n.e.x.t
+ * @since 1.193.0
+ * @since n.e.x.t Extends `Datapoint` instead of `Shareable_Datapoint` and no longer checks permissions, so each subclass declares both.
  * @access private
  * @ignore
  */
-abstract class AI_Insight_Datapoint extends Shareable_Datapoint implements Executable_Datapoint, Permission_Aware_Datapoint {
+abstract class AI_Insight_Datapoint extends Datapoint implements Executable_Datapoint, Permission_Aware_Datapoint {
 
 	/**
 	 * The statuses of a failed service request the browser acts on. Each of
@@ -45,7 +46,7 @@ abstract class AI_Insight_Datapoint extends Shareable_Datapoint implements Execu
 	 * failure, including a transport error that has no status, is a 500. A
 	 * datapoint that the service answers with fewer of them overrides the list.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.193.0
 	 */
 	const PASSED_ERROR_STATUSES = array( 400, 403, 404, 409, 429, 503 );
 
@@ -53,14 +54,14 @@ abstract class AI_Insight_Datapoint extends Shareable_Datapoint implements Execu
 	 * The code of the error for a service response the datapoint can't read.
 	 * Each subclass names its own insight in it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.193.0
 	 */
 	const INVALID_RESPONSE_ERROR_CODE = 'invalid_ai_insight_response';
 
 	/**
 	 * Google_Proxy instance.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.193.0
 	 * @var Google_Proxy
 	 */
 	protected $google_proxy;
@@ -68,7 +69,7 @@ abstract class AI_Insight_Datapoint extends Shareable_Datapoint implements Execu
 	/**
 	 * Credentials instance.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.193.0
 	 * @var Credentials
 	 */
 	protected $credentials;
@@ -76,7 +77,7 @@ abstract class AI_Insight_Datapoint extends Shareable_Datapoint implements Execu
 	/**
 	 * Constructor.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.193.0
 	 *
 	 * @param array $definition Definition fields, with the `google_proxy` and the `credentials` to reach the service with.
 	 */
@@ -90,7 +91,7 @@ abstract class AI_Insight_Datapoint extends Shareable_Datapoint implements Execu
 	/**
 	 * Parses a response.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.193.0
 	 *
 	 * @param mixed        $response Request response.
 	 * @param Data_Request $data     Data request object.
@@ -98,22 +99,6 @@ abstract class AI_Insight_Datapoint extends Shareable_Datapoint implements Execu
 	 */
 	public function parse_response( $response, Data_Request $data ) {
 		return $response;
-	}
-
-	/**
-	 * Checks whether the current user is allowed to access the datapoint.
-	 *
-	 * The generated insight is part of the shared dashboard, so a view-only
-	 * user has to reach the datapoint. Declaring the check matters for a
-	 * `POST` datapoint in particular: without it, the module data route lets
-	 * only users who can manage options write.
-	 *
-	 * @since n.e.x.t
-	 *
-	 * @return bool True if the current user can view the dashboard, false otherwise.
-	 */
-	public function permission_callback() {
-		return current_user_can( Permissions::VIEW_DASHBOARD );
 	}
 
 	/**
@@ -128,7 +113,7 @@ abstract class AI_Insight_Datapoint extends Shareable_Datapoint implements Execu
 	 * 403, which the browser keeps for a while. Any other failure to refresh the
 	 * token, such as a network error, is a 500, so the next load tries again.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.193.0
 	 *
 	 * @param object $client The Google client the request runs with.
 	 * @return string|WP_Error The access token, or an error with status 403 when there is none, or 500 when it couldn't be refreshed.
@@ -167,7 +152,7 @@ abstract class AI_Insight_Datapoint extends Shareable_Datapoint implements Execu
 	 * The error keeps the service's message, its machine-readable code as
 	 * `reason`, and its `Retry-After` as `retryAfter`.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.193.0
 	 *
 	 * @param WP_Error $error The error of the service request.
 	 * @return WP_Error The error, with a status from `PASSED_ERROR_STATUSES` or 500.
@@ -201,7 +186,7 @@ abstract class AI_Insight_Datapoint extends Shareable_Datapoint implements Execu
 	 * service's response, such as one with neither an operation nor an
 	 * insight in it, or an insight without a text.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.193.0
 	 *
 	 * @return WP_Error The error, with the `INVALID_RESPONSE_ERROR_CODE` of the datapoint and status 500.
 	 */
@@ -221,7 +206,7 @@ abstract class AI_Insight_Datapoint extends Shareable_Datapoint implements Execu
 	 * again then starts a new generation. Any other failure is a failed
 	 * generation, which is a 500.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.193.0
 	 *
 	 * @param mixed  $operation_error The operation's `error`, with `code`, `message` and `status`.
 	 * @param string $error_code      The code of the error, which names the insight that failed.

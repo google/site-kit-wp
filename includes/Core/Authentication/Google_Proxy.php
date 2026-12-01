@@ -47,7 +47,7 @@ class Google_Proxy {
 	/**
 	 * Endpoint of the conversion insight request.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.193.0
 	 */
 	const CONVERSION_INSIGHT_URI = '/v1/ai/conversion-insights';
 
@@ -55,9 +55,16 @@ class Google_Proxy {
 	 * Endpoint of an AI operation, with its ID in place of `%s`.
 	 *
 	 * @since 1.192.0
-	 * @since n.e.x.t Renamed from `BENCHMARKING_INSIGHT_OPERATION_URI`.
+	 * @since 1.193.0 Renamed from `BENCHMARKING_INSIGHT_OPERATION_URI`.
 	 */
 	const AI_OPERATION_URI = '/v1/ai/operations/%s';
+
+	/**
+	 * Endpoint of a vote on an AI insight.
+	 *
+	 * @since n.e.x.t
+	 */
+	const AI_FEEDBACK_URI = '/v1/ai/feedback';
 
 	const ACTION_EXCHANGE_SITE_CODE = 'googlesitekit_proxy_exchange_site_code';
 	const ACTION_SETUP              = 'googlesitekit_proxy_setup';
@@ -297,7 +304,7 @@ class Google_Proxy {
 	 *
 	 * @since 1.27.0
 	 * @since 1.192.0 Added the `method` argument.
-	 * @since n.e.x.t The error of a failed response carries the response's `code` as `reason`, and its `Retry-After` header as `retryAfter`, when it has them.
+	 * @since 1.193.0 The error of a failed response carries the response's `code` as `reason`, and its `Retry-After` header as `retryAfter`, when it has them.
 	 *
 	 * @param string      $uri Endpoint to send the request to.
 	 * @param Credentials $credentials Credentials instance.
@@ -389,7 +396,7 @@ class Google_Proxy {
 	 * endpoints name an error with a machine-readable `code`, which a client
 	 * matches on rather than on the message.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.193.0
 	 *
 	 * @param array      $response The response.
 	 * @param int        $code     The response's status.
@@ -862,7 +869,7 @@ class Google_Proxy {
 	 * The request names the plugin release in its `User-Agent` header, so the
 	 * service can tie each request to the release that computed it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.193.0
 	 *
 	 * @param Credentials $credentials  Credentials instance.
 	 * @param string      $access_token Access token.
@@ -889,7 +896,7 @@ class Google_Proxy {
 	 * Gets an AI operation from the proxy.
 	 *
 	 * @since 1.192.0
-	 * @since n.e.x.t Renamed from `get_benchmarking_insight_operation()`.
+	 * @since 1.193.0 Renamed from `get_benchmarking_insight_operation()`.
 	 *
 	 * @param Credentials $credentials  Credentials instance.
 	 * @param string      $access_token Access token.
@@ -903,6 +910,39 @@ class Google_Proxy {
 			array(
 				'access_token' => $access_token,
 				'method'       => 'GET',
+			)
+		);
+	}
+
+	/**
+	 * Sends a vote on an AI insight to the proxy.
+	 *
+	 * The vote also includes the language and region of the current user's
+	 * WordPress locale as `locale`, such as `de_DE` for `de_DE_formal`, the
+	 * same value the insight request sends as `hl`, and the time it is sent,
+	 * in UTC, as `client_timestamp`.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param Credentials $credentials  Credentials instance.
+	 * @param string      $access_token Access token.
+	 * @param array       $feedback     The vote, with `interaction_id`, `feature`, `scenario_code`, `sentiment`, and `reasons` when it has any.
+	 * @return array|WP_Error Decoded JSON body of the proxy's response, or WP_Error on failure.
+	 */
+	public function send_ai_feedback( Credentials $credentials, $access_token, array $feedback ) {
+		return $this->request(
+			self::AI_FEEDBACK_URI,
+			$credentials,
+			array(
+				'access_token' => $access_token,
+				'json_request' => true,
+				'body'         => array_merge(
+					$feedback,
+					array(
+						'locale'           => $this->context->get_locale( 'user', 'language-variant' ),
+						'client_timestamp' => gmdate( 'Y-m-d\TH:i:s\Z' ),
+					)
+				),
 			)
 		);
 	}

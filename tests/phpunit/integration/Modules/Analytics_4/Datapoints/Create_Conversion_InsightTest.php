@@ -37,7 +37,7 @@ class Create_Conversion_InsightTest extends TestCase {
 	/**
 	 * Number of `batchRunReports` requests the fake Analytics API received.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.193.0
 	 * @var int
 	 */
 	private $batch_request_count = 0;
@@ -51,13 +51,18 @@ class Create_Conversion_InsightTest extends TestCase {
 		$this->analytics->get_settings()->merge( array( 'detectedEvents' => array( 'contact' ) ) );
 
 		$this->report_rows = array(
-			'engagement'  => array(
+			'engagement'          => array(
 				array( 'date_range_0', '0.5', '1000' ),
 				array( 'date_range_1', '0.4', '800' ),
 			),
-			'key_actions' => array(
+			'key_actions'         => array(
 				array( 'contact', 'date_range_0', '20' ),
 				array( 'contact', 'date_range_1', '10' ),
+			),
+			// One contact per session, so the rate is the contacts over the site's sessions.
+			'key_action_sessions' => array(
+				array( 'date_range_0', '20' ),
+				array( 'date_range_1', '10' ),
 			),
 		);
 	}
@@ -74,7 +79,7 @@ class Create_Conversion_InsightTest extends TestCase {
 	 * for its own account and for its owner's. The fake API refuses a report
 	 * without a token, as Analytics does.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.193.0
 	 */
 	private function enable_conversion_insights() {
 		$this->enable_insight_datapoints( array( 'siteGoalsInsights' ) );
@@ -92,7 +97,7 @@ class Create_Conversion_InsightTest extends TestCase {
 	/**
 	 * Requests the datapoint.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.193.0
 	 *
 	 * @param array $data The `data` of the request.
 	 * @return \WP_REST_Response The response.
@@ -160,6 +165,28 @@ class Create_Conversion_InsightTest extends TestCase {
 			json_decode( $service_request['args']['body'], true ),
 			'The body should be the entry the payload builder built from the reports of `2026-09-15`, with `async` set to true and the site credentials.'
 		);
+	}
+
+	public function test_rest_endpoint__should_send_only_the_language_and_region_of_the_user_locale_as_hl() {
+		$this->enable_conversion_insights();
+		$this->answer_service_with(
+			200,
+			array(
+				'operation_id'   => 'YhMZgdgne7B3vkpA7VTLJa',
+				'interaction_id' => '01M4B0KB2E2VWF72GMV1X4BE08',
+				'model_version'  => 'model-1',
+			)
+		);
+		update_user_meta( $this->admin_id, 'locale', 'de_DE_formal' );
+
+		$this->request(
+			array(
+				'goalType' => 'lead',
+				'endDate'  => '2026-09-15',
+			)
+		);
+
+		$this->assertSame( $this->get_service_url( '/v1/ai/conversion-insights?hl=de_DE' ), $this->service_requests[0]['url'], 'The request should send the user locale `de_DE_formal` as `hl=de_DE`, without the variant the service does not accept.' );
 	}
 
 	public function test_rest_endpoint__answers_with_the_insight_the_service_had_in_its_cache() {
@@ -515,17 +542,9 @@ class Create_Conversion_InsightTest extends TestCase {
 			)
 		);
 
-		// The reports of the payload run with the module's client. The
-		// stand-in, which the request to the service runs with, throws in
-		// `authorize()`, as the Google client does for a token refresh that
-		// Google refuses.
-		$client = new class() {
-			public function authorize() {
-				throw new Google_OAuth_Exception( 'invalid_grant' );
-			}
-		};
-
-		$response = $request( $client );
+		// The reports of the payload run with the module's client, and the
+		// request to the service runs with the stand-in.
+		$response = $request( $this->create_client_whose_token_refresh_fails( new Google_OAuth_Exception( 'invalid_grant' ) ) );
 
 		$this->assertSame( 1, $this->batch_request_count, 'The reports of the payload should run before the token is refreshed.' );
 		$this->assertWPError( $response, 'A client whose token refresh fails should give an error.' );
