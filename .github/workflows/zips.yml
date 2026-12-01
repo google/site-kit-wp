@@ -101,6 +101,14 @@ jobs:
         ) ||
         ( github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository )
       )
+    env:
+      # Adds build-info.json to branch and pull request zips only. Release
+      # zips (workflow_dispatch) and tag builds must never contain it.
+      SITEKIT_BUILD_INFO: ${{ github.event_name != 'workflow_dispatch' && github.ref_type != 'tag' && '1' || '' }}
+      SITEKIT_BUILD_REF: ${{ github.ref }}
+      SITEKIT_BUILD_SHA: ${{ github.sha }}
+      SITEKIT_BUILD_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      SITEKIT_BUILD_RUN_ID: ${{ github.run_id }}
     steps:
       - name: Upgrade ca-certificates
         # Temporary: the runner images trust some distrusted CAs. Remove once
@@ -130,24 +138,12 @@ jobs:
           sudo chown -R "$(id -u):$(id -g)" .
       - name: Build develop version
         env:
-          # Adds build-info.json to pre-release zips only. Release zips
-          # (workflow_dispatch) must never contain it.
-          SITEKIT_BUILD_INFO: ${{ github.event_name != 'workflow_dispatch' && '1' || '' }}
-          SITEKIT_BUILD_REF: ${{ github.ref }}
-          SITEKIT_BUILD_SHA: ${{ github.sha }}
-          SITEKIT_BUILD_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          SITEKIT_BUILD_RUN_ID: ${{ github.run_id }}
           SITEKIT_BUILD_TYPE: dev
         run: |
           npm run dev-zip
           mv ./*.zip "${GITHUB_REF}/google-site-kit-dev.zip"
       - name: Build release version
         env:
-          SITEKIT_BUILD_INFO: ${{ github.event_name != 'workflow_dispatch' && '1' || '' }}
-          SITEKIT_BUILD_REF: ${{ github.ref }}
-          SITEKIT_BUILD_SHA: ${{ github.sha }}
-          SITEKIT_BUILD_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          SITEKIT_BUILD_RUN_ID: ${{ github.run_id }}
           SITEKIT_BUILD_TYPE: production
         run: |
           npm run release-zip
@@ -234,13 +230,16 @@ jobs:
         run: |
           get_link() {
             local zip="$1" object generation object_run_id
-            if object="$(gcloud storage objects describe "${GCS_OBJECT_PREFIX}/${zip}" --format=json)"; then
+            if ! object="$(gcloud storage objects describe "${GCS_OBJECT_PREFIX}/${zip}" --format=json)"; then
+              echo "::warning::Could not describe ${zip}; linking to the unpinned URL." >&2
+            else
               generation="$(jq -r '.generation // empty' <<< "$object")"
               object_run_id="$(jq -r '(.custom_fields // .metadata // {})["run-id"] // empty' <<< "$object")"
               if [[ "$generation" =~ ^[0-9]+$ ]] && [ "$object_run_id" = "$RUN_ID" ]; then
                 echo "${PUBLIC_URL}/${zip}?generation=${generation}"
                 return
               fi
+              echo "::warning::${zip} is from run '${object_run_id}' (generation '${generation}'), not this run; linking to the unpinned URL." >&2
             fi
             echo "${PUBLIC_URL}/${zip}"
           }
