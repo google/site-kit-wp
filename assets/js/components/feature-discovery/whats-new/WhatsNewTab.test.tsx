@@ -282,7 +282,50 @@ describe( 'WhatsNewTab', () => {
 		expect( getListedTitles( container ) ).toEqual( INITIAL_ORDER );
 	} );
 
-	it( 'should list a feature whose connected state loads after the user state, first when it is in progress', async () => {
+	it( 'should list a feature whose connected state loads after the user state', async () => {
+		fetchMock.post( TIMERS_ENDPOINT, { body: {}, status: 200 } );
+
+		provideFeatures( registry, [
+			...TEST_FEATURES,
+			{
+				slug: 'late-feature',
+				title: 'Late feature',
+				addedInVersion: TEST_OLDER_VERSION,
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					// Stays `undefined` until the state is received.
+					isEnabled: ( select: Select ) =>
+						select( CORE_UI ).getValue( LATE_STATE_KEY ),
+				},
+			} as Partial< Feature >,
+		] );
+
+		const { container, waitForRegistry } = render( <WhatsNewTab />, {
+			registry,
+			viewContext: VIEW_CONTEXT_FEATURE_DISCOVERY,
+		} );
+
+		await waitForRegistry();
+
+		expect( getListedTitles( container ) ).toEqual( [] );
+
+		act( () => {
+			registry.dispatch( CORE_UI ).setValue( LATE_STATE_KEY, false );
+		} );
+
+		await waitForRegistry();
+
+		// Not in progress, so it is not moved to the first position.
+		expect( getListedTitles( container ) ).toEqual( [
+			'Unread newer feature',
+			'Unread older feature',
+			'Late feature',
+			'Seen newer feature',
+			'Seen older feature',
+		] );
+	} );
+
+	it( 'should list a feature whose connected state loads after the user state in the first position when it is in progress', async () => {
 		fetchMock.post( TIMERS_ENDPOINT, { body: {}, status: 200 } );
 
 		provideFeatures( registry, [
