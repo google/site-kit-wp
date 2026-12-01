@@ -917,9 +917,10 @@ class Google_Proxy {
 	/**
 	 * Sends a vote on an AI insight to the proxy.
 	 *
-	 * The vote also includes the current user's WordPress locale as `locale`,
-	 * the same value the insight request sends as `hl`, and the time it is
-	 * sent, in UTC, as `client_timestamp`.
+	 * The vote also includes the language and region of the current user's
+	 * WordPress locale as `locale`, such as `de_DE` for `de_DE_formal`, the
+	 * same value the insight request sends as `hl`, and the time it is sent,
+	 * in UTC, as `client_timestamp`.
 	 *
 	 * @since n.e.x.t
 	 *
@@ -938,7 +939,7 @@ class Google_Proxy {
 				'body'         => array_merge(
 					$feedback,
 					array(
-						'locale'           => get_user_locale(),
+						'locale'           => $this->context->get_locale( 'user', 'language-variant' ),
 						'client_timestamp' => gmdate( 'Y-m-d\TH:i:s\Z' ),
 					)
 				),
