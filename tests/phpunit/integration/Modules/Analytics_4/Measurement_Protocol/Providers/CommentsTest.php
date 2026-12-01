@@ -217,6 +217,9 @@ class CommentsTest extends TestCase {
 				'comment_author_email' => 'visitor@example.org',
 				'comment_author_url'   => '',
 				'comment_content'      => 'Thanks for the tips.',
+				// Core's comment form always sends a comment type, and WordPress before
+				// 5.5 reads it without checking that it is set.
+				'comment_type'         => 'comment',
 			)
 		);
 	}
