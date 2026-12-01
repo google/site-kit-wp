@@ -271,8 +271,13 @@ final class Analytics_4 extends Module implements Module_With_Tag {
     }
 
     protected function get_tag_attribute_ids() {
-        // The ID its AMP tag prints in its data-googlesitekit-tag attribute.
+        // The measurement ID, which the AMP tag prints in its data-googlesitekit-tag attribute.
         return array( $this->get_measurement_id() );
+    }
+
+    protected function get_google_tag_ids() {
+        // The Google tag ID, which Site Kit's Google tag configures.
+        return array( $this->get_tag_id() );
     }
 }
 ```
