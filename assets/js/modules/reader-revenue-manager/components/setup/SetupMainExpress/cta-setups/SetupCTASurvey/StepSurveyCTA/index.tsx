@@ -234,8 +234,6 @@ const StepSurveyCTA: FC< SetupStepProps > = ( { onComplete, onGoBack } ) => {
 						{ __( 'Set up your survey CTA', 'google-site-kit' ) }
 					</ExpressSetupStepHeadline>
 
-					<div>{ ctaID }</div>
-
 					<StoreErrorNotices
 						moduleSlug={ MODULE_SLUG_READER_REVENUE_MANAGER }
 						storeName={ MODULES_READER_REVENUE_MANAGER }
