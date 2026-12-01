@@ -189,7 +189,7 @@ JS;
 		}
 
 		wp_add_inline_script( self::HANDLE, 'gtag("js", new Date());' );
-		wp_add_inline_script( self::HANDLE, sprintf( 'gtag("set", "developer_id.%s", true);', self::DEVELOPER_ID ) );
+		wp_add_inline_script( self::HANDLE, sprintf( 'gtag("set", %s, true);', wp_json_encode( 'developer_id.' . self::DEVELOPER_ID ) ) );
 
 		if ( $this->is_google_tag_gateway_active() ) {
 			wp_add_inline_script( self::HANDLE, 'gtag("set", "developer_id.dZmZmYj", true);' );
