@@ -1170,7 +1170,7 @@ class Google_ProxyTest extends TestCase {
 		$expected_url = $this->google_proxy->url( '/v1/ai/feedback' );
 
 		$this->mock_http_request( $expected_url, array( 'success' => true ) );
-		wp_set_current_user( $this->factory()->user->create( array( 'locale' => 'de_DE' ) ) );
+		wp_set_current_user( $this->factory()->user->create( array( 'locale' => 'de_DE_formal' ) ) );
 
 		$response = $this->google_proxy->send_ai_feedback(
 			$credentials,
@@ -1205,7 +1205,7 @@ class Google_ProxyTest extends TestCase {
 				'locale'         => 'de_DE',
 			),
 			$body,
-			'The vote should include the given fields unchanged, the site credentials, and the user’s WordPress locale.'
+			'The vote should include the given fields unchanged, the site credentials, and the language and region of the user’s WordPress locale `de_DE_formal`.'
 		);
 		$this->assertSame( array( 'success' => true ), $response, '`send_ai_feedback()` should return the decoded response of the service.' );
 	}
