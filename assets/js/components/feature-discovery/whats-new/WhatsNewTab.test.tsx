@@ -315,7 +315,7 @@ describe( 'WhatsNewTab', () => {
 
 		await waitForRegistry();
 
-		// Not in progress, so it is not moved to the first position.
+		// Not in progress, so it is not moved to the first position. The late feature is unread so it's sorted before the seen features.
 		expect( getListedTitles( container ) ).toEqual( [
 			'Unread newer feature',
 			'Unread older feature',
