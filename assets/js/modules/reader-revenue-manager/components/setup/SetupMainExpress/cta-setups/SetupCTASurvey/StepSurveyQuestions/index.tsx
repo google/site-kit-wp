@@ -24,7 +24,7 @@ import { FC, FormEvent } from 'react';
 /**
  * WordPress dependencies
  */
-import { useState } from '@wordpress/element';
+import { Fragment, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
 /**
@@ -66,15 +66,13 @@ const StepSurveyQuestions: FC< SetupStepProps > = ( {
 	onComplete,
 	onGoBack,
 } ) => {
-	const [ selectedQuestionsValue, setSelectedQuestions ] = useFormValue<
+	const [ selectedQuestions = [], setSelectedQuestions ] = useFormValue<
 		IdentifiedSurveyQuestion[]
 	>( EXPRESS_SETUP_CTA_FORMS.SURVEY, SURVEY_FORM.SELECTED_QUESTIONS );
-	const selectedQuestions = selectedQuestionsValue || [];
 
-	const [ expandedIDs, setExpandedIDs ] = useState< string[] >( [] );
-	// The question expanded last. It is highlighted in the selected questions
-	// pane while it is selected.
-	const [ lastExpandedID, setLastExpandedID ] = useState< string >();
+	// Only one question is expanded at a time. It is highlighted in the
+	// selected questions pane while it is selected.
+	const [ expandedID, setExpandedID ] = useState< string >();
 
 	const catalog = useSelect(
 		( select: Select ): CatalogQuestion[] | undefined =>
@@ -142,31 +140,21 @@ const StepSurveyQuestions: FC< SetupStepProps > = ( {
 	}
 
 	function reorderQuestions( questions: SelectedSurveyQuestion[] ) {
+		const order = questions.map( ( { id } ) => id );
+
 		setSelectedQuestions(
-			questions
-				.map( ( { id } ) =>
-					selectedQuestions.find( ( entry ) => entry.id === id )
-				)
-				.filter(
-					( entry ): entry is IdentifiedSurveyQuestion =>
-						entry !== undefined
-				)
+			[ ...selectedQuestions ].sort(
+				( a, b ) => order.indexOf( a.id ) - order.indexOf( b.id )
+			)
 		);
 	}
 
+	// Expanding a question collapses the one expanded before it.
 	function expandQuestion( id: string, isExpanded: boolean ) {
 		if ( isExpanded ) {
-			setExpandedIDs( [ ...expandedIDs, id ] );
-			setLastExpandedID( id );
-			return;
-		}
-
-		setExpandedIDs(
-			expandedIDs.filter( ( expandedID ) => expandedID !== id )
-		);
-
-		if ( lastExpandedID === id ) {
-			setLastExpandedID( undefined );
+			setExpandedID( id );
+		} else if ( expandedID === id ) {
+			setExpandedID( undefined );
 		}
 	}
 
@@ -180,12 +168,12 @@ const StepSurveyQuestions: FC< SetupStepProps > = ( {
 		}
 	);
 	const isAtLimit = selectedQuestions.length >= MAX_SELECTED_QUESTIONS;
-	const isLastExpandedSelected = selectedQuestions.some(
-		( { id } ) => id === lastExpandedID
+	const isExpandedSelected = selectedQuestions.some(
+		( { id } ) => id === expandedID
 	);
 
 	const groupProps: QuestionGroupProps = {
-		expandedIDs,
+		expandedID,
 		isAtLimit,
 		limitMessage: __(
 			'You’ve reached the maximum of 3 questions per survey. To add a question, remove a question first.',
@@ -220,38 +208,38 @@ const StepSurveyQuestions: FC< SetupStepProps > = ( {
 					/>
 
 					{ hasCatalog && (
-						<P
-							className="googlesitekit-rrm-express-setup-step__description"
-							size={ SIZE_MEDIUM }
-						>
-							{ __(
-								'Create custom questions or select from the list below',
-								'google-site-kit'
-							) }
-						</P>
-					) }
+						<Fragment>
+							<P
+								className="googlesitekit-rrm-express-setup-step__description"
+								size={ SIZE_MEDIUM }
+							>
+								{ __(
+									'Create custom questions or select from the list below',
+									'google-site-kit'
+								) }
+							</P>
 
-					{ hasCatalog && (
-						<div className="googlesitekit-rrm-survey-questions-step__columns">
-							<div className="googlesitekit-rrm-survey-questions-step__questions">
-								<CustomQuestions { ...groupProps } />
-								<PredefinedQuestions
-									{ ...groupProps }
-									catalog={ catalog }
+							<div className="googlesitekit-rrm-survey-questions-step__columns">
+								<div className="googlesitekit-rrm-survey-questions-step__questions">
+									<CustomQuestions { ...groupProps } />
+									<PredefinedQuestions
+										{ ...groupProps }
+										catalog={ catalog }
+									/>
+								</div>
+
+								<SelectedQuestionsPane
+									highlightedQuestionID={
+										isExpandedSelected
+											? expandedID
+											: undefined
+									}
+									onRemove={ removeQuestion }
+									onReorder={ reorderQuestions }
+									questions={ paneQuestions }
 								/>
 							</div>
-
-							<SelectedQuestionsPane
-								highlightedQuestionID={
-									isLastExpandedSelected
-										? lastExpandedID
-										: undefined
-								}
-								onRemove={ removeQuestion }
-								onReorder={ reorderQuestions }
-								questions={ paneQuestions }
-							/>
-						</div>
+						</Fragment>
 					) }
 				</div>
 

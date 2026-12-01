@@ -35,6 +35,7 @@ import {
 	createPresetQuestionEntry,
 	getDefaultPresetAnswerIDs,
 } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/utils';
+import ExpressSetupLayout from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupLayout';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
 import { surveyQuestionCatalog } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
 import {
@@ -197,9 +198,13 @@ export default {
 				args?.setupRegistry?.( registry );
 			}
 
+			// The step renders in the express setup content area, whose padding
+			// the sticky actions panel runs across.
 			return (
 				<WithRegistrySetup func={ setupRegistry }>
-					<StoryComponent />
+					<ExpressSetupLayout>
+						<StoryComponent />
+					</ExpressSetupLayout>
 				</WithRegistrySetup>
 			);
 		},

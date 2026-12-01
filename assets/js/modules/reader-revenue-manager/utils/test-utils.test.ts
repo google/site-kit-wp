@@ -18,10 +18,22 @@
  * Internal dependencies
  */
 import { Registry } from '@/js/googlesitekit-data';
-import { publications } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
-import { MODULES_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/datastore/constants';
+import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
+import { SURVEY_FORM } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/constants';
+import {
+	publications,
+	surveyQuestionCatalog,
+} from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
+import {
+	EXPRESS_SETUP_CTA_FORMS,
+	MODULES_READER_REVENUE_MANAGER,
+} from '@/js/modules/reader-revenue-manager/datastore/constants';
 import { createTestRegistry } from '@tests/js/utils';
-import { providePublication, providePublications } from './test-utils';
+import {
+	providePublication,
+	providePublications,
+	provideSelectedSurveyQuestions,
+} from './test-utils';
 
 const TEST_PUBLICATION = publications[ 3 ];
 
@@ -94,6 +106,52 @@ describe( 'test utilities', () => {
 					.select( MODULES_READER_REVENUE_MANAGER )
 					.getPublication()
 			).toEqual( TEST_PUBLICATION );
+		} );
+	} );
+
+	describe( 'provideSelectedSurveyQuestions', () => {
+		let registry: Registry;
+
+		function getSelectedQuestions() {
+			return registry
+				.select( CORE_FORMS )
+				.getValue(
+					EXPRESS_SETUP_CTA_FORMS.SURVEY,
+					SURVEY_FORM.SELECTED_QUESTIONS
+				);
+		}
+
+		beforeEach( () => {
+			registry = createTestRegistry() as Registry;
+		} );
+
+		it( 'should select the first catalog question by default', () => {
+			provideSelectedSurveyQuestions( registry );
+
+			expect( getSelectedQuestions() ).toEqual( [
+				{
+					id: `preset-${ surveyQuestionCatalog[ 0 ].id }`,
+					question: {
+						presetQuestion: {
+							questionId: surveyQuestionCatalog[ 0 ].id, // eslint-disable-line sitekit/acronym-case
+							answerIds: [ 1, 2 ], // eslint-disable-line sitekit/acronym-case
+						},
+					},
+				},
+			] );
+		} );
+
+		it( 'should select the given questions', () => {
+			const selectedQuestions = [
+				{
+					id: 'preset-7',
+					question: { presetQuestion: { questionId: 7 } }, // eslint-disable-line sitekit/acronym-case
+				},
+			];
+
+			provideSelectedSurveyQuestions( registry, selectedQuestions );
+
+			expect( getSelectedQuestions() ).toEqual( selectedQuestions );
 		} );
 	} );
 } );

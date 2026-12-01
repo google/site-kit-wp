@@ -53,10 +53,18 @@
 		gap: 48px;
 	}
 
-	.googlesitekit-rrm-survey-questions-step__group-header {
-		display: grid;
-		gap: 10px;
-		justify-items: start;
+	.googlesitekit-rrm-survey-questions-step__create {
+		display: inline-flex;
+		padding-block: 6px;
+	}
+
+	.googlesitekit-rrm-survey-questions-step__group-header + .googlesitekit-rrm-survey-questions-step__create {
+		margin-block-start: 10px;
+	}
+
+	// "Create new" follows the created custom questions.
+	.googlesitekit-rrm-survey-question-row + .googlesitekit-rrm-survey-questions-step__create {
+		padding-block-start: 10px;
 	}
 
 	.googlesitekit-rrm-survey-questions-step__group-header + .googlesitekit-rrm-survey-question-row {
@@ -65,11 +73,6 @@
 
 	.googlesitekit-rrm-survey-questions-step__group-title {
 		margin: 0;
-	}
-
-	.googlesitekit-rrm-survey-questions-step__create {
-		display: inline-flex;
-		padding-block: 6px;
 	}
 
 	// `Link` puts 5px after its icon; the design has 10px.

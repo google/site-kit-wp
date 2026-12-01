@@ -80,7 +80,7 @@ function getConfigurableAnswers(
 
 const PredefinedQuestions: FC< PredefinedQuestionsProps > = ( {
 	catalog,
-	expandedIDs,
+	expandedID,
 	isAtLimit,
 	limitMessage,
 	onAdd,
@@ -159,7 +159,7 @@ const PredefinedQuestions: FC< PredefinedQuestionsProps > = ( {
 							isDisabled ? limitMessage : undefined
 						}
 						isAdded={ isAdded }
-						isExpanded={ expandedIDs.includes( id ) }
+						isExpanded={ expandedID === id }
 						note={
 							catalogQuestion.hasConfigurableAnswers
 								? __(
