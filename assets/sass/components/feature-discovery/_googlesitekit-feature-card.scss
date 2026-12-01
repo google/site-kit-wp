@@ -149,13 +149,8 @@ $bp-feature-card: 600px;
 		}
 	}
 
+	// The highlight itself is the list item's, see `googlesitekit-feature-list-item--in-progress`.
 	.googlesitekit-feature-card--in-progress {
-		background-color: $c-yellow-y-10;
-
-		// Keeps the content off the highlight's edge at every width.
-		.googlesitekit-feature-card__layout {
-			padding-inline-end: $grid-gap-phone;
-		}
 
 		.googlesitekit-feature-card__actions {
 
@@ -164,7 +159,7 @@ $bp-feature-card: 600px;
 			}
 
 			.mdc-button--tertiary {
-				@include mdc-button-tertiary-styles(
+				@include googlesitekit-mdc-button-tertiary-styles(
 					$c-utility-on-warning-container,
 					$c-interactive-callout-warning-hover,
 					$c-interactive-callout-warning-focus

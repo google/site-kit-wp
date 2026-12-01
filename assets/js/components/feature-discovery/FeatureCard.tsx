@@ -224,13 +224,7 @@ const FeatureCard: FC< FeatureCardProps > = ( {
 		userBadges = [ FEATURE_BADGES.NEW ];
 	}
 
-	// An in-progress feature is never presented as new.
-	const allBadges = [
-		...userBadges,
-		...badges.filter(
-			( badge ) => ! isFeatureInProgress || badge !== FEATURE_BADGES.NEW
-		),
-	];
+	const allBadges = [ ...userBadges, ...badges ];
 
 	const hasMeta = allBadges.length > 0 || isDismissible;
 

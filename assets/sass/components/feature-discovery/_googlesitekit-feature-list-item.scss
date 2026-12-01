@@ -19,13 +19,22 @@
 .googlesitekit-plugin {
 
 	.googlesitekit-feature-list-item {
-		border-bottom: 1px solid $c-neutral-n-100;
-		padding-block: 30px;
+		--googlesitekit-feature-list-item-border: 1px solid #{$c-neutral-n-100};
+		--googlesitekit-feature-list-item-spacing: 30px;
 
-		// The highlight of an in-progress card covers the whole list item.
-		&:has(> .googlesitekit-feature-card--in-progress) {
-			background-color: $c-yellow-y-10;
-		}
+		border-bottom: var(--googlesitekit-feature-list-item-border);
+		padding-block: var(--googlesitekit-feature-list-item-spacing);
+	}
+
+	// The highlight covers the whole list item, including its padding.
+	.googlesitekit-feature-list-item--in-progress {
+		background-color: $c-yellow-y-10;
+	}
+
+	// Separates the highlight from a goal group heading directly above it.
+	.googlesitekit-feature-goal-group__heading + .googlesitekit-feature-list-item--in-progress {
+		border-top: var(--googlesitekit-feature-list-item-border);
+		margin-block-start: var(--googlesitekit-feature-list-item-spacing);
 	}
 
 	.googlesitekit-whats-new .googlesitekit-feature-list-item:last-child {
