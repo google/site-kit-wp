@@ -84,6 +84,7 @@ import { ReportOptions } from '@/js/modules/analytics-4/datastore/types';
 import { provideAnalytics4MockReport } from '@/js/modules/analytics-4/utils/data-mock';
 import { MODULES_SEARCH_CONSOLE } from '@/js/modules/search-console/datastore/constants';
 import { Story } from '@/js/types/Story';
+import { addDays } from '@/js/util';
 import {
 	provideModuleRegistrations,
 	provideModules,
@@ -471,6 +472,53 @@ TypicalTrafficShortHistory.parameters = {
 	features: [ 'typicalTraffic' ],
 };
 TypicalTrafficShortHistory.scenario = {
+	readySelector: '[id^="googlesitekit-chart-"] svg',
+};
+
+export const TypicalTrafficNoPreviousPeriod = Template.bind(
+	{}
+) as Story< TrafficOverviewWidgetStoryProps >;
+TypicalTrafficNoPreviousPeriod.storyName =
+	'Typical Traffic, No Previous Period (typicalTraffic enabled)';
+TypicalTrafficNoPreviousPeriod.args = {
+	setupRegistry: ( registry: WPDataRegistry ) => {
+		typicalTrafficSetup( registry );
+		provideTypicalTrafficOverviewReports( registry );
+
+		const { startDate, endDate } = getTypicalTrafficDateRange( registry );
+		const response = createBenchmarkingResponse( startDate, endDate );
+
+		// The site recorded its first visits on the first day of the range,
+		// so the period before it has none. The figures show no change, and
+		// one notice says when the key factors and the typical traffic range
+		// will show. The chart draws the line and the published posts, with
+		// no band.
+		provideBenchmarkingResponse( registry, {
+			...response,
+			visits: { ...response.visits, previous: 0 },
+			dailyTraffic: response.dailyTraffic.map( ( day ) => ( {
+				...day,
+				expectedMin: null,
+				expectedMax: null,
+			} ) ),
+			availability: {
+				...response.availability,
+				bandAvailable: false,
+				bandAvailableFrom: addDays( startDate, 82 ),
+				keyFactorsAvailable: false,
+				keyFactorsAvailableFrom: addDays( startDate, 55 ),
+				insightRequestAllowed: false,
+				performanceInsightAvailable: false,
+			},
+			bandReferenceDays: null,
+			keyFactors: [],
+		} );
+	},
+};
+TypicalTrafficNoPreviousPeriod.parameters = {
+	features: [ 'typicalTraffic' ],
+};
+TypicalTrafficNoPreviousPeriod.scenario = {
 	readySelector: '[id^="googlesitekit-chart-"] svg',
 };
 

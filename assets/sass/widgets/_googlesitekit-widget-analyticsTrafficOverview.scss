@@ -242,7 +242,8 @@ $traffic-overview-column-gap: 42px;
 		}
 
 		// From tablets up, a divider separates the total visits from the
-		// unique visitors.
+		// unique visitors. The design gives the total visits 253px, so the
+		// divider stays in place when they show no change.
 		.googlesitekit-traffic-overview__total-visits {
 			align-items: flex-start;
 			display: flex;
@@ -250,6 +251,7 @@ $traffic-overview-column-gap: 42px;
 
 			@media (min-width: $bp-tablet) {
 				border-right: 1px solid $c-utility-divider;
+				min-width: 253px;
 				padding-right: 36px;
 			}
 		}

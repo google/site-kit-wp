@@ -166,7 +166,7 @@ The response decodes into the fields that the sections render:
 
 | Field | Shape | Rendered by |
 | :---- | :---- | :---- |
-| `visits` | `{ current, previous }`: the sessions of the selected period and the sessions of the period before it | `TypicalTotalVisitors`, as `Total visits` and its change. The [generated insight's payload](./traffic-insights-design-doc.md#payload-assembly) sends the same totals. |
+| `visits` | `{ current, previous }`: the sessions of the selected period and the sessions of the period before it | `TypicalTotalVisitors`, as `Total visits` and its change. `getTrafficOverviewVisits()` drops `previous` until every day of the period before is in the history, so the figures show no change against a partly recorded period. The [generated insight's payload](./traffic-insights-design-doc.md#payload-assembly) sends the same totals. |
 | `dailyTraffic` | one row for each day of the selected range: `{ date, visits, expectedMin, expectedMax }`. `visits` is the day's sessions. The bounds are `null` on every day of a range without a [band](#expected-range). | `TypicalTrafficChart` |
 | `availability` | which parts the range has: `bandAvailable`, `keyFactorsAvailable`, `insightRequestAllowed`, `performanceInsightAvailable`, `lastYearAvailable`, `rangeTooShort`, `rangeTooLong` and `lowTraffic`. It also has the last day of the first range of this length with the band, `bandAvailableFrom`, and with the key factors, `keyFactorsAvailableFrom`. | No section by itself. The panel's [states](#panel-states) and `TypicalTrafficAvailabilityNotice` use it. |
 | `bandReferenceDays` | the days of traffic that the band of the range's last day is fitted on, at most 365, or `null` without a band | The band's legend item in `TypicalTrafficChart` |
@@ -617,6 +617,7 @@ One action, `clearBenchmarkingData( startDate, endDate )`, removes a response th
 | Part | Shows when | Field | Otherwise |
 | :---- | :---- | :---- | :---- |
 | Total visits, traffic line, breakdown | always | — | — |
+| Change of the total visits | `n >= 2d`, as for the key factor cards, so the period before is all in the history | `keyFactorsAvailableFrom` on or before `endDate` | `Total visits` alone, with its divider in place. A partly recorded period before would overstate the change. |
 | Band | `n >= d + 55`: 62 days for a 7-day period, 83 for 28 days and 145 for 90 days | `bandAvailable` | `null` bounds on every day. The notice gives the day from `bandAvailableFrom`, the first day plus `d + 54` days. |
 | Key factor cards | `d >= 7` and `n >= 2d`: 14 days for a 7-day period, 56 for 28 days and 180 for 90 days | `keyFactorsAvailable` | no section. The notice gives the day from `keyFactorsAvailableFrom`, the first day plus `2d - 1` days, or asks for a longer period when `rangeTooShort` is true. |
 | Insight request and `driver` | with the key factor cards, for a period of up to 364 days | `insightRequestAllowed` | no request. The notice asks for a shorter period when `rangeTooLong` is true. |

@@ -59,6 +59,7 @@ import {
 	DecodedBenchmarkingResponse,
 } from '@/js/modules/analytics-4/utils/benchmarking/types';
 import { provideAnalytics4MockReport } from '@/js/modules/analytics-4/utils/data-mock';
+import { numFmt } from '@/js/util';
 import {
 	act,
 	createTestRegistry,
@@ -1266,6 +1267,37 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 				).not.toBeInTheDocument();
 			}
 		);
+
+		it( 'should show the total visits with no change while the previous period starts before the first day with recorded traffic', async () => {
+			// The previous period runs from `2024-12-12` to `2025-01-08`, and
+			// the site's history starts a day after it begins, so the
+			// response's visits over it miss a day.
+			const response = createResponse( {
+				availability: {
+					...availabilityWithoutTraffic,
+					bandAvailableFrom: '2025-04-02',
+					keyFactorsAvailableFrom: '2025-02-06',
+				},
+				keyFactors: [],
+			} );
+
+			provideBenchmarkingResponse( registry, response );
+
+			const { container, getByText, queryByText, waitForRegistry } =
+				renderPanel();
+
+			await waitForRegistry();
+
+			expect(
+				getByText( numFmt( response.visits.current ) )
+			).toBeInTheDocument();
+			expect(
+				container.querySelector( '.googlesitekit-change-badge' )
+			).not.toBeInTheDocument();
+			expect(
+				queryByText( 'Vs. prev. 28 days' )
+			).not.toBeInTheDocument();
+		} );
 
 		it( 'should render the gathering-data state, with no notice or key factors and an empty chart, when the site has no recorded traffic, as for a property Analytics has no data for yet', async () => {
 			// The property is past the days `isGatheringData()` waits for, but

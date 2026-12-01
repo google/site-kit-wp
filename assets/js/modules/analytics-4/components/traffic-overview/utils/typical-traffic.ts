@@ -54,14 +54,14 @@ export type TypicalTrafficAvailability = Pick<
  * of the typical traffic view that waits for history, or asks for a date range
  * that ends later.
  */
-export interface TypicalTrafficNoticeDates {
+interface TypicalTrafficNoticeDates {
 	/** The last day of the selected date range, as `YYYY-MM-DD`. */
 	endDate: string;
 	/** The last day a date range of the typical traffic view can end on, as `YYYY-MM-DD`: the day before the reference date, the last full day, on the dashboard and in the PDF export. */
 	latestSelectableDate: string;
 }
 
-export interface TrafficOverviewVisitsOptions {
+interface TrafficOverviewVisitsOptions {
 	/** The benchmarking response for the selected range, or `undefined` while there is none. */
 	benchmarkingResponse?: DecodedBenchmarkingResponse;
 	/** Whether the request for the benchmarking response failed. */
@@ -74,11 +74,15 @@ export interface TrafficOverviewVisitsOptions {
 	endDate: string;
 }
 
-export interface TrafficOverviewVisits {
+interface TrafficOverviewVisits {
 	/** The visits on each day of the selected range, with its typical range where the source has one. */
 	dailyTraffic?: BenchmarkingDailyTrafficRow[];
-	/** The visits over the selected range, and over the range before it. */
-	totalVisits?: BenchmarkingVisits;
+	/**
+	 * The visits over the selected range, and over the range before it when
+	 * every day of that range is in the site's history.
+	 */
+	totalVisits?: Pick< BenchmarkingVisits, 'current' > &
+		Partial< Pick< BenchmarkingVisits, 'previous' > >;
 }
 
 /**
@@ -209,7 +213,10 @@ export function getDailyTrafficFromReport(
  * response carries its typical range, which the chart draws behind the line.
  * When the benchmarking request fails, the daily visits report gives the
  * visits of each day, with no typical range, and the visits over each range in
- * its totals, so the panel keeps its figures.
+ * its totals, so the panel keeps its figures. The response's visits over the
+ * range before count only the days of the site's history, so they come only
+ * when every day of that range is in it, and the figures show no change
+ * without them.
  *
  * @since n.e.x.t
  *
@@ -243,9 +250,23 @@ export function getTrafficOverviewVisits( {
 		};
 	}
 
+	const visits = benchmarkingResponse?.visits;
+
+	// The key factors show from the first range of this length whose previous
+	// period is all in the site's history. Before it, the visits of that
+	// period miss the days before the site's first recorded day, so a change
+	// would overstate the growth, and the figures show none.
+	const keyFactorsAvailableFrom =
+		benchmarkingResponse?.availability?.keyFactorsAvailableFrom;
+	const hasPreviousPeriod =
+		!! keyFactorsAvailableFrom && keyFactorsAvailableFrom <= endDate;
+
 	return {
 		dailyTraffic: benchmarkingResponse?.dailyTraffic,
-		totalVisits: benchmarkingResponse?.visits,
+		totalVisits:
+			visits && ! hasPreviousPeriod
+				? { current: visits.current }
+				: visits,
 	};
 }
 

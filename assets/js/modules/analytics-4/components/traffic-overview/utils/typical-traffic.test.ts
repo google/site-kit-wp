@@ -337,6 +337,49 @@ describe( 'getTrafficOverviewVisits', () => {
 		} );
 	} );
 
+	it( 'should return the visits of the range before from the first range whose previous period is all in the history', () => {
+		expect(
+			getTrafficOverviewVisits( {
+				benchmarkingResponse: {
+					...benchmarkingResponse,
+					availability: {
+						...benchmarkingResponse.availability,
+						keyFactorsAvailableFrom: endDate,
+					},
+				},
+				benchmarkingFailed: false,
+				startDate,
+				endDate,
+			} ).totalVisits
+		).toEqual( benchmarkingResponse.visits );
+	} );
+
+	it.each( [
+		[ 'starts before the site’s first recorded day', '2025-01-04' ],
+		[ 'has no history at all', null ],
+	] )(
+		'should return no visits over the range before when that range %s',
+		( _, keyFactorsAvailableFrom ) => {
+			expect(
+				getTrafficOverviewVisits( {
+					benchmarkingResponse: {
+						...benchmarkingResponse,
+						availability: {
+							...benchmarkingResponse.availability,
+							keyFactorsAvailableFrom,
+						},
+					},
+					benchmarkingFailed: false,
+					startDate,
+					endDate,
+				} )
+			).toEqual( {
+				dailyTraffic: benchmarkingResponse.dailyTraffic,
+				totalVisits: { current: benchmarkingResponse.visits.current },
+			} );
+		}
+	);
+
 	it( 'should return no visits while the benchmarking response loads', () => {
 		expect(
 			getTrafficOverviewVisits( {
