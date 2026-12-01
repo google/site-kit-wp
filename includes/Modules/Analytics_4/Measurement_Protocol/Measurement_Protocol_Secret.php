@@ -92,6 +92,21 @@ class Measurement_Protocol_Secret {
 	}
 
 	/**
+	 * Gets the ID of the stored secret when it belongs to the connected property and web data stream.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return string The secret ID, or an empty string when no secret is stored for the connected web data stream.
+	 */
+	public function get_secret_id() {
+		if ( empty( $this->get_api_secret() ) ) {
+			return '';
+		}
+
+		return $this->measurement_protocol_settings->get()['secretID'];
+	}
+
+	/**
 	 * Stores the given secret when it belongs to the connected property and web data stream.
 	 *
 	 * @since 1.193.0
@@ -234,6 +249,47 @@ class Measurement_Protocol_Secret {
 				array( 'status' => 409 )
 			);
 		}
+
+		return true;
+	}
+
+	/**
+	 * Checks that Google Analytics still has the stored secret, and stores its current value.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return bool|WP_Error True if Google Analytics still has the secret. False if it answers that the secret is not found,
+	 *                       which clears the stored secret. A WP_Error when the request fails for another reason,
+	 *                       which keeps the stored secret.
+	 */
+	public function refresh() {
+		$settings = $this->settings->get();
+		$name     = Analytics_4::get_web_data_stream_name( $settings['propertyID'], $settings['webDataStreamID'] ) . '/measurementProtocolSecrets/' . $this->get_secret_id();
+
+		try {
+			/**
+			 * Google Analytics Admin service instance.
+			 *
+			 * @var GoogleAnalyticsAdmin $service
+			 */
+			$service = ( $this->get_service )();
+
+			$secret = $service
+				->properties_dataStreams_measurementProtocolSecrets // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- Google API client property.
+				->get( $name );
+		} catch ( Google_Service_Exception $error ) {
+			if ( 404 === $error->getCode() ) {
+				$this->clear();
+
+				return false;
+			}
+
+			return self::exception_to_error( $error );
+		} catch ( Exception $error ) {
+			return new WP_Error( 'analytics_admin_request_failed', $error->getMessage() );
+		}
+
+		$this->store( $secret );
 
 		return true;
 	}
