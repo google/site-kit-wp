@@ -33,7 +33,7 @@ import { __ } from '@wordpress/i18n';
 import { Button } from 'googlesitekit-components';
 import { Select, useSelect } from 'googlesitekit-data';
 import Badge from '@/js/components/Badge';
-import { BADGE_SIZES, BADGE_VARIANTS } from '@/js/components/Badge/constants';
+import { BADGE_SIZES } from '@/js/components/Badge/constants';
 import FeatureCTA from '@/js/components/feature-discovery/FeatureCTA';
 import FeatureRelevancyFeedback from '@/js/components/feature-discovery/FeatureRelevancyFeedback';
 import FeatureSetupRequirementsNotice from '@/js/components/feature-discovery/FeatureSetupRequirementsNotice';
@@ -43,7 +43,11 @@ import {
 } from '@/js/components/Notice/constants';
 import Typography from '@/js/components/Typography';
 import { SIZE_SMALL, TYPE_BODY } from '@/js/components/Typography/constants';
-import { CORE_FEATURE_DISCOVERY } from '@/js/googlesitekit/datastore/feature-discovery/constants';
+import {
+	CORE_FEATURE_DISCOVERY,
+	FEATURE_BADGES,
+	FEATURE_BADGE_PROPS,
+} from '@/js/googlesitekit/datastore/feature-discovery/constants';
 import { Feature } from '@/js/googlesitekit/datastore/feature-discovery/types';
 import { BREAKPOINT_SMALL, useBreakpoint } from '@/js/hooks/useBreakpoint';
 import useViewContext from '@/js/hooks/useViewContext';
@@ -102,13 +106,12 @@ const PanelFooter: FC< PanelFooterProps > = ( {
 			>
 				{ isFeatureInProgress === true && (
 					<Badge
-						label={ __( 'Setup in progress', 'google-site-kit' ) }
+						{ ...FEATURE_BADGE_PROPS[ FEATURE_BADGES.IN_PROGRESS ] }
 						size={
 							breakpoint === BREAKPOINT_SMALL
 								? BADGE_SIZES.SMALL
 								: BADGE_SIZES.LARGE
 						}
-						variant={ BADGE_VARIANTS.WARNING }
 					/>
 				) }
 
