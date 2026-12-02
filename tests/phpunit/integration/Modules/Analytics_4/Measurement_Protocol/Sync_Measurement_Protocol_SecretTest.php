@@ -307,24 +307,17 @@ class Sync_Measurement_Protocol_SecretTest extends TestCase {
 		$this->assertSame( 0, $this->user_options->get_user_id(), 'The user should be switched back after the check.' );
 	}
 
-	public function test_cron_action__schedules_next_run_a_day_later() {
-		$next_run = false;
+	public function test_cron_action__keeps_daily_schedule() {
+		$this->sync->maybe_schedule();
 		$this->fake_admin_api(
-			function () use ( &$next_run ) {
-				$next_run = wp_next_scheduled( Sync_Measurement_Protocol_Secret::CRON_ACTION );
-
+			function () {
 				return $this->create_list_response( array() );
 			}
 		);
 
 		do_action( Sync_Measurement_Protocol_Secret::CRON_ACTION );
 
-		$this->assertEqualsWithDelta(
-			time() + DAY_IN_SECONDS,
-			$next_run,
-			1,
-			'The next run should be scheduled a day later, before the check sends its request.'
-		);
+		$this->assertSame( 'daily', wp_get_schedule( Sync_Measurement_Protocol_Secret::CRON_ACTION ), 'The check should stay scheduled once a day after it runs.' );
 	}
 
 	/**
@@ -334,6 +327,7 @@ class Sync_Measurement_Protocol_SecretTest extends TestCase {
 	 * @param bool  $is_conversion_tracking_enabled Whether conversion tracking is on.
 	 */
 	public function test_cron_action__no_request_when_sync_not_possible( $settings, $is_conversion_tracking_enabled ) {
+		$this->sync->maybe_schedule();
 		$this->analytics->get_settings()->merge( $settings );
 		$this->conversion_tracking_settings->set( array( 'enabled' => $is_conversion_tracking_enabled ) );
 		$this->fake_admin_api(
@@ -345,17 +339,18 @@ class Sync_Measurement_Protocol_SecretTest extends TestCase {
 		do_action( Sync_Measurement_Protocol_Secret::CRON_ACTION );
 
 		$this->assertCount( 0, $this->requests, 'The check should send no request.' );
-		$this->assertFalse( wp_next_scheduled( Sync_Measurement_Protocol_Secret::CRON_ACTION ), 'No next run should be scheduled.' );
+		$this->assertFalse( wp_next_scheduled( Sync_Measurement_Protocol_Secret::CRON_ACTION ), 'The daily check should be cleared when it cannot run.' );
 	}
 
 	public function data_sync_not_possible() {
 		return array(
-			'no web data stream'      => array( array( 'webDataStreamID' => '' ), true ),
+			'not connected'           => array( array( 'measurementID' => '' ), true ),
 			'conversion tracking off' => array( array(), false ),
 		);
 	}
 
 	public function test_cron_action__no_request_without_owner_dashboard_access() {
+		$this->sync->maybe_schedule();
 		// An administrator who never signed in to Site Kit with Google.
 		$owner_id = self::factory()->user->create( array( 'role' => 'administrator' ) );
 		$this->analytics->get_settings()->merge( array( 'ownerID' => $owner_id ) );
@@ -368,16 +363,11 @@ class Sync_Measurement_Protocol_SecretTest extends TestCase {
 		do_action( Sync_Measurement_Protocol_Secret::CRON_ACTION );
 
 		$this->assertCount( 0, $this->requests, 'The check should send no request for an owner who cannot view the authenticated dashboard.' );
-		$this->assertEqualsWithDelta(
-			time() + DAY_IN_SECONDS,
-			wp_next_scheduled( Sync_Measurement_Protocol_Secret::CRON_ACTION ),
-			1,
-			'The next run should still be scheduled a day later.'
-		);
-		$this->assertSame( 0, $this->user_options->get_user_id(), 'The user should be switched back after the check.' );
+		$this->assertSame( 'daily', wp_get_schedule( Sync_Measurement_Protocol_Secret::CRON_ACTION ), 'The check should stay scheduled once a day.' );
+		$this->assertSame( 0, $this->user_options->get_user_id(), 'The user should be switched back when the owner cannot view the authenticated dashboard.' );
 	}
 
-	public function test_cron_action__restores_user_and_schedules_next_run_when_check_throws() {
+	public function test_cron_action__restores_user_and_keeps_daily_schedule_when_check_throws() {
 		$measurement_protocol_secret = $this->createMock( Measurement_Protocol_Secret::class );
 		$measurement_protocol_secret->method( 'get_api_secret' )->willReturn( 'test-secret-value' );
 		$measurement_protocol_secret->method( 'refresh' )->willThrowException( new RuntimeException( 'The check failed.' ) );
@@ -389,6 +379,7 @@ class Sync_Measurement_Protocol_SecretTest extends TestCase {
 			$measurement_protocol_secret
 		);
 		$sync->register();
+		$sync->maybe_schedule();
 
 		$error_message = '';
 		try {
@@ -399,12 +390,7 @@ class Sync_Measurement_Protocol_SecretTest extends TestCase {
 
 		$this->assertSame( 'The check failed.', $error_message, 'The error of the secret check should reach the caller.' );
 		$this->assertSame( 0, $this->user_options->get_user_id(), 'The user should be switched back when the secret check throws.' );
-		$this->assertEqualsWithDelta(
-			time() + DAY_IN_SECONDS,
-			wp_next_scheduled( Sync_Measurement_Protocol_Secret::CRON_ACTION ),
-			1,
-			'The next run should be scheduled a day later when the secret check throws.'
-		);
+		$this->assertSame( 'daily', wp_get_schedule( Sync_Measurement_Protocol_Secret::CRON_ACTION ), 'The check should stay scheduled once a day when the secret check throws.' );
 	}
 
 	public function test_maybe_schedule() {
@@ -416,6 +402,7 @@ class Sync_Measurement_Protocol_SecretTest extends TestCase {
 			1,
 			'The check should be scheduled to run now when it can run and nothing is scheduled.'
 		);
+		$this->assertSame( 'daily', wp_get_schedule( Sync_Measurement_Protocol_Secret::CRON_ACTION ), 'The check should run once a day.' );
 	}
 
 	/**
@@ -435,31 +422,31 @@ class Sync_Measurement_Protocol_SecretTest extends TestCase {
 
 	public function test_maybe_schedule__already_scheduled() {
 		$next_run = time() + DAY_IN_SECONDS;
-		wp_schedule_single_event( $next_run, Sync_Measurement_Protocol_Secret::CRON_ACTION );
+		wp_schedule_event( $next_run, 'daily', Sync_Measurement_Protocol_Secret::CRON_ACTION );
 
 		$this->sync->maybe_schedule();
 
-		$this->assertSame( array( $next_run ), $this->get_scheduled_runs(), 'The run already scheduled should stay the one run.' );
+		$this->assertSame( $next_run, wp_next_scheduled( Sync_Measurement_Protocol_Secret::CRON_ACTION ), 'The run already scheduled should stay the one run.' );
 	}
 
 	public function test_reschedule() {
-		wp_schedule_single_event( time() + DAY_IN_SECONDS, Sync_Measurement_Protocol_Secret::CRON_ACTION );
+		$next_run = time() + DAY_IN_SECONDS;
+		wp_schedule_event( $next_run, 'daily', Sync_Measurement_Protocol_Secret::CRON_ACTION );
 
 		$this->sync->reschedule();
 
-		$scheduled_runs = $this->get_scheduled_runs();
-		$this->assertCount( 1, $scheduled_runs, 'One run should stay scheduled.' );
-		$this->assertEqualsWithDelta( time(), $scheduled_runs[0], 1, 'The run a day away should be replaced with one that runs now.' );
+		$this->assertFalse( wp_get_scheduled_event( Sync_Measurement_Protocol_Secret::CRON_ACTION, array(), $next_run ), 'The run a day away should be cleared.' );
+		$this->assertEqualsWithDelta( time(), wp_next_scheduled( Sync_Measurement_Protocol_Secret::CRON_ACTION ), 1, 'A run that runs now should be scheduled.' );
 	}
 
 	public function test_reschedule__sync_not_possible() {
-		wp_schedule_single_event( time() + DAY_IN_SECONDS, Sync_Measurement_Protocol_Secret::CRON_ACTION );
+		wp_schedule_event( time() + DAY_IN_SECONDS, 'daily', Sync_Measurement_Protocol_Secret::CRON_ACTION );
 		$this->analytics->get_settings()->merge( array( 'webDataStreamID' => '' ) );
 		$this->conversion_tracking_settings->set( array( 'enabled' => false ) );
 
 		$this->sync->reschedule();
 
-		$this->assertSame( array(), $this->get_scheduled_runs(), 'The run a day away should be cleared, and none scheduled, when the check cannot run.' );
+		$this->assertFalse( wp_next_scheduled( Sync_Measurement_Protocol_Secret::CRON_ACTION ), 'The run a day away should be cleared, and none scheduled, when the check cannot run.' );
 	}
 
 	/**
@@ -513,24 +500,5 @@ class Sync_Measurement_Protocol_SecretTest extends TestCase {
 		$response->setMeasurementProtocolSecrets( $secrets );
 
 		return new Response( 200, array(), wp_json_encode( $response ) );
-	}
-
-	/**
-	 * Gets the time of each scheduled run of the check.
-	 *
-	 * @since n.e.x.t
-	 *
-	 * @return int[] Time of each scheduled run.
-	 */
-	private function get_scheduled_runs() {
-		$scheduled_runs = array();
-
-		foreach ( (array) _get_cron_array() as $timestamp => $hooks ) {
-			if ( isset( $hooks[ Sync_Measurement_Protocol_Secret::CRON_ACTION ] ) ) {
-				$scheduled_runs[] = $timestamp;
-			}
-		}
-
-		return $scheduled_runs;
 	}
 }

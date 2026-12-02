@@ -100,18 +100,18 @@ class Sync_Measurement_Protocol_Secret {
 	}
 
 	/**
-	 * Schedules the check to run now, when it can run and no run is scheduled.
+	 * Schedules the daily check from now, when it can run and no run is scheduled.
 	 *
 	 * @since n.e.x.t
 	 */
 	public function maybe_schedule() {
 		if ( $this->can_sync() && ! wp_next_scheduled( self::CRON_ACTION ) ) {
-			wp_schedule_single_event( time(), self::CRON_ACTION );
+			wp_schedule_event( time(), 'daily', self::CRON_ACTION );
 		}
 	}
 
 	/**
-	 * Clears the scheduled check, and schedules one to run now when the check can run.
+	 * Clears the scheduled check, and schedules the daily check from now when the check can run.
 	 *
 	 * @since n.e.x.t
 	 */
@@ -138,11 +138,9 @@ class Sync_Measurement_Protocol_Secret {
 	 */
 	protected function synchronize() {
 		if ( ! $this->can_sync() ) {
+			wp_clear_scheduled_hook( self::CRON_ACTION );
 			return;
 		}
-
-		// Scheduled before the check, so a check that throws still leaves the next day's run.
-		wp_schedule_single_event( time() + DAY_IN_SECONDS, self::CRON_ACTION );
 
 		$owner_id     = $this->analytics_4->get_owner_id();
 		$restore_user = $this->user_options->switch_user( $owner_id );
