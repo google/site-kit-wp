@@ -10,6 +10,7 @@
 
 namespace Google\Site_Kit\Tests;
 
+use Exception;
 use Google\Site_Kit\Context;
 use Google\Site_Kit\Core\Authentication\Authentication;
 use Google\Site_Kit\Core\Authentication\Clients\OAuth_Client;
@@ -260,6 +261,35 @@ trait AI_Insight_Datapoints_Trait {
 	 */
 	protected function fail_service_requests_with( WP_Error $error ) {
 		$this->service_response = $error;
+	}
+
+	/**
+	 * Creates a stand-in Google client whose `authorize()` throws the given
+	 * exception, as the real client does when a token refresh fails.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param Exception $exception The exception `authorize()` throws.
+	 * @return object The stand-in client.
+	 */
+	protected function create_client_whose_token_refresh_fails( Exception $exception ) {
+		return new class( $exception ) {
+
+			/**
+			 * The exception `authorize()` throws.
+			 *
+			 * @var Exception
+			 */
+			private $exception;
+
+			public function __construct( Exception $exception ) {
+				$this->exception = $exception;
+			}
+
+			public function authorize() {
+				throw $this->exception;
+			}
+		};
 	}
 
 	/**
