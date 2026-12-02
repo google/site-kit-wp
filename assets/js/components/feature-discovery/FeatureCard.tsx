@@ -38,11 +38,13 @@ import Badge from '@/js/components/Badge';
 import EffortIndicator from '@/js/components/feature-discovery/EffortIndicator';
 import FeatureCTA from '@/js/components/feature-discovery/FeatureCTA';
 import FeatureServiceIdentity from '@/js/components/feature-discovery/FeatureServiceIdentity';
+import FeatureSetupRequirementsNotice from '@/js/components/feature-discovery/FeatureSetupRequirementsNotice';
 import useFeatureDiscoveryInteractionSurveyTrigger from '@/js/components/feature-discovery/useFeatureDiscoveryInteractionSurveyTrigger';
 import FeedbackMenu, {
 	FeedbackMenuOption,
 } from '@/js/components/feedback/FeedbackMenu';
 import Link from '@/js/components/Link';
+import { NOTICE_TYPES } from '@/js/components/Notice/constants';
 import Typography from '@/js/components/Typography';
 import {
 	SIZE_LARGE,
@@ -307,6 +309,14 @@ const FeatureCard: FC< FeatureCardProps > = ( {
 								{ __( 'Read more', 'google-site-kit' ) }
 							</Button>
 						</div>
+
+						{ ! ctaButton && (
+							<FeatureSetupRequirementsNotice
+								className="googlesitekit-feature-card__requirements-notice"
+								slug={ slug }
+								type={ NOTICE_TYPES.INFO_CIRCLE }
+							/>
+						) }
 					</footer>
 				</div>
 			</div>

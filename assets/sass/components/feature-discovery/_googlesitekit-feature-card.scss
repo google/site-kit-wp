@@ -148,4 +148,29 @@ $bp-feature-card: 600px;
 			}
 		}
 	}
+
+	// Qualified with `.googlesitekit-notice` to outrank the notice's own type
+	// colors and its container-width layout.
+	.googlesitekit-notice.googlesitekit-feature-card__requirements-notice {
+		align-items: center;
+		background-color: $c-surfaces-background;
+		flex-direction: row;
+		gap: $grid-gap-phone;
+
+		.googlesitekit-notice__icon {
+			color: $c-surfaces-on-surface;
+		}
+
+		@container feature-card ( inline-size > #{$bp-feature-card} ) {
+			padding-inline: $grid-gap-desktop;
+		}
+	}
+
+	.googlesitekit-feature-card__footer > .googlesitekit-notice-container {
+		flex-basis: 100%;
+
+		// Brings the notice to the medium gap below the buttons, rather than the
+		// footer's large gap.
+		margin-block-start: calc(var(--googlesitekit-feature-card-gap-m) - var(--googlesitekit-feature-card-gap-l));
+	}
 }
