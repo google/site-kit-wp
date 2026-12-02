@@ -148,7 +148,7 @@ class Create_Conversion_Insight_Feedback extends AI_Insight_Datapoint implements
 				return $access_token;
 			}
 
-			$response = $this->google_proxy->send_ai_feedback( $this->credentials, $access_token, $feedback );
+			$response = $this->get_google_proxy()->send_ai_feedback( $this->get_credentials(), $access_token, $feedback );
 
 			if ( is_wp_error( $response ) ) {
 				return $this->get_error( $response );
