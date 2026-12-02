@@ -18,28 +18,69 @@
 
 .googlesitekit-plugin {
 
-	.googlesitekit-site-goals-insight:not(:empty) {
+	.googlesitekit-site-goals-insight:has(> .googlesitekit-site-goals-insight__live-region:not(:empty)) {
 		// The live region stays on the page while it is empty, so only its
 		// content makes room above the Key action section.
 		margin-bottom: 34px;
 	}
 
-	.googlesitekit-site-goals-insight-notice {
-		align-items: flex-start;
+	.googlesitekit-site-goals-insight--with-insight {
+		align-items: start;
 		background-color: $c-blue-b-50;
 		border-radius: $br-xxs;
 		box-sizing: border-box;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		min-height: 72px;
+		padding: 12px $grid-gap-phone;
+		position: relative;
+
+		@media (min-width: $bp-tablet) {
+			align-items: center;
+			padding: $grid-gap-phone $grid-gap-desktop;
+		}
+
+		// On phones the thumbs sit at the right end of the AI icon's row, and
+		// the text runs below them.
+		.googlesitekit-site-goals-insight__live-region {
+			grid-area: 1 / 1 / 2 / -1;
+
+			@media (min-width: $bp-tablet) {
+				grid-column: 1;
+			}
+		}
+
+		.googlesitekit-thumbs-feedback {
+			grid-area: 1 / 2;
+			@include googlesitekit-insight-notice-thumbs;
+
+			// On phones the menu of reasons opens below the notice, as wide
+			// as the notice, so it fits on the screen.
+			@media (max-width: $bp-mobileOnly) {
+				position: static;
+
+				.googlesitekit-feedback-menu {
+					max-inline-size: 100%;
+				}
+			}
+
+			// 24px between the text and the first thumb's icon.
+			@media (min-width: $bp-tablet) {
+				margin-inline-start: 18px;
+			}
+		}
+	}
+
+	.googlesitekit-site-goals-insight-notice {
+		align-items: flex-start;
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
-		min-height: 72px;
-		padding: 12px $grid-gap-phone;
 
 		@media (min-width: $bp-tablet) {
 			align-items: center;
 			flex-direction: row;
 			gap: $grid-gap-phone;
-			padding: $grid-gap-phone $grid-gap-desktop;
 		}
 	}
 
