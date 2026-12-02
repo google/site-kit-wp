@@ -97,3 +97,14 @@
 		margin-top: 28px;
 	}
 }
+
+// The thumbs on an insight notice, in the notice's text color.
+@mixin googlesitekit-insight-notice-thumbs {
+	// The thumb buttons are 32px around 20px icons. This margin trims each
+	// button to its icon, plus 4px at the top and bottom.
+	margin: -2px -6px;
+
+	.googlesitekit-thumbs-feedback__button.mdc-button {
+		@include mdc-button-ink-color( $c-blue-b-700 );
+	}
+}
