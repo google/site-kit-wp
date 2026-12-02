@@ -19,6 +19,7 @@
 /**
  * External dependencies
  */
+import fetchMock from 'fetch-mock';
 import { ComponentType } from 'react';
 
 /**
@@ -35,6 +36,8 @@ import { GoalType } from '@/js/modules/analytics-4/components/site-goals/goal-dr
 import { conversionInsight } from '@/js/modules/analytics-4/datastore/__fixtures__';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import { Story } from '@/js/types/Story';
+import { mockFeedbackEndpoint } from '@tests/js/mock-feedback-endpoint';
+import { provideUserCapabilities } from '@tests/js/utils';
 import WithRegistrySetup from '@tests/js/WithRegistrySetup';
 import InsightNotice from './InsightNotice';
 
@@ -46,8 +49,38 @@ interface InsightNoticeStoryProps {
 }
 
 function Template( { goalType, setupRegistry }: InsightNoticeStoryProps ) {
+	/**
+	 * Sets up the registry of a story: answers a vote as the service does
+	 * when it accepts one, with no vote kept from an earlier page load, then
+	 * runs the story's own setup.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param {Object} registry The story's registry.
+	 * @return {void}
+	 */
+	function setupStoryRegistry( registry: WPDataRegistry ) {
+		fetchMock.post(
+			new RegExp(
+				'^/google-site-kit/v1/modules/analytics-4/data/conversion-insights-feedback'
+			),
+			{ body: { success: true } },
+			{ overwriteRoutes: true }
+		);
+		fetchMock.post(
+			new RegExp( '^/google-site-kit/v1/core/user/data/dismiss-item' ),
+			{ body: [] },
+			{ overwriteRoutes: true }
+		);
+		mockFeedbackEndpoint();
+		provideUserCapabilities( registry );
+		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
+
+		setupRegistry( registry );
+	}
+
 	return (
-		<WithRegistrySetup func={ setupRegistry }>
+		<WithRegistrySetup func={ setupStoryRegistry }>
 			<InsightNotice goalType={ goalType } tabID="" />
 		</WithRegistrySetup>
 	);
@@ -118,6 +151,46 @@ LongText.args = {
 	},
 };
 LongText.scenario = {};
+
+// The menu opens below the notice, so the story leaves room for it.
+export const ThumbsUpMenu = Template.bind(
+	{}
+) as Story< InsightNoticeStoryProps >;
+ThumbsUpMenu.storyName = 'Thumbs up menu';
+ThumbsUpMenu.args = LeadGeneration.args;
+ThumbsUpMenu.parameters = { padding: '24px 24px 320px' };
+ThumbsUpMenu.scenario = {
+	clickSelector: '.googlesitekit-thumbs-feedback__button--up',
+	postInteractionWait: 300,
+};
+
+export const ThumbsDownMenu = Template.bind(
+	{}
+) as Story< InsightNoticeStoryProps >;
+ThumbsDownMenu.storyName = 'Thumbs down menu';
+ThumbsDownMenu.args = LeadGeneration.args;
+ThumbsDownMenu.parameters = { padding: '24px 24px 320px' };
+ThumbsDownMenu.scenario = {
+	clickSelector: '.googlesitekit-thumbs-feedback__button--down',
+	postInteractionWait: 300,
+};
+
+export const StoredVote = Template.bind(
+	{}
+) as Story< InsightNoticeStoryProps >;
+StoredVote.storyName = 'Stored vote';
+StoredVote.args = {
+	goalType: GOAL_TYPES.LEAD,
+	setupRegistry: ( registry: WPDataRegistry ) => {
+		LeadGeneration.args?.setupRegistry?.( registry );
+		registry
+			.dispatch( CORE_USER )
+			.receiveGetDismissedItems( [
+				`conversion-insight-vote-${ conversionInsight.interactionID }-up`,
+			] );
+	},
+};
+StoredVote.scenario = {};
 
 export const Loading = Template.bind( {} ) as Story< InsightNoticeStoryProps >;
 Loading.storyName = 'Loading';
