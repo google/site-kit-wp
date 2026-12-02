@@ -29,6 +29,7 @@ import {
 } from '@/js/modules/reader-revenue-manager/constants';
 import { publications } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
 import { MODULES_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/datastore/constants';
+import { CTA_TYPES } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 import * as tracking from '@/js/util/tracking';
 import {
 	act,
@@ -404,10 +405,19 @@ describe( 'SettingsEdit', () => {
 					( link ) => link.getAttribute( 'href' )
 				)
 			).toEqual( [
-				getCTAEditLinkURL( 'cta-1' ),
-				getCTAEditLinkURL( 'cta-2' ),
-				getCTAEditLinkURL( 'cta-3' ),
+				getCTAEditLinkURL( 'cta-1', CTA_TYPES.NEWSLETTER_SIGNUP ),
+				getCTAEditLinkURL( 'cta-2', CTA_TYPES.SURVEY ),
+				getCTAEditLinkURL( 'cta-3', CTA_TYPES.SURVEY ),
 			] );
+
+			expect(
+				getAllByRole( 'link', { name: /Manage settings/i } )[ 1 ]
+			).toHaveAttribute(
+				'href',
+				expect.stringContaining(
+					encodeURIComponent( '/ctas/survey/cta-2' )
+				)
+			);
 		} );
 
 		it( 'should not render saved survey CTAs when the `rrmSurveyCTA` feature flag is disabled', async () => {

@@ -96,4 +96,32 @@ describe( 'ExpressSetupStepLink', () => {
 			'setup-complete'
 		);
 	} );
+
+	it( 'calls the given click handler after tracking the event', () => {
+		const onClick = jest.fn( () => {
+			expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+		} );
+
+		const { getByRole } = render(
+			<ExpressSetupStepLink
+				href="https://example.com/help"
+				eventName="click_contact_support_link"
+				onClick={ onClick }
+			>
+				Contact support
+			</ExpressSetupStepLink>
+		);
+
+		const link = getByRole( 'link', { name: 'Contact support' } );
+
+		// jsdom can't navigate, so keep the click from trying to.
+		link.addEventListener( 'click', ( event ) => event.preventDefault() );
+
+		fireEvent.click( link );
+
+		expect( onClick ).toHaveBeenCalledTimes( 1 );
+		expect( onClick ).toHaveBeenCalledWith(
+			expect.objectContaining( { type: 'click' } )
+		);
+	} );
 } );

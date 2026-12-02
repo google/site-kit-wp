@@ -19,7 +19,7 @@
 /**
  * External dependencies
  */
-import { FC } from 'react';
+import { FC, MouseEvent } from 'react';
 
 /**
  * WordPress dependencies
@@ -39,17 +39,23 @@ export interface ExpressSetupStepLinkProps extends LinkProps {
 
 const ExpressSetupStepLink: FC< ExpressSetupStepLinkProps > = ( {
 	eventName,
+	onClick,
 	...props
 } ) => {
 	const [ stepSlug ] = useStep();
 
 	const trackEvent = useExpressSetupTrackEvent();
 
-	const onClick = useCallback( () => {
-		trackEvent( eventName, stepSlug );
-	}, [ eventName, stepSlug, trackEvent ] );
+	const handleClick = useCallback(
+		( event: MouseEvent< HTMLAnchorElement | HTMLButtonElement > ) => {
+			trackEvent( eventName, stepSlug );
 
-	return <Link { ...props } onClick={ onClick } />;
+			onClick?.( event );
+		},
+		[ eventName, onClick, stepSlug, trackEvent ]
+	);
+
+	return <Link { ...props } onClick={ handleClick } />;
 };
 
 export default ExpressSetupStepLink;

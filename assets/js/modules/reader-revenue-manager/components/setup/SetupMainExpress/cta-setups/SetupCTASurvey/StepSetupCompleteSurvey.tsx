@@ -154,11 +154,7 @@ const StepSetupCompleteSurvey: FC = () => {
 					),
 					{
 						a: (
-							<CTAEditLink
-								eventName="click_set_targeting_rules_link"
-								ctaID={ ctaID }
-								ctaType={ CTA_TYPES.SURVEY }
-							/>
+							<PublisherCenterLink eventName="click_set_targeting_rules_link" />
 						),
 					}
 				) }
