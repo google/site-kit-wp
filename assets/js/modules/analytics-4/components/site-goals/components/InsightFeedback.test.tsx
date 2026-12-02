@@ -464,7 +464,7 @@ describe( 'InsightFeedback', () => {
 
 		await waitFor( () =>
 			expect( fetchMock ).toHaveFetched( feedbackEndpoint, {
-				body: { data: { value: 'explained_change' } },
+				body: { data: { value: 'clear_explanation' } },
 				matchPartialBody: true,
 			} )
 		);

@@ -44,7 +44,6 @@ import {
 	SITE_GOALS_FEEDBACK_NAMESPACE,
 	SITE_GOALS_INSIGHT_DOWNVOTE_REASONS,
 	SITE_GOALS_INSIGHT_FEEDBACK_GROUPS_BY_GOAL_TYPE,
-	SITE_GOALS_INSIGHT_REASON_CODES,
 	SITE_GOALS_INSIGHT_UPVOTE_REASONS,
 } from '@/js/modules/analytics-4/components/site-goals/constants';
 import { GoalType } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
@@ -64,30 +63,30 @@ const FEEDBACK_OPTIONS: Record< VoteDirection, FeedbackMenuOption[] > = {
 			value: SITE_GOALS_INSIGHT_UPVOTE_REASONS.SAVED_TIME,
 		},
 		{
-			id: `site-goals-insight-feedback-${ SITE_GOALS_INSIGHT_UPVOTE_REASONS.NEW_FINDING }`,
+			id: `site-goals-insight-feedback-${ SITE_GOALS_INSIGHT_UPVOTE_REASONS.FOUND_NEW_TREND }`,
 			label: __(
 				'Told me something I hadn’t noticed',
 				'google-site-kit'
 			),
-			value: SITE_GOALS_INSIGHT_UPVOTE_REASONS.NEW_FINDING,
+			value: SITE_GOALS_INSIGHT_UPVOTE_REASONS.FOUND_NEW_TREND,
 		},
 		{
-			id: `site-goals-insight-feedback-${ SITE_GOALS_INSIGHT_UPVOTE_REASONS.EXPLAINED_CHANGE }`,
+			id: `site-goals-insight-feedback-${ SITE_GOALS_INSIGHT_UPVOTE_REASONS.CLEAR_EXPLANATION }`,
 			label: __(
 				'Helped me understand why the numbers changed',
 				'google-site-kit'
 			),
-			value: SITE_GOALS_INSIGHT_UPVOTE_REASONS.EXPLAINED_CHANGE,
+			value: SITE_GOALS_INSIGHT_UPVOTE_REASONS.CLEAR_EXPLANATION,
 		},
 	],
 	[ VOTE_DIRECTION_DOWN ]: [
 		{
-			id: `site-goals-insight-feedback-${ SITE_GOALS_INSIGHT_DOWNVOTE_REASONS.NUMBERS_MISMATCH }`,
+			id: `site-goals-insight-feedback-${ SITE_GOALS_INSIGHT_DOWNVOTE_REASONS.INACCURATE_DATA }`,
 			label: __(
 				'Doesn’t match the numbers shown below',
 				'google-site-kit'
 			),
-			value: SITE_GOALS_INSIGHT_DOWNVOTE_REASONS.NUMBERS_MISMATCH,
+			value: SITE_GOALS_INSIGHT_DOWNVOTE_REASONS.INACCURATE_DATA,
 		},
 		{
 			id: `site-goals-insight-feedback-${ SITE_GOALS_INSIGHT_DOWNVOTE_REASONS.TOO_OBVIOUS }`,
@@ -98,12 +97,12 @@ const FEEDBACK_OPTIONS: Record< VoteDirection, FeedbackMenuOption[] > = {
 			value: SITE_GOALS_INSIGHT_DOWNVOTE_REASONS.TOO_OBVIOUS,
 		},
 		{
-			id: `site-goals-insight-feedback-${ SITE_GOALS_INSIGHT_DOWNVOTE_REASONS.UNCLEAR_EXPLANATION }`,
+			id: `site-goals-insight-feedback-${ SITE_GOALS_INSIGHT_DOWNVOTE_REASONS.TOO_VAGUE }`,
 			label: __(
 				'I didn’t understand why the numbers changed',
 				'google-site-kit'
 			),
-			value: SITE_GOALS_INSIGHT_DOWNVOTE_REASONS.UNCLEAR_EXPLANATION,
+			value: SITE_GOALS_INSIGHT_DOWNVOTE_REASONS.TOO_VAGUE,
 		},
 	],
 };
@@ -148,24 +147,13 @@ const InsightFeedback: FC< InsightFeedbackProps > = ( {
 	// When the menu's callback changes, the menu opens again and moves the focus
 	// to its list, so this callback stays the same across renders.
 	const handleSelectFeedback = useCallback(
-		( value: string | undefined ) => {
-			if ( ! value ) {
+		( value: string | undefined, direction: VoteDirection | null ) => {
+			if ( ! value || ! direction ) {
 				return;
 			}
 
-			// The other thumb's menu can open after a vote. Its reasons have the
-			// other direction, so the store sends none of them.
-			const direction = FEEDBACK_OPTIONS[ VOTE_DIRECTION_UP ].some(
-				( option ) => option.value === value
-			)
-				? VOTE_DIRECTION_UP
-				: VOTE_DIRECTION_DOWN;
-
-			voteOnConversionInsight(
-				insight,
-				direction,
-				SITE_GOALS_INSIGHT_REASON_CODES[ value ]
-			);
+			// The service's code of a reason is its option ID in capitals.
+			voteOnConversionInsight( insight, direction, value.toUpperCase() );
 		},
 		[ insight, voteOnConversionInsight ]
 	);

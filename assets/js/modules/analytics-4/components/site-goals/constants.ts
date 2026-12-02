@@ -170,23 +170,12 @@ export const SITE_GOALS_PANEL_DOWNVOTE_REASONS = {
 
 export const SITE_GOALS_INSIGHT_UPVOTE_REASONS = {
 	SAVED_TIME: 'saved_time',
-	NEW_FINDING: 'new_finding',
-	EXPLAINED_CHANGE: 'explained_change',
+	FOUND_NEW_TREND: 'found_new_trend',
+	CLEAR_EXPLANATION: 'clear_explanation',
 } as const;
 
 export const SITE_GOALS_INSIGHT_DOWNVOTE_REASONS = {
-	NUMBERS_MISMATCH: 'numbers_mismatch',
+	INACCURATE_DATA: 'inaccurate_data',
 	TOO_OBVIOUS: 'too_obvious',
-	UNCLEAR_EXPLANATION: 'unclear_explanation',
+	TOO_VAGUE: 'too_vague',
 } as const;
-
-// The Site Kit service's code of each reason of the insight, which the vote
-// sends in its `reasons`.
-export const SITE_GOALS_INSIGHT_REASON_CODES: Record< string, string > = {
-	[ SITE_GOALS_INSIGHT_UPVOTE_REASONS.SAVED_TIME ]: 'SAVED_TIME',
-	[ SITE_GOALS_INSIGHT_UPVOTE_REASONS.NEW_FINDING ]: 'FOUND_NEW_TREND',
-	[ SITE_GOALS_INSIGHT_UPVOTE_REASONS.EXPLAINED_CHANGE ]: 'CLEAR_EXPLANATION',
-	[ SITE_GOALS_INSIGHT_DOWNVOTE_REASONS.NUMBERS_MISMATCH ]: 'INACCURATE_DATA',
-	[ SITE_GOALS_INSIGHT_DOWNVOTE_REASONS.TOO_OBVIOUS ]: 'TOO_OBVIOUS',
-	[ SITE_GOALS_INSIGHT_DOWNVOTE_REASONS.UNCLEAR_EXPLANATION ]: 'TOO_VAGUE',
-};
