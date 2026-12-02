@@ -650,9 +650,14 @@ describe( 'FeatureDetailPanel', () => {
 						activate: jest.fn().mockResolvedValue( {} ),
 						isEnabled: () => false,
 						isInProgress: () => true,
+						getResumeURL: () => 'http://example.com/resume',
 					},
 				},
 			] );
+			jest.spyOn(
+				registry.dispatch( CORE_FEATURE_DISCOVERY ),
+				'resumeSetup'
+			).mockResolvedValue( {} );
 
 			setFeature( 'resumable' );
 

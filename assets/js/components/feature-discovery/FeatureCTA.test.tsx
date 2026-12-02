@@ -260,9 +260,14 @@ describe( 'FeatureCTA', () => {
 						activate: jest.fn().mockResolvedValue( {} ),
 						isEnabled: () => false,
 						isInProgress: () => true,
+						getResumeURL: () => 'http://example.com/resume',
 					},
 				},
 			] );
+			jest.spyOn(
+				registry.dispatch( CORE_FEATURE_DISCOVERY ),
+				'resumeSetup'
+			).mockResolvedValue( {} );
 
 			const { getByRole } = render(
 				<FeatureCTA
@@ -715,6 +720,137 @@ describe( 'FeatureCTA', () => {
 				'googlesitekit-button-icon--spinner__running'
 			);
 		}
+	} );
+
+	describe( 'for a feature that is in progress', () => {
+		const resumeURL = 'http://example.com/resume';
+
+		function provideInProgressFeature(
+			getResumeURL: () => string | undefined = () => resumeURL
+		) {
+			provideFeatures( registry, [
+				{
+					slug: 'test-feature',
+					setup: {
+						type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+						activate: jest.fn().mockResolvedValue( {} ),
+						isEnabled: () => false,
+						isInProgress: () => true,
+						getResumeURL,
+					},
+				},
+			] );
+		}
+
+		it( 'should render nothing while the resume URL has not resolved', () => {
+			provideInProgressFeature( () => undefined );
+
+			const { container } = render(
+				<FeatureCTA
+					gaEventCategory="test_category"
+					slug="test-feature"
+				/>,
+				{ registry }
+			);
+
+			expect( container ).toBeEmptyDOMElement();
+		} );
+
+		it( 'should fire the resume survey trigger and resume the setup instead of setting it up', async () => {
+			fetchMock.post( surveyTriggerEndpoint, { body: {} } );
+			provideInProgressFeature();
+
+			const resumeSetup = jest
+				.spyOn(
+					registry.dispatch( CORE_FEATURE_DISCOVERY ),
+					'resumeSetup'
+				)
+				.mockResolvedValue( {} );
+			const setupFeature = jest.spyOn(
+				registry.dispatch( CORE_FEATURE_DISCOVERY ),
+				'setupFeature'
+			);
+
+			const { getByRole } = render(
+				<FeatureCTA
+					gaEventCategory="test_category"
+					slug="test-feature"
+				/>,
+				{ registry }
+			);
+
+			fireEvent.click( getByRole( 'button', { name: 'Set up now' } ) );
+
+			await waitFor( () =>
+				expect( fetchMock ).toHaveFetched( surveyTriggerEndpoint, {
+					body: {
+						data: {
+							triggerID: 'setup:feature_resume_test-feature',
+						},
+					},
+				} )
+			);
+
+			expect( fetchMock ).not.toHaveFetched( surveyTriggerEndpoint, {
+				body: {
+					data: {
+						triggerID: 'setup:feature_setup_test-feature',
+					},
+				},
+			} );
+			expect( resumeSetup ).toHaveBeenCalledWith( 'test-feature' );
+			expect( setupFeature ).not.toHaveBeenCalled();
+		} );
+
+		it( 'should keep the setup survey trigger and setupFeature for a feature that is not in progress', async () => {
+			fetchMock.post( surveyTriggerEndpoint, { body: {} } );
+			provideFeatures( registry, [
+				{
+					slug: 'test-feature',
+					setup: {
+						type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+						activate: jest.fn().mockResolvedValue( {} ),
+						isEnabled: () => false,
+						isInProgress: () => false,
+						getResumeURL: () => resumeURL,
+					},
+				},
+			] );
+
+			const resumeSetup = jest.spyOn(
+				registry.dispatch( CORE_FEATURE_DISCOVERY ),
+				'resumeSetup'
+			);
+			const setupFeature = jest
+				.spyOn(
+					registry.dispatch( CORE_FEATURE_DISCOVERY ),
+					'setupFeature'
+				)
+				.mockResolvedValue( {} );
+
+			const { getByRole } = render(
+				<FeatureCTA
+					gaEventCategory="test_category"
+					slug="test-feature"
+				/>,
+				{ registry }
+			);
+
+			fireEvent.click( getByRole( 'button', { name: 'Set up now' } ) );
+
+			await waitFor( () =>
+				expect( fetchMock ).toHaveFetched( surveyTriggerEndpoint, {
+					body: {
+						data: {
+							triggerID: 'setup:feature_setup_test-feature',
+						},
+					},
+				} )
+			);
+
+			expect( setupFeature ).toHaveBeenCalledWith( 'test-feature' );
+			expect( resumeSetup ).not.toHaveBeenCalled();
+		} );
 	} );
 
 	describe( 'for an in-place-panel feature', () => {

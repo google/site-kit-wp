@@ -437,6 +437,70 @@ export const actions = {
 	),
 
 	/**
+	 * Resumes the unfinished setup for the feature registered under a given slug.
+	 *
+	 * Records that the user left the hub to resume the setup, then takes them
+	 * to the feature's resume URL. No module is activated.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param {string} slug Feature's slug.
+	 * @return {Object} Empty object, or an object with an `error` if the feature has no resume URL or navigation could not start.
+	 */
+	resumeSetup: createValidatedAction(
+		( slug: string ) => {
+			invariant( slug, 'slug is required to resume a feature setup.' );
+		},
+		function* (
+			slug: string
+		): Generator< unknown, SetupFeatureResult, unknown > {
+			const registry = ( yield commonActions.getRegistry() ) as Registry;
+
+			yield { type: START_FEATURE_SETUP, payload: { slug } };
+
+			try {
+				const resumeURL = registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.getFeatureResumeURL( slug );
+
+				if ( ! resumeURL ) {
+					const error = new Error(
+						`No resume URL is available for feature "${ slug }".`
+					);
+
+					yield setErrorForAction( error, 'resumeSetup', [ slug ] );
+
+					return { error };
+				}
+
+				yield clearActionError( 'resumeSetup', [ slug ] );
+
+				// The record must be written before navigating so that it
+				// survives the OAuth round trip.
+				yield commonActions.await(
+					setPendingSetup( slug, getCurrentFeatureDiscoveryTabPath() )
+				);
+
+				yield commonActions.await(
+					registry.dispatch( CORE_LOCATION ).navigateTo( resumeURL )
+				);
+
+				return {};
+			} catch ( caughtError: unknown ) {
+				const error = isObject( caughtError )
+					? caughtError
+					: new Error( String( caughtError ) );
+
+				yield setErrorForAction( error, 'resumeSetup', [ slug ] );
+
+				return { error };
+			} finally {
+				yield { type: FINISH_FEATURE_SETUP, payload: { slug } };
+			}
+		}
+	),
+
+	/**
 	 * Stores the setup the user left the hub to complete, as consumed from
 	 * the cache when the hub mounted.
 	 *
