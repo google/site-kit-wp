@@ -35,7 +35,7 @@ import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { createFeatureDiscovery } from '@/js/googlesitekit/feature-discovery';
 import { registerFeatures } from '@/js/modules/analytics-4/feature-discovery';
 import { Story } from '@/js/types/Story';
-import { feedbackEndpoint } from '@tests/js/mock-feedback-endpoint';
+import { mockFeedbackEndpoint } from '@tests/js/mock-feedback-endpoint';
 import {
 	provideModuleRegistrations,
 	provideModules,
@@ -124,11 +124,7 @@ export default {
 					{ overwriteRoutes: true }
 				);
 
-				fetchMock.post(
-					feedbackEndpoint,
-					{ body: { success: true } },
-					{ overwriteRoutes: true }
-				);
+				mockFeedbackEndpoint();
 
 				provideModuleRegistrations( registry );
 				provideModules( registry );
