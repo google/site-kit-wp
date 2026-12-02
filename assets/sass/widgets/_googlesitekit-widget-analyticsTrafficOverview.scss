@@ -329,18 +329,11 @@ $traffic-overview-column-gap: 42px;
 
 			.googlesitekit-thumbs-feedback {
 				align-self: flex-end;
-
-				// The thumb buttons are 32px around 20px icons. This margin
-				// trims each button to its icon, plus 4px at the top and bottom.
-				margin: -2px -6px;
+				@include googlesitekit-insight-notice-thumbs;
 
 				@media (min-width: $bp-tablet) {
 					align-self: auto;
 				}
-			}
-
-			.googlesitekit-thumbs-feedback__button.mdc-button {
-				@include mdc-button-ink-color( $c-blue-b-700 );
 			}
 		}
 
