@@ -70,6 +70,43 @@ describe( 'FeedbackMenu', () => {
 		expect( queryByRole( 'menu' ) ).not.toBeInTheDocument();
 	} );
 
+	it( 'should render no notice, and no description, when none is given', () => {
+		const { getByRole } = render(
+			<FeedbackMenu
+				id="feedback-menu"
+				onClose={ jest.fn() }
+				options={ options }
+				isOpen
+			/>
+		);
+
+		expect( getByRole( 'menu' ) ).not.toHaveAttribute( 'aria-describedby' );
+		expect( getByRole( 'menu' ).nextSibling ).toBeNull();
+	} );
+
+	it( 'should show the given heading, and the notice below the options as the menu’s description', () => {
+		const { getByRole, getByText } = render(
+			<FeedbackMenu
+				id="feedback-menu"
+				heading="Is this accurate?"
+				notice="Your feedback will be sent to Google."
+				onClose={ jest.fn() }
+				options={ options }
+				isOpen
+			/>
+		);
+
+		const menu = getByRole( 'menu', { name: 'Is this accurate?' } );
+		const notice = getByText( 'Your feedback will be sent to Google.' );
+
+		expect( menu ).toHaveAccessibleDescription(
+			'Your feedback will be sent to Google.'
+		);
+		expect( menu.compareDocumentPosition( notice ) ).toBe(
+			Node.DOCUMENT_POSITION_FOLLOWING
+		);
+	} );
+
 	it.each( [
 		[ 'Just hide this suggestion', undefined ],
 		[ 'Give feedback', 'selected-value' ],
