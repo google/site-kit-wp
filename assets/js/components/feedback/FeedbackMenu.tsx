@@ -35,7 +35,12 @@ import { __ } from '@wordpress/i18n';
 import { Menu } from 'googlesitekit-components';
 import { MenuItem } from '@/js/components/HeaderMenu';
 import Typography from '@/js/components/Typography';
-import { SIZE_LARGE, TYPE_LABEL } from '@/js/components/Typography/constants';
+import {
+	SIZE_LARGE,
+	SIZE_SMALL,
+	TYPE_LABEL,
+} from '@/js/components/Typography/constants';
+import P from '@/js/components/Typography/P';
 import { useKeyInside } from '@/js/hooks/useKeyInside';
 
 export interface FeedbackMenuOption {
@@ -46,6 +51,10 @@ export interface FeedbackMenuOption {
 
 export interface FeedbackMenuProps {
 	id: string;
+	/** The menu's title, `Help us improve` when not given. */
+	heading?: string;
+	/** A line below the options, such as what happens to the feedback. */
+	notice?: string;
 	isOpen: boolean;
 	onClose: () => void;
 	onSelect?: ( value: string | undefined ) => void;
@@ -58,6 +67,8 @@ export interface FeedbackMenuProps {
 
 const FeedbackMenu: FC< FeedbackMenuProps > = ( {
 	id,
+	heading = __( 'Help us improve', 'google-site-kit' ),
+	notice,
 	isOpen,
 	onClose,
 	onSelect,
@@ -69,6 +80,7 @@ const FeedbackMenu: FC< FeedbackMenuProps > = ( {
 	const menuRef = useRef< HTMLDivElement >( null );
 	const containerRef = wrapperRef || menuRef;
 	const headingID = `${ id }-heading`;
+	const noticeID = `${ id }-notice`;
 
 	const onClickAway = useCallback( () => {
 		if ( isOpen ) {
@@ -107,10 +119,12 @@ const FeedbackMenu: FC< FeedbackMenuProps > = ( {
 	return (
 		// @ts-expect-error - The `Menu` component is not typed yet.
 		<Menu
+			aria-describedby={ notice ? noticeID : undefined }
 			aria-labelledby={ headingID }
 			className={ classnames(
 				'googlesitekit-feedback-menu',
-				placement && `googlesitekit-feedback-menu--${ placement }`
+				placement && `googlesitekit-feedback-menu--${ placement }`,
+				{ 'googlesitekit-feedback-menu--with-notice': !! notice }
 			) }
 			heading={
 				<Typography
@@ -120,8 +134,19 @@ const FeedbackMenu: FC< FeedbackMenuProps > = ( {
 					size={ SIZE_LARGE }
 					type={ TYPE_LABEL }
 				>
-					{ __( 'Help us improve', 'google-site-kit' ) }
+					{ heading }
 				</Typography>
+			}
+			footer={
+				notice && (
+					<P
+						className="googlesitekit-feedback-menu__notice"
+						id={ noticeID }
+						size={ SIZE_SMALL }
+					>
+						{ notice }
+					</P>
+				)
 			}
 			id={ id }
 			menuOpen={ isOpen }
