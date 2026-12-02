@@ -26,11 +26,15 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
  */
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
+import { conversionInsight } from '@/js/modules/analytics-4/datastore/__fixtures__';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
+import { feedbackEndpoint } from '@tests/js/mock-feedback-endpoint';
 import {
 	act,
 	createTestRegistry,
+	fireEvent,
 	freezeFetch,
+	provideUserCapabilities,
 	render,
 } from '@tests/js/test-utils';
 import InsightNotice from './InsightNotice';
@@ -41,6 +45,7 @@ describe( 'InsightNotice', () => {
 	beforeEach( () => {
 		registry = createTestRegistry();
 		registry.dispatch( CORE_USER ).setReferenceDate( '2026-11-25' );
+		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 	} );
 
 	it( 'should render a placeholder inside the live region while the insight loads', () => {
@@ -184,5 +189,65 @@ describe( 'InsightNotice', () => {
 		expect( liveRegion ).toHaveTextContent(
 			'Leads are up 60% over the past 28 days.'
 		);
+	} );
+
+	it( 'should render the insight’s thumbs outside the live region, so their menu isn’t announced as a change to the insight', () => {
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.receiveConversionInsight( conversionInsight, {
+				goalType: GOAL_TYPES.LEAD,
+				tabID: '',
+				endDate: '2026-11-24',
+			} );
+
+		const { getByRole } = render(
+			<InsightNotice goalType={ GOAL_TYPES.LEAD } tabID="" />,
+			{ registry }
+		);
+
+		const thumbs = getByRole( 'group', { name: 'Is this accurate?' } );
+
+		expect( getByRole( 'status' ) ).not.toContainElement( thumbs );
+	} );
+
+	it( 'should close the open menu of reasons when another insight shows', () => {
+		provideUserCapabilities( registry );
+		freezeFetch( feedbackEndpoint );
+		freezeFetch(
+			new RegExp(
+				'^/google-site-kit/v1/modules/analytics-4/data/conversion-insights-feedback'
+			)
+		);
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.receiveConversionInsight( conversionInsight, {
+				goalType: GOAL_TYPES.LEAD,
+				tabID: '',
+				endDate: '2026-11-24',
+			} );
+		registry.dispatch( MODULES_ANALYTICS_4 ).receiveConversionInsight(
+			{
+				...conversionInsight,
+				interactionID: '01JDQ0000000000000000000AB',
+			},
+			{ goalType: GOAL_TYPES.LEAD, tabID: '', endDate: '2026-11-25' }
+		);
+
+		const { getByRole, queryByRole } = render(
+			<InsightNotice goalType={ GOAL_TYPES.LEAD } tabID="" />,
+			{ registry }
+		);
+
+		fireEvent.click(
+			getByRole( 'button', { name: 'Yes, this was helpful' } )
+		);
+
+		expect( getByRole( 'menu' ) ).toBeInTheDocument();
+
+		act( () => {
+			registry.dispatch( CORE_USER ).setReferenceDate( '2026-11-26' );
+		} );
+
+		expect( queryByRole( 'menu' ) ).not.toBeInTheDocument();
 	} );
 } );
