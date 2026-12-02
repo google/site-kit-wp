@@ -84,6 +84,22 @@
 	padding-block: 6px;
 }
 
+// Colors a tertiary (text) button, filling its background on hover and focus.
+@mixin googlesitekit-mdc-button-tertiary-styles( $ink-color, $hover-bg, $focus-bg ) {
+	@include mdc-button-ink-color( $ink-color );
+
+	&:hover {
+		@include mdc-button-filled-accessible( $hover-bg );
+		@include mdc-button-ink-color( $ink-color );
+	}
+
+	&:active,
+	&:focus {
+		@include mdc-button-filled-accessible( $focus-bg );
+		@include mdc-button-ink-color( $ink-color );
+	}
+}
+
 // The space above the "Is this section helpful?" prompt. A footer that holds
 // the prompt next to other content takes it over, so both stay the same.
 @mixin googlesitekit-feedback-prompt-margin {
