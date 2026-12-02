@@ -76,8 +76,34 @@
 		inset-inline: auto 0 !important;
 	}
 
+	// A menu with a notice below its options is 456px wide, as in Figma, so
+	// the notice takes three lines rather than four.
+	.googlesitekit-feedback-menu--with-notice {
+		inline-size: 456px;
+
+		// As in Figma's menu with a notice, its options have 12px at each
+		// side, so they leave more room for the text.
+		.mdc-list .mdc-list-item {
+			padding-inline: 12px;
+		}
+
+		// A line separates the last option from the notice below it.
+		.mdc-list .mdc-list-item:last-child {
+			border-block-end: 1px solid $c-utility-divider-1;
+		}
+	}
+
 	.googlesitekit-feedback-menu__heading {
 		margin-block: 0;
+	}
+
+	// The notice lines up with the options' text, and has 28px below it with
+	// the menu's padding, as in Figma.
+	.googlesitekit-feedback-menu__notice {
+		color: $c-surfaces-on-background-variant;
+		margin-block: 0;
+		padding-block-end: 12px;
+		padding-inline: 12px;
 	}
 
 	.googlesitekit-feedback-menu__item-label {
