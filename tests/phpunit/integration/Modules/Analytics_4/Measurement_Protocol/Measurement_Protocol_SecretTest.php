@@ -170,7 +170,7 @@ class Measurement_Protocol_SecretTest extends TestCase {
 		$this->assertSame(
 			'',
 			$this->measurement_protocol_secret->get_secret_id(),
-			'An empty string should be returned when the stored secret belongs to another property or stream.'
+			'An empty secret ID should be returned when the stored secret belongs to another property or stream.'
 		);
 	}
 
