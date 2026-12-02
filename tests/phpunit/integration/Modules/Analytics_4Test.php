@@ -2103,7 +2103,7 @@ class Analytics_4Test extends TestCase {
 		$this->enable_feature( 'serverSideEvents' );
 		$this->set_up_measurement_protocol_secret_sync();
 		$this->analytics->register();
-		wp_schedule_single_event( time() + DAY_IN_SECONDS, Sync_Measurement_Protocol_Secret::CRON_ACTION );
+		wp_schedule_event( time() + DAY_IN_SECONDS, 'daily', Sync_Measurement_Protocol_Secret::CRON_ACTION );
 
 		$this->analytics->get_settings()->merge( $settings_change );
 
@@ -2151,7 +2151,7 @@ class Analytics_4Test extends TestCase {
 		$this->set_up_measurement_protocol_secret_sync();
 		$this->analytics->register();
 		$next_run = time() + DAY_IN_SECONDS;
-		wp_schedule_single_event( $next_run, Sync_Measurement_Protocol_Secret::CRON_ACTION );
+		wp_schedule_event( $next_run, 'daily', Sync_Measurement_Protocol_Secret::CRON_ACTION );
 
 		$this->analytics->get_settings()->merge( array( 'useSnippet' => false ) );
 
@@ -2181,14 +2181,7 @@ class Analytics_4Test extends TestCase {
 	 */
 	private function set_up_measurement_protocol_secret_sync() {
 		( new Conversion_Tracking_Settings( $this->options ) )->set( array( 'enabled' => true ) );
-		$this->analytics->get_settings()->merge(
-			array(
-				'accountID'       => '12345678',
-				'propertyID'      => '123456789',
-				'webDataStreamID' => '987654321',
-				'measurementID'   => 'G-A1B2C3D4E5',
-			)
-		);
+		$this->connect_analytics_module( $this->analytics );
 	}
 
 	public function test_measurement_protocol_secret_value_not_exposed() {
@@ -2303,6 +2296,14 @@ class Analytics_4Test extends TestCase {
 		$this->assertOptionNotExists( Settings::OPTION, 'Analytics 4 settings option should be removed on deactivation' );
 		$this->assertOptionNotExists( Measurement_Protocol_Settings::OPTION, 'The stored Measurement Protocol secret should be removed on deactivation.' );
 		$this->assertFalse( $analytics->is_data_available(), 'Data availability should be reset on deactivation' );
+	}
+
+	public function test_on_deactivation__clears_measurement_protocol_secret_sync() {
+		wp_schedule_event( time(), 'daily', Sync_Measurement_Protocol_Secret::CRON_ACTION );
+
+		$this->analytics->on_deactivation();
+
+		$this->assertFalse( wp_next_scheduled( Sync_Measurement_Protocol_Secret::CRON_ACTION ), 'Deactivating Analytics should clear the daily check of the Measurement Protocol secret.' );
 	}
 
 	public function test_get_datapoints() {

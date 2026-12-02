@@ -530,6 +530,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 				}
 
 				// A stored Measurement Protocol secret only works for the web data stream it was created on.
+				// So clear it, and schedule the check of the secret to run now.
 				if (
 					$old_value['propertyID'] !== $new_value['propertyID'] ||
 					$old_value['webDataStreamID'] !== $new_value['webDataStreamID'] ||
@@ -739,6 +740,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	 *
 	 * @since 1.30.0
 	 * @since 1.193.0 Deletes the stored Measurement Protocol secret.
+	 * @since n.e.x.t Clears the daily check of the Measurement Protocol secret.
 	 */
 	public function on_deactivation() {
 		// We need to reset the resource data availability dates before deleting the settings.
@@ -752,6 +754,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 		$this->site_goals_settings->delete();
 		$this->advanced_data_breakdowns_settings->delete();
 		$this->measurement_protocol_settings->delete();
+		wp_clear_scheduled_hook( Sync_Measurement_Protocol_Secret::CRON_ACTION );
 	}
 
 	/**
