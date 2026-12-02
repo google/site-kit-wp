@@ -143,6 +143,12 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 		return null;
 	}
 
+	// Whether the feature is in progress decides which setup the click
+	// starts, so the CTA stays hidden until it has resolved.
+	if ( isFeatureInProgress === undefined ) {
+		return null;
+	}
+
 	// A resume that has no URL yet is hidden, like the other checks that
 	// have not resolved.
 	if ( isFeatureInProgress === true && resumeURL === undefined ) {

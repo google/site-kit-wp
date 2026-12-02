@@ -742,6 +742,31 @@ describe( 'FeatureCTA', () => {
 			] );
 		}
 
+		it( 'should render nothing while the feature’s progress is still resolving', () => {
+			provideFeatures( registry, [
+				{
+					slug: 'test-feature',
+					setup: {
+						type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+						activate: jest.fn().mockResolvedValue( {} ),
+						isEnabled: () => false,
+						isInProgress: () => undefined,
+						getResumeURL: () => resumeURL,
+					},
+				},
+			] );
+
+			const { container } = render(
+				<FeatureCTA
+					gaEventCategory="test_category"
+					slug="test-feature"
+				/>,
+				{ registry }
+			);
+
+			expect( container ).toBeEmptyDOMElement();
+		} );
+
 		it( 'should render nothing while the resume URL has not resolved', () => {
 			provideInProgressFeature( () => undefined );
 
