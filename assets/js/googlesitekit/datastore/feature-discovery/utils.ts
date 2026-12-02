@@ -20,6 +20,8 @@
  * Internal dependencies
  */
 import { VoteDirection } from '@/js/components/feedback/constants';
+import { FEATURE_SETUP_TYPES } from './constants';
+import type { Feature } from './types';
 
 /**
  * Gets the feature dismissal key for a feature.
@@ -110,4 +112,25 @@ export function getFeatureRelevancyVoteSlug(
 	direction: VoteDirection
 ) {
 	return `feature-discovery-relevancy-${ slug }-${ direction }`;
+}
+
+/**
+ * Gets the slug of the module that a feature's setup activates.
+ *
+ * Only a `setup-flow` setup activates a module, so a feature of any other
+ * setup type has none.
+ *
+ * @since n.e.x.t
+ *
+ * @param {Feature|null} feature Feature, or `null` when it is not registered.
+ * @return {string|undefined} Module slug, or `undefined` if the feature's setup activates no module.
+ */
+export function getFeatureSetupModuleSlug(
+	feature: Feature | null
+): string | undefined {
+	if ( feature?.setup?.type !== FEATURE_SETUP_TYPES.SETUP_FLOW ) {
+		return undefined;
+	}
+
+	return feature.setup.moduleSlug;
 }

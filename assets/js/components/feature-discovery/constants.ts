@@ -37,7 +37,7 @@ export const FDH_OPENED_NO_INTERACTION_SURVEY_TRIGGER_ID =
 	'fdh_opened_no_interaction';
 export const FDH_OPENED_WITH_INTERACTION_SURVEY_TRIGGER_ID =
 	'fdh_opened_with_interaction';
-export const HUB_LAUNCH_VERSION = '1.188.0'; // Will be updated in issue #13422
+export const HUB_LAUNCH_VERSION = '1.194.0';
 
 export const FEATURE_DETAIL_PANEL_FEATURE_SLUG_KEY =
 	'feature-detail-panel-feature-slug';
