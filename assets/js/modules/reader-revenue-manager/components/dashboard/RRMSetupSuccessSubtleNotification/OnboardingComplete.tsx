@@ -86,6 +86,14 @@ const OnboardingComplete: FC< OnboardingCompleteProps > = ( {
 		[]
 	);
 
+	const featuresDocumentationURL = useSelect(
+		( select: Select ) =>
+			select( CORE_SITE ).getGoogleSupportURL( {
+				path: '/news/publisher-center/answer/12813936',
+			} ),
+		[]
+	);
+
 	// Do not show the notification if the payment option is not set.
 	if ( '' === paymentOption ) {
 		return null;
@@ -150,7 +158,7 @@ const OnboardingComplete: FC< OnboardingCompleteProps > = ( {
 								'google-site-kit'
 							) }
 							label={ __( 'Learn more', 'google-site-kit' ) }
-							url="https://support.google.com/news/publisher-center/answer/12813936"
+							url={ featuresDocumentationURL }
 							gaTrackingEventArgs={ gaTrackingEventArgs }
 							hideExternalIndicator
 						/>

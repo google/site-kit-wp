@@ -134,6 +134,24 @@ describe( 'FeatureDetailRequirements', () => {
 		expect( container ).toMatchSnapshot();
 	} );
 
+	it( 'should call a documentationURL function with select and use the returned address', () => {
+		const registry = createTestRegistry();
+		const documentationURL = jest.fn(
+			() => 'https://example.com/docs/localized/'
+		);
+
+		feature.detail = { requirements: { documentationURL } };
+
+		render( <FeatureDetailRequirements feature={ feature } />, {
+			registry,
+		} );
+
+		expect( documentationURL ).toHaveBeenCalledWith( registry.select );
+		expect(
+			screen.getByRole( 'link', { name: /documentation/ } )
+		).toHaveAttribute( 'href', 'https://example.com/docs/localized/' );
+	} );
+
 	it.each( [ 'documentation', 'support forum' ] )(
 		'should track click_learn_more_link for the %s link',
 		( name ) => {

@@ -17,6 +17,11 @@
  */
 
 /**
+ * WordPress dependencies
+ */
+import { Fragment, createElement } from '@wordpress/element';
+
+/**
  * Internal dependencies
  */
 import { WHATS_NEW_TAB_PATH } from '@/js/components/feature-discovery/constants';
@@ -37,6 +42,7 @@ import {
 } from '@/js/modules/analytics-4/datastore/constants';
 import { KEY_METRICS_FEATURE_SLUG } from '@/js/modules/analytics-4/feature-discovery/constants';
 import { ERROR_CODE_MISSING_REQUIRED_SCOPE } from '@/js/util/errors';
+import { render, screen } from '@tests/js/test-utils';
 import {
 	createTestRegistry,
 	freezeFetch,
@@ -464,6 +470,26 @@ describe( 'Analytics feature discovery', () => {
 			registry = createTestRegistry() as Registry;
 
 			registerFeatures( createFeatureDiscovery( registry ) );
+		} );
+
+		it( 'should link "audiences" to the locale-aware support page', () => {
+			const { detail } = registry
+				.select( CORE_FEATURE_DISCOVERY )
+				.getFeature( 'visitor-groups' );
+
+			render(
+				createElement( Fragment, null, detail?.description?.whatIs ),
+				{
+					registry,
+				}
+			);
+
+			expect(
+				screen.getByRole( 'link', { name: /audiences/ } )
+			).toHaveAttribute(
+				'href',
+				'https://support.google.com/analytics/answer/9267572?hl=en-US'
+			);
 		} );
 
 		it( 'should describe the feature', () => {
