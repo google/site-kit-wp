@@ -30,6 +30,7 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
+import { Select, useSelect } from 'googlesitekit-data';
 import EffortIndicator from '@/js/components/feature-discovery/EffortIndicator';
 import Link from '@/js/components/Link';
 import Typography from '@/js/components/Typography';
@@ -53,8 +54,19 @@ const FeatureDetailRequirements: FC< FeatureDetailRequirementsProps > = ( {
 } ) => {
 	const viewContext = useViewContext();
 
-	const { serviceRequirements, setupList, documentationURL } =
-		feature.detail?.requirements || {};
+	const {
+		serviceRequirements,
+		setupList,
+		documentationURL: documentationURLOrGetter,
+	} = feature.detail?.requirements || {};
+
+	const documentationURL = useSelect(
+		( select: Select ) =>
+			typeof documentationURLOrGetter === 'function'
+				? documentationURLOrGetter( select )
+				: documentationURLOrGetter,
+		[ documentationURLOrGetter ]
+	);
 
 	const onClickLearnMore = useCallback( () => {
 		trackEvent(

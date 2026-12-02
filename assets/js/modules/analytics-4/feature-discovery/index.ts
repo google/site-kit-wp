@@ -36,6 +36,7 @@ import { __ } from '@wordpress/i18n';
  */
 import type { Registry, Select } from 'googlesitekit-data';
 import Link from '@/js/components/Link';
+import SupportLink from '@/js/components/SupportLink';
 import { SIZE_MEDIUM } from '@/js/components/Typography/constants';
 import P from '@/js/components/Typography/P';
 import {
@@ -614,8 +615,8 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 					),
 					{
 						p: createElement( P, { size: SIZE_MEDIUM } ),
-						a: createElement( Link, {
-							href: 'https://support.google.com/analytics/answer/9267572?hl=en#zippy=%2Cin-this-article',
+						a: createElement( SupportLink, {
+							path: '/analytics/answer/9267572',
 							external: true,
 							hideExternalIndicator: true,
 						} ),
