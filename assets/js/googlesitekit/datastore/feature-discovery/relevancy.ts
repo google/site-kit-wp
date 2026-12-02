@@ -25,11 +25,11 @@ import {
 	commonActions,
 	createRegistrySelector,
 } from 'googlesitekit-data';
+import { VoteDirection } from '@/js/components/feedback/constants';
 import {
-	VOTE_DIRECTION_DOWN,
-	VOTE_DIRECTION_UP,
-	VoteDirection,
-} from '@/js/components/feedback/constants';
+	getDismissedVote,
+	getOppositeVoteDirection,
+} from '@/js/components/feedback/utils';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { FeatureDiscoveryState } from './types';
 import { getFeatureRelevancyVoteSlug } from './utils';
@@ -53,14 +53,9 @@ export const actions = {
 	): Generator< unknown, unknown, Registry > {
 		const registry = yield commonActions.getRegistry();
 
-		const oppositeDirection =
-			direction === VOTE_DIRECTION_UP
-				? VOTE_DIRECTION_DOWN
-				: VOTE_DIRECTION_UP;
-
 		const oppositeVoteSlug = getFeatureRelevancyVoteSlug(
 			slug,
-			oppositeDirection
+			getOppositeVoteDirection( direction )
 		);
 
 		const voteSlug = getFeatureRelevancyVoteSlug( slug, direction );
@@ -109,32 +104,11 @@ export const selectors = {
 				state: FeatureDiscoveryState,
 				slug: string
 			): VoteDirection | null | undefined => {
-				const { getDismissedItems, isItemDismissed } =
-					select( CORE_USER );
-
-				if ( getDismissedItems() === undefined ) {
-					return undefined;
-				}
-
-				const upvoteSlug = getFeatureRelevancyVoteSlug(
-					slug,
-					VOTE_DIRECTION_UP
+				return getDismissedVote(
+					select( CORE_USER ).getDismissedItems(),
+					( direction ) =>
+						getFeatureRelevancyVoteSlug( slug, direction )
 				);
-
-				if ( isItemDismissed( upvoteSlug ) ) {
-					return VOTE_DIRECTION_UP;
-				}
-
-				const downvoteSlug = getFeatureRelevancyVoteSlug(
-					slug,
-					VOTE_DIRECTION_DOWN
-				);
-
-				if ( isItemDismissed( downvoteSlug ) ) {
-					return VOTE_DIRECTION_DOWN;
-				}
-
-				return null;
 			}
 	),
 };
