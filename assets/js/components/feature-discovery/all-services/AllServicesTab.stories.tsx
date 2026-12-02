@@ -117,10 +117,10 @@ WithInPlaceSetupErrorNotice.args = {
 
 export const WithFeatureInProgress = Template.bind( {} ) as Story;
 WithFeatureInProgress.storyName = 'With Feature In Progress';
-WithFeatureInProgress.args = {
+WithFeatureInProgress.parameters = {
 	// The newsletter sign-up form is registered after Sign in with Google, so
 	// the story shows it moving to the top of its goal group.
-	features: sampleFeatures.map( ( feature ) =>
+	discoveryFeatures: sampleFeatures.map( ( feature ) =>
 		feature.slug === 'newsletter-signup'
 			? {
 					...feature,
@@ -144,7 +144,13 @@ export default {
 	component: AllServicesTab,
 	parameters: { padding: 0 },
 	decorators: [
-		( StoryComponent: Story, { args }: { args: Story[ 'args' ] } ) => {
+		(
+			StoryComponent: Story,
+			{
+				args,
+				parameters,
+			}: { args: Story[ 'args' ]; parameters: Story[ 'parameters' ] }
+		) => {
 			function setupRegistry( registry: WPDataRegistry ) {
 				// Seeded so the cards resolve their newness state without a
 				// request.
@@ -157,10 +163,13 @@ export default {
 				provideModules( registry, sampleModules );
 				provideModuleRegistrations( registry );
 				// A feature can only be registered once, so a story replaces
-				// the sample features rather than adding to them.
+				// the sample features rather than adding to them. They are
+				// parameters, as the test runner tries to wrap functions
+				// nested in args, such as `setup.isInProgress`, in place.
 				provideFeatures(
 					registry,
-					( args?.features as Feature[] ) ?? sampleFeatures
+					( parameters?.discoveryFeatures as Feature[] ) ??
+						sampleFeatures
 				);
 
 				args?.setupRegistry?.( registry );
