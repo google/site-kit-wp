@@ -64,7 +64,9 @@ describe( 'Tag Manager feature discovery registration', () => {
 				registry.select
 			);
 
-			expect( url ).toMatch( /^https:\/\/accounts\.google\.com\// );
+			expect( url.startsWith( 'https://accounts.google.com/' ) ).toBe(
+				true
+			);
 			expect( decodeServiceURL( url ) ).toBe(
 				'https://tagmanager.google.com/#/container/accounts/123456/containers/7890/workspaces?utm_source=sitekit'
 			);
