@@ -35,7 +35,11 @@ import type { Feature } from '@/js/googlesitekit/datastore/feature-discovery/typ
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { MODULE_SLUG_ADS } from '@/js/modules/ads/constants';
 import { Story } from '@/js/types/Story';
-import { provideModuleRegistrations, provideModules } from '@tests/js/utils';
+import {
+	provideModuleRegistrations,
+	provideModules,
+	provideSiteInfo,
+} from '@tests/js/utils';
 import WithRegistrySetup from '@tests/js/WithRegistrySetup';
 import FeatureCard, { FeatureCardProps } from './FeatureCard';
 
@@ -47,7 +51,7 @@ const TEST_FEATURE: Feature = {
 	slug: 'dashboard-sharing',
 	title: 'Collaborate with other team members by sharing dashboard access',
 	shortDescription:
-		'Give other users access to Site Kit dashboard and insights without sharing your Google account credentials.',
+		'Give other users access to Site Kit dashboard and insights without sharing your Google account credentials',
 	effort: FEATURE_EFFORTS.LOW,
 	goalCategories: [ FEATURE_CATEGORIES.AUDIENCE ],
 	addedInVersion: TEST_OLD_VERSION,
@@ -117,6 +121,29 @@ ModuleFeature.args = {
 		provideFeatures( registry, [ TEST_MODULE_FEATURE ] );
 	},
 };
+
+export const RequirementsNotMet = Template.bind( {} ) as Story< StoryArgs >;
+RequirementsNotMet.storyName = 'Requirements Not Met';
+RequirementsNotMet.args = {
+	cards: [ { slug: 'ads' } ],
+	setupRegistry: ( registry: WPDataRegistry ) => {
+		provideSiteInfo( registry );
+		// Fails the Ads module's requirements check.
+		registry.dispatch( CORE_USER ).receiveIsAdBlockerActive( true );
+
+		provideFeatures( registry, [
+			{
+				...TEST_MODULE_FEATURE,
+				setup: {
+					type: FEATURE_SETUP_TYPES.SETUP_FLOW,
+					ctaLabel: 'Set up Ads',
+					moduleSlug: MODULE_SLUG_ADS,
+				},
+			},
+		] );
+	},
+};
+RequirementsNotMet.scenario = {};
 
 export const New = Template.bind( {} ) as Story< StoryArgs >;
 New.storyName = 'New';

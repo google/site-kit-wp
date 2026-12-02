@@ -38,6 +38,7 @@ import {
 	SURVEY_TRIGGER_MAX_TTL,
 } from '@/js/googlesitekit/datastore/user/constants';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
+import { MODULE_SLUG_ADS } from '@/js/modules/ads/constants';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import * as tracking from '@/js/util/tracking';
 import AnalyticsIcon from '@/svg/graphics/analytics.svg';
@@ -45,6 +46,7 @@ import {
 	act,
 	createTestRegistry,
 	fireEvent,
+	provideModuleRegistrations,
 	provideModules,
 	provideSiteInfo,
 	provideUserAuthentication,
@@ -644,6 +646,105 @@ describe( 'FeatureCard', () => {
 			fireEvent.click( button );
 
 			expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+		} );
+	} );
+
+	describe( 'setup requirements', () => {
+		beforeEach( () => {
+			provideSiteInfo( registry );
+			provideModuleRegistrations( registry );
+			provideModules( registry, [
+				{ slug: MODULE_SLUG_ADS, name: 'Ads' },
+			] );
+
+			provideFeatures( registry, [
+				{
+					...TEST_FEATURE,
+					slug: 'ads',
+					moduleSlug: MODULE_SLUG_ADS,
+					setup: {
+						type: FEATURE_SETUP_TYPES.SETUP_FLOW,
+						ctaLabel: 'Set up Ads',
+						moduleSlug: MODULE_SLUG_ADS,
+					},
+				},
+			] );
+		} );
+
+		it( 'should render the CTA disabled with a notice when the module’s requirements check fails', async () => {
+			registry.dispatch( CORE_USER ).receiveIsAdBlockerActive( true );
+
+			const { findByText, getByRole, container } = render(
+				<FeatureCard slug="ads" />,
+				{ registry }
+			);
+
+			expect(
+				await findByText(
+					/To set up Ads you will need to disable your Ad blocker\./
+				)
+			).toBeInTheDocument();
+
+			expect(
+				getByRole( 'button', { name: 'Set up now' } )
+			).toBeDisabled();
+			expect(
+				getByRole( 'link', { name: /Learn more/ } )
+			).toBeInTheDocument();
+			expect(
+				container.querySelector(
+					'.googlesitekit-feature-card__footer .googlesitekit-feature-card__requirements-notice'
+				)
+			).toBeInTheDocument();
+		} );
+
+		it( 'should render the CTA enabled with no notice when the module’s requirements check passes', async () => {
+			registry.dispatch( CORE_USER ).receiveIsAdBlockerActive( false );
+
+			const { findByRole, container } = render(
+				<FeatureCard slug="ads" />,
+				{ registry }
+			);
+
+			expect(
+				await findByRole( 'button', { name: 'Set up now' } )
+			).toBeEnabled();
+			expect(
+				container.querySelector(
+					'.googlesitekit-feature-card__requirements-notice'
+				)
+			).not.toBeInTheDocument();
+		} );
+
+		it( 'should not render the notice when ctaButton is given', async () => {
+			registry.dispatch( CORE_USER ).receiveIsAdBlockerActive( true );
+
+			await registry
+				.resolveSelect( CORE_MODULES )
+				.canActivateModule( MODULE_SLUG_ADS );
+
+			expect(
+				registry
+					.select( CORE_MODULES )
+					.canActivateModule( MODULE_SLUG_ADS )
+			).toBe( false );
+
+			const { container, getByRole } = render(
+				<FeatureCard
+					slug="ads"
+					ctaButton={ <button>Custom CTA</button> }
+				/>,
+				{ registry }
+			);
+
+			expect(
+				getByRole( 'button', { name: 'Custom CTA' } )
+			).toBeInTheDocument();
+			expect(
+				container.querySelector(
+					'.googlesitekit-feature-card__requirements-notice'
+				)
+			).not.toBeInTheDocument();
 		} );
 	} );
 } );

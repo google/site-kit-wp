@@ -324,7 +324,7 @@ describe( 'FeatureCTA', () => {
 			).toBeInTheDocument();
 		} );
 
-		it( 'should render nothing when the feature’s service cannot be connected', () => {
+		it( 'should render the CTA disabled when the feature’s service cannot be connected', () => {
 			provideSetupFlowFeature();
 
 			registry
@@ -335,14 +335,26 @@ describe( 'FeatureCTA', () => {
 					data: { inactiveModules: [ 'Analytics' ] },
 				} );
 
-			const { queryByRole } = render(
+			const setupFeatureSpy = jest.spyOn(
+				registry.dispatch( CORE_FEATURE_DISCOVERY ),
+				'setupFeature'
+			);
+
+			const { getByRole } = render(
 				<FeatureCTA gaEventCategory="test_category" slug="analytics" />,
 				{
 					registry,
 				}
 			);
 
-			expect( queryByRole( 'button' ) ).not.toBeInTheDocument();
+			const button = getByRole( 'button', { name: 'Set up Analytics' } );
+
+			expect( button ).toBeDisabled();
+
+			fireEvent.click( button );
+
+			expect( setupFeatureSpy ).not.toHaveBeenCalled();
+			expect( mockTrackEvent ).not.toHaveBeenCalled();
 		} );
 
 		it( 'should render nothing while the service’s requirements are still resolving', () => {

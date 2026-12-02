@@ -32,6 +32,11 @@ import { __ } from '@wordpress/i18n';
 import { Button } from 'googlesitekit-components';
 import FeatureCTA from '@/js/components/feature-discovery/FeatureCTA';
 import FeatureRelevancyFeedback from '@/js/components/feature-discovery/FeatureRelevancyFeedback';
+import FeatureSetupRequirementsNotice from '@/js/components/feature-discovery/FeatureSetupRequirementsNotice';
+import {
+	NOTICE_TYPES,
+	NOTICE_VARIANTS,
+} from '@/js/components/Notice/constants';
 import Typography from '@/js/components/Typography';
 import { SIZE_SMALL, TYPE_BODY } from '@/js/components/Typography/constants';
 import { Feature } from '@/js/googlesitekit/datastore/feature-discovery/types';
@@ -62,6 +67,14 @@ const PanelFooter: FC< PanelFooterProps > = ( {
 					) }
 				</Typography>
 			</div>
+
+			<FeatureSetupRequirementsNotice
+				className="googlesitekit-feature-details-panel__requirements-notice"
+				slug={ feature.slug }
+				type={ NOTICE_TYPES.INFO_ALT_2 }
+				variant={ NOTICE_VARIANTS.SIDE_PANEL }
+				hideIcon
+			/>
 
 			<div className="googlesitekit-feature-details-panel__actions">
 				{ /* @ts-expect-error - The `Button` component is not typed yet. */ }
