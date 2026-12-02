@@ -79,7 +79,7 @@ class Email_Notice_Golink_Handler implements Golink_Handler_Interface {
 	 */
 	public function handle( Context $context ) {
 		$notice_id = sanitize_key(
-			(string) $context->input()->filter( INPUT_GET, 'notice_id', FILTER_DEFAULT )
+			(string) $context->input()->filter( INPUT_GET, 'notice_id', FILTER_DEFAULT ) // @phpstan-ignore siteKit.nonceVerification (Golinks are external links, which cannot carry a nonce. This read can activate Analytics for an admin.)
 		);
 
 		$user = wp_get_current_user();

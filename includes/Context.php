@@ -218,8 +218,8 @@ class Context {
 	 */
 	public function get_reference_entity() {
 		// Support specific URL stats being checked in Site Kit dashboard details view.
-		if ( is_admin() && 'googlesitekit-dashboard' === $this->input()->filter( INPUT_GET, 'page' ) ) {
-			$entity_url_query_param = $this->input()->filter( INPUT_GET, 'permaLink' );
+		if ( is_admin() && 'googlesitekit-dashboard' === $this->input()->filter( INPUT_GET, 'page' ) ) { // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
+			$entity_url_query_param = $this->input()->filter( INPUT_GET, 'permaLink' ); // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
 			if ( ! empty( $entity_url_query_param ) ) {
 				return $this->get_reference_entity_from_url( $entity_url_query_param );
 			}
