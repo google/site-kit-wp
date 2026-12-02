@@ -19,7 +19,6 @@
 /**
  * External dependencies
  */
-import fetchMock from 'fetch-mock';
 import { ComponentProps } from 'react';
 
 /**
@@ -32,7 +31,7 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
  */
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { Story } from '@/js/types/Story';
-import { feedbackEndpoint } from '@tests/js/mock-feedback-endpoint';
+import { mockFeedbackEndpoint } from '@tests/js/mock-feedback-endpoint';
 import { provideSiteInfo, provideUserAuthentication } from '@tests/js/utils';
 import WithRegistrySetup from '@tests/js/WithRegistrySetup';
 import ThumbsFeedback from './ThumbsFeedback';
@@ -85,11 +84,7 @@ export default {
 	decorators: [
 		( StoryComponent: Story ) => {
 			function setupRegistry( registry: WPDataRegistry ) {
-				fetchMock.post(
-					feedbackEndpoint,
-					{ body: { success: true } },
-					{ overwriteRoutes: true }
-				);
+				mockFeedbackEndpoint();
 				provideSiteInfo( registry );
 				provideUserAuthentication( registry );
 				registry.dispatch( CORE_USER ).receiveGetSurveyTimeouts( [] );
