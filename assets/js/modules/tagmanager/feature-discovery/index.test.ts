@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	CORE_FEATURE_DISCOVERY,
 	FEATURE_CATEGORIES,
@@ -35,10 +31,10 @@ import { createTestRegistry, provideUserInfo } from '@tests/js/utils';
 import { registerFeatures } from './index';
 
 describe( 'Tag Manager feature discovery registration', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry();
+		registry = createTestRegistry() as Registry;
 		provideUserInfo( registry );
 		registerFeatures( createFeatureDiscovery( registry ) );
 	} );
