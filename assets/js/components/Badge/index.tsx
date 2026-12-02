@@ -30,23 +30,46 @@ import { forwardRef } from '@wordpress/element';
 /**
  * Internal dependencies
  */
-import { BADGE_VARIANTS } from './constants';
+import Typography from '@/js/components/Typography';
+import {
+	SIZE_LARGE,
+	SIZE_MEDIUM,
+	SIZE_SMALL,
+	TYPE_LABEL,
+	TypographySize,
+} from '@/js/components/Typography/constants';
+import { BADGE_SIZES, BADGE_VARIANTS } from './constants';
+
+const TYPOGRAPHY_SIZES: Record< BADGE_SIZES, TypographySize > = {
+	[ BADGE_SIZES.SMALL ]: SIZE_SMALL,
+	[ BADGE_SIZES.MEDIUM ]: SIZE_MEDIUM,
+	[ BADGE_SIZES.LARGE ]: SIZE_LARGE,
+};
 
 export interface BadgeProps extends ComponentPropsWithoutRef< 'span' > {
 	label: string;
 	hasLeftSpacing?: boolean;
+	size?: BADGE_SIZES;
 	variant?: BADGE_VARIANTS;
 }
 
 const Badge = forwardRef< HTMLSpanElement, BadgeProps >(
 	(
-		{ label, className, hasLeftSpacing = false, variant, ...props },
+		{
+			label,
+			className,
+			hasLeftSpacing = false,
+			size = BADGE_SIZES.SMALL,
+			variant,
+			...props
+		},
 		ref
 	) => (
-		<span
+		<Typography
 			{ ...props }
 			className={ classnames(
 				'googlesitekit-badge',
+				`googlesitekit-badge--${ size }`,
 				variant && `googlesitekit-badge--${ variant }`,
 				className,
 				{
@@ -54,9 +77,11 @@ const Badge = forwardRef< HTMLSpanElement, BadgeProps >(
 				}
 			) }
 			ref={ ref }
+			size={ TYPOGRAPHY_SIZES[ size ] }
+			type={ TYPE_LABEL }
 		>
 			{ label }
-		</span>
+		</Typography>
 	)
 );
 

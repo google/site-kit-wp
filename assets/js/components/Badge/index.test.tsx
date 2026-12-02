@@ -20,8 +20,16 @@
  * Internal dependencies
  */
 import { render } from '@tests/js/test-utils';
-import { BADGE_VARIANTS } from './constants';
+import { BADGE_SIZES, BADGE_VARIANTS } from './constants';
 import Badge from './index';
+
+const VARIANT_CLASSES: [ BADGE_VARIANTS, string ][] = [
+	[ BADGE_VARIANTS.ANNOUNCEMENT, 'googlesitekit-badge--announcement' ],
+	[ BADGE_VARIANTS.RECOMMENDATION, 'googlesitekit-badge--recommendation' ],
+	[ BADGE_VARIANTS.COST, 'googlesitekit-badge--cost' ],
+	[ BADGE_VARIANTS.EXPERIMENTAL, 'googlesitekit-badge--experimental' ],
+	[ BADGE_VARIANTS.WARNING, 'googlesitekit-badge--warning' ],
+];
 
 describe( 'Badge', () => {
 	it( 'renders the label', () => {
@@ -30,16 +38,7 @@ describe( 'Badge', () => {
 		expect( getByText( 'Beta' ) ).toBeInTheDocument();
 	} );
 
-	it.each( [
-		[ BADGE_VARIANTS.ANNOUNCEMENT, 'googlesitekit-badge--announcement' ],
-		[
-			BADGE_VARIANTS.RECOMMENDATION,
-			'googlesitekit-badge--recommendation',
-		],
-		[ BADGE_VARIANTS.COST, 'googlesitekit-badge--cost' ],
-		[ BADGE_VARIANTS.EXPERIMENTAL, 'googlesitekit-badge--experimental' ],
-		[ BADGE_VARIANTS.WARNING, 'googlesitekit-badge--warning' ],
-	] )(
+	it.each( VARIANT_CLASSES )(
 		'applies the modifier class for the %s variant',
 		( variant, expected ) => {
 			const { container } = render(
@@ -56,7 +55,9 @@ describe( 'Badge', () => {
 		const badge = container.querySelector( 'span' );
 
 		expect( badge ).toHaveClass( 'googlesitekit-badge' );
-		expect( badge?.className ).not.toContain( 'googlesitekit-badge--' );
+		VARIANT_CLASSES.forEach( ( [ , variantClass ] ) =>
+			expect( badge ).not.toHaveClass( variantClass )
+		);
 	} );
 
 	it( 'applies a caller-supplied className alongside the variant class', () => {
@@ -79,6 +80,34 @@ describe( 'Badge', () => {
 
 		expect( container.firstChild ).toHaveClass(
 			'googlesitekit-badge--has-left-spacing'
+		);
+	} );
+
+	it( 'defaults to the small size', () => {
+		const { container } = render( <Badge label="Badge" /> );
+
+		expect( container.firstChild ).toHaveClass(
+			'googlesitekit-badge--small'
+		);
+		expect( container.firstChild ).toHaveClass(
+			'googlesitekit-typography--label',
+			'googlesitekit-typography--small'
+		);
+	} );
+
+	it.each( [
+		[ BADGE_SIZES.SMALL, 'small' ],
+		[ BADGE_SIZES.MEDIUM, 'medium' ],
+		[ BADGE_SIZES.LARGE, 'large' ],
+	] )( 'applies the %s size classes', ( size, expected ) => {
+		const { container } = render( <Badge label="Badge" size={ size } /> );
+
+		expect( container.firstChild ).toHaveClass(
+			`googlesitekit-badge--${ expected }`
+		);
+		expect( container.firstChild ).toHaveClass(
+			'googlesitekit-typography--label',
+			`googlesitekit-typography--${ expected }`
 		);
 	} );
 } );

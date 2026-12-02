@@ -207,6 +207,43 @@ describe( 'FeatureDetailPanel', () => {
 		).not.toBeInTheDocument();
 	} );
 
+	it( 'should show the in-progress badge and the resume label for a feature in progress', () => {
+		provideFeatures( registry, [
+			{
+				slug: 'in-progress-feature',
+				title: 'In progress feature',
+				setup: {
+					type: FEATURE_SETUP_TYPES.SETUP_FLOW,
+					ctaLabel: 'Set up the feature',
+					resumeCTALabel: 'Finish the feature',
+					getSetupURL: () => 'http://example.com/setup',
+					isEnabled: () => false,
+					isInProgress: () => true,
+					getResumeURL: () => 'http://example.com/resume',
+				},
+			},
+		] );
+
+		setFeature( 'in-progress-feature' );
+
+		const { getByRole } = render( <FeatureDetailPanel />, { registry } );
+
+		const dialog = within( getByRole( 'dialog' ) );
+
+		expect( dialog.getByText( 'Setup in progress' ) ).toBeInTheDocument();
+		expect(
+			dialog.getByRole( 'button', { name: 'Finish the feature' } )
+		).toBeInTheDocument();
+	} );
+
+	it( 'should not show the in-progress badge for a feature that is not in progress', () => {
+		setFeature( 'first' );
+
+		const { queryByText } = render( <FeatureDetailPanel />, { registry } );
+
+		expect( queryByText( 'Setup in progress' ) ).not.toBeInTheDocument();
+	} );
+
 	it( 'should clear the feature slug when the sheet closes', () => {
 		setFeature( 'first' );
 
@@ -666,7 +703,9 @@ describe( 'FeatureDetailPanel', () => {
 				viewContext,
 			} );
 
-			fireEvent.click( getByRole( 'button', { name: 'Set up now' } ) );
+			fireEvent.click(
+				getByRole( 'button', { name: 'Complete setup' } )
+			);
 
 			await waitFor( () =>
 				expect( queryByRole( 'dialog' ) ).not.toBeInTheDocument()
