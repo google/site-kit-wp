@@ -34,8 +34,13 @@ import { provideFeatures } from '@/js/googlesitekit/datastore/feature-discovery/
 import type { Feature } from '@/js/googlesitekit/datastore/feature-discovery/types';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { MODULE_SLUG_ADS } from '@/js/modules/ads/constants';
+import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
 import { Story } from '@/js/types/Story';
-import { provideModuleRegistrations, provideModules } from '@tests/js/utils';
+import {
+	provideModuleRegistrations,
+	provideModules,
+	provideSiteInfo,
+} from '@tests/js/utils';
 import WithRegistrySetup from '@tests/js/WithRegistrySetup';
 import FeatureCard, { FeatureCardProps } from './FeatureCard';
 
@@ -47,7 +52,7 @@ const TEST_FEATURE: Feature = {
 	slug: 'dashboard-sharing',
 	title: 'Collaborate with other team members by sharing dashboard access',
 	shortDescription:
-		'Give other users access to Site Kit dashboard and insights without sharing your Google account credentials.',
+		'Give other users access to Site Kit dashboard and insights without sharing your Google account credentials',
 	effort: FEATURE_EFFORTS.LOW,
 	goalCategories: [ FEATURE_CATEGORIES.AUDIENCE ],
 	addedInVersion: TEST_OLD_VERSION,
@@ -85,6 +90,26 @@ const TEST_NEW_MODULE_FEATURE: Feature = {
 	addedInVersion: TEST_NEW_VERSION,
 };
 
+const TEST_IN_PROGRESS_FEATURE: Feature = {
+	slug: 'newsletter-signup',
+	title: 'Collect reader emails directly on your site',
+	shortDescription:
+		'Add a simple sign-up form to your site so readers can share their email addresses with you. It’s an easy, privacy-safe way to start building a list of your most interested visitors.',
+	effort: FEATURE_EFFORTS.MEDIUM,
+	goalCategories: [ FEATURE_CATEGORIES.ENGAGEMENT ],
+	moduleSlug: MODULE_SLUG_READER_REVENUE_MANAGER,
+	// New, so the story shows the in-progress state taking the place of the
+	// New badge and the unread dot.
+	addedInVersion: TEST_NEW_VERSION,
+	prerequisiteModules: [],
+	badges: [],
+	setup: {
+		type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+		ctaLabel: 'Set up a sign-up form',
+		isInProgress: () => true,
+	},
+};
+
 interface StoryArgs {
 	cards: FeatureCardProps[];
 	setupRegistry?: ( registry: WPDataRegistry ) => void;
@@ -118,6 +143,29 @@ ModuleFeature.args = {
 	},
 };
 
+export const RequirementsNotMet = Template.bind( {} ) as Story< StoryArgs >;
+RequirementsNotMet.storyName = 'Requirements Not Met';
+RequirementsNotMet.args = {
+	cards: [ { slug: 'ads' } ],
+	setupRegistry: ( registry: WPDataRegistry ) => {
+		provideSiteInfo( registry );
+		// Fails the Ads module's requirements check.
+		registry.dispatch( CORE_USER ).receiveIsAdBlockerActive( true );
+
+		provideFeatures( registry, [
+			{
+				...TEST_MODULE_FEATURE,
+				setup: {
+					type: FEATURE_SETUP_TYPES.SETUP_FLOW,
+					ctaLabel: 'Set up Ads',
+					moduleSlug: MODULE_SLUG_ADS,
+				},
+			},
+		] );
+	},
+};
+RequirementsNotMet.scenario = {};
+
 export const New = Template.bind( {} ) as Story< StoryArgs >;
 New.storyName = 'New';
 New.args = {
@@ -145,6 +193,16 @@ Dismissing.scenario = {
 	postInteractionWait: 300,
 };
 
+export const InProgress = Template.bind( {} ) as Story< StoryArgs >;
+InProgress.storyName = 'In Progress';
+InProgress.args = {
+	cards: [ { slug: 'newsletter-signup', isDismissible: true } ],
+	setupRegistry: ( registry: WPDataRegistry ) => {
+		provideFeatures( registry, [ TEST_IN_PROGRESS_FEATURE ] );
+	},
+};
+InProgress.scenario = {};
+
 export default {
 	title: 'Components/Feature Discovery/FeatureCard',
 	component: FeatureCard,
@@ -165,6 +223,10 @@ export default {
 				provideModuleRegistrations( registry );
 				provideModules( registry, [
 					{ slug: MODULE_SLUG_ADS, name: 'Ads' },
+					{
+						slug: MODULE_SLUG_READER_REVENUE_MANAGER,
+						name: 'Reader Revenue Manager',
+					},
 				] );
 
 				setupRegistry( registry );
