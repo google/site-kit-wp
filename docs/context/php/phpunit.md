@@ -803,7 +803,7 @@ A test that reads the current time twice fails at random. The code under test re
 once, and the expected value reads it again. If the clock moves to the next second between the
 two reads, an exact assertion fails, and the next run usually passes.
 
-The `SiteKit.PHPUnit.NoCurrentTimeInExactAssertion` sniff reports this mistake in `composer lint`.
+The `PHPCS.PHPUnit.NoCurrentTimeInExactAssertion` sniff reports this mistake in `composer lint`.
 It checks the expected value, which is the first argument, of `assertEquals()`, `assertSame()`,
 `assertNotEquals()`, and `assertNotSame()`. It reports these calls:
 
@@ -840,8 +840,11 @@ Use one of these patterns, in order of preference.
    time around the call, for example inside a nested array. Keep the delta small.
 
     ```php
-    $this->assertEqualsWithDelta( time() + 100, $expiration, 2, 'The expiration should be about 100 seconds from now.' );
+    $this->assertEqualsWithDelta( array( 'foo' => time() + 100 ), $this->user_options->get( Dismissed_Items::OPTION ), 2, 'The dismissed item should expire about 100 seconds from now.' );
     ```
+
+    The delta applies to every number in the array, so other numbers get the same tolerance. For
+    example, with a delta of 2, an expected `0` also matches `1`.
 
 A timestamp captured in a variable, `date()` or `gmdate()` with an explicit timestamp, and
 `strtotime()` with an absolute date such as `'2024-01-01'` are fine in an exact assertion.

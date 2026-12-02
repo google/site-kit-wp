@@ -70,7 +70,7 @@ class NoCurrentTimeInExactAssertionSniff implements Sniff {
 	}
 
 	/**
-	 * Returns an array of tokens this test wants to listen for.
+	 * Returns an array of tokens this sniff wants to listen for.
 	 *
 	 * @return array Token types to listen for.
 	 */
@@ -79,7 +79,7 @@ class NoCurrentTimeInExactAssertionSniff implements Sniff {
 	}
 
 	/**
-	 * Processes this test, when one of its tokens is encountered.
+	 * Processes this sniff, when one of its tokens is encountered.
 	 *
 	 * @param File $phpcs_file The file being scanned.
 	 * @param int  $stack_ptr  The position of the current token in the stack.
@@ -167,7 +167,7 @@ class NoCurrentTimeInExactAssertionSniff implements Sniff {
 
 		if ( $first === $last && T_CONSTANT_ENCAPSED_STRING === $tokens[ $first ]['code'] ) {
 			$value = substr( $tokens[ $first ]['content'], 1, -1 );
-			return ! preg_match( '/^\d{4}/', $value );
+			return ! preg_match( '/^\d{4}-\d{2}-\d{2}/', $value );
 		}
 
 		return true;
@@ -196,7 +196,7 @@ class NoCurrentTimeInExactAssertionSniff implements Sniff {
 			return true;
 		}
 
-		// The nullsafe operator is matched by type, as its constant does not exist before PHP 8.0.
+		// PHPCompatibility reports the T_NULLSAFE_OBJECT_OPERATOR constant as PHP 8.0 only, so the operator is matched by its type name.
 		$non_global = array( T_OBJECT_OPERATOR, T_DOUBLE_COLON, T_FUNCTION, T_NEW );
 		if ( in_array( $tokens[ $prev ]['code'], $non_global, true ) || 'T_NULLSAFE_OBJECT_OPERATOR' === $tokens[ $prev ]['type'] ) {
 			return false;
