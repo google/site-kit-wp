@@ -33,7 +33,10 @@ import {
 	EXPRESS_SETUP_CTA_FORMS,
 	MODULES_READER_REVENUE_MANAGER,
 } from '@/js/modules/reader-revenue-manager/datastore/constants';
-import { CTA_TYPES } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
+import {
+	CTA_STATES,
+	CTA_TYPES,
+} from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 import { Publication } from '@/js/modules/reader-revenue-manager/datastore/publications';
 import {
 	providePublication,
@@ -202,11 +205,13 @@ describe( 'SetupCTANewsletterSignup', () => {
 	const preExistingCTA = {
 		name: `organizations/${ readyOrganizationID }/publications/${ readyPublicationID }/ctas/1`,
 		type: CTA_TYPES.NEWSLETTER_SIGNUP,
+		state: CTA_STATES.ACTIVE,
 	};
 
 	const newsletterCTA = {
 		name: `organizations/${ readyOrganizationID }/publications/${ readyPublicationID }/ctas/5`,
 		type: CTA_TYPES.NEWSLETTER_SIGNUP,
+		state: CTA_STATES.ACTIVE,
 	};
 
 	/**
@@ -222,7 +227,11 @@ describe( 'SetupCTANewsletterSignup', () => {
 	 * @return {Object} The module settings received by the registry.
 	 */
 	function setupRegistryWithReadyPublication( {
-		ctas = [ newsletterCTA ] as { name: string; type: string }[],
+		ctas = [ newsletterCTA ] as {
+			name: string;
+			type: string;
+			state?: string;
+		}[],
 		snippetMode = 'sitewide',
 		postTypes = [] as string[],
 	} = {} ) {
@@ -848,8 +857,9 @@ describe( 'SetupCTANewsletterSignup', () => {
 	} );
 
 	describe( 'setup complete step', () => {
+		// The newsletter CTA created in this setup is identified by `ctaID`.
 		const setupCompleteURL =
-			'http://example.com/?cta=newsletter-signup&step=setup-complete';
+			'http://example.com/?cta=newsletter-signup&step=setup-complete&ctaID=5';
 
 		const searchEndpoint = new RegExp( '^/wp/v2/search' );
 
@@ -1052,11 +1062,20 @@ describe( 'SetupCTANewsletterSignup', () => {
 						() => new Promise( () => {} )
 					);
 
-					fireEvent.click(
-						getAllByRole( isViewOnSite ? 'button' : 'link', {
-							name,
-						} )[ 0 ]
-					);
+					const control = getAllByRole(
+						isViewOnSite ? 'button' : 'link',
+						{ name }
+					)[ 0 ];
+
+					// jsdom can't navigate, so keep a link click from trying to,
+					// as the "Site Kit settings" link opens in the same tab.
+					control.addEventListener( 'click', ( event ) => {
+						if ( ! isViewOnSite ) {
+							event.preventDefault();
+						}
+					} );
+
+					fireEvent.click( control );
 
 					expect( mockTrackEvent ).toHaveBeenCalledWith(
 						eventCategory,

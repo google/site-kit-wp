@@ -46,6 +46,10 @@ import {
 	MODULES_READER_REVENUE_MANAGER,
 	SURVEY_CUSTOM_DIMENSIONS,
 } from '@/js/modules/reader-revenue-manager/datastore/constants';
+import {
+	CTA_STATES,
+	CTA_TYPES,
+} from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 import { Publication } from '@/js/modules/reader-revenue-manager/datastore/publications';
 import { providePublications } from '@/js/modules/reader-revenue-manager/utils/test-utils';
 import { Story } from '@/js/types/Story';
@@ -93,6 +97,25 @@ const BASE_QUERY = {
 	cta: EXPRESS_SETUP_CTAS.SURVEY,
 };
 
+const SURVEY_CTA_ID = 'a1b2c3';
+
+const SURVEY_CTA = {
+	name: `organizations/${ ORGANIZATION_ID }/publications/${ PUBLICATION_ID }/ctas/${ SURVEY_CTA_ID }`,
+	type: CTA_TYPES.SURVEY,
+	state: CTA_STATES.ACTIVE,
+	surveyConfig: {
+		questions: [],
+		// eslint-disable-next-line sitekit/acronym-case -- `Url` is the identifier used by the API.
+		reportUrl: 'https://lookerstudio.google.com/reporting/1',
+	},
+};
+
+const PRE_EXISTING_CTA = {
+	name: `organizations/${ ORGANIZATION_ID }/publications/${ PUBLICATION_ID }/ctas/1`,
+	type: CTA_TYPES.NEWSLETTER_SIGNUP,
+	state: CTA_STATES.ACTIVE,
+};
+
 function setupBaseRegistry( registry: WPDataRegistry ) {
 	provideModules( registry, [
 		{
@@ -138,6 +161,15 @@ function connectPublication(
 	publication: Publication
 ) {
 	providePublications( registry, [ ...publications, publication ] );
+}
+
+function provideCTAs( registry: WPDataRegistry, ctas: object[] ) {
+	registry
+		.dispatch( MODULES_READER_REVENUE_MANAGER )
+		.receiveGetPublicationCTAs( ctas, {
+			organizationID: ORGANIZATION_ID,
+			publicationID: PUBLICATION_ID,
+		} );
 }
 
 function Template() {
@@ -223,13 +255,34 @@ SetupComplete.parameters = {
 	query: {
 		...BASE_QUERY,
 		step: setupCompleteStep.slug,
+		ctaID: SURVEY_CTA_ID,
 	},
 };
 SetupComplete.args = {
-	setupRegistry: ( registry: WPDataRegistry ) =>
-		connectPublication( registry, COMPLETE_PUBLICATION ),
+	setupRegistry: ( registry: WPDataRegistry ) => {
+		connectPublication( registry, COMPLETE_PUBLICATION );
+		provideCTAs( registry, [ SURVEY_CTA ] );
+	},
 };
 SetupComplete.scenario = {};
+
+export const SetupCompleteWithPreExistingCTAs = Template.bind( {} ) as Story;
+SetupCompleteWithPreExistingCTAs.storyName =
+	'7. Setup Complete - With Pre-existing CTAs';
+SetupCompleteWithPreExistingCTAs.parameters = {
+	query: {
+		...BASE_QUERY,
+		step: setupCompleteStep.slug,
+		ctaID: SURVEY_CTA_ID,
+	},
+};
+SetupCompleteWithPreExistingCTAs.args = {
+	setupRegistry: ( registry: WPDataRegistry ) => {
+		connectPublication( registry, COMPLETE_PUBLICATION );
+		provideCTAs( registry, [ PRE_EXISTING_CTA, SURVEY_CTA ] );
+	},
+};
+SetupCompleteWithPreExistingCTAs.scenario = {};
 
 export const CreatingDimensions = Template.bind( {} ) as Story;
 CreatingDimensions.storyName = 'Creating Dimensions';

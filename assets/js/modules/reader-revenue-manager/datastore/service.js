@@ -28,6 +28,7 @@ import { createRegistrySelector } from 'googlesitekit-data';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { MODULES_READER_REVENUE_MANAGER } from './constants';
+import { CTA_EDIT_PATH_SEGMENTS, CTA_TYPES } from './cta-types';
 
 const CONTENT_ACCESS_PATH = 'reader-revenue-manager/content-access';
 
@@ -132,21 +133,24 @@ const selectors = {
 	 * Returns the edit link URL for a CTA.
 	 *
 	 * @since 1.188.0
+	 * @since n.e.x.t Added the `ctaType` parameter.
 	 *
-	 * @param {string} ctaID The CTA ID.
+	 * @param {string} ctaID     The CTA ID.
+	 * @param {string} [ctaType] Optional. The CTA type, one of `CTA_TYPES`. Default `CTA_TYPES.NEWSLETTER_SIGNUP`.
 	 * @return {string} CTA edit link URL.
 	 */
 	getCTAEditLinkURL: createRegistrySelector(
-		( select ) => ( state, ctaID ) => {
-			const publicationID = select(
-				MODULES_READER_REVENUE_MANAGER
-			).getPublicationID();
+		( select ) =>
+			( state, ctaID, ctaType = CTA_TYPES.NEWSLETTER_SIGNUP ) => {
+				const publicationID = select(
+					MODULES_READER_REVENUE_MANAGER
+				).getPublicationID();
 
-			return select( MODULES_READER_REVENUE_MANAGER ).getServiceURL( {
-				path: `${ CONTENT_ACCESS_PATH }/ctas/newsletter/${ ctaID }`,
-				query: { publication: publicationID },
-			} );
-		}
+				return select( MODULES_READER_REVENUE_MANAGER ).getServiceURL( {
+					path: `${ CONTENT_ACCESS_PATH }/ctas/${ CTA_EDIT_PATH_SEGMENTS[ ctaType ] }/${ ctaID }`,
+					query: { publication: publicationID },
+				} );
+			}
 	),
 };
 
