@@ -71,7 +71,10 @@ export interface ThumbsFeedbackProps {
 	feedbackMenuNotice?: FeedbackMenuProps[ 'notice' ];
 	voteDirection?: VoteDirection | null;
 	feedbackOptions?: Partial< Record< VoteDirection, FeedbackMenuOption[] > >;
-	onSelectFeedback?: ( value: string | undefined ) => void;
+	onSelectFeedback?: (
+		value: string | undefined,
+		direction: VoteDirection | null
+	) => void;
 }
 
 /**
@@ -80,7 +83,7 @@ export interface ThumbsFeedbackProps {
  *
  * @since 1.182.0
  * @since 1.192.0 Replaced the `voteID` prop with `feedbackNamespace` and `feedbackGroup`, and send votes to the feedback endpoint instead of triggering a survey.
- * @since n.e.x.t Send the selected feedback option's value to the feedback endpoint, and added the `feedbackMenuPlacement`, `feedbackMenuHeading` and `feedbackMenuNotice` props.
+ * @since n.e.x.t Send the selected feedback option's value to the feedback endpoint, added the `feedbackMenuPlacement`, `feedbackMenuHeading` and `feedbackMenuNotice` props, and pass `onSelectFeedback` the direction of the menu.
  *
  * @param props                       Component props.
  * @param props.feedbackNamespace     The product area the feedback is about.
@@ -93,7 +96,7 @@ export interface ThumbsFeedbackProps {
  * @param props.feedbackMenuNotice    Optional line below the feedback menu's options.
  * @param props.voteDirection         Controlled vote; null selects neither thumb. Omit to manage selection internally.
  * @param props.feedbackOptions       Feedback options for each vote direction.
- * @param props.onSelectFeedback      Callback run with the chosen option's value, or `undefined` for an option without one. The value is already sent as `vote_reason` feedback.
+ * @param props.onSelectFeedback      Callback run with the chosen option's value, or `undefined` for an option without one, and the direction of its menu. The value is already sent as `vote_reason` feedback.
  * @return React element.
  */
 const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
@@ -160,10 +163,11 @@ const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
 			setAnchorElement( wrapperRef.current );
 			setVoteCount( ( count ) => count + 1 );
 
-			onSelectFeedback?.( value );
+			onSelectFeedback?.( value, feedbackDirection );
 		},
 		[
 			closeFeedbackMenu,
+			feedbackDirection,
 			feedbackGroup,
 			feedbackNamespace,
 			onSelectFeedback,
