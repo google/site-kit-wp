@@ -67,6 +67,7 @@ function Template( { viewContext } ) {
 
 export const Default = Template.bind( {} );
 Default.storyName = 'Default';
+Default.scenario = {};
 Default.args = {
 	setupRegistry: ( registry ) => {
 		provideSearchConsoleMockReports( registry, reportOptions );
