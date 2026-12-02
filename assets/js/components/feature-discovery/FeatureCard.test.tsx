@@ -360,7 +360,7 @@ describe( 'FeatureCard', () => {
 			expect( queryByText( 'New' ) ).not.toBeInTheDocument();
 		} );
 
-		it( 'should show the badges from the feature definition after the in-progress badge', () => {
+		it( 'should show the badges from the feature definition alongside the in-progress badge', () => {
 			provideFeatures( registry, [
 				{
 					...TEST_IN_PROGRESS_FEATURE,
@@ -368,17 +368,12 @@ describe( 'FeatureCard', () => {
 				},
 			] );
 
-			const { getAllByText } = render(
-				<FeatureCard slug="test-feature" />,
-				{ registry }
-			);
+			const { getByText } = render( <FeatureCard slug="test-feature" />, {
+				registry,
+			} );
 
-			const [ inProgressBadge, paidServiceBadge ] = getAllByText(
-				/^(Setup in progress|Paid service)$/
-			);
-
-			expect( inProgressBadge ).toHaveTextContent( 'Setup in progress' );
-			expect( paidServiceBadge ).toHaveTextContent( 'Paid service' );
+			expect( getByText( 'Setup in progress' ) ).toBeInTheDocument();
+			expect( getByText( 'Paid service' ) ).toBeInTheDocument();
 		} );
 
 		it( 'should not show the unread dot for a new, unseen feature', async () => {

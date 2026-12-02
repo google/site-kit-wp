@@ -676,8 +676,8 @@ describe( 'WhatsNewTab', () => {
 	describe( 'with an in-progress feature', () => {
 		// The oldest, already seen feature, so being in progress is the only
 		// thing that can move it to the top.
-		const IN_PROGRESS_FEATURES: Partial< Feature >[] = TEST_FEATURES.map(
-			( feature ) =>
+		const FEATURES_WITH_ONE_IN_PROGRESS: Partial< Feature >[] =
+			TEST_FEATURES.map( ( feature ) =>
 				feature.slug === 'seen-older'
 					? ( {
 							...feature,
@@ -688,12 +688,12 @@ describe( 'WhatsNewTab', () => {
 							},
 					  } as Partial< Feature > )
 					: feature
-		);
+			);
 
 		it( 'should list the in-progress feature first, without an unread dot', async () => {
 			fetchMock.postOnce( TIMERS_ENDPOINT, { body: {}, status: 200 } );
 
-			provideFeatures( registry, IN_PROGRESS_FEATURES );
+			provideFeatures( registry, FEATURES_WITH_ONE_IN_PROGRESS );
 
 			const { container, waitForRegistry } = render( <WhatsNewTab />, {
 				registry,
@@ -723,7 +723,7 @@ describe( 'WhatsNewTab', () => {
 			).not.toBeInTheDocument();
 		} );
 
-		it( 'should remove the dismissed in-progress feature from What’s new? only', async () => {
+		it( 'should remove the dismissed in-progress feature from the "What’s new?" tab only', async () => {
 			fetchMock.postOnce( TIMERS_ENDPOINT, { body: {}, status: 200 } );
 			fetchMock.postOnce(
 				new RegExp(
@@ -740,7 +740,7 @@ describe( 'WhatsNewTab', () => {
 				'sendFeedback'
 			).mockResolvedValue( {} );
 
-			provideFeatures( registry, IN_PROGRESS_FEATURES );
+			provideFeatures( registry, FEATURES_WITH_ONE_IN_PROGRESS );
 
 			const { container, getByRole, waitForRegistry } = render(
 				<WhatsNewTab />,
@@ -766,7 +766,7 @@ describe( 'WhatsNewTab', () => {
 			);
 
 			// It is still the first feature of its goal group, as listed in
-			// All services and features.
+			// the "All services and features" tab.
 			expect(
 				registry
 					.select( CORE_FEATURE_DISCOVERY )

@@ -120,23 +120,22 @@ WithFeatureInProgress.storyName = 'With Feature In Progress';
 WithFeatureInProgress.args = {
 	// The newsletter sign-up form is registered after Sign in with Google, so
 	// the story shows it moving to the top of its goal group.
-	getFeatures: () =>
-		sampleFeatures.map( ( feature ) =>
-			feature.slug === 'newsletter-signup'
-				? {
-						...feature,
-						goalCategories: [
-							FEATURE_CATEGORIES.ENGAGEMENT,
-							FEATURE_CATEGORIES.MONETIZATION,
-						],
-						setup: {
-							type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
-							ctaLabel: 'Set up a sign-up form',
-							isInProgress: () => true,
-						},
-				  }
-				: feature
-		),
+	features: sampleFeatures.map( ( feature ) =>
+		feature.slug === 'newsletter-signup'
+			? {
+					...feature,
+					goalCategories: [
+						FEATURE_CATEGORIES.ENGAGEMENT,
+						FEATURE_CATEGORIES.MONETIZATION,
+					],
+					setup: {
+						type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+						ctaLabel: 'Set up a sign-up form',
+						isInProgress: () => true,
+					},
+			  }
+			: feature
+	),
 };
 WithFeatureInProgress.scenario = {};
 
@@ -159,13 +158,10 @@ export default {
 				provideModuleRegistrations( registry );
 				// A feature can only be registered once, so a story replaces
 				// the sample features rather than adding to them.
-				// Returned from a function, as Storybook can't hold callbacks
-				// nested in an args array.
-				const getFeatures = args?.getFeatures as
-					| ( () => Partial< Feature >[] )
-					| undefined;
-
-				provideFeatures( registry, getFeatures?.() ?? sampleFeatures );
+				provideFeatures(
+					registry,
+					( args?.features as Feature[] ) ?? sampleFeatures
+				);
 
 				args?.setupRegistry?.( registry );
 			}
