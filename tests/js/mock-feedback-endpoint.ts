@@ -14,6 +14,27 @@
  * limitations under the License.
  */
 
+/**
+ * External dependencies
+ */
+import fetchMock from 'fetch-mock';
+
 export const feedbackEndpoint = new RegExp(
 	'^/google-site-kit/v1/core/user/data/feedback'
 );
+
+/**
+ * Answers every request to the feedback endpoint as accepted, so a vote in a
+ * story sends no request to a real endpoint.
+ *
+ * @since n.e.x.t
+ *
+ * @return {void}
+ */
+export function mockFeedbackEndpoint() {
+	fetchMock.post(
+		feedbackEndpoint,
+		{ body: { success: true } },
+		{ overwriteRoutes: true }
+	);
+}
