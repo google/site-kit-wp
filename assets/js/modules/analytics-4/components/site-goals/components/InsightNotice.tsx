@@ -19,6 +19,7 @@
 /**
  * External dependencies
  */
+import classnames from 'classnames';
 import { FC } from 'react';
 
 /**
@@ -35,6 +36,7 @@ import P from '@/js/components/Typography/P';
 import { AIIcon, AIText } from '@/js/modules/analytics-4/components/ai-insight';
 import { GoalType } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
 import { useSiteGoalsInsight } from '@/js/modules/analytics-4/components/site-goals/hooks/useSiteGoalsInsight';
+import InsightFeedback from './InsightFeedback';
 
 interface InsightNoticeProps {
 	/** The goal type of the widget: `lead` or `ecommerce`. */
@@ -49,41 +51,60 @@ const InsightNotice: FC< InsightNoticeProps > = ( { goalType, tabID } ) => {
 	// The live region stays on the page while it is empty, because screen
 	// readers only announce text that appears inside a region that was
 	// already there, such as an insight shown again after a switch of tab or
-	// date range.
+	// date range. The thumbs sit outside it, so their menu isn't announced
+	// as a change to the insight.
 	return (
 		<div
-			className="googlesitekit-site-goals-insight"
-			role="status"
-			aria-live="polite"
+			className={ classnames( 'googlesitekit-site-goals-insight', {
+				'googlesitekit-site-goals-insight--with-insight': !! insight,
+			} ) }
 		>
-			{ insight === undefined && (
-				<PreviewBlock
-					className="googlesitekit-ai-insight-preview"
-					width="100%"
-					height="72px"
-					// On phones the icon sits above the text, so the notice of
-					// a usual insight is 140px tall.
-					smallHeight="140px"
-				/>
-			) }
+			<div
+				className="googlesitekit-site-goals-insight__live-region"
+				role="status"
+				aria-live="polite"
+			>
+				{ insight === undefined && (
+					<PreviewBlock
+						className="googlesitekit-ai-insight-preview"
+						width="100%"
+						height="72px"
+						// On phones the icon sits above the text, so the notice
+						// of a usual insight is 140px tall.
+						smallHeight="140px"
+					/>
+				) }
+				{ !! insight && (
+					<div className="googlesitekit-site-goals-insight-notice">
+						<AIIcon className="googlesitekit-site-goals-insight-notice__icon" />
+						<P
+							className="googlesitekit-site-goals-insight-notice__text"
+							size={ SIZE_MEDIUM }
+						>
+							<AIText text={ insight.text } />
+							{ !! insight.actionableRecommendation && (
+								<Fragment>
+									{ ' ' }
+									<AIText
+										text={
+											insight.actionableRecommendation
+										}
+									/>
+								</Fragment>
+							) }
+						</P>
+					</div>
+				) }
+			</div>
 			{ !! insight && (
-				<div className="googlesitekit-site-goals-insight-notice">
-					<AIIcon className="googlesitekit-site-goals-insight-notice__icon" />
-					<P
-						className="googlesitekit-site-goals-insight-notice__text"
-						size={ SIZE_MEDIUM }
-					>
-						<AIText text={ insight.text } />
-						{ !! insight.actionableRecommendation && (
-							<Fragment>
-								{ ' ' }
-								<AIText
-									text={ insight.actionableRecommendation }
-								/>
-							</Fragment>
-						) }
-					</P>
-				</div>
+				// Each insight gets its own thumbs, so an open menu or the
+				// thank-you message of one tab's insight doesn't stay on the
+				// next one's.
+				<InsightFeedback
+					key={ insight.interactionID }
+					goalType={ goalType }
+					insight={ insight }
+				/>
 			) }
 		</div>
 	);
