@@ -20,7 +20,6 @@
  * External dependencies
  */
 import classnames from 'classnames';
-import fetchMock from 'fetch-mock';
 
 /**
  * WordPress dependencies
@@ -30,12 +29,18 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
 /**
  * Internal dependencies
  */
-import { KEY_FACTORS } from '@/js/modules/analytics-4/components/traffic-overview/test-utils';
+import {
+	KEY_FACTORS,
+	provideTrafficFeedback,
+} from '@/js/modules/analytics-4/components/traffic-overview/test-utils';
 import { PLACEHOLDER_KEY_FACTORS_INSIGHT } from '@/js/modules/analytics-4/components/traffic-overview/utils';
-import { BenchmarkingKeyFactor } from '@/js/modules/analytics-4/utils/benchmarking/types';
+import { benchmarkingInsight } from '@/js/modules/analytics-4/datastore/__factories__/benchmarking';
+import {
+	BenchmarkingInsight,
+	BenchmarkingKeyFactor,
+} from '@/js/modules/analytics-4/utils/benchmarking/types';
 import { Story } from '@/js/types/Story';
-import { feedbackEndpoint } from '@tests/js/mock-feedback-endpoint';
-import { provideSiteInfo, provideUserCapabilities } from '@tests/js/utils';
+import { provideSiteInfo } from '@tests/js/utils';
 import WithRegistrySetup from '@tests/js/WithRegistrySetup';
 import KeyFactors from './KeyFactors';
 
@@ -43,8 +48,7 @@ const REFERENCE_SITE_URL = 'https://example.com';
 
 /**
  * Puts in the store the site info, whose admin URL a landing page's link is
- * built on, and the capabilities `sendFeedback()` checks before it sends a
- * card's vote. Also mocks the feedback endpoint the vote is sent to.
+ * built on, and lets the thumbs send a vote.
  *
  * @since n.e.x.t
  *
@@ -53,12 +57,7 @@ const REFERENCE_SITE_URL = 'https://example.com';
  */
 function setupRegistry( registry: WPDataRegistry ) {
 	provideSiteInfo( registry );
-	provideUserCapabilities( registry );
-	fetchMock.post(
-		feedbackEndpoint,
-		{ body: { success: true } },
-		{ overwriteRoutes: true }
-	);
+	provideTrafficFeedback( registry );
 }
 
 /**
@@ -506,6 +505,8 @@ interface KeyFactorsStoryProps {
 	loaded?: boolean;
 	/** The generated summary of the cards. */
 	insight?: string;
+	/** The insight the summary comes from, whose thumbs the summary shows. */
+	feedbackInsight?: BenchmarkingInsight;
 	/** Whether to pause the placeholders' pulse animation for the visual check. */
 	pauseAnimation?: boolean;
 }
@@ -516,6 +517,7 @@ function Template( {
 	daysInSelectedRange = 28,
 	loaded,
 	insight,
+	feedbackInsight,
 	pauseAnimation = false,
 }: KeyFactorsStoryProps ) {
 	// The section's styles are scoped to the widget and the panel, so the
@@ -535,6 +537,7 @@ function Template( {
 						steady={ steady }
 						loaded={ loaded }
 						insight={ insight }
+						feedbackInsight={ feedbackInsight }
 						daysInSelectedRange={ daysInSelectedRange }
 						referenceSiteURL={ REFERENCE_SITE_URL }
 					/>
@@ -681,6 +684,39 @@ ThumbsDownMenu.parameters = {
 ThumbsDownMenu.scenario = {
 	clickSelector:
 		'.googlesitekit-traffic-overview__key-factor .googlesitekit-thumbs-feedback__button--down',
+};
+
+// The pointer over the summary shows its thumbs, which are hidden while it is
+// elsewhere.
+export const InsightThumbsOnHover = Template.bind(
+	{}
+) as Story< KeyFactorsStoryProps >;
+InsightThumbsOnHover.storyName = 'Insight Thumbs On Hover';
+InsightThumbsOnHover.args = {
+	keyFactors: KEY_FACTORS,
+	insight: PLACEHOLDER_KEY_FACTORS_INSIGHT,
+	feedbackInsight: benchmarkingInsight,
+};
+InsightThumbsOnHover.scenario = {
+	hoverSelector: '.googlesitekit-traffic-overview__key-factors-insight',
+};
+
+export const InsightThumbsDownMenu = Template.bind(
+	{}
+) as Story< KeyFactorsStoryProps >;
+InsightThumbsDownMenu.storyName = 'Insight Thumbs Down Menu';
+InsightThumbsDownMenu.args = {
+	keyFactors: KEY_FACTORS,
+	insight: PLACEHOLDER_KEY_FACTORS_INSIGHT,
+	feedbackInsight: benchmarkingInsight,
+};
+InsightThumbsDownMenu.parameters = {
+	// Leaves room above the summary for the "What seems off?" menu.
+	padding: '320px 24px 24px',
+};
+InsightThumbsDownMenu.scenario = {
+	clickSelector:
+		'.googlesitekit-traffic-overview__key-factors-insight .googlesitekit-thumbs-feedback__button--down',
 };
 
 export const Loading = Template.bind( {} ) as Story< KeyFactorsStoryProps >;
