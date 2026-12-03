@@ -56,6 +56,7 @@ import {
 	BenchmarkingKeyFactorKind,
 } from '@/js/modules/analytics-4/utils/benchmarking/types';
 import KeyFactorAttribute from './KeyFactorAttribute';
+import KeyFactorCardFeedback from './KeyFactorCardFeedback';
 import KeyFactorChangeBadge from './KeyFactorChangeBadge';
 
 export interface KeyFactorCardProps {
@@ -304,6 +305,7 @@ const KeyFactorCard: FC< KeyFactorCardProps > = ( {
 					) }
 				</div>
 			) }
+			<KeyFactorCardFeedback kind={ kind } />
 		</section>
 	);
 };

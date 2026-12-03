@@ -19,6 +19,7 @@
 /**
  * Internal dependencies
  */
+import { BenchmarkingKeyFactorKind } from '@/js/modules/analytics-4/utils/benchmarking/types';
 import { WEEK_IN_SECONDS } from '@/js/util/dates';
 
 /**
@@ -46,6 +47,46 @@ export const FRESH_DATA_FEEDBACK_NAMESPACE = 'fresh_data';
 /** The feedback group of the feedback thumbs in the Recent activity tab. */
 export const FRESH_DATA_FEEDBACK_GROUP_RECENT_ACTIVITY =
 	'recent_activity_widget';
+
+/**
+ * The namespace used when sending typical traffic feedback to the `core/user`
+ * `sendFeedback()` feedback endpoint.
+ *
+ * @since n.e.x.t
+ */
+export const TYPICAL_TRAFFIC_FEEDBACK_NAMESPACE = 'typical_traffic';
+
+/**
+ * The feedback group of a key factor card's thumbs, by the kind of the card's
+ * driver. No card shows a `SEARCH_KEYWORD` driver anymore, but the kind still
+ * has a group, because the map's type asks for a group for every kind the
+ * response can carry.
+ *
+ * @since n.e.x.t
+ */
+export const KEY_FACTOR_CARD_FEEDBACK_GROUPS_BY_KIND: Record<
+	BenchmarkingKeyFactorKind,
+	string
+> = {
+	CHANNEL: 'key_factor_card_channel',
+	CONTENT: 'key_factor_card_content',
+	SEARCH_KEYWORD: 'key_factor_card_search_keyword',
+	REFERRING_SITE: 'key_factor_card_referring_site',
+	CAMPAIGN: 'key_factor_card_campaign',
+	CHANNEL_GROUP: 'key_factor_card_channel_group',
+};
+
+/**
+ * The reasons a user can give after a thumbs down on a key factor card, sent
+ * as the `vote_reason` feedback value.
+ *
+ * @since n.e.x.t
+ */
+export const KEY_FACTOR_CARD_DOWNVOTE_REASONS = {
+	NOT_A_DRIVER: 'not_a_driver',
+	MISSING_PAGE_OR_SOURCE: 'missing_page_or_source',
+	CONFUSING_NUMBERS: 'confusing_numbers',
+} as const;
 
 /**
  * How long the Recent activity tab stays shown, in milliseconds, before the

@@ -20,6 +20,7 @@
  * External dependencies
  */
 import classnames from 'classnames';
+import fetchMock from 'fetch-mock';
 
 /**
  * WordPress dependencies
@@ -33,15 +34,17 @@ import { KEY_FACTORS } from '@/js/modules/analytics-4/components/traffic-overvie
 import { PLACEHOLDER_KEY_FACTORS_INSIGHT } from '@/js/modules/analytics-4/components/traffic-overview/utils';
 import { BenchmarkingKeyFactor } from '@/js/modules/analytics-4/utils/benchmarking/types';
 import { Story } from '@/js/types/Story';
-import { provideSiteInfo } from '@tests/js/utils';
+import { feedbackEndpoint } from '@tests/js/mock-feedback-endpoint';
+import { provideSiteInfo, provideUserCapabilities } from '@tests/js/utils';
 import WithRegistrySetup from '@tests/js/WithRegistrySetup';
 import KeyFactors from './KeyFactors';
 
 const REFERENCE_SITE_URL = 'https://example.com';
 
 /**
- * Puts the site info in the store, whose admin URL a landing page's link is
- * built on.
+ * Puts in the store the site info, whose admin URL a landing page's link is
+ * built on, and the capabilities `sendFeedback()` checks before it sends a
+ * card's vote. Also mocks the feedback endpoint the vote is sent to.
  *
  * @since n.e.x.t
  *
@@ -50,6 +53,12 @@ const REFERENCE_SITE_URL = 'https://example.com';
  */
 function setupRegistry( registry: WPDataRegistry ) {
 	provideSiteInfo( registry );
+	provideUserCapabilities( registry );
+	fetchMock.post(
+		feedbackEndpoint,
+		{ body: { success: true } },
+		{ overwriteRoutes: true }
+	);
 }
 
 /**
@@ -644,6 +653,35 @@ WithoutSearchClicks.args = {
 	keyFactors: NO_SEARCH_CLICKS_KEY_FACTORS,
 };
 WithoutSearchClicks.scenario = {};
+
+// The pointer over the first card shows its thumbs, which are hidden while
+// it is elsewhere.
+export const ThumbsOnHover = Template.bind(
+	{}
+) as Story< KeyFactorsStoryProps >;
+ThumbsOnHover.storyName = 'Thumbs On Hover';
+ThumbsOnHover.args = {
+	keyFactors: KEY_FACTORS,
+};
+ThumbsOnHover.scenario = {
+	hoverSelector: '.googlesitekit-traffic-overview__key-factor',
+};
+
+export const ThumbsDownMenu = Template.bind(
+	{}
+) as Story< KeyFactorsStoryProps >;
+ThumbsDownMenu.storyName = 'Thumbs Down Menu';
+ThumbsDownMenu.args = {
+	keyFactors: KEY_FACTORS,
+};
+ThumbsDownMenu.parameters = {
+	// Leaves room under the first card for the "What seems off?" menu.
+	padding: '24px 24px 280px',
+};
+ThumbsDownMenu.scenario = {
+	clickSelector:
+		'.googlesitekit-traffic-overview__key-factor .googlesitekit-thumbs-feedback__button--down',
+};
 
 export const Loading = Template.bind( {} ) as Story< KeyFactorsStoryProps >;
 Loading.storyName = 'Loading';

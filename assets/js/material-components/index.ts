@@ -22,7 +22,7 @@
 import { MDCCheckbox } from '@material/checkbox';
 import { MDCDialog } from '@material/dialog';
 import { MDCFormField } from '@material/form-field';
-import { MDCMenu } from '@material/menu';
+import { Corner, MDCMenu } from '@material/menu';
 import { MDCRadio } from '@material/radio';
 import Dialog, { DialogContent, DialogFooter } from '@material/react-dialog';
 import { MDCRipple } from '@material/ripple';
@@ -37,6 +37,7 @@ export {
 	MDCDialog,
 	MDCCheckbox,
 	MDCMenu,
+	Corner,
 	Dialog,
 	DialogContent,
 	DialogFooter,

@@ -22,6 +22,13 @@
 // figures, so the groups line up with the columns below them.
 $traffic-overview-column-gap: 42px;
 
+// The thumb buttons are 32px around 20px icons. This margin trims the row of
+// thumbs to the outer icons' edges, and to 28px high: 4px above and below the
+// icons.
+@mixin traffic-overview-thumbs-trim {
+	margin: -2px -6px;
+}
+
 .googlesitekit-plugin {
 	.googlesitekit-widget--analyticsTrafficOverview .googlesitekit-traffic-overview__panel {
 		display: flex;
@@ -708,6 +715,55 @@ $traffic-overview-column-gap: 42px;
 			margin: 0;
 		}
 
+		// The feedback row fills the bottom 28px of the card's bottom padding,
+		// so the thumbs of cards side by side line up, whatever each card
+		// lists above them. Opacity alone hides the row, so the thumbs stay in
+		// the tab order, and keyboard focus can reach them and show them.
+		.googlesitekit-traffic-overview__key-factor-feedback {
+			// The design draws the "What seems off?" menu 11px from this row
+			// and 12px past the thumbs' right edge. The menu lines up with the
+			// thumbs' button box, which reaches 2px above and below the row and
+			// 6px past the icons, so these values take those 2px and 6px off.
+			--googlesitekit-feedback-menu-gap: 9px;
+			--googlesitekit-feedback-menu-end: -6px;
+			inset-block-end: 0;
+			inset-inline-end: 0;
+			opacity: 0;
+			position: absolute;
+
+			@media (hover: none) {
+				opacity: 1;
+			}
+
+			.googlesitekit-thumbs-feedback {
+				@include traffic-overview-thumbs-trim;
+			}
+
+			// "Thanks for the feedback!" is placed inside the row, which is as
+			// narrow as the thumbs, so the message takes the width of its own
+			// text to stay on one line.
+			.googlesitekit-popper-root {
+				width: max-content;
+			}
+		}
+
+		// The thumbs show while the pointer is over the card, while keyboard
+		// focus is inside it, and while their menu or their thank-you message
+		// is open. A thumb clicked with the mouse keeps the focus, so
+		// `:focus-visible`, unlike `:focus-within`, lets the thumbs hide once
+		// the pointer leaves.
+		.googlesitekit-traffic-overview__key-factor:is(
+				:hover,
+				:has(
+						:focus-visible,
+						.googlesitekit-feedback-menu,
+						.googlesitekit-thumbs-feedback__popper
+					)
+			)
+			.googlesitekit-traffic-overview__key-factor-feedback {
+			opacity: 1;
+		}
+
 		// A placeholder card takes the classes of a card for its layout, so
 		// these margins put its blocks where the title, the badge and the
 		// attributes' heading sit.
@@ -816,10 +872,7 @@ $traffic-overview-column-gap: 42px;
 
 			.googlesitekit-thumbs-feedback {
 				align-self: flex-end;
-
-				// The thumb buttons are 32px around 20px icons. This margin
-				// trims each button to its icon, plus 4px at the top and bottom.
-				margin: -2px -6px;
+				@include traffic-overview-thumbs-trim;
 
 				@media (min-width: $bp-tablet) {
 					align-self: auto;
@@ -916,10 +969,7 @@ $traffic-overview-column-gap: 42px;
 
 			.googlesitekit-thumbs-feedback {
 				align-self: flex-end;
-
-				// The thumb buttons are 32px around 20px icons. This margin
-				// trims each button to its icon, plus 4px at the top and bottom.
-				margin: -2px -6px;
+				@include traffic-overview-thumbs-trim;
 
 				@media (min-width: $bp-tablet) {
 					align-self: auto;
