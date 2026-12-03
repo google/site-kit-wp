@@ -35,15 +35,24 @@ import {
 	createRegistryControl,
 	createRegistrySelector,
 } from 'googlesitekit-data';
+import {
+	VOTE_DIRECTION_DOWN,
+	VOTE_DIRECTION_UP,
+	VoteDirection,
+} from '@/js/components/feedback/constants';
 // In the built plugin, `googlesitekit-api` is the `googlesitekit.api` global,
 // which has no `createCacheKey()`.
 import { createCacheKey } from '@/js/googlesitekit/api';
 import { actions as errorStoreActions } from '@/js/googlesitekit/data/create-error-store';
 import { createFetchStore } from '@/js/googlesitekit/data/create-fetch-store';
+import { createValidatedAction } from '@/js/googlesitekit/data/utils';
+import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import { getVoteFromDismissedItems } from '@/js/googlesitekit/datastore/util/votes';
 import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
 import { GoalType } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
-import { isValidDateString } from '@/js/util';
+import { DAY_IN_SECONDS, isValidDateString } from '@/js/util';
+import { ErrorObject } from '@/js/util/errors';
 import { getLocale } from '@/js/util/i18n';
 import { MODULES_ANALYTICS_4 } from './constants';
 import { ConversionInsight } from './types';
@@ -58,6 +67,7 @@ const { clearSelectorError, setErrorForSelector } = errorStoreActions;
 
 const RESOLVE_CONVERSION_INSIGHT = 'RESOLVE_CONVERSION_INSIGHT';
 const RECEIVE_CONVERSION_INSIGHT = 'RECEIVE_CONVERSION_INSIGHT';
+const SET_SENT_CONVERSION_INSIGHT_VOTE = 'SET_SENT_CONVERSION_INSIGHT_VOTE';
 
 interface ConversionInsightParams {
 	/** The goal type of the widget: `lead` or `ecommerce`. */
@@ -68,10 +78,57 @@ interface ConversionInsightParams {
 	endDate: string;
 }
 
+interface SentConversionInsightVote {
+	/** The direction of the vote: `up` or `down`. */
+	direction: VoteDirection;
+	/** Whether a reason went to the service after the vote. */
+	hasSentReason: boolean;
+}
+
 interface ConversionInsightsState {
 	/** The insight for each goal type, tab and end date, or null when there is none to show. */
 	conversionInsights: Record< string, ConversionInsight | null >;
+	/** The vote this page load sent on each insight, by the insight's `interactionID`. */
+	sentConversionInsightVotes: Record< string, SentConversionInsightVote >;
 }
+
+interface VotableConversionInsight extends ConversionInsight {
+	/** The ID of the generation that wrote the insight. */
+	interactionID: string;
+	/** The scenario of that generation, which the vote sends unchanged. */
+	scenario: string;
+}
+
+interface ConversionInsightFeedback {
+	/** The ID of the generation that wrote the insight. */
+	interactionID: string;
+	/** The scenario of that generation, as the insight has it. */
+	scenario: string;
+	/** `POSITIVE` for a thumbs up, or `NEGATIVE` for a thumbs down. */
+	sentiment: 'POSITIVE' | 'NEGATIVE';
+	/** The service's codes of the reasons chosen after the vote, if any. */
+	reasons?: string[];
+}
+
+interface ConversionInsightVoteResult {
+	/** The datapoint's answer, or `undefined` when the request fails. */
+	response?: { success: true };
+	/** The error of the request, or `undefined` when it succeeds. */
+	error?: ErrorObject;
+}
+
+type ConversionInsightsAction =
+	| {
+			type: typeof RECEIVE_CONVERSION_INSIGHT;
+			payload: {
+				insight: ConversionInsight | null;
+				params: ConversionInsightParams;
+			};
+	  }
+	| {
+			type: typeof SET_SENT_CONVERSION_INSIGHT_VOTE;
+			payload: { interactionID: string; vote: SentConversionInsightVote };
+	  };
 
 /**
  * Throws an error when the goal type, the tab or the end date of an insight
@@ -96,6 +153,24 @@ function validateConversionInsightParams( {
 	);
 	invariant( typeof tabID === 'string', 'tabID must be a string.' );
 	invariant( isValidDateString( endDate ), 'endDate must be a valid date.' );
+}
+
+/**
+ * Throws an error when an insight lacks a field that a vote on it sends.
+ *
+ * @since n.e.x.t
+ *
+ * @param {Object} insight               The insight, or the fields of a vote on it.
+ * @param {string} insight.interactionID The ID of the generation that wrote the insight.
+ * @param {string} insight.scenario      The scenario of that generation.
+ * @return {void}
+ */
+function validateVotableConversionInsight( {
+	interactionID,
+	scenario,
+}: Partial< Pick< ConversionInsight, 'interactionID' | 'scenario' > > = {} ) {
+	invariant( interactionID, 'interactionID is required.' );
+	invariant( scenario, 'scenario is required.' );
 }
 
 /**
@@ -146,6 +221,23 @@ function getInsightCacheKey( {
 	);
 }
 
+/**
+ * Gets the slug of the dismissed item that keeps the current user's vote on
+ * a Site Goals insight.
+ *
+ * @since n.e.x.t
+ *
+ * @param {string} interactionID The ID of the generation that wrote the insight.
+ * @param {string} direction     The vote's direction: `up` or `down`.
+ * @return {string} The slug.
+ */
+function getConversionInsightVoteSlug(
+	interactionID: string,
+	direction: VoteDirection
+): string {
+	return `conversion-insight-vote-${ interactionID }-${ direction }`;
+}
+
 const fetchSubmitConversionInsightStore = createFetchStore( {
 	baseName: 'submitConversionInsight',
 	controlCallback: ( {
@@ -193,8 +285,34 @@ const fetchGetConversionInsightOperationStore = createFetchStore( {
 	},
 } );
 
+const fetchSubmitConversionInsightFeedbackStore = createFetchStore( {
+	baseName: 'submitConversionInsightFeedback',
+	controlCallback: ( {
+		interactionID,
+		scenario,
+		sentiment,
+		reasons,
+	}: ConversionInsightFeedback ): Promise< { success: true } > =>
+		set(
+			'modules',
+			MODULE_SLUG_ANALYTICS_4,
+			'conversion-insights-feedback',
+			{ interactionID, scenario, sentiment, reasons }
+		),
+	argsToParams: ( feedback: ConversionInsightFeedback ) => feedback,
+	validateParams: validateVotableConversionInsight,
+	isAction: true,
+} ) as {
+	actions: {
+		fetchSubmitConversionInsightFeedback: (
+			feedback: ConversionInsightFeedback
+		) => unknown;
+	};
+};
+
 const baseInitialState: ConversionInsightsState = {
 	conversionInsights: {},
+	sentConversionInsightVotes: {},
 };
 
 const baseActions = {
@@ -226,6 +344,119 @@ const baseActions = {
 			payload: { insight, params },
 		};
 	},
+
+	/**
+	 * Sends the current user's vote on a Site Goals insight to the Site Kit
+	 * service.
+	 *
+	 * It sends one vote on an insight in each page load, then one reason, in
+	 * the vote's direction. It sends no vote where one is kept, or while the
+	 * dismissed items load. The sent vote stays in the store until the next
+	 * load, also when the vote fails, so `getConversionInsightVote()` returns
+	 * it from the start of the request.
+	 *
+	 * Once the service accepts a vote, the vote is kept for two days as a
+	 * dismissed item, which `getConversionInsightVote()` reads. The item hides
+	 * nothing. A vote with a reason writes the item only when none is stored
+	 * yet, such as after a failed vote. Where the dismissed items after the
+	 * write still have the other direction's item, such as one that another
+	 * browser tab kept, that item is removed.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param {Object} insight   The insight, with its `interactionID` and `scenario`.
+	 * @param {string} direction The vote's direction: `up` or `down`.
+	 * @param {string} [reason]  Optional. The service's code of the reason chosen after the vote, such as `SAVED_TIME`.
+	 * @return {Object} Object with `response` and `error`, or an empty object when it sends nothing.
+	 */
+	voteOnConversionInsight: createValidatedAction(
+		( insight: VotableConversionInsight, direction: VoteDirection ) => {
+			validateVotableConversionInsight( insight );
+			invariant(
+				direction === VOTE_DIRECTION_UP ||
+					direction === VOTE_DIRECTION_DOWN,
+				'direction must be up or down.'
+			);
+		},
+		function* (
+			{ interactionID, scenario }: VotableConversionInsight,
+			direction: VoteDirection,
+			reason?: string
+		): Generator< unknown, ConversionInsightVoteResult, unknown > {
+			const registry = ( yield commonActions.getRegistry() ) as Registry;
+			const { getConversionInsightVote, getSentConversionInsightVote } =
+				registry.select( MODULES_ANALYTICS_4 );
+
+			if ( reason ) {
+				const sentVote = getSentConversionInsightVote( interactionID );
+
+				if (
+					sentVote?.direction !== direction ||
+					sentVote.hasSentReason
+				) {
+					return {};
+				}
+			} else if ( getConversionInsightVote( interactionID ) !== null ) {
+				return {};
+			}
+
+			yield {
+				type: SET_SENT_CONVERSION_INSIGHT_VOTE,
+				payload: {
+					interactionID,
+					vote: { direction, hasSentReason: !! reason },
+				},
+			};
+
+			const { response, error } =
+				( yield fetchSubmitConversionInsightFeedbackStore.actions.fetchSubmitConversionInsightFeedback(
+					{
+						interactionID,
+						scenario,
+						sentiment:
+							direction === VOTE_DIRECTION_UP
+								? 'POSITIVE'
+								: 'NEGATIVE',
+						reasons: reason ? [ reason ] : undefined,
+					}
+				) ) as ConversionInsightVoteResult;
+
+			const slug = getConversionInsightVoteSlug(
+				interactionID,
+				direction
+			);
+
+			if (
+				! error &&
+				! registry.select( CORE_USER ).isItemDismissed( slug )
+			) {
+				yield commonActions.await(
+					registry.dispatch( CORE_USER ).dismissItem( slug, {
+						expiresInSeconds: 2 * DAY_IN_SECONDS,
+					} )
+				);
+
+				const otherSlug = getConversionInsightVoteSlug(
+					interactionID,
+					direction === VOTE_DIRECTION_UP
+						? VOTE_DIRECTION_DOWN
+						: VOTE_DIRECTION_UP
+				);
+
+				if (
+					registry.select( CORE_USER ).isItemDismissed( otherSlug )
+				) {
+					yield commonActions.await(
+						registry
+							.dispatch( CORE_USER )
+							.removeDismissedItems( otherSlug )
+					);
+				}
+			}
+
+			return { response, error };
+		}
+	),
 };
 
 const baseControls = {
@@ -282,21 +513,18 @@ const baseControls = {
 const baseReducer = createReducer(
 	(
 		state: ConversionInsightsState,
-		{
-			type,
-			payload,
-		}: {
-			type: string;
-			payload: {
-				insight: ConversionInsight | null;
-				params: ConversionInsightParams;
-			};
-		}
+		{ type, payload }: ConversionInsightsAction
 	) => {
 		switch ( type ) {
 			case RECEIVE_CONVERSION_INSIGHT: {
 				state.conversionInsights[ getStateKey( payload.params ) ] =
 					payload.insight;
+				break;
+			}
+
+			case SET_SENT_CONVERSION_INSIGHT_VOTE: {
+				state.sentConversionInsightVotes[ payload.interactionID ] =
+					payload.vote;
 				break;
 			}
 
@@ -423,11 +651,53 @@ const baseSelectors = {
 					[ goalType, tabID, endDate ]
 				)
 	),
+
+	/**
+	 * Gets the vote this page load sent on a Site Goals insight.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param {Object} state         The data store's state.
+	 * @param {string} interactionID The ID of the generation that wrote the insight.
+	 * @return {(Object|null)} The vote, with its `direction` and `hasSentReason`, or null when this load sent none.
+	 */
+	getSentConversionInsightVote(
+		state: ConversionInsightsState,
+		interactionID: string
+	): SentConversionInsightVote | null {
+		return state.sentConversionInsightVotes[ interactionID ] ?? null;
+	},
+
+	/**
+	 * Gets the current user's vote on a Site Goals insight.
+	 *
+	 * The vote is the one this page load sent, or the one
+	 * `voteOnConversionInsight()` keeps for two days, once the Site Kit service
+	 * accepted it.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param {Object} state         The data store's state.
+	 * @param {string} interactionID The ID of the generation that wrote the insight.
+	 * @return {(string|null|undefined)} The vote, `up` or `down`. It is null when the user has no vote on the insight, and `undefined` while the dismissed items load.
+	 */
+	getConversionInsightVote: createRegistrySelector(
+		( select: Select ) =>
+			(
+				state: ConversionInsightsState,
+				interactionID: string
+			): VoteDirection | null | undefined =>
+				state.sentConversionInsightVotes[ interactionID ]?.direction ??
+				getVoteFromDismissedItems( select, ( direction ) =>
+					getConversionInsightVoteSlug( interactionID, direction )
+				)
+	),
 };
 
 const store = combineStores(
 	fetchSubmitConversionInsightStore,
 	fetchGetConversionInsightOperationStore,
+	fetchSubmitConversionInsightFeedbackStore,
 	{
 		initialState: baseInitialState,
 		actions: baseActions,

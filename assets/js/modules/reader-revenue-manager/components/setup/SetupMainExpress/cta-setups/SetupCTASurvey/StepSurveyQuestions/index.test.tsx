@@ -39,6 +39,7 @@ import {
 	EXPRESS_SETUP_CTA_FORMS,
 	MODULES_READER_REVENUE_MANAGER,
 } from '@/js/modules/reader-revenue-manager/datastore/constants';
+import { provideSelectedSurveyQuestions } from '@/js/modules/reader-revenue-manager/utils/test-utils';
 import {
 	createTestRegistry,
 	fireEvent,
@@ -462,6 +463,29 @@ describe( 'StepSurveyQuestions', () => {
 			);
 		} );
 
+		it( 'expands one question at a time', () => {
+			renderStep();
+
+			function isExpanded( question: string ) {
+				return (
+					screen
+						.getByRole( 'button', { name: question } )
+						.getAttribute( 'aria-expanded' ) === 'true'
+				);
+			}
+
+			toggleQuestion( ageQuestion.label );
+			expect( isExpanded( ageQuestion.label ) ).toBe( true );
+
+			toggleQuestion( genderQuestion.label );
+			expect( isExpanded( genderQuestion.label ) ).toBe( true );
+			expect( isExpanded( ageQuestion.label ) ).toBe( false );
+
+			toggleQuestion( genderQuestion.label );
+			expect( isExpanded( genderQuestion.label ) ).toBe( false );
+			expect( isExpanded( ageQuestion.label ) ).toBe( false );
+		} );
+
 		it( 'shows the answers of a question without configurable answers as a list with the demographic note', () => {
 			renderStep();
 
@@ -809,22 +833,18 @@ describe( 'StepSurveyQuestions', () => {
 		} );
 
 		it( 'leaves a predefined question that is not in the catalog out of the selected questions pane', () => {
-			registry
-				.dispatch( CORE_FORMS )
-				.setValues( EXPRESS_SETUP_CTA_FORMS.SURVEY, {
-					[ SURVEY_FORM.SELECTED_QUESTIONS ]: [
-						{
-							id: 'preset-9999',
-							question: { presetQuestion: { questionId: 9999 } },
-						},
-						{
-							id: `preset-${ ageQuestion.id }`,
-							question: {
-								presetQuestion: { questionId: ageQuestion.id },
-							},
-						},
-					],
-				} );
+			provideSelectedSurveyQuestions( registry, [
+				{
+					id: 'preset-9999',
+					question: { presetQuestion: { questionId: 9999 } },
+				},
+				{
+					id: `preset-${ ageQuestion.id }`,
+					question: {
+						presetQuestion: { questionId: ageQuestion.id },
+					},
+				},
+			] );
 
 			renderStep();
 
@@ -854,26 +874,13 @@ describe( 'StepSurveyQuestions', () => {
 		it( 'returns `false` with no selected questions', () => {
 			expect( isComplete() ).toBe( false );
 
-			registry
-				.dispatch( CORE_FORMS )
-				.setValues( EXPRESS_SETUP_CTA_FORMS.SURVEY, {
-					[ SURVEY_FORM.SELECTED_QUESTIONS ]: [],
-				} );
+			provideSelectedSurveyQuestions( registry, [] );
 
 			expect( isComplete() ).toBe( false );
 		} );
 
 		it( 'returns `true` with a selected question', () => {
-			registry
-				.dispatch( CORE_FORMS )
-				.setValues( EXPRESS_SETUP_CTA_FORMS.SURVEY, {
-					[ SURVEY_FORM.SELECTED_QUESTIONS ]: [
-						{
-							id: 'preset-1',
-							question: { presetQuestion: { questionId: 1 } },
-						},
-					],
-				} );
+			provideSelectedSurveyQuestions( registry );
 
 			expect( isComplete() ).toBe( true );
 		} );

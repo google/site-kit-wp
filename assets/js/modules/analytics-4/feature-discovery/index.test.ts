@@ -17,6 +17,11 @@
  */
 
 /**
+ * WordPress dependencies
+ */
+import { Fragment, createElement } from '@wordpress/element';
+
+/**
  * Internal dependencies
  */
 import { WHATS_NEW_TAB_PATH } from '@/js/components/feature-discovery/constants';
@@ -37,6 +42,7 @@ import {
 } from '@/js/modules/analytics-4/datastore/constants';
 import { KEY_METRICS_FEATURE_SLUG } from '@/js/modules/analytics-4/feature-discovery/constants';
 import { ERROR_CODE_MISSING_REQUIRED_SCOPE } from '@/js/util/errors';
+import { render, screen } from '@tests/js/test-utils';
 import {
 	createTestRegistry,
 	freezeFetch,
@@ -48,6 +54,26 @@ import {
 import { registerFeatures } from './index';
 
 describe( 'Analytics feature discovery', () => {
+	describe( 'analytics', () => {
+		let registry: Registry;
+
+		beforeEach( () => {
+			registry = createTestRegistry() as Registry;
+
+			registerFeatures( createFeatureDiscovery( registry ) );
+		} );
+
+		it( 'should list enhanced measurement as an optional setup step', () => {
+			const { detail } = registry
+				.select( CORE_FEATURE_DISCOVERY )
+				.getFeature( 'analytics' );
+
+			expect( detail?.requirements?.setupList ).toContain(
+				'Enable enhanced measurement (optional)'
+			);
+		} );
+	} );
+
 	describe( 'key-metrics', () => {
 		let registry: Registry;
 
@@ -180,6 +206,12 @@ describe( 'Analytics feature discovery', () => {
 		it( 'should register the enhanced measurement setup effect', () => {
 			expect( getFeature().EffectComponent ).toBe(
 				EnhancedMeasurementSetupEffect
+			);
+		} );
+
+		it( 'should label the setup button', () => {
+			expect( getFeature().setup.ctaLabel ).toBe(
+				'Enable enhanced measurement'
 			);
 		} );
 
@@ -427,6 +459,64 @@ describe( 'Analytics feature discovery', () => {
 						returnTab: WHATS_NEW_TAB_PATH,
 					} );
 				} );
+			} );
+		} );
+	} );
+
+	describe( 'visitor-groups', () => {
+		let registry: Registry;
+
+		beforeEach( () => {
+			registry = createTestRegistry() as Registry;
+
+			provideSiteInfo( registry );
+
+			registerFeatures( createFeatureDiscovery( registry ) );
+		} );
+
+		it( 'should link "audiences" to the locale-aware support page', () => {
+			const { detail } = registry
+				.select( CORE_FEATURE_DISCOVERY )
+				.getFeature( 'visitor-groups' );
+
+			render(
+				createElement( Fragment, null, detail?.description?.whatIs ),
+				{
+					registry,
+				}
+			);
+
+			expect(
+				screen.getByRole( 'link', { name: /audiences/ } )
+			).toHaveAttribute(
+				'href',
+				'https://support.google.com/analytics/answer/9267572?hl=en-US'
+			);
+		} );
+
+		it( 'should describe the feature', () => {
+			const { shortDescription } = registry
+				.select( CORE_FEATURE_DISCOVERY )
+				.getFeature( 'visitor-groups' );
+
+			expect( shortDescription ).toBe(
+				'Segment your visitors into categories that help you understand site behavior for demographics of subsets of visitors that you define'
+			);
+		} );
+
+		describe( 'successNotice', () => {
+			it( 'should link the CTA to the visitor groups area of the dashboard', () => {
+				const feature: Feature = registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.getFeature( 'visitor-groups' );
+
+				expect(
+					feature.successNotice?.cta?.getURL?.(
+						registry.select as Select
+					)
+				).toBe(
+					'http://example.com/wp-admin/admin.php?page=googlesitekit-dashboard&widgetArea=mainDashboardTrafficAudienceSegmentation'
+				);
 			} );
 		} );
 	} );

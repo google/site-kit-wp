@@ -35,7 +35,12 @@ import { __ } from '@wordpress/i18n';
 import { Menu } from 'googlesitekit-components';
 import { MenuItem } from '@/js/components/HeaderMenu';
 import Typography from '@/js/components/Typography';
-import { SIZE_LARGE, TYPE_LABEL } from '@/js/components/Typography/constants';
+import {
+	SIZE_LARGE,
+	SIZE_SMALL,
+	TYPE_LABEL,
+} from '@/js/components/Typography/constants';
+import P from '@/js/components/Typography/P';
 import { useKeyInside } from '@/js/hooks/useKeyInside';
 
 export interface FeedbackMenuOption {
@@ -54,6 +59,10 @@ export interface FeedbackMenuProps {
 	sourceRef?: RefObject< HTMLButtonElement | HTMLAnchorElement >;
 	// eslint-disable-next-line sitekit/acronym-case -- Native DOM type.
 	wrapperRef?: RefObject< HTMLElement >;
+	/** The heading above the options. */
+	heading?: string;
+	/** A line below the options, such as how the feedback is used. */
+	notice?: string;
 }
 
 const FeedbackMenu: FC< FeedbackMenuProps > = ( {
@@ -65,10 +74,13 @@ const FeedbackMenu: FC< FeedbackMenuProps > = ( {
 	placement,
 	sourceRef,
 	wrapperRef,
+	heading = __( 'Help us improve', 'google-site-kit' ),
+	notice,
 } ) => {
 	const menuRef = useRef< HTMLDivElement >( null );
 	const containerRef = wrapperRef || menuRef;
 	const headingID = `${ id }-heading`;
+	const noticeID = `${ id }-notice`;
 
 	const onClickAway = useCallback( () => {
 		if ( isOpen ) {
@@ -107,11 +119,24 @@ const FeedbackMenu: FC< FeedbackMenuProps > = ( {
 	return (
 		// @ts-expect-error - The `Menu` component is not typed yet.
 		<Menu
+			aria-describedby={ notice ? noticeID : undefined }
 			aria-labelledby={ headingID }
 			className={ classnames(
 				'googlesitekit-feedback-menu',
-				placement && `googlesitekit-feedback-menu--${ placement }`
+				placement && `googlesitekit-feedback-menu--${ placement }`,
+				{ 'googlesitekit-feedback-menu--has-notice': !! notice }
 			) }
+			footer={
+				!! notice && (
+					<P
+						className="googlesitekit-feedback-menu__notice"
+						id={ noticeID }
+						size={ SIZE_SMALL }
+					>
+						{ notice }
+					</P>
+				)
+			}
 			heading={
 				<Typography
 					as="h3"
@@ -120,7 +145,7 @@ const FeedbackMenu: FC< FeedbackMenuProps > = ( {
 					size={ SIZE_LARGE }
 					type={ TYPE_LABEL }
 				>
-					{ __( 'Help us improve', 'google-site-kit' ) }
+					{ heading }
 				</Typography>
 			}
 			id={ id }

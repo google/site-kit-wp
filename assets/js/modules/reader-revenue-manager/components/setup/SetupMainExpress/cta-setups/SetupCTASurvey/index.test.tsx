@@ -20,7 +20,6 @@
  * Internal dependencies
  */
 import { Registry } from '@/js/googlesitekit-data';
-import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import { EXPRESS_SETUP_SCOPES } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/constants';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
@@ -30,12 +29,14 @@ import {
 	surveyQuestionCatalog,
 } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
 import {
-	EXPRESS_SETUP_CTA_FORMS,
 	MODULES_READER_REVENUE_MANAGER,
 	SURVEY_CUSTOM_DIMENSIONS,
 } from '@/js/modules/reader-revenue-manager/datastore/constants';
 import { Publication } from '@/js/modules/reader-revenue-manager/datastore/publications';
-import { providePublications } from '@/js/modules/reader-revenue-manager/utils/test-utils';
+import {
+	providePublications,
+	provideSelectedSurveyQuestions,
+} from '@/js/modules/reader-revenue-manager/utils/test-utils';
 import { mockLocation } from '@tests/js/mock-browser-utils';
 import {
 	createTestRegistry,
@@ -48,9 +49,7 @@ import {
 	render,
 	waitFor,
 } from '@tests/js/test-utils';
-import { SURVEY_FORM } from './constants';
 import SetupCTASurvey from './index';
-import { createPresetQuestionEntry } from './utils';
 
 jest.mock(
 	'@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/PoweredBy',
@@ -153,27 +152,6 @@ function connectPublication( registry: Registry, publication: Publication ) {
 			surveyQuestionCatalog,
 			params
 		);
-}
-
-/**
- * Selects a question in the survey form, which completes the survey questions
- * step.
- *
- * @since n.e.x.t
- * @private
- *
- * @param {Object} registry Registry to seed.
- * @return {void}
- */
-function selectQuestion( registry: Registry ) {
-	registry.dispatch( CORE_FORMS ).setValues( EXPRESS_SETUP_CTA_FORMS.SURVEY, {
-		[ SURVEY_FORM.SELECTED_QUESTIONS ]: [
-			createPresetQuestionEntry( surveyQuestionCatalog[ 0 ], [
-				'1',
-				'2',
-			] ),
-		],
-	} );
 }
 
 // The steps after the survey questions step open only once a question is
@@ -630,7 +608,7 @@ describe( 'SetupCTASurvey', () => {
 				}
 
 				if ( STEPS_AFTER_SURVEY_QUESTIONS.includes( step ) ) {
-					selectQuestion( registry );
+					provideSelectedSurveyQuestions( registry );
 				}
 
 				const { getByText, queryByRole } = render( <SetupCTASurvey />, {
@@ -662,7 +640,7 @@ describe( 'SetupCTASurvey', () => {
 				'http://example.com/?cta=survey&step=survey-cta';
 
 			connectPublication( registry, completePublication );
-			selectQuestion( registry );
+			provideSelectedSurveyQuestions( registry );
 
 			const { getByRole, getByText, waitForRegistry } = render(
 				<SetupCTASurvey />,
@@ -741,7 +719,7 @@ describe( 'SetupCTASurvey', () => {
 			}
 
 			if ( STEPS_AFTER_SURVEY_QUESTIONS.includes( step ) ) {
-				selectQuestion( registry );
+				provideSelectedSurveyQuestions( registry );
 			}
 
 			const { getByText, queryByText } = render( <SetupCTASurvey />, {
@@ -811,7 +789,7 @@ describe( 'SetupCTASurvey', () => {
 			.receiveGetSettings( { snippetMode: 'sitewide', postTypes: [] } );
 
 		connectPublication( registry, completePublication );
-		selectQuestion( registry );
+		provideSelectedSurveyQuestions( registry );
 
 		const { getByRole } = render( <SetupCTASurvey />, { registry } );
 

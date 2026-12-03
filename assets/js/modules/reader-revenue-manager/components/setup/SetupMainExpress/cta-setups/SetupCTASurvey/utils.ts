@@ -75,7 +75,7 @@ export function createCustomQuestionID(): string {
  * @param  customQuestion Custom question in the API's shape.
  * @return {Object} Custom question for the side sheet.
  */
-export function toCustomSurveyQuestion(
+export function toSideSheetQuestion(
 	customQuestion: CustomQuestion
 ): CustomSurveyQuestion {
 	return {
@@ -96,7 +96,7 @@ export function toCustomSurveyQuestion(
  * @param  question Custom question from the side sheet.
  * @return {Object} Custom question in the API's shape.
  */
-export function toCustomQuestion(
+export function fromSideSheetQuestion(
 	question: CustomSurveyQuestion
 ): CustomQuestion {
 	const categoryLabel = question.category?.trim();

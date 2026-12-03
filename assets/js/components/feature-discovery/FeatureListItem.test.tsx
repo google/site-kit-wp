@@ -422,6 +422,75 @@ describe( 'FeatureListItem', () => {
 		).toBeInTheDocument();
 	} );
 
+	describe( 'in-progress highlight', () => {
+		function setupRegistryWithInProgressFeature( isInProgress: boolean ) {
+			const registry = setupRegistryWithSetupFlowFeature();
+
+			provideFeatures( registry, [
+				{
+					slug: 'in-progress-feature',
+					title: 'Newsletter',
+					setup: {
+						type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+						ctaLabel: 'Set up now',
+						isInProgress: () => isInProgress,
+					},
+				},
+			] );
+
+			return registry;
+		}
+
+		it( 'should add the in-progress class to the item of an in-progress feature', () => {
+			const registry = setupRegistryWithInProgressFeature( true );
+
+			const { container } = render(
+				<FeatureListItem slug="in-progress-feature" hideUnreadDot />,
+				{ registry }
+			);
+
+			expect( container.firstChild ).toHaveClass(
+				'googlesitekit-feature-list-item',
+				'googlesitekit-feature-list-item--in-progress'
+			);
+		} );
+
+		it( 'should not add the in-progress class when the feature is not in progress', () => {
+			const registry = setupRegistryWithInProgressFeature( false );
+
+			const { container } = render(
+				<FeatureListItem slug="in-progress-feature" hideUnreadDot />,
+				{ registry }
+			);
+
+			expect( container.firstChild ).toHaveClass(
+				'googlesitekit-feature-list-item'
+			);
+			expect( container.firstChild ).not.toHaveClass(
+				'googlesitekit-feature-list-item--in-progress'
+			);
+		} );
+
+		it( 'should not add the in-progress class while a setup error notice replaces the card', () => {
+			const registry = setupRegistryWithInProgressFeature( true );
+
+			registry
+				.dispatch( CORE_FEATURE_DISCOVERY )
+				.setErrorForAction( SETUP_ERROR, 'setupFeature', [
+					'in-progress-feature',
+				] );
+
+			const { container } = render(
+				<FeatureListItem slug="in-progress-feature" hideUnreadDot />,
+				{ registry }
+			);
+
+			expect( container.firstChild ).not.toHaveClass(
+				'googlesitekit-feature-list-item--in-progress'
+			);
+		} );
+	} );
+
 	describe( 'success notice', () => {
 		const CONNECTED_KEY = 'test-feature-connected';
 

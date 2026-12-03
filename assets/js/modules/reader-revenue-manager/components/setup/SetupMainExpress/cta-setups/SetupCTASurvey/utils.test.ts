@@ -31,6 +31,7 @@ import {
 	createCustomQuestionID,
 	createPresetQuestionEntry,
 	filterSurveyFormEntriesByCatalog,
+	fromSideSheetQuestion,
 	getCatalogQuestionAnswers,
 	getCustomQuestionAnswers,
 	getDefaultPresetAnswerIDs,
@@ -39,8 +40,7 @@ import {
 	getQuestionAnswerLabels,
 	getQuestionText,
 	getSurveyConfig,
-	toCustomQuestion,
-	toCustomSurveyQuestion,
+	toSideSheetQuestion,
 	toSurveyFormEntry,
 } from './utils';
 
@@ -79,9 +79,9 @@ describe( 'SetupCTASurvey utils', () => {
 		} );
 	} );
 
-	describe( 'toCustomSurveyQuestion', () => {
+	describe( 'toSideSheetQuestion', () => {
 		it( 'converts a custom question to the side sheet shape', () => {
-			expect( toCustomSurveyQuestion( customQuestion ) ).toEqual( {
+			expect( toSideSheetQuestion( customQuestion ) ).toEqual( {
 				question: 'How did you find us?',
 				answers: [ 'Search', 'Social media' ],
 				category: 'Acquisition',
@@ -90,7 +90,7 @@ describe( 'SetupCTASurvey utils', () => {
 
 		it( 'uses empty strings for a missing question text and category', () => {
 			expect(
-				toCustomSurveyQuestion( {
+				toSideSheetQuestion( {
 					answerChoices: [ { displayText: 'Yes' } ],
 				} )
 			).toEqual( {
@@ -101,10 +101,10 @@ describe( 'SetupCTASurvey utils', () => {
 		} );
 	} );
 
-	describe( 'toCustomQuestion', () => {
+	describe( 'fromSideSheetQuestion', () => {
 		it( 'converts a side sheet question to the API shape', () => {
 			expect(
-				toCustomQuestion( {
+				fromSideSheetQuestion( {
 					question: 'How did you find us?',
 					answers: [ 'Search', 'Social media' ],
 					category: 'Acquisition',
@@ -117,7 +117,7 @@ describe( 'SetupCTASurvey utils', () => {
 			[ 'blank', '   ' ],
 			[ 'missing', undefined ],
 		] )( 'leaves out the category when it is %s', ( _, category ) => {
-			const question = toCustomQuestion( {
+			const question = fromSideSheetQuestion( {
 				question: 'Question',
 				answers: [ 'A', 'B' ],
 				category,
