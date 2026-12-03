@@ -482,6 +482,7 @@ class Tag_ManagerTest extends TestCase {
 				'googlesitekit-vendor',
 				'googlesitekit-modules-analytics-4',
 				'googlesitekit-components',
+				'googlesitekit-feature-discovery',
 			),
 			$dependency->deps,
 			'Tag Manager script should have the correct dependencies.'
@@ -522,6 +523,7 @@ class Tag_ManagerTest extends TestCase {
 				'googlesitekit-modules',
 				'googlesitekit-vendor',
 				'googlesitekit-components',
+				'googlesitekit-feature-discovery',
 			),
 			$dependency->deps,
 			'Tag Manager script should have the correct dependencies when Analytics module is not available.'

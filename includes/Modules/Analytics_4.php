@@ -544,6 +544,11 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 					$new_value['availableCustomDimensions'] = null;
 				}
 
+				// Force the next Google tag sync to run, so its destination IDs are refreshed for the new measurement ID.
+				if ( $new_value['measurementID'] !== $old_value['measurementID'] ) {
+					$new_value['googleTagLastSyncedAtMs'] = 0;
+				}
+
 				return $new_value;
 			},
 			10,

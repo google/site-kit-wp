@@ -173,4 +173,23 @@ $bp-feature-card: 600px;
 		// footer's large gap.
 		margin-block-start: calc(var(--googlesitekit-feature-card-gap-m) - var(--googlesitekit-feature-card-gap-l));
 	}
+
+	// The highlight itself is the list item's, see `googlesitekit-feature-list-item--in-progress`.
+	.googlesitekit-feature-card--in-progress {
+
+		.googlesitekit-feature-card__actions {
+
+			.mdc-button--raised:not(:disabled) {
+				@include mdc-button-filled-accessible($c-utility-on-warning-container);
+			}
+
+			.mdc-button--tertiary {
+				@include googlesitekit-mdc-button-tertiary-styles(
+					$c-utility-on-warning-container,
+					$c-interactive-callout-warning-hover,
+					$c-interactive-callout-warning-focus
+				);
+			}
+		}
+	}
 }

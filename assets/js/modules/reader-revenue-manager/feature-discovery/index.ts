@@ -31,6 +31,7 @@ import {
 	FEATURE_EFFORTS,
 	FEATURE_SETUP_TYPES,
 } from '@/js/googlesitekit/datastore/feature-discovery/constants';
+import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import type { FeatureDiscoveryAPI } from '@/js/googlesitekit/feature-discovery/types';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import { EXPRESS_SETUP_SCOPES } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/constants';
@@ -40,6 +41,7 @@ import {
 	MODULES_READER_REVENUE_MANAGER,
 } from '@/js/modules/reader-revenue-manager/datastore/constants';
 import type { ConfiguredCTA } from '@/js/modules/reader-revenue-manager/datastore/types';
+import { getLocale } from '@/js/util';
 import contributionPromptScreenshotURL from '@/svg/screenshots/reader-revenue-manager-contribution-prompt.svg?path';
 import customCTAScreenshotURL from '@/svg/screenshots/reader-revenue-manager-custom-cta.svg?path';
 import newReaderPaywallScreenshotURL from '@/svg/screenshots/reader-revenue-manager-new-reader-paywall.svg?path';
@@ -50,6 +52,9 @@ import readerRegistrationScreenshotURL from '@/svg/screenshots/reader-revenue-ma
 import registeredReadersScreenshotURL from '@/svg/screenshots/reader-revenue-manager-registered-readers.svg?path';
 import surveyPromptScreenshotURL from '@/svg/screenshots/reader-revenue-manager-survey-prompt.svg?path';
 import { FEATURE_SLUG_NEWSLETTER_SIGNUP } from './constants';
+
+const NEWSLETTER_SIGNUP_DOCUMENTATION_HASH =
+	'zippy=%2Ccreate-a-newsletter-sign-up-form:~:text=Create%20a%20newsletter%20sign%2Dup%20form';
 
 /**
  * Registers Reader Revenue Manager module features in the Feature Discovery catalog.
@@ -118,8 +123,10 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 				],
 			},
 			requirements: {
-				documentationURL:
-					'https://support.google.com/news/publisher-center/answer/11449914?hl=en-GB&ref_topic=11493750&sjid=4921721547083949313-SA',
+				documentationURL: ( select: Select ) =>
+					select( CORE_SITE ).getGoogleSupportURL( {
+						path: '/news/publisher-center/answer/11449914',
+					} ),
 				serviceRequirements: __(
 					'Sites will be subject to Reader Revenue Manager approval processes, which can take from a few hours to a few days',
 					'google-site-kit'
@@ -294,8 +301,14 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 					],
 				},
 				requirements: {
-					documentationURL:
-						'https://support.google.com/news/publisher-center/answer/12813936?hl=en-GB&sjid=16842124317358157127-EU#zippy=%2Ccreate-a-newsletter-sign-up-form:~:text=Create%20a%20newsletter%20sign%2Dup%20form',
+					documentationURL: ( select: Select ) =>
+						select( CORE_SITE ).getGoogleSupportURL( {
+							path: '/news/publisher-center/answer/12813936',
+							// The anchor text only exists in the English help page.
+							hash: getLocale().startsWith( 'en' )
+								? NEWSLETTER_SIGNUP_DOCUMENTATION_HASH
+								: undefined,
+						} ),
 					serviceRequirements: __(
 						'A supported email service provider (e.g., Mailchimp, Substack, etc.) is required for the collected email data to be sent',
 						'google-site-kit'

@@ -1936,6 +1936,40 @@ class Analytics_4Test extends TestCase {
 		$this->assertNull( $settings['availableCustomDimensions'], 'Available custom dimensions should be reset to null when property ID changes' );
 	}
 
+	public function test_google_tag_last_synced_at_ms_reset_on_measurement_id_change() {
+		$this->analytics->register();
+		$this->analytics->get_settings()->register();
+		$this->analytics->get_settings()->merge( array( 'measurementID' => 'G-A1B2C3D4E5' ) );
+		$this->analytics->get_settings()->merge(
+			array(
+				'googleTagContainerDestinationIDs' => array( 'G-A1B2C3D4E5', 'AW-123456789' ),
+				'googleTagLastSyncedAtMs'          => 1670123456789,
+			)
+		);
+
+		$this->analytics->get_settings()->merge(
+			array(
+				'measurementID'                    => 'G-F6G7H8I9J0',
+				'googleTagContainerDestinationIDs' => array( 'G-F6G7H8I9J0' ),
+			)
+		);
+
+		$settings = $this->analytics->get_settings()->get();
+		$this->assertSame( 0, $settings['googleTagLastSyncedAtMs'], 'The Google tag last synced time should be reset when the measurement ID changes.' );
+		$this->assertSame( array( 'G-F6G7H8I9J0' ), $settings['googleTagContainerDestinationIDs'], 'Destination IDs saved with the new measurement ID should be kept.' );
+	}
+
+	public function test_google_tag_last_synced_at_ms_kept_on_other_settings_change() {
+		$this->analytics->register();
+		$this->analytics->get_settings()->register();
+		$this->analytics->get_settings()->merge( array( 'measurementID' => 'G-A1B2C3D4E5' ) );
+		$this->analytics->get_settings()->merge( array( 'googleTagLastSyncedAtMs' => 1670123456789 ) );
+
+		$this->analytics->get_settings()->merge( array( 'useSnippet' => false ) );
+
+		$this->assertSame( 1670123456789, $this->analytics->get_settings()->get()['googleTagLastSyncedAtMs'], 'The Google tag last synced time should be kept when the measurement ID does not change.' );
+	}
+
 	public function test_get_web_data_stream_name() {
 		$this->assertSame(
 			'properties/123456789/dataStreams/987654321',
