@@ -544,7 +544,7 @@ class Google_Proxy {
 	 * @return array Metadata fields array.
 	 */
 	public function get_metadata_fields() {
-		$is_intent_setup_flow = self::PURPOSE_INTENT === $this->context->input()->filter( INPUT_GET, self::PARAM_PURPOSE );
+		$is_intent_setup_flow = self::PURPOSE_INTENT === $this->context->input()->filter( INPUT_GET, self::PARAM_PURPOSE ); // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
 
 		$metadata = array(
 			'supports'              => implode( ' ', $this->get_supports() ),

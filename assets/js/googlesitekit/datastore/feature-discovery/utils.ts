@@ -86,6 +86,18 @@ export function getFeatureSetupSurveyTriggerID( slug: string ) {
 }
 
 /**
+ * Gets the survey trigger ID for resuming a feature setup.
+ *
+ * @since n.e.x.t
+ *
+ * @param {string} slug Feature slug.
+ * @return {string} Survey trigger ID.
+ */
+export function getFeatureResumeSurveyTriggerID( slug: string ) {
+	return `setup:feature_resume_${ slug }`;
+}
+
+/**
  * Gets the feedback group for a feature's relevancy feedback.
  *
  * @since 1.189.0
