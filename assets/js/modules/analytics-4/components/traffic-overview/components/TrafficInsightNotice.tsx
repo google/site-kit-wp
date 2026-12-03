@@ -1,5 +1,5 @@
 /**
- * Traffic insight notice.
+ * Traffic insight notice, which shows one part of the generated traffic insight.
  *
  * Site Kit by Google, Copyright 2026 Google LLC
  *
@@ -19,6 +19,7 @@
 /**
  * External dependencies
  */
+import classnames from 'classnames';
 import { FC } from 'react';
 
 /**
@@ -28,28 +29,51 @@ import PreviewBlock from '@/js/components/PreviewBlock';
 import { SIZE_MEDIUM } from '@/js/components/Typography/constants';
 import P from '@/js/components/Typography/P';
 import { AIIcon, AIText } from '@/js/modules/analytics-4/components/ai-insight';
+import TrafficInsightFeedback from '@/js/modules/analytics-4/components/traffic-overview/components/TrafficInsightFeedback';
+import {
+	BenchmarkingInsight,
+	BenchmarkingInsightPart,
+} from '@/js/modules/analytics-4/utils/benchmarking/types';
 
 export interface TrafficInsightNoticeProps {
-	/** The generated sentence that compares the site's traffic with its typical range, where `**` pairs mark the names it highlights. */
+	/** The part of the insight the notice shows, which its thumbs vote on. */
+	part: BenchmarkingInsightPart;
+	/** The part's generated text, where `**` pairs mark the names it highlights. */
 	text?: string | null;
-	/** Whether the sentence is still on its way, which shows the notice's placeholder. */
+	/** Whether the text is still on its way, which shows the notice's placeholder. */
 	loading?: boolean;
+	/** The insight the text comes from, whose thumbs the notice shows after the text. Without it, the notice shows no thumbs. */
+	feedbackInsight?: BenchmarkingInsight | null;
+	/** A class for the notice's place in the panel, such as the space under the notice above the key factor cards. */
+	className?: string;
 }
 
 const TrafficInsightNotice: FC< TrafficInsightNoticeProps > = ( {
+	part,
 	text,
 	loading = false,
+	feedbackInsight,
+	className,
 } ) => {
-	// The insight arrives seconds after the rest of the panel, so the notice is
-	// a polite live region from its placeholder on, and a screen reader reads
-	// the insight out once it replaces the placeholder.
+	const noticeClassName = classnames(
+		'googlesitekit-traffic-overview__insight-notice',
+		className
+	);
+
+	// The insight arrives seconds after the rest of the panel, so the message
+	// is a polite live region from the placeholder on, and a screen reader
+	// reads the insight out once it replaces the placeholder. The placeholder
+	// sits in the same place as the message, so React keeps the same element
+	// for it. The thumbs and their thank-you message sit outside the live
+	// region, so the screen reader doesn't read them out with the insight.
 	if ( loading ) {
 		return (
-			<div
-				className="googlesitekit-traffic-overview__insight-notice googlesitekit-traffic-overview__traffic-insight"
-				aria-live="polite"
-			>
-				<PreviewBlock width="100%" height="72px" />
+			<div className={ noticeClassName }>
+				<div>
+					<div aria-live="polite">
+						<PreviewBlock width="100%" height="72px" />
+					</div>
+				</div>
 			</div>
 		);
 	}
@@ -61,12 +85,12 @@ const TrafficInsightNotice: FC< TrafficInsightNoticeProps > = ( {
 	return (
 		// The notice shares its look, and so its classes, with the widget's
 		// other insight notices.
-		<div
-			className="googlesitekit-traffic-overview__insight-notice googlesitekit-traffic-overview__traffic-insight"
-			aria-live="polite"
-		>
+		<div className={ noticeClassName }>
 			<div className="googlesitekit-traffic-overview__insight-notice-content">
-				<div className="googlesitekit-traffic-overview__insight-notice-message">
+				<div
+					className="googlesitekit-traffic-overview__insight-notice-message"
+					aria-live="polite"
+				>
 					<span className="googlesitekit-traffic-overview__insight-notice-icon">
 						<AIIcon />
 					</span>
@@ -77,6 +101,12 @@ const TrafficInsightNotice: FC< TrafficInsightNoticeProps > = ( {
 						<AIText text={ text } />
 					</P>
 				</div>
+				{ feedbackInsight && (
+					<TrafficInsightFeedback
+						insight={ feedbackInsight }
+						part={ part }
+					/>
+				) }
 			</div>
 		</div>
 	);
