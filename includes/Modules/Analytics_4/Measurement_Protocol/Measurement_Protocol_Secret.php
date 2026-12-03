@@ -256,11 +256,13 @@ class Measurement_Protocol_Secret {
 	/**
 	 * Checks that Google Analytics still has the stored secret, and stores its current value.
 	 *
+	 * Call it only while a secret is stored: with none, the request goes out with no secret ID.
+	 *
 	 * @since n.e.x.t
 	 *
-	 * @return bool|WP_Error True if Google Analytics still has the secret. False if it answers that the secret is not found,
-	 *                       which clears the stored secret. A WP_Error when the request fails for another reason,
-	 *                       which keeps the stored secret.
+	 * @return bool|WP_Error True if Google Analytics still has the secret. False when Google Analytics answers that the secret
+	 *                       is not found, after clearing the stored secret. A WP_Error when the request fails for another
+	 *                       reason, which keeps the stored secret.
 	 */
 	public function refresh() {
 		$settings = $this->settings->get();

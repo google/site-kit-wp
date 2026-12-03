@@ -818,12 +818,12 @@ class Measurement_Protocol_SecretTest extends TestCase {
 		$this->assertSame(
 			'test-secret-value',
 			$this->measurement_protocol_secret->get_api_secret(),
-			'The stored secret should be kept when the request fails for another reason than not found.'
+			'The stored secret should be kept when the request fails for a reason other than not found.'
 		);
 		$this->assertSame(
 			'test-secret-id',
 			$this->analytics->get_settings()->get()['measurementProtocolSecretID'],
-			'The `measurementProtocolSecretID` setting should be kept when the request fails for another reason than not found.'
+			'The `measurementProtocolSecretID` setting should be kept when the request fails for a reason other than not found.'
 		);
 	}
 

@@ -286,7 +286,7 @@ class Sync_Measurement_Protocol_SecretTest extends TestCase {
 		);
 		$this->assertOptionNotExists(
 			Measurement_Protocol_Settings::OPTION,
-			'A secret with another name should not be stored.'
+			'A secret with another display name should not be stored.'
 		);
 	}
 

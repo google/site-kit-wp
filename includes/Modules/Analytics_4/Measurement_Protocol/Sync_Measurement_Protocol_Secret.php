@@ -132,7 +132,8 @@ class Sync_Measurement_Protocol_Secret {
 	}
 
 	/**
-	 * Cron callback that checks the stored secret as the Analytics module owner, or reuses the "Site Kit by Google" secret when none is stored.
+	 * Cron callback that stops the daily check when it can't run. Otherwise it checks the stored secret as the Analytics module owner,
+	 * or reuses the "Site Kit by Google" secret when none is stored.
 	 *
 	 * @since n.e.x.t
 	 */
@@ -147,7 +148,7 @@ class Sync_Measurement_Protocol_Secret {
 
 		try {
 			if ( user_can( $owner_id, Permissions::VIEW_AUTHENTICATED_DASHBOARD ) ) {
-				// The stored secret decides the request, because a save of the settings page can leave the `measurementProtocolSecretID` setting out of date.
+				// Pick `adopt()` or `refresh()` from the stored secret, not from the `measurementProtocolSecretID` setting, because a save of the settings page can leave that setting out of date.
 				if ( empty( $this->measurement_protocol_secret->get_api_secret() ) ) {
 					$this->measurement_protocol_secret->adopt();
 				} else {
