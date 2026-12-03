@@ -23,6 +23,7 @@ export { default as benchmarkingData } from './benchmarking-data.json';
 export { default as container } from './container.json';
 export { default as containerE2E } from './container-e2e.json';
 export { default as containerDestinations } from './container-destinations.json';
+/** An insight whose `code` is different from its `scenario`, so a test fails where a vote or a GA label takes the `code`. */
 export { default as conversionInsight } from './conversion-insight.json';
 export { default as keyEvents } from './key-events.json';
 export { default as createProperty } from './create-property.json';

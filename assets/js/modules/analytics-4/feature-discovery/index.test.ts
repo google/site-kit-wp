@@ -17,6 +17,11 @@
  */
 
 /**
+ * WordPress dependencies
+ */
+import { Fragment, createElement } from '@wordpress/element';
+
+/**
  * Internal dependencies
  */
 import { WHATS_NEW_TAB_PATH } from '@/js/components/feature-discovery/constants';
@@ -37,6 +42,7 @@ import {
 } from '@/js/modules/analytics-4/datastore/constants';
 import { KEY_METRICS_FEATURE_SLUG } from '@/js/modules/analytics-4/feature-discovery/constants';
 import { ERROR_CODE_MISSING_REQUIRED_SCOPE } from '@/js/util/errors';
+import { render, screen } from '@tests/js/test-utils';
 import {
 	createTestRegistry,
 	freezeFetch,
@@ -463,7 +469,29 @@ describe( 'Analytics feature discovery', () => {
 		beforeEach( () => {
 			registry = createTestRegistry() as Registry;
 
+			provideSiteInfo( registry );
+
 			registerFeatures( createFeatureDiscovery( registry ) );
+		} );
+
+		it( 'should link "audiences" to the locale-aware support page', () => {
+			const { detail } = registry
+				.select( CORE_FEATURE_DISCOVERY )
+				.getFeature( 'visitor-groups' );
+
+			render(
+				createElement( Fragment, null, detail?.description?.whatIs ),
+				{
+					registry,
+				}
+			);
+
+			expect(
+				screen.getByRole( 'link', { name: /audiences/ } )
+			).toHaveAttribute(
+				'href',
+				'https://support.google.com/analytics/answer/9267572?hl=en-US'
+			);
 		} );
 
 		it( 'should describe the feature', () => {
@@ -474,6 +502,22 @@ describe( 'Analytics feature discovery', () => {
 			expect( shortDescription ).toBe(
 				'Segment your visitors into categories that help you understand site behavior for demographics of subsets of visitors that you define'
 			);
+		} );
+
+		describe( 'successNotice', () => {
+			it( 'should link the CTA to the visitor groups area of the dashboard', () => {
+				const feature: Feature = registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.getFeature( 'visitor-groups' );
+
+				expect(
+					feature.successNotice?.cta?.getURL?.(
+						registry.select as Select
+					)
+				).toBe(
+					'http://example.com/wp-admin/admin.php?page=googlesitekit-dashboard&widgetArea=mainDashboardTrafficAudienceSegmentation'
+				);
+			} );
 		} );
 	} );
 } );

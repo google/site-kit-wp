@@ -357,7 +357,14 @@ const fetchUpdateCTAStore = createFetchStore( {
 	controlCallback: ( params: UpdateCTARequest ) =>
 		set( 'modules', MODULE_SLUG_READER_REVENUE_MANAGER, 'cta', params ),
 	reducerCallback: createReducer(
-		( state: CTAsState, cta: CTA, { publicationID }: UpdateCTARequest ) => {
+		(
+			state: CTAsState,
+			cta: CTA,
+			{ publicationID, ctaID }: UpdateCTARequest
+		) => {
+			state.ctasByID[ publicationID ] ??= {};
+			state.ctasByID[ publicationID ][ ctaID ] = cta;
+
 			const ctas = state.ctas[ publicationID ];
 
 			// A list that hasn't loaded yet is left alone, so its resolver

@@ -156,6 +156,16 @@
 		padding-inline: var(--googlesitekit-feature-details-panel-padding-m);
 	}
 
+	.googlesitekit-notice.googlesitekit-feature-details-panel__requirements-notice {
+		min-block-size: 52px;
+		padding-block: 10px;
+		padding-inline: var(--googlesitekit-feature-details-panel-padding-m);
+
+		.googlesitekit-notice__content {
+			color: $c-surfaces-inverse-on-surface;
+		}
+	}
+
 	.googlesitekit-feature-details-panel__actions {
 		align-items: center;
 		background: $c-surfaces-background;

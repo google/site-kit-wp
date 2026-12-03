@@ -28,10 +28,11 @@ import { WHATS_NEW_TAB_PATH } from '@/js/components/feature-discovery/constants'
 import EnableAutoUpdateBannerNotification, {
 	FEATURE_DISCOVERY_AUTO_UPDATES_BANNER_SLUG,
 } from '@/js/components/notifications/EnableAutoUpdateBannerNotification';
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry, Select } from '@/js/googlesitekit-data';
 import { VIEW_CONTEXT_FEATURE_DISCOVERY } from '@/js/googlesitekit/constants';
 import {
 	CORE_FEATURE_DISCOVERY,
+	FEATURE_CATEGORIES,
 	FEATURE_SETUP_TYPES,
 	SUCCEEDED_FEATURES_UI_KEY,
 } from '@/js/googlesitekit/datastore/feature-discovery/constants';
@@ -71,6 +72,10 @@ const TEST_OLDER_VERSION = '1.186.0';
 const TEST_NEWER_VERSION = '1.188.0';
 
 const EMPTY_STATE_SELECTOR = '.googlesitekit-whats-new__empty-state';
+
+// UI store key a test feature reads its connected state from, so the state
+// stays `undefined` until the test sets it.
+const LATE_STATE_KEY = 'test-late-connected-state';
 
 const AUTO_UPDATES_TITLE = 'Unlock the latest Site Kit features!';
 const SUCCESS_TITLE = 'Success! Set up feature is set up';
@@ -276,6 +281,89 @@ describe( 'WhatsNewTab', () => {
 		).not.toEqual( INITIAL_ORDER );
 
 		expect( getListedTitles( container ) ).toEqual( INITIAL_ORDER );
+	} );
+
+	it( 'should list a feature whose connected state loads after the user state', async () => {
+		fetchMock.post( TIMERS_ENDPOINT, { body: {}, status: 200 } );
+
+		provideFeatures( registry, [
+			...TEST_FEATURES,
+			{
+				slug: 'late-feature',
+				title: 'Late feature',
+				addedInVersion: TEST_OLDER_VERSION,
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					// Stays `undefined` until the state is received.
+					isEnabled: ( select: Select ) =>
+						select( CORE_UI ).getValue( LATE_STATE_KEY ),
+				},
+			} as Partial< Feature >,
+		] );
+
+		const { container, waitForRegistry } = render( <WhatsNewTab />, {
+			registry,
+			viewContext: VIEW_CONTEXT_FEATURE_DISCOVERY,
+		} );
+
+		await waitForRegistry();
+
+		expect( getListedTitles( container ) ).toEqual( [] );
+
+		act( () => {
+			registry.dispatch( CORE_UI ).setValue( LATE_STATE_KEY, false );
+		} );
+
+		await waitForRegistry();
+
+		// Not in progress, so it is not moved to the first position. The late feature is unread so it's sorted before the seen features.
+		expect( getListedTitles( container ) ).toEqual( [
+			'Unread newer feature',
+			'Unread older feature',
+			'Late feature',
+			'Seen newer feature',
+			'Seen older feature',
+		] );
+	} );
+
+	it( 'should list a feature whose connected state loads after the user state in the first position when it is in progress', async () => {
+		fetchMock.post( TIMERS_ENDPOINT, { body: {}, status: 200 } );
+
+		provideFeatures( registry, [
+			...TEST_FEATURES,
+			{
+				slug: 'late-in-progress',
+				title: 'Late in-progress feature',
+				addedInVersion: TEST_OLDER_VERSION,
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					// Stays `undefined` until the state is received.
+					isEnabled: ( select: Select ) =>
+						select( CORE_UI ).getValue( LATE_STATE_KEY ),
+					isInProgress: () => true,
+				},
+			} as Partial< Feature >,
+		] );
+
+		const { container, waitForRegistry } = render( <WhatsNewTab />, {
+			registry,
+			viewContext: VIEW_CONTEXT_FEATURE_DISCOVERY,
+		} );
+
+		await waitForRegistry();
+
+		expect( getListedTitles( container ) ).toEqual( [] );
+
+		act( () => {
+			registry.dispatch( CORE_UI ).setValue( LATE_STATE_KEY, false );
+		} );
+
+		await waitForRegistry();
+
+		expect( getListedTitles( container ) ).toEqual( [
+			'Late in-progress feature',
+			...INITIAL_ORDER,
+		] );
 	} );
 
 	it( 'should render each listed feature with its dismiss control and without the New badge', async () => {
@@ -583,6 +671,114 @@ describe( 'WhatsNewTab', () => {
 			container.querySelector( EMPTY_STATE_SELECTOR )
 		).toBeInTheDocument();
 		expect( queryByText( 'Feedback unavailable' ) ).not.toBeInTheDocument();
+	} );
+
+	describe( 'with an in-progress feature', () => {
+		// The oldest, already seen feature, so being in progress is the only
+		// thing that can move it to the top.
+		const FEATURES_WITH_ONE_IN_PROGRESS: Partial< Feature >[] =
+			TEST_FEATURES.map( ( feature ) =>
+				feature.slug === 'seen-older'
+					? ( {
+							...feature,
+							setup: {
+								type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+								ctaLabel: 'Set up now',
+								isInProgress: () => true,
+							},
+					  } as Partial< Feature > )
+					: feature
+			);
+
+		it( 'should list the in-progress feature first, without an unread dot', async () => {
+			fetchMock.postOnce( TIMERS_ENDPOINT, { body: {}, status: 200 } );
+
+			provideFeatures( registry, FEATURES_WITH_ONE_IN_PROGRESS );
+
+			const { container, waitForRegistry } = render( <WhatsNewTab />, {
+				registry,
+				viewContext: VIEW_CONTEXT_FEATURE_DISCOVERY,
+			} );
+
+			await waitForRegistry();
+
+			expect( getListedTitles( container ) ).toEqual( [
+				'Seen older feature',
+				'Unread newer feature',
+				'Unread older feature',
+				'Seen newer feature',
+			] );
+
+			const [ firstCard ] = Array.from(
+				container.querySelectorAll( '.googlesitekit-feature-card' )
+			);
+
+			expect( firstCard ).toHaveClass(
+				'googlesitekit-feature-card--in-progress'
+			);
+			expect(
+				firstCard.querySelector(
+					'.googlesitekit-feature-card__dot--visible'
+				)
+			).not.toBeInTheDocument();
+		} );
+
+		it( 'should remove the dismissed in-progress feature from the "What’s new?" tab only', async () => {
+			fetchMock.postOnce( TIMERS_ENDPOINT, { body: {}, status: 200 } );
+			fetchMock.postOnce(
+				new RegExp(
+					'^/google-site-kit/v1/core/user/data/dismiss-item'
+				),
+				{
+					body: [ 'feature-discovery-dismissed-seen-older' ],
+					status: 200,
+				}
+			);
+
+			jest.spyOn(
+				registry.dispatch( CORE_USER ),
+				'sendFeedback'
+			).mockResolvedValue( {} );
+
+			provideFeatures( registry, FEATURES_WITH_ONE_IN_PROGRESS );
+
+			const { container, getByRole, waitForRegistry } = render(
+				<WhatsNewTab />,
+				{ registry, viewContext: VIEW_CONTEXT_FEATURE_DISCOVERY }
+			);
+
+			await waitForRegistry();
+
+			fireEvent.click(
+				getByRole( 'button', { name: 'Dismiss Seen older feature' } )
+			);
+
+			fireEvent.click(
+				getByRole( 'menuitem', { name: 'Just hide this suggestion' } )
+			);
+
+			await waitFor( () =>
+				expect( getListedTitles( container ) ).toEqual( [
+					'Unread newer feature',
+					'Unread older feature',
+					'Seen newer feature',
+				] )
+			);
+
+			// It is still the first feature of its goal group, as listed in
+			// the "All services and features" tab.
+			expect(
+				registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.getFeaturesFilteredByGoal( FEATURE_CATEGORIES.AUDIENCE )
+					.map( ( { slug }: Feature ) => slug )
+			).toEqual( [
+				'seen-older',
+				'seen-newer',
+				'unread-older',
+				'unread-newer',
+			] );
+		} );
 	} );
 
 	describe( 'with a feature set up from the tab', () => {

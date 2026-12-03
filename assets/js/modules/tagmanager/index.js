@@ -31,6 +31,7 @@ import { MODULE_SLUG_TAGMANAGER } from './constants';
 import { MODULES_TAGMANAGER } from './datastore/constants';
 
 export { registerStore } from './datastore';
+export { registerFeatures } from './feature-discovery';
 
 export function registerModule( modules ) {
 	modules.registerModule( MODULE_SLUG_TAGMANAGER, {

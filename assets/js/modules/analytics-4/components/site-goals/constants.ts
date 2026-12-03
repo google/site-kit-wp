@@ -132,6 +132,16 @@ export const SITE_GOALS_PANEL_FEEDBACK_GROUPS_BY_GOAL_TYPE = {
 	[ GOAL_TYPES.LEAD ]: SITE_GOALS_FEEDBACK_GROUP_PANEL_LEAD_GENERATION,
 };
 
+export const SITE_GOALS_FEEDBACK_GROUP_INSIGHT_ONLINE_STORE =
+	'site_goals_insight_online_store';
+export const SITE_GOALS_FEEDBACK_GROUP_INSIGHT_LEAD_GENERATION =
+	'site_goals_insight_lead_generation';
+
+export const SITE_GOALS_INSIGHT_FEEDBACK_GROUPS_BY_GOAL_TYPE = {
+	[ GOAL_TYPES.ECOMMERCE ]: SITE_GOALS_FEEDBACK_GROUP_INSIGHT_ONLINE_STORE,
+	[ GOAL_TYPES.LEAD ]: SITE_GOALS_FEEDBACK_GROUP_INSIGHT_LEAD_GENERATION,
+};
+
 // The reasons a user can give after voting on a Site Goals thumbs control,
 // sent as the `vote_reason` feedback value.
 export const SITE_GOALS_WIDGET_UPVOTE_REASONS = {
@@ -156,4 +166,16 @@ export const SITE_GOALS_PANEL_DOWNVOTE_REASONS = {
 	MISSING_OR_WRONG: 'missing_or_wrong',
 	CALL_OR_EMAIL_INSTEAD: 'call_or_email_instead',
 	SOMETHING_ELSE_MATTERS_MORE: 'something_else_matters_more',
+} as const;
+
+export const SITE_GOALS_INSIGHT_UPVOTE_REASONS = {
+	SAVED_TIME: 'saved_time',
+	FOUND_NEW_TREND: 'found_new_trend',
+	CLEAR_EXPLANATION: 'clear_explanation',
+} as const;
+
+export const SITE_GOALS_INSIGHT_DOWNVOTE_REASONS = {
+	INACCURATE_DATA: 'inaccurate_data',
+	TOO_OBVIOUS: 'too_obvious',
+	TOO_VAGUE: 'too_vague',
 } as const;
