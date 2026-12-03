@@ -33,6 +33,7 @@ import {
 	setStorageOrder,
 } from '@/js/googlesitekit/api/cache';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import { benchmarkingInsightFeedbackEndpoint } from '@/js/modules/analytics-4/components/traffic-overview/test-utils';
 import { benchmarkingData } from '@/js/modules/analytics-4/datastore/__fixtures__';
 import { BenchmarkingInsight } from '@/js/modules/analytics-4/utils/benchmarking/types';
 import { DAY_IN_SECONDS, HOUR_IN_SECONDS } from '@/js/util';
@@ -3144,6 +3145,82 @@ describe( 'modules/analytics-4 benchmarking', () => {
 						.clearBenchmarkingInsight( '2026-8-19', endDate )
 				).toThrow( 'Valid startDate and endDate values are required' );
 			} );
+		} );
+	} );
+
+	describe( 'submitBenchmarkingInsightFeedback', () => {
+		it( 'should post the vote and its reason to the `benchmarking-insight-feedback` datapoint', async () => {
+			fetchMock.postOnce( benchmarkingInsightFeedbackEndpoint, {
+				body: { success: true },
+			} );
+
+			const { response, error } = await registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.submitBenchmarkingInsightFeedback( {
+					interactionID: '01M4B0KB2E2VWF72GMV1X4BE08',
+					scenario: 'ABOVE_EXPECTED.UP',
+					part: 'driver',
+					sentiment: 'NEGATIVE',
+					reasons: [ 'MISSING_DRIVER' ],
+				} );
+
+			expect( fetchMock ).toHaveFetchedTimes(
+				1,
+				benchmarkingInsightFeedbackEndpoint,
+				{
+					body: {
+						data: {
+							interactionID: '01M4B0KB2E2VWF72GMV1X4BE08',
+							scenario: 'ABOVE_EXPECTED.UP',
+							part: 'driver',
+							sentiment: 'NEGATIVE',
+							reasons: [ 'MISSING_DRIVER' ],
+						},
+					},
+				}
+			);
+			expect( response ).toEqual( { success: true } );
+			expect( error ).toBeUndefined();
+		} );
+
+		it.each( [
+			[
+				'without an `interactionID`',
+				{ interactionID: '' },
+				'interactionID is required.',
+			],
+			[
+				'without a `scenario`',
+				{ scenario: '' },
+				'scenario is required.',
+			],
+			[
+				'for a part the insight doesn’t have, such as `chart`',
+				{ part: 'chart' },
+				'part must be analysis or driver.',
+			],
+			[
+				'for a sentiment other than `POSITIVE` and `NEGATIVE`',
+				{ sentiment: 'NEUTRAL' },
+				'sentiment must be POSITIVE or NEGATIVE.',
+			],
+			[
+				'for reasons that are not a list',
+				{ reasons: 'MISSING_DRIVER' },
+				'reasons must be an array.',
+			],
+		] )( 'should throw an error for a vote %s', ( _, field, message ) => {
+			expect( () =>
+				registry
+					.dispatch( MODULES_ANALYTICS_4 )
+					.submitBenchmarkingInsightFeedback( {
+						interactionID: '01M4B0KB2E2VWF72GMV1X4BE08',
+						scenario: 'ABOVE_EXPECTED.UP',
+						part: 'driver',
+						sentiment: 'POSITIVE',
+						...field,
+					} )
+			).toThrow( message );
 		} );
 	} );
 } );

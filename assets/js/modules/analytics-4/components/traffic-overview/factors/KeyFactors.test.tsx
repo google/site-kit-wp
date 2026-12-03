@@ -25,6 +25,11 @@ import {
 	VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY,
 } from '@/js/googlesitekit/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import {
+	benchmarkingInsightFeedbackEndpoint,
+	provideTrafficFeedback,
+} from '@/js/modules/analytics-4/components/traffic-overview/test-utils';
+import { benchmarkingInsight } from '@/js/modules/analytics-4/datastore/__factories__/benchmarking';
 import { BenchmarkingKeyFactor } from '@/js/modules/analytics-4/utils/benchmarking/types';
 import * as tracking from '@/js/util/tracking';
 import { mockLocation } from '@tests/js/mock-browser-utils';
@@ -37,11 +42,7 @@ import {
 	waitFor,
 	within,
 } from '@tests/js/test-utils';
-import {
-	createTestRegistry,
-	provideSiteInfo,
-	provideUserCapabilities,
-} from '@tests/js/utils';
+import { createTestRegistry, provideSiteInfo } from '@tests/js/utils';
 import KeyFactors, { KeyFactorsProps } from './KeyFactors';
 
 const REFERENCE_SITE_URL = 'https://example.com';
@@ -133,8 +134,8 @@ const STEADY_KEY_FACTORS: BenchmarkingKeyFactor[] = [
 /**
  * Renders the section with the cards of `REFERRAL` and `ORGANIC_SEARCH` and
  * the site's URL, over 28 days, unless the props say otherwise. The registry
- * has the site info, whose admin URL a landing page's link is built on, the
- * capabilities `sendFeedback()` checks before it sends a card's vote, and
+ * has the site info, whose admin URL a landing page's link is built on, what
+ * the thumbs of the cards and of the insight need to send a vote, and
  * `2025-02-05` as today.
  *
  * @since n.e.x.t
@@ -149,7 +150,7 @@ function renderKeyFactors(
 ) {
 	const registry = createTestRegistry();
 	provideSiteInfo( registry );
-	provideUserCapabilities( registry );
+	provideTrafficFeedback( registry );
 	registry.dispatch( CORE_USER ).setReferenceDate( '2025-02-05' );
 
 	return render(
@@ -1432,10 +1433,14 @@ describe( 'KeyFactors', () => {
 		} );
 
 		const liveRegion = container.querySelector(
-			'.googlesitekit-traffic-overview__key-factors-insight'
+			'.googlesitekit-traffic-overview__key-factors-insight [aria-live="polite"]'
 		);
 
-		expect( liveRegion ).toHaveAttribute( 'aria-live', 'polite' );
+		expect( liveRegion ).toContainElement(
+			container.querySelector(
+				'.googlesitekit-traffic-overview__key-factors-insight .googlesitekit-preview-block'
+			)
+		);
 
 		rerender(
 			<KeyFactors
@@ -1443,19 +1448,26 @@ describe( 'KeyFactors', () => {
 				daysInSelectedRange={ 28 }
 				referenceSiteURL={ REFERENCE_SITE_URL }
 				insight={ INSIGHT }
+				feedbackInsight={ benchmarkingInsight }
 			/>
 		);
 
 		// A live region announces a change to its content, not a region that
-		// replaces it, so the insight arrives in the same element.
+		// replaces it, so the insight arrives in the same element. The thumbs
+		// sit outside it, so the screen reader doesn't read them out.
 		expect(
 			container.querySelector(
-				'.googlesitekit-traffic-overview__key-factors-insight'
+				'.googlesitekit-traffic-overview__key-factors-insight .googlesitekit-traffic-overview__insight-notice-message'
 			)
 		).toBe( liveRegion );
 		expect( liveRegion ).toHaveAttribute( 'aria-live', 'polite' );
 		expect( liveRegion ).toHaveTextContent(
 			'Referral traffic from substack.com is up most'
+		);
+		expect( liveRegion ).not.toContainElement(
+			container.querySelector(
+				'.googlesitekit-traffic-overview__key-factors-insight .googlesitekit-thumbs-feedback'
+			)
 		);
 	} );
 
@@ -1621,6 +1633,39 @@ describe( 'KeyFactors feedback thumbs', () => {
 		}
 	);
 
+	it( 'should send a vote on the insight as a vote on the driver', async () => {
+		const { container } = renderKeyFactors(
+			{ insight: INSIGHT, feedbackInsight: benchmarkingInsight },
+			VIEW_CONTEXT_MAIN_DASHBOARD
+		);
+
+		fireEvent.click(
+			container.querySelector(
+				'.googlesitekit-traffic-overview__key-factors-insight [aria-label="Yes, this was helpful"]'
+			) as Element
+		);
+
+		await waitFor( () =>
+			expect( fetchMock ).toHaveFetchedTimes(
+				1,
+				benchmarkingInsightFeedbackEndpoint
+			)
+		);
+		expect( fetchMock ).toHaveFetched(
+			benchmarkingInsightFeedbackEndpoint,
+			{
+				body: {
+					data: {
+						interactionID: '01JDQ5Z6W2K8M3N4P5Q6R7S8T9',
+						scenario: 'ABOVE_EXPECTED.UP',
+						part: 'driver',
+						sentiment: 'POSITIVE',
+					},
+				},
+			}
+		);
+	} );
+
 	it( 'should give no placeholder card any thumbs', () => {
 		const { container, queryByRole } = renderKeyFactors(
 			{ loaded: false },
@@ -1650,11 +1695,6 @@ describe( 'KeyFactors feedback thumbs', () => {
 	} );
 
 	it( 'should render a card’s "What seems off?" menu and its "Thanks for the feedback!" message inside the card, only while each is open', async () => {
-		fetchMock.post( feedbackEndpoint, {
-			status: 200,
-			body: { success: true },
-		} );
-
 		const { getByRole, queryByRole, queryByText, findByText } =
 			renderKeyFactors( {}, VIEW_CONTEXT_MAIN_DASHBOARD );
 
@@ -1698,11 +1738,6 @@ describe( 'KeyFactors feedback thumbs', () => {
 	} );
 
 	it( 'should send a vote on a card with the group of the card’s own kind, and leave the other card’s thumbs unpressed with no menu', async () => {
-		fetchMock.post( feedbackEndpoint, {
-			status: 200,
-			body: { success: true },
-		} );
-
 		const { getByRole } = renderKeyFactors(
 			{ keyFactors: [ REFERRAL, HOMEPAGE ] },
 			VIEW_CONTEXT_MAIN_DASHBOARD

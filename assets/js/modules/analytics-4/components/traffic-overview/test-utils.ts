@@ -19,6 +19,7 @@
 /**
  * External dependencies
  */
+import fetchMock from 'fetch-mock';
 import { isEqual, map } from 'lodash';
 
 /**
@@ -96,6 +97,8 @@ import { getPageTitlesReportOptions } from '@/js/modules/analytics-4/utils/page-
 import { MODULES_SEARCH_CONSOLE } from '@/js/modules/search-console/datastore/constants';
 import { addDays } from '@/js/util';
 import { ErrorObject } from '@/js/util/errors';
+import { feedbackEndpoint } from '@tests/js/mock-feedback-endpoint';
+import { provideUserCapabilities } from '@tests/js/utils';
 
 interface FreshMetricsFigures {
 	/** The number of visitors in the Total visitors report. */
@@ -1160,5 +1163,35 @@ export function provideBenchmarkingResponse(
 		registry,
 		{ startDate, endDate },
 		response ?? createBenchmarkingResponse( startDate, endDate )
+	);
+}
+
+// The datapoint that takes each vote on the traffic insight.
+export const benchmarkingInsightFeedbackEndpoint = new RegExp(
+	'^/google-site-kit/v1/modules/analytics-4/data/benchmarking-insight-feedback'
+);
+
+/**
+ * Lets the thumbs of the Traffic overview send a vote: puts in the store the
+ * capabilities `sendFeedback()` checks before it sends the general feedback,
+ * and answers the general feedback endpoint and the endpoint of a vote on the
+ * traffic insight with success.
+ *
+ * @since n.e.x.t
+ *
+ * @param {Object} registry The registry to set up.
+ * @return {void}
+ */
+export function provideTrafficFeedback( registry: WPDataRegistry ) {
+	provideUserCapabilities( registry );
+	fetchMock.post(
+		feedbackEndpoint,
+		{ body: { success: true } },
+		{ overwriteRoutes: true }
+	);
+	fetchMock.post(
+		benchmarkingInsightFeedbackEndpoint,
+		{ body: { success: true } },
+		{ overwriteRoutes: true }
 	);
 }

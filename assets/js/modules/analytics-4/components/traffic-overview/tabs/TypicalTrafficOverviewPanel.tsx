@@ -183,8 +183,11 @@ const TypicalTrafficOverviewPanel: FC = () => {
 							// would only say it's still learning what's usual
 							// for the site.
 							<TrafficInsightNotice
+								className="googlesitekit-traffic-overview__traffic-insight"
+								part="analysis"
 								text={ insight?.analysis }
 								loading={ insightLoading }
+								feedbackInsight={ insight }
 							/>
 						) }
 						{ showKeyFactors && (
@@ -254,6 +257,7 @@ const TypicalTrafficOverviewPanel: FC = () => {
 							// previous period, and what carried it.
 							insight={ insight?.driver }
 							insightLoading={ insightLoading }
+							feedbackInsight={ insight }
 							daysInSelectedRange={ daysInSelectedRange }
 							referenceSiteURL={ referenceSiteURL }
 						/>

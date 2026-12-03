@@ -36,12 +36,14 @@ import {
 import { getMetaCapabilityPropertyName } from '@/js/googlesitekit/datastore/util/permissions';
 import { getTotalsReportArgs } from '@/js/modules/analytics-4/components/traffic-overview/reportOptions';
 import {
+	benchmarkingInsightFeedbackEndpoint,
 	createBenchmarkingResponse,
 	getSectionClassNames,
 	getTypicalTrafficBreakdownReportArgs,
 	getTypicalTrafficDailyVisitsReportArgs,
 	getTypicalTrafficDateRange,
 	provideBenchmarkingResponse,
+	provideTrafficFeedback,
 	provideTypicalTrafficBreakdownReports,
 	provideTypicalTrafficDailyVisitsReport,
 } from '@/js/modules/analytics-4/components/traffic-overview/test-utils';
@@ -2282,6 +2284,67 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 					`${ keyFactorsInsightSelector } strong`
 				)
 			).toHaveTextContent( 'Organic Search' );
+		} );
+
+		it( 'should send a vote on the analysis alone, and leave the driver’s thumbs unpressed with no menu', async () => {
+			provideTrafficFeedback( registry );
+			provideBenchmarkingInsight(
+				registry,
+				getTypicalTrafficDateRange( registry )
+			);
+
+			const { container, waitForRegistry } = renderPanel( {
+				features: [ 'typicalTraffic', 'trafficInsights' ],
+			} );
+
+			await waitForRegistry();
+
+			const analysisNotice = container.querySelector(
+				trafficInsightSelector
+			);
+			const driverNotice = container.querySelector(
+				keyFactorsInsightSelector
+			);
+
+			fireEvent.click(
+				analysisNotice?.querySelector(
+					'[aria-label="No, this was not helpful"]'
+				) as Element
+			);
+
+			expect(
+				analysisNotice?.querySelector(
+					'[aria-label="No, this was not helpful"]'
+				)
+			).toHaveAttribute( 'aria-pressed', 'true' );
+			expect(
+				Array.from(
+					driverNotice?.querySelectorAll( '[aria-pressed]' ) || []
+				).map( ( button ) => button.getAttribute( 'aria-pressed' ) )
+			).toEqual( [ 'false', 'false' ] );
+			expect(
+				driverNotice?.querySelector( '[role="menu"]' )
+			).not.toBeInTheDocument();
+
+			await waitFor( () =>
+				expect( fetchMock ).toHaveFetchedTimes(
+					1,
+					benchmarkingInsightFeedbackEndpoint
+				)
+			);
+			expect( fetchMock ).toHaveFetched(
+				benchmarkingInsightFeedbackEndpoint,
+				{
+					body: {
+						data: {
+							interactionID: '01JDQ5Z6W2K8M3N4P5Q6R7S8T9',
+							scenario: 'ABOVE_EXPECTED.UP',
+							part: 'analysis',
+							sentiment: 'NEGATIVE',
+						},
+					},
+				}
+			);
 		} );
 
 		it( 'should leave out the traffic insight, and not ask for it, when the selected range has no key factors', async () => {

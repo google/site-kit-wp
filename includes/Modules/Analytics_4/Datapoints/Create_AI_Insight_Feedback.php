@@ -1,6 +1,6 @@
 <?php
 /**
- * Class Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Conversion_Insight_Feedback
+ * Class Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_AI_Insight_Feedback
  *
  * @package   Google\Site_Kit\Modules\Analytics_4\Datapoints
  * @copyright 2026 Google LLC
@@ -17,12 +17,17 @@ use Google\Site_Kit\Core\REST_API\Exception\Invalid_Param_Exception;
 use Google\Site_Kit\Core\REST_API\Exception\Missing_Required_Param_Exception;
 
 /**
- * Class for the `POST:conversion-insights-feedback` datapoint, which sends a
- * vote on the Site Goals insight to the Site Kit service.
+ * Class for the datapoints that send a vote on a generated insight to the
+ * Site Kit service, such as `POST:conversion-insights-feedback` for the Site
+ * Goals insight.
  *
  * The service links the vote to the generation that wrote the insight through
  * the insight's `interactionID`. The `scenario` is sent as the insight had it,
  * because the service accepts only the scenario codes it writes into insights.
+ *
+ * Each insight has a datapoint of its own, which names the insight's
+ * `feature` for the service. An insight that has parts, each with its own
+ * text, also lists them, and a vote then names the part it is about.
  *
  * The datapoint is not shareable, so a vote always runs with the current
  * user's own Google account, never with the module owner's.
@@ -31,7 +36,7 @@ use Google\Site_Kit\Core\REST_API\Exception\Missing_Required_Param_Exception;
  * @access private
  * @ignore
  */
-class Create_Conversion_Insight_Feedback extends AI_Insight_Datapoint implements Schema_Aware_Datapoint {
+class Create_AI_Insight_Feedback extends AI_Insight_Datapoint implements Schema_Aware_Datapoint {
 
 	/**
 	 * The statuses of the service's answer that the datapoint passes on. The
@@ -48,6 +53,37 @@ class Create_Conversion_Insight_Feedback extends AI_Insight_Datapoint implements
 	 * @since n.e.x.t
 	 */
 	const MAX_REASONS = 5;
+
+	/**
+	 * The insight's name for the service, such as `conversion`.
+	 *
+	 * @since n.e.x.t
+	 * @var string
+	 */
+	private $feature;
+
+	/**
+	 * The parts of the insight a vote can be about, or an empty list for an
+	 * insight without parts.
+	 *
+	 * @since n.e.x.t
+	 * @var string[]
+	 */
+	private $insight_parts;
+
+	/**
+	 * Constructor.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param array $definition Definition fields, with the `feature` that names the insight for the service and, for an insight with parts, its `insight_parts`.
+	 */
+	public function __construct( array $definition ) {
+		parent::__construct( $definition );
+
+		$this->feature       = $definition['feature'];
+		$this->insight_parts = $definition['insight_parts'] ?? array();
+	}
 
 	/**
 	 * Checks whether the current user is allowed to access the datapoint.
@@ -76,7 +112,7 @@ class Create_Conversion_Insight_Feedback extends AI_Insight_Datapoint implements
 	 * @return array Map of parameter names to their schemas.
 	 */
 	public function get_args_schema() {
-		return array(
+		$schema = array(
 			'interactionID' => array(
 				'type'     => 'string',
 				'required' => true,
@@ -98,6 +134,16 @@ class Create_Conversion_Insight_Feedback extends AI_Insight_Datapoint implements
 				'default' => array(),
 			),
 		);
+
+		if ( ! empty( $this->insight_parts ) ) {
+			$schema['part'] = array(
+				'type'     => 'string',
+				'enum'     => $this->insight_parts,
+				'required' => true,
+			);
+		}
+
+		return $schema;
 	}
 
 	/**
@@ -132,10 +178,14 @@ class Create_Conversion_Insight_Feedback extends AI_Insight_Datapoint implements
 
 		$feedback = array(
 			'interaction_id' => $interaction_id,
-			'feature'        => 'conversion',
+			'feature'        => $this->feature,
 			'scenario_code'  => $scenario,
 			'sentiment'      => $data_request['sentiment'],
 		);
+
+		if ( ! empty( $this->insight_parts ) ) {
+			$feedback['insight_part'] = $data_request['part'];
+		}
 
 		if ( ! empty( $reasons ) ) {
 			$feedback['reasons'] = $reasons;
