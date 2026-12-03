@@ -24,6 +24,7 @@ import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { decodeServiceURL } from '@tests/js/mock-accountChooserURL-utils';
 import { createTestRegistry } from '@tests/js/utils';
 import { MODULES_READER_REVENUE_MANAGER } from './constants';
+import { CTA_TYPES } from './cta-types';
 
 describe( 'modules/reader-revenue-manager service store', () => {
 	const userData = {
@@ -184,33 +185,57 @@ describe( 'modules/reader-revenue-manager service store', () => {
 		} );
 
 		describe( 'getCTAEditLinkURL', () => {
-			it( 'should return the service URL that navigates to the CTA edit screen for the given CTA ID', () => {
-				const publicationID = 'ABCDEFG';
-				const ctaID = '123456789';
+			const publicationID = 'ABCDEFG';
+			const ctaID = '123456789';
 
+			beforeEach( () => {
 				registry
 					.dispatch( MODULES_READER_REVENUE_MANAGER )
 					.receiveGetSettings( {
 						publicationID,
 					} );
+			} );
 
-				const ctaEditLinkURL = registry
-					.select( MODULES_READER_REVENUE_MANAGER )
-					.getCTAEditLinkURL( ctaID );
-
-				const expectedURL = registry
+			function getExpectedURL( segment ) {
+				return registry
 					.select( MODULES_READER_REVENUE_MANAGER )
 					.getServiceURL( {
-						path: `reader-revenue-manager/content-access/ctas/newsletter/${ ctaID }`,
+						path: `reader-revenue-manager/content-access/ctas/${ segment }/${ ctaID }`,
 						query: {
 							publication: publicationID,
 						},
 					} );
+			}
+
+			it( 'should return the newsletter CTA edit screen URL when no CTA type is given', () => {
+				const ctaEditLinkURL = registry
+					.select( MODULES_READER_REVENUE_MANAGER )
+					.getCTAEditLinkURL( ctaID );
 
 				expect( new URL( decodeServiceURL( ctaEditLinkURL ) ) ).toEqual(
-					new URL( decodeServiceURL( expectedURL ) )
+					new URL(
+						decodeServiceURL( getExpectedURL( 'newsletter' ) )
+					)
 				);
 			} );
+
+			it.each( [
+				[ CTA_TYPES.NEWSLETTER_SIGNUP, 'newsletter' ],
+				[ CTA_TYPES.SURVEY, 'survey' ],
+			] )(
+				'should return the %s CTA edit screen URL at its /%s/ path',
+				( ctaType, segment ) => {
+					const ctaEditLinkURL = registry
+						.select( MODULES_READER_REVENUE_MANAGER )
+						.getCTAEditLinkURL( ctaID, ctaType );
+
+					expect(
+						new URL( decodeServiceURL( ctaEditLinkURL ) )
+					).toEqual(
+						new URL( decodeServiceURL( getExpectedURL( segment ) ) )
+					);
+				}
+			);
 		} );
 	} );
 } );

@@ -30,8 +30,6 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
-import { SIZE_MEDIUM } from '@/js/components/Typography/constants';
-import P from '@/js/components/Typography/P';
 import {
 	existingCTAStep,
 	publicationPoliciesStep,
@@ -51,6 +49,7 @@ import { SetupStep } from '@/js/modules/reader-revenue-manager/components/setup/
 import ViewOnSiteCTA from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ViewOnSiteCTA';
 import { EXPRESS_SETUP_CTAS } from '@/js/modules/reader-revenue-manager/datastore/constants';
 import useSurveyCustomDimensions from './hooks/useSurveyCustomDimensions';
+import StepSetupCompleteSurvey from './StepSetupCompleteSurvey';
 import { surveyCTAStep } from './StepSurveyCTA';
 import { surveyQuestionsStep } from './StepSurveyQuestions';
 import SurveyCustomDimensionsError from './SurveyCustomDimensionsError';
@@ -130,11 +129,7 @@ const SetupCTASurvey: FC = () => {
 		[ setupCompleteStep.slug ]: {
 			title: __( 'Your survey is published!', 'google-site-kit' ),
 			secondaryCTA: <ViewOnSiteCTA />,
-			children: (
-				<P size={ SIZE_MEDIUM }>
-					{ __( 'Survey details placeholder', 'google-site-kit' ) }
-				</P>
-			),
+			children: <StepSetupCompleteSurvey />,
 		},
 	};
 

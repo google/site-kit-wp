@@ -23,6 +23,12 @@ export const CTA_TYPES = {
 
 export type CallToActionType = typeof CTA_TYPES[ keyof typeof CTA_TYPES ];
 
+// The Publisher Center path segment for each CTA type's edit screen.
+export const CTA_EDIT_PATH_SEGMENTS: Record< CallToActionType, string > = {
+	[ CTA_TYPES.NEWSLETTER_SIGNUP ]: 'newsletter',
+	[ CTA_TYPES.SURVEY ]: 'survey',
+};
+
 export const CTA_STATES = {
 	ACTIVE: 'ACTIVE',
 	DRAFT: 'DRAFT',
