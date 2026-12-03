@@ -24,14 +24,21 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
 /**
  * Internal dependencies
  */
+import { VoteDirection } from '@/js/components/feedback/constants';
 import { createCacheKey } from '@/js/googlesitekit/api';
 import {
 	STORAGE_KEY_PREFIX,
 	getItem,
 	setItem,
 } from '@/js/googlesitekit/api/cache';
+import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import { conversionInsightsFeedbackEndpoint } from '@/js/modules/analytics-4/components/site-goals/test-utils';
 import { conversionInsight } from '@/js/modules/analytics-4/datastore/__fixtures__';
 import { DAY_IN_SECONDS, HOUR_IN_SECONDS } from '@/js/util';
+import {
+	dismissItemEndpoint,
+	dismissedItemsEndpoint,
+} from '@tests/js/mock-dismiss-item-endpoints';
 import { createTestRegistry, freezeFetch } from '@tests/js/utils';
 import {
 	decodedBenchmarkingResponse,
@@ -1304,6 +1311,297 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 					.select( MODULES_ANALYTICS_4 )
 					.getConversionInsight( 'lead', '', '2026-11-01' )
 			).toBeUndefined();
+		} );
+	} );
+
+	describe( 'voteOnConversionInsight', () => {
+		beforeEach( () => {
+			registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
+		} );
+
+		it.each< [ string, string, VoteDirection ] >( [
+			[ 'a thumbs up', 'POSITIVE', 'up' ],
+			[ 'a thumbs down', 'NEGATIVE', 'down' ],
+		] )(
+			"should post the insight's interactionID and scenario for %s, with sentiment %s and no reasons key",
+			async ( _vote, sentiment, direction ) => {
+				fetchMock.postOnce( conversionInsightsFeedbackEndpoint, {
+					body: { success: true },
+				} );
+				fetchMock.postOnce( dismissItemEndpoint, { body: [] } );
+
+				await registry
+					.dispatch( MODULES_ANALYTICS_4 )
+					.voteOnConversionInsight( conversionInsight, direction );
+
+				expect( fetchMock ).toHaveFetched(
+					conversionInsightsFeedbackEndpoint,
+					{
+						body: {
+							data: {
+								interactionID: '01M7Q3WVB3D4G1X62C99R321F9',
+								scenario: 'GROWTH_VOL_UP_CR_UP_NOT_SEASONAL',
+								sentiment,
+							},
+						},
+					}
+				);
+			}
+		);
+
+		it.each< VoteDirection >( [ 'up', 'down' ] )(
+			'should dismiss conversion-insight-vote-<interactionID>-%s for two days after a 200',
+			async ( direction ) => {
+				fetchMock.postOnce( conversionInsightsFeedbackEndpoint, {
+					body: { success: true },
+				} );
+				fetchMock.postOnce( dismissItemEndpoint, {
+					body: [
+						`conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321F9-${ direction }`,
+					],
+				} );
+
+				await registry
+					.dispatch( MODULES_ANALYTICS_4 )
+					.voteOnConversionInsight( conversionInsight, direction );
+
+				expect( fetchMock ).toHaveFetched( dismissItemEndpoint, {
+					body: {
+						data: {
+							slug: `conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321F9-${ direction }`,
+							expiration: 2 * DAY_IN_SECONDS,
+						},
+					},
+				} );
+				expect(
+					registry
+						.select( CORE_USER )
+						.isItemDismissed(
+							`conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321F9-${ direction }`
+						)
+				).toBe( true );
+			}
+		);
+
+		it( 'should throw for a direction other than up or down', () => {
+			expect( () =>
+				registry
+					.dispatch( MODULES_ANALYTICS_4 )
+					.voteOnConversionInsight( conversionInsight, 'sideways' )
+			).toThrow( 'direction must be up or down.' );
+		} );
+
+		it.each( [
+			[ 'interactionID', { ...conversionInsight, interactionID: null } ],
+			[ 'scenario', { ...conversionInsight, scenario: null } ],
+		] )(
+			'should throw for an insight without its %s',
+			( field, insightWithoutField ) => {
+				expect( () =>
+					registry
+						.dispatch( MODULES_ANALYTICS_4 )
+						.voteOnConversionInsight( insightWithoutField, 'up' )
+				).toThrow( `${ field } is required.` );
+			}
+		);
+
+		it( 'should return the error of a 500, and write no dismissed item', async () => {
+			fetchMock.postOnce(
+				conversionInsightsFeedbackEndpoint,
+				errorResponse( 500 )
+			);
+			fetchMock.post( dismissItemEndpoint, { body: [] } );
+
+			const { error } = await registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.voteOnConversionInsight( conversionInsight, 'up' );
+
+			expect( console ).toHaveErrored();
+			expect( error ).toMatchObject( { data: { status: 500 } } );
+			expect(
+				registry
+					.select( MODULES_ANALYTICS_4 )
+					.getMetaDataForSelectorError( error )
+			).toBeNull();
+			expect( fetchMock ).not.toHaveFetched( dismissItemEndpoint );
+		} );
+
+		it( 'should post the reason as the one entry of `reasons`, and write no second dismissed item', async () => {
+			fetchMock.post( conversionInsightsFeedbackEndpoint, {
+				body: { success: true },
+			} );
+			fetchMock.post( dismissItemEndpoint, {
+				body: [
+					'conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321F9-down',
+				],
+			} );
+
+			await registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.voteOnConversionInsight( conversionInsight, 'down' );
+			await registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.voteOnConversionInsight(
+					conversionInsight,
+					'down',
+					'INACCURATE_DATA'
+				);
+
+			expect( fetchMock ).toHaveFetched(
+				conversionInsightsFeedbackEndpoint,
+				{
+					body: {
+						data: {
+							interactionID: '01M7Q3WVB3D4G1X62C99R321F9',
+							scenario: 'GROWTH_VOL_UP_CR_UP_NOT_SEASONAL',
+							sentiment: 'NEGATIVE',
+							reasons: [ 'INACCURATE_DATA' ],
+						},
+					},
+				}
+			);
+			expect( fetchMock ).toHaveFetchedTimes( 1, dismissItemEndpoint );
+		} );
+
+		it( 'should write the dismissed item for a reason after a 200, when the vote before it failed', async () => {
+			fetchMock.postOnce(
+				conversionInsightsFeedbackEndpoint,
+				errorResponse( 500 )
+			);
+			fetchMock.postOnce( conversionInsightsFeedbackEndpoint, {
+				body: { success: true },
+			} );
+			fetchMock.postOnce( dismissItemEndpoint, {
+				body: [
+					'conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321F9-down',
+				],
+			} );
+
+			await registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.voteOnConversionInsight( conversionInsight, 'down' );
+			expect( console ).toHaveErrored();
+
+			await registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.voteOnConversionInsight(
+					conversionInsight,
+					'down',
+					'INACCURATE_DATA'
+				);
+
+			expect( fetchMock ).toHaveFetched( dismissItemEndpoint );
+		} );
+
+		it( "should remove the other direction's item only where the dismissed items still have it after the write", async () => {
+			fetchMock.post( conversionInsightsFeedbackEndpoint, {
+				body: { success: true },
+			} );
+			fetchMock.postOnce( dismissItemEndpoint, {
+				body: [
+					'conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321F9-up',
+				],
+			} );
+			fetchMock.postOnce( dismissItemEndpoint, {
+				body: [
+					'conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321FA-up',
+					'conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321FA-down',
+				],
+			} );
+			fetchMock.post(
+				dismissedItemsEndpoint,
+				{
+					body: [
+						'conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321FA-up',
+					],
+				},
+				{
+					headers: {
+						// The @wordpress/api-fetch middleware uses this header to
+						// tunnel DELETE requests through POST.
+						'X-HTTP-Method-Override': 'DELETE',
+					},
+				}
+			);
+
+			await registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.voteOnConversionInsight( conversionInsight, 'up' );
+
+			expect( fetchMock ).not.toHaveFetched( dismissedItemsEndpoint );
+
+			await registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.voteOnConversionInsight(
+					{
+						...conversionInsight,
+						interactionID: '01M7Q3WVB3D4G1X62C99R321FA',
+					},
+					'up'
+				);
+
+			expect( fetchMock ).toHaveFetched( dismissedItemsEndpoint, {
+				headers: { 'X-HTTP-Method-Override': 'DELETE' },
+				body: {
+					data: {
+						slugs: [
+							'conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321FA-down',
+						],
+					},
+				},
+			} );
+			expect(
+				registry
+					.select( CORE_USER )
+					.isItemDismissed(
+						'conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321FA-down'
+					)
+			).toBe( false );
+		} );
+	} );
+
+	describe( 'getConversionInsightVote', () => {
+		it( 'should return undefined while the dismissed items load', () => {
+			freezeFetch( dismissedItemsEndpoint );
+
+			expect(
+				registry
+					.select( MODULES_ANALYTICS_4 )
+					.getConversionInsightVote( '01M7Q3WVB3D4G1X62C99R321F9' )
+			).toBeUndefined();
+		} );
+
+		it.each< VoteDirection >( [ 'up', 'down' ] )(
+			"should return %s for the insight's stored vote",
+			( direction ) => {
+				registry
+					.dispatch( CORE_USER )
+					.receiveGetDismissedItems( [
+						`conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321F9-${ direction }`,
+					] );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getConversionInsightVote(
+							'01M7Q3WVB3D4G1X62C99R321F9'
+						)
+				).toBe( direction );
+			}
+		);
+
+		it( 'should return null for an insight with no stored vote, where another insight has one', () => {
+			registry
+				.dispatch( CORE_USER )
+				.receiveGetDismissedItems( [
+					'conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321F9-down',
+				] );
+
+			expect(
+				registry
+					.select( MODULES_ANALYTICS_4 )
+					.getConversionInsightVote( '01M7Q3WVB3D4G1X62C99R321FA' )
+			).toBeNull();
 		} );
 	} );
 } );

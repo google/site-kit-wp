@@ -43,9 +43,11 @@ const Menu = forwardRef(
 	(
 		{
 			anchorCorner,
+			'aria-describedby': ariaDescribedBy,
 			'aria-labelledby': ariaLabelledBy,
 			children,
 			className,
+			footer,
 			heading,
 			menuOpen,
 			menuItems,
@@ -117,6 +119,7 @@ const Menu = forwardRef(
 			>
 				{ heading }
 				<ul
+					aria-describedby={ ariaDescribedBy }
 					aria-hidden={ ! menuOpen }
 					aria-labelledby={ ariaLabelledBy }
 					aria-orientation="vertical"
@@ -141,6 +144,7 @@ const Menu = forwardRef(
 						) ) }
 					{ children }
 				</ul>
+				{ footer }
 			</div>
 		);
 	}
@@ -150,9 +154,11 @@ Menu.displayName = 'Menu';
 
 Menu.propTypes = {
 	anchorCorner: PropTypes.number,
+	'aria-describedby': PropTypes.string,
 	'aria-labelledby': PropTypes.string,
 	className: PropTypes.string,
 	children: PropTypes.node,
+	footer: PropTypes.node,
 	heading: PropTypes.node,
 	menuOpen: PropTypes.bool.isRequired,
 	menuItems: PropTypes.array,

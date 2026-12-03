@@ -90,6 +90,55 @@ describe( 'FeedbackMenu', () => {
 		).not.toBeInTheDocument();
 	} );
 
+	it( 'should render a given heading, and a notice below the options that describes the list', () => {
+		const { getByRole, getByText } = render(
+			<FeedbackMenu
+				id="feedback-menu"
+				heading="Is this accurate?"
+				notice="Your feedback is sent to Google."
+				onClose={ jest.fn() }
+				options={ options }
+				isOpen
+			/>
+		);
+
+		const menu = getByRole( 'menu', { name: 'Is this accurate?' } );
+		const notice = getByText( 'Your feedback is sent to Google.' );
+
+		expect(
+			getByRole( 'heading', { name: 'Is this accurate?' } )
+		).toBeInTheDocument();
+		expect( menu ).toHaveAccessibleDescription(
+			'Your feedback is sent to Google.'
+		);
+		expect( menu ).not.toContainElement( notice );
+		expect( menu.compareDocumentPosition( notice ) ).toBe(
+			Node.DOCUMENT_POSITION_FOLLOWING
+		);
+		expect( menu.closest( '.googlesitekit-feedback-menu' ) ).toHaveClass(
+			'googlesitekit-feedback-menu--has-notice'
+		);
+	} );
+
+	it( 'should render nothing below the options, and no description on the list, without a notice', () => {
+		const { getByRole } = render(
+			<FeedbackMenu
+				id="feedback-menu"
+				onClose={ jest.fn() }
+				options={ options }
+				isOpen
+			/>
+		);
+
+		const menu = getByRole( 'menu' );
+
+		expect( menu ).not.toHaveAttribute( 'aria-describedby' );
+		expect( menu.parentElement?.lastElementChild ).toBe( menu );
+		expect(
+			menu.closest( '.googlesitekit-feedback-menu' )
+		).not.toHaveClass( 'googlesitekit-feedback-menu--has-notice' );
+	} );
+
 	describe( 'anchor corner', () => {
 		let setAnchorCorner: jest.SpyInstance;
 

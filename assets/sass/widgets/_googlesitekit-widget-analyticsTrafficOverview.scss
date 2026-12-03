@@ -976,9 +976,7 @@ $traffic-overview-column-gap: 42px;
 				}
 			}
 
-			.googlesitekit-thumbs-feedback__button.mdc-button {
-				@include mdc-button-ink-color( $c-blue-b-700 );
-			}
+			@include googlesitekit-insight-notice-thumbs;
 		}
 
 		.googlesitekit-traffic-overview__insight-notice-message {

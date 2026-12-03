@@ -103,4 +103,18 @@
 			font-weight: $fw-medium;
 		}
 	}
+
+	// A divider separates the last option from the notice below it.
+	.googlesitekit-feedback-menu--has-notice .mdc-list .mdc-list-item:last-child {
+		border-block-end: 1px solid $c-utility-divider-1;
+	}
+
+	.googlesitekit-feedback-menu__notice {
+		color: $c-surfaces-on-background-variant;
+		margin-block: 0 12px;
+
+		// Lines up with the text of the options, which sits inside the list
+		// item's padding.
+		padding-inline: 16px;
+	}
 }

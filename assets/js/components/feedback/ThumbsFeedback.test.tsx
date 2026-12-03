@@ -453,7 +453,10 @@ describe( 'ThumbsFeedback', () => {
 				await findByText( 'Thanks for the feedback!' )
 			).toBeInTheDocument();
 
-			expect( onSelectFeedback ).toHaveBeenCalledWith( 'feedback-value' );
+			expect( onSelectFeedback ).toHaveBeenCalledWith(
+				'feedback-value',
+				direction
+			);
 			expect( queryByRole( 'menu' ) ).not.toBeInTheDocument();
 			expect( button ).toHaveAttribute( 'aria-expanded', 'false' );
 		}
