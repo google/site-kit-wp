@@ -485,8 +485,7 @@ class Insight_Request_Builder {
 			$this->get_rows( $contextual_data, 'content' ),
 			fn( $row ) => $row['current'] > 0
 				// `publishedDaysAgo` counts back from the last day, so the first
-				// day of the period is `$days_in_period - 1` days ago, as for the
-				// chart's markers (`Content_Markers`).
+				// day of the period is `$days_in_period - 1` days ago.
 				&& $row['publishedDaysAgo'] < $days_in_period
 				&& ! self::is_home_page( $row['url'] )
 		);

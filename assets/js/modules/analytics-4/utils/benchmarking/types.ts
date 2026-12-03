@@ -184,6 +184,8 @@ export interface BenchmarkingKeyFactor {
 }
 
 export interface BenchmarkingContentMarkerPost {
+	/** The day the post was published, as `YYYY-MM-DD`. */
+	date: string;
 	/** The post's title. */
 	title: string;
 	/** The post's path, such as `/how-to-plant-garlic/`. */
@@ -191,9 +193,15 @@ export interface BenchmarkingContentMarkerPost {
 }
 
 export interface BenchmarkingContentMarker {
-	/** The day the posts were published, as `YYYY-MM-DD`. */
+	/** The day the marker's dot sits on: the day of its group with the most posts, as `YYYY-MM-DD`. */
 	date: string;
-	/** The posts published on that day, the post with the most visits in the date range first. */
+	/** The first day the posts of the marker's group were published on, as `YYYY-MM-DD`. */
+	startDate: string;
+	/** The last day the posts of the marker's group were published on, as `YYYY-MM-DD`. */
+	endDate: string;
+	/** The number of posts of the marker's group, which can be more than the marker names. */
+	postCount: number;
+	/** The posts of the group with the most visits in the date range, at most three, the most visited first. */
 	posts: BenchmarkingContentMarkerPost[];
 }
 
@@ -219,8 +227,10 @@ export interface DecodedBenchmarkingResponse {
 	 */
 	steadyTraffic: boolean;
 	/**
-	 * The days in the date range with the posts that brought it the most visits,
-	 * oldest first. Empty while the post date custom dimension has no data.
+	 * The groups of days in the date range that posts were published on,
+	 * oldest first, each with the day its dot sits on, the days its posts span,
+	 * its number of posts and the posts with the most visits. Empty when no
+	 * post was published in the date range.
 	 */
 	contentMarkers: BenchmarkingContentMarker[];
 	/**

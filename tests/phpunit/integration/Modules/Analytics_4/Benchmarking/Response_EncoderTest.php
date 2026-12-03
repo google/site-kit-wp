@@ -147,9 +147,13 @@ class Response_EncoderTest extends TestCase {
 			),
 			'contentMarkers'    => array(
 				array(
-					'date'  => '2025-08-20',
-					'posts' => array(
+					'date'      => '2025-08-20',
+					'startDate' => '2025-08-20',
+					'endDate'   => '2025-08-20',
+					'postCount' => 1,
+					'posts'     => array(
 						array(
+							'date'  => '2025-08-20',
 							'title' => 'How to plant garlic',
 							'url'   => '/how-to-plant-garlic/',
 						),
@@ -1111,26 +1115,35 @@ class Response_EncoderTest extends TestCase {
 		$this->assertSame( 'eyJsb2NhbGUiOiJkZV9ERSJ9.c2lnbmF0dXJl', $encoded[ Wire_Format::MEMBER_INSIGHT_PAYLOAD ], 'Member 13 should be the payload.' );
 	}
 
-	public function test_encode__writes_each_content_marker_as_its_day_offset_followed_by_its_posts() {
+	public function test_encode__writes_each_content_marker_as_its_day_offsets_and_its_post_count_followed_by_its_posts() {
 		$response                   = $this->get_fixture_response();
 		$response['contentMarkers'] = array(
 			array(
-				'date'  => '2025-08-18',
-				'posts' => array(
+				'date'      => '2025-08-18',
+				'startDate' => '2025-08-18',
+				'endDate'   => '2025-08-18',
+				'postCount' => 1,
+				'posts'     => array(
 					array(
+						'date'  => '2025-08-18',
 						'title' => 'Mulching in autumn',
 						'url'   => '/mulching-in-autumn/',
 					),
 				),
 			),
 			array(
-				'date'  => '2025-08-21',
-				'posts' => array(
+				'date'      => '2025-08-21',
+				'startDate' => '2025-08-20',
+				'endDate'   => '2025-08-22',
+				'postCount' => 7,
+				'posts'     => array(
 					array(
+						'date'  => '2025-08-22',
 						'title' => 'How to plant garlic',
 						'url'   => '/how-to-plant-garlic/',
 					),
 					array(
+						'date'  => '2025-08-21',
 						'title' => 'Storing garlic',
 						'url'   => '/storing-garlic/',
 					),
@@ -1143,26 +1156,88 @@ class Response_EncoderTest extends TestCase {
 
 		$this->assertSame(
 			array(
-				array( 0, array( 'Mulching in autumn', '/mulching-in-autumn/' ) ),
-				array( 3, array( 'How to plant garlic', '/how-to-plant-garlic/' ), array( 'Storing garlic', '/storing-garlic/' ) ),
+				array( 0, 1, 0, 0, array( 0, 'Mulching in autumn', '/mulching-in-autumn/' ) ),
+				array( 3, 7, 2, 4, array( 4, 'How to plant garlic', '/how-to-plant-garlic/' ), array( 3, 'Storing garlic', '/storing-garlic/' ) ),
 			),
 			array_map(
 				fn( $marker ) => array_merge(
-					array( $marker[0] ),
+					array_slice( $marker, 0, 4 ),
 					array_map(
-						fn( $post ) => array( $strings[ $post[0] ], $strings[ $post[1] ] ),
-						array_slice( $marker, 1 )
+						fn( $post ) => array( $post[0], $strings[ $post[1] ], $strings[ $post[2] ] ),
+						array_slice( $marker, 4 )
 					)
 				),
 				$encoded[ Wire_Format::MEMBER_CONTENT_MARKERS ]
 			),
-			'Each marker should be its day as an offset from `2025-08-18`, then each of its posts in order, with its title and its path from the string table.'
+			'Each marker should be the day of its dot as an offset from `2025-08-18`, the number of posts of its group, and the first and the last day of its posts, then each of its posts in order, with its day, and its title and its path from the string table.'
 		);
 		$this->assertSame(
 			array( 1, 1 ),
-			array( $encoded[ Wire_Format::MEMBER_KEY_FACTORS ][2][1], $encoded[ Wire_Format::MEMBER_CONTENT_MARKERS ][1][1][1] ),
+			array( $encoded[ Wire_Format::MEMBER_KEY_FACTORS ][2][1], $encoded[ Wire_Format::MEMBER_CONTENT_MARKERS ][1][4][2] ),
 			'The `CONTENT` card and the post with the same path should carry the same string index, which the cards kept before the markers added their strings.'
 		);
+	}
+
+	public function test_encode__counts_at_least_the_posts_a_content_marker_names() {
+		$response                   = $this->get_fixture_response();
+		$response['contentMarkers'] = array(
+			array(
+				'date'  => '2025-08-18',
+				'posts' => array(
+					array(
+						'title' => 'Mulching in autumn',
+						'url'   => '/mulching-in-autumn/',
+					),
+					array(
+						'title' => 'Storing garlic',
+						'url'   => '/storing-garlic/',
+					),
+				),
+			),
+			array(
+				'date'      => '2025-08-21',
+				'postCount' => 0,
+				'posts'     => array(
+					array(
+						'title' => 'How to plant garlic',
+						'url'   => '/how-to-plant-garlic/',
+					),
+				),
+			),
+		);
+
+		$encoded = $this->encode_as_sent( $response );
+
+		$this->assertSame(
+			array( 2, 1 ),
+			array_column( $encoded[ Wire_Format::MEMBER_CONTENT_MARKERS ], 1 ),
+			'A marker without a post count, or with fewer posts than it names, should count the posts it names.'
+		);
+	}
+
+	public function test_encode__gives_a_content_marker_and_its_posts_without_days_the_day_of_the_marker() {
+		$response                   = $this->get_fixture_response();
+		$response['contentMarkers'] = array(
+			array(
+				'date'      => '2025-08-20',
+				'postCount' => 1,
+				'posts'     => array(
+					array(
+						'title' => 'How to plant garlic',
+						'url'   => '/how-to-plant-garlic/',
+					),
+				),
+			),
+		);
+
+		$encoded = $this->encode_as_sent( $response );
+
+		$this->assertSame(
+			array( 2, 1, 2, 2 ),
+			array_slice( $encoded[ Wire_Format::MEMBER_CONTENT_MARKERS ][0], 0, 4 ),
+			'A marker without the days its posts span should span its own day.'
+		);
+		$this->assertSame( 2, $encoded[ Wire_Format::MEMBER_CONTENT_MARKERS ][0][4][0], 'A post without its day should take the day of its marker.' );
 	}
 
 	public function test_encode__leaves_out_a_content_marker_without_posts_or_without_a_day_to_count_from() {

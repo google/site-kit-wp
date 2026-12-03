@@ -33,15 +33,14 @@ import { act, fireEvent, render } from '@tests/js/test-utils';
 import { createTestRegistry, provideSiteInfo } from '@tests/js/utils';
 import PublishedPostTooltip, {
 	PUBLISHED_POST_TOOLTIP_HIDE_DELAY,
-	PublishedPostTooltipDay,
+	PublishedPostTooltipGroup,
 	PublishedPostTooltipHandle,
 } from './PublishedPostTooltip';
 
 describe( 'PublishedPostTooltip', () => {
 	let registry: WPDataRegistry;
 
-	const day: PublishedPostTooltipDay = {
-		date: new Date( 2025, 0, 15 ),
+	const group: PublishedPostTooltipGroup = {
 		posts: [
 			{
 				date: '2025-01-15',
@@ -49,6 +48,7 @@ describe( 'PublishedPostTooltip', () => {
 				url: 'http://example.com/ice-cream/',
 			},
 		],
+		postCount: 1,
 		x: 120,
 		y: 80,
 	};
@@ -62,7 +62,7 @@ describe( 'PublishedPostTooltip', () => {
 
 		// JSDOM has no layout, so every element is 0px wide. Make the chart
 		// 600px wide and the tooltip 200px wide, so the tooltip fits in the
-		// chart over the day's dot and doesn't move sideways.
+		// chart over the group's dot and doesn't move sideways.
 		chartWidthSpy = jest
 			.spyOn( Element.prototype, 'clientWidth', 'get' )
 			.mockReturnValue( 600 );
@@ -107,31 +107,32 @@ describe( 'PublishedPostTooltip', () => {
 		);
 	}
 
-	it( 'should render nothing until a day is shown', () => {
+	it( 'should render nothing until a group is shown', () => {
 		const { container } = renderTooltip();
 
 		expect( getTooltip( container ) ).toBeNull();
 	} );
 
-	it( "should show the post's title, the day it was published, and a link to the Site Kit dashboard for it", () => {
-		const { getByText, getByRole, tooltip } = renderTooltip();
+	it( "should count the group's posts, and show the day the post was published on and its title, linked to the Site Kit dashboard for it", () => {
+		const { getByText, getByRole, queryByText, tooltip } = renderTooltip();
 
-		act( () => tooltip.current?.show( day ) );
+		act( () => tooltip.current?.show( group ) );
 
+		expect( getByText( '1 post' ) ).toBeInTheDocument();
+		expect( getByText( 'Jan 15' ) ).toBeInTheDocument();
 		expect(
-			getByText( 'Ice cream is good for your health' )
-		).toBeInTheDocument();
-		expect( getByText( 'posted Jan 15' ) ).toBeInTheDocument();
-		expect( getByRole( 'link', { name: 'See more' } ) ).toHaveAttribute(
+			getByRole( 'link', { name: 'Ice cream is good for your health' } )
+		).toHaveAttribute(
 			'href',
 			'http://example.com/wp-admin/admin.php?page=googlesitekit-dashboard&permaLink=http%3A%2F%2Fexample.com%2Fice-cream%2F'
 		);
+		expect( queryByText( /more$/ ) ).not.toBeInTheDocument();
 	} );
 
-	it( "should put the tip of the caret on the edge of the day's dot", () => {
+	it( 'should put the tip of the caret on the edge of the dot of a group with one post', () => {
 		const { container, tooltip } = renderTooltip();
 
-		act( () => tooltip.current?.show( day ) );
+		act( () => tooltip.current?.show( group ) );
 
 		// The dot's radius and its white edge make 11px.
 		expect( getTooltip( container ) ).toHaveStyle( {
@@ -140,28 +141,103 @@ describe( 'PublishedPostTooltip', () => {
 		} );
 	} );
 
-	it( 'should show each post published on the day, with a link only for a post with a URL', () => {
-		const { getAllByText, getByText, getAllByRole, tooltip } =
+	it( 'should put the tip of the caret on the edge of the bigger dot of a group with more than one post', () => {
+		const { container, tooltip } = renderTooltip();
+
+		act( () => tooltip.current?.show( { ...group, postCount: 2 } ) );
+
+		// The bigger dot's radius and its white edge make 13px.
+		expect( getTooltip( container ) ).toHaveStyle( {
+			left: '120px',
+			top: '67px',
+		} );
+	} );
+
+	it( 'should show each post it names in order, with a link only for a post with a URL', () => {
+		const { container, getAllByText, getAllByRole, tooltip } =
 			renderTooltip();
 
 		act( () =>
 			tooltip.current?.show( {
-				...day,
+				...group,
 				posts: [
-					...day.posts,
+					...group.posts,
 					{ date: '2025-01-15', title: 'Eat ice cream every day' },
 				],
+				postCount: 2,
 			} )
 		);
 
 		expect(
-			getByText( 'Ice cream is good for your health' )
-		).toBeInTheDocument();
-		expect( getByText( 'Eat ice cream every day' ) ).toBeInTheDocument();
-		expect( getAllByText( 'posted Jan 15' ) ).toHaveLength( 2 );
-		expect( getAllByRole( 'link', { name: 'See more' } ) ).toHaveLength(
-			1
+			Array.from(
+				container.querySelectorAll(
+					'.googlesitekit-traffic-overview__post-tooltip-title'
+				),
+				( title ) => title.textContent
+			)
+		).toEqual( [
+			'Ice cream is good for your health',
+			'Eat ice cream every day',
+		] );
+		expect( getAllByText( 'Jan 15' ) ).toHaveLength( 2 );
+		expect( getAllByRole( 'link' ) ).toHaveLength( 1 );
+	} );
+
+	it( 'should show the day each post was published on, so the days of a group line up with their titles', () => {
+		const { container, tooltip } = renderTooltip();
+
+		act( () =>
+			tooltip.current?.show( {
+				...group,
+				posts: [
+					{
+						date: '2025-01-15',
+						title: 'Ice cream is good for your health',
+					},
+					{ date: '2025-01-13', title: 'Eat ice cream every day' },
+					{
+						date: '2025-01-14',
+						title: 'The best ice cream shops guide',
+					},
+				],
+				postCount: 3,
+			} )
 		);
+
+		expect(
+			Array.from(
+				container.querySelectorAll(
+					'.googlesitekit-traffic-overview__post-tooltip-post'
+				),
+				( post ) => post.textContent
+			)
+		).toEqual( [
+			'Jan 15Ice cream is good for your health',
+			'Jan 13Eat ice cream every day',
+			'Jan 14The best ice cream shops guide',
+		] );
+	} );
+
+	it( 'should count every post of the group, and say how many more posts there are than it names', () => {
+		const { getByText, tooltip } = renderTooltip();
+
+		act( () =>
+			tooltip.current?.show( {
+				...group,
+				posts: [
+					...group.posts,
+					{
+						date: '2025-01-16',
+						title: 'The best ice cream shops guide',
+					},
+					{ date: '2025-01-17', title: 'Eat ice cream every day' },
+				],
+				postCount: 18,
+			} )
+		);
+
+		expect( getByText( '18 posts' ) ).toBeInTheDocument();
+		expect( getByText( '+15 more' ) ).toBeInTheDocument();
 	} );
 
 	it( 'should stay open for a moment after it is hidden, then close', () => {
@@ -169,7 +245,7 @@ describe( 'PublishedPostTooltip', () => {
 
 		const { container, tooltip } = renderTooltip();
 
-		act( () => tooltip.current?.show( day ) );
+		act( () => tooltip.current?.show( group ) );
 		act( () => tooltip.current?.hide() );
 		act( () => {
 			jest.advanceTimersByTime( PUBLISHED_POST_TOOLTIP_HIDE_DELAY - 1 );
@@ -189,7 +265,7 @@ describe( 'PublishedPostTooltip', () => {
 
 		const { container, tooltip } = renderTooltip();
 
-		act( () => tooltip.current?.show( day ) );
+		act( () => tooltip.current?.show( group ) );
 		act( () => tooltip.current?.hide() );
 
 		fireEvent.mouseEnter( getTooltip( container ) as Element );
@@ -209,19 +285,19 @@ describe( 'PublishedPostTooltip', () => {
 		expect( getTooltip( container ) ).toBeNull();
 	} );
 
-	it( 'should stay open when another day with posts is shown before it closes', () => {
+	it( 'should stay open when another group with posts is shown before it closes', () => {
 		jest.useFakeTimers();
 
 		const { container, getByText, tooltip } = renderTooltip();
 
-		act( () => tooltip.current?.show( day ) );
+		act( () => tooltip.current?.show( group ) );
 		act( () => tooltip.current?.hide() );
 		act( () =>
 			tooltip.current?.show( {
-				date: new Date( 2025, 0, 16 ),
 				posts: [
 					{ date: '2025-01-16', title: 'Eat ice cream every day' },
 				],
+				postCount: 1,
 				x: 160,
 				y: 60,
 			} )
@@ -232,6 +308,6 @@ describe( 'PublishedPostTooltip', () => {
 
 		expect( getTooltip( container ) ).toBeInTheDocument();
 		expect( getByText( 'Eat ice cream every day' ) ).toBeInTheDocument();
-		expect( getByText( 'posted Jan 16' ) ).toBeInTheDocument();
+		expect( getByText( 'Jan 16' ) ).toBeInTheDocument();
 	} );
 } );

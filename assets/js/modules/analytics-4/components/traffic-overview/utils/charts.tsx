@@ -19,7 +19,7 @@
 /**
  * External dependencies
  */
-import { groupBy } from 'lodash';
+import { keyBy } from 'lodash';
 
 /**
  * WordPress dependencies
@@ -64,14 +64,48 @@ export const TYPICAL_TRAFFIC_RANGE_COLOR = '#e3d1ff';
 export const PUBLISHED_POST_COLOR = '#a983e6';
 
 /**
- * The style of the point that marks a day with a published post: a dot on the
- * line with a 3px white edge, so the line doesn't run into it.
+ * The style of the point that marks a group of days with one published post: a
+ * dot on the line with a 3px white edge, so the line doesn't run into it.
  *
  * The line draws no points of its own, so `visible` shows this one. Google
  * Charts reads `size` as the radius, to the middle of the edge, so the dot's
  * fill is 16px across.
  */
 export const PUBLISHED_POST_POINT_STYLE = `point { visible: true; size: 9.5; fill-color: ${ PUBLISHED_POST_COLOR }; stroke-color: #ffffff; stroke-width: 3; }`;
+
+/**
+ * The style of the point that marks a group of days with more than one
+ * published post: a bigger dot, whose fill is 20px across, so the group's post
+ * count fits on it.
+ */
+export const PUBLISHED_POSTS_POINT_STYLE = `point { visible: true; size: 11.5; fill-color: ${ PUBLISHED_POST_COLOR }; stroke-color: #ffffff; stroke-width: 3; }`;
+
+/**
+ * Gets the style of the point that marks a group of days with published posts.
+ *
+ * @since n.e.x.t
+ *
+ * @param {number} postCount The number of posts of the group.
+ * @return {string} The point's style: a bigger dot for a group with more than one post.
+ */
+export function getPublishedPostsPointStyle( postCount: number ): string {
+	return postCount > 1
+		? PUBLISHED_POSTS_POINT_STYLE
+		: PUBLISHED_POST_POINT_STYLE;
+}
+
+/**
+ * Gets how far the outside of the white edge of a group's dot is from the
+ * middle of the dot, in pixels: half its fill and its 3px edge.
+ *
+ * @since n.e.x.t
+ *
+ * @param {number} postCount The number of posts of the group.
+ * @return {number} The radius of the dot.
+ */
+export function getPublishedPostsDotRadius( postCount: number ): number {
+	return postCount > 1 ? 13 : 11;
+}
 
 /** The Google Charts options for the traffic chart. */
 export const TRAFFIC_CHART_OPTIONS = {
@@ -314,8 +348,21 @@ export interface PublishedPost {
 	date: string;
 	/** The post's title. */
 	title: string;
-	/** The post's URL. The post's tooltip on the chart links to the Site Kit dashboard for it. */
+	/** The post's URL. The post's title in the chart's tooltip links to the Site Kit dashboard for it. */
 	url?: string;
+}
+
+export interface PublishedPostsGroup {
+	/** The day the group's dot sits on: the group's day with the most posts, as `YYYY-MM-DD`. */
+	date: string;
+	/** The first day the group's posts were published on, as `YYYY-MM-DD`. */
+	startDate: string;
+	/** The last day the group's posts were published on, as `YYYY-MM-DD`. */
+	endDate: string;
+	/** The number of posts of the group, which can be more than `posts` lists. */
+	postCount: number;
+	/** The posts of the group with the most visits in the range, the most visited first. */
+	posts: PublishedPost[];
 }
 
 export interface TypicalTrafficChartColumn {
@@ -346,8 +393,8 @@ export interface TypicalTrafficChartDay {
 	visits: number;
 	/** The typical range of visits for the day, when every day the chart plots has one. */
 	typicalRange?: TypicalTrafficRange;
-	/** The posts published on the day. */
-	posts: PublishedPost[];
+	/** The group of published posts whose dot sits on the day. */
+	publishedPosts?: PublishedPostsGroup;
 }
 
 export interface TypicalTrafficChartDataOptions {
@@ -357,8 +404,8 @@ export interface TypicalTrafficChartDataOptions {
 	startDate: string;
 	/** The last day of the selected range, as `YYYY-MM-DD`. */
 	endDate: string;
-	/** The posts published in the selected range. */
-	publishedPosts?: PublishedPost[];
+	/** The groups of days of the selected range that posts were published on. */
+	publishedPosts?: PublishedPostsGroup[];
 }
 
 export interface TypicalTrafficChartData {
@@ -395,7 +442,7 @@ const TYPICAL_TRAFFIC_RANGE_COLUMNS: TypicalTrafficChartColumn[] = [
 	{ type: 'string', role: 'tooltip' },
 ];
 
-/** The column that marks a day with a published post with a dot on the line. */
+/** The column that marks the day of a group of published posts with a dot on the line. */
 const PUBLISHED_POST_COLUMN: TypicalTrafficChartColumn = {
 	type: 'string',
 	role: 'style',
@@ -411,14 +458,33 @@ const PLACEHOLDER_DAILY_VISITS = [
 ];
 
 /**
- * The placeholder posts: how far through the plotted days each one sits, as
- * in the design, and its title, which names the landing page of a placeholder
- * key factor card.
+ * The placeholder groups of posts: how far through the plotted days each
+ * group's dot sits, as in the design, and its posts, each with how many days
+ * after the dot's day it was published, and its title, which names the landing
+ * page of a placeholder key factor card.
  */
+// The first group has more posts than its tooltip names, published over three
+// days, as in the design.
 const PLACEHOLDER_POSTS = [
-	{ position: 0.12, title: 'Ice cream is good for your health' },
-	{ position: 0.48, title: 'Eat ice cream every day' },
-	{ position: 0.75, title: 'The best ice cream shops guide' },
+	{
+		position: 0.12,
+		postCount: 18,
+		posts: [
+			{ dayOffset: 0, title: 'Ice cream is good for your health' },
+			{ dayOffset: 1, title: 'The best ice cream shops guide' },
+			{ dayOffset: 2, title: 'Eat ice cream every day' },
+		],
+	},
+	{
+		position: 0.48,
+		postCount: 1,
+		posts: [ { dayOffset: 0, title: 'Why gelato tastes richer' } ],
+	},
+	{
+		position: 0.75,
+		postCount: 1,
+		posts: [ { dayOffset: 0, title: 'Ice cream sandwiches at home' } ],
+	},
 ];
 
 /**
@@ -547,7 +613,8 @@ export function getTrafficChartData( {
 
 /**
  * Builds the chart table from the visits on each day of the range, with the
- * typical range behind the line and a dot for each day with a published post.
+ * typical range behind the line and a dot for each group of days with published
+ * posts.
  *
  * The typical range of each day comes from the bounds on its row of the daily
  * traffic. The chart draws them as they are, and calculates no bound itself.
@@ -560,7 +627,7 @@ export function getTrafficChartData( {
  * @param {Array.<Object>} [options.dailyTraffic]   Optional. The visits on each day of the range, oldest first, each with the bounds of the day's typical range, or null bounds on a day without one.
  * @param {string}         options.startDate        The range's first day, as `YYYY-MM-DD`.
  * @param {string}         options.endDate          The range's last day, as `YYYY-MM-DD`.
- * @param {Array.<Object>} [options.publishedPosts] Optional. The posts published in the range.
+ * @param {Array.<Object>} [options.publishedPosts] Optional. The groups of days of the range that posts were published on, each with the day its dot sits on, its post count and its posts with the most visits.
  * @return {Object} The chart table, the plotted days, the days the axis shows a date label under, and what the range has.
  */
 export function getTypicalTrafficChartData( {
@@ -569,7 +636,7 @@ export function getTypicalTrafficChartData( {
 	endDate,
 	publishedPosts = [],
 }: TypicalTrafficChartDataOptions ): TypicalTrafficChartData {
-	const postsByDate = groupBy( publishedPosts, 'date' );
+	const publishedPostsByDate = keyBy( publishedPosts, 'date' );
 
 	// Without daily traffic, the chart draws a flat line at zero, with no
 	// typical range to compare it with and no posts to mark on it.
@@ -596,18 +663,19 @@ export function getTypicalTrafficChartData( {
 						expectedMax !== null
 							? { min: expectedMin, max: expectedMax }
 							: undefined,
-					posts: postsByDate[ date ] ?? [],
+					publishedPosts: publishedPostsByDate[ date ],
 				} )
 		  )
 		: getZeroPoints( startDate, endDate ).map(
 				( [ date, visits ] ): TypicalTrafficChartDay => ( {
 					date,
 					visits,
-					posts: [],
 				} )
 		  );
 
-	const hasPublishedPosts = days.some( ( { posts } ) => posts.length > 0 );
+	const hasPublishedPosts = days.some(
+		( { publishedPosts: group } ) => !! group?.posts.length
+	);
 
 	// The format Google Charts gives a day's visits in its tooltip.
 	const visitsFormat = new Intl.NumberFormat( getLocale() );
@@ -627,7 +695,7 @@ export function getTypicalTrafficChartData( {
 					date,
 					visits,
 					typicalRange,
-					posts,
+					publishedPosts: group,
 				} ): TypicalTrafficChartRow => [
 					date,
 					visits,
@@ -639,7 +707,13 @@ export function getTypicalTrafficChartData( {
 						  ]
 						: [] ),
 					...( hasPublishedPosts
-						? [ posts.length ? PUBLISHED_POST_POINT_STYLE : null ]
+						? [
+								group?.posts.length
+									? getPublishedPostsPointStyle(
+											group.postCount
+									  )
+									: null,
+						  ]
 						: [] ),
 				]
 			),
@@ -655,28 +729,36 @@ export function getTypicalTrafficChartData( {
 }
 
 /**
- * Lists the posts of the benchmarking response's content markers, as the
+ * Lists the groups of the benchmarking response's content markers, as the
  * traffic chart marks them.
  *
- * Analytics reports each post by its path, so each post's URL is its path on
+ * The response names each post by its path, so each post's URL is its path on
  * the site.
  *
  * @since n.e.x.t
+ * @since n.e.x.t Returns one item for each marker's day, with its post count, in place of one item for each post.
+ * @since n.e.x.t Returns one item for each marker's group of days, with the days its posts span and the day of each post.
  *
  * @param {Array}  contentMarkers The content markers of the benchmarking response, oldest first.
  * @param {string} siteURL        The site's URL.
- * @return {Array} One post for each post of each marker, in the markers' order, each with its marker's `date`.
+ * @return {Array} One group for each marker, in the markers' order, each with its `date`, `startDate`, `endDate`, `postCount` and `posts`.
  */
 export function getPublishedPosts(
 	contentMarkers: BenchmarkingContentMarker[] = [],
 	siteURL: string
-): PublishedPost[] {
-	return contentMarkers.flatMap( ( { date, posts } ) =>
-		posts.map( ( { title, url } ) => ( {
+): PublishedPostsGroup[] {
+	return contentMarkers.map(
+		( { date, startDate, endDate, postCount, posts } ) => ( {
 			date,
-			title,
-			url: getFullURL( siteURL, url ),
-		} ) )
+			startDate,
+			endDate,
+			postCount,
+			posts: posts.map( ( post ) => ( {
+				date: post.date,
+				title: post.title,
+				url: getFullURL( siteURL, post.url ),
+			} ) ),
+		} )
 	);
 }
 
@@ -893,25 +975,43 @@ export function getPlaceholderDailyTraffic(
 }
 
 /**
- * Gets the posts the design marks, for the stories and tests of the Typical
- * Traffic Overview chart.
+ * Gets the groups of posts the design marks, for the stories and tests of the
+ * Typical Traffic Overview chart.
  *
  * @since n.e.x.t
+ * @since n.e.x.t Returns days with posts, the first of them a day with more posts than it names.
+ * @since n.e.x.t Returns groups of days with posts, the first of them a group of three days with more posts than it names.
  *
  * @param {Array.<Object>} [dailyTraffic] Optional. The visits on each day, oldest first.
- * @return {Array.<Object>} Three posts on days of the daily traffic, or none when it has no days.
+ * @return {Array.<Object>} Three groups of days of the daily traffic with posts, or none when it has no days.
  */
 export function getPlaceholderPublishedPosts(
 	dailyTraffic: BenchmarkingDailyTrafficRow[] = []
-): PublishedPost[] {
+): PublishedPostsGroup[] {
 	if ( ! dailyTraffic.length ) {
 		return [];
 	}
 
-	return PLACEHOLDER_POSTS.map( ( { position, title } ) => ( {
-		date: dailyTraffic[
-			Math.round( position * ( dailyTraffic.length - 1 ) )
-		].date,
-		title,
-	} ) );
+	const lastIndex = dailyTraffic.length - 1;
+
+	return PLACEHOLDER_POSTS.map( ( { position, postCount, posts } ) => {
+		const dotIndex = Math.round( position * lastIndex );
+
+		// A post after the last plotted day takes the last day.
+		function getDate( dayOffset: number ) {
+			return dailyTraffic[ Math.min( dotIndex + dayOffset, lastIndex ) ]
+				.date;
+		}
+
+		return {
+			date: getDate( 0 ),
+			startDate: getDate( 0 ),
+			endDate: getDate( posts[ posts.length - 1 ].dayOffset ),
+			postCount,
+			posts: posts.map( ( { dayOffset, title } ) => ( {
+				date: getDate( dayOffset ),
+				title,
+			} ) ),
+		};
+	} );
 }

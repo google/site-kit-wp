@@ -524,7 +524,7 @@ class Response_BuilderTest extends TestCase {
 			),
 		);
 
-		$response = $this->builder->build( '2026-08-19', '2026-09-15' );
+		$contextual_data = $this->get_contextual_data();
 
 		$this->assertSame(
 			array(
@@ -536,7 +536,7 @@ class Response_BuilderTest extends TestCase {
 			$this->get_requested_dimensions(),
 			'The `build()` method should ask for the content report when `availableCustomDimensions` lists the post date, even though Site Kit has not recorded that it has data.'
 		);
-		$this->assertSame( array( '2026-09-01' ), array_column( $response['contentMarkers'], 'date' ), 'The response should mark the post of the content report.' );
+		$this->assertSame( array( '/how-to-plant-garlic/' ), array_column( $contextual_data['content'], 'url' ), 'The content report should give its post to the rows the insight is written from.' );
 	}
 
 	public function test_build__does_not_ask_for_the_content_report_when_the_property_does_not_have_the_post_date_dimension() {
@@ -1584,19 +1584,88 @@ class Response_BuilderTest extends TestCase {
 		$this->assertSame( 0, $this->get_contextual_data()['content'][0]['publishedDaysAgo'], 'A post dated `2026-09-16` should be reported as published 0 days before `2026-09-15`.' );
 	}
 
-	public function test_build__marks_the_posts_of_the_content_report_published_in_the_selected_period() {
-		$this->custom_dimensions_data_available->set_data_available( 'googlesitekit_post_date' );
+	/**
+	 * Creates a post published in the selected period.
+	 *
+	 * @param string $slug      The post's slug, from which its title is made.
+	 * @param string $post_date The time the post was published, in the site's time zone, as `YYYY-MM-DD HH:MM:SS`.
+	 * @return int The post's ID.
+	 */
+	private function create_published_post( $slug, $post_date ) {
+		return $this->factory()->post->create(
+			array(
+				'post_name'   => $slug,
+				'post_title'  => ucfirst( str_replace( '-', ' ', $slug ) ),
+				'post_date'   => $post_date,
+				'post_status' => 'publish',
+			)
+		);
+	}
+
+	public function test_build__asks_for_the_visits_of_the_posts_published_in_the_selected_period() {
+		$this->set_permalink_structure( '/%postname%/' );
+
+		$this->create_published_post( 'how-to-plant-garlic', '2026-09-01 10:00:00' );
+		$this->create_published_post( 'mulching-in-autumn', '2026-09-12 08:30:00' );
+		$this->create_published_post( 'last-spring', '2026-03-01 08:30:00' );
+
+		$this->builder->build( '2026-08-19', '2026-09-15' );
+
+		$this->assertSame(
+			array(
+				$this->get_first_call_dimensions(),
+				array( array( 'pagePath' ) ),
+			),
+			$this->get_requested_dimensions(),
+			'The `build()` method should ask for the visits of the posts in a second call.'
+		);
+
+		$report_request = $this->batch_requests[1]['requests'][0];
+
+		$this->assertSame(
+			array(
+				array(
+					'endDate'   => '2026-09-15',
+					'startDate' => '2026-08-19',
+				),
+			),
+			$report_request['dateRanges'],
+			'The report should count the visits of the selected period alone.'
+		);
+		$filters = array_column( array_column( $report_request['dimensionFilter']['andGroup']['expressions'], 'filter' ), null, 'fieldName' );
+
+		$this->assertSame( array( '/how-to-plant-garlic/', '/mulching-in-autumn/' ), $filters['pagePath']['inListFilter']['values'], 'The report should ask for the paths of the posts published in the period alone.' );
+	}
+
+	public function test_build__does_not_ask_for_the_visits_of_the_posts_when_no_post_was_published_in_the_selected_period() {
+		$this->set_permalink_structure( '/%postname%/' );
+
+		$this->create_published_post( 'last-spring', '2026-03-01 08:30:00' );
+
+		$response = $this->builder->build( '2026-08-19', '2026-09-15' );
+
+		$this->assertSame( array( $this->get_first_call_dimensions() ), $this->get_requested_dimensions(), 'The `build()` method should not ask for the visits of the posts when no post was published in the period.' );
+		$this->assertSame( array(), $response['contentMarkers'], '`contentMarkers` should be empty when no post was published in the period.' );
+	}
+
+	public function test_build__marks_every_post_published_in_the_selected_period_naming_the_posts_of_a_group_with_the_most_visits() {
+		$this->set_permalink_structure( '/%postname%/' );
+
+		$this->create_published_post( 'garlic', '2026-09-01 08:00:00' );
+		$this->create_published_post( 'onions', '2026-09-01 09:00:00' );
+		$this->create_published_post( 'leeks', '2026-09-01 10:00:00' );
+		$this->create_published_post( 'shallots', '2026-09-01 11:00:00' );
+		$this->create_published_post( 'mulching-in-autumn', '2026-09-12 08:30:00' );
 
 		$this->report_rows = array(
-			'date'        => array(
+			'date'     => array(
 				array( '20260818', 388 ),
 				array( '20260915', 412 ),
 			),
-			self::CONTENT => array(
-				array( '/how-to-plant-garlic/', 'How to plant garlic', '20260901', 'date_range_0', 96 ),
-				array( '/how-to-plant-garlic/', 'How to plant garlic', '20260901', 'date_range_1', 0 ),
-				array( '/', 'Home', '20260901', 'date_range_0', 900 ),
-				array( '/last-spring/', 'Last spring', '20260301', 'date_range_0', 300 ),
+			'pagePath' => array(
+				array( '/shallots/', 96 ),
+				array( '/onions/', 40 ),
+				array( '/garlic/', 12 ),
 			),
 		);
 
@@ -1605,34 +1674,55 @@ class Response_BuilderTest extends TestCase {
 		$this->assertSame(
 			array(
 				array(
-					'date'  => '2026-09-01',
-					'posts' => array(
+					'date'      => '2026-09-01',
+					'startDate' => '2026-09-01',
+					'endDate'   => '2026-09-01',
+					'postCount' => 4,
+					'posts'     => array(
 						array(
-							'title' => 'How to plant garlic',
-							'url'   => '/how-to-plant-garlic/',
+							'date'  => '2026-09-01',
+							'title' => 'Shallots',
+							'url'   => '/shallots/',
+						),
+						array(
+							'date'  => '2026-09-01',
+							'title' => 'Onions',
+							'url'   => '/onions/',
+						),
+						array(
+							'date'  => '2026-09-01',
+							'title' => 'Garlic',
+							'url'   => '/garlic/',
+						),
+					),
+				),
+				array(
+					'date'      => '2026-09-12',
+					'startDate' => '2026-09-12',
+					'endDate'   => '2026-09-12',
+					'postCount' => 1,
+					'posts'     => array(
+						array(
+							'date'  => '2026-09-12',
+							'title' => 'Mulching in autumn',
+							'url'   => '/mulching-in-autumn/',
 						),
 					),
 				),
 			),
 			$response['contentMarkers'],
-			'`contentMarkers` should mark `/how-to-plant-garlic/` on the day it was published, and leave out the home page and the post published before the period.'
+			'`contentMarkers` should mark each group of days a post was published on, count its posts and name the 3 with the most visits, including a post without visits.'
 		);
 	}
 
-	public function test_build__marks_no_posts_when_the_property_has_no_post_date_dimension() {
-		$this->report_rows = array(
-			'date'        => array(
-				array( '20260818', 388 ),
-				array( '20260915', 412 ),
-			),
-			self::CONTENT => array(
-				array( '/how-to-plant-garlic/', 'How to plant garlic', '20260901', 'date_range_0', 96 ),
-			),
-		);
+	public function test_build__marks_the_posts_published_in_the_selected_period_without_the_post_date_dimension() {
+		$this->set_permalink_structure( '/%postname%/' );
+
+		$this->create_published_post( 'how-to-plant-garlic', '2026-09-01 10:00:00' );
 
 		$response = $this->builder->build( '2026-08-19', '2026-09-15' );
 
-		$this->assertSame( array(), $response['contentMarkers'], '`contentMarkers` should be empty when the property has no post date dimension, since the content report does not run.' );
+		$this->assertSame( array( '2026-09-01' ), array_column( $response['contentMarkers'], 'date' ), '`contentMarkers` should mark the posts the site published, whether or not the property has the post date dimension.' );
 	}
 
 	public function test_build__returns_the_same_response_when_every_report_returns_its_rows_in_reverse_order() {

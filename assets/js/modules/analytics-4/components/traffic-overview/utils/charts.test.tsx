@@ -26,6 +26,7 @@ import { DAY_IN_SECONDS, getDateString } from '@/js/util';
 import { render } from '@tests/js/test-utils';
 import { createTestRegistry, provideSiteInfo } from '@tests/js/utils';
 import {
+	PUBLISHED_POSTS_POINT_STYLE,
 	PUBLISHED_POST_POINT_STYLE,
 	getPlaceholderDailyTraffic,
 	getPlaceholderPublishedPosts,
@@ -445,10 +446,22 @@ describe( 'getTypicalTrafficChartData', () => {
 			[ new Date( 2025, 0, 16 ), 13 ],
 		] );
 		expect( days ).toEqual( [
-			{ date: new Date( 2025, 0, 13 ), visits: 55, posts: [] },
-			{ date: new Date( 2025, 0, 14 ), visits: 14, posts: [] },
-			{ date: new Date( 2025, 0, 15 ), visits: 3, posts: [] },
-			{ date: new Date( 2025, 0, 16 ), visits: 13, posts: [] },
+			{
+				date: new Date( 2025, 0, 13 ),
+				visits: 55,
+			},
+			{
+				date: new Date( 2025, 0, 14 ),
+				visits: 14,
+			},
+			{
+				date: new Date( 2025, 0, 15 ),
+				visits: 3,
+			},
+			{
+				date: new Date( 2025, 0, 16 ),
+				visits: 13,
+			},
 		] );
 		expect( hasTypicalTrafficRange ).toBe( false );
 	} );
@@ -476,7 +489,7 @@ describe( 'getTypicalTrafficChartData', () => {
 		] );
 	} );
 
-	it( 'should mark each day with a published post in a style column, once however many posts the day has', () => {
+	it( "should mark the day of each group's dot in a style column, with a bigger dot for a group with more than one post", () => {
 		const { chartData, hasPublishedPosts } = getTypicalTrafficChartData( {
 			dailyTraffic,
 			startDate: '2025-01-13',
@@ -484,10 +497,32 @@ describe( 'getTypicalTrafficChartData', () => {
 			publishedPosts: [
 				{
 					date: '2025-01-14',
-					title: 'Ice cream is good for your health',
+					startDate: '2025-01-13',
+					endDate: '2025-01-14',
+					postCount: 5,
+					posts: [
+						{
+							date: '2025-01-14',
+							title: 'Ice cream is good for your health',
+						},
+						{
+							date: '2025-01-13',
+							title: 'Eat ice cream every day',
+						},
+					],
 				},
-				{ date: '2025-01-14', title: 'Eat ice cream every day' },
-				{ date: '2025-01-16', title: 'The best ice cream shops guide' },
+				{
+					date: '2025-01-16',
+					startDate: '2025-01-16',
+					endDate: '2025-01-16',
+					postCount: 1,
+					posts: [
+						{
+							date: '2025-01-16',
+							title: 'The best ice cream shops guide',
+						},
+					],
+				},
 			],
 		} );
 
@@ -498,7 +533,7 @@ describe( 'getTypicalTrafficChartData', () => {
 		] );
 		expect( chartData.slice( 1 ) ).toEqual( [
 			[ new Date( 2025, 0, 13 ), 55, null ],
-			[ new Date( 2025, 0, 14 ), 14, PUBLISHED_POST_POINT_STYLE ],
+			[ new Date( 2025, 0, 14 ), 14, PUBLISHED_POSTS_POINT_STYLE ],
 			[ new Date( 2025, 0, 15 ), 3, null ],
 			[ new Date( 2025, 0, 16 ), 13, PUBLISHED_POST_POINT_STYLE ],
 		] );
@@ -518,7 +553,15 @@ describe( 'getTypicalTrafficChartData', () => {
 			publishedPosts: [
 				{
 					date: '2025-01-14',
-					title: 'Ice cream is good for your health',
+					startDate: '2025-01-14',
+					endDate: '2025-01-14',
+					postCount: 1,
+					posts: [
+						{
+							date: '2025-01-14',
+							title: 'Ice cream is good for your health',
+						},
+					],
 				},
 			],
 		} );
@@ -541,10 +584,18 @@ describe( 'getTypicalTrafficChartData', () => {
 		] );
 	} );
 
-	it( 'should list each plotted day with its visits, its typical range and the posts published on it', () => {
-		const post = {
+	it( 'should list each plotted day with its visits, its typical range, and the group of posts whose dot it has', () => {
+		const group = {
 			date: '2025-01-14',
-			title: 'Ice cream is good for your health',
+			startDate: '2025-01-12',
+			endDate: '2025-01-14',
+			postCount: 18,
+			posts: [
+				{
+					date: '2025-01-12',
+					title: 'Ice cream is good for your health',
+				},
+			],
 		};
 
 		const { days } = getTypicalTrafficChartData( {
@@ -556,7 +607,7 @@ describe( 'getTypicalTrafficChartData', () => {
 			] ),
 			startDate: '2025-01-13',
 			endDate: '2025-01-16',
-			publishedPosts: [ post ],
+			publishedPosts: [ group ],
 		} );
 
 		expect( days ).toEqual( [
@@ -564,30 +615,27 @@ describe( 'getTypicalTrafficChartData', () => {
 				date: new Date( 2025, 0, 13 ),
 				visits: 55,
 				typicalRange: { min: 40, max: 70 },
-				posts: [],
 			},
 			{
 				date: new Date( 2025, 0, 14 ),
 				visits: 14,
 				typicalRange: { min: 10, max: 30 },
-				posts: [ post ],
+				publishedPosts: group,
 			},
 			{
 				date: new Date( 2025, 0, 15 ),
 				visits: 3,
 				typicalRange: { min: 5, max: 20 },
-				posts: [],
 			},
 			{
 				date: new Date( 2025, 0, 16 ),
 				visits: 13,
 				typicalRange: { min: 8, max: 25 },
-				posts: [],
 			},
 		] );
 	} );
 
-	it( 'should leave out a post on a day the chart does not plot', () => {
+	it( 'should leave out a group whose dot is on a day the chart does not plot', () => {
 		const { chartData, hasPublishedPosts } = getTypicalTrafficChartData( {
 			dailyTraffic,
 			startDate: '2025-01-13',
@@ -595,7 +643,15 @@ describe( 'getTypicalTrafficChartData', () => {
 			publishedPosts: [
 				{
 					date: '2025-01-17',
-					title: 'Ice cream is good for your health',
+					startDate: '2025-01-17',
+					endDate: '2025-01-17',
+					postCount: 1,
+					posts: [
+						{
+							date: '2025-01-17',
+							title: 'Ice cream is good for your health',
+						},
+					],
 				},
 			],
 		} );
@@ -606,14 +662,18 @@ describe( 'getTypicalTrafficChartData', () => {
 } );
 
 describe( 'getPublishedPosts', () => {
-	it( "should list each post of each marker with its marker's day and its URL on the site", () => {
+	it( "should list each marker's group with its days, its post count and its posts, each with its day and its URL on the site", () => {
 		expect(
 			getPublishedPosts(
 				[
 					{
 						date: '2025-01-12',
+						startDate: '2025-01-12',
+						endDate: '2025-01-12',
+						postCount: 1,
 						posts: [
 							{
+								date: '2025-01-12',
 								title: 'Ice cream is good for your health',
 								url: '/ice-cream/',
 							},
@@ -621,12 +681,17 @@ describe( 'getPublishedPosts', () => {
 					},
 					{
 						date: '2025-01-22',
+						startDate: '2025-01-21',
+						endDate: '2025-01-23',
+						postCount: 6,
 						posts: [
 							{
+								date: '2025-01-23',
 								title: 'Eat ice cream every day',
 								url: '/every-day/',
 							},
 							{
+								date: '2025-01-22',
 								title: 'The best ice cream shops guide',
 								url: '/shops/',
 							},
@@ -638,31 +703,56 @@ describe( 'getPublishedPosts', () => {
 		).toEqual( [
 			{
 				date: '2025-01-12',
-				title: 'Ice cream is good for your health',
-				url: 'http://example.com/ice-cream/',
+				startDate: '2025-01-12',
+				endDate: '2025-01-12',
+				postCount: 1,
+				posts: [
+					{
+						date: '2025-01-12',
+						title: 'Ice cream is good for your health',
+						url: 'http://example.com/ice-cream/',
+					},
+				],
 			},
 			{
 				date: '2025-01-22',
-				title: 'Eat ice cream every day',
-				url: 'http://example.com/every-day/',
-			},
-			{
-				date: '2025-01-22',
-				title: 'The best ice cream shops guide',
-				url: 'http://example.com/shops/',
+				startDate: '2025-01-21',
+				endDate: '2025-01-23',
+				postCount: 6,
+				posts: [
+					{
+						date: '2025-01-23',
+						title: 'Eat ice cream every day',
+						url: 'http://example.com/every-day/',
+					},
+					{
+						date: '2025-01-22',
+						title: 'The best ice cream shops guide',
+						url: 'http://example.com/shops/',
+					},
+				],
 			},
 		] );
 	} );
 
 	it( "should resolve a post's path from the root of a site in a subdirectory", () => {
-		// Analytics reports the whole path, which already starts with the
+		// The response gives the whole path, which already starts with the
 		// site's subdirectory.
 		expect(
 			getPublishedPosts(
 				[
 					{
 						date: '2025-01-12',
-						posts: [ { title: 'Garlic', url: '/blog/garlic/' } ],
+						startDate: '2025-01-12',
+						endDate: '2025-01-12',
+						postCount: 1,
+						posts: [
+							{
+								date: '2025-01-12',
+								title: 'Garlic',
+								url: '/blog/garlic/',
+							},
+						],
 					},
 				],
 				'http://example.com/blog'
@@ -670,8 +760,16 @@ describe( 'getPublishedPosts', () => {
 		).toEqual( [
 			{
 				date: '2025-01-12',
-				title: 'Garlic',
-				url: 'http://example.com/blog/garlic/',
+				startDate: '2025-01-12',
+				endDate: '2025-01-12',
+				postCount: 1,
+				posts: [
+					{
+						date: '2025-01-12',
+						title: 'Garlic',
+						url: 'http://example.com/blog/garlic/',
+					},
+				],
 			},
 		] );
 	} );
@@ -926,16 +1024,67 @@ describe( 'getPlaceholderDailyTraffic', () => {
 } );
 
 describe( 'getPlaceholderPublishedPosts', () => {
-	it( 'should place three posts 12%, 48% and 75% of the way through the days of the daily traffic', () => {
-		// 28 days, from `2025-01-10` to `2025-02-06`, put the posts on the
+	it( 'should place the dots of three groups 12%, 48% and 75% of the way through the days of the daily traffic, the first a group of three days with more posts than it names', () => {
+		// 28 days, from `2025-01-10` to `2025-02-06`, put the dots on the
 		// days at the positions 3, 13 and 20.
 		const dailyTraffic = createDailyTraffic( Array( 28 ).fill( 10 ) );
 
 		expect( getPlaceholderPublishedPosts( dailyTraffic ) ).toEqual( [
-			{ date: '2025-01-13', title: 'Ice cream is good for your health' },
-			{ date: '2025-01-23', title: 'Eat ice cream every day' },
-			{ date: '2025-01-30', title: 'The best ice cream shops guide' },
+			{
+				date: '2025-01-13',
+				startDate: '2025-01-13',
+				endDate: '2025-01-15',
+				postCount: 18,
+				posts: [
+					{
+						date: '2025-01-13',
+						title: 'Ice cream is good for your health',
+					},
+					{
+						date: '2025-01-14',
+						title: 'The best ice cream shops guide',
+					},
+					{ date: '2025-01-15', title: 'Eat ice cream every day' },
+				],
+			},
+			{
+				date: '2025-01-23',
+				startDate: '2025-01-23',
+				endDate: '2025-01-23',
+				postCount: 1,
+				posts: [
+					{ date: '2025-01-23', title: 'Why gelato tastes richer' },
+				],
+			},
+			{
+				date: '2025-01-30',
+				startDate: '2025-01-30',
+				endDate: '2025-01-30',
+				postCount: 1,
+				posts: [
+					{
+						date: '2025-01-30',
+						title: 'Ice cream sandwiches at home',
+					},
+				],
+			},
 		] );
+	} );
+
+	it( 'should give a post after the last plotted day the last day', () => {
+		const dailyTraffic = createDailyTraffic( Array( 2 ).fill( 10 ) );
+
+		expect(
+			getPlaceholderPublishedPosts( dailyTraffic )[ 0 ]
+		).toMatchObject( {
+			date: '2025-01-10',
+			endDate: '2025-01-11',
+			posts: [
+				{ date: '2025-01-10' },
+				{ date: '2025-01-11' },
+				{ date: '2025-01-11' },
+			],
+		} );
 	} );
 
 	it( 'should give no posts without daily traffic', () => {

@@ -1124,17 +1124,16 @@ export function createBenchmarkingResponse(
 		bandReferenceDays: 364,
 		keyFactors: KEY_FACTORS,
 		steadyTraffic: false,
-		// The design's posts, each on a day of its own, at a path made from
-		// its title.
+		// The design's groups of days with posts, each post at a path made
+		// from its title.
 		contentMarkers: getPlaceholderPublishedPosts( dailyTraffic ).map(
-			( { date, title } ) => ( {
-				date,
-				posts: [
-					{
-						title,
-						url: `/${ title.toLowerCase().replace( / /g, '-' ) }/`,
-					},
-				],
+			( group ) => ( {
+				...group,
+				posts: group.posts.map( ( { date, title } ) => ( {
+					date,
+					title,
+					url: `/${ title.toLowerCase().replace( / /g, '-' ) }/`,
+				} ) ),
 			} )
 		),
 	};

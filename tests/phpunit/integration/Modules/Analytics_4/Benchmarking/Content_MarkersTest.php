@@ -28,251 +28,442 @@ class Content_MarkersTest extends TestCase {
 	public function set_up() {
 		parent::set_up();
 
+		$this->set_permalink_structure( '/%postname%/' );
+
 		$this->content_markers = new Content_Markers();
 	}
 
 	/**
-	 * Builds a `content` row.
+	 * Creates a post.
 	 *
-	 * @param string $url                The post's path.
-	 * @param int    $published_days_ago The days from the post's publication to `2026-09-15`.
-	 * @param int    $current            The post's visits in the selected period.
-	 * @param string $title              Optional. The post's title. Default is made from the path.
-	 * @return array The row.
+	 * @param string $slug      The post's slug, from which its title is made.
+	 * @param string $post_date The time the post was published, in the site's time zone, as `YYYY-MM-DD HH:MM:SS`.
+	 * @param array  $args      Optional. More arguments of the post. Default empty array.
+	 * @return int The post's ID.
 	 */
-	private function get_row( $url, $published_days_ago, $current, $title = null ) {
-		return array(
-			'url'              => $url,
-			'title'            => null === $title ? ucfirst( str_replace( '-', ' ', trim( $url, '/' ) ) ) : $title,
-			'publishedDaysAgo' => $published_days_ago,
-			'current'          => $current,
-			'previous'         => 0,
+	private function create_post( $slug, $post_date, array $args = array() ) {
+		return $this->factory()->post->create(
+			array_merge(
+				array(
+					'post_name'   => $slug,
+					'post_title'  => ucfirst( str_replace( '-', ' ', $slug ) ),
+					'post_date'   => $post_date,
+					'post_status' => 'publish',
+				),
+				$args
+			)
 		);
 	}
 
-	public function test_build__marks_the_day_of_each_post_published_in_the_period_oldest_first() {
-		$markers = $this->content_markers->build(
-			array(
-				$this->get_row( '/mulching-in-autumn/', 3, 40 ),
-				$this->get_row( '/how-to-plant-garlic/', 14, 96 ),
-			),
-			'2026-08-19',
-			'2026-09-15'
+	/**
+	 * Builds a post as `get_published_posts()` returns it.
+	 *
+	 * @param string      $slug The post's slug, from which its title and its path are made.
+	 * @param string      $date The day the post was published, as `YYYY-MM-DD`.
+	 * @param string|null $path Optional. The post's page path. Default is made from the slug.
+	 * @return array The post.
+	 */
+	private function get_post( $slug, $date, $path = '' ) {
+		return array(
+			'date'     => $date,
+			'title'    => ucfirst( str_replace( '-', ' ', $slug ) ),
+			'url'      => "/{$slug}/",
+			'pagePath' => '' === $path ? "/{$slug}/" : $path,
 		);
+	}
+
+	public function test_get_published_posts__lists_the_posts_published_in_the_period_earliest_first() {
+		$this->create_post( 'mulching-in-autumn', '2026-09-12 08:30:00' );
+		$this->create_post( 'how-to-plant-garlic', '2026-09-01 10:00:00' );
+		$this->create_post( 'first-day', '2026-08-19 00:00:00' );
+		$this->create_post( 'last-day', '2026-09-15 23:59:59' );
 
 		$this->assertSame(
 			array(
 				array(
-					'date'  => '2026-09-01',
-					'posts' => array(
+					'date'     => '2026-08-19',
+					'title'    => 'First day',
+					'url'      => '/first-day/',
+					'pagePath' => '/first-day/',
+				),
+				array(
+					'date'     => '2026-09-01',
+					'title'    => 'How to plant garlic',
+					'url'      => '/how-to-plant-garlic/',
+					'pagePath' => '/how-to-plant-garlic/',
+				),
+				array(
+					'date'     => '2026-09-12',
+					'title'    => 'Mulching in autumn',
+					'url'      => '/mulching-in-autumn/',
+					'pagePath' => '/mulching-in-autumn/',
+				),
+				array(
+					'date'     => '2026-09-15',
+					'title'    => 'Last day',
+					'url'      => '/last-day/',
+					'pagePath' => '/last-day/',
+				),
+			),
+			$this->content_markers->get_published_posts( '2026-08-19', '2026-09-15' ),
+			'The method should list every post published from the start of the first day to the end of the last day, earliest first.'
+		);
+	}
+
+	public function test_get_published_posts__lists_the_posts_of_every_batch_earliest_first() {
+		$post_count = Content_Markers::BATCH_SIZE + 1;
+		$first_time = strtotime( '2026-08-19 00:00:00' );
+
+		// The latest post is created first, so the order of the posts' IDs
+		// isn't the order they were published in.
+		for ( $position = $post_count - 1; $position >= 0; $position-- ) {
+			$this->create_post( "post-{$position}", gmdate( 'Y-m-d H:i:s', $first_time + $position * HOUR_IN_SECONDS ) );
+		}
+
+		$this->assertSame(
+			array_map( fn( $position ) => "/post-{$position}/", range( 0, $post_count - 1 ) ),
+			array_column( $this->content_markers->get_published_posts( '2026-08-19', '2026-09-15' ), 'url' ),
+			'The method should list the posts of every batch, earliest first.'
+		);
+	}
+
+	public function test_get_published_posts__lists_a_permalink_with_the_post_category() {
+		$this->set_permalink_structure( '/%category%/%postname%/' );
+
+		$category_id = $this->factory()->category->create( array( 'slug' => 'vegetables' ) );
+
+		$this->create_post( 'how-to-plant-garlic', '2026-09-01 10:00:00', array( 'post_category' => array( $category_id ) ) );
+
+		$this->assertSame(
+			array( '/vegetables/how-to-plant-garlic/' ),
+			array_column( $this->content_markers->get_published_posts( '2026-08-19', '2026-09-15' ), 'url' ),
+			'The method should list the permalink with the category of the post.'
+		);
+	}
+
+	public function test_get_published_posts__does_not_list_a_post_outside_the_period_or_one_that_is_not_a_published_post() {
+		$this->create_post( 'before-the-period', '2026-08-18 23:59:59' );
+		$this->create_post( 'after-the-period', '2026-09-16 00:00:00' );
+		$this->create_post( 'a-draft', '2026-09-01 10:00:00', array( 'post_status' => 'draft' ) );
+		$this->create_post( 'a-private-post', '2026-09-01 10:00:00', array( 'post_status' => 'private' ) );
+		$this->create_post( 'a-page', '2026-09-01 10:00:00', array( 'post_type' => 'page' ) );
+		$this->create_post( 'how-to-plant-garlic', '2026-09-01 10:00:00' );
+
+		$this->assertSame(
+			array( '/how-to-plant-garlic/' ),
+			array_column( $this->content_markers->get_published_posts( '2026-08-19', '2026-09-15' ), 'url' ),
+			'The method should list only the published post of the period.'
+		);
+	}
+
+	public function test_get_published_posts__lists_the_title_as_plain_text() {
+		$this->create_post( 'garlic', '2026-09-01 10:00:00', array( 'post_title' => 'Don\'t <em>skip</em> garlic &amp; onions' ) );
+		$this->create_post( 'secret-garden', '2026-09-02 10:00:00', array( 'post_password' => 'secret' ) );
+
+		$this->assertSame(
+			array( 'Don’t skip garlic & onions', 'Secret garden' ),
+			array_column( $this->content_markers->get_published_posts( '2026-08-19', '2026-09-15' ), 'title' ),
+			'The method should list each title without HTML, without encoded characters and without the `Protected:` prefix of a post with a password.'
+		);
+	}
+
+	public function test_get_published_posts__names_a_post_without_a_title_by_its_path() {
+		$this->create_post( 'untitled', '2026-09-01 10:00:00', array( 'post_title' => '' ) );
+
+		$this->assertSame(
+			'/untitled/',
+			$this->content_markers->get_published_posts( '2026-08-19', '2026-09-15' )[0]['title'],
+			'The method should name a post without a title by its path.'
+		);
+	}
+
+	public function test_get_published_posts__lists_no_page_path_for_a_permalink_with_a_query_string() {
+		$this->set_permalink_structure( '' );
+
+		$post_id = $this->create_post( 'how-to-plant-garlic', '2026-09-01 10:00:00' );
+
+		$this->assertSame(
+			array(
+				array(
+					'date'     => '2026-09-01',
+					'title'    => 'How to plant garlic',
+					'url'      => "/?p={$post_id}",
+					'pagePath' => null,
+				),
+			),
+			$this->content_markers->get_published_posts( '2026-08-19', '2026-09-15' ),
+			'The method should list no page path for a plain permalink, since Analytics reports every such post under the path `/`.'
+		);
+	}
+
+	public function test_get_page_paths__lists_each_page_path_once_without_the_posts_that_have_none() {
+		$this->assertSame(
+			array( '/how-to-plant-garlic/', '/mulching-in-autumn/' ),
+			Content_Markers::get_page_paths(
+				array(
+					$this->get_post( 'how-to-plant-garlic', '2026-09-01' ),
+					$this->get_post( 'plain', '2026-09-01', null ),
+					$this->get_post( 'mulching-in-autumn', '2026-09-12' ),
+					$this->get_post( 'how-to-plant-garlic', '2026-09-12' ),
+				)
+			),
+			'The method should list each page path once, and leave out a post without one.'
+		);
+	}
+
+	/**
+	 * Builds the markers of the posts for the 28-day period from `2026-08-19`
+	 * to `2026-09-15`, whose groups are 3 days long, from `2026-08-19`.
+	 *
+	 * @param array $posts          The posts, as `get_published_posts()` returns them.
+	 * @param array $visits_by_path Optional. The visits of each page, keyed by page path. Default empty array.
+	 * @return array The markers.
+	 */
+	private function build_markers( array $posts, array $visits_by_path = array() ) {
+		return $this->content_markers->build( $posts, $visits_by_path, '2026-08-19', '2026-09-15' );
+	}
+
+	/**
+	 * @dataProvider data_group_days
+	 *
+	 * @param int $period_days The number of days in the period.
+	 * @param int $expected    The expected number of days of a group.
+	 */
+	public function test_get_group_days( $period_days, $expected ) {
+		$this->assertSame(
+			$expected,
+			Content_Markers::get_group_days( $period_days ),
+			"A period of {$period_days} days should have groups of {$expected} days, so it has at most 10 groups."
+		);
+	}
+
+	public function data_group_days() {
+		return array(
+			'1 day'   => array( 1, 1 ),
+			'7 days'  => array( 7, 1 ),
+			'10 days' => array( 10, 1 ),
+			'11 days' => array( 11, 2 ),
+			'14 days' => array( 14, 2 ),
+			'28 days' => array( 28, 3 ),
+			'90 days' => array( 90, 9 ),
+		);
+	}
+
+	public function test_build__marks_the_group_of_each_post_published_in_the_period_oldest_first() {
+		$this->assertSame(
+			array(
+				array(
+					'date'      => '2026-09-01',
+					'startDate' => '2026-09-01',
+					'endDate'   => '2026-09-01',
+					'postCount' => 1,
+					'posts'     => array(
 						array(
+							'date'  => '2026-09-01',
 							'title' => 'How to plant garlic',
 							'url'   => '/how-to-plant-garlic/',
 						),
 					),
 				),
 				array(
-					'date'  => '2026-09-12',
-					'posts' => array(
+					'date'      => '2026-09-12',
+					'startDate' => '2026-09-12',
+					'endDate'   => '2026-09-12',
+					'postCount' => 1,
+					'posts'     => array(
 						array(
+							'date'  => '2026-09-12',
 							'title' => 'Mulching in autumn',
 							'url'   => '/mulching-in-autumn/',
 						),
 					),
 				),
 			),
-			$markers,
-			'Each post should be marked on the day it was published, counted back from `2026-09-15`, with the oldest day first.'
+			$this->build_markers(
+				array(
+					$this->get_post( 'how-to-plant-garlic', '2026-09-01' ),
+					$this->get_post( 'mulching-in-autumn', '2026-09-12' ),
+				),
+				array(
+					'/how-to-plant-garlic/' => 96,
+				)
+			),
+			'The method should mark the group of every post, oldest first, including a post without visits.'
 		);
 	}
 
-	public function test_build__marks_posts_published_on_the_first_and_the_last_day_of_the_period() {
+	public function test_build__groups_the_posts_of_the_days_of_a_group_from_the_first_day_of_the_period() {
+		$markers = $this->build_markers(
+			array(
+				// The groups from `2026-08-19` are 3 days long, so `2026-08-30`
+				// ends one group and `2026-08-31` starts the next.
+				$this->get_post( 'garlic', '2026-08-30' ),
+				$this->get_post( 'onions', '2026-08-31' ),
+				$this->get_post( 'leeks', '2026-09-01' ),
+				$this->get_post( 'chives', '2026-09-02' ),
+				$this->get_post( 'shallots', '2026-09-03' ),
+			)
+		);
+
+		$this->assertSame(
+			array(
+				array( '/garlic/' ),
+				array( '/onions/', '/leeks/', '/chives/' ),
+				array( '/shallots/' ),
+			),
+			array_map( fn( $marker ) => array_column( $marker['posts'], 'url' ), $markers ),
+			'The method should mark the posts of the same 3 days of the period together.'
+		);
+		$this->assertSame(
+			array(
+				array( '2026-08-30', '2026-08-30' ),
+				array( '2026-08-31', '2026-09-02' ),
+				array( '2026-09-03', '2026-09-03' ),
+			),
+			array_map( fn( $marker ) => array( $marker['startDate'], $marker['endDate'] ), $markers ),
+			'Each marker should span the first and the last day its posts were published on.'
+		);
+	}
+
+	public function test_build__marks_each_day_of_a_7_day_period_apart() {
 		$markers = $this->content_markers->build(
 			array(
-				$this->get_row( '/first-day/', 27, 10 ),
-				$this->get_row( '/last-day/', 0, 10 ),
+				$this->get_post( 'garlic', '2026-09-10' ),
+				$this->get_post( 'onions', '2026-09-11' ),
 			),
-			'2026-08-19',
+			array(),
+			'2026-09-09',
 			'2026-09-15'
 		);
 
 		$this->assertSame(
-			array( '2026-08-19', '2026-09-15' ),
+			array( '2026-09-10', '2026-09-11' ),
 			array_column( $markers, 'date' ),
-			'A post published on the first day, 27 days before the last, and a post published on the last day should both be marked.'
+			'The method should mark each day of a 7-day period apart.'
 		);
 	}
 
-	public function test_build__does_not_mark_a_post_published_before_the_period() {
-		$markers = $this->content_markers->build(
+	public function test_build__places_the_dot_on_the_day_of_the_group_with_the_most_posts() {
+		$markers = $this->build_markers(
 			array(
-				// 28 days before `2026-09-15` is `2026-08-18`, the day before the
-				// period starts.
-				$this->get_row( '/day-before/', 28, 500 ),
-				$this->get_row( '/last-year/', 400, 900 ),
-			),
-			'2026-08-19',
-			'2026-09-15'
+				$this->get_post( 'garlic', '2026-08-31' ),
+				$this->get_post( 'onions', '2026-09-01' ),
+				$this->get_post( 'leeks', '2026-09-02' ),
+				$this->get_post( 'chives', '2026-09-02' ),
+			)
 		);
 
-		$this->assertSame( array(), $markers, 'A post published before the first day of the period should not be marked, however many visits it had.' );
+		$this->assertSame( '2026-09-02', $markers[0]['date'], 'The dot should sit on the day of the group with the most posts.' );
 	}
 
-	public function test_build__does_not_mark_a_post_without_visits_in_the_period() {
-		$markers = $this->content_markers->build(
-			array( $this->get_row( '/no-visits/', 3, 0 ) ),
-			'2026-08-19',
-			'2026-09-15'
-		);
-
-		$this->assertSame( array(), $markers, 'A post with no visits in the selected period should not be marked.' );
-	}
-
-	/**
-	 * @dataProvider data_home_page_paths
-	 *
-	 * @param string $url A path the service reads as the home page.
-	 */
-	public function test_build__does_not_mark_the_home_page( $url ) {
-		$markers = $this->content_markers->build(
-			array( $this->get_row( $url, 3, 900, 'Home' ) ),
-			'2026-08-19',
-			'2026-09-15'
-		);
-
-		$this->assertSame( array(), $markers, "The home page, `$url`, should not be marked even when Analytics reports a post date for it." );
-	}
-
-	public function data_home_page_paths() {
-		return array(
-			'the root'                  => array( '/' ),
-			'the index file'            => array( '/index.php' ),
-			'home in another case'      => array( '/Home/' ),
-			'a full URL of the root'    => array( 'https://example.com/' ),
-			'the index file as an HTML' => array( '/index.html' ),
-		);
-	}
-
-	public function test_build__keeps_the_10_posts_with_the_most_visits() {
-		$rows = array();
-
-		// Twelve posts, one a day, the newest with the most visits.
-		for ( $days_ago = 0; $days_ago < 12; $days_ago++ ) {
-			$rows[] = $this->get_row( "/post-$days_ago/", $days_ago, 100 - $days_ago );
-		}
-
-		$markers = $this->content_markers->build( $rows, '2026-08-19', '2026-09-15' );
-
-		$this->assertSame(
-			array( '/post-9/', '/post-8/', '/post-7/', '/post-6/', '/post-5/', '/post-4/', '/post-3/', '/post-2/', '/post-1/', '/post-0/' ),
-			array_map( fn( $marker ) => $marker['posts'][0]['url'], $markers ),
-			'The 10 posts with the most visits should be marked, and the 2 with the fewest, `/post-10/` and `/post-11/`, left out.'
-		);
-	}
-
-	public function test_build__breaks_a_tie_in_visits_by_path() {
-		$rows = array();
-
-		// Twelve posts with the same visits, one a day, `/post-00/` the oldest.
-		for ( $post = 11; $post >= 0; $post-- ) {
-			$rows[] = $this->get_row( sprintf( '/post-%02d/', $post ), 11 - $post, 50 );
-		}
-
-		$markers = $this->content_markers->build( $rows, '2026-08-19', '2026-09-15' );
-
-		$this->assertSame(
-			array( '/post-00/', '/post-01/', '/post-02/', '/post-03/', '/post-04/', '/post-05/', '/post-06/', '/post-07/', '/post-08/', '/post-09/' ),
-			array_map( fn( $marker ) => $marker['posts'][0]['url'], $markers ),
-			'Among posts with the same visits, the first 10 by path should be kept, and the last 2 by path, `/post-10/` and `/post-11/`, left out, though they are the newest.'
-		);
-	}
-
-	public function test_build__puts_the_posts_of_one_day_in_one_marker_most_visited_first() {
-		$markers = $this->content_markers->build(
+	public function test_build__places_the_dot_on_the_earliest_of_the_days_with_the_most_posts() {
+		$markers = $this->build_markers(
 			array(
-				$this->get_row( '/storing-garlic/', 14, 30 ),
-				$this->get_row( '/mulching-in-autumn/', 3, 40 ),
-				$this->get_row( '/how-to-plant-garlic/', 14, 96 ),
-			),
-			'2026-08-19',
-			'2026-09-15'
+				$this->get_post( 'garlic', '2026-08-31' ),
+				$this->get_post( 'onions', '2026-09-01' ),
+				$this->get_post( 'leeks', '2026-09-01' ),
+				$this->get_post( 'chives', '2026-09-02' ),
+				$this->get_post( 'shallots', '2026-09-02' ),
+			)
 		);
 
-		$this->assertCount( 2, $markers, 'The two posts of `2026-09-01` should share one marker.' );
-		$this->assertSame( '2026-09-01', $markers[0]['date'], 'The shared marker should be on `2026-09-01`.' );
+		$this->assertSame( '2026-09-01', $markers[0]['date'], 'The dot should sit on the earliest of the days with the most posts.' );
+	}
+
+	public function test_build__names_the_3_posts_of_a_group_with_the_most_visits_and_counts_every_post_of_the_group() {
+		$markers = $this->build_markers(
+			array(
+				$this->get_post( 'garlic', '2026-08-31' ),
+				$this->get_post( 'onions', '2026-08-31' ),
+				$this->get_post( 'leeks', '2026-09-01' ),
+				$this->get_post( 'shallots', '2026-09-02' ),
+				$this->get_post( 'chives', '2026-09-02' ),
+			),
+			array(
+				'/garlic/'   => 12,
+				'/onions/'   => 40,
+				'/leeks/'    => 3,
+				'/shallots/' => 96,
+				'/chives/'   => 20,
+			)
+		);
+
 		$this->assertSame(
-			array( '/how-to-plant-garlic/', '/storing-garlic/' ),
+			array(
+				array(
+					'date'      => '2026-08-31',
+					'startDate' => '2026-08-31',
+					'endDate'   => '2026-09-02',
+					'postCount' => 5,
+					'posts'     => array(
+						array(
+							'date'  => '2026-09-02',
+							'title' => 'Shallots',
+							'url'   => '/shallots/',
+						),
+						array(
+							'date'  => '2026-08-31',
+							'title' => 'Onions',
+							'url'   => '/onions/',
+						),
+						array(
+							'date'  => '2026-09-02',
+							'title' => 'Chives',
+							'url'   => '/chives/',
+						),
+					),
+				),
+			),
+			$markers,
+			'The marker should name the 3 posts of the group with the most visits, most visited first, each with its day, and count all 5 posts.'
+		);
+	}
+
+	public function test_build__names_the_posts_without_visits_after_the_posts_with_visits_in_the_order_they_were_published() {
+		$markers = $this->build_markers(
+			array(
+				$this->get_post( 'garlic', '2026-09-01' ),
+				$this->get_post( 'onions', '2026-09-01' ),
+				$this->get_post( 'plain', '2026-09-01', null ),
+				$this->get_post( 'leeks', '2026-09-01' ),
+			),
+			array(
+				'/leeks/' => 7,
+				// A post without a page path never takes the visits of a page.
+				'/'       => 900,
+			)
+		);
+
+		$this->assertSame(
+			array( '/leeks/', '/garlic/', '/onions/' ),
 			array_column( $markers[0]['posts'], 'url' ),
-			'The posts of one day should be listed with the most visited first.'
+			'The marker should name the post with visits first, then the posts without visits in the order they were published.'
 		);
+		$this->assertSame( 4, $markers[0]['postCount'], 'The marker should count every post of the group.' );
 	}
 
-	public function test_build__names_the_2_most_visited_posts_of_a_day() {
-		$markers = $this->content_markers->build(
-			array(
-				$this->get_row( '/storing-garlic/', 14, 30 ),
-				$this->get_row( '/garlic-varieties/', 14, 12 ),
-				$this->get_row( '/how-to-plant-garlic/', 14, 96 ),
-			),
-			'2026-08-19',
-			'2026-09-15'
-		);
-
+	public function test_build__leaves_out_a_post_outside_the_period() {
 		$this->assertSame(
-			array( '/how-to-plant-garlic/', '/storing-garlic/' ),
-			array_column( $markers[0]['posts'], 'url' ),
-			'The marker of a day with three posts should name its 2 most visited posts, most visited first, and leave out `/garlic-varieties/`.'
+			array( '2026-09-15' ),
+			array_column(
+				$this->build_markers(
+					array(
+						$this->get_post( 'garlic', '2026-08-18' ),
+						$this->get_post( 'onions', '2026-09-15' ),
+						$this->get_post( 'leeks', '2026-09-16' ),
+					)
+				),
+				'date'
+			),
+			'The method should mark only the post published in the period.'
 		);
 	}
 
-	public function test_build__does_not_mark_the_next_post_of_the_ranking_for_a_post_a_day_leaves_out() {
-		// Three of the 10 most visited posts, all published on `2026-09-01`.
-		$rows = array(
-			$this->get_row( '/garlic-1/', 14, 100 ),
-			$this->get_row( '/garlic-2/', 14, 99 ),
-			$this->get_row( '/garlic-3/', 14, 98 ),
+	public function test_build__marks_nothing_without_posts() {
+		$this->assertSame(
+			array(),
+			$this->build_markers( array(), array( '/how-to-plant-garlic/' => 96 ) ),
+			'The method should return no marker when no post was published in the period.'
 		);
-
-		// The other seven of the 10, one a day.
-		for ( $days_ago = 0; $days_ago < 7; $days_ago++ ) {
-			$rows[] = $this->get_row( "/post-$days_ago/", $days_ago, 50 );
-		}
-
-		// The 11th most visited post.
-		$rows[] = $this->get_row( '/eleventh/', 20, 10 );
-
-		$markers = $this->content_markers->build( $rows, '2026-08-19', '2026-09-15' );
-		$urls    = array_merge( ...array_map( fn( $marker ) => array_column( $marker['posts'], 'url' ), $markers ) );
-
-		$this->assertCount( 9, $urls, 'The markers should name 9 posts: the 10 most visited, less the third of `2026-09-01`.' );
-		$this->assertNotContains( '/eleventh/', $urls, 'The 11th most visited post should not be marked in place of the post `2026-09-01` leaves out.' );
-	}
-
-	/**
-	 * @dataProvider data_placeholder_titles
-	 *
-	 * @param string $title A title that names no post.
-	 */
-	public function test_build__gives_a_post_without_a_title_its_path_as_its_title( $title ) {
-		$markers = $this->content_markers->build(
-			array( $this->get_row( '/how-to-plant-garlic/', 3, 40, $title ) ),
-			'2026-08-19',
-			'2026-09-15'
-		);
-
-		$this->assertSame( '/how-to-plant-garlic/', $markers[0]['posts'][0]['title'], 'A post whose title is a placeholder should take its path as its title.' );
-	}
-
-	public function data_placeholder_titles() {
-		return array(
-			'an empty title'     => array( '' ),
-			'a blank title'      => array( '  ' ),
-			'`(not set)`'        => array( '(not set)' ),
-			'another in-bracket' => array( '(other)' ),
-		);
-	}
-
-	public function test_build__marks_nothing_without_content_rows() {
-		$this->assertSame( array(), $this->content_markers->build( array(), '2026-08-19', '2026-09-15' ), 'With no content rows, there should be no markers.' );
 	}
 }

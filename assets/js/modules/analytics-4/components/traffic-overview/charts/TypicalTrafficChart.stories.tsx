@@ -27,7 +27,7 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { addTypicalTrafficRange } from '@/js/modules/analytics-4/components/traffic-overview/test-utils';
 import {
-	PublishedPost,
+	PublishedPostsGroup,
 	getPlaceholderDailyTraffic,
 	getPlaceholderPublishedPosts,
 } from '@/js/modules/analytics-4/components/traffic-overview/utils';
@@ -41,11 +41,17 @@ import TypicalTrafficChart from './TypicalTrafficChart';
 
 const dailyTraffic = getPlaceholderDailyTraffic( '2025-01-09', '2025-02-05' );
 
-// Each post has a URL, so its tooltip links to the Site Kit dashboard for it.
+// Each post has a URL, so its title in the tooltip links to the Site Kit
+// dashboard for it.
 const postsWithURLs = getPlaceholderPublishedPosts( dailyTraffic ).map(
-	( post, index ) => ( {
-		...post,
-		url: `http://example.com/post-${ index + 1 }/`,
+	( group, groupIndex ) => ( {
+		...group,
+		posts: group.posts.map( ( post, postIndex ) => ( {
+			...post,
+			url: `http://example.com/post-${ groupIndex + 1 }-${
+				postIndex + 1
+			}/`,
+		} ) ),
 	} )
 );
 
@@ -81,8 +87,8 @@ interface TypicalTrafficChartStoryProps {
 	dailyTraffic: BenchmarkingDailyTrafficRow[];
 	/** Sets the registry state before the story renders. */
 	setupRegistry: ( registry: WPDataRegistry ) => void;
-	/** The posts published in the range. */
-	publishedPosts?: PublishedPost[];
+	/** The groups of days of the range that posts were published on. */
+	publishedPosts?: PublishedPostsGroup[];
 	/** The number of days of traffic the band is fitted on, which its tooltip names in weeks. */
 	bandReferenceDays?: number;
 }
@@ -143,9 +149,10 @@ TypicalTrafficRangeAndPublishedPosts.args = {
 };
 
 /**
- * The pointer is on the day of a published post, so a tooltip over the post's
- * dot shows its title, the day it was published, and a link to the Site Kit
- * dashboard for it.
+ * The pointer is on the dot of a group of three days with 18 published posts,
+ * which shows the count. A tooltip over the dot counts the posts, names the 3
+ * with the most visits, each with the day it was published on and a link to
+ * the Site Kit dashboard for it, and says how many more there are.
  */
 export const PublishedPostTooltip = Template.bind(
 	{}
@@ -159,7 +166,7 @@ PublishedPostTooltip.args = {
 };
 PublishedPostTooltip.scenario = {
 	readySelector: '[id^="googlesitekit-chart-"] svg',
-	// The first post's dot. The visual regression tests read the scenario from
+	// The first group's dot. The visual regression tests read the scenario from
 	// the source, so the selector must be a literal: the fill is
 	// `PUBLISHED_POST_COLOR`.
 	hoverSelector: '[id^="googlesitekit-chart-"] svg circle[fill="#a983e6"]',

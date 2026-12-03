@@ -90,12 +90,6 @@ class Response_Builder {
 	 * @since 1.190.0
 	 * @since 1.191.0 Returns `visits` in place of `visitors`, and each day's count as `visits`.
 	 * @since 1.192.0 `dailyTraffic` changed from the 395 days that end on the end date to the days of the selected period.
-	 * @since n.e.x.t Gives each day of `dailyTraffic` its expected range, and returns `availability`.
-	 * @since n.e.x.t Returns `insightRequest` with the `trafficInsights` feature.
-	 * @since n.e.x.t Returns `contentMarkers`.
-	 * @since n.e.x.t Returns `keyFactors` in place of `dimensions` and `contextualData`.
-	 * @since n.e.x.t Returns `steadyTraffic`.
-	 * @since n.e.x.t Returns `bandReferenceDays`.
 	 *
 	 * @param string $start_date The start date, as `YYYY-MM-DD`.
 	 * @param string $end_date   The end date, as `YYYY-MM-DD`.
@@ -108,14 +102,16 @@ class Response_Builder {
 	 *     @type int|null    $bandReferenceDays The number of days of traffic the band of the period's last day is fitted on, at most 365, which the band's tooltip names in weeks. Null when the period has no band.
 	 *     @type array       $keyFactors        The key factor cards, as `Key_Factors::get_cards()` returns them. Empty when `availability` has no key factors for the period: it is shorter than 7 days, the compare period starts before the site's first day with visits, since a day before it wasn't measured yet, or the site has low traffic. Also empty when nothing moved enough for a card.
 	 *     @type bool        $steadyTraffic     Whether no channel changed notably, as `Key_Factors::is_steady()` tells. The key factor cards are then the channels with the most visits, each with its share of the site's visits as `sharePct`. False when the period has no key factors.
-	 *     @type array       $contentMarkers    The posts published in the selected period that the chart marks, as `Content_Markers::build()` returns them. Empty when the property has no post date custom dimension, since the content report doesn't run then, or when the dimension has no data yet.
+	 *     @type array       $contentMarkers    The groups of days of the selected period that posts were published on, each with the day its dot sits on, the days its posts span, its post count and the posts with the most visits, as `Content_Markers::build()` returns them. Empty when no post was published in the period.
 	 *     @type array|null  $insightRequest    Only with the `trafficInsights` feature: the request the generated insight is written from, as `Insight_Request_Builder::build()` returns it, or null when there is no insight to request, which includes a period without key factors.
 	 * }
 	 */
 	public function build( $start_date, $end_date ) {
-		$report_options = new Report_Options( $start_date, $end_date );
-		$requests       = $this->get_report_requests( $report_options );
-		$reports        = $this->run_reports( $requests );
+		$content_markers = new Content_Markers();
+		$published_posts = $content_markers->get_published_posts( $start_date, $end_date );
+		$report_options  = new Report_Options( $start_date, $end_date );
+		$requests        = $this->get_report_requests( $report_options, Content_Markers::get_page_paths( $published_posts ) );
+		$reports         = $this->run_reports( $requests );
 		if ( is_wp_error( $reports ) ) {
 			return $reports;
 		}
@@ -179,8 +175,9 @@ class Response_Builder {
 			'bandReferenceDays' => null === $daily_range ? null : $daily_range['reference_days'],
 			'keyFactors'        => $key_factors,
 			'steadyTraffic'     => $steady_traffic,
-			'contentMarkers'    => ( new Content_Markers() )->build(
-				isset( $contextual_data['content'] ) ? $contextual_data['content'] : array(),
+			'contentMarkers'    => $content_markers->build(
+				$published_posts,
+				$this->get_visits_by_page_path( isset( $reports['postVisits'] ) ? $reports['postVisits'] : array() ),
 				$start_date,
 				$end_date
 			),
@@ -268,7 +265,6 @@ class Response_Builder {
 	 * passed on too.
 	 *
 	 * @since n.e.x.t
-	 * @since n.e.x.t Also returns the `channelBreakdowns`, `channelPages`, `channelCampaigns` and `searchClicks` rows.
 	 *
 	 * @param array $contextual_data The rows, keyed by contextual data key.
 	 * @return array The rows, keyed by `channels`, `devices`, `visitorMix`, `referrers`, `searchQueries`, `content`, and by the contextual data keys passed on. Each `channels`, `devices`, `visitorMix` and `referrers` row has `label`, `current` and `previous`.
@@ -310,15 +306,16 @@ class Response_Builder {
 	 *
 	 * The content report counts visits by the post date custom dimension, so it
 	 * runs only when the property has the dimension. See `has_custom_dimension()`.
+	 * The report of the posts' visits runs only when a post published in the
+	 * period has a page path to ask for.
 	 *
 	 * @since 1.190.0
-	 * @since n.e.x.t Runs the content report when the property has the post date dimension, whether or not Site Kit has recorded that it has data.
-	 * @since n.e.x.t Runs the four channel breakdowns in place of the channel, device, visitor mix and referrer reports, and no categories report.
 	 *
-	 * @param Report_Options $report_options The report options for the selected period.
-	 * @return array Report request options, keyed by `dailyTraffic` or by contextual data key, such as `channelBreakdowns`. The daily series is first.
+	 * @param Report_Options $report_options  The report options for the selected period.
+	 * @param string[]       $post_page_paths The page paths of the posts published in the selected period.
+	 * @return array Report request options, keyed by `dailyTraffic`, by `postVisits` or by contextual data key, such as `channelBreakdowns`. The daily series is first.
 	 */
-	private function get_report_requests( Report_Options $report_options ) {
+	private function get_report_requests( Report_Options $report_options, array $post_page_paths ) {
 		$requests = array(
 			'dailyTraffic'      => $report_options->get_daily_series_options(),
 			'channelBreakdowns' => $report_options->get_channel_breakdowns_options(),
@@ -331,7 +328,31 @@ class Response_Builder {
 			$requests['content'] = $report_options->get_content_options();
 		}
 
+		if ( ! empty( $post_page_paths ) ) {
+			$requests['postVisits'] = $report_options->get_post_visits_options( $post_page_paths );
+		}
+
 		return $requests;
+	}
+
+	/**
+	 * Gets the visits of each page of the report of the posts' visits.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param array $report_rows The rows of the report, each with the page path as its one value.
+	 * @return array The visits, keyed by page path.
+	 */
+	private function get_visits_by_page_path( array $report_rows ) {
+		$visits_by_path = array();
+
+		foreach ( $report_rows as $report_row ) {
+			$path = $report_row['values'][0];
+
+			$visits_by_path[ $path ] = ( $visits_by_path[ $path ] ?? 0 ) + $report_row['count'];
+		}
+
+		return $visits_by_path;
 	}
 
 	/**
@@ -652,9 +673,6 @@ class Response_Builder {
 		 * towards the key factor cards like any other row.
 		 *
 		 * @since 1.190.0
-		 * @since n.e.x.t The rows count visits in place of visitors.
-		 * @since n.e.x.t The channel breakdowns in place of the channel, device, visitor mix, referrer and category rows.
-		 * @since n.e.x.t Added `searchClicks`.
 		 *
 		 * @param array $contextual_data The rows, keyed by contextual data key.
 		 * @param array $args {

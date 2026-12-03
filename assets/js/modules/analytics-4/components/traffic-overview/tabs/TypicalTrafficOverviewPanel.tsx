@@ -210,8 +210,10 @@ const TypicalTrafficOverviewPanel: FC = () => {
 						// While the panel gathers data, the chart has no
 						// visits to plot, so it renders nothing.
 						gatheringData={ isGatheringData }
-						// The posts published in the range that brought it the
-						// most visits, as the benchmarking response ranks them.
+						// Each group of days of the range that posts were
+						// published on, with its post count and the posts that
+						// brought the range the most visits, as the
+						// benchmarking response groups and ranks them.
 						publishedPosts={
 							showKeyFactors
 								? getPublishedPosts(

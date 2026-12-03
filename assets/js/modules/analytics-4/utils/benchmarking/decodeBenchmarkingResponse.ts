@@ -464,42 +464,57 @@ function decodeKeyFactors(
 }
 
 /**
- * Decodes a post of a content marker, which travels as the positions of its
- * title and its path in the string table.
+ * Decodes a post of a content marker, which travels as its day's offset from
+ * the first plotted day, and the positions of its title and its path in the
+ * string table.
  *
  * @since n.e.x.t
+ * @since n.e.x.t Decodes the day the post was published on.
  *
- * @param {*}     post    The encoded post.
- * @param {Array} strings The response's string table.
- * @return {Object|null} The decoded post, or null when it is not a list of two positions in the string table.
+ * @param {string} firstDate The first plotted day, as `YYYY-MM-DD`.
+ * @param {*}      post      The encoded post.
+ * @param {Array}  strings   The response's string table.
+ * @return {Object|null} The decoded post, or null when it is not a day offset followed by two positions in the string table.
  */
 function decodeContentMarkerPost(
+	firstDate: string,
 	post: unknown,
 	strings: string[]
 ): BenchmarkingContentMarkerPost | null {
-	if ( ! Array.isArray( post ) || post.length !== 2 ) {
+	if (
+		! Array.isArray( post ) ||
+		post.length !== 3 ||
+		! Number.isInteger( post[ 0 ] )
+	) {
 		return null;
 	}
 
-	const title = readString( strings, post[ 0 ] );
-	const url = readString( strings, post[ 1 ] );
+	const title = readString( strings, post[ 1 ] );
+	const url = readString( strings, post[ 2 ] );
 
-	return title !== null && url !== null ? { title, url } : null;
+	return title !== null && url !== null
+		? { date: addDays( firstDate, post[ 0 ] ), title, url }
+		: null;
 }
 
 /**
- * Decodes the content markers, each of which travels as its day's offset from
- * the first plotted day, followed by its posts.
+ * Decodes the content markers, each of which travels as the offsets from the
+ * first plotted day of the day its dot sits on, then the number of posts of
+ * its group, then the offsets of the first and the last day its posts were
+ * published on, followed by the posts it names.
  *
  * The markers only label the chart, so a marker or a post that cannot be read
  * is left out rather than making the whole response unusable. So is a marker
  * whose posts are all left out, since a dot with nothing to name has nothing to
- * show.
+ * show. A group counts at least the posts its marker names, so a post that is
+ * left out still counts among the group's posts.
  *
  * @since n.e.x.t
+ * @since n.e.x.t Decodes each marker's post count after its day.
+ * @since n.e.x.t Decodes the days each marker's posts span, and the day of each post.
  *
  * @param {string} firstDate The first plotted day, as `YYYY-MM-DD`.
- * @param {Array}  markers   The encoded markers, oldest first, each as `[ dayOffset, [ title, url ], … ]`.
+ * @param {Array}  markers   The encoded markers, oldest first, each as `[ dayOffset, postCount, startDayOffset, endDayOffset, [ dayOffset, title, url ], … ]`.
  * @param {Array}  strings   The response's string table.
  * @return {Array} The decoded markers.
  */
@@ -513,22 +528,39 @@ function decodeContentMarkers(
 	}
 
 	return markers.flatMap( ( marker ) => {
-		if ( ! Array.isArray( marker ) || ! Number.isInteger( marker[ 0 ] ) ) {
+		if (
+			! Array.isArray( marker ) ||
+			marker.length < 4 ||
+			! marker.slice( 0, 4 ).every( Number.isInteger )
+		) {
 			return [];
 		}
 
-		const [ dayOffset, ...encodedPosts ] = marker;
+		const [
+			dayOffset,
+			postCount,
+			startDayOffset,
+			endDayOffset,
+			...encodedPosts
+		] = marker;
 		const posts = encodedPosts.flatMap(
-			( post ) => decodeContentMarkerPost( post, strings ) ?? []
+			( post ) =>
+				decodeContentMarkerPost( firstDate, post, strings ) ?? []
 		);
 
 		if ( ! posts.length ) {
 			return [];
 		}
 
-		// The day is counted on the calendar, so a clock change between the
-		// two days moves neither of them.
-		return { date: addDays( firstDate, dayOffset ), posts };
+		// Each day is counted on the calendar, so a clock change between two
+		// days moves neither of them.
+		return {
+			date: addDays( firstDate, dayOffset ),
+			startDate: addDays( firstDate, startDayOffset ),
+			endDate: addDays( firstDate, endDayOffset ),
+			postCount: Math.max( postCount, encodedPosts.length ),
+			posts,
+		};
 	} );
 }
 

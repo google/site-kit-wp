@@ -36,7 +36,7 @@ import VisuallyHidden from '@/js/components/VisuallyHidden';
 import { useTypicalTrafficDateRange } from '@/js/modules/analytics-4/components/traffic-overview/hooks/useTypicalTrafficDateRange';
 import {
 	PUBLISHED_POST_COLOR,
-	PublishedPost,
+	PublishedPostsGroup,
 	TYPICAL_TRAFFIC_CHART_OPTIONS,
 	getPropertyCreatedDateMarkers,
 	getPropertyCreatedMarkerDate,
@@ -49,6 +49,10 @@ import { BenchmarkingDailyTrafficRow } from '@/js/modules/analytics-4/utils/benc
 import { getPropertyCreateDate } from '@/js/modules/analytics-4/utils/property-create-date';
 import { getDateString, getLocale, numFmt } from '@/js/util';
 import PropertyCreatedScreenReaderText from './PropertyCreatedScreenReaderText';
+import PublishedPostCounts, {
+	PublishedPostCountsHandle,
+} from './PublishedPostCounts';
+import PublishedPostsScreenReaderText from './PublishedPostsScreenReaderText';
 import PublishedPostTooltip, {
 	PublishedPostTooltipHandle,
 } from './PublishedPostTooltip';
@@ -63,7 +67,7 @@ interface ChartMouseEvent {
 }
 
 /** The chart that reported a mouse event, as `GoogleChart` passes it. */
-interface ChartMouseEventContext {
+interface ChartEventContext {
 	chartWrapper: {
 		getChart: () => {
 			getChartLayoutInterface: () => {
@@ -81,8 +85,8 @@ export interface TypicalTrafficChartProps {
 	loaded?: boolean;
 	/** Whether the panel shows its gathering-data state: while the Analytics property is gathering data, or Analytics has no data for it yet. There are no visits to plot then, so once the daily traffic has arrived, the chart leaves its place empty, as tall as the chart and its legend. */
 	gatheringData?: boolean;
-	/** The posts published in the selected range. The chart marks the day of each with a dot on the line. */
-	publishedPosts?: PublishedPost[];
+	/** The groups of days of the selected range that posts were published on, each with the day its dot sits on, its post count and the posts with the most visits. The chart marks each group with a dot on the line, whose tooltip names the posts. A group with more than one post has a bigger dot, with its post count on it. */
+	publishedPosts?: PublishedPostsGroup[];
 	/** The number of days of traffic the band of the range's last day is fitted on, which the band's tooltip names in weeks. Without it, the band has no tooltip. */
 	bandReferenceDays?: number | null;
 	/** Whether the site's history reaches the same time last year, which the band's tooltip then mentions. */
@@ -120,9 +124,11 @@ const TypicalTrafficChart: FC< TypicalTrafficChartProps > = ( {
 		[]
 	);
 
-	// The tooltip keeps the hovered day in its own state: a render of the
-	// chart here would make Google Charts draw it again.
+	// The tooltip keeps the hovered group in its own state, and the counts keep
+	// the positions of the dots in theirs: a render of the chart here would
+	// make Google Charts draw it again.
 	const postTooltipRef = useRef< PublishedPostTooltipHandle >( null );
+	const postCountsRef = useRef< PublishedPostCountsHandle >( null );
 
 	// While the panel gathers data, there are no visits to plot, so the chart
 	// draws nothing, but keeps its place, as the design has it. It keeps its
@@ -210,11 +216,11 @@ const TypicalTrafficChart: FC< TypicalTrafficChartProps > = ( {
 
 	function handleChartMouseOver(
 		{ row }: ChartMouseEvent,
-		{ chartWrapper }: ChartMouseEventContext
+		{ chartWrapper }: ChartEventContext
 	) {
 		const day = row === null ? undefined : days[ row ];
 
-		if ( ! day?.posts.length ) {
+		if ( ! day?.publishedPosts?.posts.length ) {
 			postTooltipRef.current?.hide();
 			return;
 		}
@@ -222,12 +228,31 @@ const TypicalTrafficChart: FC< TypicalTrafficChartProps > = ( {
 		const chartLayout = chartWrapper.getChart().getChartLayoutInterface();
 
 		postTooltipRef.current?.show( {
-			date: day.date,
-			posts: day.posts,
+			posts: day.publishedPosts.posts,
+			postCount: day.publishedPosts.postCount,
 			x: chartLayout.getXLocation( day.date ),
 			// The line plots against the second value axis.
 			y: chartLayout.getYLocation( day.visits, 1 ),
 		} );
+	}
+
+	// Google Charts draws a dot without text on it, so once the chart is
+	// drawn, the count of each group with more than one post is placed on its
+	// dot. The chart is drawn again when its size changes, which moves the dots.
+	function handleChartReady( { chartWrapper }: ChartEventContext ) {
+		const chartLayout = chartWrapper.getChart().getChartLayoutInterface();
+
+		postCountsRef.current?.show(
+			days.flatMap( ( { date, visits, publishedPosts: group } ) =>
+				group && group.postCount > 1 && group.posts.length
+					? {
+							postCount: group.postCount,
+							x: chartLayout.getXLocation( date ),
+							y: chartLayout.getYLocation( visits, 1 ),
+					  }
+					: []
+			)
+		);
 	}
 
 	function handleChartMouseOut() {
@@ -253,61 +278,67 @@ const TypicalTrafficChart: FC< TypicalTrafficChartProps > = ( {
 				onMouseOut={
 					hasPublishedPosts ? handleChartMouseOut : undefined
 				}
+				onReady={ hasPublishedPosts ? handleChartReady : undefined }
 				options={ options }
 				width="100%"
 			>
 				{ hasPublishedPosts && (
-					<PublishedPostTooltip ref={ postTooltipRef } />
+					<Fragment>
+						<PublishedPostCounts
+							// Another range starts without counts, until the
+							// chart draws its dots.
+							key={ `${ startDate }:${ endDate }` }
+							ref={ postCountsRef }
+						/>
+						<PublishedPostTooltip ref={ postTooltipRef } />
+					</Fragment>
 				) }
 			</GoogleChart>
 			{ loaded && <TypicalChartLegend items={ legendItems } /> }
 			{ loaded &&
-				days.map( ( { date, visits, typicalRange, posts } ) => (
-					<Fragment key={ getDateString( date ) }>
-						<VisuallyHidden>
-							{ typicalRange
-								? sprintf(
-										/* translators: 1: a day, such as "January 15, 2025". 2: the visits on that day, such as "1.2K". 3: the fewest visits that are typical for that day. 4: the most visits that are typical for that day */
-										_n(
-											'%1$s: %2$s visit, typical range %3$s to %4$s',
-											'%1$s: %2$s visits, typical range %3$s to %4$s',
-											visits,
-											'google-site-kit'
-										),
-										dayFormatter.format( date ),
-										numFmt( visits ),
-										numFmt( typicalRange.min ),
-										numFmt( typicalRange.max )
-								  )
-								: sprintf(
-										/* translators: 1: a day, such as "January 15, 2025". 2: the visits on that day, such as "1.2K" */
-										_n(
-											'%1$s: %2$s visit',
-											'%1$s: %2$s visits',
-											visits,
-											'google-site-kit'
-										),
-										dayFormatter.format( date ),
-										numFmt( visits )
-								  ) }
-						</VisuallyHidden>
-						{ posts.map( ( { title }, index ) => (
-							// Keyed by position: two posts on one day can share a
-							// title, and nothing here reorders them.
-							<VisuallyHidden key={ index }>
-								{ sprintf(
-									/* translators: 1: a day, such as "January 15, 2025". 2: the title of the post published on that day */
-									__(
-										'Post published on %1$s: %2$s',
-										'google-site-kit'
-									),
-									dayFormatter.format( date ),
-									title
-								) }
+				days.map(
+					( {
+						date,
+						visits,
+						typicalRange,
+						publishedPosts: group,
+					} ) => (
+						<Fragment key={ getDateString( date ) }>
+							<VisuallyHidden>
+								{ typicalRange
+									? sprintf(
+											/* translators: 1: a day, such as "January 15, 2025". 2: the visits on that day, such as "1.2K". 3: the fewest visits that are typical for that day. 4: the most visits that are typical for that day */
+											_n(
+												'%1$s: %2$s visit, typical range %3$s to %4$s',
+												'%1$s: %2$s visits, typical range %3$s to %4$s',
+												visits,
+												'google-site-kit'
+											),
+											dayFormatter.format( date ),
+											numFmt( visits ),
+											numFmt( typicalRange.min ),
+											numFmt( typicalRange.max )
+									  )
+									: sprintf(
+											/* translators: 1: a day, such as "January 15, 2025". 2: the visits on that day, such as "1.2K" */
+											_n(
+												'%1$s: %2$s visit',
+												'%1$s: %2$s visits',
+												visits,
+												'google-site-kit'
+											),
+											dayFormatter.format( date ),
+											numFmt( visits )
+									  ) }
 							</VisuallyHidden>
-						) ) }
-					</Fragment>
-				) ) }
+							{ group && (
+								<PublishedPostsScreenReaderText
+									group={ group }
+								/>
+							) }
+						</Fragment>
+					)
+				) }
 			{ loaded && markerDate && (
 				<PropertyCreatedScreenReaderText date={ markerDate } />
 			) }

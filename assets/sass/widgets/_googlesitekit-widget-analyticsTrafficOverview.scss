@@ -364,7 +364,7 @@ $traffic-overview-column-gap: 42px;
 			filter: drop-shadow(0 0.5px 0.875px rgba(0, 0, 0, 0.04)) drop-shadow(0 1.85px 3.125px rgba(0, 0, 0, 0.19));
 			position: absolute;
 			transform: translate(-50%, -100%);
-			width: 216px;
+			width: 244px;
 			z-index: 8;
 		}
 
@@ -373,45 +373,76 @@ $traffic-overview-column-gap: 42px;
 			border-radius: 8px;
 			display: flex;
 			flex-direction: column;
-			gap: 12px;
-			padding: 12px;
+			gap: 8px;
+			padding: 12px 12px 16px;
+		}
+
+		.googlesitekit-traffic-overview__post-tooltip-heading.googlesitekit-typography,
+		.googlesitekit-traffic-overview__post-tooltip-more.googlesitekit-typography {
+			color: $c-surfaces-on-background;
+			margin: 0;
+		}
+
+		// Each post is a line with the day it was published on, then its
+		// title. The days of a group's posts can be of different widths, such
+		// as "Jun 30" and "Jul 1", so the lines share their columns, and the
+		// titles line up.
+		.googlesitekit-traffic-overview__post-tooltip-posts {
+			display: grid;
+			gap: 4px 8px;
+			grid-template-columns: max-content minmax(0, 1fr);
+			list-style: none;
+			margin: 0;
+			padding: 0;
 		}
 
 		.googlesitekit-traffic-overview__post-tooltip-post {
-			display: flex;
-			flex-direction: column;
-			gap: 2px;
-		}
-
-		// A title is cut after two lines, since an Analytics page title often
-		// ends with the site's name.
-		.googlesitekit-traffic-overview__post-tooltip-title.googlesitekit-typography {
-			-webkit-box-orient: vertical;
-			color: $c-surfaces-on-background;
-			display: -webkit-box;
-			-webkit-line-clamp: 2;
+			display: grid;
+			grid-column: 1 / -1;
+			grid-template-columns: subgrid;
 			margin: 0;
-			overflow: hidden;
-			overflow-wrap: break-word;
 		}
 
 		.googlesitekit-traffic-overview__post-tooltip-date.googlesitekit-typography {
 			color: $c-surfaces-on-background-variant;
-			margin: 0;
+			white-space: nowrap;
 		}
 
-		// The link sits 8px under the date, which the post's 2px gap leaves
-		// 6px short of. It takes the width of its text, so the space beside it
-		// isn't a link.
-		.googlesitekit-traffic-overview__post-tooltip-link {
-			@include googlesitekit-typography(body, small);
-			align-self: flex-start;
-			margin-top: 6px;
+		// A title is cut to one line, since an Analytics page title often ends
+		// with the site's name. The title of a post without a link to its
+		// details keeps the color of the text around it.
+		.googlesitekit-traffic-overview__post-tooltip-title {
+			@include googlesitekit-typography(label, small);
+			display: block;
+			min-width: 0;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		span.googlesitekit-traffic-overview__post-tooltip-title {
+			color: $c-surfaces-on-background;
 		}
 
 		.googlesitekit-traffic-overview__post-tooltip-caret {
 			display: flex;
 			justify-content: center;
+		}
+
+		// The count sits in the middle of the dot of a group with more than
+		// one post. The pointer passes through it to the dot, whose tooltip
+		// names the posts, and the post tooltip covers it.
+		.googlesitekit-traffic-overview__post-count {
+			color: $c-surfaces-surface;
+			font-family: $f-primary;
+			font-size: 11px;
+			font-weight: $fw-bold;
+			letter-spacing: 0.2px;
+			line-height: 16px;
+			pointer-events: none;
+			position: absolute;
+			transform: translate(-50%, -50%);
+			white-space: nowrap;
 		}
 
 		// The items sit side by side, 57px apart, and wrap where they don't

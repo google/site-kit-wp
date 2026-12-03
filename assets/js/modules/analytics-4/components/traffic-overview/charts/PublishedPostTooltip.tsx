@@ -34,7 +34,7 @@ import {
 	useRef,
 	useState,
 } from '@wordpress/element';
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 
 /**
  * Internal dependencies
@@ -43,51 +43,48 @@ import { Select, useSelect } from 'googlesitekit-data';
 import Link from '@/js/components/Link';
 import Typography from '@/js/components/Typography';
 import {
+	SIZE_MEDIUM,
 	SIZE_SMALL,
 	TYPE_BODY,
 	TYPE_LABEL,
 } from '@/js/components/Typography/constants';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
-import { PublishedPost } from '@/js/modules/analytics-4/components/traffic-overview/utils';
-import { getLocale } from '@/js/util';
+import {
+	PublishedPost,
+	getPublishedPostsDotRadius,
+} from '@/js/modules/analytics-4/components/traffic-overview/utils';
+import { getLocale, numFmt, stringToDate } from '@/js/util';
 import ChartTooltipCaret from '@/svg/icons/chart-tooltip-caret.svg';
 
-export interface PublishedPostTooltipDay {
-	/** The day the posts were published. */
-	date: Date;
-	/** The posts published on the day. */
+export interface PublishedPostTooltipGroup {
+	/** The posts of the group with the most visits, the most visited first, which the tooltip names, each with the day it was published on. */
 	posts: PublishedPost[];
-	/** How far the middle of the day's dot is from the left edge of the chart, in pixels. */
+	/** The number of posts of the group, which can be more than `posts` lists. */
+	postCount: number;
+	/** How far the middle of the group's dot is from the left edge of the chart, in pixels. */
 	x: number;
-	/** How far the middle of the day's dot is from the top edge of the chart, in pixels. */
+	/** How far the middle of the group's dot is from the top edge of the chart, in pixels. */
 	y: number;
 }
 
 export interface PublishedPostTooltipHandle {
-	/** Opens the tooltip over the dot of a day with published posts. */
-	show: ( day: PublishedPostTooltipDay ) => void;
+	/** Opens the tooltip over the dot of a group of days with published posts. */
+	show: ( group: PublishedPostTooltipGroup ) => void;
 	/** Closes the tooltip after a short delay, unless the pointer moves onto it first. */
 	hide: () => void;
 }
 
 /**
- * How long the tooltip stays open after the pointer leaves its day, in
+ * How long the tooltip stays open after the pointer leaves its dot, in
  * milliseconds. The pointer crosses other days on its way to the tooltip's
  * links, so the tooltip waits for it.
  */
 export const PUBLISHED_POST_TOOLTIP_HIDE_DELAY = 300;
 
-/**
- * The distance from the middle of a post's dot to the tip of the caret: the
- * dot's 8px radius and its 3px white edge.
- */
-const DOT_RADIUS = 11;
-
 const PublishedPostTooltip = forwardRef< PublishedPostTooltipHandle >(
 	( _props, ref ) => {
-		const [ day, setDay ] = useState< PublishedPostTooltipDay | null >(
-			null
-		);
+		const [ group, setGroup ] =
+			useState< PublishedPostTooltipGroup | null >( null );
 		// How far the card moves sideways from the middle of the dot to stay
 		// inside the chart, in pixels. The caret moves back by as much, so it
 		// still points at the dot.
@@ -103,7 +100,7 @@ const PublishedPostTooltip = forwardRef< PublishedPostTooltipHandle >(
 		const hide = useCallback( () => {
 			clearTimeout( hideTimeoutRef.current );
 			hideTimeoutRef.current = setTimeout(
-				() => setDay( null ),
+				() => setGroup( null ),
 				PUBLISHED_POST_TOOLTIP_HIDE_DELAY
 			);
 		}, [] );
@@ -111,9 +108,9 @@ const PublishedPostTooltip = forwardRef< PublishedPostTooltipHandle >(
 		useImperativeHandle(
 			ref,
 			() => ( {
-				show( nextDay ) {
+				show( nextGroup ) {
 					cancelHide();
-					setDay( nextDay );
+					setGroup( nextGroup );
 				},
 				hide,
 			} ),
@@ -127,20 +124,20 @@ const PublishedPostTooltip = forwardRef< PublishedPostTooltipHandle >(
 			const tooltip = tooltipRef.current;
 			const chart = tooltip?.offsetParent;
 
-			if ( ! day || ! tooltip || ! chart ) {
+			if ( ! group || ! tooltip || ! chart ) {
 				return;
 			}
 
-			const left = day.x - tooltip.offsetWidth / 2;
+			const left = group.x - tooltip.offsetWidth / 2;
 
 			setShift(
 				clamp( left, 0, chart.clientWidth - tooltip.offsetWidth ) - left
 			);
-		}, [ day ] );
+		}, [ group ] );
 
 		const detailsURLs = useSelect(
 			( select: Select ) =>
-				day?.posts.map( ( { url } ) =>
+				group?.posts.map( ( { url } ) =>
 					url
 						? select( CORE_SITE ).getAdminURL(
 								'googlesitekit-dashboard',
@@ -148,7 +145,7 @@ const PublishedPostTooltip = forwardRef< PublishedPostTooltipHandle >(
 						  )
 						: undefined
 				),
-			[ day ]
+			[ group ]
 		);
 
 		const dateFormatter = useMemo(
@@ -160,58 +157,99 @@ const PublishedPostTooltip = forwardRef< PublishedPostTooltipHandle >(
 			[]
 		);
 
-		if ( ! day ) {
+		if ( ! group ) {
 			return null;
 		}
 
-		const postedOn = sprintf(
-			/* translators: %s: the day a post was published, such as "Apr 27" */
-			__( 'posted %s', 'google-site-kit' ),
-			dateFormatter.format( day.date )
-		);
+		const morePostCount = group.postCount - group.posts.length;
 
 		return (
 			<div
 				ref={ tooltipRef }
 				className="googlesitekit-traffic-overview__post-tooltip"
-				style={ { left: day.x + shift, top: day.y - DOT_RADIUS } }
+				style={ {
+					left: group.x + shift,
+					// The tip of the caret touches the outside of the dot's edge.
+					top:
+						group.y - getPublishedPostsDotRadius( group.postCount ),
+				} }
 				onMouseEnter={ cancelHide }
 				onMouseLeave={ hide }
 			>
 				<div className="googlesitekit-traffic-overview__post-tooltip-card">
-					{ day.posts.map( ( { title }, index ) => (
-						// Keyed by position: two posts on one day can share a
-						// title, and nothing here reorders them.
-						<div
-							key={ index }
-							className="googlesitekit-traffic-overview__post-tooltip-post"
-						>
-							<Typography
-								as="p"
-								type={ TYPE_LABEL }
-								size={ SIZE_SMALL }
-								className="googlesitekit-traffic-overview__post-tooltip-title"
+					<Typography
+						as="p"
+						type={ TYPE_LABEL }
+						size={ SIZE_MEDIUM }
+						className="googlesitekit-traffic-overview__post-tooltip-heading"
+					>
+						{ sprintf(
+							/* translators: %s: the number of posts published over a few days, such as "18" */
+							_n(
+								'%s post',
+								'%s posts',
+								group.postCount,
+								'google-site-kit'
+							),
+							numFmt( group.postCount )
+						) }
+					</Typography>
+					<ul className="googlesitekit-traffic-overview__post-tooltip-posts">
+						{ group.posts.map( ( { date, title }, index ) => (
+							// Keyed by position: two posts of one group can share a
+							// title, and nothing here reorders them.
+							<li
+								key={ index }
+								className="googlesitekit-traffic-overview__post-tooltip-post"
 							>
-								{ title }
-							</Typography>
-							<Typography
-								as="p"
-								type={ TYPE_BODY }
-								size={ SIZE_SMALL }
-								className="googlesitekit-traffic-overview__post-tooltip-date"
-							>
-								{ postedOn }
-							</Typography>
-							{ detailsURLs?.[ index ] && (
-								<Link
-									className="googlesitekit-traffic-overview__post-tooltip-link"
-									href={ detailsURLs[ index ] }
+								<Typography
+									as="span"
+									type={ TYPE_BODY }
+									size={ SIZE_SMALL }
+									className="googlesitekit-traffic-overview__post-tooltip-date"
 								>
-									{ __( 'See more', 'google-site-kit' ) }
-								</Link>
+									{ dateFormatter.format(
+										stringToDate( date )
+									) }
+								</Typography>
+								{ detailsURLs?.[ index ] ? (
+									<Link
+										className="googlesitekit-traffic-overview__post-tooltip-title"
+										href={ detailsURLs[ index ] }
+										// The title is cut to one line, so hovering
+										// it shows the whole of it.
+										title={ title }
+									>
+										{ title }
+									</Link>
+								) : (
+									<Typography
+										as="span"
+										type={ TYPE_LABEL }
+										size={ SIZE_SMALL }
+										className="googlesitekit-traffic-overview__post-tooltip-title"
+										title={ title }
+									>
+										{ title }
+									</Typography>
+								) }
+							</li>
+						) ) }
+					</ul>
+					{ morePostCount > 0 && (
+						<Typography
+							as="p"
+							type={ TYPE_BODY }
+							size={ SIZE_SMALL }
+							className="googlesitekit-traffic-overview__post-tooltip-more"
+						>
+							{ sprintf(
+								/* translators: %s: the number of posts of the group that the tooltip doesn't name, such as "15" */
+								__( '+%s more', 'google-site-kit' ),
+								numFmt( morePostCount )
 							) }
-						</div>
-					) ) }
+						</Typography>
+					) }
 				</div>
 				<div
 					className="googlesitekit-traffic-overview__post-tooltip-caret"

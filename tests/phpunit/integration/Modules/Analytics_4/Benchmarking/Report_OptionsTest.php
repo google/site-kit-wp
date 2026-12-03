@@ -230,4 +230,33 @@ class Report_OptionsTest extends TestCase {
 			'The `get_content_options()` method should ask for up to 500 rows of `sessions` by `pagePath`, `pageTitle`, and `customEvent:googlesitekit_post_date`, in the selected period and the compare period, excluding the rows with no post date.'
 		);
 	}
+
+	public function test_get_post_visits_options__counts_sessions_by_the_page_path_of_each_post_in_the_selected_period() {
+		$this->assertSame(
+			array(
+				'startDate'        => '2026-08-19',
+				'endDate'          => '2026-09-15',
+				'metrics'          => array(
+					array( 'name' => 'sessions' ),
+				),
+				'dimensions'       => array(
+					array( 'name' => 'pagePath' ),
+				),
+				'dimensionFilters' => array(
+					'pagePath' => array(
+						'filterType' => 'inListFilter',
+						'value'      => array( '/how-to-plant-garlic/', '/mulching-in-autumn/' ),
+					),
+				),
+				'limit'            => 2,
+			),
+			$this->report_options->get_post_visits_options(
+				array(
+					3 => '/how-to-plant-garlic/',
+					7 => '/mulching-in-autumn/',
+				)
+			),
+			'The `get_post_visits_options()` method should ask for the `sessions` of each of the paths, in the selected period alone, with a row for each path.'
+		);
+	}
 }

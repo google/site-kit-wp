@@ -27,7 +27,10 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
 import GoogleChart from '@/js/components/GoogleChart';
 import { VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY } from '@/js/googlesitekit/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
-import { PUBLISHED_POST_POINT_STYLE } from '@/js/modules/analytics-4/components/traffic-overview/utils';
+import {
+	PUBLISHED_POSTS_POINT_STYLE,
+	PUBLISHED_POST_POINT_STYLE,
+} from '@/js/modules/analytics-4/components/traffic-overview/utils';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import { BenchmarkingDailyTrafficRow } from '@/js/modules/analytics-4/utils/benchmarking/types';
@@ -521,9 +524,21 @@ describe( 'TypicalTrafficChart', () => {
 			expectedMax: 30,
 		} ) );
 
+		// A group of two days, whose dot is on its later day.
 		const publishedPosts = [
-			{ date: '2025-01-15', title: 'Ice cream is good for your health' },
-			{ date: '2025-01-15', title: 'Eat ice cream every day' },
+			{
+				date: '2025-01-15',
+				startDate: '2025-01-14',
+				endDate: '2025-01-15',
+				postCount: 2,
+				posts: [
+					{
+						date: '2025-01-15',
+						title: 'Ice cream is good for your health',
+					},
+					{ date: '2025-01-14', title: 'Eat ice cream every day' },
+				],
+			},
 		];
 
 		/**
@@ -582,7 +597,7 @@ describe( 'TypicalTrafficChart', () => {
 			} );
 		} );
 
-		it( 'should mark a day with published posts with one dot on the line', async () => {
+		it( "should mark a group of days with more than one published post with one bigger dot on the line, on its dot's day", async () => {
 			render(
 				<TypicalTrafficChart
 					dailyTraffic={ dailyTraffic }
@@ -595,8 +610,33 @@ describe( 'TypicalTrafficChart', () => {
 
 			expect( data.slice( 1 ) ).toEqual( [
 				[ new Date( 2025, 0, 14 ), 55, null ],
-				[ new Date( 2025, 0, 15 ), 14, PUBLISHED_POST_POINT_STYLE ],
+				[ new Date( 2025, 0, 15 ), 14, PUBLISHED_POSTS_POINT_STYLE ],
 				[ new Date( 2025, 0, 16 ), 3, null ],
+			] );
+		} );
+
+		it( 'should mark a group of days with one published post with the smaller dot', async () => {
+			render(
+				<TypicalTrafficChart
+					dailyTraffic={ dailyTraffic }
+					publishedPosts={ [
+						{
+							...publishedPosts[ 0 ],
+							startDate: '2025-01-15',
+							postCount: 1,
+							posts: [ publishedPosts[ 0 ].posts[ 0 ] ],
+						},
+					] }
+				/>,
+				{ registry }
+			);
+
+			const { data } = await getLastChartProps();
+
+			expect( data[ 2 ] ).toEqual( [
+				new Date( 2025, 0, 15 ),
+				14,
+				PUBLISHED_POST_POINT_STYLE,
 			] );
 		} );
 
@@ -700,7 +740,15 @@ describe( 'TypicalTrafficChart', () => {
 					publishedPosts={ [
 						{
 							date: '2025-01-17',
-							title: 'Ice cream is good for your health',
+							startDate: '2025-01-17',
+							endDate: '2025-01-17',
+							postCount: 1,
+							posts: [
+								{
+									date: '2025-01-17',
+									title: 'Ice cream is good for your health',
+								},
+							],
 						},
 					] }
 				/>,
@@ -715,7 +763,7 @@ describe( 'TypicalTrafficChart', () => {
 			expect( items[ 0 ] ).toHaveTextContent( 'Last 3 days traffic' );
 		} );
 
-		it( "should read each day's typical range, and each post after its day, to a screen reader", async () => {
+		it( "should read each day's typical range, and each post of a group with the day it was published on after the day of the group's dot, to a screen reader", async () => {
 			const { container, waitForRegistry } = render(
 				<TypicalTrafficChart
 					dailyTraffic={ dailyTrafficWithRange }
@@ -730,9 +778,55 @@ describe( 'TypicalTrafficChart', () => {
 				'January 14, 2025: 55 visits, typical range 10 to 30',
 				'January 15, 2025: 14 visits, typical range 10 to 30',
 				'Post published on January 15, 2025: Ice cream is good for your health',
-				'Post published on January 15, 2025: Eat ice cream every day',
+				'Post published on January 14, 2025: Eat ice cream every day',
 				'January 16, 2025: 3 visits, typical range 10 to 30',
 			] );
+		} );
+
+		it( 'should read how many more posts a group of days has than its tooltip names, and the days they were published over, to a screen reader', async () => {
+			const { container, waitForRegistry } = render(
+				<TypicalTrafficChart
+					dailyTraffic={ dailyTraffic }
+					publishedPosts={ [
+						{ ...publishedPosts[ 0 ], postCount: 17 },
+					] }
+				/>,
+				{ registry }
+			);
+
+			await waitForRegistry();
+
+			expect( getScreenReaderLines( container ) ).toEqual( [
+				'January 14, 2025: 55 visits',
+				'January 15, 2025: 14 visits',
+				'Post published on January 15, 2025: Ice cream is good for your health',
+				'Post published on January 14, 2025: Eat ice cream every day',
+				'15 more posts published from January 14, 2025 to January 15, 2025',
+				'January 16, 2025: 3 visits',
+			] );
+		} );
+
+		it( 'should read how many more posts a group of one day has than its tooltip names, and that day, to a screen reader', async () => {
+			const { container, waitForRegistry } = render(
+				<TypicalTrafficChart
+					dailyTraffic={ dailyTraffic }
+					publishedPosts={ [
+						{
+							...publishedPosts[ 0 ],
+							startDate: '2025-01-15',
+							postCount: 2,
+							posts: [ publishedPosts[ 0 ].posts[ 0 ] ],
+						},
+					] }
+				/>,
+				{ registry }
+			);
+
+			await waitForRegistry();
+
+			expect( getScreenReaderLines( container ) ).toContain(
+				'1 more post published on January 15, 2025'
+			);
 		} );
 
 		it( 'should draw the bounds of each day as they are, and read them to a screen reader with their decimals', async () => {
@@ -791,12 +885,20 @@ describe( 'TypicalTrafficChart', () => {
 		} );
 	} );
 
-	describe( 'published post tooltip', () => {
+	describe( 'published post tooltip and post counts', () => {
 		const publishedPosts = [
 			{
 				date: '2025-01-15',
-				title: 'Ice cream is good for your health',
-				url: 'http://example.com/ice-cream/',
+				startDate: '2025-01-15',
+				endDate: '2025-01-16',
+				postCount: 4,
+				posts: [
+					{
+						date: '2025-01-15',
+						title: 'Ice cream is good for your health',
+						url: 'http://example.com/ice-cream/',
+					},
+				],
 			},
 		];
 
@@ -847,18 +949,96 @@ describe( 'TypicalTrafficChart', () => {
 			);
 		}
 
-		it( 'should not listen to the pointer when no day the chart plots has a published post', async () => {
+		/**
+		 * Reads the post count on each dot, with its position.
+		 *
+		 * @since n.e.x.t
+		 *
+		 * @param {Element} container The element the chart rendered into.
+		 * @return {Array.<Object>} The text and the style of each count, in order.
+		 */
+		function getPostCounts( container: Element ) {
+			return Array.from(
+				container.querySelectorAll(
+					'.googlesitekit-traffic-overview__post-count'
+				),
+				( count ) => ( {
+					text: count.textContent,
+					style: count.getAttribute( 'style' ),
+				} )
+			);
+		}
+
+		it( 'should neither listen to the pointer nor wait for the chart to draw when no day the chart plots has a published post', async () => {
 			render( <TypicalTrafficChart dailyTraffic={ dailyTraffic } />, {
 				registry,
 			} );
 
-			const { onMouseOver, onMouseOut } = await getLastChartProps();
+			const { onMouseOver, onMouseOut, onReady } =
+				await getLastChartProps();
 
 			expect( onMouseOver ).toBeUndefined();
 			expect( onMouseOut ).toBeUndefined();
+			expect( onReady ).toBeUndefined();
 		} );
 
-		it( 'should open the tooltip over the dot of a day with a published post when the pointer moves onto the day', async () => {
+		it( 'should put the post count of each group with more than one post on its dot once the chart is drawn', async () => {
+			const { container } = render(
+				<TypicalTrafficChart
+					dailyTraffic={ dailyTraffic }
+					publishedPosts={ [
+						{
+							date: '2025-01-14',
+							startDate: '2025-01-14',
+							endDate: '2025-01-14',
+							postCount: 1,
+							posts: [
+								{
+									date: '2025-01-14',
+									title: 'Eat ice cream every day',
+								},
+							],
+						},
+						...publishedPosts,
+					] }
+				/>,
+				{ registry }
+			);
+
+			const { onReady } = await getLastChartProps();
+
+			expect( getPostCounts( container ) ).toEqual( [] );
+
+			act( () => onReady( { chartWrapper } ) );
+
+			// The group with one post has a dot without a count. The other
+			// group's dot is at 150px by 186px.
+			expect( getPostCounts( container ) ).toEqual( [
+				{ text: '4', style: 'left: 150px; top: 186px;' },
+			] );
+		} );
+
+		it( 'should show a post count above 99 as "99+", so it fits on the dot', async () => {
+			const { container } = render(
+				<TypicalTrafficChart
+					dailyTraffic={ dailyTraffic }
+					publishedPosts={ [
+						{ ...publishedPosts[ 0 ], postCount: 100 },
+					] }
+				/>,
+				{ registry }
+			);
+
+			const { onReady } = await getLastChartProps();
+
+			act( () => onReady( { chartWrapper } ) );
+
+			expect( getPostCounts( container ) ).toEqual( [
+				expect.objectContaining( { text: '99+' } ),
+			] );
+		} );
+
+		it( "should open the tooltip over the dot of a group of days with published posts when the pointer moves onto the dot's day", async () => {
 			const { container, getByRole, getByText } = render(
 				<TypicalTrafficChart
 					dailyTraffic={ dailyTraffic }
@@ -876,23 +1056,27 @@ describe( 'TypicalTrafficChart', () => {
 				onMouseOver( { row: 1, column: null }, { chartWrapper } )
 			);
 
+			expect( getByText( '4 posts' ) ).toBeInTheDocument();
+			expect( getByText( 'Jan 15' ) ).toBeInTheDocument();
 			expect(
-				getByText( 'Ice cream is good for your health' )
-			).toBeInTheDocument();
-			expect( getByText( 'posted Jan 15' ) ).toBeInTheDocument();
-			expect( getByRole( 'link', { name: 'See more' } ) ).toHaveAttribute(
+				getByRole( 'link', {
+					name: 'Ice cream is good for your health',
+				} )
+			).toHaveAttribute(
 				'href',
 				'http://example.com/wp-admin/admin.php?page=googlesitekit-dashboard&permaLink=http%3A%2F%2Fexample.com%2Fice-cream%2F'
 			);
-			// The dot is at 150px by 186px, and the caret's tip 11px above
-			// its middle.
+			expect( getByText( '+3 more' ) ).toBeInTheDocument();
+			// The dot is at 150px by 186px, and the caret's tip is 13px above
+			// its middle, on the edge of the bigger dot of a group with more
+			// than one post.
 			expect( getTooltip( container ) ).toHaveStyle( {
 				left: '150px',
-				top: '175px',
+				top: '173px',
 			} );
 		} );
 
-		it( 'should close the tooltip after a moment when the pointer moves onto a day without a published post', async () => {
+		it( "should close the tooltip after a moment when the pointer moves onto a day without a group's dot", async () => {
 			const { container } = render(
 				<TypicalTrafficChart
 					dailyTraffic={ dailyTraffic }

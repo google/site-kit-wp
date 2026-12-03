@@ -2108,12 +2108,17 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 				contentMarkers: [
 					{
 						date: startDate,
+						startDate,
+						endDate: startDate,
+						postCount: 5,
 						posts: [
 							{
+								date: startDate,
 								title: 'How to plant garlic',
 								url: '/how-to-plant-garlic/',
 							},
 							{
+								date: startDate,
 								title: 'Storing garlic',
 								url: '/storing-garlic/',
 							},
@@ -2122,7 +2127,8 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 				],
 			} );
 
-			const { container, getAllByText, waitForRegistry } = renderPanel();
+			const { container, getAllByText, getByText, waitForRegistry } =
+				renderPanel();
 
 			await waitForRegistry();
 
@@ -2136,6 +2142,9 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 				expect.stringMatching( /: How to plant garlic$/ ),
 				expect.stringMatching( /: Storing garlic$/ ),
 			] );
+			expect(
+				getByText( /^3 more posts published on / )
+			).toBeInTheDocument();
 			expect( getLegendLabels( container ) ).toEqual( [
 				'Last 28 days traffic',
 				'Typical traffic range',

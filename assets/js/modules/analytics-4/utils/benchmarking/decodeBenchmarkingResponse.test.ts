@@ -131,8 +131,12 @@ describe( 'decodeBenchmarkingResponse', () => {
 			contentMarkers: [
 				{
 					date: '2025-08-20',
+					startDate: '2025-08-20',
+					endDate: '2025-08-20',
+					postCount: 1,
 					posts: [
 						{
+							date: '2025-08-20',
 							title: 'How to plant garlic',
 							url: '/how-to-plant-garlic/',
 						},
@@ -263,7 +267,7 @@ describe( 'decodeBenchmarkingResponse', () => {
 						false,
 						false,
 					],
-					[ [ 10, [ 0, 1 ] ] ],
+					[ [ 10, 1, 10, 10, [ 10, 0, 1 ] ] ],
 					false,
 					null,
 				] )?.contentMarkers[ 0 ].date
@@ -1521,17 +1525,21 @@ describe( 'decodeBenchmarkingResponse', () => {
 			] )?.contentMarkers;
 		}
 
-		it( 'should date each marker from the first plotted day, and list its posts in order', () => {
+		it( 'should date each marker, the days its posts span and each of its posts from the first plotted day, and list its post count and its posts in order', () => {
 			expect(
 				decodeContentMarkers( [
-					[ 0, [ 0, 1 ] ],
-					[ 3, [ 2, 3 ], [ 0, 1 ] ],
+					[ 0, 1, 0, 0, [ 0, 0, 1 ] ],
+					[ 3, 7, 2, 4, [ 4, 2, 3 ], [ 3, 0, 1 ] ],
 				] )
 			).toEqual( [
 				{
 					date: '2025-08-18',
+					startDate: '2025-08-18',
+					endDate: '2025-08-18',
+					postCount: 1,
 					posts: [
 						{
+							date: '2025-08-18',
 							title: 'How to plant garlic',
 							url: '/how-to-plant-garlic/',
 						},
@@ -1539,9 +1547,17 @@ describe( 'decodeBenchmarkingResponse', () => {
 				},
 				{
 					date: '2025-08-21',
+					startDate: '2025-08-20',
+					endDate: '2025-08-22',
+					postCount: 7,
 					posts: [
-						{ title: 'Storing garlic', url: '/storing-garlic/' },
 						{
+							date: '2025-08-22',
+							title: 'Storing garlic',
+							url: '/storing-garlic/',
+						},
+						{
+							date: '2025-08-21',
 							title: 'How to plant garlic',
 							url: '/how-to-plant-garlic/',
 						},
@@ -1554,19 +1570,37 @@ describe( 'decodeBenchmarkingResponse', () => {
 			[ 'null', null ],
 			[ 'a number', 5 ],
 			[ 'an empty list', [] ],
-			[ 'a list whose day is a fraction', [ 1.5, [ 0, 1 ] ] ],
-			[ 'a list whose day is a string', [ '1', [ 0, 1 ] ] ],
-			[ 'a day with no posts', [ 1 ] ],
+			[ 'a list whose day is a fraction', [ 1.5, 1, 1, 1, [ 1, 0, 1 ] ] ],
+			[ 'a list whose day is a string', [ '1', 1, 1, 1, [ 1, 0, 1 ] ] ],
+			[ 'a list without a post count', [ 1, [ 1, 0, 1 ] ] ],
+			[
+				'a list whose post count is a fraction',
+				[ 1, 1.5, 1, 1, [ 1, 0, 1 ] ],
+			],
+			[ 'a list without the days its posts span', [ 1, 1, [ 1, 0, 1 ] ] ],
+			[
+				'a list whose last day is a string',
+				[ 1, 1, 1, '1', [ 1, 0, 1 ] ],
+			],
+			[ 'a list in the layout of a single day', [ 1, 1, [ 0, 1 ] ] ],
+			[ 'a group with no posts', [ 1, 0, 1, 1 ] ],
 		] )(
 			'should leave out a marker that is %s, and keep the markers beside it',
 			( _label, marker ) => {
 				expect(
-					decodeContentMarkers( [ marker, [ 2, [ 0, 1 ] ] ] )
+					decodeContentMarkers( [
+						marker,
+						[ 2, 1, 2, 2, [ 2, 0, 1 ] ],
+					] )
 				).toEqual( [
 					{
 						date: '2025-08-20',
+						startDate: '2025-08-20',
+						endDate: '2025-08-20',
+						postCount: 1,
 						posts: [
 							{
+								date: '2025-08-20',
 								title: 'How to plant garlic',
 								url: '/how-to-plant-garlic/',
 							},
@@ -1578,20 +1612,30 @@ describe( 'decodeBenchmarkingResponse', () => {
 
 		it.each( [
 			[ 'null', null ],
-			[ 'a single position', [ 0 ] ],
-			[ 'three positions', [ 0, 1, 2 ] ],
-			[ 'a title the string table does not hold', [ 9, 1 ] ],
-			[ 'a null path', [ 0, null ] ],
+			[ 'two positions without a day', [ 0, 1 ] ],
+			[ 'a day without positions', [ 1 ] ],
+			[ 'four values', [ 1, 0, 1, 2 ] ],
+			[ 'a day that is a fraction', [ 1.5, 0, 1 ] ],
+			[ 'a title the string table does not hold', [ 1, 9, 1 ] ],
+			[ 'a null path', [ 1, 0, null ] ],
 		] )(
 			'should leave out a post that is %s, and keep the posts beside it',
 			( _label, post ) => {
 				expect(
-					decodeContentMarkers( [ [ 1, post, [ 2, 3 ] ] ] )
+					decodeContentMarkers( [
+						[ 1, 2, 1, 1, post, [ 1, 2, 3 ] ],
+					] )
 				).toEqual( [
 					{
 						date: '2025-08-19',
+						startDate: '2025-08-19',
+						endDate: '2025-08-19',
+						// The post that is left out still counts among the
+						// group's posts.
+						postCount: 2,
 						posts: [
 							{
+								date: '2025-08-19',
 								title: 'Storing garlic',
 								url: '/storing-garlic/',
 							},
@@ -1602,9 +1646,17 @@ describe( 'decodeBenchmarkingResponse', () => {
 		);
 
 		it( 'should leave out a marker none of whose posts can be read', () => {
-			expect( decodeContentMarkers( [ [ 1, null, [ 9, 9 ] ] ] ) ).toEqual(
-				[]
-			);
+			expect(
+				decodeContentMarkers( [ [ 1, 2, 1, 1, null, [ 1, 9, 9 ] ] ] )
+			).toEqual( [] );
+		} );
+
+		it( 'should count at least the posts a marker names', () => {
+			expect(
+				decodeContentMarkers( [
+					[ 1, 0, 1, 1, [ 1, 0, 1 ], [ 1, 2, 3 ] ],
+				] )?.[ 0 ].postCount
+			).toBe( 2 );
 		} );
 
 		it( 'should decode no markers for an empty series, since it has no first plotted day to count from', () => {
@@ -1630,7 +1682,7 @@ describe( 'decodeBenchmarkingResponse', () => {
 						false,
 						false,
 					],
-					[ [ 0, [ 0, 1 ] ] ],
+					[ [ 0, 1, 0, 0, [ 0, 0, 1 ] ] ],
 					false,
 					null,
 				] )?.contentMarkers

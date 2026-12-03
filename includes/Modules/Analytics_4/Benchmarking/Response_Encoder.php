@@ -46,8 +46,10 @@ final class Response_Encoder {
 	 * @since n.e.x.t Encodes the path of a post's card.
 	 * @since n.e.x.t Encodes the basis of a card's share and the channel a card's share is of, and whether an attribute moved further than its card.
 	 * @since n.e.x.t Encodes the channel of a part of a channel on whatever basis its share is, whether a channel's card is for its other pages, and a landing page's title and whether a search keyword's site has no search clicks.
+	 * @since n.e.x.t Encodes the number of posts published on a content marker's day.
+	 * @since n.e.x.t Encodes the days a content marker's posts span, and the day of each post it names.
 	 *
-	 * @param array $response Assembled response, with `visits`, `dailyTraffic`, `availability`, `bandReferenceDays`, `keyFactors`, `steadyTraffic` and `contentMarkers`. `bandReferenceDays` is the number of days of traffic the band of the period's last day is fitted on, or null without a band. `steadyTraffic` is whether no channel changed notably, when the key factor cards are the channels with the most visits. Each `dailyTraffic` row has `date`, `visits`, and the bounds of its expected range as `expectedMin` and `expectedMax`, which are null on a day without one. `availability` is which parts of the typical traffic view show, as `Typical_Traffic_Availability::get()` returns it. Each `contentMarkers` item has a `date`, as `YYYY-MM-DD`, and its `posts`, each with `title` and `url`. With the `trafficInsights` feature, the response also has `insightLocale`, the locale the insight is written in, and `insightPayload`, the signed request the insight is generated from, or null when there is no insight to request.
+	 * @param array $response Assembled response, with `visits`, `dailyTraffic`, `availability`, `bandReferenceDays`, `keyFactors`, `steadyTraffic` and `contentMarkers`. `bandReferenceDays` is the number of days of traffic the band of the period's last day is fitted on, or null without a band. `steadyTraffic` is whether no channel changed notably, when the key factor cards are the channels with the most visits. Each `dailyTraffic` row has `date`, `visits`, and the bounds of its expected range as `expectedMin` and `expectedMax`, which are null on a day without one. `availability` is which parts of the typical traffic view show, as `Typical_Traffic_Availability::get()` returns it. Each `contentMarkers` item has a `date`, the day its dot sits on, a `startDate` and an `endDate`, the first and the last day its posts were published on, all as `YYYY-MM-DD`, its `postCount`, the number of posts of its group, and its `posts`, each with `date`, `title` and `url`. With the `trafficInsights` feature, the response also has `insightLocale`, the locale the insight is written in, and `insightPayload`, the signed request the insight is generated from, or null when there is no insight to request.
 	 * @return array The encoded response.
 	 */
 	public function encode( array $response ) {
@@ -260,34 +262,47 @@ final class Response_Encoder {
 	}
 
 	/**
-	 * Encodes the content markers, each as its day followed by its posts.
+	 * Encodes the content markers, each as the day its dot sits on, its post
+	 * count, and the first and the last day its posts were published on,
+	 * followed by the posts it names, each with the day it was published on.
 	 *
-	 * A marker's day travels as its offset from the first plotted day, so the
+	 * Each day travels as its offset from the first plotted day, so the
 	 * response carries no date but the first. A marker without posts, or without
-	 * a day to count from, is left out.
+	 * a day to count from, is left out. A marker without a post count counts the
+	 * posts it names. A marker without the days its posts span, or a post
+	 * without its day, takes the marker's day.
 	 *
 	 * @since n.e.x.t
+	 * @since n.e.x.t Encodes the days a marker's posts span, and the day of each post.
 	 *
 	 * @param string|null $first_date The first plotted day, as `YYYY-MM-DD`.
-	 * @param array       $markers    The markers, oldest first, each with `date`, as `YYYY-MM-DD`, and `posts`, each with `title` and `url`.
+	 * @param array       $markers    The markers, oldest first, each with `date`, the day its dot sits on, `startDate` and `endDate`, the first and the last day its posts were published on, all as `YYYY-MM-DD`, `postCount`, the number of posts of its group, and `posts`, the posts the marker names, each with `date`, `title` and `url`.
 	 * @param array       $strings    String table, added to as strings are seen.
-	 * @return array The encoded markers, each as the list `[ dayOffset, [ title, url ], … ]`, where `title` and `url` are positions in the string table.
+	 * @return array The encoded markers, each as the list `[ dayOffset, postCount, startDayOffset, endDayOffset, [ dayOffset, title, url ], … ]`, where `title` and `url` are positions in the string table.
 	 */
 	private function encode_content_markers( $first_date, array $markers, array &$strings ) {
 		$encoded_markers = array();
 
 		foreach ( $markers as $marker ) {
-			$day_offset = $this->encode_day_offset( $first_date, isset( $marker['date'] ) ? $marker['date'] : null );
+			$date       = isset( $marker['date'] ) ? $marker['date'] : null;
+			$day_offset = $this->encode_day_offset( $first_date, $date );
 			$posts      = isset( $marker['posts'] ) ? $marker['posts'] : array();
 
 			if ( null === $day_offset || empty( $posts ) ) {
 				continue;
 			}
 
-			$encoded_marker = array( $day_offset );
+			// A group can't have fewer posts than the marker names.
+			$encoded_marker = array(
+				$day_offset,
+				max( count( $posts ), isset( $marker['postCount'] ) ? (int) $marker['postCount'] : 0 ),
+				$this->encode_day_offset( $first_date, isset( $marker['startDate'] ) ? $marker['startDate'] : $date ),
+				$this->encode_day_offset( $first_date, isset( $marker['endDate'] ) ? $marker['endDate'] : $date ),
+			);
 
 			foreach ( $posts as $post ) {
 				$encoded_marker[] = array(
+					$this->encode_day_offset( $first_date, isset( $post['date'] ) ? $post['date'] : $date ),
 					$this->encode_string( isset( $post['title'] ) ? $post['title'] : null, $strings ),
 					$this->encode_string( isset( $post['url'] ) ? $post['url'] : null, $strings ),
 				);

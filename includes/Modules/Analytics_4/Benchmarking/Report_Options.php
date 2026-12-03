@@ -237,6 +237,40 @@ class Report_Options {
 	}
 
 	/**
+	 * Gets the options of the report that counts the visits of each post
+	 * published in the selected period, over that period.
+	 *
+	 * The chart's markers name the posts of each day with the most visits, from
+	 * this report. A visit is a session, as in the daily series, so a post's
+	 * visits are the sessions that viewed it. The report asks only for the
+	 * posts' paths, so a post isn't cut off by the pages with more visits.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param string[] $page_paths The paths of the posts, such as `/how-to-plant-garlic/`.
+	 * @return array Report request options array.
+	 */
+	public function get_post_visits_options( array $page_paths ) {
+		return array(
+			'startDate'        => $this->start_date,
+			'endDate'          => $this->end_date,
+			'metrics'          => array(
+				array( 'name' => 'sessions' ),
+			),
+			'dimensions'       => array(
+				array( 'name' => 'pagePath' ),
+			),
+			'dimensionFilters' => array(
+				'pagePath' => array(
+					'filterType' => 'inListFilter',
+					'value'      => array_values( $page_paths ),
+				),
+			),
+			'limit'            => count( $page_paths ),
+		);
+	}
+
+	/**
 	 * Gets the options of a report that counts visits by one or more
 	 * dimensions, for the selected period and the compare period in one request.
 	 *
