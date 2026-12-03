@@ -15,6 +15,7 @@ use Google\Site_Kit\Core\Util\Post_Title;
 use Google\Site_Kit\Core\Util\URL;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Event_Collector;
 use Throwable;
+use WP_Post;
 
 /**
  * Base class for a provider of server-side events, which adds events to the collector from WordPress hooks.
@@ -110,6 +111,16 @@ abstract class Server_Events_Provider {
 			return array();
 		}
 
+		// On the main site of a network of sites in subdirectories, `home_url()`
+		// has no path, so the check above lets the other sites' addresses through.
+		if ( is_multisite() ) {
+			$site = get_site_by_path( $referer_parts['host'], $referer_parts['path'] ?? '/' );
+
+			if ( ! $site || get_current_blog_id() !== (int) $site->blog_id ) {
+				return array();
+			}
+		}
+
 		// `url_to_postid()` gets the whole referer, with its query string, because
 		// with plain permalinks the query string names the post, such as `?p=5`.
 		// It removes the fragment itself.
@@ -120,10 +131,8 @@ abstract class Server_Events_Provider {
 		$post = $post_id ? get_post( $post_id ) : null;
 
 		// The visitor's browser sends the referer, so anyone can put the ID of a
-		// draft in `?p=`, and Site Kit would send that unpublished title to
-		// Analytics. An attachment's `post_status` is `inherit`, so the status
-		// comes from `get_post_status()`.
-		if ( $post && 'publish' === get_post_status( $post ) && is_post_type_viewable( $post->post_type ) ) {
+		// draft in `?p=`, and Site Kit would send that unpublished title to Analytics.
+		if ( $post && $this->is_public_post( $post ) ) {
 			return array(
 				'page_location' => get_permalink( $post ),
 				'page_title'    => Post_Title::get_plain_title( $post ),
@@ -133,6 +142,20 @@ abstract class Server_Events_Provider {
 		return array(
 			'page_location' => preg_replace( '/[?#].*/s', '', $referer ),
 		);
+	}
+
+	/**
+	 * Checks whether a post has a public page.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param WP_Post $post The post.
+	 * @return bool True for a published post of a viewable post type.
+	 */
+	protected function is_public_post( WP_Post $post ) {
+		// An attachment's `post_status` is `inherit`, and `get_post_status()` gives it
+		// the status of the post it is attached to, or `publish` when it has none.
+		return 'publish' === get_post_status( $post ) && is_post_type_viewable( $post->post_type );
 	}
 
 	/**

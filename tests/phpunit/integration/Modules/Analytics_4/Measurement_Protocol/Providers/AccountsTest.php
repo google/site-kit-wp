@@ -59,7 +59,7 @@ class AccountsTest extends TestCase {
 		$this->assertCount( 1, $this->added_events, 'A new account should add one event.' );
 		$this->assertSame( 'sign_up', $this->added_events[0]->get_name(), 'A new account should add `sign_up`.' );
 		$this->assertSame( "sign_up:user:$user_id", $this->added_events[0]->get_dedupe_key(), 'The dedupe key of `sign_up` should have the user ID.' );
-		$this->assertSame( 0, $this->added_events[0]->get_specificity(), 'The `sign_up` of core accounts should have specificity 0, so a plugin provider can replace it.' );
+		$this->assertSame( 0, $this->added_events[0]->get_specificity(), 'The `sign_up` of the `accounts` provider should have specificity 0, so a plugin provider can replace it.' );
 		$this->assertSame(
 			array(
 				'method'                       => 'wordpress',
@@ -73,8 +73,8 @@ class AccountsTest extends TestCase {
 	public function test_register_hooks__adds_page_of_referer_to_sign_up_event() {
 		$this->accounts->register_hooks( $this->create_event_collector_mock() );
 		$post_id = $this->factory()->post->create( array( 'post_title' => 'Travel tips' ) );
-		// With plain permalinks and a static front page, `url_to_postid()` of the
-		// address without its query string would return the front page.
+		// Fails if the provider looks the post up from the address without its query string,
+		// which with plain permalinks names the static front page.
 		update_option( 'show_on_front', 'page' );
 		update_option( 'page_on_front', $this->factory()->post->create( array( 'post_type' => 'page' ) ) );
 		$_SERVER['HTTP_REFERER'] = "http://example.org/?p=$post_id&utm_source=newsletter";
@@ -96,8 +96,7 @@ class AccountsTest extends TestCase {
 
 	public function test_register_hooks__adds_sign_up_event_without_title_for_referer_to_post_that_does_not_exist() {
 		$this->accounts->register_hooks( $this->create_event_collector_mock() );
-		// `url_to_postid()` returns the ID in `?p=` without checking that the post exists,
-		// and `get_post_status( null )` would read this global post.
+		// Fails if the provider calls `get_post_status()` with no post, which then reads this global post.
 		$GLOBALS['post']         = $this->factory()->post->create_and_get();
 		$_SERVER['HTTP_REFERER'] = 'http://example.org/?p=999999';
 
