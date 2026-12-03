@@ -42,6 +42,7 @@ import { MDCMenu } from '@/js/material-components';
 const Menu = forwardRef(
 	(
 		{
+			anchorCorner,
 			'aria-labelledby': ariaLabelledBy,
 			children,
 			className,
@@ -80,6 +81,12 @@ const Menu = forwardRef(
 			menuComponent.listen( 'MDCMenu:selected', handleMenuSelected );
 			menuComponent.quickOpen = true;
 
+			// MDC places the menu as it opens, so the corner is set before the
+			// menu can open.
+			if ( anchorCorner !== undefined ) {
+				menuComponent.setAnchorCorner( anchorCorner );
+			}
+
 			setMenu( menuComponent );
 
 			return () => {
@@ -90,7 +97,7 @@ const Menu = forwardRef(
 
 				menuComponent.destroy();
 			};
-		}, [ menuRef, handleMenuSelected, nonInteractive ] );
+		}, [ menuRef, handleMenuSelected, nonInteractive, anchorCorner ] );
 
 		useEffect( () => {
 			if ( menu ) {
@@ -142,6 +149,7 @@ const Menu = forwardRef(
 Menu.displayName = 'Menu';
 
 Menu.propTypes = {
+	anchorCorner: PropTypes.number,
 	'aria-labelledby': PropTypes.string,
 	className: PropTypes.string,
 	children: PropTypes.node,
