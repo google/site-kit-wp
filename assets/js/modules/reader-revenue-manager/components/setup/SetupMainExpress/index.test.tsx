@@ -20,6 +20,9 @@
  * Internal dependencies
  */
 import { Registry } from '@/js/googlesitekit-data';
+import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
+import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
 import { publications } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
@@ -53,10 +56,22 @@ describe( 'SetupMainExpress', () => {
 	const customDimensionsEndpoint = new RegExp(
 		'^/google-site-kit/v1/modules/analytics-4/data/(custom-dimensions|create-custom-dimension)'
 	);
+	const checkAccessEndpoint = new RegExp(
+		'^/google-site-kit/v1/core/modules/data/check-access'
+	);
 
 	const propertyID = '123456';
 
 	let registry: Registry;
+
+	// The newsletter and default flows neither check the Analytics property
+	// access nor request any scope, the Analytics edit scope included.
+	function expectNoSurveyAnalyticsChecks() {
+		expect( fetchMock ).not.toHaveFetched( checkAccessEndpoint );
+		expect(
+			registry.select( CORE_USER ).getPermissionScopeError()
+		).toBeNull();
+	}
 
 	beforeEach( () => {
 		registry = createTestRegistry() as Registry;
@@ -79,6 +94,11 @@ describe( 'SetupMainExpress', () => {
 				slug: MODULE_SLUG_READER_REVENUE_MANAGER,
 				active: true,
 				connected: false,
+			},
+			{
+				slug: MODULE_SLUG_ANALYTICS_4,
+				active: true,
+				connected: true,
 			},
 		];
 
@@ -135,6 +155,7 @@ describe( 'SetupMainExpress', () => {
 
 		expect( getByText( 'Set up your sign-up form' ) ).toBeInTheDocument();
 		expect( fetchMock ).not.toHaveFetched( customDimensionsEndpoint );
+		expectNoSurveyAnalyticsChecks();
 	} );
 
 	it( 'renders the survey CTA component for survey CTA when rrmSurveyCTA is enabled', async () => {
@@ -167,6 +188,13 @@ describe( 'SetupMainExpress', () => {
 				propertyID,
 			} );
 
+		registry
+			.dispatch( CORE_MODULES )
+			.receiveCheckModuleAccess(
+				{ access: true },
+				{ slug: MODULE_SLUG_ANALYTICS_4 }
+			);
+
 		const { getByText, waitForRegistry } = render( <SetupMainExpress />, {
 			registry,
 			features: [ 'rrmSurveyCTA' ],
@@ -195,6 +223,7 @@ describe( 'SetupMainExpress', () => {
 			queryByText( 'Survey questions placeholder' )
 		).not.toBeInTheDocument();
 		expect( fetchMock ).not.toHaveFetched( customDimensionsEndpoint );
+		expectNoSurveyAnalyticsChecks();
 	} );
 
 	it( 'renders the default express setup when no CTA is specified', async () => {
@@ -217,6 +246,7 @@ describe( 'SetupMainExpress', () => {
 
 		expect( fetchMock ).not.toHaveFetched( userSettingsEndpoint );
 		expect( fetchMock ).not.toHaveFetched( customDimensionsEndpoint );
+		expectNoSurveyAnalyticsChecks();
 	} );
 
 	it( 'renders the default express setup for an unknown CTA', async () => {
@@ -237,5 +267,6 @@ describe( 'SetupMainExpress', () => {
 
 		expect( fetchMock ).not.toHaveFetched( userSettingsEndpoint );
 		expect( fetchMock ).not.toHaveFetched( customDimensionsEndpoint );
+		expectNoSurveyAnalyticsChecks();
 	} );
 } );

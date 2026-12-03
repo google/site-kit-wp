@@ -36,17 +36,27 @@ import { ERROR_CODE_MISSING_REQUIRED_SCOPE } from '@/js/util/errors';
 
 const EMPTY_SCOPES: string[] = [];
 
+interface ExpressSetupScopesOptions {
+	// Holds the request back while the flow is still working out which
+	// scopes it needs.
+	isRequestDeferred?: boolean;
+}
+
 /**
  * Requests missing permissions on entry to an express setup flow.
  *
  * @since 1.189.0
  * @since 1.191.0 Returns whether the required scopes are granted.
+ * @since n.e.x.t Accepts the `isRequestDeferred` option.
  *
- * @param {string[]} [additionalScopes] Scopes required by the specific flow.
- * @return {(boolean|undefined)} Whether all required scopes are granted, or `undefined` while the granted scopes are loading.
+ * @param {string[]} [additionalScopes]          Scopes required by the specific flow.
+ * @param {Object}   [options]                   Options.
+ * @param {boolean}  [options.isRequestDeferred] Whether to hold the request back. Defaults to `false`.
+ * @return {(boolean|undefined)} Whether all required scopes are granted, or `undefined` while the granted scopes are loading or the request is deferred.
  */
 export default function useExpressSetupScopes(
-	additionalScopes: string[] = EMPTY_SCOPES
+	additionalScopes: string[] = EMPTY_SCOPES,
+	{ isRequestDeferred = false }: ExpressSetupScopesOptions = {}
 ): boolean | undefined {
 	const requestedScopes = useRef( false );
 	const { setPermissionScopeError } = useDispatch( CORE_USER );
@@ -75,7 +85,11 @@ export default function useExpressSetupScopes(
 	);
 
 	useEffect( () => {
-		if ( requestedScopes.current || ! missingScopes?.length ) {
+		if (
+			isRequestDeferred ||
+			requestedScopes.current ||
+			! missingScopes?.length
+		) {
 			return;
 		}
 
@@ -95,9 +109,9 @@ export default function useExpressSetupScopes(
 				redirectURL: global.location.href,
 			},
 		} );
-	}, [ missingScopes, setPermissionScopeError ] );
+	}, [ isRequestDeferred, missingScopes, setPermissionScopeError ] );
 
-	if ( missingScopes === undefined ) {
+	if ( isRequestDeferred || missingScopes === undefined ) {
 		return undefined;
 	}
 
