@@ -15,7 +15,6 @@ use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
-use PhpParser\Node\Expr\NullsafeMethodCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
@@ -90,7 +89,7 @@ final class Call_Collector implements Collector {
 			return $this->process_function_call( $node, $scope );
 		}
 
-		if ( $node instanceof MethodCall || $node instanceof NullsafeMethodCall ) {
+		if ( $node instanceof MethodCall ) {
 			if ( ! $node->name instanceof Identifier ) {
 				return null;
 			}

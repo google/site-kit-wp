@@ -52,6 +52,9 @@ class Nonce_Verification_RuleTest extends RuleTestCase {
 				array( 'Request input INPUT_GET is read in a function that does not verify a nonce.', 34, self::TIP ),
 				array( 'Request input INPUT_POST is read in a function that does not verify a nonce.', 38, self::TIP ),
 				array( 'Request input INPUT_POST is read in a function that does not verify a nonce.', 63, self::TIP ),
+				array( 'Request input INPUT_POST is read in a function that does not verify a nonce.', 96, self::TIP ),
+				array( 'Request input INPUT_POST is read in a function that does not verify a nonce.', 103, self::TIP ),
+				array( 'Request input INPUT_POST is read in a function that does not verify a nonce.', 112, self::TIP ),
 			)
 		);
 	}

@@ -639,8 +639,8 @@ final class OAuth_Client extends OAuth_Client_Base {
 	private function get_authorize_user_redirect_url() {
 		$redirect_url = $this->user_options->get( self::OPTION_REDIRECT_URL );
 		$intent_args  = Intents::get_query_args(
-			$this->context->input()->filter( INPUT_GET, 'intent' ), // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
-			$this->context->input()->filter( INPUT_GET, 'intent_code' ) // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
+			$this->context->input()->filter( INPUT_GET, 'intent' ), // @phpstan-ignore siteKit.nonceVerification (Only called by authorize_user(), which verifies the state nonce first.)
+			$this->context->input()->filter( INPUT_GET, 'intent_code' ) // @phpstan-ignore siteKit.nonceVerification (Only called by authorize_user(), which verifies the state nonce first.)
 		);
 
 		if ( $redirect_url ) {
@@ -656,7 +656,7 @@ final class OAuth_Client extends OAuth_Client_Base {
 				$redirect_url = add_query_arg( array( 'notification' => 'authentication_success' ), $redirect_url );
 			}
 
-			if ( $this->context->input()->filter( INPUT_GET, 'searchConsoleSetupSuccess' ) ) { // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
+			if ( $this->context->input()->filter( INPUT_GET, 'searchConsoleSetupSuccess' ) ) { // @phpstan-ignore siteKit.nonceVerification (Only called by authorize_user(), which verifies the state nonce first.)
 				$redirect_url = add_query_arg( array( 'searchConsoleSetupSuccess' => 'true' ), $redirect_url );
 			}
 
