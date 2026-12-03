@@ -85,7 +85,9 @@ const SurveyAnalyticsRequiredNotice: FC = () => {
 				label: __( 'Connect Analytics', 'google-site-kit' ),
 				onClick: onConnectClick,
 				inProgress,
-				disabled: inProgress,
+				// Both callbacks are `null` when the user can't manage options,
+				// so the button would do nothing.
+				disabled: inProgress || ! connectAnalytics,
 			} }
 		/>
 	);

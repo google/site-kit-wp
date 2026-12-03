@@ -24,6 +24,7 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
 /**
  * Internal dependencies
  */
+import { PERMISSION_MANAGE_OPTIONS } from '@/js/googlesitekit/datastore/user/constants';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { mockLocation } from '@tests/js/mock-browser-utils';
 import {
@@ -48,11 +49,14 @@ describe( 'SurveyAnalyticsRequiredNotice', () => {
 
 	let registry: WPDataRegistry;
 
-	function setUpRegistry( active: boolean ) {
+	function setUpRegistry(
+		active: boolean,
+		capabilities: Record< string, boolean > = {}
+	) {
 		registry = createTestRegistry();
 		provideSiteInfo( registry );
 		provideUserAuthentication( registry );
-		provideUserCapabilities( registry );
+		provideUserCapabilities( registry, capabilities );
 		provideModules( registry, [
 			{ slug: MODULE_SLUG_ANALYTICS_4, active, connected: false },
 		] );
@@ -128,4 +132,27 @@ describe( 'SurveyAnalyticsRequiredNotice', () => {
 
 		expect( fetchMock ).not.toHaveFetched( moduleActivationEndpoint );
 	} );
+
+	it.each( [
+		[ 'inactive', false ],
+		[ 'active but not connected', true ],
+	] )(
+		'disables the button when Analytics is %s and the user cannot manage options',
+		( _, active ) => {
+			setUpRegistry( active, { [ PERMISSION_MANAGE_OPTIONS ]: false } );
+
+			const { getByRole } = render( <SurveyAnalyticsRequiredNotice />, {
+				registry,
+			} );
+
+			const button = getByRole( 'button', { name: 'Connect Analytics' } );
+
+			expect( button ).toBeDisabled();
+
+			fireEvent.click( button );
+
+			expect( fetchMock ).not.toHaveFetched( moduleActivationEndpoint );
+			expect( global.location.assign ).not.toHaveBeenCalled();
+		}
+	);
 } );
