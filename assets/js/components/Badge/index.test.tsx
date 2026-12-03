@@ -87,9 +87,6 @@ describe( 'Badge', () => {
 		const { container } = render( <Badge label="Badge" /> );
 
 		expect( container.firstChild ).toHaveClass(
-			'googlesitekit-badge--small'
-		);
-		expect( container.firstChild ).toHaveClass(
 			'googlesitekit-typography--label',
 			'googlesitekit-typography--small'
 		);
@@ -99,12 +96,9 @@ describe( 'Badge', () => {
 		[ BADGE_SIZES.SMALL, 'small' ],
 		[ BADGE_SIZES.MEDIUM, 'medium' ],
 		[ BADGE_SIZES.LARGE, 'large' ],
-	] )( 'applies the %s size classes', ( size, expected ) => {
+	] )( 'applies the %s typography classes', ( size, expected ) => {
 		const { container } = render( <Badge label="Badge" size={ size } /> );
 
-		expect( container.firstChild ).toHaveClass(
-			`googlesitekit-badge--${ expected }`
-		);
 		expect( container.firstChild ).toHaveClass(
 			'googlesitekit-typography--label',
 			`googlesitekit-typography--${ expected }`

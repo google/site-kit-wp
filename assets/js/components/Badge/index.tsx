@@ -69,7 +69,6 @@ const Badge = forwardRef< HTMLSpanElement, BadgeProps >(
 			{ ...props }
 			className={ classnames(
 				'googlesitekit-badge',
-				`googlesitekit-badge--${ size }`,
 				variant && `googlesitekit-badge--${ variant }`,
 				className,
 				{
