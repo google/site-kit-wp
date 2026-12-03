@@ -469,6 +469,8 @@ describe( 'Analytics feature discovery', () => {
 		beforeEach( () => {
 			registry = createTestRegistry() as Registry;
 
+			provideSiteInfo( registry );
+
 			registerFeatures( createFeatureDiscovery( registry ) );
 		} );
 
@@ -500,6 +502,22 @@ describe( 'Analytics feature discovery', () => {
 			expect( shortDescription ).toBe(
 				'Segment your visitors into categories that help you understand site behavior for demographics of subsets of visitors that you define'
 			);
+		} );
+
+		describe( 'successNotice', () => {
+			it( 'should link the CTA to the visitor groups area of the dashboard', () => {
+				const feature: Feature = registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.getFeature( 'visitor-groups' );
+
+				expect(
+					feature.successNotice?.cta?.getURL?.(
+						registry.select as Select
+					)
+				).toBe(
+					'http://example.com/wp-admin/admin.php?page=googlesitekit-dashboard&widgetArea=mainDashboardTrafficAudienceSegmentation'
+				);
+			} );
 		} );
 	} );
 } );
