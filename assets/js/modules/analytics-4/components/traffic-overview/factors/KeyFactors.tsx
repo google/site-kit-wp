@@ -38,16 +38,19 @@ import Notice from '@/js/components/Notice';
 import { NOTICE_TYPES } from '@/js/components/Notice/constants';
 import Typography from '@/js/components/Typography';
 import { SIZE_MEDIUM, TYPE_TITLE } from '@/js/components/Typography/constants';
+import TrafficInsightNotice from '@/js/modules/analytics-4/components/traffic-overview/components/TrafficInsightNotice';
 import { KEY_FACTORS_MAX_CARDS } from '@/js/modules/analytics-4/components/traffic-overview/constants';
 import {
 	getKeyFactorShareText,
 	getKeyFactorsNoticeText,
 	getShownKeyFactors,
 } from '@/js/modules/analytics-4/components/traffic-overview/utils';
-import { BenchmarkingKeyFactor } from '@/js/modules/analytics-4/utils/benchmarking/types';
+import {
+	BenchmarkingInsight,
+	BenchmarkingKeyFactor,
+} from '@/js/modules/analytics-4/utils/benchmarking/types';
 import KeyFactorCard from './KeyFactorCard';
 import KeyFactorCardPlaceholder from './KeyFactorCardPlaceholder';
-import KeyFactorsInsightNotice from './KeyFactorsInsightNotice';
 
 export interface KeyFactorsProps {
 	/** The key factor cards, in the order to show them. None until they arrive. */
@@ -66,6 +69,8 @@ export interface KeyFactorsProps {
 	insight?: string | null;
 	/** Whether the generated summary is still on its way, which shows its placeholder. */
 	insightLoading?: boolean;
+	/** The insight the summary comes from, whose thumbs the summary's notice shows. */
+	feedbackInsight?: BenchmarkingInsight | null;
 	/** The site's URL, which a landing page's path is resolved against to link to the page's entity dashboard. */
 	referenceSiteURL?: string;
 }
@@ -77,6 +82,7 @@ const KeyFactors: FC< KeyFactorsProps > = ( {
 	loaded = true,
 	insight,
 	insightLoading = false,
+	feedbackInsight,
 	referenceSiteURL,
 } ) => {
 	// `useInstanceId` is typed as `string | number`, so it is read as a string
@@ -180,9 +186,12 @@ const KeyFactors: FC< KeyFactorsProps > = ( {
 				/>
 			) }
 			{ showInsight && (
-				<KeyFactorsInsightNotice
+				<TrafficInsightNotice
+					className="googlesitekit-traffic-overview__key-factors-insight"
+					part="driver"
 					text={ insight }
 					loading={ insightLoading }
+					feedbackInsight={ feedbackInsight }
 				/>
 			) }
 			{ ! loaded && (
