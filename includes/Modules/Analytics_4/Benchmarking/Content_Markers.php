@@ -196,7 +196,6 @@ final class Content_Markers {
 	 * that post's day.
 	 *
 	 * @since n.e.x.t
-	 * @since n.e.x.t Groups the posts of several days, and added the `$start_date` and `$end_date` parameters.
 	 *
 	 * @param array  $posts          The posts, as `get_published_posts()` returns them.
 	 * @param array  $visits_by_path The visits of each page in the selected period, keyed by page path.

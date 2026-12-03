@@ -465,7 +465,6 @@ class Period_Baseline {
 	 * its `ExpectedRangeSeries` says.
 	 *
 	 * @since n.e.x.t
-	 * @since n.e.x.t Returns `early_band`.
 	 *
 	 * @param string $target_date The period's last day, as `YYYY-MM-DD`: the last complete day.
 	 * @param int    $period_days The period's length in days. A length that is not above `0` is read as 28.

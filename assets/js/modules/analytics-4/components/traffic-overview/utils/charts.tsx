@@ -736,8 +736,6 @@ export function getTypicalTrafficChartData( {
  * the site.
  *
  * @since n.e.x.t
- * @since n.e.x.t Returns one item for each marker's day, with its post count, in place of one item for each post.
- * @since n.e.x.t Returns one item for each marker's group of days, with the days its posts span and the day of each post.
  *
  * @param {Array}  contentMarkers The content markers of the benchmarking response, oldest first.
  * @param {string} siteURL        The site's URL.
@@ -979,8 +977,6 @@ export function getPlaceholderDailyTraffic(
  * Typical Traffic Overview chart.
  *
  * @since n.e.x.t
- * @since n.e.x.t Returns days with posts, the first of them a day with more posts than it names.
- * @since n.e.x.t Returns groups of days with posts, the first of them a group of three days with more posts than it names.
  *
  * @param {Array.<Object>} [dailyTraffic] Optional. The visits on each day, oldest first.
  * @return {Array.<Object>} Three groups of days of the daily traffic with posts, or none when it has no days.

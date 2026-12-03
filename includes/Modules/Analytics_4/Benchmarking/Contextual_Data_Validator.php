@@ -28,8 +28,7 @@ class Contextual_Data_Validator {
 	 * The fields of a row, and the type of each, keyed by contextual data key.
 	 *
 	 * @since 1.190.0
-	 * @since n.e.x.t Keyed by contextual data key, with the channel breakdowns in place of the channel, device, visitor mix and referrer rows, and without the categories.
-	 * @since n.e.x.t Added `searchClicks`, the site's clicks over every search query.
+	 * @since n.e.x.t Keyed by contextual data key, and lists the rows the insight request sends.
 	 */
 	const ROW_FIELDS = array(
 		'channelBreakdowns' => array(

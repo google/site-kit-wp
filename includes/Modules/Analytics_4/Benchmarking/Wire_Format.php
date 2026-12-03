@@ -32,10 +32,12 @@ final class Wire_Format {
 	/**
 	 * Envelope members, by position.
 	 *
+	 * Only a response built with the `trafficInsights` feature carries members
+	 * `12` and `13`, the locale of the generated insight and its signed request.
+	 *
 	 * @since 1.189.0
 	 * @since 1.191.0 Renamed the constants of members `3` and `4` from visitors to visits, and replaced members `5` and `6` with the key factor cards and their attributes.
-	 * @since n.e.x.t Added members `7` and `8`, the expected range of each day and which parts of the typical traffic view show.
-	 * @since n.e.x.t Added member `9`, the content markers, member `10`, whether traffic was steady, member `11`, the days of traffic the band is fitted on, and members `12` and `13`, the locale of the generated insight and its signed request. Only a response built with the `trafficInsights` feature carries members `12` and `13`.
+	 * @since n.e.x.t Added members `7` to `13`, for the typical traffic view and the generated insight.
 	 */
 	const MEMBER_VERSION               = 0;
 	const MEMBER_STRINGS               = 1;

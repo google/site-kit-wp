@@ -53,7 +53,6 @@ class Report_Data_Builder {
 	 * missing data.
 	 *
 	 * @since n.e.x.t
-	 * @since n.e.x.t Also returns the site's clicks in each period, as `searchClicks`.
 	 *
 	 * @param array $args {
 	 *     The period the rows are for, as the `googlesitekit_benchmarking_contextual_data` filter passes it.

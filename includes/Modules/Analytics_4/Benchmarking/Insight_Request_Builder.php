@@ -141,8 +141,6 @@ class Insight_Request_Builder {
 	 * a driver the panel doesn't show.
 	 *
 	 * @since n.e.x.t
-	 * @since n.e.x.t Added the `$decomposition` parameter, and sends the channel breakdowns, the search clicks and the most visited pages.
-	 * @since n.e.x.t Sends the period's brief spike as `in_period_spike`.
 	 *
 	 * @param string          $start_date      The first day of the selected period, as `YYYY-MM-DD`.
 	 * @param string          $end_date        The last day of the selected period, as `YYYY-MM-DD`.
@@ -245,8 +243,6 @@ class Insight_Request_Builder {
 	 * benchmarking response.
 	 *
 	 * @since n.e.x.t
-	 *
-	 * @since n.e.x.t Added the `$end_date` parameter, and the channel breakdowns, the search clicks and the most visited pages.
 	 *
 	 * @param array  $contextual_data The rows, keyed by `contextualData` key.
 	 * @param string $end_date        The last day of the selected period, as `YYYY-MM-DD`.
@@ -368,7 +364,6 @@ class Insight_Request_Builder {
 	 * visits, for the request to come out the same on every run.
 	 *
 	 * @since n.e.x.t
-	 * @since n.e.x.t Added the `$label_fields` parameter.
 	 *
 	 * @param array $rows         The rows, each with `current` and the label fields.
 	 * @param array $label_fields Optional. The fields that label a row, compared in order. Default `array( 'label' )`.
@@ -388,7 +383,6 @@ class Insight_Request_Builder {
 	 * first, then by their larger period, and then by their labels.
 	 *
 	 * @since n.e.x.t
-	 * @since n.e.x.t Added the `$label_fields` parameter.
 	 *
 	 * @param array $rows         The rows, each with `current`, `previous` and the label fields.
 	 * @param array $label_fields Optional. The fields that label a row, compared in order. Default `array( 'label' )`.

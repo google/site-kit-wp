@@ -38,16 +38,7 @@ final class Response_Encoder {
 	 *
 	 * @since 1.189.0
 	 * @since 1.191.0 Encodes the key factor cards in place of the dimension rows, and reads `visits` in place of `visitors`.
-	 * @since n.e.x.t Encodes the expected range of each day and which parts of the typical traffic view show.
-	 * @since n.e.x.t Encodes the locale and the signed request of the generated insight when the response has them.
-	 * @since n.e.x.t Encodes the content markers.
-	 * @since n.e.x.t Encodes whether traffic was steady.
-	 * @since n.e.x.t Encodes the days of traffic the band is fitted on.
-	 * @since n.e.x.t Encodes the path of a post's card.
-	 * @since n.e.x.t Encodes the basis of a card's share and the channel a card's share is of, and whether an attribute moved further than its card.
-	 * @since n.e.x.t Encodes the channel of a part of a channel on whatever basis its share is, whether a channel's card is for its other pages, and a landing page's title and whether a search keyword's site has no search clicks.
-	 * @since n.e.x.t Encodes the number of posts published on a content marker's day.
-	 * @since n.e.x.t Encodes the days a content marker's posts span, and the day of each post it names.
+	 * @since n.e.x.t Encodes the members of the typical traffic view and the generated insight, and more key factor card fields.
 	 *
 	 * @param array $response Assembled response, with `visits`, `dailyTraffic`, `availability`, `bandReferenceDays`, `keyFactors`, `steadyTraffic` and `contentMarkers`. `bandReferenceDays` is the number of days of traffic the band of the period's last day is fitted on, or null without a band. `steadyTraffic` is whether no channel changed notably, when the key factor cards are the channels with the most visits. Each `dailyTraffic` row has `date`, `visits`, and the bounds of its expected range as `expectedMin` and `expectedMax`, which are null on a day without one. `availability` is which parts of the typical traffic view show, as `Typical_Traffic_Availability::get()` returns it. Each `contentMarkers` item has a `date`, the day its dot sits on, a `startDate` and an `endDate`, the first and the last day its posts were published on, all as `YYYY-MM-DD`, its `postCount`, the number of posts of its group, and its `posts`, each with `date`, `title` and `url`. With the `trafficInsights` feature, the response also has `insightLocale`, the locale the insight is written in, and `insightPayload`, the signed request the insight is generated from, or null when there is no insight to request.
 	 * @return array The encoded response.
@@ -273,7 +264,6 @@ final class Response_Encoder {
 	 * without its day, takes the marker's day.
 	 *
 	 * @since n.e.x.t
-	 * @since n.e.x.t Encodes the days a marker's posts span, and the day of each post.
 	 *
 	 * @param string|null $first_date The first plotted day, as `YYYY-MM-DD`.
 	 * @param array       $markers    The markers, oldest first, each with `date`, the day its dot sits on, `startDate` and `endDate`, the first and the last day its posts were published on, all as `YYYY-MM-DD`, `postCount`, the number of posts of its group, and `posts`, the posts the marker names, each with `date`, `title` and `url`.

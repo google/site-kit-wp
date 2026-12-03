@@ -342,7 +342,6 @@ function decodeParentChannel(
  * Decodes an attribute of a key factor card.
  *
  * @since n.e.x.t
- * @since n.e.x.t Reads the title of a landing page and whether the site's search clicks of a search keyword are unknown.
  *
  * @param {*}     attribute The encoded attribute.
  * @param {Array} strings   The response's string table.
@@ -393,10 +392,7 @@ function decodeKeyFactorAttribute(
  * of the decoded card, rather than making the card unusable.
  *
  * @since 1.191.0
- * @since n.e.x.t Reads the path of a post's card.
- * @since n.e.x.t Reads the basis of a card's share, the channel a card on `PARENT_CHANNEL` took the place of, and whether an attribute moved further than its card.
- * @since n.e.x.t Reads whether a card's change was spread across many pages.
- * @since n.e.x.t Reads the channel of a part of a channel on whatever basis its share is, and whether a channel's card is for its other pages.
+ * @since n.e.x.t Reads more fields of each card and attribute.
  *
  * @param {Array} cards      The encoded cards, in rank order.
  * @param {Array} attributes One list of encoded attributes per card, in the same order.
@@ -469,7 +465,6 @@ function decodeKeyFactors(
  * string table.
  *
  * @since n.e.x.t
- * @since n.e.x.t Decodes the day the post was published on.
  *
  * @param {string} firstDate The first plotted day, as `YYYY-MM-DD`.
  * @param {*}      post      The encoded post.
@@ -510,8 +505,6 @@ function decodeContentMarkerPost(
  * left out still counts among the group's posts.
  *
  * @since n.e.x.t
- * @since n.e.x.t Decodes each marker's post count after its day.
- * @since n.e.x.t Decodes the days each marker's posts span, and the day of each post.
  *
  * @param {string} firstDate The first plotted day, as `YYYY-MM-DD`.
  * @param {Array}  markers   The encoded markers, oldest first, each as `[ dayOffset, postCount, startDayOffset, endDayOffset, [ dayOffset, title, url ], … ]`.
@@ -640,13 +633,7 @@ function readBandReferenceDays( value: unknown ): number | null {
  *
  * @since 1.189.0
  * @since 1.191.0 Decodes the key factor cards in place of the dimension rows, and returns `visits` in place of `visitors`.
- * @since n.e.x.t Decodes the expected range of each day and which parts of the typical traffic view the date range has.
- * @since n.e.x.t Decodes the locale and the request of the generated insight of a response that has them.
- * @since n.e.x.t Decodes the content markers.
- * @since n.e.x.t Decodes whether traffic was steady.
- * @since n.e.x.t Decodes the number of days of traffic the band is fitted on.
- * @since n.e.x.t Decodes the basis of each card's share, the channel a card on `PARENT_CHANNEL` took the place of, and whether an attribute moved further than its card.
- * @since n.e.x.t Decodes the channel of a part of a channel on whatever basis its share is, whether a channel's card is for its other pages, the title of a landing page, and whether the site's search clicks of a search keyword are unknown.
+ * @since n.e.x.t Decodes the members of the typical traffic view and the generated insight, and more key factor card fields.
  *
  * @param {*} encoded The encoded response.
  * @return {Object|null} The decoded response, or null when it cannot be read.
