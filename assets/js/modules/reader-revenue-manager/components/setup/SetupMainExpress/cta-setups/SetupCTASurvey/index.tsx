@@ -43,6 +43,7 @@ import ExpressSetupFallback from '@/js/modules/reader-revenue-manager/components
 import ExpressSetupLayout from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupLayout';
 import ExpressSetupSteps from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupSteps';
 import {
+	useEditedCTA,
 	useExpressSetupScopes,
 	useSetupFlow,
 } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks';
@@ -50,6 +51,7 @@ import PublisherCenterLink from '@/js/modules/reader-revenue-manager/components/
 import { SetupStep } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/types';
 import ViewOnSiteCTA from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ViewOnSiteCTA';
 import { EXPRESS_SETUP_CTAS } from '@/js/modules/reader-revenue-manager/datastore/constants';
+import useSurveyCTAForm from './hooks/useSurveyCTAForm';
 import useSurveyCustomDimensions from './hooks/useSurveyCustomDimensions';
 import { surveyCTAStep } from './StepSurveyCTA';
 import { surveyQuestionsStep } from './StepSurveyQuestions';
@@ -70,9 +72,15 @@ const SetupCTASurvey: FC = () => {
 		hasRequiredScopes === true
 	);
 
+	const fillForm = useSurveyCTAForm();
+	const editedCTA = useEditedCTA( EXPRESS_SETUP_CTAS.SURVEY, { fillForm } );
+
+	// The flow resolves its step only once `useEditedCTA()` has set the step
+	// the CTA opens on.
 	const { currentStep, goBack, goForward } = useSetupFlow(
 		STEPS,
-		EXPRESS_SETUP_CTAS.SURVEY
+		EXPRESS_SETUP_CTAS.SURVEY,
+		{ waitForStep: editedCTA === undefined }
 	);
 
 	// Copy this flow overrides on the shared steps, keyed by step slug.
@@ -156,14 +164,17 @@ const SetupCTASurvey: FC = () => {
 		);
 	}
 
-	// The setup is shown only once the survey custom dimensions exist.
+	// The setup is shown only once the survey custom dimensions exist, and
+	// the CTA to edit, if any, has been read. An error reading the CTA is
+	// shown with an action to read it again.
 	if (
 		hasRequiredScopes !== true ||
-		customDimensionsState.status === 'pending'
+		customDimensionsState.status === 'pending' ||
+		editedCTA === undefined
 	) {
 		return (
 			<ExpressSetupFallback
-				showErrors={ false }
+				showErrors={ hasRequiredScopes === true }
 				errorTitle={ errorTitle }
 			/>
 		);

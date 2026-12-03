@@ -30,6 +30,7 @@ import {
 import {
 	createCustomQuestionID,
 	createPresetQuestionEntry,
+	filterSurveyFormEntriesByCatalog,
 	getCatalogQuestionAnswers,
 	getCustomQuestionAnswers,
 	getDefaultPresetAnswerIDs,
@@ -40,6 +41,7 @@ import {
 	getSurveyConfig,
 	toCustomQuestion,
 	toCustomSurveyQuestion,
+	toSurveyFormEntry,
 } from './utils';
 
 describe( 'SetupCTASurvey utils', () => {
@@ -237,6 +239,154 @@ describe( 'SetupCTASurvey utils', () => {
 			expect( entry.question.presetQuestion ).not.toHaveProperty(
 				'answerIds'
 			);
+		} );
+	} );
+
+	describe( 'toSurveyFormEntry', () => {
+		it( 'should give a predefined question its local ID, with its chosen answers', () => {
+			expect(
+				toSurveyFormEntry( {
+					presetQuestion: { questionId: 4, answerIds: [ 3, 1 ] },
+				} )
+			).toEqual( {
+				id: 'preset-4',
+				question: {
+					presetQuestion: { questionId: 4, answerIds: [ 3, 1 ] },
+				},
+			} );
+		} );
+
+		it.each( [
+			[ 'no chosen answers', undefined ],
+			[ 'an empty list of chosen answers', [] ],
+		] )(
+			'should leave out the answers of a predefined question with %s',
+			( _, answerIds ) => {
+				expect(
+					toSurveyFormEntry( {
+						presetQuestion: { questionId: 1, answerIds },
+					} )
+				).toEqual( {
+					id: 'preset-1',
+					question: { presetQuestion: { questionId: 1 } },
+				} );
+			}
+		);
+
+		it( 'should give a custom question a new local ID, without its API `id`', () => {
+			const entry = toSurveyFormEntry( {
+				customQuestion: { ...customQuestion, id: '1a2b3c4d' },
+			} );
+
+			expect( entry ).toEqual( {
+				id: expect.stringMatching( /^custom-question-/ ),
+				question: { customQuestion },
+			} );
+			expect( entry.question.customQuestion ).not.toHaveProperty( 'id' );
+		} );
+
+		it( 'should give each custom question a different local ID', () => {
+			const question = { customQuestion };
+
+			expect( toSurveyFormEntry( question ).id ).not.toBe(
+				toSurveyFormEntry( question ).id
+			);
+		} );
+
+		it( 'should leave out the text and category of a custom question that has none', () => {
+			expect(
+				toSurveyFormEntry( {
+					customQuestion: {
+						answerChoices: customQuestion.answerChoices,
+					},
+				} ).question
+			).toEqual( {
+				customQuestion: { answerChoices: customQuestion.answerChoices },
+			} );
+		} );
+	} );
+
+	describe( 'filterSurveyFormEntriesByCatalog', () => {
+		const customEntry: IdentifiedSurveyQuestion = {
+			id: 'custom-question-1',
+			question: { customQuestion },
+		};
+
+		it( 'should remove a predefined question that the catalog no longer has, keeping the order of the others', () => {
+			const entries: IdentifiedSurveyQuestion[] = [
+				{
+					id: 'preset-99',
+					question: { presetQuestion: { questionId: 99 } },
+				},
+				customEntry,
+				{
+					id: 'preset-1',
+					question: { presetQuestion: { questionId: 1 } },
+				},
+			];
+
+			expect(
+				filterSurveyFormEntriesByCatalog(
+					entries,
+					surveyQuestionCatalog
+				)
+			).toEqual( [ entries[ 1 ], entries[ 2 ] ] );
+		} );
+
+		it( 'should remove the chosen answers that the catalog question no longer offers', () => {
+			expect(
+				filterSurveyFormEntriesByCatalog(
+					[
+						{
+							id: 'preset-4',
+							question: {
+								presetQuestion: {
+									questionId: 4,
+									answerIds: [ 3, 99, 1 ],
+								},
+							},
+						},
+					],
+					surveyQuestionCatalog
+				)
+			).toEqual( [
+				{
+					id: 'preset-4',
+					question: {
+						presetQuestion: { questionId: 4, answerIds: [ 3, 1 ] },
+					},
+				},
+			] );
+		} );
+
+		it( 'should keep custom questions, and predefined questions without chosen answers, unchanged', () => {
+			const presetEntry: IdentifiedSurveyQuestion = {
+				id: 'preset-1',
+				question: { presetQuestion: { questionId: 1 } },
+			};
+
+			const result = filterSurveyFormEntriesByCatalog(
+				[ customEntry, presetEntry ],
+				surveyQuestionCatalog
+			);
+
+			expect( result[ 0 ] ).toBe( customEntry );
+			expect( result[ 1 ] ).toBe( presetEntry );
+		} );
+
+		it( 'should remove every predefined question when the catalog is empty', () => {
+			expect(
+				filterSurveyFormEntriesByCatalog(
+					[
+						customEntry,
+						{
+							id: 'preset-1',
+							question: { presetQuestion: { questionId: 1 } },
+						},
+					],
+					[]
+				)
+			).toEqual( [ customEntry ] );
 		} );
 	} );
 

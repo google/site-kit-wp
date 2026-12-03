@@ -36,6 +36,7 @@ import {
 	type CustomQuestion,
 	type IdentifiedSurveyQuestion,
 	type SurveyConfig,
+	type SurveyQuestionResponse,
 } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 import { type SurveyQuestion as CatalogQuestion } from '@/js/modules/reader-revenue-manager/datastore/types';
 import { MAX_PRESET_ANSWERS } from './constants';
@@ -214,6 +215,100 @@ export function createPresetQuestionEntry(
 			},
 		},
 	};
+}
+
+/**
+ * Converts a survey question as the API returns it to a survey form entry.
+ *
+ * A custom question gets a new local ID, and its server-assigned `id` is
+ * left out.
+ *
+ * @since n.e.x.t
+ *
+ * @param  question Survey question as the API returns it.
+ * @return {Object} Survey form entry.
+ */
+export function toSurveyFormEntry(
+	question: SurveyQuestionResponse
+): IdentifiedSurveyQuestion {
+	if ( question.customQuestion ) {
+		const { displayText, categoryLabel, answerChoices } =
+			question.customQuestion;
+
+		return {
+			id: createCustomQuestionID(),
+			question: {
+				customQuestion: {
+					...( displayText !== undefined && { displayText } ),
+					...( categoryLabel !== undefined && { categoryLabel } ),
+					answerChoices: ( answerChoices || [] ).map(
+						( { displayText: answerText } ) => ( {
+							displayText: answerText,
+						} )
+					),
+				},
+			},
+		};
+	}
+
+	const { questionId, answerIds } = question.presetQuestion;
+
+	return {
+		id: getPresetQuestionID( questionId ),
+		question: {
+			presetQuestion: {
+				questionId,
+				...( answerIds?.length ? { answerIds: [ ...answerIds ] } : {} ),
+			},
+		},
+	};
+}
+
+/**
+ * Removes the predefined questions and answers that the catalog no longer has.
+ *
+ * @since n.e.x.t
+ *
+ * @param  entries Survey form entries.
+ * @param  catalog Survey question catalog.
+ * @return {Array.<Object>} Survey form entries the catalog has.
+ */
+export function filterSurveyFormEntriesByCatalog(
+	entries: IdentifiedSurveyQuestion[],
+	catalog: CatalogQuestion[]
+): IdentifiedSurveyQuestion[] {
+	return entries.reduce< IdentifiedSurveyQuestion[] >( ( result, entry ) => {
+		const { presetQuestion } = entry.question;
+
+		if ( ! presetQuestion ) {
+			result.push( entry );
+			return result;
+		}
+
+		const catalogQuestion = catalog.find(
+			( { id } ) => id === presetQuestion.questionId
+		);
+
+		if ( ! catalogQuestion ) {
+			return result;
+		}
+
+		if ( ! presetQuestion.answerIds ) {
+			result.push( entry );
+			return result;
+		}
+
+		const answerIds = presetQuestion.answerIds.filter( ( answerID ) =>
+			catalogQuestion.answers.some( ( { id } ) => id === answerID )
+		);
+
+		result.push( {
+			...entry,
+			question: { presetQuestion: { ...presetQuestion, answerIds } },
+		} );
+
+		return result;
+	}, [] );
 }
 
 /**

@@ -75,6 +75,7 @@ const createCustomDimensionEndpoint = new RegExp(
 	'^/google-site-kit/v1/modules/analytics-4/data/create-custom-dimension'
 );
 const PUBLICATION_ID = 'ABCD_123-4';
+const CTA_ID = '5c3027196-gh6d';
 
 /* eslint-disable sitekit/acronym-case -- `Id` and `Url` are the identifiers used by the API. */
 const PUBLICATION_WITHOUT_TERMS = {
@@ -324,6 +325,49 @@ InsufficientPermissionsError.args = {
 	},
 };
 InsufficientPermissionsError.scenario = {
+	readySelector: '.googlesitekit-rrm-express-setup__error',
+};
+
+export const ErrorReadingCTA = Template.bind( {} ) as Story;
+ErrorReadingCTA.storyName = 'Error reading CTA';
+ErrorReadingCTA.parameters = {
+	query: {
+		...BASE_QUERY,
+		ctaID: CTA_ID,
+		step: surveyCTAStep.slug,
+	},
+};
+ErrorReadingCTA.args = {
+	setupRegistry: ( registry: WPDataRegistry ) => {
+		connectPublication( registry, COMPLETE_PUBLICATION );
+
+		const params = {
+			organizationID: ORGANIZATION_ID,
+			publicationID: PUBLICATION_ID,
+		};
+
+		registry
+			.dispatch( MODULES_READER_REVENUE_MANAGER )
+			.receiveGetPublicationCTAs( [], params );
+
+		const args = [ ORGANIZATION_ID, PUBLICATION_ID, CTA_ID ];
+
+		registry.dispatch( MODULES_READER_REVENUE_MANAGER ).setErrorForSelector(
+			{
+				code: 'internal_server_error',
+				message: 'Internal server error',
+				data: { status: 500 },
+			},
+			'getPublicationCTA',
+			args
+		);
+
+		registry
+			.dispatch( MODULES_READER_REVENUE_MANAGER )
+			.finishResolution( 'getPublicationCTA', args );
+	},
+};
+ErrorReadingCTA.scenario = {
 	readySelector: '.googlesitekit-rrm-express-setup__error',
 };
 
