@@ -24,16 +24,29 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
 /**
  * Internal dependencies
  */
+import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
+import { GoalType } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
+import { conversionInsightsFeedbackEndpoint } from '@/js/modules/analytics-4/components/site-goals/test-utils';
+import { conversionInsight } from '@/js/modules/analytics-4/datastore/__fixtures__';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
+import * as tracking from '@/js/util/tracking';
+import { dismissItemEndpoint } from '@tests/js/mock-dismiss-item-endpoints';
+import { feedbackEndpoint } from '@tests/js/mock-feedback-endpoint';
 import {
 	act,
 	createTestRegistry,
+	fireEvent,
 	freezeFetch,
+	provideUserCapabilities,
 	render,
+	waitFor,
 } from '@tests/js/test-utils';
 import InsightNotice from './InsightNotice';
+
+const mockTrackEvent = jest.spyOn( tracking, 'trackEvent' );
+mockTrackEvent.mockImplementation( () => Promise.resolve() );
 
 describe( 'InsightNotice', () => {
 	let registry: WPDataRegistry;
@@ -41,6 +54,12 @@ describe( 'InsightNotice', () => {
 	beforeEach( () => {
 		registry = createTestRegistry();
 		registry.dispatch( CORE_USER ).setReferenceDate( '2026-11-25' );
+		provideUserCapabilities( registry );
+		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
+	} );
+
+	afterEach( () => {
+		mockTrackEvent.mockClear();
 	} );
 
 	it( 'should render a placeholder inside the live region while the insight loads', () => {
@@ -184,5 +203,249 @@ describe( 'InsightNotice', () => {
 		expect( liveRegion ).toHaveTextContent(
 			'Leads are up 60% over the past 28 days.'
 		);
+	} );
+
+	it( 'should set aria-atomic="false" on the live region, so a screen reader reads only what changed inside it', () => {
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.receiveConversionInsight( null, {
+				goalType: GOAL_TYPES.LEAD,
+				tabID: '',
+				endDate: '2026-11-24',
+			} );
+
+		const { getByRole } = render(
+			<InsightNotice goalType={ GOAL_TYPES.LEAD } tabID="" />,
+			{ registry }
+		);
+
+		expect( getByRole( 'status' ) ).toHaveAttribute(
+			'aria-atomic',
+			'false'
+		);
+	} );
+
+	it( 'should render the thumbs in a group named “Is this accurate?” inside the notice with an insight', () => {
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.receiveConversionInsight( conversionInsight, {
+				goalType: GOAL_TYPES.LEAD,
+				tabID: '',
+				endDate: '2026-11-24',
+			} );
+
+		const { getByRole } = render(
+			<InsightNotice goalType={ GOAL_TYPES.LEAD } tabID="" />,
+			{ registry, viewContext: VIEW_CONTEXT_MAIN_DASHBOARD }
+		);
+
+		expect(
+			getByRole( 'group', { name: 'Is this accurate?' } ).closest(
+				'.googlesitekit-site-goals-insight-notice'
+			)
+		).toBeInTheDocument();
+	} );
+
+	it.each< [ GoalType, string ] >( [
+		[ GOAL_TYPES.LEAD, 'lead:GROWTH_VOL_UP_CR_UP_NOT_SEASONAL' ],
+		[ GOAL_TYPES.ECOMMERCE, 'ecommerce:GROWTH_VOL_UP_CR_UP_NOT_SEASONAL' ],
+	] )(
+		'should label the GA event of the thumbs with the %s goal type, as %s',
+		async ( goalType, label ) => {
+			freezeFetch( conversionInsightsFeedbackEndpoint );
+			fetchMock.post( feedbackEndpoint, { body: { success: true } } );
+			registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.receiveConversionInsight( conversionInsight, {
+					goalType,
+					tabID: '',
+					endDate: '2026-11-24',
+				} );
+
+			const { getByRole, waitForRegistry } = render(
+				<InsightNotice goalType={ goalType } tabID="" />,
+				{ registry, viewContext: VIEW_CONTEXT_MAIN_DASHBOARD }
+			);
+
+			fireEvent.click(
+				getByRole( 'button', { name: 'No, this was not helpful' } )
+			);
+
+			expect( mockTrackEvent ).toHaveBeenCalledWith(
+				'mainDashboard_site-goals-insight-survey',
+				'vote_down',
+				label
+			);
+
+			await waitForRegistry();
+		}
+	);
+
+	/**
+	 * Makes the form tabs `contact-form` and `newsletter` ready, each with an
+	 * insight in the store.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return {void}
+	 */
+	function receiveTabInsights() {
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.receiveIsGatheringData( false );
+		// The form tabs show insights only once the form ID dimension has
+		// left the partial data state.
+		registry.dispatch( MODULES_ANALYTICS_4 ).receiveModuleData( {
+			resourceAvailabilityDates: {
+				customDimension: { googlesitekit_form_id: 20260101 },
+			},
+		} );
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.receiveConversionInsight( conversionInsight, {
+				goalType: GOAL_TYPES.LEAD,
+				tabID: 'contact-form',
+				endDate: '2026-11-24',
+			} );
+		registry.dispatch( MODULES_ANALYTICS_4 ).receiveConversionInsight(
+			{
+				...conversionInsight,
+				interactionID: '01M7Q3WVB3D4G1X62C99R321FA',
+			},
+			{
+				goalType: GOAL_TYPES.LEAD,
+				tabID: 'newsletter',
+				endDate: '2026-11-24',
+			}
+		);
+	}
+
+	it( 'should keep a vote for each tab’s insight, and send no second one when a tab shows again before the service answers', async () => {
+		freezeFetch( conversionInsightsFeedbackEndpoint, { repeat: 3 } );
+		fetchMock.post( feedbackEndpoint, { body: { success: true } } );
+		receiveTabInsights();
+
+		const { getByRole, rerender, waitForRegistry } = render(
+			<InsightNotice goalType={ GOAL_TYPES.LEAD } tabID="contact-form" />,
+			{ registry, viewContext: VIEW_CONTEXT_MAIN_DASHBOARD }
+		);
+
+		fireEvent.click(
+			getByRole( 'button', { name: 'Yes, this was helpful' } )
+		);
+
+		await waitFor( () =>
+			expect( fetchMock ).toHaveFetched(
+				conversionInsightsFeedbackEndpoint,
+				{
+					body: {
+						data: { interactionID: '01M7Q3WVB3D4G1X62C99R321F9' },
+					},
+					matchPartialBody: true,
+				}
+			)
+		);
+
+		rerender(
+			<InsightNotice goalType={ GOAL_TYPES.LEAD } tabID="newsletter" />
+		);
+
+		expect(
+			getByRole( 'button', {
+				name: 'Yes, this was helpful',
+				pressed: false,
+			} )
+		).toBeInTheDocument();
+
+		fireEvent.click(
+			getByRole( 'button', { name: 'No, this was not helpful' } )
+		);
+
+		await waitFor( () =>
+			expect( fetchMock ).toHaveFetched(
+				conversionInsightsFeedbackEndpoint,
+				{
+					body: {
+						data: {
+							interactionID: '01M7Q3WVB3D4G1X62C99R321FA',
+							sentiment: 'NEGATIVE',
+						},
+					},
+					matchPartialBody: true,
+				}
+			)
+		);
+
+		rerender(
+			<InsightNotice goalType={ GOAL_TYPES.LEAD } tabID="contact-form" />
+		);
+
+		expect(
+			getByRole( 'button', {
+				name: 'Yes, this was helpful',
+				pressed: true,
+			} )
+		).toBeInTheDocument();
+
+		fireEvent.click(
+			getByRole( 'button', { name: 'No, this was not helpful' } )
+		);
+		await waitForRegistry();
+
+		expect( fetchMock ).toHaveFetchedTimes(
+			1,
+			conversionInsightsFeedbackEndpoint,
+			{
+				body: {
+					data: { interactionID: '01M7Q3WVB3D4G1X62C99R321F9' },
+				},
+				matchPartialBody: true,
+			}
+		);
+	} );
+
+	it( 'should show no “Thanks for the feedback!” beside the next tab’s insight, after a reason on the first tab', async () => {
+		fetchMock.post( conversionInsightsFeedbackEndpoint, {
+			body: { success: true },
+		} );
+		fetchMock.post( feedbackEndpoint, { body: { success: true } } );
+		fetchMock.post( dismissItemEndpoint, ( _url, { body } ) => [
+			JSON.parse( body as string ).data.slug,
+		] );
+		receiveTabInsights();
+
+		const { getByRole, getByText, queryByText, rerender, waitForRegistry } =
+			render(
+				<InsightNotice
+					goalType={ GOAL_TYPES.LEAD }
+					tabID="contact-form"
+				/>,
+				{ registry, viewContext: VIEW_CONTEXT_MAIN_DASHBOARD }
+			);
+
+		fireEvent.click(
+			getByRole( 'button', { name: 'Yes, this was helpful' } )
+		);
+		fireEvent.click(
+			getByRole( 'menuitem', {
+				name: 'Told me something I hadn’t noticed',
+			} )
+		);
+
+		await waitFor( () =>
+			expect(
+				getByText( 'Thanks for the feedback!' )
+			).toBeInTheDocument()
+		);
+
+		rerender(
+			<InsightNotice goalType={ GOAL_TYPES.LEAD } tabID="newsletter" />
+		);
+
+		expect(
+			queryByText( 'Thanks for the feedback!' )
+		).not.toBeInTheDocument();
+
+		await waitForRegistry();
 	} );
 } );
