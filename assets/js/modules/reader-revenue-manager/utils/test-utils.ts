@@ -25,7 +25,15 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
  * Internal dependencies
  */
 import { Registry } from '@/js/googlesitekit-data';
-import { MODULES_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/datastore/constants';
+import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
+import { SURVEY_FORM } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/constants';
+import { createPresetQuestionEntry } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/utils';
+import { surveyQuestionCatalog } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
+import {
+	EXPRESS_SETUP_CTA_FORMS,
+	MODULES_READER_REVENUE_MANAGER,
+} from '@/js/modules/reader-revenue-manager/datastore/constants';
+import { type IdentifiedSurveyQuestion } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 import { Publication } from '@/js/modules/reader-revenue-manager/datastore/publications';
 
 /**
@@ -81,4 +89,28 @@ export function providePublication(
 		[ publication.organizationId, publication.publicationId ]
 		/* eslint-enable sitekit/acronym-case */
 	);
+}
+
+/**
+ * Provides the selected questions of the survey express setup form.
+ *
+ * A selected question completes the survey questions step, so the steps after
+ * it can open.
+ *
+ * @since n.e.x.t
+ * @private
+ *
+ * @param {Registry|WPDataRegistry} registry            Data registry.
+ * @param {Array.<Object>}          [selectedQuestions] Optional. Selected questions. Defaults to the first question of the survey question catalog fixture.
+ * @return {void}
+ */
+export function provideSelectedSurveyQuestions(
+	registry: Registry | WPDataRegistry,
+	selectedQuestions: IdentifiedSurveyQuestion[] = [
+		createPresetQuestionEntry( surveyQuestionCatalog[ 0 ], [ '1', '2' ] ),
+	]
+) {
+	registry.dispatch( CORE_FORMS ).setValues( EXPRESS_SETUP_CTA_FORMS.SURVEY, {
+		[ SURVEY_FORM.SELECTED_QUESTIONS ]: selectedQuestions,
+	} );
 }

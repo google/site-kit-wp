@@ -46,9 +46,9 @@ import { CustomSurveyQuestion } from '@/js/modules/reader-revenue-manager/compon
 import SurveyQuestionRow from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/SurveyQuestionRow';
 import {
 	createCustomQuestionID,
+	fromSideSheetQuestion,
 	getCustomQuestionAnswers,
-	toCustomQuestion,
-	toCustomSurveyQuestion,
+	toSideSheetQuestion,
 } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/utils';
 import { EXPRESS_SETUP_CTA_FORMS } from '@/js/modules/reader-revenue-manager/datastore/constants';
 import {
@@ -59,7 +59,7 @@ import PlusCircleIcon from '@/svg/icons/plus-circle.svg';
 import { QuestionGroupProps } from './types';
 
 const CustomQuestions: FC< QuestionGroupProps > = ( {
-	expandedIDs,
+	expandedID,
 	isAtLimit,
 	limitMessage,
 	onAdd,
@@ -68,10 +68,9 @@ const CustomQuestions: FC< QuestionGroupProps > = ( {
 	onUpdate,
 	selectedQuestions,
 } ) => {
-	const [ customQuestionsValue, setCustomQuestions ] = useFormValue<
+	const [ customQuestions = [], setCustomQuestions ] = useFormValue<
 		IdentifiedSurveyQuestion[]
 	>( EXPRESS_SETUP_CTA_FORMS.SURVEY, SURVEY_FORM.CUSTOM_QUESTIONS );
-	const customQuestions = customQuestionsValue || [];
 
 	const [ isSideSheetOpen, setIsSideSheetOpen ] = useState( false );
 	const [ editingID, setEditingID ] = useState< string >();
@@ -100,7 +99,7 @@ const CustomQuestions: FC< QuestionGroupProps > = ( {
 	}
 
 	function saveQuestion( question: CustomSurveyQuestion ) {
-		const customQuestion = toCustomQuestion( question );
+		const customQuestion = fromSideSheetQuestion( question );
 
 		if ( editingEntry ) {
 			const entry: IdentifiedSurveyQuestion = {
@@ -141,38 +140,6 @@ const CustomQuestions: FC< QuestionGroupProps > = ( {
 				>
 					{ __( 'Custom questions', 'google-site-kit' ) }
 				</Typography>
-
-				<MaybeTooltip
-					// @ts-expect-error `MaybeTooltip` component is not yet typed.
-					tooltipTitle={ isAtLimit ? limitMessage : undefined }
-					tooltip
-				>
-					{ /* A disabled button shows no tooltip of its own. */ }
-					<div className="googlesitekit-rrm-survey-questions-step__create">
-						<Typography
-							aria-describedby={
-								isAtLimit ? limitMessageID : undefined
-							}
-							as={ Link }
-							asType="button"
-							className="googlesitekit-rrm-survey-questions-step__create-link"
-							disabled={ isAtLimit }
-							leadingIcon={
-								<PlusCircleIcon height={ 18 } width={ 18 } />
-							}
-							onClick={ () => openSideSheet() }
-							size={ SIZE_MEDIUM }
-							type={ TYPE_LABEL }
-							secondary
-						>
-							{ __( 'Create new', 'google-site-kit' ) }
-						</Typography>
-					</div>
-				</MaybeTooltip>
-
-				<span id={ limitMessageID } hidden>
-					{ isAtLimit ? limitMessage : undefined }
-				</span>
 			</div>
 
 			{ customQuestions.map( ( entry ) => {
@@ -192,7 +159,7 @@ const CustomQuestions: FC< QuestionGroupProps > = ( {
 							isDisabled ? limitMessage : undefined
 						}
 						isAdded={ isAdded }
-						isExpanded={ expandedIDs.includes( entry.id ) }
+						isExpanded={ expandedID === entry.id }
 						onAdd={ () => onAdd( entry ) }
 						onEdit={ () => openSideSheet( entry.id ) }
 						onExpand={ ( isExpanded ) =>
@@ -204,13 +171,45 @@ const CustomQuestions: FC< QuestionGroupProps > = ( {
 				);
 			} ) }
 
+			<MaybeTooltip
+				// @ts-expect-error `MaybeTooltip` component is not yet typed.
+				tooltipTitle={ isAtLimit ? limitMessage : undefined }
+				tooltip
+			>
+				{ /* A disabled button shows no tooltip of its own. */ }
+				<div className="googlesitekit-rrm-survey-questions-step__create">
+					<Typography
+						aria-describedby={
+							isAtLimit ? limitMessageID : undefined
+						}
+						as={ Link }
+						asType="button"
+						className="googlesitekit-rrm-survey-questions-step__create-link"
+						disabled={ isAtLimit }
+						leadingIcon={
+							<PlusCircleIcon height={ 18 } width={ 18 } />
+						}
+						onClick={ () => openSideSheet() }
+						size={ SIZE_MEDIUM }
+						type={ TYPE_LABEL }
+						secondary
+					>
+						{ __( 'Create new', 'google-site-kit' ) }
+					</Typography>
+				</div>
+			</MaybeTooltip>
+
+			<span id={ limitMessageID } hidden>
+				{ isAtLimit ? limitMessage : undefined }
+			</span>
+
 			<CustomQuestionSideSheet
 				isOpen={ isSideSheetOpen }
 				onClose={ closeSideSheet }
 				onSave={ saveQuestion }
 				question={
 					editingEntry?.question.customQuestion
-						? toCustomSurveyQuestion(
+						? toSideSheetQuestion(
 								editingEntry.question.customQuestion
 						  )
 						: undefined

@@ -563,6 +563,7 @@ final class Tag_Manager extends Module implements Module_With_Scopes, Module_Wit
 			'googlesitekit-modules',
 			'googlesitekit-vendor',
 			'googlesitekit-components',
+			'googlesitekit-feature-discovery',
 		);
 
 		$analytics_exists = apply_filters( 'googlesitekit_module_exists', false, 'analytics-4' );

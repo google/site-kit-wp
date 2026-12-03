@@ -31,7 +31,6 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
 /**
  * Internal dependencies
  */
-import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import {
 	publicationPoliciesStep,
@@ -47,12 +46,14 @@ import {
 } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
 import {
 	EXPRESS_SETUP_CTAS,
-	EXPRESS_SETUP_CTA_FORMS,
 	MODULES_READER_REVENUE_MANAGER,
 	SURVEY_CUSTOM_DIMENSIONS,
 } from '@/js/modules/reader-revenue-manager/datastore/constants';
 import { Publication } from '@/js/modules/reader-revenue-manager/datastore/publications';
-import { providePublications } from '@/js/modules/reader-revenue-manager/utils/test-utils';
+import {
+	providePublications,
+	provideSelectedSurveyQuestions,
+} from '@/js/modules/reader-revenue-manager/utils/test-utils';
 import { Story } from '@/js/types/Story';
 import {
 	provideModuleRegistrations,
@@ -62,11 +63,9 @@ import {
 	provideUserInfo,
 } from '@tests/js/utils';
 import WithRegistrySetup from '@tests/js/WithRegistrySetup';
-import { SURVEY_FORM } from './constants';
 import SetupCTASurvey from './index';
 import { surveyCTAStep } from './StepSurveyCTA';
 import { surveyQuestionsStep } from './StepSurveyQuestions';
-import { createPresetQuestionEntry } from './utils';
 
 const ORGANIZATION_ID = 'ABCD1234';
 const PROPERTY_ID = '123456';
@@ -145,19 +144,6 @@ function connectPublication(
 	publication: Publication
 ) {
 	providePublications( registry, [ ...publications, publication ] );
-}
-
-// The steps after the survey questions step open only once a question is
-// selected.
-function selectQuestion( registry: WPDataRegistry ) {
-	registry.dispatch( CORE_FORMS ).setValues( EXPRESS_SETUP_CTA_FORMS.SURVEY, {
-		[ SURVEY_FORM.SELECTED_QUESTIONS ]: [
-			createPresetQuestionEntry( surveyQuestionCatalog[ 0 ], [
-				'1',
-				'2',
-			] ),
-		],
-	} );
 }
 
 function Template() {
@@ -245,7 +231,7 @@ SurveyCTA.parameters = {
 SurveyCTA.args = {
 	setupRegistry: ( registry: WPDataRegistry ) => {
 		connectPublication( registry, COMPLETE_PUBLICATION );
-		selectQuestion( registry );
+		provideSelectedSurveyQuestions( registry );
 	},
 };
 SurveyCTA.scenario = {};
@@ -261,7 +247,7 @@ SetupComplete.parameters = {
 SetupComplete.args = {
 	setupRegistry: ( registry: WPDataRegistry ) => {
 		connectPublication( registry, COMPLETE_PUBLICATION );
-		selectQuestion( registry );
+		provideSelectedSurveyQuestions( registry );
 	},
 };
 SetupComplete.scenario = {};
