@@ -39,6 +39,7 @@ import {
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import * as tracking from '@/js/util/tracking';
+import { mockLocation } from '@tests/js/mock-browser-utils';
 import {
 	surveyTriggerEndpoint,
 	waitForSurveyTrigger,
@@ -60,6 +61,8 @@ const mockTrackEvent = jest.spyOn( tracking, 'trackEvent' );
 mockTrackEvent.mockImplementation( () => Promise.resolve() );
 
 describe( 'FeatureCTA', () => {
+	mockLocation();
+
 	let registry: Registry;
 
 	afterEach( () => {
@@ -67,6 +70,9 @@ describe( 'FeatureCTA', () => {
 	} );
 
 	beforeEach( () => {
+		// The mocked location has no hash, which the hub's current tab is read from.
+		global.location.hash = '';
+
 		registry = createTestRegistry() as Registry;
 
 		provideSiteInfo( registry );
@@ -362,10 +368,6 @@ describe( 'FeatureCTA', () => {
 					},
 				},
 			] );
-			jest.spyOn(
-				registry.dispatch( CORE_FEATURE_DISCOVERY ),
-				'resumeSetup'
-			).mockResolvedValue( {} );
 
 			const { getByRole } = render(
 				<FeatureCTA
@@ -823,23 +825,6 @@ describe( 'FeatureCTA', () => {
 	describe( 'for a feature that is in progress', () => {
 		const resumeURL = 'http://example.com/resume';
 
-		function provideInProgressFeature(
-			getResumeURL: () => string | undefined = () => resumeURL
-		) {
-			provideFeatures( registry, [
-				{
-					slug: 'test-feature',
-					setup: {
-						type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
-						activate: jest.fn().mockResolvedValue( {} ),
-						isEnabled: () => false,
-						isInProgress: () => true,
-						getResumeURL,
-					},
-				},
-			] );
-		}
-
 		it( 'should render nothing while the feature’s progress is still resolving', () => {
 			provideFeatures( registry, [
 				{
@@ -866,7 +851,18 @@ describe( 'FeatureCTA', () => {
 		} );
 
 		it( 'should render nothing while the resume URL has not resolved', () => {
-			provideInProgressFeature( () => undefined );
+			provideFeatures( registry, [
+				{
+					slug: 'test-feature',
+					setup: {
+						type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+						activate: jest.fn().mockResolvedValue( {} ),
+						isEnabled: () => false,
+						isInProgress: () => true,
+						getResumeURL: () => undefined,
+					},
+				},
+			] );
 
 			const { container } = render(
 				<FeatureCTA
@@ -881,18 +877,20 @@ describe( 'FeatureCTA', () => {
 
 		it( 'should fire the resume survey trigger and resume the setup instead of setting it up', async () => {
 			fetchMock.post( surveyTriggerEndpoint, { body: {} } );
-			provideInProgressFeature();
 
-			const resumeSetup = jest
-				.spyOn(
-					registry.dispatch( CORE_FEATURE_DISCOVERY ),
-					'resumeSetup'
-				)
-				.mockResolvedValue( {} );
-			const setupFeature = jest.spyOn(
-				registry.dispatch( CORE_FEATURE_DISCOVERY ),
-				'setupFeature'
-			);
+			const activate = jest.fn().mockResolvedValue( {} );
+			provideFeatures( registry, [
+				{
+					slug: 'test-feature',
+					setup: {
+						type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+						activate,
+						isEnabled: () => false,
+						isInProgress: () => true,
+						getResumeURL: () => resumeURL,
+					},
+				},
+			] );
 
 			const { getByRole } = render(
 				<FeatureCTA
@@ -905,6 +903,12 @@ describe( 'FeatureCTA', () => {
 			fireEvent.click( getByRole( 'button', { name: 'Set up now' } ) );
 
 			await waitFor( () =>
+				expect( global.location.assign ).toHaveBeenCalledWith(
+					resumeURL
+				)
+			);
+
+			await waitFor( () =>
 				expect( fetchMock ).toHaveFetched( surveyTriggerEndpoint, {
 					body: {
 						data: {
@@ -913,7 +917,6 @@ describe( 'FeatureCTA', () => {
 					},
 				} )
 			);
-
 			expect( fetchMock ).not.toHaveFetched( surveyTriggerEndpoint, {
 				body: {
 					data: {
@@ -921,35 +924,25 @@ describe( 'FeatureCTA', () => {
 					},
 				},
 			} );
-			expect( resumeSetup ).toHaveBeenCalledWith( 'test-feature' );
-			expect( setupFeature ).not.toHaveBeenCalled();
+			expect( activate ).not.toHaveBeenCalled();
 		} );
 
 		it( 'should keep the setup survey trigger and setupFeature for a feature that is not in progress', async () => {
 			fetchMock.post( surveyTriggerEndpoint, { body: {} } );
+
+			const activate = jest.fn().mockResolvedValue( {} );
 			provideFeatures( registry, [
 				{
 					slug: 'test-feature',
 					setup: {
 						type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
-						activate: jest.fn().mockResolvedValue( {} ),
+						activate,
 						isEnabled: () => false,
 						isInProgress: () => false,
 						getResumeURL: () => resumeURL,
 					},
 				},
 			] );
-
-			const resumeSetup = jest.spyOn(
-				registry.dispatch( CORE_FEATURE_DISCOVERY ),
-				'resumeSetup'
-			);
-			const setupFeature = jest
-				.spyOn(
-					registry.dispatch( CORE_FEATURE_DISCOVERY ),
-					'setupFeature'
-				)
-				.mockResolvedValue( {} );
 
 			const { getByRole } = render(
 				<FeatureCTA
@@ -971,8 +964,8 @@ describe( 'FeatureCTA', () => {
 				} )
 			);
 
-			expect( setupFeature ).toHaveBeenCalledWith( 'test-feature' );
-			expect( resumeSetup ).not.toHaveBeenCalled();
+			expect( activate ).toHaveBeenCalled();
+			expect( global.location.assign ).not.toHaveBeenCalled();
 		} );
 	} );
 
