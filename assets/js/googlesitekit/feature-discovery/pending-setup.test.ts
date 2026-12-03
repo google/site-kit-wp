@@ -27,6 +27,7 @@ import {
 	consumePendingSetup,
 	getPendingSetupReturnURL,
 	setPendingSetup,
+	transferPendingSetup,
 } from './pending-setup';
 
 describe( 'feature-discovery pending setup', () => {
@@ -113,6 +114,38 @@ describe( 'feature-discovery pending setup', () => {
 			expect(
 				( await getItem( FEATURE_DISCOVERY_SETUP_CACHE_KEY ) ).cacheHit
 			).toBe( true );
+		} );
+	} );
+
+	describe( 'transferPendingSetup', () => {
+		it( 'should move the record to the new feature with the same return tab', async () => {
+			await setPendingSetup( 'tagmanager', '/whats-new' );
+
+			await transferPendingSetup( 'tagmanager', 'analytics' );
+
+			expect( await consumePendingSetup() ).toEqual( {
+				featureSlug: 'analytics',
+				returnTab: '/whats-new',
+			} );
+		} );
+
+		it( 'should leave the record as it is when it belongs to another feature', async () => {
+			await setPendingSetup( 'ads', '/all-services' );
+
+			await transferPendingSetup( 'tagmanager', 'analytics' );
+
+			expect( await consumePendingSetup() ).toEqual( {
+				featureSlug: 'ads',
+				returnTab: '/all-services',
+			} );
+		} );
+
+		it( 'should not save a record when there is none', async () => {
+			await transferPendingSetup( 'tagmanager', 'analytics' );
+
+			expect(
+				( await getItem( FEATURE_DISCOVERY_SETUP_CACHE_KEY ) ).cacheHit
+			).toBe( false );
 		} );
 	} );
 } );

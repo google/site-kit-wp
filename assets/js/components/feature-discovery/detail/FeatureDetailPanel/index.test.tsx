@@ -42,7 +42,10 @@ import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { MODULE_SLUG_SIGN_IN_WITH_GOOGLE } from '@/js/modules/sign-in-with-google/constants';
 import * as tracking from '@/js/util/tracking';
 import AnalyticsIcon from '@/svg/graphics/analytics.svg';
-import { mockBrowserScrolling } from '@tests/js/mock-browser-utils';
+import {
+	mockBrowserScrolling,
+	mockLocation,
+} from '@tests/js/mock-browser-utils';
 import {
 	surveyTriggerEndpoint,
 	waitForSurveyTrigger,
@@ -69,8 +72,12 @@ describe( 'FeatureDetailPanel', () => {
 	let registry: Registry;
 
 	mockBrowserScrolling();
+	mockLocation();
 
 	beforeEach( () => {
+		// The mocked location has no hash, which the hub's current tab is read from.
+		global.location.hash = '';
+
 		registry = createTestRegistry() as Registry;
 		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 
@@ -691,10 +698,6 @@ describe( 'FeatureDetailPanel', () => {
 					},
 				},
 			] );
-			jest.spyOn(
-				registry.dispatch( CORE_FEATURE_DISCOVERY ),
-				'resumeSetup'
-			).mockResolvedValue( {} );
 
 			setFeature( 'resumable' );
 
