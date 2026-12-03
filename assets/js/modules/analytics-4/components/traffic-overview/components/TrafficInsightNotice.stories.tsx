@@ -19,21 +19,30 @@
 /**
  * Internal dependencies
  */
+import { provideTrafficFeedback } from '@/js/modules/analytics-4/components/traffic-overview/test-utils';
+import { benchmarkingInsight } from '@/js/modules/analytics-4/datastore/__factories__/benchmarking';
 import { Story } from '@/js/types/Story';
+import WithRegistrySetup from '@tests/js/WithRegistrySetup';
 import { PLACEHOLDER_TRAFFIC_INSIGHT } from './placeholderTrafficInsight';
 import TrafficInsightNotice, {
 	TrafficInsightNoticeProps,
 } from './TrafficInsightNotice';
 
-function Template( { text }: TrafficInsightNoticeProps ) {
+function Template( { text, feedbackInsight }: TrafficInsightNoticeProps ) {
 	// The notice's styles are scoped to the widget and the panel, so the story
 	// renders inside both.
 	return (
-		<div className="googlesitekit-widget--analyticsTrafficOverview">
-			<div className="googlesitekit-traffic-overview__panel googlesitekit-traffic-overview__panel--typical-traffic">
-				<TrafficInsightNotice text={ text } />
+		<WithRegistrySetup func={ provideTrafficFeedback }>
+			<div className="googlesitekit-widget--analyticsTrafficOverview">
+				<div className="googlesitekit-traffic-overview__panel googlesitekit-traffic-overview__panel--typical-traffic">
+					<TrafficInsightNotice
+						part="analysis"
+						text={ text }
+						feedbackInsight={ feedbackInsight }
+					/>
+				</div>
 			</div>
-		</div>
+		</WithRegistrySetup>
 	);
 }
 
@@ -48,6 +57,37 @@ export const Default = Template.bind(
 Default.storyName = 'Default';
 Default.args = {
 	text: PLACEHOLDER_TRAFFIC_INSIGHT,
+};
+
+// The pointer over the notice shows its thumbs, which are hidden while it is
+// elsewhere.
+export const ThumbsOnHover = Template.bind(
+	{}
+) as Story< TrafficInsightNoticeProps >;
+ThumbsOnHover.storyName = 'Thumbs On Hover';
+ThumbsOnHover.args = {
+	text: PLACEHOLDER_TRAFFIC_INSIGHT,
+	feedbackInsight: benchmarkingInsight,
+};
+ThumbsOnHover.scenario = {
+	hoverSelector: '.googlesitekit-traffic-overview__insight-notice',
+};
+
+export const ThumbsDownMenu = Template.bind(
+	{}
+) as Story< TrafficInsightNoticeProps >;
+ThumbsDownMenu.storyName = 'Thumbs Down Menu';
+ThumbsDownMenu.args = {
+	text: PLACEHOLDER_TRAFFIC_INSIGHT,
+	feedbackInsight: benchmarkingInsight,
+};
+ThumbsDownMenu.parameters = {
+	// Leaves room under the notice for the "What seems off?" menu.
+	padding: '24px 24px 320px',
+};
+ThumbsDownMenu.scenario = {
+	clickSelector:
+		'.googlesitekit-traffic-overview__insight-notice .googlesitekit-thumbs-feedback__button--down',
 };
 
 export default {
