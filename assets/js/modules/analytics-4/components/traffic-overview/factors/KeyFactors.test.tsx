@@ -20,11 +20,15 @@
  * Internal dependencies
  */
 import { preventNavigation } from '@/js/event-providers/content-events/test-utils';
-import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
+import {
+	VIEW_CONTEXT_MAIN_DASHBOARD,
+	VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY,
+} from '@/js/googlesitekit/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { BenchmarkingKeyFactor } from '@/js/modules/analytics-4/utils/benchmarking/types';
 import * as tracking from '@/js/util/tracking';
 import { mockLocation } from '@tests/js/mock-browser-utils';
+import { feedbackEndpoint } from '@tests/js/mock-feedback-endpoint';
 import {
 	act,
 	fireEvent,
@@ -33,7 +37,11 @@ import {
 	waitFor,
 	within,
 } from '@tests/js/test-utils';
-import { createTestRegistry, provideSiteInfo } from '@tests/js/utils';
+import {
+	createTestRegistry,
+	provideSiteInfo,
+	provideUserCapabilities,
+} from '@tests/js/utils';
 import KeyFactors, { KeyFactorsProps } from './KeyFactors';
 
 const REFERENCE_SITE_URL = 'https://example.com';
@@ -125,17 +133,23 @@ const STEADY_KEY_FACTORS: BenchmarkingKeyFactor[] = [
 /**
  * Renders the section with the cards of `REFERRAL` and `ORGANIC_SEARCH` and
  * the site's URL, over 28 days, unless the props say otherwise. The registry
- * has the site info, whose admin URL a landing page's link is built on, and
+ * has the site info, whose admin URL a landing page's link is built on, the
+ * capabilities `sendFeedback()` checks before it sends a card's vote, and
  * `2025-02-05` as today.
  *
  * @since n.e.x.t
  *
- * @param {Object} [props] Optional. The props to render the section with in place of the defaults.
+ * @param {Object} [props]       Optional. The props to render the section with in place of the defaults.
+ * @param {string} [viewContext] Optional. The view context to render the section in.
  * @return {Object} The render result.
  */
-function renderKeyFactors( props: Partial< KeyFactorsProps > = {} ) {
+function renderKeyFactors(
+	props: Partial< KeyFactorsProps > = {},
+	viewContext?: string
+) {
 	const registry = createTestRegistry();
 	provideSiteInfo( registry );
+	provideUserCapabilities( registry );
 	registry.dispatch( CORE_USER ).setReferenceDate( '2025-02-05' );
 
 	return render(
@@ -145,7 +159,7 @@ function renderKeyFactors( props: Partial< KeyFactorsProps > = {} ) {
 			referenceSiteURL={ REFERENCE_SITE_URL }
 			{ ...props }
 		/>,
-		{ registry }
+		{ registry, viewContext }
 	);
 }
 
@@ -1576,6 +1590,160 @@ describe( 'KeyFactors', () => {
 				( heading ) => heading.textContent
 			)
 		).toEqual( [ 'Referral', 'Organic Search' ] );
+	} );
+} );
+
+describe( 'KeyFactors feedback thumbs', () => {
+	it.each( [ 'Referral', 'Organic Search' ] )(
+		'should end the "%s" card with its thumbs up and thumbs down, neither of them pressed',
+		( cardName ) => {
+			const { getByRole } = renderKeyFactors(
+				{},
+				VIEW_CONTEXT_MAIN_DASHBOARD
+			);
+
+			const card = getByRole( 'region', { name: cardName } );
+			const thumbs = within( card ).getByRole( 'group', {
+				name: 'Is this section helpful?',
+			} );
+
+			expect( card.lastElementChild ).toContainElement( thumbs );
+			expect(
+				within( thumbs ).getByRole( 'button', {
+					name: 'Yes, this was helpful',
+				} )
+			).toHaveAttribute( 'aria-pressed', 'false' );
+			expect(
+				within( thumbs ).getByRole( 'button', {
+					name: 'No, this was not helpful',
+				} )
+			).toHaveAttribute( 'aria-pressed', 'false' );
+		}
+	);
+
+	it( 'should give no placeholder card any thumbs', () => {
+		const { container, queryByRole } = renderKeyFactors(
+			{ loaded: false },
+			VIEW_CONTEXT_MAIN_DASHBOARD
+		);
+
+		expect(
+			container.querySelectorAll(
+				'.googlesitekit-traffic-overview__key-factor--loading'
+			)
+		).toHaveLength( 3 );
+		expect( queryByRole( 'group' ) ).not.toBeInTheDocument();
+	} );
+
+	it( 'should give no card any thumbs on the view-only dashboard', () => {
+		const { getAllByRole, queryByRole } = renderKeyFactors(
+			{},
+			VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY
+		);
+
+		expect(
+			getAllByRole( 'heading', { level: 4 } ).map(
+				( heading ) => heading.textContent
+			)
+		).toEqual( [ 'Referral', 'Organic Search' ] );
+		expect( queryByRole( 'group' ) ).not.toBeInTheDocument();
+	} );
+
+	it( 'should render a card’s "What seems off?" menu and its "Thanks for the feedback!" message inside the card, only while each is open', async () => {
+		fetchMock.post( feedbackEndpoint, {
+			status: 200,
+			body: { success: true },
+		} );
+
+		const { getByRole, queryByRole, queryByText, findByText } =
+			renderKeyFactors( {}, VIEW_CONTEXT_MAIN_DASHBOARD );
+
+		const card = getByRole( 'region', { name: 'Referral' } );
+
+		fireEvent.click(
+			within( card ).getByRole( 'button', {
+				name: 'No, this was not helpful',
+			} )
+		);
+
+		expect( card ).toContainElement(
+			getByRole( 'menu', { name: 'What seems off?' } )
+		);
+		expect(
+			queryByText( 'Thanks for the feedback!' )
+		).not.toBeInTheDocument();
+
+		fireEvent.click(
+			getByRole( 'menuitem', {
+				name: 'The numbers or percentages are confusing',
+			} )
+		);
+
+		expect( queryByRole( 'menu' ) ).not.toBeInTheDocument();
+		expect( card ).toContainElement(
+			await findByText( 'Thanks for the feedback!' )
+		);
+
+		fireEvent.click(
+			getByRole( 'button', { name: 'Close feedback message' } )
+		);
+
+		expect(
+			queryByText( 'Thanks for the feedback!' )
+		).not.toBeInTheDocument();
+
+		await waitFor( () =>
+			expect( fetchMock ).toHaveFetchedTimes( 2, feedbackEndpoint )
+		);
+	} );
+
+	it( 'should send a vote on a card with the group of the card’s own kind, and leave the other card’s thumbs unpressed with no menu', async () => {
+		fetchMock.post( feedbackEndpoint, {
+			status: 200,
+			body: { success: true },
+		} );
+
+		const { getByRole } = renderKeyFactors(
+			{ keyFactors: [ REFERRAL, HOMEPAGE ] },
+			VIEW_CONTEXT_MAIN_DASHBOARD
+		);
+
+		fireEvent.click(
+			within( getByRole( 'region', { name: 'Homepage' } ) ).getByRole(
+				'button',
+				{ name: 'No, this was not helpful' }
+			)
+		);
+
+		const otherCard = getByRole( 'region', { name: 'Referral' } );
+
+		expect(
+			within( otherCard ).getByRole( 'button', {
+				name: 'Yes, this was helpful',
+			} )
+		).toHaveAttribute( 'aria-pressed', 'false' );
+		expect(
+			within( otherCard ).getByRole( 'button', {
+				name: 'No, this was not helpful',
+			} )
+		).toHaveAttribute( 'aria-pressed', 'false' );
+		expect(
+			within( otherCard ).queryByRole( 'menu' )
+		).not.toBeInTheDocument();
+
+		await waitFor( () =>
+			expect( fetchMock ).toHaveFetchedTimes( 1, feedbackEndpoint )
+		);
+		expect( fetchMock ).toHaveFetched( feedbackEndpoint, {
+			body: {
+				data: {
+					namespace: 'typical_traffic',
+					group: 'key_factor_card_content',
+					key: 'vote',
+					value: 'down',
+				},
+			},
+		} );
 	} );
 } );
 

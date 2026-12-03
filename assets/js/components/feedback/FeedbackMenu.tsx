@@ -37,6 +37,7 @@ import { MenuItem } from '@/js/components/HeaderMenu';
 import Typography from '@/js/components/Typography';
 import { SIZE_LARGE, TYPE_LABEL } from '@/js/components/Typography/constants';
 import { useKeyInside } from '@/js/hooks/useKeyInside';
+import { Corner } from '@/js/material-components';
 
 export interface FeedbackMenuOption {
 	id: string;
@@ -50,10 +51,16 @@ export interface FeedbackMenuProps {
 	onClose: () => void;
 	onSelect?: ( value: string | undefined ) => void;
 	options: FeedbackMenuOption[];
-	placement?: 'top-start' | 'top-end' | 'bottom-end'; // TODO: Flesh out with more options.
+	/**
+	 * Where the menu opens. `auto-end` opens it under its anchor, or above the
+	 * anchor where the space under it runs out, with the right edges lined up.
+	 */
+	placement?: 'top-start' | 'top-end' | 'bottom-end' | 'auto-end'; // TODO: Flesh out with more options.
 	sourceRef?: RefObject< HTMLButtonElement | HTMLAnchorElement >;
 	// eslint-disable-next-line sitekit/acronym-case -- Native DOM type.
 	wrapperRef?: RefObject< HTMLElement >;
+	/** The heading above the options. */
+	heading?: string;
 }
 
 const FeedbackMenu: FC< FeedbackMenuProps > = ( {
@@ -65,6 +72,7 @@ const FeedbackMenu: FC< FeedbackMenuProps > = ( {
 	placement,
 	sourceRef,
 	wrapperRef,
+	heading = __( 'Help us improve', 'google-site-kit' ),
 } ) => {
 	const menuRef = useRef< HTMLDivElement >( null );
 	const containerRef = wrapperRef || menuRef;
@@ -107,6 +115,15 @@ const FeedbackMenu: FC< FeedbackMenuProps > = ( {
 	return (
 		// @ts-expect-error - The `Menu` component is not typed yet.
 		<Menu
+			// MDC measures the space for the menu from the corner it is
+			// anchored at. A bottom corner makes it measure from the bottom of
+			// the anchor, where the menu opens. With the default top corner,
+			// MDC would count the anchor's own height as space under it, and
+			// keep a menu that runs off the screen under the anchor. The start
+			// side doesn't matter, since the `auto-end` class sets the edges.
+			anchorCorner={
+				placement === 'auto-end' ? Corner.BOTTOM_START : undefined
+			}
 			aria-labelledby={ headingID }
 			className={ classnames(
 				'googlesitekit-feedback-menu',
@@ -120,7 +137,7 @@ const FeedbackMenu: FC< FeedbackMenuProps > = ( {
 					size={ SIZE_LARGE }
 					type={ TYPE_LABEL }
 				>
-					{ __( 'Help us improve', 'google-site-kit' ) }
+					{ heading }
 				</Typography>
 			}
 			id={ id }
