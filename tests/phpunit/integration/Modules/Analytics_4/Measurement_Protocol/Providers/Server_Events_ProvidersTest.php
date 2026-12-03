@@ -14,7 +14,9 @@ use Google\Site_Kit\Context;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Event_Collector;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\Accounts;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\Comments;
+use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\Easy_Digital_Downloads;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\Server_Events_Providers;
+use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\WooCommerce;
 use Google\Site_Kit\Tests\TestCase;
 use LogicException;
 use WP_Post;
@@ -31,6 +33,25 @@ class Server_Events_ProvidersTest extends TestCase {
 		$this->assertSame( array( 'comments', 'accounts' ), array_keys( $active_providers ), 'The active providers should be `comments` and `accounts`.' );
 		$this->assertInstanceOf( Comments::class, $active_providers['comments'], 'The `comments` provider should be a `Comments` instance.' );
 		$this->assertInstanceOf( Accounts::class, $active_providers['accounts'], 'The `accounts` provider should be an `Accounts` instance.' );
+	}
+
+	/**
+	 * @runInSeparateProcess
+	 */
+	public function test_get_active_providers__returns_woocommerce_and_easy_digital_downloads_when_active() {
+		// Fake WooCommerce and Easy Digital Downloads, by the class and the constant each provider checks for.
+		class_alias( __CLASS__, 'WooCommerce' );
+		define( 'EDD_VERSION', '3.7.3' );
+
+		$active_providers = ( new Server_Events_Providers( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) ) )->get_active_providers();
+
+		// PHPUnit cannot report a failed `assertSame()` from a separate process, so the slugs are compared with `===`.
+		$this->assertTrue(
+			array( 'comments', 'accounts', 'woocommerce', 'easy-digital-downloads' ) === array_keys( $active_providers ),
+			'With WooCommerce and Easy Digital Downloads active, the active providers should be `comments`, `accounts`, `woocommerce` and `easy-digital-downloads`.'
+		);
+		$this->assertInstanceOf( WooCommerce::class, $active_providers['woocommerce'], 'The `woocommerce` provider should be a `WooCommerce` instance.' );
+		$this->assertInstanceOf( Easy_Digital_Downloads::class, $active_providers['easy-digital-downloads'], 'The `easy-digital-downloads` provider should be an `Easy_Digital_Downloads` instance.' );
 	}
 
 	public function test_get_active_providers__skips_inactive_provider() {
