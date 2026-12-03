@@ -76,6 +76,18 @@
 		inset-inline: auto 0 !important;
 	}
 
+	// MDC sets `bottom` inline when it opens the menu above its anchor. The
+	// rule in `vendor/_mdc-menu-surface.scss` keeps every menu 10px under its
+	// anchor with `!important`, so this class moves the menu 10px above the
+	// anchor in that case. The right edges line up either way.
+	.googlesitekit-feedback-menu--auto-end {
+		inset-inline: auto 0 !important;
+
+		&[style*="bottom:"] {
+			inset-block: auto calc(100% + 10px) !important;
+		}
+	}
+
 	.googlesitekit-feedback-menu__heading {
 		margin-block: 0;
 	}
