@@ -166,7 +166,7 @@ final class Sign_In_With_Google extends Module implements Module_With_Inline_Dat
 				$settings       = $this->get_settings();
 				$profile_reader = new Profile_Reader( $settings );
 
-				$integration         = $this->context->input()->filter( INPUT_POST, 'integration' );
+				$integration         = $this->context->input()->filter( INPUT_POST, 'integration' ); // @phpstan-ignore siteKit.nonceVerification (Only selects the authenticator, which verifies the request.)
 				$authenticator_class = $this->resolve_authenticator_class( $integration );
 
 				$this->handle_auth_callback( new $authenticator_class( $this->user_options, $profile_reader ) );
@@ -445,7 +445,7 @@ final class Sign_In_With_Google extends Module implements Module_With_Inline_Dat
 	 * @return WP_Error $error WP_Error instance.
 	 */
 	public function handle_login_errors( $error ) {
-		$error_code = $this->context->input()->filter( INPUT_GET, 'error' );
+		$error_code = $this->context->input()->filter( INPUT_GET, 'error' ); // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
 		if ( ! $error_code ) {
 			return $error;
 		}
@@ -888,7 +888,7 @@ final class Sign_In_With_Google extends Module implements Module_With_Inline_Dat
 	public function register_tag() {
 		// Skip on the WordPress email verification interstitial (wp-login.php?action=confirm_admin_email).
 		$is_wp_login = false !== stripos( wp_login_url(), $_SERVER['SCRIPT_NAME'] ?? '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-		if ( $is_wp_login && 'confirm_admin_email' === $this->context->input()->filter( INPUT_GET, 'action' ) ) {
+		if ( $is_wp_login && 'confirm_admin_email' === $this->context->input()->filter( INPUT_GET, 'action' ) ) { // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
 			return;
 		}
 
@@ -899,7 +899,7 @@ final class Sign_In_With_Google extends Module implements Module_With_Inline_Dat
 
 		$tag->set_settings( $this->get_settings()->get() );
 		$tag->set_is_wp_login( $is_wp_login );
-		$tag->set_redirect_to( $this->context->input()->filter( INPUT_GET, 'redirect_to' ) );
+		$tag->set_redirect_to( $this->context->input()->filter( INPUT_GET, 'redirect_to' ) ); // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
 		$tag->register();
 	}
 
@@ -993,7 +993,7 @@ final class Sign_In_With_Google extends Module implements Module_With_Inline_Dat
 			return;
 		}
 
-		$error_code = $this->context->input()->filter( INPUT_GET, Existing_User_Authenticator::ERROR_QUERY_ARG );
+		$error_code = $this->context->input()->filter( INPUT_GET, Existing_User_Authenticator::ERROR_QUERY_ARG ); // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
 		if ( Existing_User_Authenticator::ERROR_ACCOUNT_ALREADY_CONNECTED !== $error_code ) {
 			return;
 		}
