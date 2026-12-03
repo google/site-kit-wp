@@ -717,8 +717,7 @@ $traffic-overview-column-gap: 42px;
 
 		// The feedback row fills the bottom 28px of the card's bottom padding,
 		// so the thumbs of cards side by side line up, whatever each card
-		// lists above them. Opacity alone hides the row, so the thumbs stay in
-		// the tab order, and keyboard focus can reach them and show them.
+		// lists above them.
 		.googlesitekit-traffic-overview__key-factor-feedback {
 			// The design draws the "What seems off?" menu 11px from this row
 			// and 12px past the thumbs' right edge. The menu lines up with the
@@ -728,8 +727,16 @@ $traffic-overview-column-gap: 42px;
 			--googlesitekit-feedback-menu-end: -6px;
 			inset-block-end: 0;
 			inset-inline-end: 0;
-			opacity: 0;
 			position: absolute;
+		}
+
+		// A key factor card and a generated insight's notice show their thumbs
+		// the same way. Opacity alone hides the thumbs, so they keep their
+		// place and stay in the tab order, and keyboard focus can reach them
+		// and show them. A device without hover always shows them.
+		.googlesitekit-traffic-overview__key-factor-feedback,
+		.googlesitekit-traffic-overview__insight-notice-feedback {
+			opacity: 0;
 
 			@media (hover: none) {
 				opacity: 1;
@@ -747,12 +754,15 @@ $traffic-overview-column-gap: 42px;
 			}
 		}
 
-		// The thumbs show while the pointer is over the card, while keyboard
-		// focus is inside it, and while their menu or their thank-you message
-		// is open. A thumb clicked with the mouse keeps the focus, so
-		// `:focus-visible`, unlike `:focus-within`, lets the thumbs hide once
-		// the pointer leaves.
-		.googlesitekit-traffic-overview__key-factor:is(
+		// The thumbs show while the pointer is over the card or the notice,
+		// while keyboard focus is inside it, and while their menu or their
+		// thank-you message is open. A thumb clicked with the mouse keeps the
+		// focus, so `:focus-visible`, unlike `:focus-within`, lets the thumbs
+		// hide once the pointer leaves.
+		:is(
+			.googlesitekit-traffic-overview__key-factor,
+			.googlesitekit-traffic-overview__insight-notice
+		):is(
 				:hover,
 				:has(
 						:focus-visible,
@@ -760,7 +770,10 @@ $traffic-overview-column-gap: 42px;
 						.googlesitekit-thumbs-feedback__popper
 					)
 			)
-			.googlesitekit-traffic-overview__key-factor-feedback {
+			:is(
+				.googlesitekit-traffic-overview__key-factor-feedback,
+				.googlesitekit-traffic-overview__insight-notice-feedback
+			) {
 			opacity: 1;
 		}
 
@@ -851,8 +864,10 @@ $traffic-overview-column-gap: 42px;
 			width: fit-content;
 		}
 
-		// The insight notice above the key factor cards has the styles of the
-		// Recent activity tab's insight notice.
+		// The two notices of the generated insight, above the visitor total
+		// and above the key factor cards, have the styles of the Recent
+		// activity tab's insight notice, but the design puts the thumbs 24px
+		// after the text.
 		.googlesitekit-traffic-overview__insight-notice-content {
 			background-color: $c-blue-b-50;
 			border-radius: $br-xxs;
@@ -862,20 +877,46 @@ $traffic-overview-column-gap: 42px;
 			gap: 10px;
 			min-height: 72px;
 			padding: 12px $grid-gap-phone;
+			position: relative;
 
 			@media (min-width: $bp-tablet) {
 				align-items: center;
 				flex-direction: row;
-				gap: 48px;
+				gap: 24px;
 				padding: 16px $grid-gap-desktop;
 			}
 
-			.googlesitekit-thumbs-feedback {
-				align-self: flex-end;
-				@include traffic-overview-thumbs-trim;
+			// On a phone, the design puts the thumbs at the top right, in the
+			// row of the AI icon, above the text. The 30px icon starts at the
+			// 12px padding, so 13px centers the 28px thumbs on it.
+			.googlesitekit-traffic-overview__insight-notice-feedback {
+				inset-block-start: 13px;
+				inset-inline-end: $grid-gap-phone;
+				position: absolute;
 
 				@media (min-width: $bp-tablet) {
-					align-self: auto;
+					position: static;
+				}
+
+				// The design draws the "What seems off?" menu 10px above the
+				// thumbs and 10px past their right edge, and a menu that opens
+				// below the thumbs keeps the same space. The menu lines up with
+				// the thumbs' button box, which reaches 2px above and below the
+				// thumbs and 6px past the icons, so these values take those
+				// 2px and 6px off.
+				.googlesitekit-feedback-menu:is(
+						.googlesitekit-feedback-menu--top-end,
+						.googlesitekit-feedback-menu--bottom-end
+					) {
+					inset-inline: auto -4px !important;
+				}
+
+				.googlesitekit-feedback-menu--top-end {
+					inset-block: auto calc(100% + 8px) !important;
+				}
+
+				.googlesitekit-feedback-menu--bottom-end {
+					inset-block: calc(100% + 8px) auto !important;
 				}
 			}
 
