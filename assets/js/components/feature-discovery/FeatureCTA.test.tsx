@@ -228,6 +228,7 @@ describe( 'FeatureCTA', () => {
 							type,
 							ctaLabel: 'Set up test feature',
 							isInProgress: () => true,
+							getResumeURL: () => 'http://example.com/resume',
 						},
 					},
 				] );
@@ -288,6 +289,7 @@ describe( 'FeatureCTA', () => {
 						type: FEATURE_SETUP_TYPES.SETUP_FLOW,
 						ctaLabel: 'Set up test feature',
 						isInProgress: () => true,
+						getResumeURL: () => 'http://example.com/resume',
 					},
 				},
 			] );
