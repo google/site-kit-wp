@@ -259,6 +259,9 @@ fixed shape, but when a doc runs long, these can help:
 - **Reserve bold** for terms being defined and for decisions. Bolding several phrases per
   paragraph drains emphasis of its signal.
 - **Use US English** (color, behavior, catalog), to match the codebase style guide.
+- **Name a UI surface with what it is.** Site Kit's sentence-case names read as ordinary words
+  mid-sentence, so add the noun: "the Site goals section", "the Traffic overview tab", "the
+  Search traffic widget". Capitalize terms as `docs/context/terminology.md` says.
 - **Keep current and planned behavior apart by tense.** Use the present tense for what exists
   before the change, and "will" for changes to it ("`getLatestSelectableDate()` will return
   yesterday"). Say "existing", "already" or "today" rather than "on `develop`", which will hold
