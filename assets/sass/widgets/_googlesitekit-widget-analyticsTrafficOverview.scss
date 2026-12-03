@@ -689,6 +689,12 @@ $traffic-overview-column-gap: 42px;
 		// lists above them. Opacity alone hides the row, so the thumbs stay in
 		// the tab order, and keyboard focus can reach them and show them.
 		.googlesitekit-traffic-overview__key-factor-feedback {
+			// The design draws the "What seems off?" menu 11px from this row
+			// and 12px past the thumbs' right edge. The menu lines up with the
+			// thumbs' button box, which reaches 2px above and below the row and
+			// 6px past the icons, so these values take those 2px and 6px off.
+			--googlesitekit-feedback-menu-gap: 9px;
+			--googlesitekit-feedback-menu-end: -6px;
 			inset-block-end: 0;
 			inset-inline-end: 0;
 			opacity: 0;
