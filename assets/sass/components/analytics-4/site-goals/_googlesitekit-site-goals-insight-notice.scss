@@ -1,0 +1,121 @@
+/**
+ * Site Goals insight notice styles.
+ *
+ * Site Kit by Google, Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+.googlesitekit-plugin {
+
+	.googlesitekit-site-goals-insight:not(:empty) {
+		// The live region stays on the page while it is empty, so only its
+		// content makes room above the Key action section.
+		margin-bottom: 34px;
+	}
+
+	.googlesitekit-site-goals-insight-notice {
+		align-items: flex-start;
+		background-color: $c-blue-b-50;
+		border-radius: $br-xxs;
+		box-sizing: border-box;
+		display: flex;
+
+		// On phones the text takes a line of its own, below the icon and the
+		// thumbs.
+		flex-wrap: wrap;
+		gap: 6px;
+		min-height: 72px;
+		padding: 12px $grid-gap-phone;
+
+		@media (min-width: $bp-tablet) {
+			align-items: center;
+			flex-wrap: nowrap;
+			gap: $grid-gap-phone;
+			padding: $grid-gap-phone $grid-gap-desktop;
+		}
+
+		// The 32px thumb buttons reach 6px past their 20px icons. This margin
+		// puts the thumbs down icon on the notice's padding, and keeps the
+		// row of the icon and the thumbs 30px tall on phones.
+		.googlesitekit-thumbs-feedback {
+			margin: -1px -6px -1px auto;
+
+			// With the gap, the thumbs up icon starts 24px after the text.
+			@media (min-width: $bp-tablet) {
+				margin-inline-start: 2px;
+			}
+		}
+
+		@include googlesitekit-insight-notice-thumbs;
+
+		.googlesitekit-feedback-menu {
+			inline-size: 456px;
+			margin-block-start: 4px;
+
+			// On phones the menu is no wider than the notice.
+			max-inline-size: calc(100vw - 64px);
+
+			// The frames give the reasons and the notice 12px of padding, where
+			// the other feedback menus keep the list's 16px.
+			.mdc-list .mdc-list-item,
+			.googlesitekit-feedback-menu__notice {
+				padding-inline: 12px;
+			}
+		}
+	}
+
+	.googlesitekit-site-goals-insight-notice__icon {
+		background-color: $c-blue-b-100;
+		border-radius: 50%;
+
+		// Makes a 30px circle around the 18px icon.
+		padding: 6px;
+	}
+
+	.googlesitekit-site-goals-insight-notice__text {
+		color: $c-blue-b-700;
+		flex-basis: 100%;
+		margin: 0;
+		order: 1;
+
+		@media (min-width: $bp-tablet) {
+			flex: 1;
+			order: 0;
+		}
+	}
+
+	.googlesitekit-site-goals-widget__footer {
+		align-items: center;
+		display: flex;
+
+		// The AI disclosure line and the feedback prompt share a line where
+		// both fit on it, with the prompt on the right. Elsewhere the prompt
+		// wraps below the line, on the left.
+		flex-wrap: wrap;
+		gap: 12px;
+		justify-content: space-between;
+		@include googlesitekit-feedback-prompt-margin;
+
+		// The footer takes over the prompt's spacing.
+		.googlesitekit-feedback-prompt {
+			margin-top: 0;
+		}
+
+		// Without the AI disclosure line, the prompt fills the footer, so it
+		// sits where it does in a widget without the footer.
+		.googlesitekit-feedback-prompt:only-child {
+			flex-grow: 1;
+		}
+	}
+}

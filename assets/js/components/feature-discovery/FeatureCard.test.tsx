@@ -38,6 +38,7 @@ import {
 	SURVEY_TRIGGER_MAX_TTL,
 } from '@/js/googlesitekit/datastore/user/constants';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
+import { MODULE_SLUG_ADS } from '@/js/modules/ads/constants';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import * as tracking from '@/js/util/tracking';
 import AnalyticsIcon from '@/svg/graphics/analytics.svg';
@@ -45,6 +46,7 @@ import {
 	act,
 	createTestRegistry,
 	fireEvent,
+	provideModuleRegistrations,
 	provideModules,
 	provideSiteInfo,
 	provideUserAuthentication,
@@ -99,6 +101,15 @@ const TEST_BADGED_FEATURE: Feature = {
 	...TEST_FEATURE,
 	slug: 'paid-feature',
 	badges: [ FEATURE_BADGES.PAID_SERVICE ],
+};
+
+const TEST_IN_PROGRESS_FEATURE: Feature = {
+	...TEST_NEW_FEATURE,
+	setup: {
+		type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+		ctaLabel: 'Enable test feature',
+		isInProgress: () => true,
+	},
 };
 
 const mockTrackEvent = jest.spyOn( tracking, 'trackEvent' );
@@ -302,6 +313,105 @@ describe( 'FeatureCard', () => {
 		expect( getByText( 'Paid service' ) ).toBeInTheDocument();
 	} );
 
+	describe( 'in progress', () => {
+		it( 'should add the in-progress class to the card', () => {
+			provideFeatures( registry, [ TEST_IN_PROGRESS_FEATURE ] );
+
+			const { container } = render( <FeatureCard slug="test-feature" />, {
+				registry,
+			} );
+
+			expect(
+				container.querySelector( '.googlesitekit-feature-card' )
+			).toHaveClass( 'googlesitekit-feature-card--in-progress' );
+		} );
+
+		it( 'should not add the in-progress class to a feature that is not in progress', () => {
+			provideFeatures( registry, [
+				{
+					...TEST_IN_PROGRESS_FEATURE,
+					setup: {
+						...TEST_IN_PROGRESS_FEATURE.setup,
+						isInProgress: () => false,
+					},
+				},
+			] );
+
+			const { container, queryByText } = render(
+				<FeatureCard slug="test-feature" />,
+				{ registry }
+			);
+
+			expect(
+				container.querySelector( '.googlesitekit-feature-card' )
+			).not.toHaveClass( 'googlesitekit-feature-card--in-progress' );
+			expect(
+				queryByText( 'Setup in progress' )
+			).not.toBeInTheDocument();
+		} );
+
+		it( 'should show the "Setup in progress" badge and no "New" badge', () => {
+			provideFeatures( registry, [ TEST_IN_PROGRESS_FEATURE ] );
+
+			const { getByText, queryByText } = render(
+				<FeatureCard slug="test-feature" />,
+				{ registry }
+			);
+
+			expect( getByText( 'Setup in progress' ) ).toBeInTheDocument();
+			expect( queryByText( 'New' ) ).not.toBeInTheDocument();
+		} );
+
+		it( 'should show the badges from the feature definition alongside the in-progress badge', () => {
+			provideFeatures( registry, [
+				{
+					...TEST_IN_PROGRESS_FEATURE,
+					badges: [ FEATURE_BADGES.PAID_SERVICE ],
+				},
+			] );
+
+			const { getByText } = render( <FeatureCard slug="test-feature" />, {
+				registry,
+			} );
+
+			expect( getByText( 'Setup in progress' ) ).toBeInTheDocument();
+			expect( getByText( 'Paid service' ) ).toBeInTheDocument();
+		} );
+
+		it( 'should not show the unread dot for a new, unseen feature', async () => {
+			provideFeatures( registry, [ TEST_IN_PROGRESS_FEATURE ] );
+
+			const { container } = render( <FeatureCard slug="test-feature" />, {
+				registry,
+			} );
+
+			// Let any pending state updates settle before checking.
+			await act( () => Promise.resolve() );
+
+			expect(
+				container.querySelector(
+					'.googlesitekit-feature-card__dot--visible'
+				)
+			).not.toBeInTheDocument();
+		} );
+
+		it( 'should show the "Complete setup" CTA', () => {
+			provideFeatures( registry, [ TEST_IN_PROGRESS_FEATURE ] );
+
+			const { getByRole, queryByRole } = render(
+				<FeatureCard slug="test-feature" />,
+				{ registry }
+			);
+
+			expect(
+				getByRole( 'button', { name: 'Complete setup' } )
+			).toBeInTheDocument();
+			expect(
+				queryByRole( 'button', { name: 'Set up now' } )
+			).not.toBeInTheDocument();
+		} );
+	} );
+
 	it( 'should render the feature’s own CTA in the slot the card provides', () => {
 		provideFeatures( registry, [
 			{
@@ -462,7 +572,6 @@ describe( 'FeatureCard', () => {
 		[ 'Just hide this suggestion', undefined ],
 		[ 'It’s not relevant to my site goals', 'not_relevant' ],
 		[ 'I’m already using another tool', 'already_using' ],
-		[ 'Setup seems complex', 'too_complicated' ],
 	] )(
 		'should dismiss the feature and send only the feedback and survey trigger chosen with "%s"',
 		async ( label, reason ) => {
@@ -645,6 +754,105 @@ describe( 'FeatureCard', () => {
 			fireEvent.click( button );
 
 			expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+		} );
+	} );
+
+	describe( 'setup requirements', () => {
+		beforeEach( () => {
+			provideSiteInfo( registry );
+			provideModuleRegistrations( registry );
+			provideModules( registry, [
+				{ slug: MODULE_SLUG_ADS, name: 'Ads' },
+			] );
+
+			provideFeatures( registry, [
+				{
+					...TEST_FEATURE,
+					slug: 'ads',
+					moduleSlug: MODULE_SLUG_ADS,
+					setup: {
+						type: FEATURE_SETUP_TYPES.SETUP_FLOW,
+						ctaLabel: 'Set up Ads',
+						moduleSlug: MODULE_SLUG_ADS,
+					},
+				},
+			] );
+		} );
+
+		it( 'should render the CTA disabled with a notice when the module’s requirements check fails', async () => {
+			registry.dispatch( CORE_USER ).receiveIsAdBlockerActive( true );
+
+			const { findByText, getByRole, container } = render(
+				<FeatureCard slug="ads" />,
+				{ registry }
+			);
+
+			expect(
+				await findByText(
+					/To set up Ads you will need to disable your Ad blocker\./
+				)
+			).toBeInTheDocument();
+
+			expect(
+				getByRole( 'button', { name: 'Set up now' } )
+			).toBeDisabled();
+			expect(
+				getByRole( 'link', { name: /Learn more/ } )
+			).toBeInTheDocument();
+			expect(
+				container.querySelector(
+					'.googlesitekit-feature-card__footer .googlesitekit-feature-card__requirements-notice'
+				)
+			).toBeInTheDocument();
+		} );
+
+		it( 'should render the CTA enabled with no notice when the module’s requirements check passes', async () => {
+			registry.dispatch( CORE_USER ).receiveIsAdBlockerActive( false );
+
+			const { findByRole, container } = render(
+				<FeatureCard slug="ads" />,
+				{ registry }
+			);
+
+			expect(
+				await findByRole( 'button', { name: 'Set up now' } )
+			).toBeEnabled();
+			expect(
+				container.querySelector(
+					'.googlesitekit-feature-card__requirements-notice'
+				)
+			).not.toBeInTheDocument();
+		} );
+
+		it( 'should not render the notice when ctaButton is given', async () => {
+			registry.dispatch( CORE_USER ).receiveIsAdBlockerActive( true );
+
+			await registry
+				.resolveSelect( CORE_MODULES )
+				.canActivateModule( MODULE_SLUG_ADS );
+
+			expect(
+				registry
+					.select( CORE_MODULES )
+					.canActivateModule( MODULE_SLUG_ADS )
+			).toBe( false );
+
+			const { container, getByRole } = render(
+				<FeatureCard
+					slug="ads"
+					ctaButton={ <button>Custom CTA</button> }
+				/>,
+				{ registry }
+			);
+
+			expect(
+				getByRole( 'button', { name: 'Custom CTA' } )
+			).toBeInTheDocument();
+			expect(
+				container.querySelector(
+					'.googlesitekit-feature-card__requirements-notice'
+				)
+			).not.toBeInTheDocument();
 		} );
 	} );
 } );

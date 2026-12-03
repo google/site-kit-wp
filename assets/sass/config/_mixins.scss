@@ -83,3 +83,42 @@
 	min-block-size: 32px;
 	padding-block: 6px;
 }
+
+// Colors a tertiary (text) button, filling its background on hover and focus.
+@mixin googlesitekit-mdc-button-tertiary-styles( $ink-color, $hover-bg, $focus-bg ) {
+	@include mdc-button-ink-color( $ink-color );
+
+	&:hover {
+		@include mdc-button-filled-accessible( $hover-bg );
+		@include mdc-button-ink-color( $ink-color );
+	}
+
+	&:active,
+	&:focus {
+		@include mdc-button-filled-accessible( $focus-bg );
+		@include mdc-button-ink-color( $ink-color );
+	}
+}
+
+// The space above the "Is this section helpful?" prompt. A footer that holds
+// the prompt next to other content takes it over, so both stay the same.
+@mixin googlesitekit-feedback-prompt-margin {
+	margin-top: 20px;
+
+	@media (min-width: $bp-tablet) {
+		margin-top: 14px;
+	}
+
+	@media (min-width: $bp-desktop) {
+		margin-top: 28px;
+	}
+}
+
+// The color of the thumbs on a blue insight notice. The Site Goals notice and
+// the recent activity one share it, so both keep the same color.
+@mixin googlesitekit-insight-notice-thumbs {
+
+	.googlesitekit-thumbs-feedback__button.mdc-button {
+		@include mdc-button-ink-color( $c-blue-b-700 );
+	}
+}

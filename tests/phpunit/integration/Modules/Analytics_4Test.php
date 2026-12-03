@@ -16,6 +16,7 @@ namespace Google\Site_Kit\Tests\Modules;
 use Closure;
 use Google\Site_Kit\Context;
 use Google\Site_Kit\Core\Authentication\Authentication;
+use Google\Site_Kit\Core\Conversion_Tracking\Conversion_Tracking_Settings;
 use Google\Site_Kit\Core\Dismissals\Dismissed_Items;
 use Google\Site_Kit\Core\Key_Metrics\Key_Metrics_Setup_Is_Widget_Area_Hidden;
 use Google\Site_Kit\Core\Modules\Module_Sharing_Settings;
@@ -43,6 +44,7 @@ use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Event_Collector;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Measurement_Protocol_Settings;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\Server_Events_Providers;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Server_Events_Guard;
+use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Sync_Measurement_Protocol_Secret;
 use Google\Site_Kit\Modules\Analytics_4\Resource_Data_Availability_Date;
 use Google\Site_Kit\Modules\Analytics_4\Settings;
 use Google\Site_Kit\Modules\Analytics_4\Site_Goals_Site_Settings;
@@ -1937,6 +1939,40 @@ class Analytics_4Test extends TestCase {
 		$this->assertNull( $settings['availableCustomDimensions'], 'Available custom dimensions should be reset to null when property ID changes' );
 	}
 
+	public function test_google_tag_last_synced_at_ms_reset_on_measurement_id_change() {
+		$this->analytics->register();
+		$this->analytics->get_settings()->register();
+		$this->analytics->get_settings()->merge( array( 'measurementID' => 'G-A1B2C3D4E5' ) );
+		$this->analytics->get_settings()->merge(
+			array(
+				'googleTagContainerDestinationIDs' => array( 'G-A1B2C3D4E5', 'AW-123456789' ),
+				'googleTagLastSyncedAtMs'          => 1670123456789,
+			)
+		);
+
+		$this->analytics->get_settings()->merge(
+			array(
+				'measurementID'                    => 'G-F6G7H8I9J0',
+				'googleTagContainerDestinationIDs' => array( 'G-F6G7H8I9J0' ),
+			)
+		);
+
+		$settings = $this->analytics->get_settings()->get();
+		$this->assertSame( 0, $settings['googleTagLastSyncedAtMs'], 'The Google tag last synced time should be reset when the measurement ID changes.' );
+		$this->assertSame( array( 'G-F6G7H8I9J0' ), $settings['googleTagContainerDestinationIDs'], 'Destination IDs saved with the new measurement ID should be kept.' );
+	}
+
+	public function test_google_tag_last_synced_at_ms_kept_on_other_settings_change() {
+		$this->analytics->register();
+		$this->analytics->get_settings()->register();
+		$this->analytics->get_settings()->merge( array( 'measurementID' => 'G-A1B2C3D4E5' ) );
+		$this->analytics->get_settings()->merge( array( 'googleTagLastSyncedAtMs' => 1670123456789 ) );
+
+		$this->analytics->get_settings()->merge( array( 'useSnippet' => false ) );
+
+		$this->assertSame( 1670123456789, $this->analytics->get_settings()->get()['googleTagLastSyncedAtMs'], 'The Google tag last synced time should be kept when the measurement ID does not change.' );
+	}
+
 	public function test_get_web_data_stream_name() {
 		$this->assertSame(
 			'properties/123456789/dataStreams/987654321',
@@ -2086,6 +2122,126 @@ class Analytics_4Test extends TestCase {
 		$this->assertFalse( has_action( 'user_register' ), 'Nothing should hook to `user_register` with the `serverSideEvents` flag off.' );
 	}
 
+	public function test_register__schedules_measurement_protocol_secret_sync_on_admin_init__with_feature_flag() {
+		$this->enable_feature( 'serverSideEvents' );
+		$this->set_up_measurement_protocol_secret_sync();
+		remove_all_actions( 'admin_init' );
+
+		$this->analytics->register();
+		do_action( 'admin_init' );
+
+		$this->assertEqualsWithDelta(
+			time(),
+			wp_next_scheduled( Sync_Measurement_Protocol_Secret::CRON_ACTION ),
+			1,
+			'An admin page load should schedule the Measurement Protocol secret check with the `serverSideEvents` flag on.'
+		);
+	}
+
+	public function test_register__does_not_schedule_measurement_protocol_secret_sync_on_admin_init__without_feature_flag() {
+		$this->set_up_measurement_protocol_secret_sync();
+		remove_all_actions( 'admin_init' );
+
+		$this->analytics->register();
+		do_action( 'admin_init' );
+
+		$this->assertFalse(
+			wp_next_scheduled( Sync_Measurement_Protocol_Secret::CRON_ACTION ),
+			'An admin page load should schedule no Measurement Protocol secret check with the `serverSideEvents` flag off.'
+		);
+		$this->assertFalse( has_action( Sync_Measurement_Protocol_Secret::CRON_ACTION ), 'Nothing should run the Measurement Protocol secret check with the `serverSideEvents` flag off.' );
+	}
+
+	/**
+	 * @dataProvider data_web_data_stream_settings_changes
+	 *
+	 * @param array $settings_change Change to the property, web data stream or measurement ID.
+	 */
+	public function test_register__reschedules_measurement_protocol_secret_sync_on_web_data_stream_change( $settings_change ) {
+		$this->enable_feature( 'serverSideEvents' );
+		$this->set_up_measurement_protocol_secret_sync();
+		$this->analytics->register();
+		wp_schedule_event( time() + DAY_IN_SECONDS, 'daily', Sync_Measurement_Protocol_Secret::CRON_ACTION );
+
+		$this->analytics->get_settings()->merge( $settings_change );
+
+		$this->assertEqualsWithDelta(
+			time(),
+			wp_next_scheduled( Sync_Measurement_Protocol_Secret::CRON_ACTION ),
+			1,
+			'A change of the property, web data stream or measurement ID should schedule the Measurement Protocol secret check to run now, not a day later.'
+		);
+	}
+
+	public function test_register__runs_measurement_protocol_secret_sync_as_owner() {
+		$this->enable_feature( 'serverSideEvents' );
+		$this->set_up_measurement_protocol_secret_sync();
+		$this->analytics->get_settings()->merge( array( 'ownerID' => $this->user->ID ) );
+		// The owner has signed in to Site Kit with Google, so the owner can view the authenticated dashboard.
+		$this->set_user_access_token( $this->user->ID, 'owner-access-token' );
+		$this->authentication->verification()->set( true );
+		$this->fake_site_connection();
+		add_filter( 'googlesitekit_setup_complete', '__return_true', 100 );
+		// WP-Cron runs with no current user.
+		$this->user_options->switch_user( 0 );
+		$request_user_ids = array();
+		FakeHttp::fake_google_http_handler(
+			$this->analytics->get_client(),
+			function () use ( &$request_user_ids ) {
+				$request_user_ids[] = $this->user_options->get_user_id();
+
+				return new FulfilledPromise( new Response( 200, array(), wp_json_encode( new GoogleAnalyticsAdminV1betaListMeasurementProtocolSecretsResponse() ) ) );
+			}
+		);
+		$this->analytics->register();
+
+		do_action( Sync_Measurement_Protocol_Secret::CRON_ACTION );
+
+		$this->assertSame(
+			array( $this->user->ID ),
+			$request_user_ids,
+			'The check should switch the user options of the module, which its Google client reads, to the owner.'
+		);
+	}
+
+	public function test_register__keeps_measurement_protocol_secret_sync_on_other_settings_change() {
+		$this->enable_feature( 'serverSideEvents' );
+		$this->set_up_measurement_protocol_secret_sync();
+		$this->analytics->register();
+		$next_run = time() + DAY_IN_SECONDS;
+		wp_schedule_event( $next_run, 'daily', Sync_Measurement_Protocol_Secret::CRON_ACTION );
+
+		$this->analytics->get_settings()->merge( array( 'useSnippet' => false ) );
+
+		$this->assertSame(
+			$next_run,
+			wp_next_scheduled( Sync_Measurement_Protocol_Secret::CRON_ACTION ),
+			'A change of another setting should keep the Measurement Protocol secret check a day away.'
+		);
+	}
+
+	public function test_register__does_not_reschedule_measurement_protocol_secret_sync_on_web_data_stream_change__without_feature_flag() {
+		$this->set_up_measurement_protocol_secret_sync();
+		$this->analytics->register();
+
+		$this->analytics->get_settings()->merge( array( 'webDataStreamID' => '222222222' ) );
+
+		$this->assertFalse(
+			wp_next_scheduled( Sync_Measurement_Protocol_Secret::CRON_ACTION ),
+			'A change of the web data stream should schedule no Measurement Protocol secret check with the `serverSideEvents` flag off.'
+		);
+	}
+
+	/**
+	 * Connects Analytics and turns conversion tracking on, so that the Measurement Protocol secret check can run.
+	 *
+	 * @since n.e.x.t
+	 */
+	private function set_up_measurement_protocol_secret_sync() {
+		( new Conversion_Tracking_Settings( $this->options ) )->set( array( 'enabled' => true ) );
+		$this->connect_analytics_module( $this->analytics );
+	}
+
 	public function test_measurement_protocol_secret_value_not_exposed() {
 		$this->analytics->register();
 		$this->analytics->get_settings()->merge(
@@ -2198,6 +2354,14 @@ class Analytics_4Test extends TestCase {
 		$this->assertOptionNotExists( Settings::OPTION, 'Analytics 4 settings option should be removed on deactivation' );
 		$this->assertOptionNotExists( Measurement_Protocol_Settings::OPTION, 'The stored Measurement Protocol secret should be removed on deactivation.' );
 		$this->assertFalse( $analytics->is_data_available(), 'Data availability should be reset on deactivation' );
+	}
+
+	public function test_on_deactivation__clears_measurement_protocol_secret_sync() {
+		wp_schedule_event( time(), 'daily', Sync_Measurement_Protocol_Secret::CRON_ACTION );
+
+		$this->analytics->on_deactivation();
+
+		$this->assertFalse( wp_next_scheduled( Sync_Measurement_Protocol_Secret::CRON_ACTION ), 'Deactivating Analytics should clear the daily check of the Measurement Protocol secret.' );
 	}
 
 	public function test_get_datapoints() {
