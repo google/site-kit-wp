@@ -103,6 +103,12 @@ Brief** checkbox, state ✅ met / ⚠️ partial / ❌ missing, with the `file:l
 
 ---
 
+#### Context Docs
+
+Name each context doc the PR leaves out of date (`review-checklist.md` §1). Give the line the change makes untrue, or what it adds that the doc lacks. Name them also when no issue is linked, because a stale doc misleads the next agent either way.
+
+---
+
 #### Principles Compliance
 
 For each principle area that applies to files in this PR, report:
