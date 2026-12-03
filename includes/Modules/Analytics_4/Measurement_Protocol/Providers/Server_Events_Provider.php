@@ -136,6 +136,22 @@ abstract class Server_Events_Provider {
 	}
 
 	/**
+	 * Checks whether the request asks for a part of a file that does not start at its first byte.
+	 *
+	 * A browser that resumes a download asks for the rest of the file in a request of its own, with a `Range` header
+	 * such as `bytes=1024-`.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return bool True if the request has a `Range` header that does not start at the first byte, otherwise false.
+	 */
+	protected function is_request_for_later_part() {
+		$range = (string) $this->context->input()->filter( INPUT_SERVER, 'HTTP_RANGE' );
+
+		return '' !== $range && 0 !== strpos( $range, 'bytes=0-' );
+	}
+
+	/**
 	 * Runs a callback, and catches any error it throws.
 	 *
 	 * @since n.e.x.t
@@ -150,5 +166,25 @@ abstract class Server_Events_Provider {
 			// comment, so an error would show the visitor an error page in place of
 			// the next page.
 		}
+	}
+
+	/**
+	 * Adds a callback to an action, run through `run_safely()`.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param string   $hook_name     Name of the action.
+	 * @param callable $callback      Callback that takes the action's arguments.
+	 * @param int      $accepted_args Optional. Number of arguments the callback takes. Default 1.
+	 */
+	protected function add_action_safely( $hook_name, callable $callback, $accepted_args = 1 ) {
+		add_action(
+			$hook_name,
+			// A plugin can fire the action with fewer arguments than the callback takes, and PHP then throws an
+			// `ArgumentCountError`. The arguments reach the callback inside `run_safely()`, so that error is caught.
+			fn ( ...$args ) => $this->run_safely( fn () => $callback( ...$args ) ),
+			10,
+			$accepted_args
+		);
 	}
 }
