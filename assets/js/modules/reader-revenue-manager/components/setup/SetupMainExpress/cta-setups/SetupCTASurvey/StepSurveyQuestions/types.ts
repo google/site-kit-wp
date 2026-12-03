@@ -23,8 +23,8 @@ import { type IdentifiedSurveyQuestion } from '@/js/modules/reader-revenue-manag
 
 // Props shared by the question groups in the left column of the step.
 export interface QuestionGroupProps {
-	// IDs of the expanded questions.
-	expandedIDs: string[];
+	// ID of the expanded question, if any.
+	expandedID?: string;
 	// Whether the most questions a survey can have are selected.
 	isAtLimit: boolean;
 	// Message shown on the disabled add actions while at the limit.

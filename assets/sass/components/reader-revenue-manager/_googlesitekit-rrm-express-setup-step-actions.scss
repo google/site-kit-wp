@@ -30,19 +30,36 @@
 		}
 	}
 
-	// A panel that stays at the bottom of the screen while the step content
-	// scrolls under it. The space above the buttons leaves room for a notice.
+	// A panel at the bottom of the screen, which the step content scrolls under.
+	// It runs edge to edge across the content area, so it cancels the content
+	// area's padding and adds it back inside.
 	.googlesitekit-rrm-express-setup-step-actions--sticky {
 
-		@media (min-width: $bp-desktop) {
+		@media (min-width: $bp-nonTablet) {
 			background-color: $c-surfaces-surface;
 			border-block-start: 1px solid $c-utility-divider;
-			box-sizing: border-box;
-			inline-size: 100%;
 			inset-block-end: 0;
-			padding-block: $grid-gap-desktop;
+			justify-self: stretch;
+			margin-block-end: -$grid-gap-desktop;
+			margin-inline: -($grid-gap-desktop * 2);
+			padding: 16px ($grid-gap-desktop * 2);
 			position: sticky;
 			z-index: 2;
+		}
+	}
+
+	// The form fills the screen below the header, so the panel sits at the
+	// bottom of the screen when the step content is shorter than the screen.
+	.googlesitekit-rrm-express-setup-step__form:has(> .googlesitekit-rrm-express-setup-step-actions--sticky) {
+
+		@media (min-width: $bp-nonTablet) {
+			grid-template-rows: 1fr auto;
+			min-block-size: calc(100vh - var(--googlesitekit-rrm-express-setup-admin-bar-height) - var(--googlesitekit-rrm-express-setup-header-height) - #{$grid-gap-desktop * 2});
+		}
+
+		// Keep the extra height below the step content.
+		> .googlesitekit-rrm-express-setup-step__form-content {
+			align-content: start;
 		}
 	}
 }

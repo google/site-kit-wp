@@ -10,6 +10,7 @@
 
 namespace Google\Site_Kit\Modules\Analytics_4\Datapoints;
 
+use Google\Site_Kit\Core\Permissions\Permissions;
 use WP_Error;
 
 /**
@@ -17,7 +18,12 @@ use WP_Error;
  * `POST:conversion-insights`, which asks for the insight, and
  * `GET:conversion-insights`, which reads the operation that generates it.
  *
+ * They are shareable, so on a view-only dashboard of a role that Analytics is
+ * shared with, the request runs with the module owner's Google account, as the
+ * reports the insight describes do.
+ *
  * @since 1.193.0
+ * @since n.e.x.t Declares the datapoints shareable and checks their permission, both moved from `AI_Insight_Datapoint`.
  * @access private
  * @ignore
  */
@@ -29,6 +35,34 @@ abstract class Conversion_Insights_Datapoint extends AI_Insight_Datapoint {
 	 * @since 1.193.0
 	 */
 	const INVALID_RESPONSE_ERROR_CODE = 'invalid_conversion_insight_response';
+
+	/**
+	 * Checks if the datapoint is shareable.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return bool True, so a view-only user's request runs with the module owner's Google account.
+	 */
+	public function is_shareable() {
+		return true;
+	}
+
+	/**
+	 * Checks whether the current user is allowed to access the datapoint.
+	 *
+	 * The generated insight is part of the shared dashboard, so a view-only
+	 * user has to reach the datapoint. Declaring the check matters for a
+	 * `POST` datapoint in particular: without it, the module data route lets
+	 * only users who can manage options write.
+	 *
+	 * @since 1.193.0
+	 * @since n.e.x.t Moved from `AI_Insight_Datapoint`.
+	 *
+	 * @return bool True if the current user can view the dashboard, false otherwise.
+	 */
+	public function permission_callback() {
+		return current_user_can( Permissions::VIEW_DASHBOARD );
+	}
 
 	/**
 	 * Gets the insight from the service's answer.

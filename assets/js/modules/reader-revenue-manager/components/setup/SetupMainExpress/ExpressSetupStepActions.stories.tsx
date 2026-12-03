@@ -19,7 +19,7 @@
 /**
  * External dependencies
  */
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ElementType } from 'react';
 
 /**
  * WordPress dependencies
@@ -30,6 +30,7 @@ import { __ } from '@wordpress/i18n';
  * Internal dependencies
  */
 import { Story } from '@/js/types/Story';
+import ExpressSetupLayout from './ExpressSetupLayout';
 import ExpressSetupStepActions from './ExpressSetupStepActions';
 
 type Props = ComponentProps< typeof ExpressSetupStepActions >;
@@ -79,6 +80,14 @@ Sticky.args = {
 	isSticky: true,
 	onGoBack: () => {},
 };
+Sticky.decorators = [
+	// The panel runs across the padding of the express setup content area.
+	( StoryComponent: ElementType ) => (
+		<ExpressSetupLayout>
+			<StoryComponent />
+		</ExpressSetupLayout>
+	),
+];
 Sticky.scenario = {};
 
 export default {
