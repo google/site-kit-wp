@@ -52,6 +52,7 @@ import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { decodeBenchmarkingResponse } from '@/js/modules/analytics-4/utils/benchmarking/decodeBenchmarkingResponse';
 import {
 	BenchmarkingInsight,
+	BenchmarkingInsightFeedback,
 	DecodedBenchmarkingResponse,
 } from '@/js/modules/analytics-4/utils/benchmarking/types';
 import {
@@ -354,6 +355,65 @@ const fetchGetBenchmarkingInsightOperationStore = createFetchStore( {
 	},
 } );
 
+interface BenchmarkingInsightFeedbackResult {
+	/** The datapoint's answer, or `undefined` when the vote fails. */
+	response?: { success: true };
+	/** The error of the vote, or `undefined` when the vote succeeds. */
+	error?: ErrorObject;
+}
+
+/**
+ * Throws an error when a vote on the benchmarking insight is missing a field
+ * the `benchmarking-insight-feedback` datapoint requires.
+ *
+ * @since n.e.x.t
+ *
+ * @param {Object} feedback The vote to validate.
+ * @return {void}
+ */
+function validateBenchmarkingInsightFeedback(
+	feedback: Partial< BenchmarkingInsightFeedback > = {}
+): void {
+	const { interactionID, scenario, part, sentiment, reasons } = feedback;
+
+	invariant( interactionID, 'interactionID is required.' );
+	invariant( scenario, 'scenario is required.' );
+	invariant(
+		part === 'analysis' || part === 'driver',
+		'part must be analysis or driver.'
+	);
+	invariant(
+		sentiment === 'POSITIVE' || sentiment === 'NEGATIVE',
+		'sentiment must be POSITIVE or NEGATIVE.'
+	);
+	invariant(
+		reasons === undefined || Array.isArray( reasons ),
+		'reasons must be an array.'
+	);
+}
+
+const fetchSubmitBenchmarkingInsightFeedbackStore = createFetchStore( {
+	baseName: 'submitBenchmarkingInsightFeedback',
+	controlCallback: (
+		feedback: BenchmarkingInsightFeedback
+	): Promise< { success: true } > =>
+		set(
+			'modules',
+			MODULE_SLUG_ANALYTICS_4,
+			'benchmarking-insight-feedback',
+			feedback
+		),
+	argsToParams: ( feedback: BenchmarkingInsightFeedback ) => feedback,
+	validateParams: validateBenchmarkingInsightFeedback,
+	isAction: true,
+} ) as {
+	actions: {
+		fetchSubmitBenchmarkingInsightFeedback: (
+			feedback: BenchmarkingInsightFeedback
+		) => unknown;
+	};
+};
+
 const baseInitialState: BenchmarkingState = {
 	benchmarkingData: {},
 	benchmarkingInsights: {},
@@ -512,6 +572,33 @@ const baseActions = {
 					startDate,
 					endDate,
 				] );
+		}
+	),
+
+	/**
+	 * Sends the current user's vote on a part of the benchmarking insight to
+	 * the Site Kit service.
+	 *
+	 * Nothing is stored after the vote, so each page load starts with no vote.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param {Object}   feedback               The vote.
+	 * @param {string}   feedback.interactionID The ID of the generation that wrote the insight.
+	 * @param {string}   feedback.scenario      The service's label for the period, as the insight had it.
+	 * @param {string}   feedback.part          The part of the insight the vote is about: `analysis` or `driver`.
+	 * @param {string}   feedback.sentiment     The vote: `POSITIVE` or `NEGATIVE`.
+	 * @param {string[]} [feedback.reasons]     Optional. The service's codes of the reasons chosen after the vote.
+	 * @return {Object} Object with `response` and `error`.
+	 */
+	submitBenchmarkingInsightFeedback: createValidatedAction(
+		validateBenchmarkingInsightFeedback,
+		function* (
+			feedback: BenchmarkingInsightFeedback
+		): Generator< unknown, BenchmarkingInsightFeedbackResult, unknown > {
+			return ( yield fetchSubmitBenchmarkingInsightFeedbackStore.actions.fetchSubmitBenchmarkingInsightFeedback(
+				feedback
+			) ) as BenchmarkingInsightFeedbackResult;
 		}
 	),
 };
@@ -777,6 +864,7 @@ const store = combineStores(
 	fetchGetBenchmarkingDataStore,
 	fetchSubmitBenchmarkingInsightStore,
 	fetchGetBenchmarkingInsightOperationStore,
+	fetchSubmitBenchmarkingInsightFeedbackStore,
 	{
 		initialState: baseInitialState,
 		actions: baseActions,
