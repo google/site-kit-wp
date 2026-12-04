@@ -3159,7 +3159,6 @@ describe( 'modules/analytics-4 benchmarking', () => {
 				.submitBenchmarkingInsightFeedback( {
 					interactionID: '01M4B0KB2E2VWF72GMV1X4BE08',
 					scenario: 'ABOVE_EXPECTED.UP',
-					part: 'driver',
 					sentiment: 'NEGATIVE',
 					reasons: [ 'MISSING_DRIVER' ],
 				} );
@@ -3172,7 +3171,6 @@ describe( 'modules/analytics-4 benchmarking', () => {
 						data: {
 							interactionID: '01M4B0KB2E2VWF72GMV1X4BE08',
 							scenario: 'ABOVE_EXPECTED.UP',
-							part: 'driver',
 							sentiment: 'NEGATIVE',
 							reasons: [ 'MISSING_DRIVER' ],
 						},
@@ -3195,11 +3193,6 @@ describe( 'modules/analytics-4 benchmarking', () => {
 				'scenario is required.',
 			],
 			[
-				'for a part the insight doesn’t have, such as `chart`',
-				{ part: 'chart' },
-				'part must be analysis or driver.',
-			],
-			[
 				'for a sentiment other than `POSITIVE` and `NEGATIVE`',
 				{ sentiment: 'NEUTRAL' },
 				'sentiment must be POSITIVE or NEGATIVE.',
@@ -3216,7 +3209,6 @@ describe( 'modules/analytics-4 benchmarking', () => {
 					.submitBenchmarkingInsightFeedback( {
 						interactionID: '01M4B0KB2E2VWF72GMV1X4BE08',
 						scenario: 'ABOVE_EXPECTED.UP',
-						part: 'driver',
 						sentiment: 'POSITIVE',
 						...field,
 					} )

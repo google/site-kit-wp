@@ -26,8 +26,7 @@ use Google\Site_Kit\Core\REST_API\Exception\Missing_Required_Param_Exception;
  * because the service accepts only the scenario codes it writes into insights.
  *
  * Each insight has a datapoint of its own, which names the insight's
- * `feature` for the service. An insight that has parts, each with its own
- * text, also lists them, and a vote then names the part it is about.
+ * `feature` for the service.
  *
  * The datapoint is not shareable, so a vote always runs with the current
  * user's own Google account, never with the module owner's.
@@ -63,26 +62,16 @@ class Create_AI_Insight_Feedback extends AI_Insight_Datapoint implements Schema_
 	private $feature;
 
 	/**
-	 * The parts of the insight a vote can be about, or an empty list for an
-	 * insight without parts.
-	 *
-	 * @since n.e.x.t
-	 * @var string[]
-	 */
-	private $insight_parts;
-
-	/**
 	 * Constructor.
 	 *
 	 * @since n.e.x.t
 	 *
-	 * @param array $definition Definition fields, with the `feature` that names the insight for the service and, for an insight with parts, its `insight_parts`.
+	 * @param array $definition Definition fields, with the `feature` that names the insight for the service.
 	 */
 	public function __construct( array $definition ) {
 		parent::__construct( $definition );
 
-		$this->feature       = $definition['feature'];
-		$this->insight_parts = $definition['insight_parts'] ?? array();
+		$this->feature = $definition['feature'];
 	}
 
 	/**
@@ -112,7 +101,7 @@ class Create_AI_Insight_Feedback extends AI_Insight_Datapoint implements Schema_
 	 * @return array Map of parameter names to their schemas.
 	 */
 	public function get_args_schema() {
-		$schema = array(
+		return array(
 			'interactionID' => array(
 				'type'     => 'string',
 				'required' => true,
@@ -134,16 +123,6 @@ class Create_AI_Insight_Feedback extends AI_Insight_Datapoint implements Schema_
 				'default' => array(),
 			),
 		);
-
-		if ( ! empty( $this->insight_parts ) ) {
-			$schema['part'] = array(
-				'type'     => 'string',
-				'enum'     => $this->insight_parts,
-				'required' => true,
-			);
-		}
-
-		return $schema;
 	}
 
 	/**
@@ -182,10 +161,6 @@ class Create_AI_Insight_Feedback extends AI_Insight_Datapoint implements Schema_
 			'scenario_code'  => $scenario,
 			'sentiment'      => $data_request['sentiment'],
 		);
-
-		if ( ! empty( $this->insight_parts ) ) {
-			$feedback['insight_part'] = $data_request['part'];
-		}
 
 		if ( ! empty( $reasons ) ) {
 			$feedback['reasons'] = $reasons;

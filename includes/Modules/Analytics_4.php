@@ -1291,15 +1291,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 
 			$this->datapoints['POST:benchmarking-insight']          = new Create_Benchmarking_Insight( $benchmarking_insight_definition );
 			$this->datapoints['GET:benchmarking-insight']           = new Get_AI_Insight_Operation( $benchmarking_insight_definition );
-			$this->datapoints['POST:benchmarking-insight-feedback'] = new Create_AI_Insight_Feedback(
-				array_merge(
-					$insight_definition,
-					array(
-						'feature'       => 'benchmarking',
-						'insight_parts' => array( 'analysis', 'driver' ),
-					)
-				)
-			);
+			$this->datapoints['POST:benchmarking-insight-feedback'] = new Create_AI_Insight_Feedback( array_merge( $insight_definition, array( 'feature' => 'benchmarking' ) ) );
 		}
 
 		if ( Feature_Flags::enabled( 'siteGoalsInsights' ) ) {
