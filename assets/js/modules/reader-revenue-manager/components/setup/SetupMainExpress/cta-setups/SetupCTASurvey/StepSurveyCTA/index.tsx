@@ -50,6 +50,7 @@ import {
 	getSurveyConfig,
 } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/utils';
 import CTAPreview from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/CTAPreview';
+import CTASettingsFormSection from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/CTASettingsFormSection';
 import CTAsPlacementFormSection from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/CTAsPlacementFormSection';
 import ExpressSetupStepActions from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupStepActions';
 import {
@@ -75,7 +76,6 @@ import {
 import type { UpdateCTAParams } from '@/js/modules/reader-revenue-manager/datastore/ctas';
 import type { Publication } from '@/js/modules/reader-revenue-manager/datastore/publications';
 import type { SurveyQuestion as CatalogQuestion } from '@/js/modules/reader-revenue-manager/datastore/types';
-import CTASettings from './CTASettings';
 import GeneralDetails from './GeneralDetails';
 import SurveyText from './SurveyText';
 
@@ -248,7 +248,12 @@ const StepSurveyCTA: FC< SetupStepProps > = ( { onComplete, onGoBack } ) => {
 								<SurveyText />
 							</div>
 							<div className="googlesitekit-rrm-express-setup-step__cta-setup-fields-secondary">
-								<CTASettings />
+								<CTASettingsFormSection
+									note={ __(
+										'You can always change your survey in Publisher Center',
+										'google-site-kit'
+									) }
+								/>
 								<CTAsPlacementFormSection />
 							</div>
 						</div>
