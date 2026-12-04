@@ -42,6 +42,7 @@ import {
 	MAX_SELECTED_QUESTIONS,
 	SURVEY_FORM,
 } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/constants';
+import useSaveSurveyQuestions from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/hooks/useSaveSurveyQuestions';
 import SelectedQuestionsPane from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/SelectedQuestionsPane';
 import { SelectedSurveyQuestion } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/SelectedQuestionsPane/types';
 import { getQuestionText } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/utils';
@@ -73,6 +74,9 @@ const StepSurveyQuestions: FC< SetupStepProps > = ( {
 	// Only one question is expanded at a time. It is highlighted in the
 	// selected questions pane while it is selected.
 	const [ expandedID, setExpandedID ] = useState< string >();
+	const [ isSubmitting, setIsSubmitting ] = useState( false );
+
+	const saveSurveyQuestions = useSaveSurveyQuestions();
 
 	const catalog = useSelect(
 		( select: Select ): CatalogQuestion[] | undefined =>
@@ -100,9 +104,10 @@ const StepSurveyQuestions: FC< SetupStepProps > = ( {
 	}
 
 	const hasCatalog = catalog !== undefined;
-	const canGoForward = hasCatalog && selectedQuestions.length > 0;
+	const canGoForward =
+		hasCatalog && selectedQuestions.length > 0 && ! isSubmitting;
 
-	function onSubmit( event: FormEvent< HTMLFormElement > ) {
+	async function onSubmit( event: FormEvent< HTMLFormElement > ) {
 		event.preventDefault();
 
 		// The custom question side sheet renders its form in a portal, so its
@@ -115,6 +120,15 @@ const StepSurveyQuestions: FC< SetupStepProps > = ( {
 		// Retry button, which has no `type`. Complete the step only when "Next"
 		// is enabled.
 		if ( ! canGoForward ) {
+			return;
+		}
+
+		setIsSubmitting( true );
+
+		const { error } = await saveSurveyQuestions();
+
+		if ( error ) {
+			setIsSubmitting( false );
 			return;
 		}
 
@@ -245,7 +259,7 @@ const StepSurveyQuestions: FC< SetupStepProps > = ( {
 
 				<ExpressSetupStepActions
 					canGoForward={ canGoForward }
-					isBusy={ false }
+					isBusy={ isSubmitting }
 					label={ __( 'Next', 'google-site-kit' ) }
 					onGoBack={ onGoBack }
 					isSticky
