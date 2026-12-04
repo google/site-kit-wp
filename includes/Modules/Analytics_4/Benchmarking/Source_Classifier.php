@@ -412,9 +412,11 @@ final class Source_Classifier {
 	private static function is_hidden_host( $name ) {
 		$name = trim( $name, '()' );
 
-		foreach ( array_merge( self::AUDIT_TOOL_NAMES, self::INTERNAL_HOST_PARTS, self::CDN_HOST_PARTS ) as $part ) {
-			if ( false !== strpos( $name, $part ) ) {
-				return true;
+		foreach ( array( self::AUDIT_TOOL_NAMES, self::INTERNAL_HOST_PARTS, self::CDN_HOST_PARTS ) as $parts ) {
+			foreach ( $parts as $part ) {
+				if ( false !== strpos( $name, $part ) ) {
+					return true;
+				}
 			}
 		}
 

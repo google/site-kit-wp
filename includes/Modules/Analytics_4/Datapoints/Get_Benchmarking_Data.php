@@ -11,6 +11,7 @@
 namespace Google\Site_Kit\Modules\Analytics_4\Datapoints;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Google\Site_Kit\Core\Modules\Executable_Datapoint;
 use Google\Site_Kit\Core\Modules\Permission_Aware_Datapoint;
 use Google\Site_Kit\Core\Modules\Shareable_Datapoint;
@@ -218,7 +219,7 @@ class Get_Benchmarking_Data extends Shareable_Datapoint implements Executable_Da
 	 * @return string The earliest first day of the period, in the `YYYY-MM-DD` format.
 	 */
 	private function get_earliest_start_date( $end_date ) {
-		return ( new DateTimeImmutable( $end_date ) )
+		return ( new DateTimeImmutable( $end_date, new DateTimeZone( 'UTC' ) ) )
 			->modify( 'first day of this month' )
 			->modify( sprintf( '-%d months', self::DATE_PICKER_LOOKBACK_MONTHS - 1 ) )
 			->format( 'Y-m-d' );
