@@ -229,12 +229,26 @@ fixed shape, but when a doc runs long, these can help:
 
 - Columns: Issue # / Title / Story Points / Description / Dependencies, replacing the
   template's `Notes` column with Description and Dependencies. Lead each Description with
-  `JS.`/`PHP.` and cross-reference sections by anchor.
+  `JS.`/`PHP.` and cross-reference sections by anchor. Group the rows by area, under bold
+  heading rows.
+- **Prefer vertical slices.** An issue is easier to test and review when it delivers
+  something QA can check, so consider keeping a store, hook, selector or stored value with
+  its first consumer, a dashboard rule with its PDF version, and a change with a fix it can't
+  work without. Some groundwork, such as storage or a cache change, is still clearer on its
+  own.
+- **Combine related issues while the scope stays clear.** Separate issues usually read
+  better when combining them would give an issue much larger than the others, when they're in
+  different repositories, or when each already works and ships on its own, such as a PHP
+  change and a JS change that don't need each other.
 - When splitting or merging issues, **preserve the total story points**, renumber
   sequentially with no gaps, and update every Dependencies entry and inline `#N` reference so
   each resolves to a valid, earlier issue.
+- **Title each issue by what it changes**, not by the phase or doc it belongs to.
 - Keep the template's `TOTAL: XX STORY POINTS` line as a placeholder; don't fill in the
   total.
+- **Treat estimating as a check on the design.** An issue that needs a decision the doc
+  doesn't make, such as a surface the design skips, is a gap: settle it in the doc's own
+  section, then size the issue.
 
 ## Style guide {#style-guide}
 
