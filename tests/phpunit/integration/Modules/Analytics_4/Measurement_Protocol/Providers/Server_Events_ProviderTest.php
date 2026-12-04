@@ -228,9 +228,10 @@ class Server_Events_ProviderTest extends TestCase {
 
 	public function data_ranges_from_first_byte() {
 		return array(
-			'no Range header' => array( null ),
-			'whole file'      => array( 'bytes=0-' ),
-			'first part'      => array( 'bytes=0-1023' ),
+			'no Range header'             => array( null ),
+			'whole file'                  => array( 'bytes=0-' ),
+			'first part'                  => array( 'bytes=0-1023' ),
+			'case-insensitive whole file' => array( 'Bytes=0-' ),
 		);
 	}
 

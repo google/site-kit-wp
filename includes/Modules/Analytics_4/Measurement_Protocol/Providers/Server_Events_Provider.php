@@ -171,7 +171,7 @@ abstract class Server_Events_Provider {
 	protected function is_request_for_later_part() {
 		$range = (string) $this->context->input()->filter( INPUT_SERVER, 'HTTP_RANGE' );
 
-		return '' !== $range && 0 !== strpos( $range, 'bytes=0-' );
+		return '' !== $range && 0 !== stripos( $range, 'bytes=0-' );
 	}
 
 	/**
