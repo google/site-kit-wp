@@ -96,29 +96,24 @@ const VRT_BADGES: BadgeProps[] = [
 	WARNING_ARGS,
 ];
 
+const VRT_SIZES: [ BADGE_SIZES, string ][] = [
+	[ BADGE_SIZES.SMALL, 'Small' ],
+	[ BADGE_SIZES.MEDIUM, 'Medium' ],
+	[ BADGE_SIZES.LARGE, 'Large' ],
+];
+
 const VRTTemplate: FC = () => (
 	<div>
-		<div>
-			{ VRT_BADGES.map( ( badgeProps, index ) => (
-				<p key={ index }>
-					<Badge { ...badgeProps } />
-				</p>
-			) ) }
-		</div>
-		<div>
-			{ VRT_BADGES.map( ( badgeProps, index ) => (
-				<p key={ index }>
-					<Badge { ...badgeProps } size={ BADGE_SIZES.MEDIUM } />
-				</p>
-			) ) }
-		</div>
-		<div>
-			{ VRT_BADGES.map( ( badgeProps, index ) => (
-				<p key={ index }>
-					<Badge { ...badgeProps } size={ BADGE_SIZES.LARGE } />
-				</p>
-			) ) }
-		</div>
+		{ VRT_SIZES.map( ( [ size, heading ] ) => (
+			<div key={ size }>
+				<h3>{ heading }</h3>
+				{ VRT_BADGES.map( ( badgeProps, index ) => (
+					<p key={ index }>
+						<Badge { ...badgeProps } size={ size } />
+					</p>
+				) ) }
+			</div>
+		) ) }
 	</div>
 );
 
