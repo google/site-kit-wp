@@ -170,13 +170,11 @@ const StepSurveyCTA: FC< SetupStepProps > = ( { onComplete, onGoBack } ) => {
 			updateCTAParams
 		);
 
-		if ( updateError ) {
-			setIsSubmitting( false );
-			return;
-		}
-
 		setIsSubmitting( false );
-		onComplete();
+
+		if ( ! updateError ) {
+			onComplete();
+		}
 	}, [ onComplete, submitChanges, updateCTAParams, updateExpressSetupCTA ] );
 
 	const onSubmit = useCallback(
