@@ -270,6 +270,46 @@ describe( 'FeedbackPrompt', () => {
 			}
 		);
 
+		it( 'should open the "Help us improve" menu with the `feedbackMenuPlacement` placement instead of the one for the screen size', async () => {
+			global.innerWidth = 1280;
+
+			fetchMock.post( feedbackEndpoint, {
+				status: 200,
+				body: { success: true },
+			} );
+
+			const { getByRole, waitForRegistry } = render(
+				<FeedbackPrompt
+					feedbackNamespace="analytics"
+					feedbackGroup="test_vote"
+					gaTrackingEventArgs={ {
+						category: 'test-feedback-survey',
+					} }
+					feedbackOptions={ {
+						up: [
+							{
+								id: 'up-reason',
+								label: 'Up reason',
+								value: 'up_reason',
+							},
+						],
+					} }
+					feedbackMenuPlacement="top-start"
+				/>,
+				{ registry }
+			);
+
+			fireEvent.click(
+				getByRole( 'button', { name: 'Yes, this was helpful' } )
+			);
+
+			expect(
+				getByRole( 'menu' ).closest( '.googlesitekit-feedback-menu' )
+			).toHaveClass( 'googlesitekit-feedback-menu--top-start' );
+
+			await waitForRegistry();
+		} );
+
 		it.each( [
 			[
 				'Yes, this was helpful',
