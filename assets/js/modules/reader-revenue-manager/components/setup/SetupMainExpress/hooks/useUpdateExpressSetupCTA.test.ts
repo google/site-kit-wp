@@ -17,10 +17,14 @@
  */
 
 /**
+ * External dependencies
+ */
+import { mocked } from 'jest-mock';
+
+/**
  * Internal dependencies
  */
 import { Registry } from '@/js/googlesitekit-data';
-import { publications } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
 import {
 	MODULES_READER_REVENUE_MANAGER,
 	PUBLICATION_ONBOARDING_STATES,
@@ -30,17 +34,11 @@ import {
 	CTA_TYPES,
 } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 import { createTestRegistry, renderHook } from '@tests/js/test-utils';
+import useRefreshExpressSetupSettings from './useRefreshExpressSetupSettings';
 import useUpdateExpressSetupCTA from './useUpdateExpressSetupCTA';
 
-const settingsEndpoint = new RegExp(
-	'^/google-site-kit/v1/modules/reader-revenue-manager/data/settings'
-);
-const publicationEndpoint = new RegExp(
-	'^/google-site-kit/v1/modules/reader-revenue-manager/data/publication(?:\\?|$)'
-);
-const ctasEndpoint = new RegExp(
-	'^/google-site-kit/v1/modules/reader-revenue-manager/data/ctas'
-);
+jest.mock( './useRefreshExpressSetupSettings', () => jest.fn() );
+
 const updateCTAEndpoint = new RegExp(
 	'^/google-site-kit/v1/modules/reader-revenue-manager/data/cta(?:\\?|$)'
 );
@@ -84,12 +82,6 @@ const initialSettings = {
 	},
 };
 
-// The publication is live once the CTA is published.
-const livePublication = {
-	...publications[ 0 ],
-	onboardingState: PUBLICATION_ONBOARDING_STATES.ONBOARDING_COMPLETE,
-};
-
 const requestError = {
 	code: 'internal_server_error',
 	message: 'Request failed',
@@ -98,9 +90,7 @@ const requestError = {
 
 describe( 'useUpdateExpressSetupCTA', () => {
 	let registry: Registry;
-
-	// The settings the store held when the save request was sent.
-	let settingsAtSave: Record< string, unknown > | undefined;
+	let refreshExpressSetupSettings: jest.Mock;
 
 	beforeEach( () => {
 		registry = createTestRegistry() as Registry;
@@ -111,32 +101,21 @@ describe( 'useUpdateExpressSetupCTA', () => {
 		registry
 			.dispatch( MODULES_READER_REVENUE_MANAGER )
 			.finishResolution( 'getSettings', [] );
+
+		refreshExpressSetupSettings = jest.fn().mockResolvedValue( undefined );
+		mocked( useRefreshExpressSetupSettings ).mockReturnValue(
+			refreshExpressSetupSettings
+		);
+	} );
+
+	afterEach( () => {
+		jest.clearAllMocks();
 	} );
 
 	function mockSuccessfulRequests() {
-		settingsAtSave = undefined;
-
 		fetchMock.postOnce( updateCTAEndpoint, {
 			body: updatedCTA,
 			status: 200,
-		} );
-		fetchMock.getOnce( publicationEndpoint, {
-			body: livePublication,
-			status: 200,
-		} );
-		fetchMock.getOnce( ctasEndpoint, {
-			body: [ updatedCTA ],
-			status: 200,
-		} );
-		fetchMock.postOnce( settingsEndpoint, ( url, opts ) => {
-			settingsAtSave = registry
-				.select( MODULES_READER_REVENUE_MANAGER )
-				.getSettings();
-
-			return {
-				body: JSON.parse( opts.body as string ).data,
-				status: 200,
-			};
 		} );
 	}
 
@@ -147,7 +126,7 @@ describe( 'useUpdateExpressSetupCTA', () => {
 		} );
 	}
 
-	it( 'should request the publication and CTAs once each, then save settings with the onboarding state change cleared', async () => {
+	it( 'should refresh the express setup settings once after updating the CTA', async () => {
 		mockSuccessfulRequests();
 
 		const { result } = renderUpdateHook();
@@ -155,39 +134,7 @@ describe( 'useUpdateExpressSetupCTA', () => {
 		await result.current( params );
 
 		expect( fetchMock ).toHaveFetchedTimes( 1, updateCTAEndpoint );
-		expect( fetchMock ).toHaveFetchedTimes( 1, publicationEndpoint );
-		expect( fetchMock ).toHaveFetchedTimes( 1, ctasEndpoint );
-		expect( fetchMock ).toHaveFetchedTimes( 1, settingsEndpoint );
-
-		const [ , options ] = fetchMock.lastCall( settingsEndpoint ) as [
-			string,
-			{ body: string }
-		];
-
-		expect( JSON.parse( options.body ).data ).toMatchObject( {
-			publicationOnboardingStateChanged: false,
-		} );
-	} );
-
-	it( 'should hold the new onboarding state and configured CTAs in the saved settings', async () => {
-		mockSuccessfulRequests();
-
-		const { result } = renderUpdateHook();
-
-		await result.current( params );
-
-		expect( settingsAtSave ).toMatchObject( {
-			publicationOnboardingState:
-				PUBLICATION_ONBOARDING_STATES.ONBOARDING_COMPLETE,
-			publicationOnboardingStateChanged: false,
-			configuredCTAs: {
-				1: {
-					type: 'survey',
-					state: CTA_STATES.ACTIVE,
-					displayName: 'My survey',
-				},
-			},
-		} );
+		expect( refreshExpressSetupSettings ).toHaveBeenCalledTimes( 1 );
 	} );
 
 	it( 'should resolve to the updated CTA', async () => {
@@ -201,31 +148,7 @@ describe( 'useUpdateExpressSetupCTA', () => {
 		} );
 	} );
 
-	it( 'should resolve to the updated CTA when the publication or CTAs request fails', async () => {
-		fetchMock.postOnce( updateCTAEndpoint, {
-			body: updatedCTA,
-			status: 200,
-		} );
-		fetchMock.getOnce( publicationEndpoint, {
-			body: requestError,
-			status: 500,
-		} );
-		fetchMock.getOnce( ctasEndpoint, { body: requestError, status: 500 } );
-		fetchMock.postOnce( settingsEndpoint, ( url, opts ) => ( {
-			body: JSON.parse( opts.body as string ).data,
-			status: 200,
-		} ) );
-
-		const { result } = renderUpdateHook();
-
-		const { response, error } = await result.current( params );
-
-		expect( response ).toEqual( updatedCTA );
-		expect( error ).toBeUndefined();
-		expect( console ).toHaveErrored();
-	} );
-
-	it( 'should resolve to the error and make no further requests when updating the CTA fails', async () => {
+	it( 'should resolve to the error and not refresh the express setup settings when updating the CTA fails', async () => {
 		fetchMock.postOnce( updateCTAEndpoint, {
 			body: requestError,
 			status: 500,
@@ -237,9 +160,7 @@ describe( 'useUpdateExpressSetupCTA', () => {
 
 		expect( error ).toMatchObject( requestError );
 		expect( fetchMock ).toHaveFetchedTimes( 1 );
-		expect( fetchMock ).not.toHaveFetched( publicationEndpoint );
-		expect( fetchMock ).not.toHaveFetched( ctasEndpoint );
-		expect( fetchMock ).not.toHaveFetched( settingsEndpoint );
+		expect( refreshExpressSetupSettings ).not.toHaveBeenCalled();
 		expect( console ).toHaveErrored();
 	} );
 } );
