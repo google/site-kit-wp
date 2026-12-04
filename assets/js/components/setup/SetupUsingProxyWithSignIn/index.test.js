@@ -227,8 +227,13 @@ describe( 'SetupUsingProxyWithSignIn', () => {
 		'^/google-site-kit/v1/core/user/data/initial-setup-settings'
 	);
 
+	const userInputSettingsEndpoint = new RegExp(
+		'^/google-site-kit/v1/core/user/data/user-input-settings'
+	);
+
 	beforeEach( () => {
 		muteFetch( initialSetupSettingsEndpoint );
+		muteFetch( userInputSettingsEndpoint );
 	} );
 
 	it( 'should render the setup page correctly', async () => {
@@ -1056,7 +1061,20 @@ describe( 'SetupUsingProxyWithSignIn', () => {
 		} );
 	} );
 
-	it( 'should save `hasSitePurposeAnswer: false` on a "Sign in with Google" click', async () => {
+	it( 'should save `hasSitePurposeAnswer: true` on a "Sign in with Google" click when the site has a purpose answer', async () => {
+		fetchMock.getOnce(
+			userInputSettingsEndpoint,
+			{
+				body: {
+					purpose: {
+						values: [ 'publish_blog' ],
+						scope: 'site',
+					},
+				},
+			},
+			{ overwriteRoutes: true }
+		);
+
 		const { getByRole, waitForRegistry } = render(
 			<SetupUsingProxyWithSignIn />,
 			{
@@ -1080,6 +1098,93 @@ describe( 'SetupUsingProxyWithSignIn', () => {
 			);
 		} );
 
+		expect( fetchMock ).toHaveFetched( userInputSettingsEndpoint );
+		expect( fetchMock ).toHaveFetched( initialSetupSettingsEndpoint, {
+			body: { data: { settings: { hasSitePurposeAnswer: true } } },
+		} );
+	} );
+
+	it( 'should save `hasSitePurposeAnswer: false` on a "Sign in with Google" click when the site has no purpose answer', async () => {
+		fetchMock.getOnce(
+			userInputSettingsEndpoint,
+			{
+				body: {
+					purpose: {
+						values: [],
+						scope: 'site',
+					},
+				},
+			},
+			{ overwriteRoutes: true }
+		);
+
+		const { getByRole, waitForRegistry } = render(
+			<SetupUsingProxyWithSignIn />,
+			{
+				registry,
+				viewContext: VIEW_CONTEXT_SPLASH,
+			}
+		);
+
+		await waitForRegistry();
+
+		fireEvent.click(
+			getByRole( 'button', { name: /sign in with google/i } )
+		);
+
+		const proxySetupURL = registry.select( CORE_SITE ).getProxySetupURL();
+
+		await waitFor( () => {
+			expect( global.location.assign ).toHaveBeenCalledTimes( 1 );
+			expect( global.location.assign ).toHaveBeenCalledWith(
+				proxySetupURL
+			);
+		} );
+
+		expect( fetchMock ).toHaveFetched( userInputSettingsEndpoint );
+		expect( fetchMock ).toHaveFetched( initialSetupSettingsEndpoint, {
+			body: { data: { settings: { hasSitePurposeAnswer: false } } },
+		} );
+	} );
+
+	it( 'should save `hasSitePurposeAnswer: false` on a "Sign in with Google" click when the user input settings request fails', async () => {
+		fetchMock.getOnce(
+			userInputSettingsEndpoint,
+			{
+				body: {
+					code: 'internal_server_error',
+					message: 'Internal server error',
+					data: { status: 500 },
+				},
+				status: 500,
+			},
+			{ overwriteRoutes: true }
+		);
+
+		const { getByRole, waitForRegistry } = render(
+			<SetupUsingProxyWithSignIn />,
+			{
+				registry,
+				viewContext: VIEW_CONTEXT_SPLASH,
+			}
+		);
+
+		await waitForRegistry();
+
+		fireEvent.click(
+			getByRole( 'button', { name: /sign in with google/i } )
+		);
+
+		const proxySetupURL = registry.select( CORE_SITE ).getProxySetupURL();
+
+		await waitFor( () => {
+			expect( global.location.assign ).toHaveBeenCalledTimes( 1 );
+			expect( global.location.assign ).toHaveBeenCalledWith(
+				proxySetupURL
+			);
+		} );
+
+		expect( console ).toHaveErrored();
 		expect( fetchMock ).toHaveFetched( initialSetupSettingsEndpoint, {
 			body: { data: { settings: { hasSitePurposeAnswer: false } } },
 		} );
@@ -1112,6 +1217,7 @@ describe( 'SetupUsingProxyWithSignIn', () => {
 			);
 		} );
 
+		expect( fetchMock ).not.toHaveFetched( userInputSettingsEndpoint );
 		expect( fetchMock ).not.toHaveFetched( initialSetupSettingsEndpoint );
 	} );
 
