@@ -56,7 +56,8 @@
   },
   "autoload-dev": {
     "psr-4": {
-      "Google\\Site_Kit\\Tests\\": "tests/phpunit/includes"
+      "Google\\Site_Kit\\Tests\\": "tests/phpunit/includes",
+      "Google\\Site_Kit\\PHPStan\\": "tests/phpstan/includes"
     }
   },
   "config": {
@@ -111,7 +112,7 @@
     ],
     "prefix-dependencies": [
       "@composer --working-dir=php-scoper install",
-      "@php -dxdebug.mode=off php-scoper/vendor/bin/php-scoper add --output-dir=./third-party --force --quiet",
+      "@php bin/prefix-dependencies.php",
       "@autoload-includes",
       "@autoload-third-party",
       "@composer dump-autoload --no-dev",
@@ -137,6 +138,7 @@
     "lint-fix": "phpcbf",
     "lint:autoload": "@composer dump-autoload --dry-run --optimize --strict-psr",
     "test": "phpunit",
-    "test:multisite": "@test --configuration=phpunit.multisite.xml"
+    "test:multisite": "@test --configuration=phpunit.multisite.xml",
+    "test:phpstan-rules": "@test --configuration=tests/phpstan/phpunit.xml.dist"
   }
 }

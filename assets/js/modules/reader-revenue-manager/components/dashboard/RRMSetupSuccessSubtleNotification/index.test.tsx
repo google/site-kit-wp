@@ -440,7 +440,7 @@ describe( 'RRMSetupSuccessSubtleNotification', () => {
 			{
 				title: 'Success! Your Reader Revenue Manager account is set up',
 				description:
-					'Explore Reader Revenue Manager’s additional features, such as paywalls, subscriptions and contributions.',
+					'Explore Reader Revenue Manager’s additional features, such as paywalls, subscriptions, and contributions.',
 				ctaText: 'Get started',
 			},
 		],
@@ -466,6 +466,27 @@ describe( 'RRMSetupSuccessSubtleNotification', () => {
 			expect( getByText( ctaText ) ).toBeInTheDocument();
 		}
 	);
+
+	it( 'should link "Learn more" to the locale-aware support page for the non-monetization model', () => {
+		registry
+			.dispatch( MODULES_READER_REVENUE_MANAGER )
+			.receiveGetSettings( {
+				paymentOption: 'noPayment',
+				productIDs: [],
+				productID: 'openaccess',
+				publicationOnboardingState: ONBOARDING_COMPLETE,
+			} );
+
+		const { getByRole } = render( <NotificationWithComponentProps />, {
+			registry,
+			viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
+		} );
+
+		expect( getByRole( 'link', { name: /Learn more/ } ) ).toHaveAttribute(
+			'href',
+			'https://support.google.com/news/publisher-center/answer/12813936?hl=en-US'
+		);
+	} );
 
 	const policyViolationStatesData = [
 		[

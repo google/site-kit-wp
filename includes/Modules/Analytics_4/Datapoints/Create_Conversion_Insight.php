@@ -10,8 +10,10 @@
 
 namespace Google\Site_Kit\Modules\Analytics_4\Datapoints;
 
+use Google\Site_Kit\Context;
 use Google\Site_Kit\Core\Conversion_Tracking\Conversion_Events_Provider;
 use Google\Site_Kit\Core\Modules\Schema_Aware_Datapoint;
+use Google\Site_Kit\Core\Permissions\Permissions;
 use Google\Site_Kit\Core\REST_API\Data_Request;
 use Google\Site_Kit\Core\REST_API\Exception\Invalid_Param_Exception;
 use Google\Site_Kit\Core\Util\Date;
@@ -26,11 +28,16 @@ use WP_Error;
  * builds the numbers the insight is written from, so the model only ever
  * reads the site's own Analytics data.
  *
+ * The datapoint is shareable, so on a view-only dashboard of a role that
+ * Analytics is shared with, the request runs with the module owner's Google
+ * account, as the reports the insight describes do.
+ *
  * @since 1.193.0
+ * @since n.e.x.t Declares itself shareable and checks its permission, both moved from `AI_Insight_Datapoint`.
  * @access private
  * @ignore
  */
-class Create_Conversion_Insight extends Conversion_Insights_Datapoint implements Schema_Aware_Datapoint {
+class Create_Conversion_Insight extends AI_Insight_Datapoint implements Schema_Aware_Datapoint {
 
 	/**
 	 * The longest tab the datapoint accepts. Analytics keeps at most 500
@@ -59,16 +66,54 @@ class Create_Conversion_Insight extends Conversion_Insights_Datapoint implements
 	private $payload_builder;
 
 	/**
+	 * Plugin context.
+	 *
+	 * @since n.e.x.t
+	 * @var Context
+	 */
+	private $context;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.193.0
+	 * @since n.e.x.t Takes the plugin `context`, to get the language of the user from.
 	 *
-	 * @param array $definition Definition fields, with the `google_proxy` and the `credentials` to reach the service with, and the Analytics `module` that runs the reports.
+	 * @param array $definition Definition fields, with the `google_proxy` and the `credentials` to reach the service with, the `insight_reader` of the insight, the Analytics `module` that runs the reports, and the plugin `context`.
 	 */
 	public function __construct( array $definition ) {
 		parent::__construct( $definition );
 
 		$this->payload_builder = new Insight_Payload_Builder( $definition['module'] );
+		$this->context         = $definition['context'];
+	}
+
+	/**
+	 * Checks if the datapoint is shareable.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return bool True, so a view-only user's request runs with the module owner's Google account.
+	 */
+	public function is_shareable() {
+		return true;
+	}
+
+	/**
+	 * Checks whether the current user is allowed to access the datapoint.
+	 *
+	 * The generated insight is part of the shared dashboard, so a view-only
+	 * user has to reach the datapoint. Declaring the check matters for a
+	 * `POST` datapoint in particular: without it, the module data route lets
+	 * only users who can manage options write.
+	 *
+	 * @since 1.193.0
+	 * @since n.e.x.t Moved from `AI_Insight_Datapoint`.
+	 *
+	 * @return bool True if the current user can view the dashboard, false otherwise.
+	 */
+	public function permission_callback() {
+		return current_user_can( Permissions::VIEW_DASHBOARD );
 	}
 
 	/**
@@ -106,7 +151,7 @@ class Create_Conversion_Insight extends Conversion_Insights_Datapoint implements
 	 * @since 1.193.0
 	 *
 	 * @param Data_Request $data_request Data request object.
-	 * @return callable Closure that asks the service for the insight. It returns the ID of the operation that generates the insight as `operationID`, the insight as `insight` when the service had one in its cache, `insight` as null when there is no insight to write, or an error.
+	 * @return callable Closure that asks the service for the insight. It returns the ID of the operation that generates the insight as `operationID`, with the seconds to wait before its first read as `retryAfter` when the service sent them; the insight as `insight` when the service had one in its cache; `insight` as null when there is no insight to write; or an error.
 	 * @throws Invalid_Param_Exception Thrown when `tab` is longer than 500 characters, or `endDate` isn't a real day.
 	 */
 	public function create_request( Data_Request $data_request ) {
@@ -141,11 +186,11 @@ class Create_Conversion_Insight extends Conversion_Insights_Datapoint implements
 				return $access_token;
 			}
 
-			$response = $this->google_proxy->send_conversion_insight_request(
-				$this->credentials,
+			$response = $this->get_google_proxy()->send_conversion_insight_request(
+				$this->get_credentials(),
 				$access_token,
 				array( 'events' => array( $entry ) ),
-				get_user_locale()
+				$this->context->get_locale( 'user', 'language-variant' )
 			);
 
 			if ( is_wp_error( $response ) ) {
@@ -156,16 +201,16 @@ class Create_Conversion_Insight extends Conversion_Insights_Datapoint implements
 			// wrote one for the same entry before, and with the operation that
 			// writes it otherwise.
 			if ( ! empty( $response['operation_id'] ) && is_string( $response['operation_id'] ) ) {
-				return array( 'operationID' => $response['operation_id'] );
+				return $this->with_retry_after( array( 'operationID' => $response['operation_id'] ), $response );
 			}
 
 			if ( isset( $response['scenario'] ) ) {
-				$insight = $this->get_insight( $response );
+				$insight = $this->get_insight_reader()->read( $response );
 
 				return is_wp_error( $insight ) ? $insight : array( 'insight' => $insight );
 			}
 
-			return $this->get_invalid_response_error();
+			return $this->get_insight_reader()->get_invalid_response_error();
 		};
 	}
 

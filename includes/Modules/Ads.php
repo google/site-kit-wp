@@ -191,9 +191,9 @@ final class Ads extends Module implements Module_With_Assets, Module_With_Debug_
 		);
 
 		$input                      = $this->context->input();
-		$is_googlesitekit_dashboard = 'googlesitekit-dashboard' === $input->filter( INPUT_GET, 'page' );
-		$is_ads_slug                = 'ads' === $input->filter( INPUT_GET, 'slug' );
-		$is_re_auth                 = $input->filter( INPUT_GET, 'reAuth' );
+		$is_googlesitekit_dashboard = 'googlesitekit-dashboard' === $input->filter( INPUT_GET, 'page' ); // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
+		$is_ads_slug                = 'ads' === $input->filter( INPUT_GET, 'slug' ); // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
+		$is_re_auth                 = $input->filter( INPUT_GET, 'reAuth' ); // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
 
 		// Integrator should be included if either Ads module is connected already,
 		// or we are on the Ads module setup screen.
@@ -298,7 +298,7 @@ final class Ads extends Module implements Module_With_Assets, Module_With_Debug_
 		return array(
 			'slug'        => 'ads',
 			'name'        => _x( 'Ads', 'Service name', 'google-site-kit' ),
-			'description' => __( 'Grow sales, leads or awareness for your business by advertising with Google Ads', 'google-site-kit' ),
+			'description' => __( 'Grow sales, leads, or awareness for your business by advertising with Google Ads', 'google-site-kit' ),
 			'homepage'    => __( 'https://google.com/ads', 'google-site-kit' ),
 		);
 	}

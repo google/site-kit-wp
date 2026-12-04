@@ -25,6 +25,7 @@ import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { MODULE_SLUG_PAGESPEED_INSIGHTS } from '@/js/modules/pagespeed-insights/constants';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
 import { MODULE_SLUG_SIGN_IN_WITH_GOOGLE } from '@/js/modules/sign-in-with-google/constants';
+import { MODULE_SLUG_TAGMANAGER } from '@/js/modules/tagmanager/constants';
 
 export const ALL_SERVICES_TAB_PATH = '/all-services';
 export const WHATS_NEW_TAB_PATH = '/whats-new';
@@ -33,7 +34,11 @@ export const DEFAULT_TAB_PATH = WHATS_NEW_TAB_PATH;
 export const FIRST_VISIT_TAB_PATH = ALL_SERVICES_TAB_PATH;
 export const FEATURE_DISCOVERY_VISITED_ITEM_SLUG = 'feature-discovery-visited';
 export const FDH_NOT_OPENED_SURVEY_TRIGGER_ID = 'fdh_not_opened';
-export const HUB_LAUNCH_VERSION = '1.188.0'; // Will be updated in issue #13422
+export const FDH_OPENED_NO_INTERACTION_SURVEY_TRIGGER_ID =
+	'fdh_opened_no_interaction';
+export const FDH_OPENED_WITH_INTERACTION_SURVEY_TRIGGER_ID =
+	'fdh_opened_with_interaction';
+export const HUB_LAUNCH_VERSION = '1.194.0';
 
 export const FEATURE_DETAIL_PANEL_FEATURE_SLUG_KEY =
 	'feature-detail-panel-feature-slug';
@@ -59,6 +64,7 @@ export const MODULE_SLUG_TO_FEATURE_SLUG: Record< string, string > = {
 	[ MODULE_SLUG_PAGESPEED_INSIGHTS ]: 'pagespeed-insights',
 	[ MODULE_SLUG_SIGN_IN_WITH_GOOGLE ]: 'sign-in-with-google',
 	[ MODULE_SLUG_READER_REVENUE_MANAGER ]: 'reader-revenue-manager',
+	[ MODULE_SLUG_TAGMANAGER ]: 'tagmanager',
 };
 
 export const FEATURE_SETUP_ERROR_NOTIFICATION_EVENT_ID = 'feature-setup';

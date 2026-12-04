@@ -45,24 +45,36 @@ import ThumbDownIcon from '@/svg/icons/thumb-down.svg';
 import ThumbUpIcon from '@/svg/icons/thumb-up.svg';
 import {
 	FEEDBACK_KEY_VOTE,
+	FEEDBACK_KEY_VOTE_REASON,
 	VOTE_DIRECTION_DOWN,
 	VOTE_DIRECTION_UP,
 	VoteDirection,
 } from './constants';
-import FeedbackMenu, { FeedbackMenuOption } from './FeedbackMenu';
+import FeedbackMenu, {
+	FeedbackMenuOption,
+	FeedbackMenuProps,
+} from './FeedbackMenu';
 
 // Use a tighter gap for bottom-placed poppers. Top placement keeps the default (9px).
 const BOTTOM_POPPER_OFFSET = 4;
 
-interface ThumbsFeedbackProps {
+export interface ThumbsFeedbackProps {
 	feedbackNamespace: string;
 	feedbackGroup: string;
 	onVote?: ( direction: VoteDirection ) => void;
 	ariaLabel?: string;
 	popperPlacement?: PopperPlacement;
+	feedbackMenuPlacement?: FeedbackMenuProps[ 'placement' ];
+	/** The heading of the feedback menu. */
+	feedbackMenuHeading?: FeedbackMenuProps[ 'heading' ];
+	/** A line below the options of the feedback menu. */
+	feedbackMenuNotice?: FeedbackMenuProps[ 'notice' ];
 	voteDirection?: VoteDirection | null;
 	feedbackOptions?: Partial< Record< VoteDirection, FeedbackMenuOption[] > >;
-	onSelectFeedback?: ( value: string | undefined ) => void;
+	onSelectFeedback?: (
+		value: string | undefined,
+		direction: VoteDirection | null
+	) => void;
 }
 
 /**
@@ -71,16 +83,20 @@ interface ThumbsFeedbackProps {
  *
  * @since 1.182.0
  * @since 1.192.0 Replaced the `voteID` prop with `feedbackNamespace` and `feedbackGroup`, and send votes to the feedback endpoint instead of triggering a survey.
+ * @since n.e.x.t Sent the selected feedback option's value to the feedback endpoint, added the `feedbackMenuPlacement`, `feedbackMenuHeading`, and `feedbackMenuNotice` props, passed `onSelectFeedback` the direction of the menu, and closed an open feedback menu when its thumb is clicked again.
  *
- * @param props                   Component props.
- * @param props.feedbackNamespace The product area the feedback is about.
- * @param props.feedbackGroup     The item within the namespace the feedback is about.
- * @param props.onVote            Optional callback run after the user votes.
- * @param props.ariaLabel         Accessible label for the button group.
- * @param props.popperPlacement   Popper position, defaults to `top-end`.
- * @param props.voteDirection     Controlled vote; null selects neither thumb. Omit to manage selection internally.
- * @param props.feedbackOptions   Feedback options for each vote direction.
- * @param props.onSelectFeedback  Callback run when feedback is selected.
+ * @param props                       Component props.
+ * @param props.feedbackNamespace     The product area the feedback is about.
+ * @param props.feedbackGroup         The item within the namespace the feedback is about.
+ * @param props.onVote                Optional callback run after the user votes.
+ * @param props.ariaLabel             Accessible label for the button group.
+ * @param props.popperPlacement       Popper position, defaults to `top-end`.
+ * @param props.feedbackMenuPlacement Feedback menu position, defaults to `top-start`.
+ * @param props.feedbackMenuHeading   Feedback menu heading, defaults to `Help us improve`.
+ * @param props.feedbackMenuNotice    Optional line below the feedback menu's options.
+ * @param props.voteDirection         Controlled vote; null selects neither thumb. Omit to manage selection internally.
+ * @param props.feedbackOptions       Feedback options for each vote direction.
+ * @param props.onSelectFeedback      Callback run with the chosen option's value, or `undefined` for an option without one, and the direction of its menu. The value is already sent as `vote_reason` feedback.
  * @return React element.
  */
 const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
@@ -89,6 +105,9 @@ const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
 	onVote,
 	ariaLabel,
 	popperPlacement = 'top-end',
+	feedbackMenuPlacement = 'top-start',
+	feedbackMenuHeading,
+	feedbackMenuNotice,
 	voteDirection,
 	feedbackOptions,
 	onSelectFeedback,
@@ -132,16 +151,42 @@ const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
 		( value: string | undefined ) => {
 			closeFeedbackMenu();
 
+			if ( value ) {
+				sendFeedback( {
+					namespace: feedbackNamespace,
+					group: feedbackGroup,
+					key: FEEDBACK_KEY_VOTE_REASON,
+					value,
+				} );
+			}
+
 			setAnchorElement( wrapperRef.current );
 			setVoteCount( ( count ) => count + 1 );
 
-			onSelectFeedback?.( value );
+			onSelectFeedback?.( value, feedbackDirection );
 		},
-		[ closeFeedbackMenu, onSelectFeedback ]
+		[
+			closeFeedbackMenu,
+			feedbackDirection,
+			feedbackGroup,
+			feedbackNamespace,
+			onSelectFeedback,
+			sendFeedback,
+		]
 	);
 
 	function handleVote( direction: VoteDirection ) {
 		return ( event: MouseEvent< HTMLButtonElement > ) => {
+			// MDC closes the open menu on any click outside it, the thumb that
+			// opened it included. Unless this component closes the menu as
+			// well, it still counts the menu as open, and the next click on the
+			// thumb doesn't open it again. This click only closes the menu, so
+			// it sends no vote.
+			if ( feedbackDirection === direction ) {
+				closeFeedbackMenu();
+				return;
+			}
+
 			sendFeedback( {
 				namespace: feedbackNamespace,
 				group: feedbackGroup,
@@ -266,11 +311,13 @@ const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
 				/>
 				{ !! selectedFeedbackOptions?.length && (
 					<FeedbackMenu
+						heading={ feedbackMenuHeading }
 						id={ menuID }
 						isOpen={ isFeedbackMenuOpen }
+						notice={ feedbackMenuNotice }
 						onClose={ closeFeedbackMenu }
 						onSelect={ selectFeedback }
-						placement="top-start"
+						placement={ feedbackMenuPlacement }
 						options={ selectedFeedbackOptions }
 						sourceRef={ sourceRef }
 						wrapperRef={ wrapperRef }

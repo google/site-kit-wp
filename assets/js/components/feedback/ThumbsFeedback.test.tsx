@@ -453,11 +453,181 @@ describe( 'ThumbsFeedback', () => {
 				await findByText( 'Thanks for the feedback!' )
 			).toBeInTheDocument();
 
-			expect( onSelectFeedback ).toHaveBeenCalledWith( 'feedback-value' );
+			expect( onSelectFeedback ).toHaveBeenCalledWith(
+				'feedback-value',
+				direction
+			);
 			expect( queryByRole( 'menu' ) ).not.toBeInTheDocument();
 			expect( button ).toHaveAttribute( 'aria-expanded', 'false' );
 		}
 	);
+
+	it( 'should label the feedback menu with the `feedbackMenuHeading`', () => {
+		mockSendFeedback();
+
+		const { getByRole } = render(
+			<ThumbsFeedback
+				feedbackNamespace="analytics"
+				feedbackGroup="site_goals_widget_online_store"
+				feedbackOptions={ {
+					down: [ { id: 'a-reason', label: 'A reason' } ],
+				} }
+				feedbackMenuHeading="What seems off?"
+			/>,
+			{ registry }
+		);
+
+		fireEvent.click(
+			getByRole( 'button', { name: 'No, this was not helpful' } )
+		);
+
+		expect(
+			getByRole( 'menu', { name: 'What seems off?' } )
+		).toBeInTheDocument();
+	} );
+
+	it( 'should close the open feedback menu without another vote when its thumb is clicked again, and open it again on the next click', async () => {
+		mockSendFeedback();
+
+		const { getByRole, queryByRole } = render(
+			<ThumbsFeedback
+				feedbackNamespace="analytics"
+				feedbackGroup="site_goals_widget_online_store"
+				feedbackOptions={ {
+					down: [ { id: 'a-reason', label: 'A reason' } ],
+				} }
+			/>,
+			{ registry }
+		);
+
+		fireEvent.click(
+			getByRole( 'button', { name: 'No, this was not helpful' } )
+		);
+		fireEvent.click(
+			getByRole( 'button', { name: 'No, this was not helpful' } )
+		);
+
+		expect( queryByRole( 'menu' ) ).not.toBeInTheDocument();
+		expect(
+			getByRole( 'button', { name: 'No, this was not helpful' } )
+		).toHaveAttribute( 'aria-expanded', 'false' );
+
+		await waitFor( () =>
+			expect( fetchMock ).toHaveFetchedTimes( 1, feedbackEndpoint )
+		);
+
+		fireEvent.click(
+			getByRole( 'button', { name: 'No, this was not helpful' } )
+		);
+
+		expect( getByRole( 'menu' ) ).toBeInTheDocument();
+
+		await waitFor( () =>
+			expect( fetchMock ).toHaveFetchedTimes( 2, feedbackEndpoint )
+		);
+	} );
+
+	describe( 'feedback reasons', () => {
+		function renderAndDownvote() {
+			const renderResult = render(
+				<ThumbsFeedback
+					feedbackNamespace="analytics"
+					feedbackGroup="site_goals_widget_online_store"
+					feedbackOptions={ {
+						down: [
+							{
+								id: 'with-value',
+								label: 'With value',
+								value: 'a_reason',
+							},
+							{ id: 'without-value', label: 'Without value' },
+						],
+					} }
+				/>,
+				{ registry }
+			);
+
+			fireEvent.click(
+				renderResult.getByRole( 'button', {
+					name: 'No, this was not helpful',
+				} )
+			);
+
+			return renderResult;
+		}
+
+		it( 'should send the chosen reason as a vote_reason with the component’s namespace and group', async () => {
+			mockSendFeedback();
+
+			const { getByRole } = renderAndDownvote();
+
+			fireEvent.click( getByRole( 'menuitem', { name: 'With value' } ) );
+
+			await waitFor( () =>
+				expect( fetchMock ).toHaveFetchedTimes( 2, feedbackEndpoint )
+			);
+
+			expect( fetchMock ).toHaveFetched( feedbackEndpoint, {
+				body: {
+					data: {
+						namespace: 'analytics',
+						group: 'site_goals_widget_online_store',
+						key: 'vote_reason',
+						value: 'a_reason',
+					},
+				},
+			} );
+		} );
+
+		it( 'should send nothing for an option without a value', async () => {
+			mockSendFeedback();
+
+			const { getByRole, findByText } = renderAndDownvote();
+
+			fireEvent.click(
+				getByRole( 'menuitem', { name: 'Without value' } )
+			);
+
+			expect(
+				await findByText( 'Thanks for the feedback!' )
+			).toBeInTheDocument();
+
+			// Only the vote itself is sent.
+			expect( fetchMock ).toHaveFetchedTimes( 1, feedbackEndpoint );
+		} );
+
+		it( 'should send no reason when the menu is closed with Escape', async () => {
+			mockSendFeedback();
+
+			const { getByRole, queryByRole, waitForRegistry } =
+				renderAndDownvote();
+
+			fireEvent.keyDown( getByRole( 'menu' ), { key: 'Escape' } );
+
+			expect( queryByRole( 'menu' ) ).not.toBeInTheDocument();
+
+			await waitForRegistry();
+
+			expect( fetchMock ).toHaveFetchedTimes( 1, feedbackEndpoint );
+		} );
+
+		it( 'should send no reason when the menu is closed by clicking outside', async () => {
+			mockSendFeedback();
+
+			const { getByRole, queryByRole, waitForRegistry } =
+				renderAndDownvote();
+
+			expect( getByRole( 'menu' ) ).toBeInTheDocument();
+
+			fireEvent.mouseDown( document.body );
+
+			expect( queryByRole( 'menu' ) ).not.toBeInTheDocument();
+
+			await waitForRegistry();
+
+			expect( fetchMock ).toHaveFetchedTimes( 1, feedbackEndpoint );
+		} );
+	} );
 
 	it( 'should confirm immediately for an empty feedback option list', async () => {
 		mockSendFeedback();

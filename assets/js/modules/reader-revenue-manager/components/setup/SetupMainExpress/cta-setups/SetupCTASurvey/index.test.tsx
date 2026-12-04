@@ -23,13 +23,19 @@ import { Registry } from '@/js/googlesitekit-data';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import { EXPRESS_SETUP_SCOPES } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/constants';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
-import { publications } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
+import {
+	publications,
+	surveyQuestionCatalog,
+} from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
 import {
 	MODULES_READER_REVENUE_MANAGER,
 	SURVEY_CUSTOM_DIMENSIONS,
 } from '@/js/modules/reader-revenue-manager/datastore/constants';
 import { Publication } from '@/js/modules/reader-revenue-manager/datastore/publications';
-import { providePublications } from '@/js/modules/reader-revenue-manager/utils/test-utils';
+import {
+	providePublications,
+	provideSelectedSurveyQuestions,
+} from '@/js/modules/reader-revenue-manager/utils/test-utils';
 import { mockLocation } from '@tests/js/mock-browser-utils';
 import {
 	createTestRegistry,
@@ -86,8 +92,8 @@ const STEP_CONTENT = {
 		'To create a publication, you need to accept the Reader Revenue Manager Terms of Service.',
 	'publication-policies':
 		'To set up a survey using Reader Revenue Manager, you will need to add URLs to your publication’s policies.',
-	'survey-questions': 'Survey questions placeholder',
-	'survey-cta': 'Survey CTA placeholder',
+	'survey-questions': 'Select up to 3 questions for your survey',
+	'survey-cta': 'Set up your survey CTA',
 	'setup-complete': 'Your survey is published!',
 };
 
@@ -131,7 +137,18 @@ function connectPublication( registry: Registry, publication: Publication ) {
 	registry
 		.dispatch( MODULES_READER_REVENUE_MANAGER )
 		.receiveGetPublicationCTAs( [], params );
+
+	registry
+		.dispatch( MODULES_READER_REVENUE_MANAGER )
+		.receiveGetPublicationSurveyQuestionCatalog(
+			surveyQuestionCatalog,
+			params
+		);
 }
+
+// The steps after the survey questions step open only once a question is
+// selected.
+const STEPS_AFTER_SURVEY_QUESTIONS = [ 'survey-cta', 'setup-complete' ];
 
 describe( 'SetupCTASurvey', () => {
 	mockLocation();
@@ -487,6 +504,10 @@ describe( 'SetupCTASurvey', () => {
 					connectPublication( registry, completePublication );
 				}
 
+				if ( STEPS_AFTER_SURVEY_QUESTIONS.includes( step ) ) {
+					provideSelectedSurveyQuestions( registry );
+				}
+
 				const { getByText, queryByRole } = render( <SetupCTASurvey />, {
 					registry,
 				} );
@@ -516,6 +537,7 @@ describe( 'SetupCTASurvey', () => {
 				'http://example.com/?cta=survey&step=survey-cta';
 
 			connectPublication( registry, completePublication );
+			provideSelectedSurveyQuestions( registry );
 
 			const { getByRole, getByText, waitForRegistry } = render(
 				<SetupCTASurvey />,
@@ -593,6 +615,10 @@ describe( 'SetupCTASurvey', () => {
 				connectPublication( registry, completePublication );
 			}
 
+			if ( STEPS_AFTER_SURVEY_QUESTIONS.includes( step ) ) {
+				provideSelectedSurveyQuestions( registry );
+			}
+
 			const { getByText, queryByText } = render( <SetupCTASurvey />, {
 				registry,
 			} );
@@ -610,6 +636,27 @@ describe( 'SetupCTASurvey', () => {
 				} );
 		}
 	);
+
+	it( 'opens the survey questions step in place of the survey CTA step while no question is selected', async () => {
+		global.location.href = 'http://example.com/?cta=survey&step=survey-cta';
+
+		connectPublication( registry, completePublication );
+
+		const { getByText, queryByText } = render( <SetupCTASurvey />, {
+			registry,
+		} );
+
+		await waitFor( () => {
+			expect(
+				getByText( STEP_CONTENT[ 'survey-questions' ] )
+			).toBeInTheDocument();
+		} );
+
+		expect(
+			queryByText( STEP_CONTENT[ 'survey-cta' ] )
+		).not.toBeInTheDocument();
+		expect( global.location.href ).toContain( 'step=survey-questions' );
+	} );
 
 	it( 'redirects an unknown step to the first incomplete step', async () => {
 		global.location.href = 'http://example.com/?step=unknown-step';
@@ -639,6 +686,7 @@ describe( 'SetupCTASurvey', () => {
 			.receiveGetSettings( { snippetMode: 'sitewide', postTypes: [] } );
 
 		connectPublication( registry, completePublication );
+		provideSelectedSurveyQuestions( registry );
 
 		const { getByRole } = render( <SetupCTASurvey />, { registry } );
 

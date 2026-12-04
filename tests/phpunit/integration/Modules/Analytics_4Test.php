@@ -16,6 +16,7 @@ namespace Google\Site_Kit\Tests\Modules;
 use Closure;
 use Google\Site_Kit\Context;
 use Google\Site_Kit\Core\Authentication\Authentication;
+use Google\Site_Kit\Core\Conversion_Tracking\Conversion_Tracking_Settings;
 use Google\Site_Kit\Core\Dismissals\Dismissed_Items;
 use Google\Site_Kit\Core\Key_Metrics\Key_Metrics_Setup_Is_Widget_Area_Hidden;
 use Google\Site_Kit\Core\Modules\Module_Sharing_Settings;
@@ -39,7 +40,12 @@ use Google\Site_Kit\Modules\Analytics_4\Audience_Settings;
 use Google\Site_Kit\Modules\Analytics_4\Conversion_Reporting\Conversion_Reporting_Events_Sync;
 use Google\Site_Kit\Modules\Analytics_4\Conversion_Reporting\Conversion_Reporting_New_Badge_Events_Sync;
 use Google\Site_Kit\Modules\Analytics_4\Custom_Dimensions_Data_Available;
+use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Benchmarking_Insight;
+use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_AI_Insight_Operation;
+use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Event_Collector;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Measurement_Protocol_Settings;
+use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Server_Events_Guard;
+use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Sync_Measurement_Protocol_Secret;
 use Google\Site_Kit\Modules\Analytics_4\Resource_Data_Availability_Date;
 use Google\Site_Kit\Modules\Analytics_4\Settings;
 use Google\Site_Kit\Modules\Analytics_4\Site_Goals_Site_Settings;
@@ -64,6 +70,7 @@ use Google\Site_Kit_Dependencies\Google\Service\GoogleAnalyticsAdmin\GoogleAnaly
 use Google\Site_Kit_Dependencies\Google\Service\GoogleAnalyticsAdmin\GoogleAnalyticsAdminV1betaKeyEvent;
 use Google\Site_Kit_Dependencies\Google\Service\GoogleAnalyticsAdmin\GoogleAnalyticsAdminV1betaListCustomDimensionsResponse;
 use Google\Site_Kit_Dependencies\Google\Service\GoogleAnalyticsAdmin\GoogleAnalyticsAdminV1betaListKeyEventsResponse;
+use Google\Site_Kit_Dependencies\Google\Service\GoogleAnalyticsAdmin\GoogleAnalyticsAdminV1betaListMeasurementProtocolSecretsResponse;
 use Google\Site_Kit_Dependencies\Google\Service\GoogleAnalyticsAdmin\GoogleAnalyticsAdminV1betaMeasurementProtocolSecret;
 use Google\Site_Kit_Dependencies\Google\Service\GoogleAnalyticsAdmin\GoogleAnalyticsAdminV1betaProperty;
 use Google\Site_Kit_Dependencies\Google\Service\GoogleAnalyticsAdmin\GoogleAnalyticsAdminV1betaProvisionAccountTicketResponse;
@@ -1933,6 +1940,40 @@ class Analytics_4Test extends TestCase {
 		$this->assertNull( $settings['availableCustomDimensions'], 'Available custom dimensions should be reset to null when property ID changes' );
 	}
 
+	public function test_google_tag_last_synced_at_ms_reset_on_measurement_id_change() {
+		$this->analytics->register();
+		$this->analytics->get_settings()->register();
+		$this->analytics->get_settings()->merge( array( 'measurementID' => 'G-A1B2C3D4E5' ) );
+		$this->analytics->get_settings()->merge(
+			array(
+				'googleTagContainerDestinationIDs' => array( 'G-A1B2C3D4E5', 'AW-123456789' ),
+				'googleTagLastSyncedAtMs'          => 1670123456789,
+			)
+		);
+
+		$this->analytics->get_settings()->merge(
+			array(
+				'measurementID'                    => 'G-F6G7H8I9J0',
+				'googleTagContainerDestinationIDs' => array( 'G-F6G7H8I9J0' ),
+			)
+		);
+
+		$settings = $this->analytics->get_settings()->get();
+		$this->assertSame( 0, $settings['googleTagLastSyncedAtMs'], 'The Google tag last synced time should be reset when the measurement ID changes.' );
+		$this->assertSame( array( 'G-F6G7H8I9J0' ), $settings['googleTagContainerDestinationIDs'], 'Destination IDs saved with the new measurement ID should be kept.' );
+	}
+
+	public function test_google_tag_last_synced_at_ms_kept_on_other_settings_change() {
+		$this->analytics->register();
+		$this->analytics->get_settings()->register();
+		$this->analytics->get_settings()->merge( array( 'measurementID' => 'G-A1B2C3D4E5' ) );
+		$this->analytics->get_settings()->merge( array( 'googleTagLastSyncedAtMs' => 1670123456789 ) );
+
+		$this->analytics->get_settings()->merge( array( 'useSnippet' => false ) );
+
+		$this->assertSame( 1670123456789, $this->analytics->get_settings()->get()['googleTagLastSyncedAtMs'], 'The Google tag last synced time should be kept when the measurement ID does not change.' );
+	}
+
 	public function test_get_web_data_stream_name() {
 		$this->assertSame(
 			'properties/123456789/dataStreams/987654321',
@@ -2018,6 +2059,165 @@ class Analytics_4Test extends TestCase {
 			$this->analytics->get_settings()->get()['measurementProtocolSecretID'],
 			'The `measurementProtocolSecretID` setting should be kept when other settings change.'
 		);
+	}
+
+	public function test_get_server_events_guard__with_feature_flag() {
+		$this->enable_feature( 'serverSideEvents' );
+		remove_all_actions( 'init' );
+
+		$this->analytics->register();
+
+		$this->assertInstanceOf( Server_Events_Guard::class, $this->analytics->get_server_events_guard(), 'The module should create `Server_Events_Guard` with the `serverSideEvents` flag on.' );
+		$this->assertTrue( has_action( 'init' ), '`Server_Events_Guard` should hook its store of the tracking exclusions to `init`.' );
+	}
+
+	public function test_get_server_events_guard__without_feature_flag() {
+		remove_all_actions( 'init' );
+
+		$this->analytics->register();
+
+		$this->assertNull( $this->analytics->get_server_events_guard(), 'The module should create no `Server_Events_Guard` with the `serverSideEvents` flag off.' );
+		$this->assertFalse( has_action( 'init' ), 'Nothing should hook to `init` with the `serverSideEvents` flag off.' );
+	}
+
+	public function test_get_event_collector__with_feature_flag() {
+		$this->enable_feature( 'serverSideEvents' );
+		remove_all_actions( 'shutdown' );
+
+		$this->analytics->register();
+		$event_collector = $this->analytics->get_event_collector();
+
+		$this->assertInstanceOf( Event_Collector::class, $event_collector, 'The module should create `Event_Collector` with the `serverSideEvents` flag on.' );
+		$this->assertSame( PHP_INT_MAX, has_action( 'shutdown', array( $event_collector, 'flush' ) ), '`Event_Collector::flush()` should run on `shutdown` after every other callback.' );
+	}
+
+	public function test_get_event_collector__without_feature_flag() {
+		remove_all_actions( 'shutdown' );
+
+		$this->analytics->register();
+
+		$this->assertNull( $this->analytics->get_event_collector(), 'The module should create no `Event_Collector` with the `serverSideEvents` flag off.' );
+		$this->assertFalse( has_action( 'shutdown' ), 'Nothing should hook to `shutdown` with the `serverSideEvents` flag off.' );
+	}
+
+	public function test_register__schedules_measurement_protocol_secret_sync_on_admin_init__with_feature_flag() {
+		$this->enable_feature( 'serverSideEvents' );
+		$this->set_up_measurement_protocol_secret_sync();
+		remove_all_actions( 'admin_init' );
+
+		$this->analytics->register();
+		do_action( 'admin_init' );
+
+		$this->assertEqualsWithDelta(
+			time(),
+			wp_next_scheduled( Sync_Measurement_Protocol_Secret::CRON_ACTION ),
+			1,
+			'An admin page load should schedule the Measurement Protocol secret check with the `serverSideEvents` flag on.'
+		);
+	}
+
+	public function test_register__does_not_schedule_measurement_protocol_secret_sync_on_admin_init__without_feature_flag() {
+		$this->set_up_measurement_protocol_secret_sync();
+		remove_all_actions( 'admin_init' );
+
+		$this->analytics->register();
+		do_action( 'admin_init' );
+
+		$this->assertFalse(
+			wp_next_scheduled( Sync_Measurement_Protocol_Secret::CRON_ACTION ),
+			'An admin page load should schedule no Measurement Protocol secret check with the `serverSideEvents` flag off.'
+		);
+		$this->assertFalse( has_action( Sync_Measurement_Protocol_Secret::CRON_ACTION ), 'Nothing should run the Measurement Protocol secret check with the `serverSideEvents` flag off.' );
+	}
+
+	/**
+	 * @dataProvider data_web_data_stream_settings_changes
+	 *
+	 * @param array $settings_change Change to the property, web data stream or measurement ID.
+	 */
+	public function test_register__reschedules_measurement_protocol_secret_sync_on_web_data_stream_change( $settings_change ) {
+		$this->enable_feature( 'serverSideEvents' );
+		$this->set_up_measurement_protocol_secret_sync();
+		$this->analytics->register();
+		wp_schedule_event( time() + DAY_IN_SECONDS, 'daily', Sync_Measurement_Protocol_Secret::CRON_ACTION );
+
+		$this->analytics->get_settings()->merge( $settings_change );
+
+		$this->assertEqualsWithDelta(
+			time(),
+			wp_next_scheduled( Sync_Measurement_Protocol_Secret::CRON_ACTION ),
+			1,
+			'A change of the property, web data stream or measurement ID should schedule the Measurement Protocol secret check to run now, not a day later.'
+		);
+	}
+
+	public function test_register__runs_measurement_protocol_secret_sync_as_owner() {
+		$this->enable_feature( 'serverSideEvents' );
+		$this->set_up_measurement_protocol_secret_sync();
+		$this->analytics->get_settings()->merge( array( 'ownerID' => $this->user->ID ) );
+		// The owner has signed in to Site Kit with Google, so the owner can view the authenticated dashboard.
+		$this->set_user_access_token( $this->user->ID, 'owner-access-token' );
+		$this->authentication->verification()->set( true );
+		$this->fake_site_connection();
+		add_filter( 'googlesitekit_setup_complete', '__return_true', 100 );
+		// WP-Cron runs with no current user.
+		$this->user_options->switch_user( 0 );
+		$request_user_ids = array();
+		FakeHttp::fake_google_http_handler(
+			$this->analytics->get_client(),
+			function () use ( &$request_user_ids ) {
+				$request_user_ids[] = $this->user_options->get_user_id();
+
+				return new FulfilledPromise( new Response( 200, array(), wp_json_encode( new GoogleAnalyticsAdminV1betaListMeasurementProtocolSecretsResponse() ) ) );
+			}
+		);
+		$this->analytics->register();
+
+		do_action( Sync_Measurement_Protocol_Secret::CRON_ACTION );
+
+		$this->assertSame(
+			array( $this->user->ID ),
+			$request_user_ids,
+			'The check should switch the user options of the module, which its Google client reads, to the owner.'
+		);
+	}
+
+	public function test_register__keeps_measurement_protocol_secret_sync_on_other_settings_change() {
+		$this->enable_feature( 'serverSideEvents' );
+		$this->set_up_measurement_protocol_secret_sync();
+		$this->analytics->register();
+		$next_run = time() + DAY_IN_SECONDS;
+		wp_schedule_event( $next_run, 'daily', Sync_Measurement_Protocol_Secret::CRON_ACTION );
+
+		$this->analytics->get_settings()->merge( array( 'useSnippet' => false ) );
+
+		$this->assertSame(
+			$next_run,
+			wp_next_scheduled( Sync_Measurement_Protocol_Secret::CRON_ACTION ),
+			'A change of another setting should keep the Measurement Protocol secret check a day away.'
+		);
+	}
+
+	public function test_register__does_not_reschedule_measurement_protocol_secret_sync_on_web_data_stream_change__without_feature_flag() {
+		$this->set_up_measurement_protocol_secret_sync();
+		$this->analytics->register();
+
+		$this->analytics->get_settings()->merge( array( 'webDataStreamID' => '222222222' ) );
+
+		$this->assertFalse(
+			wp_next_scheduled( Sync_Measurement_Protocol_Secret::CRON_ACTION ),
+			'A change of the web data stream should schedule no Measurement Protocol secret check with the `serverSideEvents` flag off.'
+		);
+	}
+
+	/**
+	 * Connects Analytics and turns conversion tracking on, so that the Measurement Protocol secret check can run.
+	 *
+	 * @since n.e.x.t
+	 */
+	private function set_up_measurement_protocol_secret_sync() {
+		( new Conversion_Tracking_Settings( $this->options ) )->set( array( 'enabled' => true ) );
+		$this->connect_analytics_module( $this->analytics );
 	}
 
 	public function test_measurement_protocol_secret_value_not_exposed() {
@@ -2134,6 +2334,14 @@ class Analytics_4Test extends TestCase {
 		$this->assertFalse( $analytics->is_data_available(), 'Data availability should be reset on deactivation' );
 	}
 
+	public function test_on_deactivation__clears_measurement_protocol_secret_sync() {
+		wp_schedule_event( time(), 'daily', Sync_Measurement_Protocol_Secret::CRON_ACTION );
+
+		$this->analytics->on_deactivation();
+
+		$this->assertFalse( wp_next_scheduled( Sync_Measurement_Protocol_Secret::CRON_ACTION ), 'Deactivating Analytics should clear the daily check of the Measurement Protocol secret.' );
+	}
+
 	public function test_get_datapoints() {
 		$this->assertEqualSets(
 			array(
@@ -2173,6 +2381,7 @@ class Analytics_4Test extends TestCase {
 				'advanced-data-breakdowns-settings',
 				'save-advanced-data-breakdowns-settings',
 				'form-metadata',
+				'benchmarking-data',
 				'plain-permalink-top-posts',
 			),
 			$this->analytics->get_datapoints(),
@@ -2180,21 +2389,62 @@ class Analytics_4Test extends TestCase {
 		);
 	}
 
-	public function test_get_datapoints__typicalTraffic() {
-		$this->enable_feature( 'typicalTraffic' );
+	public function test_get_datapoints__trafficInsights() {
+		$this->enable_feature( 'trafficInsights' );
 
+		$this->assertContains(
+			'benchmarking-insight',
+			$this->analytics->get_datapoints(),
+			'Analytics 4 module should expose the benchmarking insight datapoint with traffic insights enabled'
+		);
 		$this->assertContains(
 			'benchmarking-data',
 			$this->analytics->get_datapoints(),
-			'Analytics 4 module should expose the benchmarking data datapoint with typical traffic enabled'
+			'Analytics 4 module should still expose the benchmarking data datapoint with traffic insights enabled'
+		);
+
+		$create_datapoint = $this->analytics->get_datapoint_definition( 'POST:benchmarking-insight' );
+		$get_datapoint    = $this->analytics->get_datapoint_definition( 'GET:benchmarking-insight' );
+
+		$this->assertInstanceOf( Create_Benchmarking_Insight::class, $create_datapoint, 'The POST datapoint should ask the service for a benchmarking insight' );
+		$this->assertInstanceOf( Get_AI_Insight_Operation::class, $get_datapoint, 'The GET datapoint should read the operation that generates the benchmarking insight' );
+		$this->assertTrue( $create_datapoint->is_shareable(), 'The POST datapoint should be shareable, so a view-only user can ask for the insight' );
+		$this->assertTrue( $get_datapoint->is_shareable(), 'The GET datapoint should be shareable, so a view-only user can read the insight' );
+	}
+
+	public function test_get_datapoints__trafficInsights_disabled() {
+		$this->assertNotContains(
+			'benchmarking-insight',
+			$this->analytics->get_datapoints(),
+			'Analytics 4 module should not expose the benchmarking insight datapoint with traffic insights disabled'
 		);
 	}
 
-	public function test_get_datapoints__typicalTraffic_disabled() {
-		$this->assertNotContains(
-			'benchmarking-data',
+	public function test_get_datapoints__serverSideEvents() {
+		$this->enable_feature( 'serverSideEvents' );
+
+		$this->assertContains(
+			'acknowledge-user-data-collection',
 			$this->analytics->get_datapoints(),
-			'Analytics 4 module should not expose the benchmarking data datapoint with typical traffic disabled'
+			'Analytics 4 module should expose the user data collection acknowledgement datapoint with the `serverSideEvents` feature flag enabled.'
+		);
+		$this->assertContains(
+			'create-measurement-protocol-secret',
+			$this->analytics->get_datapoints(),
+			'Analytics 4 module should expose the Measurement Protocol secret datapoint with the `serverSideEvents` feature flag enabled.'
+		);
+	}
+
+	public function test_get_datapoints__serverSideEvents_disabled() {
+		$this->assertNotContains(
+			'acknowledge-user-data-collection',
+			$this->analytics->get_datapoints(),
+			'Analytics 4 module should not expose the user data collection acknowledgement datapoint with the `serverSideEvents` feature flag disabled.'
+		);
+		$this->assertNotContains(
+			'create-measurement-protocol-secret',
+			$this->analytics->get_datapoints(),
+			'Analytics 4 module should not expose the Measurement Protocol secret datapoint with the `serverSideEvents` feature flag disabled.'
 		);
 	}
 
@@ -2237,6 +2487,7 @@ class Analytics_4Test extends TestCase {
 				'advanced-data-breakdowns-settings',
 				'save-advanced-data-breakdowns-settings',
 				'form-metadata',
+				'benchmarking-data',
 				'plain-permalink-top-posts',
 			),
 			$this->analytics->get_datapoints(),
@@ -3543,6 +3794,356 @@ class Analytics_4Test extends TestCase {
 			$data->get_error_data( 'missing_required_scopes' ),
 			'Error data should contain required scopes and status 403 when Analytics edit scope is not granted for enhanced measurement settings.'
 		);
+	}
+
+	public function test_acknowledge_user_data_collection() {
+		$this->enable_feature( 'serverSideEvents' );
+		$this->analytics->get_settings()->merge( array( 'propertyID' => '123456789' ) );
+		FakeHttp::fake_google_http_handler(
+			$this->analytics->get_client(),
+			function ( Request $request ) {
+				$this->request_handler_calls[] = $request;
+
+				return new FulfilledPromise( new Response( 200, array(), '{}' ) );
+			}
+		);
+		$this->analytics->register();
+		$this->grant_scope( Analytics_4::EDIT_SCOPE );
+
+		$response = $this->analytics->set_data( 'acknowledge-user-data-collection', array( 'propertyID' => '123456789' ) );
+
+		$this->assertTrue( $response, 'Acknowledging user data collection should succeed.' );
+		$this->assertCount( 1, $this->request_handler_calls, 'One request should be sent to acknowledge user data collection.' );
+		$this->assertSame(
+			'POST https://analyticsadmin.googleapis.com/v1beta/properties/123456789:acknowledgeUserDataCollection',
+			$this->request_handler_calls[0]->getMethod() . ' ' . $this->request_handler_calls[0]->getUri(),
+			'The acknowledgement should be sent for the given property.'
+		);
+		$this->assertSame(
+			array( 'acknowledgement' => 'I acknowledge that I have the necessary privacy disclosures and rights from my end users for the collection and processing of their data, including the association of such data with the visitation information Google Analytics collects from my site and/or app property.' ),
+			json_decode( (string) $this->request_handler_calls[0]->getBody(), true ),
+			'The request should contain the exact acknowledgement text that the Admin API requires.'
+		);
+	}
+
+	public function test_create_measurement_protocol_secret() {
+		$this->enable_feature( 'serverSideEvents' );
+		$this->analytics->get_settings()->merge(
+			array(
+				'propertyID'      => '123456789',
+				'webDataStreamID' => '987654321',
+			)
+		);
+		FakeHttp::fake_google_http_handler(
+			$this->analytics->get_client(),
+			function ( Request $request ) {
+				$this->request_handler_calls[] = $request;
+
+				if ( 'POST' === $request->getMethod() ) {
+					$secret = new GoogleAnalyticsAdminV1betaMeasurementProtocolSecret();
+					$secret->setName( 'properties/123456789/dataStreams/987654321/measurementProtocolSecrets/new-secret-id' );
+					$secret->setDisplayName( 'Site Kit by Google' );
+					$secret->setSecretValue( 'new-secret-value' );
+
+					return new FulfilledPromise( new Response( 200, array(), wp_json_encode( $secret ) ) );
+				}
+
+				return new FulfilledPromise( new Response( 200, array(), wp_json_encode( new GoogleAnalyticsAdminV1betaListMeasurementProtocolSecretsResponse() ) ) );
+			}
+		);
+		$this->analytics->register();
+		$this->grant_scope( Analytics_4::EDIT_SCOPE );
+		$modules = new Modules( $this->context, $this->options, $this->user_options, $this->authentication );
+		$this->force_set_property( $modules, 'modules', array( Analytics_4::MODULE_SLUG => $this->analytics ) );
+		$this->options->set( Modules::OPTION_ACTIVE_MODULES, array( Analytics_4::MODULE_SLUG ) );
+		$this->register_modules_rest_routes( $modules );
+
+		$request = new WP_REST_Request( 'POST', '/' . REST_Routes::REST_ROOT . '/modules/analytics-4/data/create-measurement-protocol-secret' );
+		$request->set_body_params(
+			array(
+				'data' => array(
+					'propertyID'      => '123456789',
+					'webDataStreamID' => '987654321',
+				),
+			)
+		);
+		$response = rest_get_server()->dispatch( $request );
+
+		$this->assertSame( 200, $response->get_status(), 'The `POST:create-measurement-protocol-secret` request should succeed.' );
+		$this->assertSame(
+			array( 'measurementProtocolSecretID' => 'new-secret-id' ),
+			$response->get_data(),
+			'The response should contain only the secret ID, never the secret value.'
+		);
+		$this->assertSame(
+			array( 'GET', 'POST' ),
+			array_map(
+				fn ( Request $request ) => $request->getMethod(),
+				$this->request_handler_calls
+			),
+			'The secrets should be listed, then a secret should be created.'
+		);
+		$this->assertSame(
+			'new-secret-value',
+			$this->analytics->get_measurement_protocol_secret()->get_api_secret(),
+			'The created secret should be stored.'
+		);
+	}
+
+	/**
+	 * @dataProvider data_server_side_events_datapoints__requires_edit_scope
+	 *
+	 * @param string $datapoint        Datapoint name.
+	 * @param string $expected_message Message that asks for the edit scope.
+	 */
+	public function test_server_side_events_datapoints__requires_edit_scope( $datapoint, $expected_message ) {
+		$this->enable_feature( 'serverSideEvents' );
+		FakeHttp::fake_google_http_handler(
+			$this->analytics->get_client(),
+			function ( Request $request ) {
+				$this->request_handler_calls[] = $request;
+
+				return new FulfilledPromise( new Response( 200, array(), '{}' ) );
+			}
+		);
+
+		$response = $this->analytics->set_data(
+			$datapoint,
+			array(
+				'propertyID'      => '123456789',
+				'webDataStreamID' => '987654321',
+			)
+		);
+
+		$this->assertWPErrorWithMessage( $expected_message, $response );
+		$this->assertSame(
+			'missing_required_scopes',
+			$response->get_error_code(),
+			'The error code should be `missing_required_scopes` when the Analytics edit scope is not granted.'
+		);
+		$this->assertSame(
+			array(
+				'status' => 403,
+				'scopes' => array( 'https://www.googleapis.com/auth/analytics.edit' ),
+			),
+			$response->get_error_data( 'missing_required_scopes' ),
+			'The error should ask for the `analytics.edit` scope with status 403.'
+		);
+		$this->assertCount( 0, $this->request_handler_calls, 'No request should be sent without the Analytics edit scope.' );
+	}
+
+	public function data_server_side_events_datapoints__requires_edit_scope() {
+		return array(
+			'acknowledge-user-data-collection'   => array(
+				'acknowledge-user-data-collection',
+				'You’ll need to grant Site Kit permission to acknowledge user data collection for this Analytics property on your behalf.',
+			),
+			'create-measurement-protocol-secret' => array(
+				'create-measurement-protocol-secret',
+				'You’ll need to grant Site Kit permission to create a Measurement Protocol secret on your behalf.',
+			),
+		);
+	}
+
+	/**
+	 * @dataProvider data_server_side_events_datapoints__invalid_params
+	 *
+	 * @param string $datapoint        Datapoint name.
+	 * @param array  $data             Request data.
+	 * @param string $expected_code    Expected error code.
+	 * @param string $expected_message Expected error message.
+	 */
+	public function test_server_side_events_datapoints__invalid_params( $datapoint, $data, $expected_code, $expected_message ) {
+		$this->enable_feature( 'serverSideEvents' );
+		$this->analytics->get_settings()->merge(
+			array(
+				'propertyID'      => '123456789',
+				'webDataStreamID' => '987654321',
+			)
+		);
+		FakeHttp::fake_google_http_handler(
+			$this->analytics->get_client(),
+			function ( Request $request ) {
+				$this->request_handler_calls[] = $request;
+
+				return new FulfilledPromise( new Response( 200, array(), '{}' ) );
+			}
+		);
+		$this->analytics->register();
+		$this->grant_scope( Analytics_4::EDIT_SCOPE );
+
+		$response = $this->analytics->set_data( $datapoint, $data );
+
+		$this->assertWPErrorWithMessage( $expected_message, $response );
+		$this->assertSame( $expected_code, $response->get_error_code(), "The error code should be `$expected_code`." );
+		$this->assertCount( 0, $this->request_handler_calls, 'No request should be sent with an invalid parameter.' );
+	}
+
+	public function data_server_side_events_datapoints__invalid_params() {
+		return array(
+			'acknowledgement without propertyID'   => array(
+				'acknowledge-user-data-collection',
+				array(),
+				'missing_required_param',
+				'Request parameter is empty: propertyID.',
+			),
+			'acknowledgement for another property' => array(
+				'acknowledge-user-data-collection',
+				array( 'propertyID' => '111111111' ),
+				'rest_invalid_param',
+				'Invalid parameter: propertyID.',
+			),
+			'secret without propertyID'            => array(
+				'create-measurement-protocol-secret',
+				array( 'webDataStreamID' => '987654321' ),
+				'missing_required_param',
+				'Request parameter is empty: propertyID.',
+			),
+			'secret without webDataStreamID'       => array(
+				'create-measurement-protocol-secret',
+				array( 'propertyID' => '123456789' ),
+				'missing_required_param',
+				'Request parameter is empty: webDataStreamID.',
+			),
+			'secret for another property'          => array(
+				'create-measurement-protocol-secret',
+				array(
+					'propertyID'      => '111111111',
+					'webDataStreamID' => '987654321',
+				),
+				'rest_invalid_param',
+				'Invalid parameter: propertyID.',
+			),
+			'secret for another web data stream'   => array(
+				'create-measurement-protocol-secret',
+				array(
+					'propertyID'      => '123456789',
+					'webDataStreamID' => '222222222',
+				),
+				'rest_invalid_param',
+				'Invalid parameter: webDataStreamID.',
+			),
+		);
+	}
+
+	/**
+	 * @dataProvider data_server_side_events_datapoints__editor_access_required
+	 *
+	 * @param string $datapoint Datapoint name.
+	 */
+	public function test_server_side_events_datapoints__editor_access_required( $datapoint ) {
+		$this->enable_feature( 'serverSideEvents' );
+		$this->analytics->get_settings()->merge(
+			array(
+				'propertyID'      => '123456789',
+				'webDataStreamID' => '987654321',
+			)
+		);
+		FakeHttp::fake_google_http_handler(
+			$this->analytics->get_client(),
+			function ( Request $request ) {
+				// Google answers the request that lists the secrets, and refuses the `POST` request of each datapoint.
+				if ( 'GET' === $request->getMethod() ) {
+					return new FulfilledPromise( new Response( 200, array(), wp_json_encode( new GoogleAnalyticsAdminV1betaListMeasurementProtocolSecretsResponse() ) ) );
+				}
+
+				return new FulfilledPromise(
+					new Response(
+						403,
+						array(),
+						wp_json_encode(
+							array(
+								'error' => array(
+									'code'    => 403,
+									'message' => 'The caller does not have permission',
+									'status'  => 'PERMISSION_DENIED',
+								),
+							)
+						)
+					)
+				);
+			}
+		);
+		$this->analytics->register();
+		$this->grant_scope( Analytics_4::EDIT_SCOPE );
+
+		$response = $this->analytics->set_data(
+			$datapoint,
+			array(
+				'propertyID'      => '123456789',
+				'webDataStreamID' => '987654321',
+			)
+		);
+
+		$this->assertWPErrorWithMessage( 'You need Editor access to this Google Analytics property to complete this step.', $response );
+		$this->assertSame(
+			'analytics_editor_access_required',
+			$response->get_error_code(),
+			'The error code should be `analytics_editor_access_required` when Google refuses the request for lack of Editor access.'
+		);
+		$this->assertSame(
+			array(
+				'status' => 403,
+				'reason' => 'PERMISSION_DENIED',
+			),
+			$response->get_error_data(),
+			'The error data should contain the 403 status and the `PERMISSION_DENIED` reason.'
+		);
+	}
+
+	public function data_server_side_events_datapoints__editor_access_required() {
+		return array(
+			'acknowledge-user-data-collection'   => array( 'acknowledge-user-data-collection' ),
+			'create-measurement-protocol-secret' => array( 'create-measurement-protocol-secret' ),
+		);
+	}
+
+	/**
+	 * @dataProvider data_server_side_events_datapoints__editor_access_required
+	 *
+	 * @param string $datapoint Datapoint name.
+	 */
+	public function test_server_side_events_datapoints__view_only_user( $datapoint ) {
+		$this->enable_feature( 'serverSideEvents' );
+		$this->analytics->get_settings()->merge(
+			array(
+				'propertyID'      => '123456789',
+				'webDataStreamID' => '987654321',
+			)
+		);
+		FakeHttp::fake_google_http_handler(
+			$this->analytics->get_client(),
+			function ( Request $request ) {
+				$this->request_handler_calls[] = $request;
+
+				return new FulfilledPromise( new Response( 200, array(), '{}' ) );
+			}
+		);
+		$this->analytics->register();
+		$this->grant_scope( Analytics_4::EDIT_SCOPE );
+		$modules = new Modules( $this->context, $this->options, $this->user_options, $this->authentication );
+		$this->force_set_property( $modules, 'modules', array( Analytics_4::MODULE_SLUG => $this->analytics ) );
+		$this->options->set( Modules::OPTION_ACTIVE_MODULES, array( Analytics_4::MODULE_SLUG ) );
+		$this->register_modules_rest_routes( $modules );
+		$this->share_modules_with_editors( array( Analytics_4::MODULE_SLUG ) );
+		$reader_id = $this->create_view_only_reader();
+		$this->register_permissions_for_user( $reader_id, $modules );
+		wp_set_current_user( $reader_id );
+
+		$request = new WP_REST_Request( 'POST', '/' . REST_Routes::REST_ROOT . "/modules/analytics-4/data/$datapoint" );
+		$request->set_body_params(
+			array(
+				'data' => array(
+					'propertyID'      => '123456789',
+					'webDataStreamID' => '987654321',
+				),
+			)
+		);
+		$response = rest_get_server()->dispatch( $request );
+
+		$this->assertSame( 403, $response->get_status(), 'The request of a view-only user should be refused.' );
+		$this->assertSame( 'rest_forbidden', $response->get_data()['code'], 'The error code should be `rest_forbidden` for a view-only user.' );
+		$this->assertCount( 0, $this->request_handler_calls, 'No request should be sent to Google for a view-only user.' );
 	}
 
 	public function test_create_custom_dimension() {

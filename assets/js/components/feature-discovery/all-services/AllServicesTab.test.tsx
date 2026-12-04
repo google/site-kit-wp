@@ -30,14 +30,24 @@ import {
 	secondAudienceFeature,
 	setupModuleFeature,
 } from '@/js/components/feature-discovery/__fixtures__/all-services';
-import { ALL_SERVICES_TAB_PATH } from '@/js/components/feature-discovery/constants';
+import {
+	ALL_SERVICES_TAB_PATH,
+	FDH_OPENED_WITH_INTERACTION_SURVEY_TRIGGER_ID,
+} from '@/js/components/feature-discovery/constants';
 import { Registry } from '@/js/googlesitekit-data';
 import { VIEW_CONTEXT_FEATURE_DISCOVERY } from '@/js/googlesitekit/constants';
-import { CORE_FEATURE_DISCOVERY } from '@/js/googlesitekit/datastore/feature-discovery/constants';
+import {
+	CORE_FEATURE_DISCOVERY,
+	FEATURE_CATEGORIES,
+	FEATURE_SETUP_TYPES,
+} from '@/js/googlesitekit/datastore/feature-discovery/constants';
 import { provideFeatures } from '@/js/googlesitekit/datastore/feature-discovery/test-utils';
 import type { Feature } from '@/js/googlesitekit/datastore/feature-discovery/types';
 import { getFeatureDismissalKey } from '@/js/googlesitekit/datastore/feature-discovery/utils';
-import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import {
+	CORE_USER,
+	SURVEY_TRIGGER_MAX_TTL,
+} from '@/js/googlesitekit/datastore/user/constants';
 import { FEATURE_DISCOVERY_SETUP_SUCCESS_ALL_SERVICES_NOTIFICATION } from '@/js/googlesitekit/notifications/constants';
 import { CORE_NOTIFICATIONS } from '@/js/googlesitekit/notifications/datastore/constants';
 import { DEFAULT_NOTIFICATIONS } from '@/js/googlesitekit/notifications/register-defaults';
@@ -69,6 +79,7 @@ const ALL_HEADINGS = [
 
 describe( 'AllServicesTab', () => {
 	let registry: Registry;
+	let triggerSurvey: jest.SpyInstance;
 
 	function provideAnalytics( connected: boolean ) {
 		provideModules( registry, [
@@ -90,6 +101,10 @@ describe( 'AllServicesTab', () => {
 
 	beforeEach( () => {
 		registry = createTestRegistry() as Registry;
+
+		triggerSurvey = jest
+			.spyOn( registry.dispatch( CORE_USER ), 'triggerSurvey' )
+			.mockResolvedValue( {} );
 
 		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 		registry.dispatch( CORE_USER ).receiveGetDismissedPrompts( {} );
@@ -313,6 +328,67 @@ describe( 'AllServicesTab', () => {
 		expect( getHeadings( container ) ).toEqual( ALL_HEADINGS );
 	} );
 
+	describe( 'hub interaction survey trigger', () => {
+		it( 'should send the survey trigger when a category is selected', async () => {
+			provideFeatures( registry, oneFeaturePerCategory );
+
+			const { getByText, waitForRegistry } = render( <AllServicesTab />, {
+				registry,
+				viewContext: VIEW_CONTEXT_FEATURE_DISCOVERY,
+			} );
+
+			await waitForRegistry();
+
+			expect( triggerSurvey ).not.toHaveBeenCalled();
+
+			fireEvent.click( getByText( 'Know your audience' ) );
+
+			expect( triggerSurvey ).toHaveBeenCalledTimes( 1 );
+			expect( triggerSurvey ).toHaveBeenCalledWith(
+				FDH_OPENED_WITH_INTERACTION_SURVEY_TRIGGER_ID,
+				{ ttl: SURVEY_TRIGGER_MAX_TTL }
+			);
+		} );
+
+		it( 'should not send the survey trigger when a category is deselected', async () => {
+			provideFeatures( registry, oneFeaturePerCategory );
+
+			const { getByText, waitForRegistry } = render( <AllServicesTab />, {
+				registry,
+				viewContext: VIEW_CONTEXT_FEATURE_DISCOVERY,
+			} );
+
+			await waitForRegistry();
+
+			fireEvent.click( getByText( 'Know your audience' ) );
+
+			triggerSurvey.mockClear();
+
+			fireEvent.click( getByText( 'Know your audience' ) );
+
+			expect( triggerSurvey ).not.toHaveBeenCalled();
+		} );
+
+		it( 'should not send the survey trigger when All services is clicked', async () => {
+			provideFeatures( registry, oneFeaturePerCategory );
+
+			const { getByText, waitForRegistry } = render( <AllServicesTab />, {
+				registry,
+				viewContext: VIEW_CONTEXT_FEATURE_DISCOVERY,
+			} );
+
+			await waitForRegistry();
+
+			fireEvent.click( getByText( 'Know your audience' ) );
+
+			triggerSurvey.mockClear();
+
+			fireEvent.click( getByText( 'All services' ) );
+
+			expect( triggerSurvey ).not.toHaveBeenCalled();
+		} );
+	} );
+
 	it( 'should keep catalog registration order within a group', async () => {
 		provideFeatures( registry, [ secondAudienceFeature, audienceFeature ] );
 
@@ -327,6 +403,50 @@ describe( 'AllServicesTab', () => {
 			'Second audience feature',
 			'Audience feature',
 		] );
+	} );
+
+	it( 'should list an in-progress feature first in its goal group, keeping the order of the rest', async () => {
+		const thirdAudienceFeature: Partial< Feature > = {
+			slug: 'third-audience-feature',
+			title: 'Third audience feature',
+			goalCategories: [ FEATURE_CATEGORIES.AUDIENCE ],
+		};
+
+		provideFeatures( registry, [
+			audienceFeature,
+			{
+				...secondAudienceFeature,
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					ctaLabel: 'Set up now',
+					isInProgress: () => true,
+				},
+			} as Partial< Feature >,
+			thirdAudienceFeature,
+			monetizationFeature,
+		] );
+
+		const { container, getByText, waitForRegistry } = render(
+			<AllServicesTab />,
+			{
+				registry,
+				viewContext: VIEW_CONTEXT_FEATURE_DISCOVERY,
+			}
+		);
+
+		await waitForRegistry();
+
+		expect( getCardTitles( container ) ).toEqual( [
+			'Second audience feature',
+			'Audience feature',
+			'Third audience feature',
+			'Monetization feature',
+		] );
+
+		expect(
+			container.querySelector( '.googlesitekit-feature-card' )
+		).toHaveClass( 'googlesitekit-feature-card--in-progress' );
+		expect( getByText( 'Setup in progress' ) ).toBeInTheDocument();
 	} );
 
 	it( 'should still list a feature dismissed in What’s new?', async () => {

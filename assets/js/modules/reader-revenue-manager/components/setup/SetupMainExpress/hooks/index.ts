@@ -26,9 +26,11 @@ export { default as useExpressSetupTrackEvent } from './useExpressSetupTrackEven
 export { default as useHasExistingCTAs } from './useHasExistingCTAs';
 export { default as useHasPreExistingCTAs } from './useHasPreExistingCTAs';
 export { default as useRecordExpressSetupProgress } from './useRecordExpressSetupProgress';
+export { default as useRefreshExpressSetupSettings } from './useRefreshExpressSetupSettings';
 export {
 	default as useSetupFlow,
 	findBlockingStep,
 	resolveStep,
 } from './useSetupFlow';
 export { default as useStep } from './useStep';
+export { default as useUpdateExpressSetupCTA } from './useUpdateExpressSetupCTA';

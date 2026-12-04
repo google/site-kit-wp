@@ -22,17 +22,24 @@
 import { FC, useCallback } from 'react';
 
 /**
+ * WordPress dependencies
+ */
+import { __ } from '@wordpress/i18n';
+
+/**
  * Internal dependencies
  */
 import { Select, useDispatch, useSelect } from 'googlesitekit-data';
 import FeatureCTAButton from '@/js/components/feature-discovery/FeatureCTAButton';
 import getFeatureCardCTALabel from '@/js/components/feature-discovery/getFeatureCardCTALabel';
-import {
-	CORE_FEATURE_DISCOVERY,
-	FEATURE_SETUP_TYPES,
-} from '@/js/googlesitekit/datastore/feature-discovery/constants';
+import useFeatureDiscoveryInteractionSurveyTrigger from '@/js/components/feature-discovery/useFeatureDiscoveryInteractionSurveyTrigger';
+import { CORE_FEATURE_DISCOVERY } from '@/js/googlesitekit/datastore/feature-discovery/constants';
 import { Feature } from '@/js/googlesitekit/datastore/feature-discovery/types';
-import { getFeatureSetupSurveyTriggerID } from '@/js/googlesitekit/datastore/feature-discovery/utils';
+import {
+	getFeatureResumeSurveyTriggerID,
+	getFeatureSetupModuleSlug,
+	getFeatureSetupSurveyTriggerID,
+} from '@/js/googlesitekit/datastore/feature-discovery/utils';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import { trackEvent } from '@/js/util';
@@ -66,10 +73,7 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 
 	// Only a setup that activates a module can be blocked by that module's
 	// requirements.
-	const setupModuleSlug =
-		feature?.setup?.type === FEATURE_SETUP_TYPES.SETUP_FLOW
-			? feature.setup.moduleSlug
-			: undefined;
+	const setupModuleSlug = getFeatureSetupModuleSlug( feature );
 
 	const canActivateModule = useSelect(
 		( select: Select ) =>
@@ -93,8 +97,19 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 		[ slug ]
 	);
 
+	// The resume URL is only needed while the feature is in progress.
+	const resumeURL = useSelect(
+		( select: Select ) =>
+			isFeatureInProgress === true
+				? select( CORE_FEATURE_DISCOVERY ).getFeatureResumeURL( slug )
+				: undefined,
+		[ isFeatureInProgress, slug ]
+	);
+
 	const { triggerSurvey } = useDispatch( CORE_USER );
-	const { setupFeature } = useDispatch( CORE_FEATURE_DISCOVERY );
+	const { setupFeature, resumeSetup } = useDispatch( CORE_FEATURE_DISCOVERY );
+	const triggerInteractionSurvey =
+		useFeatureDiscoveryInteractionSurveyTrigger();
 
 	const onClick = useCallback( async () => {
 		trackEvent(
@@ -104,17 +119,28 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 		);
 
 		// Not awaited: recording the setup must never block or fail it.
-		triggerSurvey( getFeatureSetupSurveyTriggerID( slug ) );
+		triggerSurvey(
+			isFeatureInProgress
+				? getFeatureResumeSurveyTriggerID( slug )
+				: getFeatureSetupSurveyTriggerID( slug )
+		);
+		triggerInteractionSurvey();
 
-		await setupFeature( slug );
+		if ( isFeatureInProgress ) {
+			await resumeSetup( slug );
+		} else {
+			await setupFeature( slug );
+		}
 
 		onSetupComplete?.();
 	}, [
 		gaEventCategory,
 		isFeatureInProgress,
 		onSetupComplete,
+		resumeSetup,
 		setupFeature,
 		slug,
+		triggerInteractionSurvey,
 		triggerSurvey,
 	] );
 
@@ -122,10 +148,23 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 		return null;
 	}
 
+	// Whether the feature is in progress decides which setup the click
+	// starts, so the CTA stays hidden until it has resolved.
+	if ( isFeatureInProgress === undefined ) {
+		return null;
+	}
+
+	// A resume that has no URL yet is hidden, like the other checks that
+	// have not resolved.
+	if ( isFeatureInProgress === true && resumeURL === undefined ) {
+		return null;
+	}
+
 	// Each check is tri-state, and an applicable one that has not resolved
-	// hides the CTA rather than showing one that may be withdrawn.
+	// hides the CTA rather than showing one that may be withdrawn. A module
+	// that fails its requirements check disables the CTA instead, and
+	// `FeatureSetupRequirementsNotice` explains why.
 	if (
-		canActivateModule === false ||
 		meetsRequirements === false ||
 		( !! setupModuleSlug && canActivateModule === undefined ) ||
 		( typeof feature.checkRequirements === 'function' &&
@@ -134,15 +173,23 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 		return null;
 	}
 
+	let label = feature.setup.ctaLabel;
+
+	if ( isFeatureCardCTA ) {
+		label =
+			isFeatureInProgress === true
+				? __( 'Complete setup', 'google-site-kit' )
+				: getFeatureCardCTALabel( feature );
+	}
+
 	return (
 		<FeatureCTAButton
 			isBusy={ isSetupInProgress }
+			isDisabled={ canActivateModule === false }
 			isTertiary={ isFeatureCardCTA }
 			onClick={ onClick }
 		>
-			{ isFeatureCardCTA
-				? getFeatureCardCTALabel( feature )
-				: feature.setup.ctaLabel }
+			{ label }
 		</FeatureCTAButton>
 	);
 };

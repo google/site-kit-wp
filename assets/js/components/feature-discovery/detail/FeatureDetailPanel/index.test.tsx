@@ -39,9 +39,13 @@ import { provideFeatures } from '@/js/googlesitekit/datastore/feature-discovery/
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
+import { MODULE_SLUG_SIGN_IN_WITH_GOOGLE } from '@/js/modules/sign-in-with-google/constants';
 import * as tracking from '@/js/util/tracking';
 import AnalyticsIcon from '@/svg/graphics/analytics.svg';
-import { mockBrowserScrolling } from '@tests/js/mock-browser-utils';
+import {
+	mockBrowserScrolling,
+	mockLocation,
+} from '@tests/js/mock-browser-utils';
 import {
 	surveyTriggerEndpoint,
 	waitForSurveyTrigger,
@@ -68,8 +72,12 @@ describe( 'FeatureDetailPanel', () => {
 	let registry: Registry;
 
 	mockBrowserScrolling();
+	mockLocation();
 
 	beforeEach( () => {
+		// The mocked location has no hash, which the hub's current tab is read from.
+		global.location.hash = '';
+
 		registry = createTestRegistry() as Registry;
 		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 
@@ -649,6 +657,7 @@ describe( 'FeatureDetailPanel', () => {
 						activate: jest.fn().mockResolvedValue( {} ),
 						isEnabled: () => false,
 						isInProgress: () => true,
+						getResumeURL: () => 'http://example.com/resume',
 					},
 				},
 			] );
@@ -674,6 +683,91 @@ describe( 'FeatureDetailPanel', () => {
 			);
 
 			await waitForSurveyTrigger();
+		} );
+	} );
+
+	describe( 'setup requirements', () => {
+		beforeEach( () => {
+			provideUserAuthentication( registry );
+			provideUserCapabilities( registry );
+			provideModules( registry, [
+				{ slug: MODULE_SLUG_ANALYTICS_4, name: 'Analytics' },
+				{
+					slug: MODULE_SLUG_SIGN_IN_WITH_GOOGLE,
+					name: 'Sign in with Google',
+				},
+			] );
+
+			provideFeatures( registry, [
+				{
+					slug: 'sign-in-with-google',
+					title: 'Sign in with Google',
+					moduleSlug: MODULE_SLUG_SIGN_IN_WITH_GOOGLE,
+					setup: {
+						type: FEATURE_SETUP_TYPES.SETUP_FLOW,
+						ctaLabel: 'Set up Sign in with Google',
+						moduleSlug: MODULE_SLUG_SIGN_IN_WITH_GOOGLE,
+					},
+				},
+			] );
+
+			setFeature( 'sign-in-with-google' );
+		} );
+
+		it( 'should render the CTA disabled with a notice above the footer buttons when the module’s requirements check fails', async () => {
+			provideSiteInfo( registry, { homeURL: 'http://example.com' } );
+
+			const { findByText, getByRole } = render( <FeatureDetailPanel />, {
+				registry,
+			} );
+
+			const notice = await findByText(
+				'The site should use HTTPS to set up Sign in with Google'
+			);
+
+			expect( notice ).toBeInTheDocument();
+
+			const dialog = within( getByRole( 'dialog' ) );
+
+			expect(
+				dialog.getByRole( 'button', {
+					name: 'Set up Sign in with Google',
+				} )
+			).toBeDisabled();
+
+			// The notice sits directly above the footer buttons.
+			const noticeContainer = notice.closest(
+				'.googlesitekit-notice-container'
+			);
+
+			expect(
+				noticeContainer?.querySelector(
+					'.googlesitekit-feature-details-panel__requirements-notice'
+				)
+			).toBeInTheDocument();
+			expect( noticeContainer?.nextElementSibling ).toHaveClass(
+				'googlesitekit-feature-details-panel__actions'
+			);
+		} );
+
+		it( 'should render the CTA enabled with no notice when the module’s requirements check passes', async () => {
+			provideSiteInfo( registry, { homeURL: 'https://example.com' } );
+
+			const { findByRole, queryByText } = render(
+				<FeatureDetailPanel />,
+				{ registry }
+			);
+
+			expect(
+				await findByRole( 'button', {
+					name: 'Set up Sign in with Google',
+				} )
+			).toBeEnabled();
+			expect(
+				queryByText(
+					'The site should use HTTPS to set up Sign in with Google'
+				)
+			).not.toBeInTheDocument();
 		} );
 	} );
 } );

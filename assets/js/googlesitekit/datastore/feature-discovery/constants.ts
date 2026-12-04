@@ -26,6 +26,7 @@ import { __ } from '@wordpress/i18n';
  */
 import { BadgeProps } from '@/js/components/Badge';
 import { BADGE_VARIANTS } from '@/js/components/Badge/constants';
+import { FEEDBACK_KEY_VOTE_REASON } from '@/js/components/feedback/constants';
 import {
 	FeatureBadge,
 	FeatureCategoryChipID,
@@ -162,6 +163,7 @@ export const FEATURE_BADGES = {
 	NEW: 'new',
 	PAID_SERVICE: 'paid-service',
 	RECOMMENDED: 'recommended',
+	IN_PROGRESS: 'in-progress',
 } as const;
 
 export const FEATURE_BADGE_PROPS: Record< FeatureBadge, BadgeProps > = {
@@ -176,6 +178,10 @@ export const FEATURE_BADGE_PROPS: Record< FeatureBadge, BadgeProps > = {
 	[ FEATURE_BADGES.RECOMMENDED ]: {
 		label: __( 'Recommended for you', 'google-site-kit' ),
 		variant: BADGE_VARIANTS.RECOMMENDATION,
+	},
+	[ FEATURE_BADGES.IN_PROGRESS ]: {
+		label: __( 'Setup in progress', 'google-site-kit' ),
+		variant: BADGE_VARIANTS.WARNING,
 	},
 } as const;
 
@@ -192,6 +198,6 @@ export const FEATURE_RELEVANCY_REASONS = {
 export const FEATURE_HUB_FEEDBACK_NAMESPACE = 'feature_hub';
 
 export const FEATURE_RELEVANCY_FEEDBACK_KEYS = {
-	VOTE_REASON: 'vote_reason',
+	VOTE_REASON: FEEDBACK_KEY_VOTE_REASON,
 	DISMISS_REASON: 'dismiss_reason',
 } as const;
