@@ -15,6 +15,8 @@ These rules apply whether or not a skill runs:
 -   **Never commit, push, or open a PR** unless explicitly asked.
 -   **Never write to GitHub** unless explicitly asked: do not create or edit issues, post comments,
     approve a pull request, or change its state.
+-   **`gh` reads the repository from the checkout.** Where it picks the wrong one, as in a
+    checkout with several remotes, run `gh repo set-default google/site-kit-wp` once.
 
 ### Adding a skill
 
