@@ -111,6 +111,7 @@ confirm, by reading them:
   code serves other cases that still work. A bug written from a guess sends the implementer to
   the wrong file, and its criteria describe a fix for something that was never broken. When you
   cannot find the symptom in the code, say so (Step 7) instead of writing the issue around it.
+- **Which context docs the change makes out of date**, or whether it needs a new one. Take the docs the scope map in Step 3 of `.agents/skills/implement-issue/SKILL.md` gives for the files the issue will touch. Judge them by *Context docs the change makes out of date* there.
 
 Where the code contradicts the design doc, the code wins: write the criteria against reality and
 report the discrepancy (Step 7).
@@ -275,6 +276,8 @@ who will click through the site, and the reviewer checking that nothing is missi
 does not need to know how the code works, so each criterion states something they can observe by
 using the feature: what the user does, what the plugin then does, and what the result contains.
 
+**One criterion for the context docs.** Step 3 can find a doc the change makes out of date, or a system that needs a doc. Then add one criterion that says so, such as `* The context docs match the change.` Leave out which lines change and how, because the Implementation Brief names them. This is the one criterion a tester does not check by using the plugin. It stays because agents read these docs before they change the code. An out-of-date doc misleads the agent that works on each later issue.
+
 **Keep the mechanism out.** Which class holds the logic, that one delegated listener serves every
 click, that a lookup table drives the matching, which browser API parses the URL — that is the
 Implementation Brief's job, and none of it can be checked by using the feature. "Matching uses
@@ -391,6 +394,7 @@ Everything you decided, cut or discovered belongs in your reply to the user — 
 - **Criteria are observable behavior.** Written for whoever verifies the feature by using it, not
   for whoever writes the code. Anything that can only be checked by reading the source belongs in
   the Implementation Brief.
+- **The context doc criterion is the one exception.** A reviewer checks it by reading the docs, not by using the plugin (Step 6).
 - **An existing description is untouchable.** When asked to add criteria to an issue that already
   has a Feature Description, or a Bug Description with its Steps to reproduce, read it and leave it
   exactly as it is unless explicitly told otherwise.

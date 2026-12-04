@@ -134,6 +134,14 @@ Read **only** what the issue touches. Map:
 | --- | --- |
 | Any user-facing string: labels, headings, notices, help text, errors | `terminology.md` |
 
+### Context docs the change makes out of date
+
+Judge each doc the map gives for this change against the changed code. Read no other doc for this check. Agents read these docs before they plan, build or review a change. A doc that no longer matches the code teaches the next agent the wrong code.
+
+A doc is out of date where the change makes a line of it untrue. That happens with a removed function, a new signature or an example that no longer runs. It is out of date too where the change adds an API, an extension point, a rule or a behavior to the doc's system. Those four are what `.agents/skills/write-context-doc/SKILL.md` puts in a doc. A change that adds a system no doc covers needs a new doc. A change that leaves each doc true, such as a bug fix inside one widget, needs no doc work.
+
+Update each out-of-date doc as part of this change, by the rules of `write-context-doc`. Do this also where the acceptance criteria and the brief name no doc. Write a new doc by Step 6 of that skill. Edit only what this change makes untrue or adds. Leave a line that was already wrong for a task of its own. Name it in your report, as Steps 1 and 8 of that skill say.
+
 ## Step 4 — Implement
 
 Follow the conventions you loaded in Step 3. In addition:
@@ -202,6 +210,7 @@ and verification results.
 - **No scope creep.** Implement what the brief specifies; flag anything underspecified rather
   than inventing behavior. A referenced issue is context, never a work item — never implement
   a sibling's brief because your issue mentions it.
+- **Out-of-date context docs are part of the change.** Update each one, even where the brief names none (Step 3).
 - **Commit messages** (only when asked to commit) must satisfy `bin/check-commit-msg.php`:
   start with a capital letter, begin with a present-tense verb, contain more than one word,
   and end with a full stop — e.g. `Track learn more about conversion tracking link.`
