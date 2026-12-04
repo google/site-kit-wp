@@ -82,7 +82,6 @@ import {
 	provideModules,
 	provideSiteInfo,
 	provideUserAuthentication,
-	provideUserCapabilities,
 } from '@tests/js/utils';
 import WithRegistrySetup from '@tests/js/WithRegistrySetup';
 import TrafficOverviewWidget from './TrafficOverviewWidget';
@@ -468,31 +467,6 @@ RecentActivity.args = {
 RecentActivity.scenario = {
 	viewport: 'large',
 	clickSelector: '#googlesitekit-recent-activity-tab',
-};
-
-export const RecentActivityAnalyticsNotConnected = Template.bind(
-	{}
-) as Story< TrafficOverviewWidgetStoryProps >;
-RecentActivityAnalyticsNotConnected.storyName =
-	'Recent Activity, Analytics Not Connected';
-RecentActivityAnalyticsNotConnected.args = {
-	setupRegistry: ( registry: WPDataRegistry ) => {
-		provideModules( registry, [
-			{
-				slug: MODULE_SLUG_ANALYTICS_4,
-				active: false,
-				connected: false,
-			},
-		] );
-		provideModuleRegistrations( registry );
-		provideSiteInfo( registry );
-		provideUserAuthentication( registry );
-		provideUserCapabilities( registry );
-		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
-	},
-};
-RecentActivityAnalyticsNotConnected.scenario = {
-	viewport: 'large',
 };
 
 export const RecentActivityGatheringData = Template.bind(

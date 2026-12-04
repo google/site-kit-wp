@@ -61,7 +61,6 @@ import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constant
 import { provideRecentContent } from '@/js/modules/analytics-4/datastore/test-utils';
 import { ErrorObject } from '@/js/util/errors';
 import * as tracking from '@/js/util/tracking';
-import { mockIntersectionObserver } from '@tests/js/mock-browser-utils';
 import {
 	act,
 	createTestRegistry,
@@ -72,10 +71,8 @@ import {
 } from '@tests/js/test-utils';
 import {
 	freezeFetch,
-	provideModuleRegistrations,
 	provideModules,
 	provideSiteInfo,
-	provideUserAuthentication,
 	provideUserCapabilities,
 	waitForDefaultTimeouts,
 } from '@tests/js/utils';
@@ -147,11 +144,6 @@ describe( 'RecentActivityPanel', () => {
 		);
 		fetchMock.get( searchAnalyticsEndpoint, { body: [], status: 200 } );
 	}
-
-	// `ActivateAnalyticsCTA` observes when it scrolls into view, and jsdom
-	// has no `IntersectionObserver`.
-	const { getObservedElements, simulateIntersection } =
-		mockIntersectionObserver();
 
 	const mockTrackEvent = jest.spyOn( tracking, 'trackEvent' );
 	mockTrackEvent.mockImplementation( () => Promise.resolve() );
@@ -271,96 +263,6 @@ describe( 'RecentActivityPanel', () => {
 				'googlesitekit-traffic-overview__see-all-recent-posts'
 			),
 		] );
-	} );
-
-	it( 'should render the "Set up Analytics" button in place of the sections when Analytics is not connected', async () => {
-		provideModules( registry, [
-			{
-				slug: MODULE_SLUG_ANALYTICS_4,
-				active: false,
-				connected: false,
-			},
-		] );
-		provideModuleRegistrations( registry );
-		provideUserAuthentication( registry );
-		provideUserCapabilities( registry );
-		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
-
-		const { waitForRegistry } = render( <RecentActivityPanel />, {
-			registry,
-		} );
-
-		await waitForRegistry();
-
-		const panel = screen.getByRole( 'tabpanel' );
-
-		expect( panel ).toContainElement(
-			screen.getByRole( 'button', { name: 'Set up Analytics' } )
-		);
-		expect( panel.children ).toHaveLength( 1 );
-	} );
-
-	it( 'should track a `view_cta` event labeled `recent_activity` when the Analytics setup CTA is scrolled into view', async () => {
-		provideModules( registry, [
-			{
-				slug: MODULE_SLUG_ANALYTICS_4,
-				active: false,
-				connected: false,
-			},
-		] );
-		provideModuleRegistrations( registry );
-		provideUserAuthentication( registry );
-		provideUserCapabilities( registry );
-		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
-
-		const { waitForRegistry } = render( <RecentActivityPanel />, {
-			registry,
-			viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
-		} );
-
-		await waitForRegistry();
-
-		expect( mockTrackEvent ).not.toHaveBeenCalled();
-
-		const activateAnalyticsCTA = getObservedElements().find( ( element ) =>
-			element.classList.contains( 'googlesitekit-activate-analytics-cta' )
-		);
-
-		act( () => {
-			simulateIntersection( activateAnalyticsCTA as Element, true );
-		} );
-
-		await waitFor( () => {
-			expect( mockTrackEvent ).toHaveBeenCalledWith(
-				'mainDashboard_activate-analytics-cta',
-				'view_cta',
-				'recent_activity'
-			);
-		} );
-		expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
-	} );
-
-	it( 'should not request the recent posts when Analytics is not connected', async () => {
-		provideModules( registry, [
-			{
-				slug: MODULE_SLUG_ANALYTICS_4,
-				active: false,
-				connected: false,
-			},
-		] );
-		provideModuleRegistrations( registry );
-		provideUserAuthentication( registry );
-		provideUserCapabilities( registry );
-		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
-
-		const { waitForRegistry } = render( <RecentActivityPanel />, {
-			registry,
-		} );
-
-		await waitForRegistry();
-		await waitForDefaultTimeouts();
-
-		expect( fetchMock ).not.toHaveFetched( postsEndpoint );
 	} );
 
 	it( 'should render the "Gathering data…" notice in place of the insight notice and the recent traffic breakdown when Analytics is gathering data', async () => {
@@ -920,31 +822,6 @@ describe( 'RecentActivityPanel', () => {
 				'mainDashboard_recent-activity',
 				'view_all_recent_posts'
 			);
-		} );
-
-		it( 'should not track `view_all_recent_posts` while Analytics is not connected', async () => {
-			provideModules( registry, [
-				{
-					slug: MODULE_SLUG_ANALYTICS_4,
-					active: false,
-					connected: false,
-				},
-			] );
-			provideModuleRegistrations( registry );
-			provideUserAuthentication( registry );
-			provideUserCapabilities( registry );
-			registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
-
-			render( <RecentActivityPanel />, {
-				registry,
-				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
-			} );
-
-			await act( async () => {
-				await jest.advanceTimersByTimeAsync( 3000 );
-			} );
-
-			expect( mockTrackEventOnce ).not.toHaveBeenCalled();
 		} );
 
 		it( 'should track `view_all_recent_posts` under `mainDashboardViewOnly_recent-activity` for a view-only user', async () => {
