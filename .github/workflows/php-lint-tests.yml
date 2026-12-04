@@ -138,6 +138,12 @@ jobs:
       - name: Run Analysis
         run: composer analyze
 
+      # The custom PHPStan rules are tested here, next to the analysis that runs them, and not in
+      # php-tests: they need no WordPress or database, the matrix would repeat the same result, and
+      # its oldest cell installs PHPUnit 7, which PHPStan's RuleTestCase does not support.
+      - name: Test PHPStan Rules
+        run: composer test:phpstan-rules
+
   php-tests:
     name: PHP Tests (PHP ${{ matrix.php_version }}, WordPress ${{ matrix.wp_version }}${{ matrix.wp_multisite && ', Multisite' }})
     runs-on: ubuntu-latest

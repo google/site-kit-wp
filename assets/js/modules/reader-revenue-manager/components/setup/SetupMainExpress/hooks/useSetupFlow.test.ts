@@ -39,7 +39,10 @@ import {
 } from '@/js/modules/reader-revenue-manager/datastore/constants';
 import { CTA_TYPES } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 import { Publication } from '@/js/modules/reader-revenue-manager/datastore/publications';
-import { providePublications } from '@/js/modules/reader-revenue-manager/utils/test-utils';
+import {
+	providePublications,
+	provideSelectedSurveyQuestions,
+} from '@/js/modules/reader-revenue-manager/utils/test-utils';
 import { mockLocation } from '@tests/js/mock-browser-utils';
 import {
 	actHook,
@@ -662,6 +665,9 @@ describe( 'useSetupFlow', () => {
 			global.location.href = 'http://example.com/?step=survey-cta';
 
 			provideConnectedPublication( registry, publicationWithPolicies );
+
+			// The survey CTA step opens only once a question is selected.
+			provideSelectedSurveyQuestions( registry );
 
 			const { result } = renderUseSetupFlow( SURVEY_FLOW );
 

@@ -1356,7 +1356,7 @@ final class Authentication implements Provides_Feature_Metrics {
 
 		// The setup mode is resolved on the setup-start request, which does not have
 		// the splash screen's query arguments.
-		if ( Google_Proxy::PURPOSE_INTENT === $this->context->input()->filter( INPUT_GET, Google_Proxy::PARAM_PURPOSE ) ) {
+		if ( Google_Proxy::PURPOSE_INTENT === $this->context->input()->filter( INPUT_GET, Google_Proxy::PARAM_PURPOSE ) ) { // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
 			$query_args[ Google_Proxy::PARAM_PURPOSE ] = Google_Proxy::PURPOSE_INTENT;
 		}
 
