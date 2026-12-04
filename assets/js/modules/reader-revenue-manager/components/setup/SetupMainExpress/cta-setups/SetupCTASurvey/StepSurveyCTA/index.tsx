@@ -1,5 +1,5 @@
 /**
- * Reader Revenue Manager survey CTA express setup survey cta step.
+ * Reader Revenue Manager survey CTA express setup survey CTA step.
  *
  * Site Kit by Google, Copyright 2026 Google LLC
  *
@@ -15,9 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
-// The survey configuration uses the field names of the `webcontentpublisher` API.
-/* eslint-disable sitekit/acronym-case */
 
 /**
  * External dependencies
@@ -50,6 +47,7 @@ import Preview from '@/js/modules/reader-revenue-manager/components/setup/SetupM
 import {
 	getQuestionAnswerLabels,
 	getQuestionText,
+	getSurveyConfig,
 } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/utils';
 import CTAPreview from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/CTAPreview';
 import CTAsPlacementFormSection from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/CTAsPlacementFormSection';
@@ -126,12 +124,7 @@ const StepSurveyCTA: FC< SetupStepProps > = ( { onComplete, onGoBack } ) => {
 				displayName: ( displayName || '' ).trim(),
 				state: CTA_STATES.ACTIVE,
 				type: CTA_TYPES.SURVEY,
-				config: {
-					customMessage: ( surveyText || '' ).trim(),
-					questions: ( selectedQuestions || [] ).map(
-						( { question } ) => question
-					),
-				},
+				config: getSurveyConfig( selectedQuestions || [], surveyText ),
 			},
 		};
 	}, [ ctaID, displayName, selectedQuestions, surveyText ] );
