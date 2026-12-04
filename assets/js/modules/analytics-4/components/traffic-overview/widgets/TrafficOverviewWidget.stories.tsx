@@ -558,6 +558,8 @@ TypicalTrafficLowTraffic.args = {
 			bandReferenceDays: null,
 			keyFactors: [],
 		} );
+		// The warning waits for the dismissed items.
+		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 	},
 };
 TypicalTrafficLowTraffic.parameters = {
