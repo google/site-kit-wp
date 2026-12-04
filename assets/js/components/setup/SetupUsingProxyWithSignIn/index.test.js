@@ -653,6 +653,80 @@ describe( 'SetupUsingProxyWithSignIn', () => {
 		} );
 	} );
 
+	it( 'should call saveInitialSetupSettings with isAnalyticsSetupComplete: false and hasSitePurposeAnswer: true when starting setup with Analytics on a site that has a purpose answer', async () => {
+		fetchMock.getOnce(
+			userInputSettingsEndpoint,
+			{
+				body: {
+					purpose: {
+						values: [ 'publish_blog' ],
+						scope: 'site',
+					},
+				},
+			},
+			{ overwriteRoutes: true }
+		);
+
+		fetchMock.postOnce(
+			new RegExp( '^/google-site-kit/v1/core/modules/data/activation' ),
+			{ body: { success: true } }
+		);
+
+		fetchMock.getOnce(
+			new RegExp( '^/google-site-kit/v1/core/user/data/authentication' ),
+			{
+				body: {
+					authenticated: true,
+					requiredScopes: [
+						'https://www.googleapis.com/auth/analytics.readonly',
+					],
+					grantedScopes: [],
+					unsatisfiedScopes: [
+						'https://www.googleapis.com/auth/analytics.readonly',
+					],
+					needsReauthentication: true,
+				},
+			}
+		);
+
+		registry.dispatch( CORE_FORMS ).setValues( ANALYTICS_NOTICE_FORM_NAME, {
+			[ ANALYTICS_NOTICE_CHECKBOX ]: true,
+		} );
+
+		provideModuleRegistrations( registry );
+
+		const { getByRole, waitForRegistry } = render(
+			<SetupUsingProxyWithSignIn />,
+			{
+				registry,
+				viewContext: VIEW_CONTEXT_SPLASH,
+			}
+		);
+
+		await waitForRegistry();
+
+		fireEvent.click(
+			getByRole( 'button', { name: /sign in with google/i } )
+		);
+
+		await act( () =>
+			registry.resolveSelect( MODULES_ANALYTICS_4 ).getAdminReauthURL()
+		);
+
+		await waitFor( () => {
+			expect( fetchMock ).toHaveFetched( initialSetupSettingsEndpoint, {
+				body: {
+					data: {
+						settings: {
+							isAnalyticsSetupComplete: false,
+							hasSitePurposeAnswer: true,
+						},
+					},
+				},
+			} );
+		} );
+	} );
+
 	it( 'should show an error notification and prevent navigation when Analytics activation fails', async () => {
 		fetchMock.postOnce(
 			new RegExp( '^/google-site-kit/v1/core/modules/data/activation' ),
