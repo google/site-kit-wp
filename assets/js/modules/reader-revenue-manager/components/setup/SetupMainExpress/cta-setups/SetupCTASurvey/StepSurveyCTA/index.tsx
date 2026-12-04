@@ -1,5 +1,5 @@
 /**
- * Reader Revenue Manager survey CTA express setup survey cta step.
+ * Reader Revenue Manager survey CTA express setup survey CTA step.
  *
  * Site Kit by Google, Copyright 2026 Google LLC
  *
@@ -15,9 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
-// The survey configuration uses the field names of the `webcontentpublisher` API.
-/* eslint-disable sitekit/acronym-case */
 
 /**
  * External dependencies
@@ -50,8 +47,10 @@ import Preview from '@/js/modules/reader-revenue-manager/components/setup/SetupM
 import {
 	getQuestionAnswerLabels,
 	getQuestionText,
+	getSurveyConfig,
 } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/utils';
 import CTAPreview from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/CTAPreview';
+import CTASettingsFormSection from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/CTASettingsFormSection';
 import CTAsPlacementFormSection from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/CTAsPlacementFormSection';
 import ExpressSetupStepActions from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupStepActions';
 import {
@@ -77,7 +76,6 @@ import {
 import type { UpdateCTAParams } from '@/js/modules/reader-revenue-manager/datastore/ctas';
 import type { Publication } from '@/js/modules/reader-revenue-manager/datastore/publications';
 import type { SurveyQuestion as CatalogQuestion } from '@/js/modules/reader-revenue-manager/datastore/types';
-import CTASettings from './CTASettings';
 import GeneralDetails from './GeneralDetails';
 import SurveyText from './SurveyText';
 
@@ -126,12 +124,7 @@ const StepSurveyCTA: FC< SetupStepProps > = ( { onComplete, onGoBack } ) => {
 				displayName: ( displayName || '' ).trim(),
 				state: CTA_STATES.ACTIVE,
 				type: CTA_TYPES.SURVEY,
-				config: {
-					customMessage: ( surveyText || '' ).trim(),
-					questions: ( selectedQuestions || [] ).map(
-						( { question } ) => question
-					),
-				},
+				config: getSurveyConfig( selectedQuestions || [], surveyText ),
 			},
 		};
 	}, [ ctaID, displayName, selectedQuestions, surveyText ] );
@@ -177,13 +170,11 @@ const StepSurveyCTA: FC< SetupStepProps > = ( { onComplete, onGoBack } ) => {
 			updateCTAParams
 		);
 
-		if ( updateError ) {
-			setIsSubmitting( false );
-			return;
-		}
-
 		setIsSubmitting( false );
-		onComplete();
+
+		if ( ! updateError ) {
+			onComplete();
+		}
 	}, [ onComplete, submitChanges, updateCTAParams, updateExpressSetupCTA ] );
 
 	const onSubmit = useCallback(
@@ -255,7 +246,12 @@ const StepSurveyCTA: FC< SetupStepProps > = ( { onComplete, onGoBack } ) => {
 								<SurveyText />
 							</div>
 							<div className="googlesitekit-rrm-express-setup-step__cta-setup-fields-secondary">
-								<CTASettings />
+								<CTASettingsFormSection
+									note={ __(
+										'You can always change your survey in Publisher Center',
+										'google-site-kit'
+									) }
+								/>
 								<CTAsPlacementFormSection />
 							</div>
 						</div>

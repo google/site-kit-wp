@@ -544,7 +544,7 @@ class Google_Proxy {
 	 * @return array Metadata fields array.
 	 */
 	public function get_metadata_fields() {
-		$is_intent_setup_flow = self::PURPOSE_INTENT === $this->context->input()->filter( INPUT_GET, self::PARAM_PURPOSE );
+		$is_intent_setup_flow = self::PURPOSE_INTENT === $this->context->input()->filter( INPUT_GET, self::PARAM_PURPOSE ); // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
 
 		$metadata = array(
 			'supports'              => implode( ' ', $this->get_supports() ),
@@ -870,22 +870,33 @@ class Google_Proxy {
 	/**
 	 * Sends a benchmarking insight request to the proxy.
 	 *
+	 * The request names the plugin release in its `User-Agent` header, so the
+	 * service can tie each request to the release that computed it. The
+	 * service answers with the operation it started or joined together with a
+	 * `Retry-After` header, the seconds to wait before the first read of the
+	 * operation, which the answer carries as `retryAfter`.
+	 *
 	 * @since 1.192.0
+	 * @since n.e.x.t Sends the application name as the `User-Agent` header, and returns the `Retry-After` header of the response as `retryAfter`.
 	 *
 	 * @param Credentials $credentials  Credentials instance.
 	 * @param string      $access_token Access token.
 	 * @param array       $payload      Benchmarking insight request payload.
 	 * @param string      $language_tag Language tag for the generated insight, such as `de-DE`.
-	 * @return array|WP_Error Operation, or generated insight when the proxy returns it from its cache, or WP_Error on failure.
+	 * @return array|WP_Error Operation, or generated insight when the proxy returns it from its cache, with the response's `Retry-After` header as `retryAfter` when it has one, or WP_Error on failure.
 	 */
 	public function send_benchmarking_insight_request( Credentials $credentials, $access_token, array $payload, $language_tag ) {
 		return $this->request(
 			add_query_arg( 'hl', $language_tag, self::BENCHMARKING_INSIGHT_URI ),
 			$credentials,
 			array(
-				'access_token' => $access_token,
-				'json_request' => true,
-				'body'         => array_merge( $payload, array( 'async' => true ) ),
+				'access_token'       => $access_token,
+				'json_request'       => true,
+				'return_retry_after' => true,
+				'headers'            => array(
+					'User-Agent' => self::get_application_name(),
+				),
+				'body'               => array_merge( $payload, array( 'async' => true ) ),
 			)
 		);
 	}

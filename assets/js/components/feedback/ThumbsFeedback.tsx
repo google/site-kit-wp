@@ -83,7 +83,7 @@ export interface ThumbsFeedbackProps {
  *
  * @since 1.182.0
  * @since 1.192.0 Replaced the `voteID` prop with `feedbackNamespace` and `feedbackGroup`, and send votes to the feedback endpoint instead of triggering a survey.
- * @since n.e.x.t Send the selected feedback option's value to the feedback endpoint, added the `feedbackMenuPlacement`, `feedbackMenuHeading` and `feedbackMenuNotice` props, and pass `onSelectFeedback` the direction of the menu.
+ * @since n.e.x.t Sent the selected feedback option's value to the feedback endpoint, added the `feedbackMenuPlacement`, `feedbackMenuHeading`, and `feedbackMenuNotice` props, passed `onSelectFeedback` the direction of the menu, and closed an open feedback menu when its thumb is clicked again.
  *
  * @param props                       Component props.
  * @param props.feedbackNamespace     The product area the feedback is about.
@@ -177,6 +177,16 @@ const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
 
 	function handleVote( direction: VoteDirection ) {
 		return ( event: MouseEvent< HTMLButtonElement > ) => {
+			// MDC closes the open menu on any click outside it, the thumb that
+			// opened it included. Unless this component closes the menu as
+			// well, it still counts the menu as open, and the next click on the
+			// thumb doesn't open it again. This click only closes the menu, so
+			// it sends no vote.
+			if ( feedbackDirection === direction ) {
+				closeFeedbackMenu();
+				return;
+			}
+
 			sendFeedback( {
 				namespace: feedbackNamespace,
 				group: feedbackGroup,

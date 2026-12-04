@@ -232,6 +232,17 @@ SurveyCTA.parameters = {
 SurveyCTA.args = {
 	setupRegistry: ( registry: WPDataRegistry ) => {
 		connectPublication( registry, COMPLETE_PUBLICATION );
+
+		registry
+			.dispatch( MODULES_READER_REVENUE_MANAGER )
+			.receiveGetPublicationSurveyQuestionCatalog(
+				surveyQuestionCatalog,
+				{
+					organizationID: ORGANIZATION_ID,
+					publicationID: PUBLICATION_ID,
+				}
+			);
+
 		provideSelectedSurveyQuestions( registry );
 
 		registry

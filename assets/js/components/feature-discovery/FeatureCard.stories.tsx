@@ -107,6 +107,7 @@ const TEST_IN_PROGRESS_FEATURE: Feature = {
 		type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
 		ctaLabel: 'Set up a sign-up form',
 		isInProgress: () => true,
+		getResumeURL: () => 'http://example.com/resume',
 	},
 };
 

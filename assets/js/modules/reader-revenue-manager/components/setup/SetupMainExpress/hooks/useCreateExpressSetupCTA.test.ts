@@ -17,10 +17,14 @@
  */
 
 /**
+ * External dependencies
+ */
+import { mocked } from 'jest-mock';
+
+/**
  * Internal dependencies
  */
 import { Registry } from '@/js/googlesitekit-data';
-import { publications } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
 import {
 	MODULES_READER_REVENUE_MANAGER,
 	PUBLICATION_ONBOARDING_STATES,
@@ -33,16 +37,10 @@ import {
 	renderHook,
 } from '@tests/js/test-utils';
 import useCreateExpressSetupCTA from './useCreateExpressSetupCTA';
+import useRefreshExpressSetupSettings from './useRefreshExpressSetupSettings';
 
-const settingsEndpoint = new RegExp(
-	'^/google-site-kit/v1/modules/reader-revenue-manager/data/settings'
-);
-const publicationEndpoint = new RegExp(
-	'^/google-site-kit/v1/modules/reader-revenue-manager/data/publication(?:\\?|$)'
-);
-const ctasEndpoint = new RegExp(
-	'^/google-site-kit/v1/modules/reader-revenue-manager/data/ctas'
-);
+jest.mock( './useRefreshExpressSetupSettings', () => jest.fn() );
+
 const createCTAEndpoint = new RegExp(
 	'^/google-site-kit/v1/modules/reader-revenue-manager/data/create-cta'
 );
@@ -73,16 +71,11 @@ const initialSettings = {
 	paymentOption: '',
 };
 
-// The publication is live once the CTA exists.
-const livePublication = {
-	...publications[ 0 ],
-	onboardingState: PUBLICATION_ONBOARDING_STATES.ONBOARDING_COMPLETE,
-};
-
 describe( 'useCreateExpressSetupCTA', () => {
 	mockLocation();
 
 	let registry: Registry;
+	let refreshExpressSetupSettings: jest.Mock;
 
 	beforeEach( () => {
 		registry = createTestRegistry() as Registry;
@@ -93,39 +86,25 @@ describe( 'useCreateExpressSetupCTA', () => {
 		registry
 			.dispatch( MODULES_READER_REVENUE_MANAGER )
 			.finishResolution( 'getSettings', [] );
+
+		refreshExpressSetupSettings = jest.fn().mockResolvedValue( undefined );
+		mocked( useRefreshExpressSetupSettings ).mockReturnValue(
+			refreshExpressSetupSettings
+		);
 	} );
 
-	// The settings the store held when the save request was sent.
-	let settingsAtSave: Record< string, unknown > | undefined;
+	afterEach( () => {
+		jest.clearAllMocks();
+	} );
 
 	function mockSuccessfulRequests() {
-		settingsAtSave = undefined;
-
 		fetchMock.postOnce( createCTAEndpoint, {
 			body: createdCTA,
 			status: 200,
 		} );
-		fetchMock.getOnce( publicationEndpoint, {
-			body: livePublication,
-			status: 200,
-		} );
-		fetchMock.getOnce( ctasEndpoint, {
-			body: [ createdCTA ],
-			status: 200,
-		} );
-		fetchMock.postOnce( settingsEndpoint, ( url, opts ) => {
-			settingsAtSave = registry
-				.select( MODULES_READER_REVENUE_MANAGER )
-				.getSettings();
-
-			return {
-				body: JSON.parse( opts.body as string ).data,
-				status: 200,
-			};
-		} );
 	}
 
-	it( 'should request the publication and CTAs once each, then save settings with the onboarding state change cleared', async () => {
+	it( 'should refresh the express setup settings once after creating the CTA', async () => {
 		mockSuccessfulRequests();
 
 		const { result } = renderHook( () => useCreateExpressSetupCTA(), {
@@ -135,41 +114,8 @@ describe( 'useCreateExpressSetupCTA', () => {
 
 		await result.current( params );
 
-		expect( fetchMock ).toHaveFetchedTimes( 1, publicationEndpoint );
-		expect( fetchMock ).toHaveFetchedTimes( 1, ctasEndpoint );
-		expect( fetchMock ).toHaveFetchedTimes( 1, settingsEndpoint );
-		const [ , options ] = fetchMock.lastCall( settingsEndpoint ) as [
-			string,
-			{ body: string }
-		];
-
-		expect( JSON.parse( options.body ).data ).toMatchObject( {
-			publicationOnboardingStateChanged: false,
-		} );
-	} );
-
-	it( 'should hold the onboarding state and configured CTAs from the responses in the settings', async () => {
-		mockSuccessfulRequests();
-
-		const { result } = renderHook( () => useCreateExpressSetupCTA(), {
-			registry,
-			features: [ 'rrmExpressSetup' ],
-		} );
-
-		await result.current( params );
-
-		expect( settingsAtSave ).toMatchObject( {
-			publicationOnboardingState:
-				PUBLICATION_ONBOARDING_STATES.ONBOARDING_COMPLETE,
-			publicationOnboardingStateChanged: false,
-			configuredCTAs: {
-				1: {
-					type: 'newsletter-signup',
-					state: 'ACTIVE',
-					displayName: 'Newsletter signup',
-				},
-			},
-		} );
+		expect( fetchMock ).toHaveFetchedTimes( 1, createCTAEndpoint );
+		expect( refreshExpressSetupSettings ).toHaveBeenCalledTimes( 1 );
 	} );
 
 	it( 'should resolve to the created CTA', async () => {
@@ -186,37 +132,7 @@ describe( 'useCreateExpressSetupCTA', () => {
 		} );
 	} );
 
-	it( 'should resolve to the created CTA when the publication or CTAs request fails', async () => {
-		const error = {
-			code: 'internal_server_error',
-			message: 'Request failed',
-			data: { status: 500 },
-		};
-
-		fetchMock.postOnce( createCTAEndpoint, {
-			body: createdCTA,
-			status: 200,
-		} );
-		fetchMock.getOnce( publicationEndpoint, { body: error, status: 500 } );
-		fetchMock.getOnce( ctasEndpoint, { body: error, status: 500 } );
-		fetchMock.postOnce( settingsEndpoint, ( url, opts ) => ( {
-			body: JSON.parse( opts.body as string ).data,
-			status: 200,
-		} ) );
-
-		const { result } = renderHook( () => useCreateExpressSetupCTA(), {
-			registry,
-			features: [ 'rrmExpressSetup' ],
-		} );
-
-		const { response, error: createError } = await result.current( params );
-
-		expect( response ).toEqual( createdCTA );
-		expect( createError ).toBeUndefined();
-		expect( console ).toHaveErrored();
-	} );
-
-	it( 'should resolve to the error and make no further requests when creating the CTA fails', async () => {
+	it( 'should resolve to the error and not refresh the express setup settings when creating the CTA fails', async () => {
 		const error = {
 			code: 'internal_server_error',
 			message: 'CTA creation failed',
@@ -234,9 +150,7 @@ describe( 'useCreateExpressSetupCTA', () => {
 
 		expect( createError ).toMatchObject( error );
 		expect( fetchMock ).toHaveFetchedTimes( 1 );
-		expect( fetchMock ).not.toHaveFetched( publicationEndpoint );
-		expect( fetchMock ).not.toHaveFetched( ctasEndpoint );
-		expect( fetchMock ).not.toHaveFetched( settingsEndpoint );
+		expect( refreshExpressSetupSettings ).not.toHaveBeenCalled();
 		expect( console ).toHaveErrored();
 	} );
 
@@ -264,15 +178,6 @@ describe( 'useCreateExpressSetupCTA', () => {
 				body: { type: CTA_TYPES.NEWSLETTER_SIGNUP },
 				status: 200,
 			} );
-			fetchMock.getOnce( publicationEndpoint, {
-				body: livePublication,
-				status: 200,
-			} );
-			fetchMock.getOnce( ctasEndpoint, { body: [], status: 200 } );
-			fetchMock.postOnce( settingsEndpoint, ( url, opts ) => ( {
-				body: JSON.parse( opts.body as string ).data,
-				status: 200,
-			} ) );
 
 			const { result } = renderHook( () => useCreateExpressSetupCTA(), {
 				registry,

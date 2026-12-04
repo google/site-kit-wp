@@ -159,13 +159,11 @@ const StepSignupForm: FC< SetupStepProps > = ( { onComplete, onGoBack } ) => {
 			createCTAParams
 		);
 
-		if ( createError ) {
-			setIsSubmitting( false );
-			return;
-		}
-
 		setIsSubmitting( false );
-		onComplete();
+
+		if ( ! createError ) {
+			onComplete();
+		}
 	}, [ createCTAParams, createExpressSetupCTA, onComplete, submitChanges ] );
 
 	const onSubmit = useCallback(
