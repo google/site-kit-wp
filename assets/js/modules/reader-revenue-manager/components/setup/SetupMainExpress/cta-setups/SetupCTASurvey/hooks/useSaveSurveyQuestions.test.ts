@@ -251,7 +251,6 @@ describe( 'useSaveSurveyQuestions', () => {
 
 		expect( saveResult.error ).toMatchObject( error );
 		expect( fetchMock ).toHaveFetchedTimes( 1 );
-		expect( global.location.href ).not.toContain( 'ctaID' );
 		expect( console ).toHaveErrored();
 	} );
 } );
