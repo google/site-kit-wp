@@ -32,7 +32,6 @@ import { __ } from '@wordpress/i18n';
  */
 import { Select, useSelect } from 'googlesitekit-data';
 import WidgetTabBar, { WidgetTab } from '@/js/components/WidgetTabBar';
-import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import { WidgetProps } from '@/js/googlesitekit/widgets/components/Widget';
 import { getWidgetComponentProps } from '@/js/googlesitekit/widgets/util';
@@ -43,7 +42,6 @@ import { useFeature } from '@/js/hooks/useFeature';
 import useViewContext from '@/js/hooks/useViewContext';
 import useViewOnly from '@/js/hooks/useViewOnly';
 import {
-	RECENT_ACTIVITY_ANALYTICS_SETUP_CTA_SLUG,
 	RECENT_ACTIVITY_TAB_ID,
 	TRAFFIC_OVERVIEW_TAB_ID,
 } from '@/js/modules/analytics-4/components/traffic-overview/constants';
@@ -96,39 +94,11 @@ const TrafficOverviewWidget = forwardRef<
 		[]
 	);
 
-	const shouldShowRecentActivityTab = useSelect(
-		( select: Select ) => {
-			// The Recent activity tab shows data for the whole site, but the entity
-			// dashboard shows data for one page.
-			if ( dashboardType === DASHBOARD_TYPE_ENTITY ) {
-				return false;
-			}
-
-			if ( isAnalyticsConnected ) {
-				return true;
-			}
-
-			// When Analytics is not connected, the Recent activity tab shows only
-			// its Analytics setup CTA, so the widget hides the tab after the user
-			// dismisses that CTA.
-			const isDismissed = select( CORE_USER ).isItemDismissed(
-				RECENT_ACTIVITY_ANALYTICS_SETUP_CTA_SLUG
-			);
-
-			// When the request for the dismissed items fails, the Recent activity
-			// tab stays hidden, because the user may have dismissed the Analytics
-			// setup CTA.
-			if (
-				isDismissed === undefined &&
-				select( CORE_USER ).getErrorForSelector( 'getDismissedItems' )
-			) {
-				return false;
-			}
-
-			return isDismissed === undefined ? undefined : ! isDismissed;
-		},
-		[ dashboardType, isAnalyticsConnected ]
-	);
+	// The Recent activity tab shows data for the whole site, but the entity
+	// dashboard shows data for one page. Its reports need Analytics, so without
+	// Analytics the widget has no tabs and renders nothing.
+	const shouldShowRecentActivityTab =
+		dashboardType === DASHBOARD_TYPE_ENTITY ? false : isAnalyticsConnected;
 
 	const [ activeTabID, setActiveTabID ] = useState( TRAFFIC_OVERVIEW_TAB_ID );
 	const [ hasTrackedView, setHasTrackedView ] = useState( false );
@@ -139,10 +109,7 @@ const TrafficOverviewWidget = forwardRef<
 	// The surveys ask about the Recent activity reports, which need Analytics.
 	// View-only users can't get surveys.
 	useRecentActivitySurveyTriggers( {
-		isEnabled:
-			! isViewOnly &&
-			shouldShowRecentActivityTab === true &&
-			isAnalyticsConnected === true,
+		isEnabled: ! isViewOnly && shouldShowRecentActivityTab === true,
 		hasBeenInView,
 	} );
 
@@ -185,8 +152,6 @@ const TrafficOverviewWidget = forwardRef<
 		} );
 	}
 
-	// When Analytics is not connected, Recent activity is the only tab, so the
-	// widget shows it while `activeTabID` is still the Traffic overview tab.
 	const shownTab: TrafficOverviewTabDescriptor | undefined =
 		tabs.find( ( tab ) => tab.id === activeTabID ) ?? tabs[ 0 ];
 	const shownTabID = shownTab?.id;
@@ -205,9 +170,8 @@ const TrafficOverviewWidget = forwardRef<
 		}
 	}, [ hasBeenInView, hasTrackedView, shownTabID, viewContext ] );
 
-	// While the modules or the dismissed items load, the widget returns
-	// `null` rather than `WidgetNull`, which would mark the widget as
-	// inactive until they load.
+	// While the modules load, the widget returns `null` rather than
+	// `WidgetNull`, which would mark the widget as inactive until they load.
 	if (
 		isAnalyticsConnected === undefined ||
 		shouldShowRecentActivityTab === undefined
@@ -220,10 +184,6 @@ const TrafficOverviewWidget = forwardRef<
 	}
 
 	const { PanelComponent, FooterComponent } = shownTab;
-
-	// When Analytics is not connected, the widget shows no report, so it has
-	// no source to name in a footer.
-	const Footer = isAnalyticsConnected ? FooterComponent : undefined;
 
 	function handleTabChange( tabID: string ) {
 		// The tab bar also calls this for a click on the tab already shown.
@@ -246,7 +206,7 @@ const TrafficOverviewWidget = forwardRef<
 		<WidgetComponent
 			ref={ ref }
 			className="googlesitekit-widget--footer-v2"
-			Footer={ Footer }
+			Footer={ FooterComponent }
 			noPadding
 		>
 			<WidgetTabBar
