@@ -16,7 +16,8 @@ use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\Server_Ev
 /**
  * Provider that is never active, because it keeps the base class's `is_active()`.
  *
- * Its public methods call the protected `get_referer_params()` and `run_safely()` of the base class.
+ * Its public methods call the protected `get_referer_params()`, `is_request_for_later_part()` and `run_safely()` of the base
+ * class.
  *
  * @since n.e.x.t
  * @access private
@@ -54,6 +55,17 @@ class FakeServerEventsProvider extends Server_Events_Provider {
 	 */
 	public function call_get_referer_params() {
 		return $this->get_referer_params();
+	}
+
+	/**
+	 * Gets the result of `Server_Events_Provider::is_request_for_later_part()`.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return bool True if the request asks for a part of a file that does not start at its first byte, otherwise false.
+	 */
+	public function call_is_request_for_later_part() {
+		return $this->is_request_for_later_part();
 	}
 
 	/**
