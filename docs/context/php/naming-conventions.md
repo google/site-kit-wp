@@ -585,6 +585,27 @@ private $new_property;
 
 The `n.e.x.t` placeholder will be automatically replaced with the actual version number when a new version is released. This ensures consistent version tracking without needing to know the exact release version during development.
 
+A docblock can have more than one `\@since` tag. The first tag is the version that introduced the code. Each later tag is the version of a change, followed by a description of the change that starts with a capital letter and ends with a period.
+
+Give a docblock **at most one `\@since n.e.x.t` tag**. All unreleased changes ship in the same version, so a second `n.e.x.t` tag adds nothing, and the release turns it into a second tag for the same version:
+
+-   **Code that is new in the unreleased version** has only a bare `\@since n.e.x.t` tag. Do not add a change tag when a later pull request changes it before the release.
+-   **Code that has a released version** keeps its released tags and gets one `\@since n.e.x.t` tag with a short, general description of the change. When another change lands before the release, broaden that description. Do not add another tag. The method's description and its `\@param` and `\@return` tags carry the details.
+
+```php
+/**
+ * Encodes an assembled response.
+ *
+ * \@since 1.189.0
+ * \@since 1.191.0 Reads `visits` in place of `visitors`.
+ * \@since n.e.x.t Encodes the content markers and the daily expected ranges.
+ *
+ * \@param array $response Assembled response.
+ * \@return array The encoded response.
+ */
+public function encode( array $response ) {
+```
+
 ## Best Practices Summary
 
 ### DO

@@ -33,8 +33,10 @@ use WP_Error;
  * user couldn't ask for the insight, and an administrator who hasn't
  * connected Site Kit could vote on it.
  *
- * What differs between insights is what the service writes for them, so the
- * datapoints of an insight read it with that insight's `AI_Insight_Reader`.
+ * What differs between insights is what the service writes for them, so a
+ * datapoint that reads an insight does it with that insight's
+ * `AI_Insight_Reader`. A datapoint that doesn't read one, such as the one that
+ * sends a vote, is given no reader.
  *
  * @since 1.193.0
  * @since n.e.x.t Extends `Datapoint` instead of `Shareable_Datapoint` and no longer checks permissions, so each subclass declares both.
@@ -58,28 +60,29 @@ abstract class AI_Insight_Datapoint extends Datapoint implements Executable_Data
 	const PASSED_ERROR_STATUSES = array( 400, 403, 404, 409, 429, 503 );
 
 	/**
-	 * Callback that returns the Google_Proxy instance.
+	 * Google_Proxy instance.
 	 *
 	 * @since 1.193.0
-	 * @since n.e.x.t Holds a callback that returns the instance, and is `private`.
-	 * @var callable
+	 * @since n.e.x.t Is `private`.
+	 * @var Google_Proxy
 	 */
 	private $google_proxy;
 
 	/**
-	 * Callback that returns the Credentials instance.
+	 * Credentials instance.
 	 *
 	 * @since 1.193.0
-	 * @since n.e.x.t Holds a callback that returns the instance, and is `private`.
-	 * @var callable
+	 * @since n.e.x.t Is `private`.
+	 * @var Credentials
 	 */
 	private $credentials;
 
 	/**
-	 * The reader of the insight the datapoint reaches the service for.
+	 * The reader of the insight the datapoint reads, or null for a datapoint
+	 * that doesn't read one.
 	 *
 	 * @since n.e.x.t
-	 * @var AI_Insight_Reader
+	 * @var AI_Insight_Reader|null
 	 */
 	private $insight_reader;
 
@@ -87,16 +90,16 @@ abstract class AI_Insight_Datapoint extends Datapoint implements Executable_Data
 	 * Constructor.
 	 *
 	 * @since 1.193.0
-	 * @since n.e.x.t Takes the `google_proxy` and the `credentials` as callbacks, and the `insight_reader` of the insight.
+	 * @since n.e.x.t Takes the optional `insight_reader` of the insight.
 	 *
-	 * @param array $definition Definition fields, with the `google_proxy` and the `credentials` callbacks that return what reaches the service, and the `insight_reader` of the insight.
+	 * @param array $definition Definition fields, with the `google_proxy` and the `credentials` to reach the service with, and, for a datapoint that reads an insight, the `insight_reader` of that insight.
 	 */
 	public function __construct( array $definition ) {
 		parent::__construct( $definition );
 
 		$this->google_proxy   = $definition['google_proxy'];
 		$this->credentials    = $definition['credentials'];
-		$this->insight_reader = $definition['insight_reader'];
+		$this->insight_reader = $definition['insight_reader'] ?? null;
 	}
 
 	/**
@@ -107,7 +110,7 @@ abstract class AI_Insight_Datapoint extends Datapoint implements Executable_Data
 	 * @return Google_Proxy The Google_Proxy instance.
 	 */
 	protected function get_google_proxy() {
-		return call_user_func( $this->google_proxy );
+		return $this->google_proxy;
 	}
 
 	/**
@@ -118,15 +121,15 @@ abstract class AI_Insight_Datapoint extends Datapoint implements Executable_Data
 	 * @return Credentials The Credentials instance.
 	 */
 	protected function get_credentials() {
-		return call_user_func( $this->credentials );
+		return $this->credentials;
 	}
 
 	/**
-	 * Gets the reader of the insight the datapoint reaches the service for.
+	 * Gets the reader of the insight the datapoint reads.
 	 *
 	 * @since n.e.x.t
 	 *
-	 * @return AI_Insight_Reader The AI_Insight_Reader instance.
+	 * @return AI_Insight_Reader|null The AI_Insight_Reader instance, or null for a datapoint that doesn't read an insight.
 	 */
 	protected function get_insight_reader() {
 		return $this->insight_reader;

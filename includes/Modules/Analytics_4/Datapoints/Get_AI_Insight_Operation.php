@@ -19,7 +19,7 @@ use WP_Error;
 
 /**
  * Class for the `GET` datapoint of a generated insight, such as
- * `GET:conversion-insights`, which reads the operation that generates the
+ * `GET:benchmarking-insight`, which reads the operation that generates the
  * insight.
  *
  * The browser reads the operation that the insight's `POST` datapoint
