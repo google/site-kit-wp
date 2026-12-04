@@ -33,6 +33,7 @@ import { FEATURE_DETAIL_PANEL_FEATURE_SLUG_KEY } from '@/js/components/feature-d
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { createFeatureDiscovery } from '@/js/googlesitekit/feature-discovery';
+import { registerFeatures as registerAdsFeatures } from '@/js/modules/ads/feature-discovery';
 import { registerFeatures } from '@/js/modules/analytics-4/feature-discovery';
 import { Story } from '@/js/types/Story';
 import { feedbackEndpoint } from '@tests/js/mock-feedback-endpoint';
@@ -88,11 +89,38 @@ RelevancyConfirmation.scenario = {
 	postInteractionWait: 200,
 };
 
+export const RequirementsNotMet = Template.bind(
+	{}
+) as Story< FeatureDetailPanelProps >;
+RequirementsNotMet.storyName = 'Requirements Not Met';
+RequirementsNotMet.parameters = {
+	setupRegistry: ( registry: WPDataRegistry ) => {
+		registerAdsFeatures( createFeatureDiscovery( registry ) );
+
+		// Fails the Ads module's requirements check.
+		registry.dispatch( CORE_USER ).receiveIsAdBlockerActive( true );
+
+		registry
+			.dispatch( CORE_UI )
+			.setValue( FEATURE_DETAIL_PANEL_FEATURE_SLUG_KEY, 'ads' );
+	},
+};
+RequirementsNotMet.scenario = {};
+
 export default {
 	title: 'Components/Feature Discovery/FeatureDetailPanel',
 	component: FeatureDetailPanel,
 	decorators: [
-		( StoryComponent: Story ) => {
+		(
+			StoryComponent: Story,
+			{
+				parameters,
+			}: {
+				parameters: {
+					setupRegistry?: ( registry: WPDataRegistry ) => void;
+				};
+			}
+		) => {
 			function setupRegistry( registry: WPDataRegistry ) {
 				const dismissedItems = new Set< string >();
 
@@ -145,6 +173,8 @@ export default {
 						FEATURE_DETAIL_PANEL_FEATURE_SLUG_KEY,
 						'analytics'
 					);
+
+				parameters.setupRegistry?.( registry );
 			}
 			return (
 				<WithRegistrySetup func={ setupRegistry }>

@@ -93,15 +93,27 @@ class Server_Events_ProviderTest extends TestCase {
 		);
 	}
 
-	public function test_get_referer_params__returns_no_title_for_page_that_is_not_a_post() {
-		// `get_post( 0 )` would return this global post.
+	/**
+	 * @dataProvider data_login_page_suffixes
+	 *
+	 * @param string $suffix Query string or fragment after the address of the login page.
+	 */
+	public function test_get_referer_params__returns_no_title_for_referer_that_names_no_post( $suffix ) {
+		// Fails if the provider calls `get_post( 0 )`, which returns this global post.
 		$GLOBALS['post']         = $this->factory()->post->create_and_get();
-		$_SERVER['HTTP_REFERER'] = 'http://example.org/wp-login.php?action=register';
+		$_SERVER['HTTP_REFERER'] = "http://example.org/wp-login.php$suffix";
 
 		$this->assertSame(
 			array( 'page_location' => 'http://example.org/wp-login.php' ),
 			$this->provider->call_get_referer_params(),
-			'The params of a page that is not a post should have its address and no title.'
+			"The params of an address that names no post, such as the login page, should have the address without `$suffix`, and no title."
+		);
+	}
+
+	public function data_login_page_suffixes() {
+		return array(
+			'query string' => array( '?action=register' ),
+			'fragment'     => array( '#login' ),
 		);
 	}
 
@@ -129,7 +141,7 @@ class Server_Events_ProviderTest extends TestCase {
 	}
 
 	public function test_get_referer_params__returns_title_of_attachment_page() {
-		// An attachment's `post_status` is `inherit`, and `get_post_status()` reads an unattached one as `publish`.
+		// Fails if the provider checks the attachment's own `post_status`, which is `inherit`.
 		$attachment_id           = $this->factory()->attachment->create_object(
 			array(
 				'file'       => 'map.jpg',
@@ -180,6 +192,27 @@ class Server_Events_ProviderTest extends TestCase {
 			'home path later in a path' => array( 'http://example.org/shop/blog/' ),
 			'no referer'                => array( null ),
 		);
+	}
+
+	/**
+	 * @group ms-required
+	 */
+	public function test_get_referer_params__returns_no_params_on_main_site_for_referer_on_another_site_of_the_network() {
+		$this->factory()->blog->create( array( 'path' => '/sub2/' ) );
+		$_SERVER['HTTP_REFERER'] = 'http://example.org/sub2/travel-tips/';
+
+		$this->assertSame( array(), $this->provider->call_get_referer_params(), 'On the main site, an address on another site of the network should give no params.' );
+	}
+
+	/**
+	 * @group ms-required
+	 */
+	public function test_get_referer_params__returns_no_params_for_referer_on_no_site_of_the_network() {
+		// Fails if the provider reads the ID of the site that `get_site_by_path()` does not find.
+		add_filter( 'pre_get_site_by_path', '__return_false' );
+		$_SERVER['HTTP_REFERER'] = 'http://example.org/travel-tips/';
+
+		$this->assertSame( array(), $this->provider->call_get_referer_params(), 'An address on no site of the network should give no params.' );
 	}
 
 	/**

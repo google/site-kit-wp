@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Registry } from 'googlesitekit-data';
+import { Registry, Select } from 'googlesitekit-data';
 import { enabledFeatures } from '@/js/features';
 import { CORE_FEATURE_DISCOVERY } from '@/js/googlesitekit/datastore/feature-discovery/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
@@ -71,6 +71,44 @@ describe( 'Reader Revenue Manager feature discovery', () => {
 			.isFeatureConnected( 'newsletter-signup' );
 	}
 
+	describe( 'documentation URLs', () => {
+		const legacyData = _googlesitekitLegacyData as { locale?: string };
+		const originalLocale = legacyData.locale;
+
+		afterEach( () => {
+			legacyData.locale = originalLocale;
+		} );
+
+		function getDocumentationURL( slug: string ) {
+			const url = registry
+				.select( CORE_FEATURE_DISCOVERY )
+				.getFeature( slug )!.detail!.requirements!.documentationURL;
+
+			return ( url as ( select: Select ) => string )(
+				registry.select as Select
+			);
+		}
+
+		it( 'should return the locale-aware addresses for en-US', () => {
+			legacyData.locale = 'en_US';
+
+			expect( getDocumentationURL( 'reader-revenue-manager' ) ).toBe(
+				'https://support.google.com/news/publisher-center/answer/11449914?hl=en-US'
+			);
+			expect( getDocumentationURL( 'newsletter-signup' ) ).toBe(
+				'https://support.google.com/news/publisher-center/answer/12813936?hl=en-US#zippy=%2Ccreate-a-newsletter-sign-up-form:~:text=Create%20a%20newsletter%20sign%2Dup%20form'
+			);
+		} );
+
+		it( 'should omit the newsletter hash for a non-English locale', () => {
+			legacyData.locale = 'de_DE';
+
+			expect( getDocumentationURL( 'newsletter-signup' ) ).toBe(
+				'https://support.google.com/news/publisher-center/answer/12813936?hl=de-DE'
+			);
+		} );
+	} );
+
 	describe( 'newsletter-signup', () => {
 		it( 'should not be registered unless the `rrmExpressSetup` feature is enabled', () => {
 			enabledFeatures.delete( 'rrmExpressSetup' );
@@ -82,6 +120,19 @@ describe( 'Reader Revenue Manager feature discovery', () => {
 					.select( CORE_FEATURE_DISCOVERY )
 					.getFeature( 'newsletter-signup' )
 			).toBeNull();
+		} );
+
+		it( 'should show a success notice once the sign-up form is set up', () => {
+			const { successNotice } = registry
+				.select( CORE_FEATURE_DISCOVERY )
+				.getFeature( 'newsletter-signup' );
+
+			expect( successNotice ).toMatchObject( {
+				title: 'Success! Your newsletter sign-up form by Reader Revenue Manager is set up',
+				description:
+					'You can always update your sign-up form settings in Publisher Center',
+				cta: { label: 'Go to Publisher Center' },
+			} );
 		} );
 
 		it( 'should be undefined while the settings are unresolved', () => {

@@ -39,6 +39,13 @@ export type FeatureCategorySlug =
 
 export type FeatureBadge = typeof FEATURE_BADGES[ keyof typeof FEATURE_BADGES ];
 
+// Badges a feature definition can declare. The "New" and "Setup in progress"
+// badges depend on the user, so the feature card adds them itself.
+export type FeatureStaticBadge = Exclude<
+	FeatureBadge,
+	typeof FEATURE_BADGES.NEW | typeof FEATURE_BADGES.IN_PROGRESS
+>;
+
 export type FeatureEffort =
 	typeof FEATURE_EFFORTS[ keyof typeof FEATURE_EFFORTS ];
 
@@ -69,7 +76,9 @@ export interface FeatureDetail {
 	requirements?: {
 		serviceRequirements?: ReactNode;
 		setupList?: ( ReactNode | FeatureSetupListStep )[];
-		documentationURL?: string;
+		documentationURL?:
+			| string
+			| ( ( select: Select ) => string | undefined );
 	};
 	screenshots?: FeatureScreenshot[];
 }
@@ -138,8 +147,7 @@ export interface FeatureSettings {
 	// Hides the feature entirely when it returns false. Visible by default.
 	checkRequirements?: ( select: Select ) => boolean | undefined;
 	detail?: FeatureDetail;
-	// Static badges only. The "New" badge is derived per user.
-	badges?: FeatureBadge[];
+	badges?: FeatureStaticBadge[];
 	successNotice?: FeatureSuccessNotice;
 	incompleteSetupReminder?: FeatureIncompleteSetupReminder;
 }
@@ -147,7 +155,7 @@ export interface FeatureSettings {
 export interface Feature extends FeatureSettings {
 	slug: string;
 	prerequisiteModules: string[];
-	badges: FeatureBadge[];
+	badges: FeatureStaticBadge[];
 }
 
 export interface FeatureCategory {

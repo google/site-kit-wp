@@ -42,9 +42,11 @@ import { MDCMenu } from '@/js/material-components';
 const Menu = forwardRef(
 	(
 		{
+			'aria-describedby': ariaDescribedBy,
 			'aria-labelledby': ariaLabelledBy,
 			children,
 			className,
+			footer,
 			heading,
 			menuOpen,
 			menuItems,
@@ -110,6 +112,7 @@ const Menu = forwardRef(
 			>
 				{ heading }
 				<ul
+					aria-describedby={ ariaDescribedBy }
 					aria-hidden={ ! menuOpen }
 					aria-labelledby={ ariaLabelledBy }
 					aria-orientation="vertical"
@@ -134,6 +137,7 @@ const Menu = forwardRef(
 						) ) }
 					{ children }
 				</ul>
+				{ footer }
 			</div>
 		);
 	}
@@ -142,9 +146,11 @@ const Menu = forwardRef(
 Menu.displayName = 'Menu';
 
 Menu.propTypes = {
+	'aria-describedby': PropTypes.string,
 	'aria-labelledby': PropTypes.string,
 	className: PropTypes.string,
 	children: PropTypes.node,
+	footer: PropTypes.node,
 	heading: PropTypes.node,
 	menuOpen: PropTypes.bool.isRequired,
 	menuItems: PropTypes.array,

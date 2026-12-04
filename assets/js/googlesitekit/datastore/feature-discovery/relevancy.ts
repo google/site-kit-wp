@@ -31,6 +31,7 @@ import {
 	VoteDirection,
 } from '@/js/components/feedback/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import { getVoteFromDismissedItems } from '@/js/googlesitekit/datastore/util/votes';
 import { FeatureDiscoveryState } from './types';
 import { getFeatureRelevancyVoteSlug } from './utils';
 
@@ -98,6 +99,7 @@ export const selectors = {
 	 * Gets the current user's relevancy vote for a feature.
 	 *
 	 * @since 1.190.0
+	 * @since n.e.x.t Reads the vote with the shared `getVoteFromDismissedItems()`.
 	 *
 	 * @param {Object} state Data store's state.
 	 * @param {string} slug  Feature slug.
@@ -108,34 +110,10 @@ export const selectors = {
 			(
 				state: FeatureDiscoveryState,
 				slug: string
-			): VoteDirection | null | undefined => {
-				const { getDismissedItems, isItemDismissed } =
-					select( CORE_USER );
-
-				if ( getDismissedItems() === undefined ) {
-					return undefined;
-				}
-
-				const upvoteSlug = getFeatureRelevancyVoteSlug(
-					slug,
-					VOTE_DIRECTION_UP
-				);
-
-				if ( isItemDismissed( upvoteSlug ) ) {
-					return VOTE_DIRECTION_UP;
-				}
-
-				const downvoteSlug = getFeatureRelevancyVoteSlug(
-					slug,
-					VOTE_DIRECTION_DOWN
-				);
-
-				if ( isItemDismissed( downvoteSlug ) ) {
-					return VOTE_DIRECTION_DOWN;
-				}
-
-				return null;
-			}
+			): VoteDirection | null | undefined =>
+				getVoteFromDismissedItems( select, ( direction ) =>
+					getFeatureRelevancyVoteSlug( slug, direction )
+				)
 	),
 };
 

@@ -75,13 +75,14 @@ class Comments extends Server_Events_Provider {
 	}
 
 	/**
-	 * Adds `comment_submit` for a comment that is not spam or trash, and `comment_publish` too where the comment is approved.
+	 * Adds `comment_submit` for a comment that is not spam or trash, on a post that exists and has a public page, and
+	 * `comment_publish` too where the comment is approved.
 	 *
 	 * @since n.e.x.t
 	 *
 	 * @param Event_Collector $collector        Collector of the request's server-side events.
 	 * @param int             $comment_id       Comment ID.
-	 * @param int|string      $comment_approved 1 for an approved comment, 0 for one held for moderation, or `spam` or `trash`.
+	 * @param int|string      $comment_approved 1 for an approved comment, 0 for one awaiting moderation, or `spam` or `trash`.
 	 * @param array           $commentdata      Comment data.
 	 */
 	private function add_events( Event_Collector $collector, $comment_id, $comment_approved, array $commentdata ) {
@@ -92,7 +93,9 @@ class Comments extends Server_Events_Provider {
 		// `get_post( 0 )` returns the global post, which is not the post of the comment.
 		$post = $commentdata['comment_post_ID'] ? get_post( $commentdata['comment_post_ID'] ) : null;
 
-		if ( ! $post ) {
+		// A pingback or a trackback reaches `comment_post` for a draft or a private post too, because WordPress
+		// checks the post's status only for the comment form, and Site Kit would send that title to Analytics.
+		if ( ! $post || ! $this->is_public_post( $post ) ) {
 			return;
 		}
 
@@ -105,7 +108,7 @@ class Comments extends Server_Events_Provider {
 
 		$collector->add( new Event( 'comment_submit', $params, "comment_submit:comment:{$comment_id}" ) );
 
-		// Approving a held comment later does not fire `comment_post`, so Site Kit sends no `comment_publish` for it.
+		// Approving a comment awaiting moderation later does not fire `comment_post`, so Site Kit sends no `comment_publish` for it.
 		if ( 1 === (int) $comment_approved ) {
 			$collector->add( new Event( 'comment_publish', $params, "comment_publish:comment:{$comment_id}" ) );
 		}

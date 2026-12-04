@@ -22,18 +22,23 @@
 import { FC, useCallback } from 'react';
 
 /**
+ * WordPress dependencies
+ */
+import { __ } from '@wordpress/i18n';
+
+/**
  * Internal dependencies
  */
 import { Select, useDispatch, useSelect } from 'googlesitekit-data';
 import FeatureCTAButton from '@/js/components/feature-discovery/FeatureCTAButton';
 import getFeatureCardCTALabel from '@/js/components/feature-discovery/getFeatureCardCTALabel';
 import useFeatureDiscoveryInteractionSurveyTrigger from '@/js/components/feature-discovery/useFeatureDiscoveryInteractionSurveyTrigger';
-import {
-	CORE_FEATURE_DISCOVERY,
-	FEATURE_SETUP_TYPES,
-} from '@/js/googlesitekit/datastore/feature-discovery/constants';
+import { CORE_FEATURE_DISCOVERY } from '@/js/googlesitekit/datastore/feature-discovery/constants';
 import { Feature } from '@/js/googlesitekit/datastore/feature-discovery/types';
-import { getFeatureSetupSurveyTriggerID } from '@/js/googlesitekit/datastore/feature-discovery/utils';
+import {
+	getFeatureSetupModuleSlug,
+	getFeatureSetupSurveyTriggerID,
+} from '@/js/googlesitekit/datastore/feature-discovery/utils';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import { trackEvent } from '@/js/util';
@@ -67,10 +72,7 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 
 	// Only a setup that activates a module can be blocked by that module's
 	// requirements.
-	const setupModuleSlug =
-		feature?.setup?.type === FEATURE_SETUP_TYPES.SETUP_FLOW
-			? feature.setup.moduleSlug
-			: undefined;
+	const setupModuleSlug = getFeatureSetupModuleSlug( feature );
 
 	const canActivateModule = useSelect(
 		( select: Select ) =>
@@ -128,9 +130,10 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 	}
 
 	// Each check is tri-state, and an applicable one that has not resolved
-	// hides the CTA rather than showing one that may be withdrawn.
+	// hides the CTA rather than showing one that may be withdrawn. A module
+	// that fails its requirements check disables the CTA instead, and
+	// `FeatureSetupRequirementsNotice` explains why.
 	if (
-		canActivateModule === false ||
 		meetsRequirements === false ||
 		( !! setupModuleSlug && canActivateModule === undefined ) ||
 		( typeof feature.checkRequirements === 'function' &&
@@ -139,15 +142,23 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 		return null;
 	}
 
+	let label = feature.setup.ctaLabel;
+
+	if ( isFeatureCardCTA ) {
+		label =
+			isFeatureInProgress === true
+				? __( 'Complete setup', 'google-site-kit' )
+				: getFeatureCardCTALabel( feature );
+	}
+
 	return (
 		<FeatureCTAButton
 			isBusy={ isSetupInProgress }
+			isDisabled={ canActivateModule === false }
 			isTertiary={ isFeatureCardCTA }
 			onClick={ onClick }
 		>
-			{ isFeatureCardCTA
-				? getFeatureCardCTALabel( feature )
-				: feature.setup.ctaLabel }
+			{ label }
 		</FeatureCTAButton>
 	);
 };

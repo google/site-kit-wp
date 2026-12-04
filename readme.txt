@@ -2,7 +2,7 @@
 
 Contributors:      google
 Requires at least: 5.2
-Tested up to:      7.1
+Tested up to:      7.2
 Requires PHP:      7.4
 Stable tag:        1.193.0
 License:           Apache License 2.0

@@ -38,11 +38,13 @@ import Badge from '@/js/components/Badge';
 import EffortIndicator from '@/js/components/feature-discovery/EffortIndicator';
 import FeatureCTA from '@/js/components/feature-discovery/FeatureCTA';
 import FeatureServiceIdentity from '@/js/components/feature-discovery/FeatureServiceIdentity';
+import FeatureSetupRequirementsNotice from '@/js/components/feature-discovery/FeatureSetupRequirementsNotice';
 import useFeatureDiscoveryInteractionSurveyTrigger from '@/js/components/feature-discovery/useFeatureDiscoveryInteractionSurveyTrigger';
 import FeedbackMenu, {
 	FeedbackMenuOption,
 } from '@/js/components/feedback/FeedbackMenu';
 import Link from '@/js/components/Link';
+import { NOTICE_TYPES } from '@/js/components/Notice/constants';
 import Typography from '@/js/components/Typography';
 import {
 	SIZE_LARGE,
@@ -58,7 +60,10 @@ import {
 	FEATURE_RELEVANCY_FEEDBACK_KEYS,
 	FEATURE_RELEVANCY_REASONS,
 } from '@/js/googlesitekit/datastore/feature-discovery/constants';
-import { Feature } from '@/js/googlesitekit/datastore/feature-discovery/types';
+import {
+	Feature,
+	FeatureBadge,
+} from '@/js/googlesitekit/datastore/feature-discovery/types';
 import { getFeatureRelevancyFeedbackGroup } from '@/js/googlesitekit/datastore/feature-discovery/utils';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
@@ -123,11 +128,6 @@ const FeatureCard: FC< FeatureCardProps > = ( {
 				),
 				value: FEATURE_RELEVANCY_REASONS.ALREADY_USING,
 			},
-			{
-				id: FEATURE_RELEVANCY_REASONS.TOO_COMPLICATED,
-				label: __( 'Setup seems complex', 'google-site-kit' ),
-				value: FEATURE_RELEVANCY_REASONS.TOO_COMPLICATED,
-			},
 		],
 		[]
 	);
@@ -166,6 +166,13 @@ const FeatureCard: FC< FeatureCardProps > = ( {
 	const isFeatureUnread = useSelect(
 		( select: Select ) =>
 			select( CORE_FEATURE_DISCOVERY ).isFeatureUnread( slug ) === true,
+		[ slug ]
+	);
+
+	const isFeatureInProgress = useSelect(
+		( select: Select ) =>
+			select( CORE_FEATURE_DISCOVERY ).isFeatureInProgress( slug ) ===
+			true,
 		[ slug ]
 	);
 
@@ -211,15 +218,24 @@ const FeatureCard: FC< FeatureCardProps > = ( {
 
 	const { title, shortDescription, effort, badges = [] } = feature;
 
-	const userBadges =
-		isFeatureNew && ! hideNewBadge ? [ FEATURE_BADGES.NEW ] : [];
+	let userBadges: FeatureBadge[] = [];
+
+	if ( isFeatureInProgress ) {
+		userBadges = [ FEATURE_BADGES.IN_PROGRESS ];
+	} else if ( isFeatureNew && ! hideNewBadge ) {
+		userBadges = [ FEATURE_BADGES.NEW ];
+	}
 
 	const allBadges = [ ...userBadges, ...badges ];
 
 	const hasMeta = allBadges.length > 0 || isDismissible;
 
 	return (
-		<article className="googlesitekit-feature-card">
+		<article
+			className={ classnames( 'googlesitekit-feature-card', {
+				'googlesitekit-feature-card--in-progress': isFeatureInProgress,
+			} ) }
+		>
 			<div className="googlesitekit-feature-card__layout">
 				<div className="googlesitekit-feature-card__status">
 					<span
@@ -312,6 +328,14 @@ const FeatureCard: FC< FeatureCardProps > = ( {
 								{ __( 'Read more', 'google-site-kit' ) }
 							</Button>
 						</div>
+
+						{ ! ctaButton && (
+							<FeatureSetupRequirementsNotice
+								className="googlesitekit-feature-card__requirements-notice"
+								slug={ slug }
+								type={ NOTICE_TYPES.INFO_CIRCLE }
+							/>
+						) }
 					</footer>
 				</div>
 			</div>

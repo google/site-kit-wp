@@ -19,6 +19,7 @@
 /**
  * External dependencies
  */
+import classnames from 'classnames';
 import { FC } from 'react';
 
 /**
@@ -120,6 +121,18 @@ const FeatureListItem: FC< FeatureCardProps > = ( { slug, ...props } ) => {
 		);
 	}, [ setValue, slug, succeededFeatures ] );
 
+	const isFeatureInProgress = useSelect(
+		( select: Select ) =>
+			select( CORE_FEATURE_DISCOVERY ).isFeatureInProgress( slug ) ===
+			true,
+		[ slug ]
+	);
+
+	// Only an item that shows the feature's card carries its highlight.
+	const cardItemClassName = classnames( 'googlesitekit-feature-list-item', {
+		'googlesitekit-feature-list-item--in-progress': isFeatureInProgress,
+	} );
+
 	if ( isConnected === true ) {
 		return (
 			<article className="googlesitekit-feature-list-item">
@@ -137,7 +150,7 @@ const FeatureListItem: FC< FeatureCardProps > = ( { slug, ...props } ) => {
 
 	if ( feature && SetupComponent ) {
 		return (
-			<div className="googlesitekit-feature-list-item">
+			<div className={ cardItemClassName }>
 				<Suspense
 					fallback={
 						<FeatureCard
@@ -177,7 +190,7 @@ const FeatureListItem: FC< FeatureCardProps > = ( { slug, ...props } ) => {
 	}
 
 	return (
-		<div className="googlesitekit-feature-list-item">
+		<div className={ cardItemClassName }>
 			<FeatureCard slug={ slug } { ...props } />
 		</div>
 	);

@@ -71,7 +71,7 @@ class CommentsTest extends TestCase {
 		);
 	}
 
-	public function test_register_hooks__adds_only_submit_event_for_comment_held_for_moderation() {
+	public function test_register_hooks__adds_only_submit_event_for_comment_awaiting_moderation() {
 		$this->comments->register_hooks( $this->create_event_collector_mock() );
 		add_filter( 'pre_comment_approved', fn () => 0 );
 
@@ -80,7 +80,7 @@ class CommentsTest extends TestCase {
 		$this->assertSame(
 			array( "comment_submit:comment:$comment_id" ),
 			array_map( fn ( Event $event ) => $event->get_dedupe_key(), $this->added_events ),
-			'A comment held for moderation should add `comment_submit` alone.'
+			'A comment awaiting moderation should add `comment_submit` alone.'
 		);
 	}
 
@@ -107,12 +107,32 @@ class CommentsTest extends TestCase {
 
 	public function test_register_hooks__adds_no_event_for_comment_on_no_post() {
 		$this->comments->register_hooks( $this->create_event_collector_mock() );
-		// `get_post( 0 )` would return this global post.
+		// Fails if the provider calls `get_post( 0 )`, which returns this global post.
 		$GLOBALS['post'] = $this->factory()->post->create_and_get();
 
 		$this->post_comment( 0 );
 
 		$this->assertSame( array(), $this->added_events, 'A comment with post ID 0 should add no event.' );
+	}
+
+	/**
+	 * @dataProvider data_posts_without_public_page
+	 *
+	 * @param array $post_args Arguments of a post that has no public page.
+	 */
+	public function test_register_hooks__adds_no_event_for_comment_on_post_without_public_page( $post_args ) {
+		$this->comments->register_hooks( $this->create_event_collector_mock() );
+
+		$this->post_comment( $this->factory()->post->create( $post_args ) );
+
+		$this->assertSame( array(), $this->added_events, 'A comment on a post that has no public page, such as a pingback, should add no event.' );
+	}
+
+	public function data_posts_without_public_page() {
+		return array(
+			'draft'        => array( array( 'post_status' => 'draft' ) ),
+			'private post' => array( array( 'post_status' => 'private' ) ),
+		);
 	}
 
 	public function test_register_hooks__adds_params_of_the_post_of_the_comment() {

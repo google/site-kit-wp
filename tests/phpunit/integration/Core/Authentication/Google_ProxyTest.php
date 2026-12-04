@@ -1164,6 +1164,52 @@ class Google_ProxyTest extends TestCase {
 		);
 	}
 
+	public function test_send_ai_feedback__should_send_the_vote_as_json_with_the_site_credentials_and_the_user_locale() {
+		list ( $credentials, $site_id, $site_secret ) = $this->get_credentials();
+
+		$expected_url = $this->google_proxy->url( '/v1/ai/feedback' );
+
+		$this->mock_http_request( $expected_url, array( 'success' => true ) );
+		wp_set_current_user( $this->factory()->user->create( array( 'locale' => 'de_DE_formal' ) ) );
+
+		$response = $this->google_proxy->send_ai_feedback(
+			$credentials,
+			'abcd',
+			array(
+				'interaction_id' => '01M4B0KB2E2VWF72GMV1X4BE08',
+				'feature'        => 'conversion',
+				'scenario_code'  => 'GROWTH_VOL_UP_CR_UP_NOT_SEASONAL',
+				'sentiment'      => 'POSITIVE',
+				'reasons'        => array( 'FOUND_NEW_TREND' ),
+			)
+		);
+
+		$this->assertSame( $expected_url, $this->request_url, 'The vote should be sent to the AI feedback endpoint.' );
+		$this->assertSame( 'POST', $this->request_args['method'], 'The vote should be sent as a POST request.' );
+		$this->assertSame( 'Bearer abcd', $this->request_args['headers']['Authorization'] ?? null, 'The vote should be authorized with the given access token.' );
+		$this->assertSame( 'application/json', $this->request_args['headers']['Content-Type'] ?? null, 'The vote should be sent as JSON.' );
+
+		$body = json_decode( $this->request_args['body'], true );
+
+		$this->assertMatchesRegularExpression( '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/', $body['client_timestamp'], 'The vote should include the time it was sent in RFC 3339 format, in UTC.' );
+		unset( $body['client_timestamp'] );
+		$this->assertEquals(
+			array(
+				'interaction_id' => '01M4B0KB2E2VWF72GMV1X4BE08',
+				'feature'        => 'conversion',
+				'scenario_code'  => 'GROWTH_VOL_UP_CR_UP_NOT_SEASONAL',
+				'sentiment'      => 'POSITIVE',
+				'reasons'        => array( 'FOUND_NEW_TREND' ),
+				'site_id'        => $site_id,
+				'site_secret'    => $site_secret,
+				'locale'         => 'de_DE',
+			),
+			$body,
+			'The vote should include the given fields unchanged, the site credentials, and the language and region of the user’s WordPress locale `de_DE_formal`.'
+		);
+		$this->assertSame( array( 'success' => true ), $response, '`send_ai_feedback()` should return the decoded response of the service.' );
+	}
+
 	public function test_get_ai_operation() {
 		list ( $credentials, $site_id ) = $this->get_credentials();
 
@@ -1227,6 +1273,122 @@ class Google_ProxyTest extends TestCase {
 
 		$this->assertWPError( $response, 'A 404 response to the AI operation request should return a WP_Error.' );
 		$this->assertEquals( 404, $response->get_error_data()['status'], 'The AI operation error should have status 404.' );
+	}
+
+	public function test_get_ai_operation__error_response_carries_the_reason_and_the_retry_after() {
+		list ( $credentials, $site_id ) = $this->get_credentials();
+
+		$this->mock_http_request(
+			$this->google_proxy->url( '/v1/ai/operations/operation-123' ) . '?site_id=' . rawurlencode( $site_id ),
+			array(
+				'error' => 'The service is shutting down.',
+				'code'  => 'UNAVAILABLE',
+			),
+			503,
+			array( 'retry-after' => '30' )
+		);
+
+		$response = $this->google_proxy->get_ai_operation( $credentials, 'dcba', 'operation-123' );
+
+		$this->assertWPError( $response, 'A 503 response to the AI operation request should return a WP_Error.' );
+		$this->assertSame(
+			array(
+				'status'     => 503,
+				'reason'     => 'UNAVAILABLE',
+				'retryAfter' => 30,
+			),
+			$response->get_error_data(),
+			'The AI operation error should carry the status, the `code` of the response as `reason`, and its `Retry-After` header as `retryAfter`.'
+		);
+	}
+
+	/**
+	 * @dataProvider data_successful_response_retry_after
+	 *
+	 * @param array $response_headers The headers of the response.
+	 * @param array $expected_fields  The fields the answer should have besides the body of the response.
+	 */
+	public function test_send_conversion_insight_request__returns_the_retry_after_of_the_response( array $response_headers, array $expected_fields ) {
+		list ( $credentials ) = $this->get_credentials();
+
+		$body = array( 'operation_id' => 'YhMZgdgne7B3vkpA7VTLJa' );
+
+		$this->mock_http_request( $this->google_proxy->url( '/v1/ai/conversion-insights?hl=de-DE' ), $body, 200, $response_headers );
+
+		$response = $this->google_proxy->send_conversion_insight_request( $credentials, 'abcd', array(), 'de-DE' );
+
+		$this->assertSame( array_merge( $body, $expected_fields ), $response, 'The answer should be the body of the response, with a numeric `Retry-After` header as `retryAfter`.' );
+	}
+
+	/**
+	 * @dataProvider data_successful_response_retry_after
+	 *
+	 * @param array $response_headers The headers of the response.
+	 * @param array $expected_fields  The fields the answer should have besides the body of the response.
+	 */
+	public function test_get_ai_operation__returns_the_retry_after_of_the_response( array $response_headers, array $expected_fields ) {
+		list ( $credentials, $site_id ) = $this->get_credentials();
+
+		$body = array(
+			'done'  => false,
+			'state' => 'RUNNING',
+		);
+
+		$this->mock_http_request(
+			$this->google_proxy->url( '/v1/ai/operations/operation-123' ) . '?site_id=' . rawurlencode( $site_id ),
+			$body,
+			200,
+			$response_headers
+		);
+
+		$response = $this->google_proxy->get_ai_operation( $credentials, 'dcba', 'operation-123' );
+
+		$this->assertSame( array_merge( $body, $expected_fields ), $response, 'The answer should be the operation, with a numeric `Retry-After` header as `retryAfter`.' );
+	}
+
+	public function data_successful_response_retry_after() {
+		return array(
+			'a Retry-After'                      => array(
+				array( 'retry-after' => '2' ),
+				array( 'retryAfter' => 2 ),
+			),
+			'a Retry-After of 0'                 => array(
+				array( 'retry-after' => '0' ),
+				array( 'retryAfter' => 0 ),
+			),
+			'no Retry-After'                     => array(
+				array(),
+				array(),
+			),
+			'a Retry-After that is an HTTP date' => array(
+				array( 'retry-after' => 'Wed, 16 Sep 2026 07:28:00 GMT' ),
+				array(),
+			),
+		);
+	}
+
+	public function test_send_feedback__returns_no_retry_after() {
+		list ( $credentials ) = $this->get_credentials();
+
+		$this->mock_http_request(
+			$this->google_proxy->url( Google_Proxy::FEEDBACK_URI ),
+			array( 'success' => true ),
+			200,
+			array( 'retry-after' => '2' )
+		);
+
+		$response = $this->google_proxy->send_feedback(
+			$credentials,
+			'abcd',
+			array(
+				'namespace' => 'feature_hub',
+				'group'     => 'feature_relevancy_analytics-4',
+				'key'       => 'vote',
+				'value'     => 'up',
+			)
+		);
+
+		$this->assertSame( array( 'success' => true ), $response, 'Only the AI requests should add the `Retry-After` header of a successful response to the answer.' );
 	}
 
 	/**

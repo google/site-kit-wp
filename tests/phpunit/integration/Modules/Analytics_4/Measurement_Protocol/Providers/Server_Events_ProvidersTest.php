@@ -11,6 +11,7 @@
 namespace Google\Site_Kit\Tests\Modules\Analytics_4\Measurement_Protocol\Providers;
 
 use Google\Site_Kit\Context;
+use Google\Site_Kit\Modules\Analytics_4\Conversion_Reporting\Conversion_Reporting_Events_Sync;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Event_Collector;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\Accounts;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\Comments;
@@ -52,6 +53,20 @@ class Server_Events_ProvidersTest extends TestCase {
 		);
 		$this->assertInstanceOf( WooCommerce::class, $active_providers['woocommerce'], 'The `woocommerce` provider should be a `WooCommerce` instance.' );
 		$this->assertInstanceOf( Easy_Digital_Downloads::class, $active_providers['easy-digital-downloads'], 'The `easy-digital-downloads` provider should be an `Easy_Digital_Downloads` instance.' );
+	}
+
+	public function test_get_active_providers__sends_no_event_that_conversion_reporting_detects() {
+		$event_names = array();
+
+		foreach ( ( new Server_Events_Providers( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) ) )->get_active_providers() as $provider ) {
+			$event_names = array_merge( $event_names, $provider->get_event_names() );
+		}
+
+		$this->assertSame(
+			array(),
+			array_values( array_intersect( $event_names, Conversion_Reporting_Events_Sync::EVENT_NAMES ) ),
+			'An event that Site Kit sends from the server should not be in `EVENT_NAMES`, or Site Kit would show it as a detected event.'
+		);
 	}
 
 	public function test_get_active_providers__skips_inactive_provider() {
