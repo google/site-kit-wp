@@ -52,8 +52,7 @@ const LOW_TRAFFIC: TypicalTrafficAvailability = {
 	lowTraffic: true,
 };
 
-/** The dismissed item slug of the low traffic warning. */
-const LOW_TRAFFIC_NOTICE_SLUG = 'typical-traffic-low-traffic-notice';
+import { TYPICAL_TRAFFIC_LOW_TRAFFIC_NOTICE_SLUG as LOW_TRAFFIC_NOTICE_SLUG } from '@/js/modules/analytics-4/components/traffic-overview/constants';
 
 const dismissItemEndpoint = new RegExp(
 	'^/google-site-kit/v1/core/user/data/dismiss-item'
