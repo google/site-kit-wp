@@ -116,6 +116,7 @@ export function resetDefaultStorageOrder() {
  * Detects whether browser storage is both supported and available.
  *
  * @since 1.5.0
+ * @since n.e.x.t Returns false when reading the storage throws.
  * @private
  *
  * @param {string} type Browser storage to test. Should be one of `localStorage` or `sessionStorage`.
@@ -123,7 +124,15 @@ export function resetDefaultStorageOrder() {
  */
 // eslint-disable-next-line require-await
 export async function isStorageAvailable( type ) {
-	const storage = global[ type ];
+	let storage;
+
+	try {
+		// A browser that refuses the storage, such as one that blocks the
+		// site's data, throws as soon as it is read.
+		storage = global[ type ];
+	} catch {
+		return false;
+	}
 
 	if ( ! storage ) {
 		return false;

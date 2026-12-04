@@ -28,6 +28,7 @@ import {
 	getKeys,
 	getSharedStorage,
 	getStorage,
+	isStorageAvailable,
 	resetDefaultStorageOrder,
 	setItem,
 	setSelectedStorageBackend,
@@ -549,6 +550,74 @@ describe( 'googlesitekit.api.cache', () => {
 					`${ STORAGE_KEY_PREFIX }modules::search-console::report::abc`,
 				].sort()
 			);
+		} );
+
+		describe( 'when reading localStorage throws', () => {
+			let localStorageDescriptor;
+
+			beforeEach( () => {
+				localStorageDescriptor = Object.getOwnPropertyDescriptor(
+					global,
+					'localStorage'
+				);
+
+				// A browser can refuse any access to `localStorage`, such as
+				// one that blocks the site's data, while `sessionStorage`
+				// still works.
+				Object.defineProperty( global, 'localStorage', {
+					configurable: true,
+					get() {
+						throw new DOMException(
+							'The operation is insecure.',
+							'SecurityError'
+						);
+					},
+				} );
+
+				// Pick the storages again, now that `localStorage` throws.
+				setStorageOrder( [ 'sessionStorage', 'localStorage' ] );
+			} );
+
+			afterEach( () => {
+				Object.defineProperty(
+					global,
+					'localStorage',
+					localStorageDescriptor
+				);
+
+				setStorageOrder( [ 'sessionStorage', 'localStorage' ] );
+			} );
+
+			it( 'should report localStorage as unavailable', async () => {
+				expect( await isStorageAvailable( 'localStorage' ) ).toBe(
+					false
+				);
+			} );
+
+			it( 'should keep the shared items with the items of the tab', async () => {
+				expect( await getSharedStorage() ).toBe( sessionStorage );
+
+				await setItem( sharedKey, 'shared data', { shared: true } );
+
+				expect(
+					await getItem( sharedKey, { shared: true } )
+				).toMatchObject( { cacheHit: true, value: 'shared data' } );
+			} );
+
+			it( 'should return and clear the keys of the tab', async () => {
+				await setItem( otherSharedKey, 'tab data' );
+
+				expect( await getKeys() ).toEqual( [
+					`${ STORAGE_KEY_PREFIX }${ otherSharedKey }`,
+				] );
+
+				await clearCache();
+
+				expect( await getKeys() ).toEqual( [] );
+				expect( await getItem( otherSharedKey ) ).toMatchObject( {
+					cacheHit: false,
+				} );
+			} );
 		} );
 	} );
 

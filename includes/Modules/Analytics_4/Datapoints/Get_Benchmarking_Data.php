@@ -10,6 +10,7 @@
 
 namespace Google\Site_Kit\Modules\Analytics_4\Datapoints;
 
+use DateTimeImmutable;
 use Google\Site_Kit\Core\Modules\Executable_Datapoint;
 use Google\Site_Kit\Core\Modules\Permission_Aware_Datapoint;
 use Google\Site_Kit\Core\Modules\Shareable_Datapoint;
@@ -33,6 +34,14 @@ use WP_Error;
  * @ignore
  */
 class Get_Benchmarking_Data extends Shareable_Datapoint implements Executable_Datapoint, Permission_Aware_Datapoint {
+
+	/**
+	 * The number of months the date picker shows, the current one included,
+	 * as `DATE_PICKER_LOOKBACK_MONTHS` in `assets/js/util/dates.ts` sets it.
+	 *
+	 * @since n.e.x.t
+	 */
+	const DATE_PICKER_LOOKBACK_MONTHS = 14;
 
 	/**
 	 * Response builder instance.
@@ -60,18 +69,23 @@ class Get_Benchmarking_Data extends Shareable_Datapoint implements Executable_Da
 	 * The two dates are the only parameters the response depends on. The
 	 * analysis is site-wide, so there is no per-page version of it to ask for.
 	 *
-	 * A period of any length is accepted, so the Traffic overview tab never
-	 * fails for the range the user picked. Each part of the response shows once
-	 * the site's history is long enough for it, as `Typical_Traffic_Availability`
-	 * decides, and the insight is requested only for a period the service writes
-	 * one for, as `Insight_Request_Builder` decides.
+	 * Any period the date picker allows is accepted, so the Traffic overview
+	 * tab never fails for the range the user picked. Each part of the response
+	 * shows once the site's history is long enough for it, as
+	 * `Typical_Traffic_Availability` decides, and the insight is requested only
+	 * for a period the service writes one for, as `Insight_Request_Builder`
+	 * decides.
+	 *
+	 * A longer period is refused: the response runs the reports and fits the
+	 * model for every day of the period, with the module owner's account, so a
+	 * request for years of days would spend seconds and the owner's quota.
 	 *
 	 * @since 1.190.0
 	 * @since 1.192.0 The longest period it accepts changed from 197 days to 90.
-	 * @since n.e.x.t Accepts a period of any length, and returns the generated insight's request with the `trafficInsights` feature.
+	 * @since n.e.x.t Accepts any period the date picker allows rather than up to 90 days, refuses an `endDate` in the future, and returns the generated insight's request with the `trafficInsights` feature.
 	 *
 	 * @param Data_Request $data_request Data request object.
-	 * @return callable|WP_Error Closure returning the encoded response, or an error for an invalid date or for a `startDate` later than `endDate`.
+	 * @return callable|WP_Error Closure returning the encoded response, or an error for an invalid date, for a `startDate` later than `endDate`, for an `endDate` in the future, or for a `startDate` earlier than the date picker allows.
 	 * @throws Missing_Required_Param_Exception Thrown when `startDate` or `endDate` is missing.
 	 */
 	public function create_request( Data_Request $data_request ) {
@@ -106,6 +120,24 @@ class Get_Benchmarking_Data extends Shareable_Datapoint implements Executable_Da
 		if ( $start_date > $end_date ) {
 			return $this->invalid_param_error(
 				__( 'Request parameter startDate must not be later than endDate.', 'google-site-kit' )
+			);
+		}
+
+		if ( $end_date > $this->get_latest_end_date() ) {
+			return $this->invalid_param_error(
+				__( 'Request parameter endDate must not be in the future.', 'google-site-kit' )
+			);
+		}
+
+		$earliest_start_date = $this->get_earliest_start_date( $end_date );
+
+		if ( $start_date < $earliest_start_date ) {
+			return $this->invalid_param_error(
+				sprintf(
+					/* translators: %s: The earliest date startDate can be, in the YYYY-MM-DD format, e.g. 2025-08-01 */
+					__( 'Request parameter startDate must not be earlier than %s for this endDate.', 'google-site-kit' ),
+					$earliest_start_date
+				)
 			);
 		}
 
@@ -152,6 +184,44 @@ class Get_Benchmarking_Data extends Shareable_Datapoint implements Executable_Da
 			: null;
 
 		return $response;
+	}
+
+	/**
+	 * Gets the latest day a period can end on: the day that has begun where
+	 * days begin first, at UTC+14.
+	 *
+	 * The date picker ends a period no later than the current day in the
+	 * user's browser, which can be ahead of the site's time zone, so a day
+	 * after the site's current one is accepted as long as it has begun
+	 * somewhere.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return string The latest last day of a period, in the `YYYY-MM-DD` format.
+	 */
+	private function get_latest_end_date() {
+		return gmdate( 'Y-m-d', Date::now() + 14 * HOUR_IN_SECONDS );
+	}
+
+	/**
+	 * Gets the earliest day a period that ends on the given day can start on:
+	 * the first day of the earliest month the date picker shows while that
+	 * day is in its current month.
+	 *
+	 * The date picker counts its months back from the current day rather than
+	 * from the period's last day, so this window is never narrower than the
+	 * picker's, and no period in it is longer than 428 days.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param string $end_date The last day of the period, in the `YYYY-MM-DD` format.
+	 * @return string The earliest first day of the period, in the `YYYY-MM-DD` format.
+	 */
+	private function get_earliest_start_date( $end_date ) {
+		return ( new DateTimeImmutable( $end_date ) )
+			->modify( 'first day of this month' )
+			->modify( sprintf( '-%d months', self::DATE_PICKER_LOOKBACK_MONTHS - 1 ) )
+			->format( 'Y-m-d' );
 	}
 
 	/**
