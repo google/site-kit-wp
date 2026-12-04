@@ -25,7 +25,7 @@ import { addQueryArgs, getQueryArg } from '@wordpress/url';
 /**
  * Internal dependencies
  */
-import { useDispatch, useSelect } from 'googlesitekit-data';
+import { useDispatch, useRegistry, useSelect } from 'googlesitekit-data';
 import Layout from '@/js/components/layout/Layout';
 import ProgressIndicator from '@/js/components/ProgressIndicator';
 import {
@@ -35,6 +35,7 @@ import {
 import AnalyticsActivationErrorNotification, {
 	ANALYTICS_ACTIVATION_ERROR_NOTIFICATION,
 } from '@/js/components/setup/SetupUsingProxyWithSignIn/AnalyticsActivationErrorNotification';
+import { USER_INPUT_QUESTIONS_PURPOSE } from '@/js/components/user-input/util/constants';
 import { setItem } from '@/js/googlesitekit/api/cache';
 import { CORE_LOCATION } from '@/js/googlesitekit/datastore/location/constants';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
@@ -62,6 +63,7 @@ export default function SetupUsingProxyWithSignIn() {
 	const isIntentSetupFlow = useIsIntentSetupFlow();
 
 	const viewContext = useViewContext();
+	const registry = useRegistry();
 	const { navigateTo } = useDispatch( CORE_LOCATION );
 	const { activateModule } = useDispatch( CORE_MODULES );
 	const {
@@ -148,7 +150,15 @@ export default function SetupUsingProxyWithSignIn() {
 		// The intent flow skips the Key Metrics questions, so the dashboard
 		// should not redirect the user to them after setup.
 		if ( ! isIntentSetupFlow ) {
-			setHasSitePurposeAnswer( false );
+			// The site purpose answer is shared by the whole site, so an admin
+			// who reconnects, or a second admin, keeps the existing answer.
+			await registry.resolveSelect( CORE_USER ).getUserInputSettings();
+
+			const purpose = registry
+				.select( CORE_USER )
+				.getUserInputSetting( USER_INPUT_QUESTIONS_PURPOSE );
+
+			setHasSitePurposeAnswer( purpose.length > 0 );
 			shouldSaveInitialSetupSettings = true;
 		}
 
@@ -165,6 +175,7 @@ export default function SetupUsingProxyWithSignIn() {
 		activateModule,
 		connectAnalytics,
 		isIntentSetupFlow,
+		registry,
 		saveInitialSetupSettings,
 		setHasSitePurposeAnswer,
 		setIsAnalyticsSetupComplete,
