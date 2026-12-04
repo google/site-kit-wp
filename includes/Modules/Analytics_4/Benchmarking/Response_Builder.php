@@ -45,6 +45,16 @@ class Response_Builder {
 	);
 
 	/**
+	 * The reports the view can do without: the content report, which adds
+	 * the posts to the key factor cards, and the report of the posts' visits,
+	 * which orders the posts of each content marker. When they fail, the
+	 * response is built without them, rather than failing as a whole.
+	 *
+	 * @since n.e.x.t
+	 */
+	const OPTIONAL_REPORTS = array( 'content', 'postVisits' );
+
+	/**
 	 * Analytics 4 module instance.
 	 *
 	 * @since 1.190.0
@@ -90,11 +100,14 @@ class Response_Builder {
 	 * @since 1.190.0
 	 * @since 1.191.0 Returns `visits` in place of `visitors`, and each day's count as `visits`.
 	 * @since 1.192.0 `dailyTraffic` changed from the 395 days that end on the end date to the days of the selected period.
+	 * @since n.e.x.t Builds the response without a report of `OPTIONAL_REPORTS` that fails.
 	 *
 	 * @param string $start_date The start date, as `YYYY-MM-DD`.
 	 * @param string $end_date   The end date, as `YYYY-MM-DD`.
 	 * @return array|WP_Error {
-	 *     The assembled response, or the error a failed report returned.
+	 *     The assembled response, or the error a failed report returned. A
+	 *     failed report of `OPTIONAL_REPORTS` returns no error: the response is
+	 *     built without it.
 	 *
 	 *     @type array       $visits            Visit totals for the selected period and the one before it.
 	 *     @type array       $dailyTraffic      List of the days of the selected period, oldest first, each with `date` as `YYYY-MM-DD`, `visits`, and the bounds of its expected range as `expectedMin` and `expectedMax`: the band `Period_Baseline::get_daily_ranges()` fits for the period. The bounds are null on every day when `availability` has no band for the period: it has fewer than `Period_Baseline::get_min_band_history_days()` days of recorded traffic up to and including its last day, or the site has low traffic.
@@ -111,10 +124,12 @@ class Response_Builder {
 		$published_posts = $content_markers->get_published_posts( $start_date, $end_date );
 		$report_options  = new Report_Options( $start_date, $end_date );
 		$requests        = $this->get_report_requests( $report_options, Content_Markers::get_page_paths( $published_posts ) );
-		$reports         = $this->run_reports( $requests );
+		$reports         = $this->run_reports( array_diff_key( $requests, array_flip( self::OPTIONAL_REPORTS ) ) );
 		if ( is_wp_error( $reports ) ) {
 			return $reports;
 		}
+
+		$reports += $this->run_optional_reports( array_intersect_key( $requests, array_flip( self::OPTIONAL_REPORTS ) ) );
 
 		$daily_series    = $this->get_daily_series( $reports['dailyTraffic'], $requests['dailyTraffic']['startDate'], $end_date );
 		$period_baseline = Period_Baseline::from_daily_series( $daily_series );
@@ -412,6 +427,47 @@ class Response_Builder {
 
 			foreach ( array_keys( $chunk ) as $index => $request_key ) {
 				$reports[ $request_key ] = $this->get_report_rows( $batch_reports[ $index ] );
+			}
+		}
+
+		return $reports;
+	}
+
+	/**
+	 * Runs the reports of `OPTIONAL_REPORTS` in one batch call, and leaves out
+	 * the ones that fail.
+	 *
+	 * Analytics refuses a whole batch call when one of its reports fails,
+	 * such as a report of the posts' visits whose filter names too many
+	 * pages. So after a failed call of several reports, each of them runs in
+	 * a call of its own, and the ones that succeed keep their rows.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param array $requests The report request options, keyed by what each report is for, such as `postVisits`.
+	 * @return array Report rows, keyed like the requests, without the reports that failed.
+	 */
+	private function run_optional_reports( array $requests ) {
+		if ( empty( $requests ) ) {
+			return array();
+		}
+
+		$reports = $this->run_reports( $requests );
+		if ( ! is_wp_error( $reports ) ) {
+			return $reports;
+		}
+
+		if ( count( $requests ) === 1 ) {
+			return array();
+		}
+
+		$reports = array();
+
+		foreach ( $requests as $request_key => $request ) {
+			$report = $this->run_reports( array( $request_key => $request ) );
+
+			if ( ! is_wp_error( $report ) ) {
+				$reports += $report;
 			}
 		}
 

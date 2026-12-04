@@ -32,7 +32,7 @@ import { __ } from '@wordpress/i18n';
 import { Select, useSelect } from 'googlesitekit-data';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 
-export type MetricLabel = 'sales' | 'leads' | 'visitors';
+export type MetricLabel = 'sales' | 'leads' | 'visitors' | 'visits';
 
 interface TileZeroDataMessageProps {
 	metricLabel: MetricLabel;
@@ -66,6 +66,16 @@ const METRIC_LABELS = {
 		),
 		site: __(
 			'No data to display: your site hasn’t received any visitors yet',
+			'google-site-kit'
+		),
+	},
+	visits: {
+		page: __(
+			'No data to display: your page hasn’t received any visits yet',
+			'google-site-kit'
+		),
+		site: __(
+			'No data to display: your site hasn’t received any visits yet',
 			'google-site-kit'
 		),
 	},

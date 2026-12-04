@@ -110,7 +110,7 @@ const TypicalTrafficBreakdownColumn: FC<
 				</Typography>
 			) }
 			{ showRows && rows.length === 0 && (
-				<TileZeroDataMessage metricLabel="visitors" />
+				<TileZeroDataMessage metricLabel="visits" />
 			) }
 			{ showRows &&
 				rows.length > 0 &&

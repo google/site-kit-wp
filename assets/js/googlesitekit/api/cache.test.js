@@ -552,6 +552,43 @@ describe( 'googlesitekit.api.cache', () => {
 			);
 		} );
 
+		it( 'should delete the expired shared items the first time a page reads the shared storage', async () => {
+			const now = Math.round( Date.now() / 1000 );
+
+			localStorage.setItem( notificationKey, '{}' );
+			localStorage.setItem(
+				`${ STORAGE_KEY_PREFIX }${ sharedKey }`,
+				JSON.stringify( {
+					timestamp: now - 61,
+					ttl: 60,
+					value: 'expired',
+					isError: false,
+				} )
+			);
+			localStorage.setItem(
+				`${ STORAGE_KEY_PREFIX }${ otherSharedKey }`,
+				JSON.stringify( {
+					timestamp: now - 61,
+					ttl: 3600,
+					value: 'valid',
+					isError: false,
+				} )
+			);
+
+			// A new page starts without a storage picked.
+			setStorageOrder( [ 'sessionStorage', 'localStorage' ] );
+
+			expect(
+				await getItem( otherSharedKey, { shared: true } )
+			).toMatchObject( { cacheHit: true, value: 'valid' } );
+			expect( Object.keys( localStorage.__STORE__ ).sort() ).toEqual(
+				[
+					notificationKey,
+					`${ STORAGE_KEY_PREFIX }${ otherSharedKey }`,
+				].sort()
+			);
+		} );
+
 		describe( 'when reading localStorage throws', () => {
 			let localStorageDescriptor;
 

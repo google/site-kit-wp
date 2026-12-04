@@ -1,5 +1,5 @@
 /**
- * Placeholder traffic insight.
+ * Placeholder summary of the key factor cards.
  *
  * Site Kit by Google, Copyright 2026 Google LLC
  *
@@ -17,10 +17,14 @@
  */
 
 /**
- * The sentence the Traffic Overview panel shows above the visitor figures
- * until it reads the generated insight. It is the sentence of the design.
+ * The summary of the design under the key factor cards, for the stories of
+ * the Typical Traffic Overview panel, which show it in place of the driver of
+ * a generated insight. `**` pairs mark the names it highlights.
+ *
+ * The generated text comes from the insight service in the site's language,
+ * so this placeholder is not a translated string.
  *
  * @since n.e.x.t
  */
-export const PLACEHOLDER_TRAFFIC_INSIGHT =
-	'Your traffic is 8% higher than your typical range';
+export const PLACEHOLDER_KEY_FACTORS_INSIGHT =
+	'Referral traffic from **substack.com** is up most. Visits to **“Ice cream is good for your health”** are also up, mainly from the Search query **“healthy ice cream types”**';

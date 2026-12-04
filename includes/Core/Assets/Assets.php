@@ -16,6 +16,7 @@ use Google\Site_Kit\Context;
 use Google\Site_Kit\Core\Modules\Module_Sharing_Settings;
 use Google\Site_Kit\Core\Permissions\Permissions;
 use Google\Site_Kit\Core\Storage\Options;
+use Google\Site_Kit\Core\Util\BC_Functions;
 use Google\Site_Kit\Core\Util\Date;
 use Google\Site_Kit\Core\Util\Feature_Flags;
 use Google\Site_Kit\Core\Util\Plugin_Status;
@@ -72,6 +73,7 @@ final class Assets {
 	 *
 	 * @since 1.0.0
 	 * @since 1.37.0 Enqueues Block Editor assets.
+	 * @since n.e.x.t Deletes the shared items of the API cache on the screen after the user logs out.
 	 */
 	public function register() {
 		$register_callback = function () {
@@ -90,6 +92,15 @@ final class Assets {
 			},
 			10,
 			2
+		);
+
+		// The user who logs out can no longer use Site Kit, so this runs for
+		// every user.
+		add_action(
+			'login_head',
+			function () {
+				$this->print_shared_cache_cleanup_script();
+			}
 		);
 
 		// All other asset-related general logic should only be active when the
@@ -182,6 +193,33 @@ final class Assets {
 		};
 		add_action( 'wp_print_styles', $styles_print_callback );
 		add_action( 'admin_print_styles', $styles_print_callback );
+	}
+
+	/**
+	 * Prints a script that deletes the shared items of the API cache, on the
+	 * screen WordPress shows after the user logs out.
+	 *
+	 * The API cache keeps some items, such as the figures of the typical
+	 * traffic view, in `localStorage`, so every tab of a login session reads
+	 * them. `localStorage` keeps them after the session ends, and their keys
+	 * start with a hash of the session, so no later session reads them. The
+	 * script deletes them as soon as the session ends, as WordPress deletes
+	 * its own copies of unsaved posts on the same screen. It deletes only the
+	 * keys that `cache.js` writes for a shared item: `googlesitekit_`, a
+	 * version, a hash, then a key with `::` in it.
+	 *
+	 * @since n.e.x.t
+	 */
+	private function print_shared_cache_cleanup_script() {
+		// WordPress shows the screen after a logout with the same check.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( empty( $_GET['loggedout'] ) ) {
+			return;
+		}
+
+		BC_Functions::wp_print_inline_script_tag(
+			'(function(){try{var s=window.localStorage,p=/^googlesitekit_[^_]+_[^_]+_.*::/,i,k;for(i=s.length-1;i>=0;i--){k=s.key(i);if(k&&p.test(k)){s.removeItem(k);}}}catch(e){}})();'
+		);
 	}
 
 	/**

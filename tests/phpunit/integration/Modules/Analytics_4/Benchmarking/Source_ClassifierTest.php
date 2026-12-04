@@ -155,18 +155,25 @@ class Source_ClassifierTest extends TestCase {
 
 	public function data_campaigns() {
 		return array(
-			'a name with spaces' => array( 'Christmas 2025 Sale', 'Christmas 2025 Sale' ),
-			'a name with a year' => array( 'Summer 2024', 'Summer 2024' ),
-			'a single token'     => array( 'spring-sale', 'spring sale' ),
-			'a newsletter'       => array( 'Newsletter_October_2025', 'October 2025 newsletter' ),
-			'a placeholder'      => array( '(organic)', '' ),
-			'an ID'              => array( '20103244', '' ),
-			'a prefixed ID'      => array( 'wnc_376106', '' ),
-			'a personal label'   => array( 'Maria_20250417', '' ),
-			'a name with an ID'  => array( 'Vinte e seis Elena|120236364496010746', '' ),
-			'a code with a date' => array( 'getfluence-20230417', 'getfluence 20230417' ),
-			'a code with digits' => array( 'Merca20_102018', 'Merca20 102018' ),
-			'an adult name'      => array( 'hot_sex_promo', '' ),
+			'a name with spaces'                => array( 'Christmas 2025 Sale', 'Christmas 2025 Sale' ),
+			'a name with a year'                => array( 'Summer 2024', 'Summer 2024' ),
+			'a single token'                    => array( 'spring-sale', 'spring sale' ),
+			'a newsletter'                      => array( 'Newsletter_October_2025', 'October 2025 newsletter' ),
+			// The service names a newsletter by its whole month, in any order of
+			// its words.
+			'a newsletter with a short month'   => array( 'Newsletter_Oct_2025', 'October 2025 newsletter' ),
+			'a newsletter with its month first' => array( 'sept-2025-newsletter', 'September 2025 newsletter' ),
+			'a newsletter without a month'      => array( 'Newsletter_Spring_2025', 'Newsletter Spring 2025' ),
+			'a newsletter without a year'       => array( 'Newsletter_October', 'Newsletter October' ),
+			'a month and a year'                => array( 'Oct_2025_sale', 'Oct 2025 sale' ),
+			'a placeholder'                     => array( '(organic)', '' ),
+			'an ID'                             => array( '20103244', '' ),
+			'a prefixed ID'                     => array( 'wnc_376106', '' ),
+			'a personal label'                  => array( 'Maria_20250417', '' ),
+			'a name with an ID'                 => array( 'Vinte e seis Elena|120236364496010746', '' ),
+			'a code with a date'                => array( 'getfluence-20230417', 'getfluence 20230417' ),
+			'a code with digits'                => array( 'Merca20_102018', 'Merca20 102018' ),
+			'an adult name'                     => array( 'hot_sex_promo', '' ),
 		);
 	}
 }

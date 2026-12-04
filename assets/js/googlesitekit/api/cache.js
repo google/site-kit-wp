@@ -205,6 +205,9 @@ export async function getStorage() {
  * Without `localStorage`, a shared item goes where the rest of the cache does,
  * and without any storage, the cache keeps nothing.
  *
+ * The first time a page gets the storage, the expired shared items in
+ * `localStorage` are deleted, as `deleteExpiredSharedItems()` explains.
+ *
  * @since n.e.x.t
  * @private
  *
@@ -222,6 +225,17 @@ export async function getSharedStorage() {
 			? global.localStorage
 			: storage;
 
+	if ( sharedStorageBackend && sharedStorageBackend !== storage ) {
+		try {
+			deleteExpiredSharedItems( sharedStorageBackend );
+		} catch ( error ) {
+			global.console.warn(
+				'Encountered an unexpected storage error:',
+				error
+			);
+		}
+	}
+
 	return sharedStorageBackend;
 }
 
@@ -231,8 +245,10 @@ export async function getSharedStorage() {
  * The cache reads an item only while it is valid, but it never deletes one
  * that has expired. `sessionStorage` empties when its tab closes, while
  * `localStorage` keeps an item until something deletes it, so the cache
- * deletes the expired shared items each time it writes one. An item that
- * isn't valid JSON can't be read either, so it goes too.
+ * deletes the expired shared items the first time a page gets the shared
+ * storage, and each time it writes a shared item. An item that isn't valid
+ * JSON can't be read either, so it goes too. The screen WordPress shows after
+ * the user logs out deletes every shared item, valid or not.
  *
  * @since n.e.x.t
  * @private

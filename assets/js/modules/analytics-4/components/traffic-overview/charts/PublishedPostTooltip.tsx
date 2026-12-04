@@ -20,10 +20,12 @@
  * External dependencies
  */
 import { clamp } from 'lodash';
+import type { FocusEvent } from 'react';
 
 /**
  * WordPress dependencies
  */
+import { useInstanceId } from '@wordpress/compose';
 import {
 	forwardRef,
 	useCallback,
@@ -67,10 +69,23 @@ export interface PublishedPostTooltipGroup {
 	y: number;
 }
 
+export interface PublishedPostTooltipShowOptions {
+	/**
+	 * The dot the keyboard opened the tooltip from. The tooltip moves the
+	 * focus to its first post, and back to the dot when Escape closes it.
+	 * Without it, as when the pointer opens the tooltip, the focus stays
+	 * where it is.
+	 */
+	returnFocusTo?: HTMLButtonElement;
+}
+
 export interface PublishedPostTooltipHandle {
 	/** Opens the tooltip over the dot of a group of days with published posts. */
-	show: ( group: PublishedPostTooltipGroup ) => void;
-	/** Closes the tooltip after a short delay, unless the pointer moves onto it first. */
+	show: (
+		group: PublishedPostTooltipGroup,
+		options?: PublishedPostTooltipShowOptions
+	) => void;
+	/** Closes the tooltip after a short delay, unless the pointer or the focus moves onto it first. */
 	hide: () => void;
 }
 
@@ -90,8 +105,17 @@ const PublishedPostTooltip = forwardRef< PublishedPostTooltipHandle >(
 		// still points at the dot.
 		const [ shift, setShift ] = useState( 0 );
 
+		const headingID = useInstanceId(
+			PublishedPostTooltip,
+			'googlesitekit-traffic-overview__post-tooltip-heading'
+		) as string;
+
 		const tooltipRef = useRef< HTMLDivElement >( null );
 		const hideTimeoutRef = useRef< ReturnType< typeof setTimeout > >();
+		// The dot the keyboard opened the tooltip from, if it did.
+		const returnFocusToRef = useRef< HTMLButtonElement >();
+		// Whether the tooltip moves the focus into itself once it renders.
+		const shouldFocusRef = useRef( false );
 
 		const cancelHide = useCallback( () => {
 			clearTimeout( hideTimeoutRef.current );
@@ -108,14 +132,68 @@ const PublishedPostTooltip = forwardRef< PublishedPostTooltipHandle >(
 		useImperativeHandle(
 			ref,
 			() => ( {
-				show( nextGroup ) {
+				show( nextGroup, { returnFocusTo } = {} ) {
 					cancelHide();
+					returnFocusToRef.current = returnFocusTo;
+					shouldFocusRef.current = !! returnFocusTo;
 					setGroup( nextGroup );
 				},
 				hide,
 			} ),
 			[ cancelHide, hide ]
 		);
+
+		// A tooltip the keyboard opened gets the focus once it renders: its
+		// first post's link, or the tooltip itself when no post has a link.
+		useEffect( () => {
+			const tooltip = tooltipRef.current;
+
+			if ( ! group || ! tooltip || ! shouldFocusRef.current ) {
+				return;
+			}
+
+			shouldFocusRef.current = false;
+			(
+				tooltip.querySelector< HTMLAnchorElement >( 'a[href]' ) ??
+				tooltip
+			).focus();
+		}, [ group ] );
+
+		// Escape closes the tooltip, however it opened, and gives the focus
+		// back to its dot when the focus was in it.
+		useEffect( () => {
+			function handleKeyDown( event: KeyboardEvent ) {
+				if ( ! group || event.key !== 'Escape' ) {
+					return;
+				}
+
+				const hasFocus = !! tooltipRef.current?.contains(
+					global.document.activeElement
+				);
+
+				cancelHide();
+				setGroup( null );
+
+				if ( hasFocus ) {
+					returnFocusToRef.current?.focus();
+				}
+			}
+
+			global.document.addEventListener( 'keydown', handleKeyDown );
+
+			return () => {
+				global.document.removeEventListener( 'keydown', handleKeyDown );
+			};
+		}, [ group, cancelHide ] );
+
+		function handleBlur( event: FocusEvent< HTMLDivElement > ) {
+			// The focus that moves from one post to another keeps it open.
+			if (
+				! event.currentTarget.contains( event.relatedTarget as Node )
+			) {
+				hide();
+			}
+		}
 
 		// A close still pending when the chart goes away is dropped.
 		useEffect( () => cancelHide, [ cancelHide ] );
@@ -175,10 +253,19 @@ const PublishedPostTooltip = forwardRef< PublishedPostTooltipHandle >(
 				} }
 				onMouseEnter={ cancelHide }
 				onMouseLeave={ hide }
+				onFocus={ cancelHide }
+				onBlur={ handleBlur }
+				// A dialog that doesn't hold the focus: the keyboard can open
+				// it from a dot and leave it, as the pointer can.
+				role="dialog"
+				aria-labelledby={ headingID }
+				// The tooltip takes the focus itself when it has no link.
+				tabIndex={ -1 }
 			>
 				<div className="googlesitekit-traffic-overview__post-tooltip-card">
 					<Typography
 						as="p"
+						id={ headingID }
 						type={ TYPE_LABEL }
 						size={ SIZE_MEDIUM }
 						className="googlesitekit-traffic-overview__post-tooltip-heading"

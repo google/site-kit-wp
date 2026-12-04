@@ -196,6 +196,17 @@ function getInsightCacheKey( payload: string ): string {
 }
 
 /**
+ * The codes the datapoints answer a failure of the site's request to the Site
+ * Kit service with, rather than a failure of the service: WordPress's
+ * `http_request_failed` for a request that got no answer, such as one that
+ * timed out, and `request_failed` for an answer with a status other than 2xx
+ * and without a code of the service, such as a gateway's 502.
+ *
+ * @since n.e.x.t
+ */
+const SITE_REQUEST_ERROR_CODES = [ 'http_request_failed', 'request_failed' ];
+
+/**
  * Gets how long the store keeps a failed request for a generated insight, so
  * the widget doesn't ask again on every load for an insight the service
  * would refuse or fail again.
@@ -211,10 +222,14 @@ function getInsightCacheKey( payload: string ): string {
  *   only a reset of Site Kit fixes, and which clears the entry.
  * - A failed generation (`MODEL_UNAVAILABLE`, `MODEL_OUTPUT_INVALID`, or
  *   `INTERNAL`, which is also how the datapoints answer any other failure of
- *   the service or of the site's request to it) can succeed on a later try,
- *   but each try can cost a generation from the rate limit, which refills two
- *   an hour. It is kept for an hour, so a failure that repeats never empties
- *   the rate limit.
+ *   the service) can succeed on a later try, but each try can cost a
+ *   generation from the rate limit, which refills two an hour. It is kept for
+ *   an hour, so a failure that repeats never empties the rate limit.
+ * - A failure of the site's request to the service, such as a request that
+ *   timed out, is a 500 too, but without a code of the service. It isn't
+ *   kept, as `SITE_REQUEST_ERROR_CODES` explains: the next load can get past
+ *   it, and a request the service did get is answered from its cache or
+ *   joins the generation it started, at no cost.
  * - A refusal for permissions (`PERMISSION_DENIED`) is kept as for any
  *   generated insight, by `getFailureLifetime()`.
  *
@@ -239,12 +254,45 @@ function getInsightFailureLifetime( error: ErrorObject ): number | undefined {
 
 		case AI_INSIGHT_ERROR_CODES.MODEL_UNAVAILABLE:
 		case AI_INSIGHT_ERROR_CODES.MODEL_OUTPUT_INVALID:
-		case AI_INSIGHT_ERROR_CODES.INTERNAL:
 			return HOUR_IN_SECONDS;
+
+		case AI_INSIGHT_ERROR_CODES.INTERNAL:
+			return ! error.data?.reason &&
+				typeof error.code === 'string' &&
+				SITE_REQUEST_ERROR_CODES.includes( error.code )
+				? undefined
+				: HOUR_IN_SECONDS;
 
 		default:
 			return getFailureLifetime( error );
 	}
+}
+
+/**
+ * Checks whether a benchmarking response carries the request of a generated
+ * insight in another language than the current user's.
+ *
+ * The API cache keeps the response by its dates alone, while the response
+ * carries the request of the insight in the user's language, as the user's
+ * locale was when the response was built. After the user changes their
+ * language, a response the cache still keeps would ask for an insight in the
+ * old one.
+ *
+ * @since n.e.x.t
+ *
+ * @param {Object} response The decoded response.
+ * @return {boolean} Whether the response has an insight locale that isn't the user's locale. `false` when either is unknown.
+ */
+function isInsightInAnotherLocale(
+	response: DecodedBenchmarkingResponse
+): boolean {
+	const userLocale = global._googlesitekitLegacyData?.locale;
+
+	return (
+		!! response.insightLocale &&
+		!! userLocale &&
+		response.insightLocale !== userLocale
+	);
 }
 
 const fetchGetBenchmarkingDataStore = createFetchStore( {
@@ -253,28 +301,42 @@ const fetchGetBenchmarkingDataStore = createFetchStore( {
 		params: BenchmarkingDataParams,
 		{ cacheTTL = HOUR_IN_SECONDS }: { cacheTTL?: number } = {}
 	) => {
-		// Every tab of the login session shares the response, so a new tab
-		// doesn't build it again from the reports while it is valid.
-		const encodedResponse = await get(
+		const cacheKey = createCacheKey(
 			'modules',
 			MODULE_SLUG_ANALYTICS_4,
 			'benchmarking-data',
-			params,
-			{ cacheTTL, shared: true }
+			params
 		);
-		const decodedResponse = decodeBenchmarkingResponse( encodedResponse );
+
+		// Every tab of the login session shares the response, so a new tab
+		// doesn't build it again from the reports while it is valid.
+		async function getDecodedResponse() {
+			return decodeBenchmarkingResponse(
+				await get(
+					'modules',
+					MODULE_SLUG_ANALYTICS_4,
+					'benchmarking-data',
+					params,
+					{ cacheTTL, shared: true }
+				)
+			);
+		}
+
+		let decodedResponse = await getDecodedResponse();
+
+		// A response built for another language than the user's comes from
+		// the API cache, since a new one is built for the user's language.
+		// It is deleted, so the request is sent again, and its response
+		// replaces it in the cache.
+		if ( decodedResponse && isInsightInAnotherLocale( decodedResponse ) ) {
+			await deleteItem( cacheKey );
+			decodedResponse = await getDecodedResponse();
+		}
 
 		if ( ! decodedResponse ) {
 			// `get()` has already stored the encoded response in the API cache.
 			// Delete it from the cache, so a reload sends a new request.
-			await deleteItem(
-				createCacheKey(
-					'modules',
-					MODULE_SLUG_ANALYTICS_4,
-					'benchmarking-data',
-					params
-				)
-			);
+			await deleteItem( cacheKey );
 
 			throw {
 				code: 'benchmarking_decode_failed',

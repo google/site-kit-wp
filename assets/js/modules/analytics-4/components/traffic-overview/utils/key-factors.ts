@@ -67,19 +67,6 @@ export const KEY_FACTOR_ATTRIBUTE_TITLES: Record<
 	ASSISTANT: __( 'AI assistant', 'google-site-kit' ),
 };
 
-/**
- * The generated summary of the key factor cards the Traffic Overview panel
- * shows until it reads the summary from the generated insight. It is the
- * summary of the design, and `**` pairs mark the names it highlights.
- *
- * The generated text comes from the insight service in the site's language,
- * so this placeholder is not a translated string.
- *
- * @since n.e.x.t
- */
-export const PLACEHOLDER_KEY_FACTORS_INSIGHT =
-	'Referral traffic from **substack.com** is up most. Visits to **“Ice cream is good for your health”** are also up, mainly from the Search query **“healthy ice cream types”**';
-
 export interface KeyFactorsNoticeOptions {
 	/** Whether no channel changed notably: traffic was steady, or there are neither cards nor a summary. */
 	noChange: boolean;

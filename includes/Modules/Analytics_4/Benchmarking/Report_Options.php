@@ -46,6 +46,21 @@ class Report_Options {
 	const LAST_YEAR_OFFSET_DAYS = 364;
 
 	/**
+	 * The days the daily report reads before last year's compare period: a
+	 * week.
+	 *
+	 * `Period_Baseline` starts the site's history on the first day with
+	 * visits, since Analytics reports no visits for the days before it
+	 * measured the site. So a report that started on last year's compare
+	 * period would read a first day without visits as a day before the
+	 * history, and send no visits for last year. A week before it, a site with
+	 * visits on any day of the week has its history start before that day.
+	 *
+	 * @since n.e.x.t
+	 */
+	const LAST_YEAR_LEAD_IN_DAYS = 7;
+
+	/**
 	 * First day of the selected period, as `YYYY-MM-DD`.
 	 *
 	 * @since 1.190.0
@@ -114,25 +129,26 @@ class Report_Options {
 	 * The report covers the selected period, the compare period, and the same
 	 * two periods 52 weeks earlier, which the insight request sends as last
 	 * year's visits, from `LAST_YEAR_OFFSET_DAYS` days before the compare
-	 * period's first day. It also covers the reference of the band's first day,
-	 * which `Period_Baseline` fits on the up to 365 days that end 28 days
-	 * before that day, from `Period_Baseline::BAND_LOOKBACK_DAYS` days before
-	 * the selected period's first day. That makes `max( d + 392, 364 + 2d )`
-	 * days for a `d`-day period: 420 for 28 days, the first reach for a period
-	 * of up to 28 days and the second for a longer one.
+	 * period's first day, with the `LAST_YEAR_LEAD_IN_DAYS` days before them.
+	 * It also covers the reference of the band's first day, which
+	 * `Period_Baseline` fits on the up to 365 days that end 28 days before
+	 * that day, from `Period_Baseline::BAND_LOOKBACK_DAYS` days before the
+	 * selected period's first day. That makes `max( d + 392, 371 + 2d )` days
+	 * for a `d`-day period: 427 for 28 days, the first reach for a period of
+	 * up to 21 days and the second for a longer one.
 	 * `Response_Builder::build()` adds up the visits of each period from this
 	 * report, and returns the days of the selected period alone as
 	 * `dailyTraffic`.
 	 *
 	 * @since 1.190.0
 	 * @since 1.192.0 The report starts on the first day of the compare period, in place of the first of the 395 days that end on the last day of the selected period.
-	 * @since n.e.x.t The report counts `sessions` in place of `totalUsers`, and starts on the first day of last year's compare period or of the band's reference, whichever is earlier.
+	 * @since n.e.x.t The report counts `sessions` in place of `totalUsers`, and starts a week before last year's compare period or on the first day of the band's reference, whichever is earlier.
 	 *
 	 * @return array Report request options array.
 	 */
 	public function get_daily_series_options() {
 		$compare_range   = $this->get_compare_range();
-		$offset_days     = self::LAST_YEAR_OFFSET_DAYS;
+		$offset_days     = self::LAST_YEAR_OFFSET_DAYS + self::LAST_YEAR_LEAD_IN_DAYS;
 		$lookback_days   = Period_Baseline::BAND_LOOKBACK_DAYS;
 		$last_year_start = $this->create_date( $compare_range['startDate'] )->modify( "-{$offset_days} days" );
 		$band_start      = $this->create_date( $this->start_date )->modify( "-{$lookback_days} days" );

@@ -74,14 +74,18 @@ class Insight_PayloadTest extends TestCase {
 
 	/**
 	 * Signs a body for a user the way the payload is signed: a base64url
-	 * HMAC-SHA256 of the user ID, a dot and the body, keyed with the `auth` salt.
+	 * HMAC-SHA256 of the site's ID, a dot, the user ID, a dot and the body,
+	 * keyed with the `auth` salt.
 	 *
 	 * @param string $body    The base64url-encoded body.
 	 * @param int    $user_id The ID of the user.
+	 * @param int    $blog_id Optional. The ID of the site. Default is the current site.
 	 * @return string The signature.
 	 */
-	private function sign( $body, $user_id ) {
-		return $this->base64url_encode( hash_hmac( 'sha256', $user_id . '.' . $body, wp_salt( 'auth' ), true ) );
+	private function sign( $body, $user_id, $blog_id = null ) {
+		$blog_id = null === $blog_id ? get_current_blog_id() : $blog_id;
+
+		return $this->base64url_encode( hash_hmac( 'sha256', $blog_id . '.' . $user_id . '.' . $body, wp_salt( 'auth' ), true ) );
 	}
 
 	/**
@@ -90,12 +94,40 @@ class Insight_PayloadTest extends TestCase {
 	 *
 	 * @param mixed $data    The data to encode as JSON, or a string that is the decoded body itself.
 	 * @param int   $user_id Optional. The ID of the user. Default `USER_ID`.
+	 * @param int   $blog_id Optional. The ID of the site. Default is the current site.
 	 * @return string The payload.
 	 */
-	private function get_signed_payload( $data, $user_id = self::USER_ID ) {
+	private function get_signed_payload( $data, $user_id = self::USER_ID, $blog_id = null ) {
 		$body = $this->base64url_encode( is_string( $data ) ? $data : wp_json_encode( $data ) );
 
-		return $body . '.' . $this->sign( $body, $user_id );
+		return $body . '.' . $this->sign( $body, $user_id, $blog_id );
+	}
+
+	/**
+	 * Gets the data of a payload that expires a day from now.
+	 *
+	 * @param string $locale  Optional. The locale. Default `de_DE`.
+	 * @param array  $request Optional. The request. Default is the request of `get_request()`.
+	 * @return array The data, with `locale`, `request` and `expires`.
+	 */
+	private function get_payload_data( $locale = 'de_DE', $request = null ) {
+		return array(
+			'locale'  => $locale,
+			'request' => null === $request ? $this->get_request() : $request,
+			'expires' => time() + DAY_IN_SECONDS,
+		);
+	}
+
+	/**
+	 * Decodes the body of a payload.
+	 *
+	 * @param string $payload The payload.
+	 * @return mixed The decoded JSON of its body.
+	 */
+	private function decode_body( $payload ) {
+		list( $body ) = explode( '.', $payload );
+
+		return json_decode( base64_decode( strtr( $body, '-_', '+/' ) ), true );
 	}
 
 	public function test_encode__returns_a_payload_that_decode_reads_back_for_the_same_user() {
@@ -111,30 +143,27 @@ class Insight_PayloadTest extends TestCase {
 		);
 	}
 
-	public function test_encode__writes_the_request_as_base64url_json_signed_for_the_user() {
+	public function test_encode__writes_the_request_as_base64url_json_signed_for_the_user_on_the_site() {
+		$before  = time();
 		$payload = Insight_Payload::encode( $this->get_request(), 'de_DE_formal', self::USER_ID );
+		$after   = time();
 
 		$this->assertMatchesRegularExpression( '/\A[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\z/', $payload, 'The payload should be a base64url body and a base64url signature, joined by a dot, with no padding.' );
 
 		list( $body, $signature ) = explode( '.', $payload );
+		$data                     = $this->decode_body( $payload );
 
-		$this->assertSame(
-			array(
-				'locale'  => 'de_DE_formal',
-				'request' => $this->get_request(),
-			),
-			json_decode( base64_decode( strtr( $body, '-_', '+/' ) ), true ),
-			'The body should be the locale and the request, as JSON.'
-		);
-		$this->assertSame( $this->sign( $body, self::USER_ID ), $signature, 'The signature should be the HMAC-SHA256 of the user ID and the body, keyed with the `auth` salt.' );
+		$this->assertSame( array( 'locale', 'request', 'expires' ), array_keys( $data ), 'The body should be the locale, the request and the time the payload expires, as JSON.' );
+		$this->assertSame( 'de_DE_formal', $data['locale'], 'The body should have the locale.' );
+		$this->assertSame( $this->get_request(), $data['request'], 'The body should have the request.' );
+		$this->assertIsInt( $data['expires'], 'The payload should expire at a Unix time, in seconds.' );
+		$this->assertGreaterThanOrEqual( $before + Insight_Payload::LIFETIME, $data['expires'], 'The payload should expire `LIFETIME` seconds after it is built.' );
+		$this->assertLessThanOrEqual( $after + Insight_Payload::LIFETIME, $data['expires'], 'The payload should expire `LIFETIME` seconds after it is built.' );
+		$this->assertSame( $this->sign( $body, self::USER_ID ), $signature, 'The signature should be the HMAC-SHA256 of the site\'s ID, the user ID and the body, keyed with the `auth` salt.' );
 	}
 
-	public function test_encode__returns_the_same_payload_for_the_same_request() {
-		$this->assertSame(
-			Insight_Payload::encode( $this->get_request(), 'de_DE', self::USER_ID ),
-			Insight_Payload::encode( $this->get_request(), 'de_DE', self::USER_ID ),
-			'Encoding the same request for the same user twice should give the same payload.'
-		);
+	public function test_encode__keeps_a_payload_for_twice_as_long_as_the_browser_keeps_the_response() {
+		$this->assertSame( 2 * DAY_IN_SECONDS, Insight_Payload::LIFETIME, 'A payload should be valid for two days, twice the day the browser keeps the response that carries it.' );
 	}
 
 	public function test_encode__returns_null_for_a_request_json_cannot_encode() {
@@ -150,17 +179,47 @@ class Insight_PayloadTest extends TestCase {
 				'request' => $this->get_request(),
 				'locale'  => 'pt_BR',
 			),
-			Insight_Payload::decode(
-				$this->get_signed_payload(
-					array(
-						'locale'  => 'pt_BR',
-						'request' => $this->get_request(),
-					)
-				),
-				self::USER_ID
-			),
+			Insight_Payload::decode( $this->get_signed_payload( $this->get_payload_data( 'pt_BR' ) ), self::USER_ID ),
 			'A payload signed for the user should decode to its request and its locale.'
 		);
+	}
+
+	public function test_decode__returns_null_for_a_payload_that_has_expired() {
+		$data            = $this->get_payload_data();
+		$data['expires'] = time() - 1;
+
+		$this->assertNull( Insight_Payload::decode( $this->get_signed_payload( $data ), self::USER_ID ), 'A payload whose time has passed should not decode.' );
+	}
+
+	/**
+	 * @dataProvider data_invalid_expiry_times
+	 *
+	 * @param mixed $expires The time the payload expires, or `null` to leave it out.
+	 */
+	public function test_decode__returns_null_for_a_payload_without_a_valid_expiry_time( $expires ) {
+		$data = $this->get_payload_data();
+
+		if ( null === $expires ) {
+			unset( $data['expires'] );
+		} else {
+			$data['expires'] = $expires;
+		}
+
+		$this->assertNull( Insight_Payload::decode( $this->get_signed_payload( $data ), self::USER_ID ), 'A payload without a Unix time it expires at should not decode.' );
+	}
+
+	public function data_invalid_expiry_times() {
+		return array(
+			'no expiry'           => array( null ),
+			'a string'            => array( (string) ( time() + DAY_IN_SECONDS ) ),
+			'a number with a dot' => array( time() + DAY_IN_SECONDS + 0.5 ),
+		);
+	}
+
+	public function test_decode__returns_null_for_a_payload_built_on_another_site() {
+		$payload = $this->get_signed_payload( $this->get_payload_data(), self::USER_ID, get_current_blog_id() + 1 );
+
+		$this->assertNull( Insight_Payload::decode( $payload, self::USER_ID ), 'A payload signed on another site of the network, for the same user, should not decode.' );
 	}
 
 	public function test_decode__reads_a_body_with_the_characters_base64url_replaces() {
@@ -260,12 +319,7 @@ class Insight_PayloadTest extends TestCase {
 
 		$other_payload  = Insight_Payload::encode( $this->get_request(), 'en_US', self::USER_ID );
 		$changed_body   = $this->base64url_encode(
-			wp_json_encode(
-				array(
-					'locale'  => 'de_DE',
-					'request' => array_merge( $this->get_request(), array( 'days_in_period' => 7 ) ),
-				)
-			)
+			wp_json_encode( $this->get_payload_data( 'de_DE', array_merge( $this->get_request(), array( 'days_in_period' => 7 ) ) ) )
 		);
 		$flipped_letter = 'A' === $signature[0] ? 'B' : 'A';
 
@@ -322,16 +376,29 @@ class Insight_PayloadTest extends TestCase {
 			return $fields;
 		};
 
-		$data = function ( $request, $locale = 'de_DE' ) {
+		$expires = time() + DAY_IN_SECONDS;
+
+		$data = function ( $request, $locale = 'de_DE' ) use ( $expires ) {
 			return array(
 				'locale'  => $locale,
 				'request' => $request,
+				'expires' => $expires,
 			);
 		};
 
 		return array(
-			'no locale'                          => array( array( 'request' => $request ) ),
-			'no request'                         => array( array( 'locale' => 'de_DE' ) ),
+			'no locale'                          => array(
+				array(
+					'request' => $request,
+					'expires' => $expires,
+				),
+			),
+			'no request'                         => array(
+				array(
+					'locale'  => 'de_DE',
+					'expires' => $expires,
+				),
+			),
 			'a locale that is not a string'      => array( $data( $request, 5 ) ),
 			'a null locale'                      => array( $data( $request, null ) ),
 			'a request that is not an object'    => array( $data( 'request' ) ),
@@ -345,7 +412,7 @@ class Insight_PayloadTest extends TestCase {
 			'no current_period visits'           => array( $data( $with( $request, 'visits', $without( $request['visits'], 'current_period' ) ) ) ),
 			'no previous_period visits'          => array( $data( $with( $request, 'visits', $without( $request['visits'], 'previous_period' ) ) ) ),
 			'a null current_period'              => array( $data( $with( $request, 'visits', $with( $request['visits'], 'current_period', null ) ) ) ),
-			'a top-level list instead of object' => array( array( 'de_DE', $request ) ),
+			'a top-level list instead of object' => array( array( 'de_DE', $request, $expires ) ),
 		);
 	}
 }
