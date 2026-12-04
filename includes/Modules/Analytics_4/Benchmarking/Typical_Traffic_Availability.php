@@ -44,9 +44,12 @@ use DateTimeZone;
  *   insight, however long its history: the line alone shows, with a notice
  *   that says why. At a few visits a day, the band is so wide that it holds
  *   almost any number of visits, and a card can name a change of a handful of
- *   visits. Time fixes a short history, but not a low volume. The service's
- *   rules have no such state, and the threshold is provisional until product
- *   decides it (D12 of the scenarios doc).
+ *   visits. Time fixes a short history, but not a low volume. Traffic is low
+ *   only when it was low in the period before the period too, so a site
+ *   whose traffic has just dropped, such as one that lost its tag, keeps the
+ *   band that shows the drop. The service's rules have no such state, and
+ *   the threshold is provisional until product decides it (D12 of the
+ *   scenarios doc).
  *
  * @since n.e.x.t
  * @access private
@@ -55,8 +58,8 @@ use DateTimeZone;
 class Typical_Traffic_Availability {
 
 	/**
-	 * The visits a day under which every day of the period must stay for the
-	 * site to have low traffic.
+	 * The visits a day under which every day of the period, and of the period
+	 * before it, must stay for the site to have low traffic.
 	 *
 	 * @since n.e.x.t
 	 */
@@ -88,7 +91,7 @@ class Typical_Traffic_Availability {
 	 *     @type bool        $performance_insight_available Whether the insight's analysis shows: with the band and the request.
 	 *     @type bool        $last_year_available           Whether last year's two windows are in the history, so the band can mention the season.
 	 *     @type bool        $range_too_long                Whether the period is longer than 364 days, too long for the insight, which the service caps at 364 days. The service's rules don't have it.
-	 *     @type bool        $low_traffic                   Whether the site has too little traffic for the band, the key factor cards and the insight: under 3 visits on every day of the period. The service's rules don't have it.
+	 *     @type bool        $low_traffic                   Whether the site has too little traffic for the band, the key factor cards and the insight: under 3 visits on every day of the period and of the period before it. The service's rules don't have it.
 	 * }
 	 */
 	public static function get( Period_Baseline $period_baseline, $end_date, $period_days ) {
@@ -132,10 +135,11 @@ class Typical_Traffic_Availability {
 	 * Checks whether a site has too little traffic for the band, the key factor
 	 * cards and the insight.
 	 *
-	 * Every day of the period in the site's history must have fewer than
-	 * `LOW_TRAFFIC_VISITS_PER_DAY` visits. A site without history up to the
-	 * period's last day has no traffic to measure, so the parts it waits for
-	 * say so instead.
+	 * Every day of the period, and of the period before it, in the site's
+	 * history must have fewer than `LOW_TRAFFIC_VISITS_PER_DAY` visits. A
+	 * period of low traffic after one with more is a drop, which the band
+	 * shows, not low traffic. A site without history up to the period's last
+	 * day has no traffic to measure, so the parts it waits for say so instead.
 	 *
 	 * @since n.e.x.t
 	 *
@@ -145,7 +149,9 @@ class Typical_Traffic_Availability {
 	 * @return bool True when the site has low traffic, false otherwise.
 	 */
 	private static function is_low_traffic( Period_Baseline $period_baseline, $end_date, $period_days ) {
-		$most_daily_visits = $period_baseline->get_most_daily_visits( $end_date, $period_days );
+		// The period and the period before it are the `2d` days that end on
+		// the period's last day.
+		$most_daily_visits = $period_baseline->get_most_daily_visits( $end_date, 2 * $period_days );
 		if ( null === $most_daily_visits ) {
 			return false;
 		}
