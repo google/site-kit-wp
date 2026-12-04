@@ -20,7 +20,13 @@
  * Internal dependencies
  */
 import { Registry } from '@/js/googlesitekit-data';
-import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
+import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
+import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
+import {
+	EDIT_SCOPE,
+	MODULES_ANALYTICS_4,
+} from '@/js/modules/analytics-4/datastore/constants';
 import { EXPRESS_SETUP_SCOPES } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/constants';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
 import {
@@ -44,6 +50,7 @@ import {
 	provideModules,
 	provideSiteInfo,
 	provideUserAuthentication,
+	provideUserCapabilities,
 	render,
 	waitFor,
 } from '@tests/js/test-utils';
@@ -102,6 +109,12 @@ const PROPERTY_ID = '123456';
 const createCustomDimensionEndpoint = new RegExp(
 	'^/google-site-kit/v1/modules/analytics-4/data/create-custom-dimension'
 );
+const customDimensionsEndpoint = new RegExp(
+	'^/google-site-kit/v1/modules/analytics-4/data/custom-dimensions'
+);
+const checkAccessEndpoint = new RegExp(
+	'^/google-site-kit/v1/core/modules/data/check-access'
+);
 
 const dashboardURL =
 	'http://example.com/wp-admin/admin.php?page=googlesitekit-dashboard';
@@ -158,7 +171,7 @@ describe( 'SetupCTASurvey', () => {
 	beforeEach( () => {
 		registry = createTestRegistry() as Registry;
 		provideUserAuthentication( registry, {
-			grantedScopes: EXPRESS_SETUP_SCOPES,
+			grantedScopes: [ ...EXPRESS_SETUP_SCOPES, EDIT_SCOPE ],
 		} );
 
 		const moduleData = [
@@ -166,6 +179,11 @@ describe( 'SetupCTASurvey', () => {
 				slug: MODULE_SLUG_READER_REVENUE_MANAGER,
 				active: true,
 				connected: false,
+			},
+			{
+				slug: MODULE_SLUG_ANALYTICS_4,
+				active: true,
+				connected: true,
 			},
 		];
 
@@ -189,9 +207,20 @@ describe( 'SetupCTASurvey', () => {
 			availableCustomDimensions: [],
 		} );
 
-		// The setup is shown once the survey custom dimensions exist.
+		// The setup is shown once the user has access to the Analytics
+		// property and the survey custom dimensions exist.
+		providePropertyAccess( true );
 		providePropertyDimensions( SURVEY_CUSTOM_DIMENSIONS );
 	} );
+
+	function providePropertyAccess( access: boolean ) {
+		registry
+			.dispatch( CORE_MODULES )
+			.receiveCheckModuleAccess(
+				{ access },
+				{ slug: MODULE_SLUG_ANALYTICS_4 }
+			);
+	}
 
 	function providePropertyDimensions( dimensions: string[] ) {
 		registry
@@ -212,6 +241,225 @@ describe( 'SetupCTASurvey', () => {
 			container.querySelector( '.googlesitekit-rrm-express-setup__error' )
 		).not.toBeInTheDocument();
 	}
+
+	function expectErrorScreen( container: Element ) {
+		expect(
+			container.querySelector( '.googlesitekit-rrm-express-setup__error' )
+		).toBeInTheDocument();
+		expect(
+			container.querySelector( '.googlesitekit-stepper' )
+		).not.toBeInTheDocument();
+		expect(
+			container.querySelector( '.mdc-linear-progress' )
+		).not.toBeInTheDocument();
+	}
+
+	describe( 'Analytics gate', () => {
+		beforeEach( () => {
+			global.location.href =
+				'http://example.com/?cta=survey&step=connect-publication';
+		} );
+
+		function provideAnalyticsModule( active: boolean, connected: boolean ) {
+			provideModules( registry, [
+				{
+					slug: MODULE_SLUG_READER_REVENUE_MANAGER,
+					active: true,
+					connected: false,
+				},
+				{ slug: MODULE_SLUG_ANALYTICS_4, active, connected },
+			] );
+		}
+
+		it( 'should show the Analytics required screen when Analytics is not connected, without checking access or requesting scopes', async () => {
+			provideAnalyticsModule( false, false );
+			provideUserAuthentication( registry, { grantedScopes: [] } );
+			provideUserCapabilities( registry );
+
+			const { container, getByRole, getByText, waitForRegistry } = render(
+				<SetupCTASurvey />,
+				{ registry }
+			);
+
+			await waitForRegistry();
+
+			expectErrorScreen( container );
+			expect(
+				getByText( 'We couldn’t set up your survey' )
+			).toBeInTheDocument();
+			expect(
+				getByText( 'Google Analytics is required to set up a survey' )
+			).toBeInTheDocument();
+			expect(
+				getByText(
+					'Survey responses are recorded in Google Analytics. Connect Google Analytics to continue.'
+				)
+			).toBeInTheDocument();
+			expect(
+				getByRole( 'button', { name: 'Connect Analytics' } )
+			).toBeInTheDocument();
+
+			expect( fetchMock ).not.toHaveFetched( checkAccessEndpoint );
+			expect( fetchMock ).not.toHaveFetched( customDimensionsEndpoint );
+			expect(
+				registry.select( CORE_USER ).getPermissionScopeError()
+			).toBeNull();
+		} );
+
+		it( 'should start Analytics activation from the "Connect Analytics" button', async () => {
+			provideAnalyticsModule( false, false );
+			provideUserCapabilities( registry );
+
+			const moduleActivationEndpoint = new RegExp(
+				'^/google-site-kit/v1/core/modules/data/activation'
+			);
+
+			fetchMock.postOnce(
+				moduleActivationEndpoint,
+				new Promise( () => {} )
+			);
+
+			const { getByRole, waitForRegistry } = render( <SetupCTASurvey />, {
+				registry,
+			} );
+
+			await waitForRegistry();
+
+			fireEvent.click(
+				getByRole( 'button', { name: 'Connect Analytics' } )
+			);
+
+			await waitFor( () => {
+				expect( fetchMock ).toHaveFetched( moduleActivationEndpoint );
+			} );
+		} );
+
+		it( 'should show the insufficient permissions screen when the user has no access to the property, without requesting scopes', async () => {
+			providePropertyAccess( false );
+			providePropertyDimensions( [] );
+			provideUserAuthentication( registry, { grantedScopes: [] } );
+
+			const { container, getByRole, getByText, waitForRegistry } = render(
+				<SetupCTASurvey />,
+				{ registry }
+			);
+
+			await waitForRegistry();
+
+			expectErrorScreen( container );
+			expect(
+				getByText( 'We couldn’t set up your survey' )
+			).toBeInTheDocument();
+			expect(
+				getByText(
+					'We were unable to configure your Google Analytics account settings for your survey due to insufficient permissions'
+				)
+			).toBeInTheDocument();
+
+			fireEvent.click(
+				getByRole( 'button', { name: 'Return to dashboard' } )
+			);
+
+			expect( global.location.assign ).toHaveBeenCalledWith(
+				dashboardURL
+			);
+			expect(
+				registry.select( CORE_USER ).getPermissionScopeError()
+			).toBeNull();
+			expect( fetchMock ).not.toHaveFetched(
+				createCustomDimensionEndpoint
+			);
+		} );
+
+		it( 'should show the error screen when the access check fails', async () => {
+			// Clears the access provided in the outer `beforeEach()`, so the
+			// check is requested.
+			registry
+				.dispatch( CORE_MODULES )
+				.receiveCheckModuleAccess(
+					{ access: undefined },
+					{ slug: MODULE_SLUG_ANALYTICS_4 }
+				);
+
+			fetchMock.post( checkAccessEndpoint, {
+				body: {
+					code: 'internal_server_error',
+					message: 'Internal server error',
+					data: { status: 500 },
+				},
+				status: 500,
+			} );
+
+			const { container, getByText } = render( <SetupCTASurvey />, {
+				registry,
+			} );
+
+			await waitFor( () => {
+				expect(
+					getByText( /Internal server error/ )
+				).toBeInTheDocument();
+			} );
+
+			expect( console ).toHaveErrored();
+			expectErrorScreen( container );
+			expect(
+				registry.select( CORE_USER ).getPermissionScopeError()
+			).toBeNull();
+		} );
+
+		it( 'should request the edit scope with the express setup scopes when a dimension is missing', async () => {
+			provideUserAuthentication( registry, { grantedScopes: [] } );
+			providePropertyDimensions( [ 'survey_question' ] );
+
+			const { container, waitForRegistry } = render( <SetupCTASurvey />, {
+				registry,
+			} );
+
+			await waitForRegistry();
+
+			expectOnlyProgressBar( container );
+			expect(
+				registry.select( CORE_USER ).getPermissionScopeError()?.data
+					?.scopes
+			).toEqual( [ ...EXPRESS_SETUP_SCOPES, EDIT_SCOPE ] );
+		} );
+
+		it( 'should not request the edit scope when all the survey dimensions exist', async () => {
+			provideUserAuthentication( registry, { grantedScopes: [] } );
+
+			const { waitForRegistry } = render( <SetupCTASurvey />, {
+				registry,
+			} );
+
+			await waitForRegistry();
+
+			expect(
+				registry.select( CORE_USER ).getPermissionScopeError()?.data
+					?.scopes
+			).toEqual( EXPRESS_SETUP_SCOPES );
+		} );
+
+		it( 'should not request any scope when the edit scope is already granted', async () => {
+			providePropertyDimensions( [ 'survey_question' ] );
+
+			// Holds the creation open, so the progress bar stays.
+			fetchMock.post(
+				createCustomDimensionEndpoint,
+				new Promise( () => {} )
+			);
+
+			const { waitForRegistry } = render( <SetupCTASurvey />, {
+				registry,
+			} );
+
+			await waitForRegistry();
+
+			expect(
+				registry.select( CORE_USER ).getPermissionScopeError()
+			).toBeNull();
+			expect( fetchMock ).toHaveFetched( createCustomDimensionEndpoint );
+		} );
+	} );
 
 	describe( 'survey custom dimensions', () => {
 		beforeEach( () => {

@@ -31,7 +31,12 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
 /**
  * Internal dependencies
  */
-import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
+import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
+import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
+import {
+	EDIT_SCOPE,
+	MODULES_ANALYTICS_4,
+} from '@/js/modules/analytics-4/datastore/constants';
 import {
 	publicationPoliciesStep,
 	publicationSetupStep,
@@ -60,6 +65,7 @@ import {
 	provideModules,
 	provideSiteInfo,
 	provideUserAuthentication,
+	provideUserCapabilities,
 	provideUserInfo,
 } from '@tests/js/utils';
 import WithRegistrySetup from '@tests/js/WithRegistrySetup';
@@ -99,19 +105,41 @@ const BASE_QUERY = {
 	cta: EXPRESS_SETUP_CTAS.SURVEY,
 };
 
-function setupBaseRegistry( registry: WPDataRegistry ) {
+function provideAnalyticsModule(
+	registry: WPDataRegistry,
+	{ active, connected }: { active: boolean; connected: boolean }
+) {
 	provideModules( registry, [
 		{
 			slug: MODULE_SLUG_READER_REVENUE_MANAGER,
 			active: true,
 			connected: true,
 		},
+		{
+			slug: MODULE_SLUG_ANALYTICS_4,
+			active,
+			connected,
+		},
 	] );
+}
+
+function setupBaseRegistry( registry: WPDataRegistry ) {
+	// The setup is shown once Analytics is connected and the user has access
+	// to its property.
+	provideAnalyticsModule( registry, { active: true, connected: true } );
+	registry
+		.dispatch( CORE_MODULES )
+		.receiveCheckModuleAccess(
+			{ access: true },
+			{ slug: MODULE_SLUG_ANALYTICS_4 }
+		);
 	provideModuleRegistrations( registry );
 	provideSiteInfo( registry );
 	provideUserInfo( registry );
+	// The edit scope is granted, so a missing survey dimension is created
+	// without a request for it.
 	provideUserAuthentication( registry, {
-		grantedScopes: EXPRESS_SETUP_SCOPES,
+		grantedScopes: [ ...EXPRESS_SETUP_SCOPES, EDIT_SCOPE ],
 	} );
 	providePublications( registry, publications );
 
@@ -310,6 +338,24 @@ InsufficientPermissionsError.args = {
 	},
 };
 InsufficientPermissionsError.scenario = {
+	readySelector: '.googlesitekit-rrm-express-setup__error',
+};
+
+export const AnalyticsNotConnected = Template.bind( {} ) as Story;
+AnalyticsNotConnected.storyName = 'Analytics Not Connected';
+AnalyticsNotConnected.parameters = {
+	query: {
+		...BASE_QUERY,
+		step: publicationSetupStep.slug,
+	},
+};
+AnalyticsNotConnected.args = {
+	setupRegistry: ( registry: WPDataRegistry ) => {
+		provideUserCapabilities( registry );
+		provideAnalyticsModule( registry, { active: false, connected: false } );
+	},
+};
+AnalyticsNotConnected.scenario = {
 	readySelector: '.googlesitekit-rrm-express-setup__error',
 };
 
