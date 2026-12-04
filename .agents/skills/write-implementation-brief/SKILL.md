@@ -45,7 +45,7 @@ tester can see by using the feature. The mechanism that produces that behavior i
 specify, so expect to add detail the criteria do not carry. Everything in the brief must serve a
 criterion, and the brief may not add behavior a user or a tester would notice that no criterion
 asks for.
-The context doc items of Step 4 are the one exception. They keep the docs true for the next agent, who reads them before it changes the code.
+The context doc checkboxes of Step 4 are the one exception. They keep the docs true for the next agent, which reads the docs before it changes the code.
 
 **Stop and ask the user** if the acceptance criteria are missing, ambiguous, or contradict each
 other. A brief written over guessed criteria is worse than no brief. Writing the criteria is a
@@ -96,7 +96,7 @@ Read **only** what the issue touches, using the scope map in `.agents/skills/imp
 brief should not restate those conventions — it should be written so that following it produces
 conforming code.
 
-Then judge each of those docs against the change, by *Context docs the change makes out of date* in that Step 3. Give each doc the change makes out of date its own checkbox, last in the brief. The checkbox names the doc and what changes in it, such as an example to update or a new API to describe. Add it also where the acceptance criteria name no doc, because this item tells the implementer and the reviewer which docs to fix. A change that needs a new doc gets an item that names the new file and the system it covers. A change that leaves each doc true gets no doc item.
+Then judge each of those docs against the change, by *Context docs the change makes out of date* in that Step 3. Give each doc the change makes out of date its own checkbox, last in the brief. The checkbox names the doc and what changes in it, such as an example to update or a new API to describe. Add it also where the acceptance criteria name no doc. A change that needs a new doc gets a checkbox that names the new file and the system it covers. A change that leaves each doc true gets no doc checkbox.
 
 ## Referencing another issue — always ask for the number
 
@@ -366,7 +366,7 @@ reply to the user — not in the issue:
   asks. Produce the text — or update the local issue file you were given — and let them place it.
 - **Don't expand scope.** If a change looks necessary but no acceptance criterion covers it,
   raise it in Step 7 instead of adding it silently.
-- **Context doc items are in scope.** Give each doc the change makes out of date its item, also where no criterion names it (Step 4).
+- **Context doc checkboxes are in scope.** Give each out-of-date doc its checkbox, also where no criterion names the doc (Step 4).
 - **No indirect issue references.** Every cross-reference is a real GitHub number you asked the
   user for, never a design-doc position, a relative pointer or a placeholder.
 - **No plain-text line numbers.** Every pointer into the code is a GitHub permalink pinned to a

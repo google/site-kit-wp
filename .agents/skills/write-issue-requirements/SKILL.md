@@ -276,7 +276,7 @@ who will click through the site, and the reviewer checking that nothing is missi
 does not need to know how the code works, so each criterion states something they can observe by
 using the feature: what the user does, what the plugin then does, and what the result contains.
 
-**One criterion for the context docs.** Step 3 can find a context doc that the change makes out of date, or a system that needs a new doc. Then add one criterion that says so, such as `* The context docs match the change.` Leave out which lines change and how, because the Implementation Brief names them. This is the one criterion a tester does not check by using the plugin. It stays because agents read these docs before they change the code, so a stale doc misleads the agent of every later issue.
+**One criterion for the context docs.** Step 3 can find a doc the change makes out of date, or a system that needs a doc. Then add one criterion that says so, such as `* The context docs match the change.` Leave out which lines change and how, because the Implementation Brief names them. This is the one criterion a tester does not check by using the plugin. It stays because agents read these docs before they change the code. An out-of-date doc misleads the agent that works on each later issue.
 
 **Keep the mechanism out.** Which class holds the logic, that one delegated listener serves every
 click, that a lookup table drives the matching, which browser API parses the URL — that is the

@@ -73,7 +73,7 @@ Grade the change against `review-checklist.md`:
 - **Requirements adherence** (§1) — the primary check. Walk each **Acceptance criterion** and
   each **Implementation Brief** checkbox from the linked issue (Step 2) and confirm the diff
   actually implements it; call out anything missing, incomplete, or contradicting the brief.
-  Confirm every **Test Coverage** item exists as a real test. Skip only if no issue is linked.
+  Confirm every **Test Coverage** item exists as a real test. If no issue is linked, skip §1 except the context doc check.
 - **Convention adherence** (§2) — check only the areas the change actually touches; cite the
   context file + section for every deviation.
 - **Code quality** (§3) — correctness, security, performance, documentation, accessibility.
@@ -105,7 +105,7 @@ Brief** checkbox, state ✅ met / ⚠️ partial / ❌ missing, with the `file:l
 
 #### Context Docs
 
-Name each context doc the PR leaves out of date (`review-checklist.md` §1). Give the line the change makes untrue, or what it adds that the doc lacks. Name them also when no issue is linked, because a stale doc misleads the next agent either way.
+Name each context doc the PR leaves out of date (`review-checklist.md` §1). Give the line the change makes untrue, or what it adds that the doc lacks. Name them also when no issue is linked, because an out-of-date doc misleads the next agent either way.
 
 ---
 
