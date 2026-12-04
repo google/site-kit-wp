@@ -159,13 +159,11 @@ const StepSignupForm: FC< SetupStepProps > = ( { onComplete, onGoBack } ) => {
 			createCTAParams
 		);
 
-		if ( createError ) {
-			setIsSubmitting( false );
-			return;
-		}
-
 		setIsSubmitting( false );
-		onComplete();
+
+		if ( ! createError ) {
+			onComplete();
+		}
 	}, [ createCTAParams, createExpressSetupCTA, onComplete, submitChanges ] );
 
 	const onSubmit = useCallback(
@@ -234,8 +232,8 @@ const StepSignupForm: FC< SetupStepProps > = ( { onComplete, onGoBack } ) => {
 								<FormText />
 							</div>
 							<div className="googlesitekit-rrm-express-setup-step__cta-setup-fields-secondary">
-								<CTAsPlacementFormSection />
 								<CTASettings />
+								<CTAsPlacementFormSection />
 							</div>
 						</div>
 

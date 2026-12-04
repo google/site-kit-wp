@@ -231,6 +231,44 @@ export function getDefaultSurveyText(): string {
 }
 
 /**
+ * Gets the answer labels of a survey form entry.
+ *
+ * A predefined question with chosen answers shows only those answers.
+ *
+ * @since n.e.x.t
+ *
+ * @param  entry   Survey form entry.
+ * @param  catalog Survey question catalog.
+ * @return {Array.<string>} Answer labels.
+ */
+export function getQuestionAnswerLabels(
+	entry: IdentifiedSurveyQuestion,
+	catalog: CatalogQuestion[] = []
+): string[] {
+	const { customQuestion, presetQuestion } = entry.question;
+
+	if ( customQuestion ) {
+		return getCustomQuestionAnswers( customQuestion ).map(
+			( { label } ) => label
+		);
+	}
+
+	const catalogQuestion = catalog.find(
+		( { id } ) => id === presetQuestion?.questionId
+	);
+
+	if ( ! catalogQuestion ) {
+		return [];
+	}
+
+	const answerIDs = presetQuestion?.answerIds?.map( String );
+
+	return getCatalogQuestionAnswers( catalogQuestion )
+		.filter( ( { id } ) => ! answerIDs || answerIDs.includes( id ) )
+		.map( ( { label } ) => label );
+}
+
+/**
  * Gets the survey configuration of the selected questions and survey text.
  *
  * @since n.e.x.t
