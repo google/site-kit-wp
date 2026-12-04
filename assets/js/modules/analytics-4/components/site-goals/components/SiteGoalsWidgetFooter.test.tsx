@@ -114,7 +114,7 @@ describe( 'SiteGoalsWidgetFooter', () => {
 		}
 	);
 
-	it( 'should open the "Help us improve" menu with the `top-end` placement when there is no insight, so the feedback prompt is the only item in the footer', async () => {
+	it( 'should open the "Help us improve" menu with the `top-end` placement when there is no insight, so the feedback prompt is the only item in the footer, even while the prompt has no height', async () => {
 		global.innerWidth = 768;
 
 		const registry = createTestRegistry();
@@ -151,7 +151,7 @@ describe( 'SiteGoalsWidgetFooter', () => {
 				'.googlesitekit-feedback-prompt'
 			) as Element,
 			'getBoundingClientRect'
-		).mockReturnValue( { top: 30, bottom: 62 } as DOMRect );
+		).mockReturnValue( { top: 0, bottom: 0 } as DOMRect );
 
 		act( () => {
 			simulateResize( footer );

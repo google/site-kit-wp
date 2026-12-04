@@ -65,15 +65,17 @@ const SiteGoalsWidgetFooter: FC< SiteGoalsWidgetFooterProps > = ( {
 		const observer = new ResizeObserver( () => {
 			// The prompt is the footer's last child. While there is no AI
 			// disclosure line (the insight is loading or there is none), it is
-			// also the first one, so it never counts as wrapped. The items are
-			// centered on a shared line, so only a prompt that starts below the
-			// disclosure line's bottom has wrapped, however tall that line is.
+			// the only child, so there is nothing for it to wrap below. With
+			// both, the items are centered on a shared line, so only a prompt
+			// that starts below the disclosure line's bottom has wrapped,
+			// however tall that line is.
 			const items = Array.from( footer.children, ( child ) =>
 				child.getBoundingClientRect()
 			);
 
 			setIsPromptWrapped(
-				items[ items.length - 1 ].top >= items[ 0 ].bottom
+				items.length > 1 &&
+					items[ items.length - 1 ].top >= items[ 0 ].bottom
 			);
 		} );
 		observer.observe( footer );
