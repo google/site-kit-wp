@@ -135,8 +135,12 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 				getURL: ( select ) => {
 					const accountID =
 						select( MODULES_TAGMANAGER ).getAccountID();
+					// A site in AMP Standard mode only has an AMP container.
 					const internalContainerID =
-						select( MODULES_TAGMANAGER ).getInternalContainerID();
+						select( MODULES_TAGMANAGER ).getInternalContainerID() ||
+						select(
+							MODULES_TAGMANAGER
+						).getInternalAMPContainerID();
 
 					if ( ! accountID || ! internalContainerID ) {
 						return undefined;
