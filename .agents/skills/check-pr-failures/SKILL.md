@@ -7,7 +7,7 @@ description: >
   check or watch a PR's checks, or to work through test failures on a pull request (e.g.
   "why is CI failing on #12345", "check the failures on my PR", "/check-pr-failures 12345").
 argument-hint: "[pr-number]"
-allowed-tools: Bash, Read, Grep, Glob, Edit, Write
+allowed-tools: Read Grep Glob Edit Write Bash(gh pr checks *) Bash(gh pr view *) Bash(gh pr list *) Bash(gh run list *) Bash(gh run view *) Bash(gh api --method GET *) Bash(gh issue list *) Bash(git fetch *) Bash(git merge-base *) Bash(git merge *) Bash(git add *) Bash(git rm *) Bash(git commit *) Bash(sleep *) Bash(npm run build:test *) Bash(npm run test:e2e *) Bash(npm run test:visualtest *) Bash(VRT_BUILD=1 npm run test:visualtest *) Bash(VRT=1 npm run build:storybook *) Bash(tests/vrt/bin/vrt test *) Bash(tests/vrt/bin/vrt report *) Bash(tests/vrt/bin/vrt ui *) Bash(./tests/vrt/bin/vrt test *) Bash(./tests/vrt/bin/vrt report *) Bash(./tests/vrt/bin/vrt ui *) Bash(VRT_* npm run test:visualtest) Bash(VRT_* npm run test:visualtest *) Bash(VRT_* tests/vrt/bin/vrt test) Bash(VRT_* tests/vrt/bin/vrt test *) Bash(VRT_* tests/vrt/bin/vrt ui) Bash(VRT_* tests/vrt/bin/vrt ui *) Bash(VRT_* ./tests/vrt/bin/vrt test) Bash(VRT_* ./tests/vrt/bin/vrt test *) Bash(VRT_* ./tests/vrt/bin/vrt ui) Bash(VRT_* ./tests/vrt/bin/vrt ui *) Bash(node tests/vrt/bin/check-snapshots.js *) Bash(npm run -w tests/playwright setup *) Bash(npm run playwright:env:start *) Bash(npm run playwright:env:stop *) Bash(npm run test:playwright *) Bash(npm run test:playwright:ui *) Bash(npx playwright show-report *) Bash(npx playwright show-trace *) Bash(npm -w tests/js run test:js *) Bash(composer test *)
 ---
 
 # Check a pull request's CI failures
@@ -42,7 +42,7 @@ Tell the user when to expect the slowest check. Rather than polling by hand, wat
 report each one as it lands:
 
 ```
-gh api "repos/google/site-kit-wp/commits/$(gh pr view <number> --json headRefOid --jq .headRefOid)/check-runs?per_page=100" \
+gh api --method GET "repos/google/site-kit-wp/commits/$(gh pr view <number> --json headRefOid --jq .headRefOid)/check-runs?per_page=100" \
   --jq '.check_runs[]? | select(.status=="completed") | select(.conclusion!="skipped") | "\(.conclusion|ascii_upcase): \(.name)"'
 ```
 
@@ -65,7 +65,7 @@ already settled.
 
 ```
 gh pr checks <number>
-gh api "repos/google/site-kit-wp/commits/$(gh pr view <number> --json headRefOid --jq .headRefOid)/check-runs?per_page=100" \
+gh api --method GET "repos/google/site-kit-wp/commits/$(gh pr view <number> --json headRefOid --jq .headRefOid)/check-runs?per_page=100" \
   --jq '.check_runs[] | select(.conclusion=="failure" or .status!="completed") | "\(.status)\t\(.conclusion // "-")\t\(.name)"'
 ```
 
@@ -165,6 +165,10 @@ triggers, which you can estimate as in Step 0.
 - **VRT runs in Docker** against a Storybook build made with `VRT=1`. Follow
   `tests/vrt/README.md` to run it: it covers when the build is made or reused, how to run only
   some stories, and the viewports.
+- **Playwright runs in Docker** against its own WordPress. Follow `tests/playwright/README.md`
+  to start it, then run one spec with `npm run test:playwright -- <spec file>`.
+- **Run a failing JS or PHP test on its own** with `npm -w tests/js run test:js -- <test file>`
+  or `composer test -- --filter <TestClassName>`.
 - After merging `develop`, re-run `npm install` — a merge can bring new dependencies.
 - Re-run the full suite after any fix. Semantic merge conflicts are common: `develop` can add a
   test asserting copy this PR renamed, and git merges both cleanly with no conflict markers.

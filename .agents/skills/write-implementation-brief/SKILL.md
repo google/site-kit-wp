@@ -6,7 +6,7 @@ description: >
   implementation brief and/or test coverage for an issue (e.g. "write the implementation brief
   for #12345", "fill in the brief and test coverage for this issue") in the google/site-kit-wp repo.
 argument-hint: "[issue-number-or-path]"
-allowed-tools: Bash, Read, Grep, Glob, Edit, Write
+allowed-tools: Read Grep Glob Edit Write Bash(gh issue view *) Bash(gh browse *) Bash(git rev-parse *)
 ---
 
 # Write an implementation brief
@@ -188,12 +188,29 @@ first language. Every sentence must be clear on the first reading:
 - **List the members of any set you name.** If you write "an allowlist", "the excluded hosts",
   "the usual guards", write out what is in it, inline. A set the reader has to guess at is the
   same as no set at all.
+- **Keep each sentence to 30 words or fewer.** Put the condition first, before what it decides:
+  "When the flag is off, the tab renders nothing", not "The tab renders nothing when the flag is
+  off".
+- **Write the verb, not a noun made from it.** "Decide", not "make a decision". "Check", not
+  "perform a check". Cut the words that add length and no meaning, such as "very", "really",
+  "basically", "actually", "genuinely" and "honestly". Write what a thing does in place of a word
+  that rates it, such as "seamless", "powerful", "comprehensive" or "essential".
+- **Give each thing one name.** Call one thing by the same name in the whole brief and its Test
+  Coverage, and give no name two meanings. Take the name the code or the acceptance criteria
+  already use.
+- **State each fact as you checked it.** Write no "may", "should probably", "it is worth noting"
+  or "could potentially" over a fact you checked in the code. Name the one thing you could not
+  check, and leave a real choice open as a choice.
 
 Delete every bullet the engineer would do anyway, and check that every area the change touches
 is named.
 
 Read each bullet once more before you finish, and rewrite every sentence that needs a second
 reading. This applies to your reply to the user (Step 7) as much as to the issue text.
+
+When the issue already has a brief, list each name, value, path, link, scope line and open
+decision in it before you edit. After the edit, check that each one is still there, or say in
+your reply why it went.
 
 **Say what to do, and nothing else.** Every bullet is an instruction. Leave a genuine
 implementation choice open rather than inventing a detail, but never leave the implementer to
@@ -246,7 +263,7 @@ Do **not** include:
 - **Work that isn't needed.** No "no migration needed", "no new settings", "no REST route" for a
   concern the issue never raised. Silence already says it. The exception is what the template
   asks for by name — automated tests, and Storybook and VRT changes: when those aren't needed,
-  say so and say why (Step 6).
+  say so (Step 6).
 - **Routine commands.** No lint, build, test or VRT invocations — the `implement-issue` skill's
   Step 6 owns verification, and every engineer already knows to build. Mention a command only when it
   is unusual and specific to this issue.
@@ -316,14 +333,16 @@ Keep it short — a handful of bullets, not a test plan. Two shapes, both in use
   scenarios and the reference images — a new scenario for a new story, new reference images for
   a component whose rendering changes. "No VRT changes expected" is a complete answer when nothing
   the VRT job renders can move. Do not give screenshot paths.
-- **Say so when nothing is needed, and say why.** Never leave Test Coverage empty, and never drop
+- **Say so when nothing is needed.** Never leave Test Coverage empty, and never drop
   the Storybook or VRT line in silence. When the change needs no tests or no story, write one
-  bullet that says so with the reason — "No tests required because the change only edits
-  documentation", "No Storybook story required because the change adds no UI". VRT is the
-  exception: a bare "No VRT changes expected" needs no reason. An empty section reads as a
-  forgotten section, and a moderator cannot tell the two apart.
+  bullet that says so, such as "No tests required." or "No Storybook story required.", after the
+  bullets that add tests. Add a reason only where the call isn't obvious from the brief, such as
+  "No new tests, because `FooTest` already covers this branch". Leave out a reason that only
+  restates the brief, such as "because the change adds no UI". A bare "No VRT changes expected"
+  needs no reason. An empty section reads as a forgotten section, and a moderator cannot tell
+  the two apart.
 - **Never write `N/A` for tests.** Tests are almost never inapplicable, so `N/A` reads as a
-  skipped question rather than an answer — give the reason instead, as above. The VRT line is
+  skipped question rather than an answer. Write "No tests required." instead. The VRT line is
   where `N/A` is allowed, because there it is often literally true: PHP-only changes, tooling and
   build config, anything the VRT job never renders.
 - Name any new fixture, fake or mock the coverage needs, and the directory it belongs in.
