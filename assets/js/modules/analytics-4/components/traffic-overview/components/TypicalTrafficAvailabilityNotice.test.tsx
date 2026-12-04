@@ -21,7 +21,8 @@
  */
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { TypicalTrafficAvailability } from '@/js/modules/analytics-4/components/traffic-overview/utils';
-import { fireEvent, render } from '@tests/js/test-utils';
+import { MONTH_IN_SECONDS } from '@/js/util/dates';
+import { act, fireEvent, render } from '@tests/js/test-utils';
 import { createTestRegistry, provideSiteInfo } from '@tests/js/utils';
 import TypicalTrafficAvailabilityNotice, {
 	TypicalTrafficAvailabilityNoticeProps,
@@ -51,25 +52,41 @@ const LOW_TRAFFIC: TypicalTrafficAvailability = {
 	lowTraffic: true,
 };
 
+/** The dismissed item slug of the low traffic warning. */
+const LOW_TRAFFIC_NOTICE_SLUG = 'typical-traffic-low-traffic-notice';
+
+const dismissItemEndpoint = new RegExp(
+	'^/google-site-kit/v1/core/user/data/dismiss-item'
+);
+
 /**
  * Renders the notice with `2025-02-05` as today, and the last 28 days, or the
  * given custom date range, selected.
  *
  * @since n.e.x.t
  *
- * @param {Object} props                 The notice's props.
- * @param {Object} [customRange]         Optional. A custom date range to select.
- * @param {string} customRange.startDate The range's first day, as `YYYY-MM-DD`.
- * @param {string} customRange.endDate   The range's last day, as `YYYY-MM-DD`.
+ * @param {Object}   props                         The notice's props.
+ * @param {Object}   [options]                     Optional. The state to render the notice in.
+ * @param {Object}   [options.customRange]         Optional. A custom date range to select.
+ * @param {string}   options.customRange.startDate The range's first day, as `YYYY-MM-DD`.
+ * @param {string}   options.customRange.endDate   The range's last day, as `YYYY-MM-DD`.
+ * @param {string[]} [options.dismissedItems]      Optional. The items the user has dismissed. Default none.
  * @return {Object} The render result.
  */
 function renderNotice(
 	props: TypicalTrafficAvailabilityNoticeProps,
-	customRange?: { startDate: string; endDate: string }
+	{
+		customRange,
+		dismissedItems = [],
+	}: {
+		customRange?: { startDate: string; endDate: string };
+		dismissedItems?: string[];
+	} = {}
 ) {
 	const registry = createTestRegistry();
 	provideSiteInfo( registry );
 	registry.dispatch( CORE_USER ).setReferenceDate( '2025-02-05' );
+	registry.dispatch( CORE_USER ).receiveGetDismissedItems( dismissedItems );
 
 	if ( customRange ) {
 		registry
@@ -118,7 +135,7 @@ describe( 'TypicalTrafficAvailabilityNotice', () => {
 					keyFactorsAvailableFrom: '2025-02-06',
 				},
 			},
-			{ startDate: '2024-12-24', endDate: '2025-01-20' }
+			{ customRange: { startDate: '2024-12-24', endDate: '2025-01-20' } }
 		);
 
 		const notices = container.querySelectorAll( '.googlesitekit-notice' );
@@ -168,16 +185,57 @@ describe( 'TypicalTrafficAvailabilityNotice', () => {
 		expect( getByRole( 'button', { name: 'Got it' } ) ).toBeInTheDocument();
 	} );
 
-	it( 'should keep the warning on the page when its button is clicked, since the button has no action yet', () => {
-		const { container, getByRole } = renderNotice( {
+	it( 'should dismiss the warning for 30 days when its button is clicked', async () => {
+		// The response to `dismissItem()` lists every dismissed item.
+		fetchMock.postOnce( dismissItemEndpoint, {
+			body: [ LOW_TRAFFIC_NOTICE_SLUG ],
+			status: 200,
+		} );
+
+		const { container, getByRole, waitForRegistry } = renderNotice( {
 			availability: LOW_TRAFFIC,
 		} );
 
-		fireEvent.click( getByRole( 'button', { name: 'Got it' } ) );
+		await act( async () => {
+			fireEvent.click( getByRole( 'button', { name: 'Got it' } ) );
+			await waitForRegistry();
+		} );
+
+		expect( fetchMock ).toHaveFetched( dismissItemEndpoint, {
+			body: {
+				data: {
+					slug: LOW_TRAFFIC_NOTICE_SLUG,
+					expiration: MONTH_IN_SECONDS,
+				},
+			},
+		} );
+		expect( container ).toBeEmptyDOMElement();
+	} );
+
+	it( 'should not warn a user who dismissed the warning', () => {
+		const { container } = renderNotice(
+			{ availability: LOW_TRAFFIC },
+			{ dismissedItems: [ LOW_TRAFFIC_NOTICE_SLUG ] }
+		);
+
+		expect( container ).toBeEmptyDOMElement();
+	} );
+
+	it( 'should still say what a range without low traffic waits for, after the user dismissed the warning', () => {
+		const { container } = renderNotice(
+			{
+				availability: {
+					...AVAILABILITY,
+					bandAvailable: false,
+					bandAvailableFrom: '2025-04-02',
+				},
+			},
+			{ dismissedItems: [ LOW_TRAFFIC_NOTICE_SLUG ] }
+		);
 
 		expect(
 			container.querySelector(
-				'.googlesitekit-traffic-overview__low-traffic-notice'
+				'.googlesitekit-traffic-overview__availability-notice'
 			)
 		).toBeInTheDocument();
 	} );
