@@ -76,7 +76,7 @@ export interface BenchmarkingAvailability {
 	lastYearAvailable: boolean;
 	/** Whether the date range is longer than 364 days, too long for the generated insight, which the Site Kit service writes for up to 364 days. */
 	rangeTooLong: boolean;
-	/** Whether the site has too little traffic for the band, the key factors and the generated insight: under 3 visits on every day of the range. The range then has none of them, however long the site's history. */
+	/** Whether the site has too little traffic for the band, the key factors and the generated insight: under 3 visits on every day of the range and of the range before it. The range then has none of them, however long the site's history. */
 	lowTraffic: boolean;
 }
 
@@ -262,7 +262,7 @@ export interface BenchmarkingInsight {
 	modelVersion: string | null;
 }
 
-/** A part of the generated insight, each with its own text and its own votes. */
+/** A part of the generated insight, each with its own text and its own thumbs. */
 export type BenchmarkingInsightPart = 'analysis' | 'driver';
 
 export interface BenchmarkingInsightFeedback {
@@ -270,8 +270,6 @@ export interface BenchmarkingInsightFeedback {
 	interactionID: string;
 	/** The service's label for the period, sent back as the insight had it. */
 	scenario: string;
-	/** The part of the insight the vote is about. */
-	part: BenchmarkingInsightPart;
 	/** The vote. */
 	sentiment: 'POSITIVE' | 'NEGATIVE';
 	/** The service's codes of the reasons chosen after the vote, such as `MISSING_DRIVER`. */

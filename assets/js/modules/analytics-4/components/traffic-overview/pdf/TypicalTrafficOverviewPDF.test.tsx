@@ -29,11 +29,9 @@ import {
 	flattenPDFStyle,
 	renderPDFText,
 } from '@/js/components/pdf-export/test-utils';
+import { getPlaceholderDailyTraffic } from '@/js/modules/analytics-4/components/traffic-overview/__fixtures__';
 import { createBreakdownValues } from '@/js/modules/analytics-4/components/traffic-overview/test-utils';
-import {
-	getPlaceholderDailyTraffic,
-	getTypicalBreakdownRows,
-} from '@/js/modules/analytics-4/components/traffic-overview/utils';
+import { getTypicalBreakdownRows } from '@/js/modules/analytics-4/components/traffic-overview/utils';
 import { TrafficOverviewTypicalTrafficPDFData } from './getTypicalTrafficPDFData';
 import TypicalTrafficOverviewPDF from './TypicalTrafficOverviewPDF';
 
@@ -306,7 +304,7 @@ describe( 'Typical Traffic Overview PDF', () => {
 
 		expect( json ).toContain( 'Visits by channels' );
 		expect( json ).toContain(
-			'No data to display: your site hasn’t received any visitors yet'
+			'No data to display: your site hasn’t received any visits yet'
 		);
 		expect( json ).not.toContain( 'Organic Search' );
 

@@ -34,7 +34,7 @@ import {
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import { BenchmarkingDailyTrafficRow } from '@/js/modules/analytics-4/utils/benchmarking/types';
-import { act, render, waitFor, within } from '@tests/js/test-utils';
+import { act, fireEvent, render, waitFor, within } from '@tests/js/test-utils';
 import {
 	createTestRegistry,
 	provideModules,
@@ -1103,6 +1103,79 @@ describe( 'TypicalTrafficChart', () => {
 			} );
 
 			expect( getTooltip( container ) ).toBeNull();
+		} );
+
+		it( "should let the keyboard open a group's tooltip from a button on its dot, and move the focus to its first post", async () => {
+			const { container, getByRole } = render(
+				<TypicalTrafficChart
+					dailyTraffic={ dailyTraffic }
+					publishedPosts={ publishedPosts }
+				/>,
+				{ registry }
+			);
+
+			const { onReady } = await getLastChartProps();
+
+			act( () => onReady( { chartWrapper } ) );
+
+			const dot = getByRole( 'button', {
+				name: '4 posts published from January 15, 2025 to January 16, 2025',
+			} );
+
+			// The button sits on the group's dot, at 150px by 186px.
+			expect( dot ).toHaveStyle( { left: '150px', top: '186px' } );
+
+			act( () => dot.focus() );
+			fireEvent.click( dot );
+
+			expect( getTooltip( container ) ).toHaveStyle( {
+				left: '150px',
+				top: '173px',
+			} );
+			expect(
+				getByRole( 'link', {
+					name: 'Ice cream is good for your health',
+				} )
+			).toHaveFocus();
+		} );
+
+		it( 'should close the tooltip, and give the focus back to the dot, when Escape is pressed in it', async () => {
+			jest.useFakeTimers();
+
+			const { container, getByRole } = render(
+				<TypicalTrafficChart
+					dailyTraffic={ dailyTraffic }
+					publishedPosts={ publishedPosts }
+				/>,
+				{ registry }
+			);
+
+			const { onReady } = await getLastChartProps();
+
+			act( () => onReady( { chartWrapper } ) );
+
+			const dot = getByRole( 'button', {
+				name: '4 posts published from January 15, 2025 to January 16, 2025',
+			} );
+
+			act( () => dot.focus() );
+			fireEvent.click( dot );
+			// The dot lost the focus to the tooltip, which stays open.
+			act( () => {
+				jest.advanceTimersByTime( PUBLISHED_POST_TOOLTIP_HIDE_DELAY );
+			} );
+
+			expect( getTooltip( container ) ).toBeInTheDocument();
+
+			fireEvent.keyDown(
+				getByRole( 'link', {
+					name: 'Ice cream is good for your health',
+				} ),
+				{ key: 'Escape' }
+			);
+
+			expect( getTooltip( container ) ).toBeNull();
+			expect( dot ).toHaveFocus();
 		} );
 
 		it( 'should close the tooltip after a moment when the pointer leaves the chart', async () => {

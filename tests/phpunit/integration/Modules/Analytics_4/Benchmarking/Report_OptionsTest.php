@@ -77,10 +77,10 @@ class Report_OptionsTest extends TestCase {
 		$this->assertSame( 90, ( new Report_Options( '2026-06-18', '2026-09-15' ) )->get_period_days(), 'The period from `2026-06-18` to `2026-09-15` should have 90 days.' );
 	}
 
-	public function test_get_daily_series_options__counts_sessions_by_day_from_364_days_before_the_compare_period_to_the_end_date() {
+	public function test_get_daily_series_options__counts_sessions_by_day_from_a_week_before_last_years_compare_period_to_the_end_date() {
 		$this->assertSame(
 			array(
-				'startDate'  => '2025-07-23',
+				'startDate'  => '2025-07-16',
 				'endDate'    => '2026-09-15',
 				'metrics'    => array(
 					array( 'name' => 'sessions' ),
@@ -95,7 +95,7 @@ class Report_OptionsTest extends TestCase {
 				),
 			),
 			$this->report_options->get_daily_series_options(),
-			'The `get_daily_series_options()` method should ask for `sessions` by `date`, oldest first, from `2025-07-23`, 364 days before the compare period starts on `2026-07-22`, to `2026-09-15`.'
+			'The `get_daily_series_options()` method should ask for `sessions` by `date`, oldest first, from `2025-07-16`, a week before `2025-07-23`, 364 days before the compare period starts on `2026-07-22`, to `2026-09-15`.'
 		);
 	}
 
@@ -125,15 +125,17 @@ class Report_OptionsTest extends TestCase {
 		$compare_start   = new DateTimeImmutable( $report_options->get_compare_range()['startDate'], $utc );
 		$period_start    = new DateTimeImmutable( $start_date, $utc );
 		$last_year_start = $compare_start->modify( '-' . Report_Options::LAST_YEAR_OFFSET_DAYS . ' days' );
+		$lead_in_start   = $last_year_start->modify( '-' . Report_Options::LAST_YEAR_LEAD_IN_DAYS . ' days' );
 		$band_start      = $period_start->modify( '-' . Period_Baseline::BAND_LOOKBACK_DAYS . ' days' );
 
 		// Last year's previous period, the earlier of last year's two windows,
-		// starts 364 days before the compare period does. The fit of the
-		// period's first day reads the 365 days that end 28 days before it.
-		$this->assertLessThanOrEqual( $last_year_start->getTimestamp(), $series_start->getTimestamp(), "The daily series of the period from `$start_date` should cover last year's previous period." );
+		// starts 364 days before the compare period does, and the series reads
+		// a week before it. The fit of the period's first day reads the 365
+		// days that end 28 days before it.
+		$this->assertLessThanOrEqual( $lead_in_start->getTimestamp(), $series_start->getTimestamp(), "The daily series of the period from `$start_date` should cover last year's previous period and the week before it." );
 		$this->assertLessThanOrEqual( $band_start->getTimestamp(), $series_start->getTimestamp(), "The daily series of the period from `$start_date` should cover the reference of the band of the period's first day." );
 		$this->assertSame(
-			min( $last_year_start, $band_start )->format( 'Y-m-d' ),
+			min( $lead_in_start, $band_start )->format( 'Y-m-d' ),
 			$series_start->format( 'Y-m-d' ),
 			"The daily series of the period from `$start_date` should start on the earlier of the two days, and no earlier."
 		);
@@ -141,17 +143,19 @@ class Report_OptionsTest extends TestCase {
 
 	public function data_period_lengths() {
 		return array(
-			// Up to 28 days, the band of the period's first day reaches back
-			// further than last year's periods; from 28 days on, they do.
+			// Up to 21 days, the band of the period's first day reaches back
+			// further than last year's periods and the week before them; from
+			// 21 days on, they do.
 			'1 day'    => array( '2026-09-15', '2025-08-19' ),
 			'7 days'   => array( '2026-09-09', '2025-08-13' ),
 			'14 days'  => array( '2026-09-02', '2025-08-06' ),
-			'28 days'  => array( '2026-08-19', '2025-07-23' ),
-			'90 days'  => array( '2026-06-18', '2025-03-21' ),
+			'21 days'  => array( '2026-08-26', '2025-07-30' ),
+			'28 days'  => array( '2026-08-19', '2025-07-16' ),
+			'90 days'  => array( '2026-06-18', '2025-03-14' ),
 			// The longest period the service writes an insight for, and a
 			// longer one, which the date picker allows.
-			'364 days' => array( '2025-09-17', '2023-09-20' ),
-			'426 days' => array( '2025-07-17', '2023-05-19' ),
+			'364 days' => array( '2025-09-17', '2023-09-13' ),
+			'426 days' => array( '2025-07-17', '2023-05-12' ),
 		);
 	}
 

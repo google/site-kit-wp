@@ -85,6 +85,16 @@ class Response_BuilderTest extends TestCase {
 	 */
 	private $refused_batch_call = 0;
 
+	/**
+	 * The dimensions of a report the fake Analytics API refuses: it refuses
+	 * every `batchRunReports` call that has a report with exactly these
+	 * dimensions, as Analytics refuses a whole call for one report it can't
+	 * run. Empty when it refuses none.
+	 *
+	 * @var array
+	 */
+	private $refused_report_dimensions = array();
+
 	public function set_up() {
 		parent::set_up();
 
@@ -114,7 +124,12 @@ class Response_BuilderTest extends TestCase {
 				$batch_request          = json_decode( (string) $request->getBody(), true );
 				$this->batch_requests[] = $batch_request;
 
-				if ( count( $this->batch_requests ) === $this->refused_batch_call ) {
+				$report_dimensions = array_map(
+					fn( $report_request ) => array_column( $report_request['dimensions'], 'name' ),
+					$batch_request['requests']
+				);
+
+				if ( count( $this->batch_requests ) === $this->refused_batch_call || in_array( $this->refused_report_dimensions, $report_dimensions, true ) ) {
 					return new FulfilledPromise(
 						new Response(
 							403,
@@ -458,17 +473,88 @@ class Response_BuilderTest extends TestCase {
 		$this->assertCount( 1, $this->batch_requests, 'The `build()` method should not make the second batch call after the first one fails.' );
 	}
 
-	public function test_build__returns_the_error_of_the_second_batch_call() {
+	public function test_build__returns_the_response_without_the_content_report_when_its_call_fails() {
 		$this->custom_dimensions_data_available->set_data_available( 'googlesitekit_post_date' );
-		$this->custom_dimensions_data_available->set_data_available( 'googlesitekit_post_categories' );
+		$this->provide_reports_for_every_dimension();
 
 		$this->refused_batch_call = 2;
 
+		$contextual_data = array();
+
+		add_filter(
+			'googlesitekit_benchmarking_contextual_data',
+			function ( $rows ) use ( &$contextual_data ) {
+				$contextual_data = $rows;
+
+				return $rows;
+			}
+		);
+
 		$response = $this->builder->build( '2026-08-19', '2026-09-15' );
 
-		$this->assertWPError( $response, 'The `build()` method should return an error when the second batch call fails.' );
-		$this->assertSame( 403, $response->get_error_code(), 'The error should have the `403` code the Analytics 4 module returned for the failed second batch call.' );
-		$this->assertCount( 2, $this->batch_requests, 'The `build()` method should make the second batch call after the first one succeeds.' );
+		$this->assertNotWPError( $response, 'The `build()` method should return the response when the call of the content report fails.' );
+		$this->assertCount( 28, $response['dailyTraffic'], 'The response should have the daily traffic of the first call.' );
+		$this->assertNotEmpty( $contextual_data['channelBreakdowns'], 'The rows of the first call should be kept.' );
+		$this->assertEmpty( isset( $contextual_data['content'] ) ? $contextual_data['content'] : array(), 'The content report should have no rows when its call fails.' );
+	}
+
+	public function test_build__returns_the_response_without_the_visits_of_the_posts_when_their_report_fails() {
+		$this->set_permalink_structure( '/%postname%/' );
+
+		$this->create_published_post( 'garlic', '2026-09-01 08:00:00' );
+
+		$this->refused_report_dimensions = array( 'pagePath' );
+
+		$response = $this->builder->build( '2026-08-19', '2026-09-15' );
+
+		$this->assertNotWPError( $response, 'The `build()` method should return the response when the report of the posts\' visits fails.' );
+		$this->assertSame( array( '2026-09-01' ), array_column( $response['contentMarkers'], 'date' ), '`contentMarkers` should still mark the posts, without their visits.' );
+	}
+
+	public function test_build__keeps_the_content_report_when_the_report_of_the_posts_visits_in_the_same_call_fails() {
+		$this->set_permalink_structure( '/%postname%/' );
+		$this->custom_dimensions_data_available->set_data_available( 'googlesitekit_post_date' );
+
+		$this->create_published_post( 'garlic', '2026-09-01 08:00:00' );
+
+		$this->report_rows = array(
+			self::CONTENT => array(
+				array( '/how-to-plant-garlic/', 'How to plant garlic', '20260901', 'date_range_0', 96 ),
+			),
+		);
+
+		$this->refused_report_dimensions = array( 'pagePath' );
+
+		$contextual_data = $this->get_contextual_data();
+
+		$this->assertSame(
+			array(
+				$this->get_first_call_dimensions(),
+				array(
+					array( 'pagePath', 'pageTitle', 'customEvent:googlesitekit_post_date' ),
+					array( 'pagePath' ),
+				),
+				array(
+					array( 'pagePath', 'pageTitle', 'customEvent:googlesitekit_post_date' ),
+				),
+				array(
+					array( 'pagePath' ),
+				),
+			),
+			$this->get_requested_dimensions(),
+			'After the call of the content report and the report of the posts\' visits fails, the `build()` method should ask for each of them in a call of its own.'
+		);
+		$this->assertSame( array( '/how-to-plant-garlic/' ), array_column( $contextual_data['content'], 'url' ), 'The content report should keep its rows when only the report of the posts\' visits fails.' );
+	}
+
+	public function test_build__does_not_ask_again_for_the_one_report_of_a_failed_second_call() {
+		$this->custom_dimensions_data_available->set_data_available( 'googlesitekit_post_date' );
+
+		$this->refused_batch_call = 2;
+
+		$this->builder->build( '2026-08-19', '2026-09-15' );
+
+		$this->assertCount( 2, $this->batch_requests, 'The `build()` method should not ask again for the content report when it was the only report of the failed call.' );
 	}
 
 	public function test_build__asks_for_six_reports_in_two_calls_when_the_post_date_has_data() {
@@ -666,7 +752,7 @@ class Response_BuilderTest extends TestCase {
 		);
 	}
 
-	public function test_build__asks_for_the_sessions_of_each_day_from_364_days_before_the_compare_period() {
+	public function test_build__asks_for_the_sessions_of_each_day_from_a_week_before_last_years_compare_period() {
 		$this->builder->build( '2026-08-19', '2026-09-15' );
 
 		$daily_report_request = $this->batch_requests[0]['requests'][0];
@@ -681,12 +767,34 @@ class Response_BuilderTest extends TestCase {
 		$this->assertEquals(
 			array(
 				array(
-					'startDate' => '2025-07-23',
+					'startDate' => '2025-07-16',
 					'endDate'   => '2026-09-15',
 				),
 			),
 			$daily_report_request['dateRanges'],
-			'The daily report should run from `2025-07-23`, 364 days before the compare period starts on `2026-07-22` and 392 days before the period starts, to `2026-09-15`, so it covers last year\'s two periods and the reference of the band of the period\'s first day.'
+			'The daily report should run from `2025-07-16`, a week before `2025-07-23`, which is 364 days before the compare period starts on `2026-07-22` and 392 days before the period starts, to `2026-09-15`, so it covers last year\'s two periods and the reference of the band of the period\'s first day.'
+		);
+	}
+
+	public function test_build__has_last_years_visits_when_the_first_day_of_last_years_compare_period_has_no_visit() {
+		$this->enable_feature( 'trafficInsights' );
+
+		// `2025-07-23`, the 8th day, is the first day of last year's compare
+		// period. The site had visits the week before it.
+		$this->report_rows = array(
+			'date' => $this->get_daily_report_rows( '2025-07-16', '2026-09-15', fn( $position ) => 7 === $position ? 0 : 100 ),
+		);
+
+		$response = $this->builder->build( '2026-08-19', '2026-09-15' );
+
+		$this->assertTrue( $response['availability']['last_year_available'], 'Last year\'s periods should be available when their first day had no visit, but the days before it had.' );
+		$this->assertSame(
+			array(
+				'current_period'  => 2800,
+				'previous_period' => 2700,
+			),
+			$response['insightRequest']['visits']['last_year'],
+			'The insight request should send last year\'s visits, with no visit on the first day of last year\'s compare period.'
 		);
 	}
 

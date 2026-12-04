@@ -33,8 +33,11 @@ import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { withWidgetComponentProps } from '@/js/googlesitekit/widgets/util';
 import { LATEST_CONTENT_RECENT_CONTENT_OPTIONS } from '@/js/modules/analytics-4/components/module/ModulePopularPagesWidgetGA4/constants';
+import {
+	PLACEHOLDER_KEY_FACTORS_INSIGHT,
+	PLACEHOLDER_TRAFFIC_INSIGHT,
+} from '@/js/modules/analytics-4/components/traffic-overview/__fixtures__';
 import { TRAFFIC_BREAKDOWN_COLUMNS } from '@/js/modules/analytics-4/components/traffic-overview/breakdown/columns';
-import { PLACEHOLDER_TRAFFIC_INSIGHT } from '@/js/modules/analytics-4/components/traffic-overview/components/placeholderTrafficInsight';
 import {
 	LATEST_POST_RECENT_CONTENT_OPTIONS,
 	TRAFFIC_OVERVIEW_WIDGET_SLUG,
@@ -71,7 +74,6 @@ import {
 	provideTypicalTrafficDailyVisitsReport,
 } from '@/js/modules/analytics-4/components/traffic-overview/test-utils';
 import { getDailyVisitsReportArgs } from '@/js/modules/analytics-4/components/traffic-overview/typicalReportOptions';
-import { PLACEHOLDER_KEY_FACTORS_INSIGHT } from '@/js/modules/analytics-4/components/traffic-overview/utils';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import {
 	availabilityWithoutTraffic,
@@ -564,6 +566,91 @@ TypicalTrafficLowTraffic.parameters = {
 	features: [ 'typicalTraffic', 'trafficInsights' ],
 };
 TypicalTrafficLowTraffic.scenario = {
+	readySelector: '[id^="googlesitekit-chart-"] svg',
+};
+
+/**
+ * A custom date range of 4 days is too short for the key factors and the
+ * generated insight. A notice above the visitor figures asks for a range of at
+ * least 7 days, and the panel leaves out the key factors section.
+ */
+export const TypicalTrafficRangeTooShort = Template.bind(
+	{}
+) as Story< TrafficOverviewWidgetStoryProps >;
+TypicalTrafficRangeTooShort.storyName =
+	'Typical Traffic, Range Too Short (typicalTraffic enabled)';
+TypicalTrafficRangeTooShort.args = {
+	setupRegistry: ( registry: WPDataRegistry ) => {
+		typicalTrafficSetup( registry );
+		registry.dispatch( CORE_USER ).setDateRangeSelection( {
+			type: 'custom',
+			startDate: '2025-02-01',
+			endDate: '2025-02-04',
+		} );
+		provideTypicalTrafficOverviewReports( registry );
+
+		const { startDate, endDate } = getTypicalTrafficDateRange( registry );
+		const response = createBenchmarkingResponse( startDate, endDate );
+
+		provideBenchmarkingResponse( registry, {
+			...response,
+			availability: {
+				...response.availability,
+				rangeTooShort: true,
+				keyFactorsAvailable: false,
+				insightRequestAllowed: false,
+				performanceInsightAvailable: false,
+			},
+			keyFactors: [],
+		} );
+	},
+};
+TypicalTrafficRangeTooShort.parameters = {
+	features: [ 'typicalTraffic' ],
+};
+TypicalTrafficRangeTooShort.scenario = {
+	readySelector: '[id^="googlesitekit-chart-"] svg',
+};
+
+/**
+ * A custom date range of 401 days is too long for the generated insight,
+ * which the Site Kit service writes for up to 364 days. The panel shows the
+ * typical traffic range and the key factors, and a notice above the visitor
+ * figures asks for a range of up to 364 days to see the insights.
+ */
+export const TypicalTrafficRangeTooLong = Template.bind(
+	{}
+) as Story< TrafficOverviewWidgetStoryProps >;
+TypicalTrafficRangeTooLong.storyName =
+	'Typical Traffic, Range Too Long (typicalTraffic and trafficInsights enabled)';
+TypicalTrafficRangeTooLong.args = {
+	setupRegistry: ( registry: WPDataRegistry ) => {
+		typicalTrafficSetup( registry );
+		registry.dispatch( CORE_USER ).setDateRangeSelection( {
+			type: 'custom',
+			startDate: '2024-01-01',
+			endDate: '2025-02-04',
+		} );
+		provideTypicalTrafficOverviewReports( registry );
+
+		const { startDate, endDate } = getTypicalTrafficDateRange( registry );
+		const response = createBenchmarkingResponse( startDate, endDate );
+
+		provideBenchmarkingResponse( registry, {
+			...response,
+			availability: {
+				...response.availability,
+				rangeTooLong: true,
+				insightRequestAllowed: false,
+				performanceInsightAvailable: false,
+			},
+		} );
+	},
+};
+TypicalTrafficRangeTooLong.parameters = {
+	features: [ 'typicalTraffic', 'trafficInsights' ],
+};
+TypicalTrafficRangeTooLong.scenario = {
 	readySelector: '[id^="googlesitekit-chart-"] svg',
 };
 

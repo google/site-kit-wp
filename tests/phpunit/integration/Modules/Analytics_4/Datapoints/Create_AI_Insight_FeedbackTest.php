@@ -100,20 +100,19 @@ class Create_AI_Insight_FeedbackTest extends TestCase {
 				'locale'         => 'en_US',
 			),
 			$body,
-			'The vote should include the site credentials, the interaction, `feature` as `conversion`, the scenario as `scenario_code`, the sentiment, the reasons, and the locale, and nothing else, such as an `insight_part`, a `comment`, a `surface`, or a `model_version`.'
+			'The vote should include the site credentials, the interaction, `feature` as `conversion`, the scenario as `scenario_code`, the sentiment, the reasons, and the locale, and nothing else, such as a `comment`, a `surface`, or a `model_version`.'
 		);
 	}
 
-	public function test_rest_endpoint__should_send_a_vote_on_a_part_of_the_traffic_insight() {
+	public function test_rest_endpoint__should_send_a_vote_on_the_traffic_insight() {
 		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
 		$this->answer_service_with( 200, array() );
 
 		$response = $this->send_vote(
 			array(
 				'scenario'  => 'ABOVE_EXPECTED.UP',
-				'part'      => 'driver',
 				'sentiment' => 'NEGATIVE',
-				'reasons'   => array( 'MISSING_DRIVER' ),
+				'reasons'   => array( 'TOO_OBVIOUS' ),
 			),
 			'benchmarking-insight-feedback'
 		);
@@ -137,35 +136,11 @@ class Create_AI_Insight_FeedbackTest extends TestCase {
 				'feature'        => 'benchmarking',
 				'scenario_code'  => 'ABOVE_EXPECTED.UP',
 				'sentiment'      => 'NEGATIVE',
-				'insight_part'   => 'driver',
-				'reasons'        => array( 'MISSING_DRIVER' ),
+				'reasons'        => array( 'TOO_OBVIOUS' ),
 				'locale'         => 'en_US',
 			),
 			$body,
-			'A vote on the traffic insight should be sent with `feature` as `benchmarking` and the part it is about as `insight_part`.'
-		);
-	}
-
-	/**
-	 * @dataProvider data_invalid_parts
-	 *
-	 * @param array  $data          The `part` of the vote, or nothing for a vote without one.
-	 * @param string $expected_code The code of the error the vote should answer with.
-	 */
-	public function test_rest_endpoint__should_answer_400_without_a_request_for_a_traffic_insight_vote_without_a_known_part( array $data, $expected_code ) {
-		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
-
-		$response = $this->send_vote( $data, 'benchmarking-insight-feedback' );
-
-		$this->assertSame( 400, $response->get_status(), 'A vote on the traffic insight without a known part should answer 400.' );
-		$this->assertSame( $expected_code, $response->get_data()['code'], 'The error should say whether the part of the vote is invalid or missing.' );
-		$this->assertSame( array(), $this->service_requests, 'No request should reach the service for a vote on the traffic insight without a known part.' );
-	}
-
-	public function data_invalid_parts() {
-		return array(
-			'no part'                         => array( array(), 'rest_missing_callback_param' ),
-			'a part the insight doesn’t have' => array( array( 'part' => 'chart' ), 'rest_invalid_param' ),
+			'A vote on the traffic insight should be sent with `feature` as `benchmarking`, and with no `insight_part`, which the service has no field for.'
 		);
 	}
 
@@ -352,7 +327,7 @@ class Create_AI_Insight_FeedbackTest extends TestCase {
 	public function test_rest_endpoint__should_not_register_the_traffic_insight_feedback_without_its_feature_flag() {
 		$this->enable_insight_datapoints( array( 'siteGoalsInsights' ) );
 
-		$response = $this->send_vote( array( 'part' => 'analysis' ), 'benchmarking-insight-feedback' );
+		$response = $this->send_vote( array(), 'benchmarking-insight-feedback' );
 
 		$this->assertSame( 400, $response->get_status(), 'A vote on the traffic insight should answer 400 without the `trafficInsights` feature flag.' );
 		$this->assertSame( 'invalid_datapoint', $response->get_data()['code'], 'A vote on the traffic insight should get the `invalid_datapoint` code without the `trafficInsights` feature flag.' );

@@ -62,6 +62,7 @@ class AssetsTest extends TestCase {
 
 	public function tear_down() {
 		parent::tear_down();
+		unset( $_GET['loggedout'] );
 		// Ensure registered post types are cleaned up.
 		if ( post_type_exists( 'product' ) ) {
 			unregister_post_type( 'product' );
@@ -112,6 +113,30 @@ class AssetsTest extends TestCase {
 		foreach ( $this->authorized_filters as $hook ) {
 			$this->assertTrue( has_filter( $hook ), "Failed asserting that filter was added to {$hook}." );
 		}
+	}
+
+	public function test_register__deletes_the_shared_cache_on_the_screen_after_the_user_logs_out() {
+		remove_all_actions( 'login_head' );
+		wp_set_current_user( 0 );
+		$_GET['loggedout'] = 'true';
+
+		$this->assets->register();
+
+		$output = $this->capture_action( 'login_head' );
+
+		$this->assertStringContainsString( '<script', $output, 'The screen WordPress shows after the user logs out should have a script, for a user who can no longer use Site Kit.' );
+		$this->assertStringContainsString( 'localStorage', $output, 'The script should delete items from `localStorage`.' );
+		$this->assertStringContainsString( '/^googlesitekit_[^_]+_[^_]+_.*::/', $output, 'The script should delete only the items the API cache shares between the tabs of a login session.' );
+	}
+
+	public function test_register__does_not_delete_the_shared_cache_on_another_login_screen() {
+		remove_all_actions( 'login_head' );
+		wp_set_current_user( 0 );
+		unset( $_GET['loggedout'] );
+
+		$this->assets->register();
+
+		$this->assertStringNotContainsString( 'localStorage', $this->capture_action( 'login_head' ), 'The login screen should not delete the shared cache, unless the user just logged out.' );
 	}
 
 	public function test_register_enqueue_block_assets() {

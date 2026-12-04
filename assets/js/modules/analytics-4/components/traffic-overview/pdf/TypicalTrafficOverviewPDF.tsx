@@ -253,7 +253,7 @@ const TypicalTrafficOverviewPDF: FC< PDFWidgetComponentProps > = ( {
 											style={ styles.emptyMessage }
 										>
 											{ __(
-												'No data to display: your site hasn’t received any visitors yet',
+												'No data to display: your site hasn’t received any visits yet',
 												'google-site-kit'
 											) }
 										</PDFTypography>

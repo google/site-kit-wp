@@ -257,9 +257,9 @@ $traffic-overview-column-gap: 42px;
 			gap: 16px;
 
 			@media (min-width: $bp-tablet) {
-				border-right: 1px solid $c-utility-divider;
+				border-inline-end: 1px solid $c-utility-divider;
 				min-width: 253px;
-				padding-right: 36px;
+				padding-inline-end: 36px;
 			}
 		}
 
@@ -450,6 +450,24 @@ $traffic-overview-column-gap: 42px;
 			position: absolute;
 			transform: translate(-50%, -50%);
 			white-space: nowrap;
+		}
+
+		// The button on the dot of each group lets the keyboard open its
+		// tooltip. The pointer passes through it to the dot, so all it shows
+		// is its focus ring, around the dot.
+		.googlesitekit-traffic-overview__post-dot {
+			background: none;
+			border: 0;
+			border-radius: 50%;
+			padding: 0;
+			pointer-events: none;
+			position: absolute;
+			transform: translate(-50%, -50%);
+
+			&:focus-visible {
+				outline: 2px solid $c-violet-v-600;
+				outline-offset: 2px;
+			}
 		}
 
 		// The items sit side by side, 57px apart, and wrap where they don't
@@ -1415,7 +1433,7 @@ $traffic-overview-column-gap: 42px;
 		// The design has 4px after "Sources:" and 8px between the two links,
 		// so the second link adds 4px to the `gap`.
 		.googlesitekit-cta-link + .googlesitekit-cta-link {
-			margin-left: 4px;
+			margin-inline-start: 4px;
 		}
 	}
 
