@@ -35,6 +35,7 @@ import {
 import { replaceValuesInSearchConsoleReportWithZeroData } from '@/js/util/zero-reports';
 import { provideModules } from '@tests/js/utils';
 import WithRegistrySetup from '@tests/js/WithRegistrySetup';
+import { getPopularKeywordsReportArgs } from './reportOptions';
 import DashboardPopularKeywordsWidget from '.';
 
 const WidgetWithComponentProps = withWidgetComponentProps(
@@ -42,16 +43,14 @@ const WidgetWithComponentProps = withWidgetComponentProps(
 )( DashboardPopularKeywordsWidget );
 
 const reportOptions = [
-	{
-		startDate: '2020-07-29',
-		endDate: '2020-08-25',
-		dimensions: 'query',
-		limit: 10,
-	},
+	getPopularKeywordsReportArgs( {
+		startDate: '2020-07-30',
+		endDate: '2020-08-26',
+	} ),
 	{
 		dimensions: 'date',
-		startDate: '2020-07-01',
-		endDate: '2020-08-25',
+		startDate: '2020-07-02',
+		endDate: '2020-08-26',
 	},
 ];
 
@@ -67,6 +66,7 @@ function Template( { viewContext } ) {
 
 export const Default = Template.bind( {} );
 Default.storyName = 'Default';
+Default.scenario = {};
 Default.args = {
 	setupRegistry: ( registry ) => {
 		provideSearchConsoleMockReports( registry, reportOptions );

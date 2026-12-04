@@ -1088,7 +1088,7 @@ final class Assets {
 
 		$admin_data = array(
 			'siteURL'      => esc_url_raw( $site_url ),
-			'resetSession' => $input->filter( INPUT_GET, 'googlesitekit_reset_session', FILTER_VALIDATE_BOOLEAN ),
+			'resetSession' => $input->filter( INPUT_GET, 'googlesitekit_reset_session', FILTER_VALIDATE_BOOLEAN ), // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
 		);
 
 		return array(
@@ -1137,7 +1137,7 @@ final class Assets {
 		return array(
 			'connectedModules' => array_keys( $connected_modules ),
 			'pluginVersion'    => GOOGLESITEKIT_VERSION,
-			'resetSession'     => (bool) $this->context->input()->filter( INPUT_GET, 'googlesitekit_reset_session', FILTER_VALIDATE_BOOLEAN ),
+			'resetSession'     => (bool) $this->context->input()->filter( INPUT_GET, 'googlesitekit_reset_session', FILTER_VALIDATE_BOOLEAN ), // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
 			'userID'           => get_current_user_id(),
 		);
 	}
