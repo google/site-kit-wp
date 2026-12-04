@@ -72,6 +72,50 @@ describe( 'Tag Manager feature discovery registration', () => {
 			);
 		} );
 
+		it( 'should return the account chooser URL for the connected AMP container when there is no web container', () => {
+			registry.dispatch( MODULES_TAGMANAGER ).receiveGetSettings( {
+				accountID: '123456',
+				internalContainerID: '',
+				internalAMPContainerID: '4321',
+			} );
+
+			const url = getFeature().successNotice.cta.getURL(
+				registry.select
+			);
+
+			expect( decodeServiceURL( url ) ).toBe(
+				'https://tagmanager.google.com/#/container/accounts/123456/containers/4321/workspaces?utm_source=sitekit'
+			);
+		} );
+
+		it( 'should prefer the web container when both containers are connected', () => {
+			registry.dispatch( MODULES_TAGMANAGER ).receiveGetSettings( {
+				accountID: '123456',
+				internalContainerID: '7890',
+				internalAMPContainerID: '4321',
+			} );
+
+			const url = getFeature().successNotice.cta.getURL(
+				registry.select
+			);
+
+			expect( decodeServiceURL( url ) ).toBe(
+				'https://tagmanager.google.com/#/container/accounts/123456/containers/7890/workspaces?utm_source=sitekit'
+			);
+		} );
+
+		it( 'should return undefined when no container is connected', () => {
+			registry.dispatch( MODULES_TAGMANAGER ).receiveGetSettings( {
+				accountID: '123456',
+				internalContainerID: '',
+				internalAMPContainerID: '',
+			} );
+
+			expect(
+				getFeature().successNotice.cta.getURL( registry.select )
+			).toBeUndefined();
+		} );
+
 		it( 'should return undefined while the settings are not loaded', () => {
 			expect(
 				getFeature().successNotice.cta.getURL( registry.select )
