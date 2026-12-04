@@ -233,6 +233,8 @@ describe( 'FeatureCTA', () => {
 						setup: {
 							type,
 							ctaLabel: 'Set up test feature',
+							// The card shows its own label, not the resume label.
+							resumeCTALabel: 'Resume test feature',
 							isInProgress: () => true,
 							getResumeURL: () => 'http://example.com/resume',
 						},
@@ -284,33 +286,6 @@ describe( 'FeatureCTA', () => {
 			expect(
 				queryByRole( 'button', { name: 'Complete setup' } )
 			).not.toBeInTheDocument();
-		} );
-
-		it( 'should keep the feature’s CTA label when isFeatureCardCTA is not set', () => {
-			// The detail panel's in-progress label is not part of the card.
-			provideFeatures( registry, [
-				{
-					slug: 'test-feature',
-					setup: {
-						type: FEATURE_SETUP_TYPES.SETUP_FLOW,
-						ctaLabel: 'Set up test feature',
-						isInProgress: () => true,
-						getResumeURL: () => 'http://example.com/resume',
-					},
-				},
-			] );
-
-			const { getByRole } = render(
-				<FeatureCTA
-					gaEventCategory="test_category"
-					slug="test-feature"
-				/>,
-				{ registry }
-			);
-
-			expect(
-				getByRole( 'button', { name: 'Set up test feature' } )
-			).toBeInTheDocument();
 		} );
 	} );
 
@@ -377,7 +352,7 @@ describe( 'FeatureCTA', () => {
 				{ registry }
 			);
 
-			const button = getByRole( 'button', { name: 'Set up now' } );
+			const button = getByRole( 'button', { name: 'Complete setup' } );
 
 			fireEvent.click( button );
 
@@ -850,6 +825,55 @@ describe( 'FeatureCTA', () => {
 			expect( container ).toBeEmptyDOMElement();
 		} );
 
+		function provideInProgressFeatureWithLabels( resumeCTALabel?: string ) {
+			provideFeatures( registry, [
+				{
+					slug: 'test-feature',
+					setup: {
+						type: FEATURE_SETUP_TYPES.SETUP_FLOW,
+						ctaLabel: 'Set up the feature',
+						resumeCTALabel,
+						getSetupURL: () => 'http://example.com/setup',
+						isEnabled: () => false,
+						isInProgress: () => true,
+						getResumeURL: () => resumeURL,
+					},
+				},
+			] );
+		}
+
+		it( 'should use the feature’s resume label', () => {
+			provideInProgressFeatureWithLabels( 'Finish the feature' );
+
+			const { getByRole } = render(
+				<FeatureCTA
+					gaEventCategory="test_category"
+					slug="test-feature"
+				/>,
+				{ registry }
+			);
+
+			expect(
+				getByRole( 'button', { name: 'Finish the feature' } )
+			).toBeInTheDocument();
+		} );
+
+		it( 'should fall back to “Complete setup” when the feature has no resume label', () => {
+			provideInProgressFeatureWithLabels();
+
+			const { getByRole } = render(
+				<FeatureCTA
+					gaEventCategory="test_category"
+					slug="test-feature"
+				/>,
+				{ registry }
+			);
+
+			expect(
+				getByRole( 'button', { name: 'Complete setup' } )
+			).toBeInTheDocument();
+		} );
+
 		it( 'should render nothing while the resume URL has not resolved', () => {
 			provideFeatures( registry, [
 				{
@@ -900,7 +924,9 @@ describe( 'FeatureCTA', () => {
 				{ registry }
 			);
 
-			fireEvent.click( getByRole( 'button', { name: 'Set up now' } ) );
+			fireEvent.click(
+				getByRole( 'button', { name: 'Complete setup' } )
+			);
 
 			await waitFor( () =>
 				expect( global.location.assign ).toHaveBeenCalledWith(
