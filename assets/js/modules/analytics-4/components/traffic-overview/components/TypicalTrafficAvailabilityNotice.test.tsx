@@ -20,6 +20,7 @@
  * Internal dependencies
  */
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import { TYPICAL_TRAFFIC_LOW_TRAFFIC_NOTICE_SLUG } from '@/js/modules/analytics-4/components/traffic-overview/constants';
 import { TypicalTrafficAvailability } from '@/js/modules/analytics-4/components/traffic-overview/utils';
 import { MONTH_IN_SECONDS } from '@/js/util/dates';
 import { act, fireEvent, render } from '@tests/js/test-utils';
@@ -51,8 +52,6 @@ const LOW_TRAFFIC: TypicalTrafficAvailability = {
 	performanceInsightAvailable: false,
 	lowTraffic: true,
 };
-
-import { TYPICAL_TRAFFIC_LOW_TRAFFIC_NOTICE_SLUG as LOW_TRAFFIC_NOTICE_SLUG } from '@/js/modules/analytics-4/components/traffic-overview/constants';
 
 const dismissItemEndpoint = new RegExp(
 	'^/google-site-kit/v1/core/user/data/dismiss-item'
@@ -187,7 +186,7 @@ describe( 'TypicalTrafficAvailabilityNotice', () => {
 	it( 'should dismiss the warning for 30 days when its button is clicked', async () => {
 		// The response to `dismissItem()` lists every dismissed item.
 		fetchMock.postOnce( dismissItemEndpoint, {
-			body: [ LOW_TRAFFIC_NOTICE_SLUG ],
+			body: [ TYPICAL_TRAFFIC_LOW_TRAFFIC_NOTICE_SLUG ],
 			status: 200,
 		} );
 
@@ -203,7 +202,7 @@ describe( 'TypicalTrafficAvailabilityNotice', () => {
 		expect( fetchMock ).toHaveFetched( dismissItemEndpoint, {
 			body: {
 				data: {
-					slug: LOW_TRAFFIC_NOTICE_SLUG,
+					slug: TYPICAL_TRAFFIC_LOW_TRAFFIC_NOTICE_SLUG,
 					expiration: MONTH_IN_SECONDS,
 				},
 			},
@@ -214,7 +213,7 @@ describe( 'TypicalTrafficAvailabilityNotice', () => {
 	it( 'should not warn a user who dismissed the warning', () => {
 		const { container } = renderNotice(
 			{ availability: LOW_TRAFFIC },
-			{ dismissedItems: [ LOW_TRAFFIC_NOTICE_SLUG ] }
+			{ dismissedItems: [ TYPICAL_TRAFFIC_LOW_TRAFFIC_NOTICE_SLUG ] }
 		);
 
 		expect( container ).toBeEmptyDOMElement();
@@ -229,7 +228,7 @@ describe( 'TypicalTrafficAvailabilityNotice', () => {
 					bandAvailableFrom: '2025-04-02',
 				},
 			},
-			{ dismissedItems: [ LOW_TRAFFIC_NOTICE_SLUG ] }
+			{ dismissedItems: [ TYPICAL_TRAFFIC_LOW_TRAFFIC_NOTICE_SLUG ] }
 		);
 
 		expect(
