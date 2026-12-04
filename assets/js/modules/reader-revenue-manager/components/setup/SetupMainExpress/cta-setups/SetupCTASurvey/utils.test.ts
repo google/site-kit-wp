@@ -23,7 +23,10 @@
  * Internal dependencies
  */
 import { surveyQuestionCatalog } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
-import { type CustomQuestion } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
+import {
+	type CustomQuestion,
+	type IdentifiedSurveyQuestion,
+} from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 import {
 	createCustomQuestionID,
 	createPresetQuestionEntry,
@@ -31,8 +34,11 @@ import {
 	getCatalogQuestionAnswers,
 	getCustomQuestionAnswers,
 	getDefaultPresetAnswerIDs,
+	getDefaultSurveyText,
 	getPresetQuestionID,
+	getQuestionAnswerLabels,
 	getQuestionText,
+	getSurveyConfig,
 	toSideSheetQuestion,
 } from './utils';
 
@@ -232,5 +238,139 @@ describe( 'SetupCTASurvey utils', () => {
 				'answerIds'
 			);
 		} );
+	} );
+
+	describe( 'getDefaultSurveyText', () => {
+		it( 'should return the default survey text', () => {
+			expect( getDefaultSurveyText() ).toBe(
+				'Help us learn more about you by answering a few questions'
+			);
+		} );
+	} );
+
+	describe( 'getQuestionAnswerLabels', () => {
+		const [ topicsQuestion, ageQuestion ] = surveyQuestionCatalog;
+
+		it( 'should return the answers of a custom question', () => {
+			expect(
+				getQuestionAnswerLabels( {
+					id: 'custom-question-1',
+					question: {
+						customQuestion: {
+							displayText: 'What is your favorite color?',
+							answerChoices: [
+								{ displayText: 'Red' },
+								{ displayText: 'Blue' },
+							],
+						},
+					},
+				} )
+			).toEqual( [ 'Red', 'Blue' ] );
+		} );
+
+		it( 'should return only the chosen answers of a predefined question, in catalog order', () => {
+			expect(
+				getQuestionAnswerLabels(
+					{
+						id: 'preset-4',
+						question: {
+							presetQuestion: {
+								questionId: topicsQuestion.id,
+								answerIds: [ 4, 2 ],
+							},
+						},
+					},
+					surveyQuestionCatalog
+				)
+			).toEqual( [ 'Business', 'Technology' ] );
+		} );
+
+		it( 'should return every answer of a predefined question without chosen answers', () => {
+			expect(
+				getQuestionAnswerLabels(
+					{
+						id: 'preset-1',
+						question: {
+							presetQuestion: { questionId: ageQuestion.id },
+						},
+					},
+					surveyQuestionCatalog
+				)
+			).toEqual( ageQuestion.answers.map( ( { label } ) => label ) );
+		} );
+
+		it( 'should return no answers for a predefined question that is not in the catalog', () => {
+			expect(
+				getQuestionAnswerLabels(
+					{
+						id: 'preset-999',
+						question: { presetQuestion: { questionId: 999 } },
+					},
+					surveyQuestionCatalog
+				)
+			).toEqual( [] );
+		} );
+	} );
+
+	describe( 'getSurveyConfig', () => {
+		const selectedQuestions: IdentifiedSurveyQuestion[] = [
+			{
+				id: 'custom-question-1',
+				question: {
+					customQuestion: {
+						displayText: 'How did you find us?',
+						answerChoices: [
+							{ displayText: 'Search' },
+							{ displayText: 'Social media' },
+						],
+						categoryLabel: 'Interests',
+					},
+				},
+			},
+			{
+				id: 'preset-2',
+				question: { presetQuestion: { questionId: 2 } },
+			},
+			{
+				id: 'preset-1',
+				question: {
+					presetQuestion: { questionId: 1, answerIds: [ 3, 1 ] },
+				},
+			},
+		];
+
+		it( 'returns the questions in the order of the selection', () => {
+			expect(
+				getSurveyConfig( selectedQuestions, 'Tell us about you' )
+					.questions
+			).toEqual( [
+				selectedQuestions[ 0 ].question,
+				selectedQuestions[ 1 ].question,
+				selectedQuestions[ 2 ].question,
+			] );
+		} );
+
+		it( 'returns the survey text from the form, trimmed', () => {
+			expect(
+				getSurveyConfig( selectedQuestions, '  Tell us about you  ' )
+					.customMessage
+			).toBe( 'Tell us about you' );
+		} );
+
+		it.each( [
+			[ 'undefined', undefined ],
+			[ 'empty', '' ],
+			[ 'only spaces', '   ' ],
+		] )(
+			'returns the default survey text when the survey text is %s',
+			( _description, surveyText ) => {
+				expect(
+					getSurveyConfig( selectedQuestions, surveyText )
+						.customMessage
+				).toBe(
+					'Help us learn more about you by answering a few questions'
+				);
+			}
+		);
 	} );
 } );

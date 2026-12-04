@@ -25,11 +25,17 @@
 import { uniqueId } from 'lodash';
 
 /**
+ * WordPress dependencies
+ */
+import { __ } from '@wordpress/i18n';
+
+/**
  * Internal dependencies
  */
 import {
 	type CustomQuestion,
 	type IdentifiedSurveyQuestion,
+	type SurveyConfig,
 } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 import { type SurveyQuestion as CatalogQuestion } from '@/js/modules/reader-revenue-manager/datastore/types';
 import { MAX_PRESET_ANSWERS } from './constants';
@@ -207,5 +213,77 @@ export function createPresetQuestionEntry(
 				} ),
 			},
 		},
+	};
+}
+
+/**
+ * Gets the default survey text, shown above the survey questions.
+ *
+ * @since n.e.x.t
+ *
+ * @return {string} Default survey text.
+ */
+export function getDefaultSurveyText(): string {
+	return __(
+		'Help us learn more about you by answering a few questions',
+		'google-site-kit'
+	);
+}
+
+/**
+ * Gets the answer labels of a survey form entry.
+ *
+ * A predefined question with chosen answers shows only those answers.
+ *
+ * @since n.e.x.t
+ *
+ * @param  entry   Survey form entry.
+ * @param  catalog Survey question catalog.
+ * @return {Array.<string>} Answer labels.
+ */
+export function getQuestionAnswerLabels(
+	entry: IdentifiedSurveyQuestion,
+	catalog: CatalogQuestion[] = []
+): string[] {
+	const { customQuestion, presetQuestion } = entry.question;
+
+	if ( customQuestion ) {
+		return getCustomQuestionAnswers( customQuestion ).map(
+			( { label } ) => label
+		);
+	}
+
+	const catalogQuestion = catalog.find(
+		( { id } ) => id === presetQuestion?.questionId
+	);
+
+	if ( ! catalogQuestion ) {
+		return [];
+	}
+
+	const answerIDs = presetQuestion?.answerIds?.map( String );
+
+	return getCatalogQuestionAnswers( catalogQuestion )
+		.filter( ( { id } ) => ! answerIDs || answerIDs.includes( id ) )
+		.map( ( { label } ) => label );
+}
+
+/**
+ * Gets the survey configuration of the selected questions and survey text.
+ *
+ * @since n.e.x.t
+ *
+ * @param  selectedQuestions Selected survey form entries, in order.
+ * @param  surveyText        Optional. Survey text; the default survey text is
+ *                           used when it is empty or only spaces.
+ * @return {Object} Survey configuration.
+ */
+export function getSurveyConfig(
+	selectedQuestions: IdentifiedSurveyQuestion[],
+	surveyText?: string
+): SurveyConfig {
+	return {
+		questions: selectedQuestions.map( ( { question } ) => question ),
+		customMessage: surveyText?.trim() || getDefaultSurveyText(),
 	};
 }

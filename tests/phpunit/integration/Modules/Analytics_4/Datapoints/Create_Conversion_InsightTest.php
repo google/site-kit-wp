@@ -12,6 +12,7 @@ namespace Google\Site_Kit\Tests\Modules\Analytics_4\Datapoints;
 
 use Google\Site_Kit\Core\Authentication\Exception\Google_OAuth_Exception;
 use Google\Site_Kit\Core\Authentication\Google_Proxy;
+use Google\Site_Kit\Core\Permissions\Permissions;
 use Google\Site_Kit\Core\REST_API\Data_Request;
 use Google\Site_Kit\Core\REST_API\REST_Routes;
 use Google\Site_Kit\Tests\AI_Insight_Datapoints_Trait;
@@ -638,6 +639,49 @@ class Create_Conversion_InsightTest extends TestCase {
 			// datapoint asks for the token.
 			'no token'                       => array( 'no_token', 401, 401 ),
 		);
+	}
+
+	public function test_rest_endpoint__refuses_a_user_who_cannot_view_the_dashboard() {
+		$subscriber_id = $this->factory()->user->create( array( 'role' => 'subscriber' ) );
+
+		$this->switch_to_user( $subscriber_id );
+		$this->enable_conversion_insights();
+
+		$this->assertFalse( current_user_can( Permissions::VIEW_DASHBOARD ), 'The subscriber should not be able to view the dashboard.' );
+
+		$response = $this->request(
+			array(
+				'goalType' => 'lead',
+				'endDate'  => '2026-09-15',
+			)
+		);
+
+		$this->assertSame( 403, $response->get_status(), 'A user who cannot view the dashboard should be refused.' );
+		$this->assertSame( 'rest_forbidden', $response->get_data()['code'], 'The request should be refused by a permission check, before any Google account is looked at.' );
+		$this->assertSame( 0, $this->batch_request_count, 'No report should run for a user who cannot view the dashboard.' );
+		$this->assertSame( array(), $this->service_requests, 'No request should reach the service for a user who cannot view the dashboard.' );
+	}
+
+	public function test_rest_endpoint__refuses_an_administrator_who_is_not_authenticated() {
+		$other_admin_id = $this->factory()->user->create( array( 'role' => 'administrator' ) );
+
+		$this->switch_to_user( $other_admin_id );
+		$this->enable_conversion_insights();
+
+		$this->assertTrue( current_user_can( Permissions::SETUP ), 'The administrator should be able to run setup, which the route default accepts for a write.' );
+		$this->assertFalse( current_user_can( Permissions::VIEW_DASHBOARD ), 'The administrator should not be able to view the dashboard without an account of their own.' );
+
+		$response = $this->request(
+			array(
+				'goalType' => 'lead',
+				'endDate'  => '2026-09-15',
+			)
+		);
+
+		$this->assertSame( 403, $response->get_status(), 'The declared permission check should refuse a user the route default would have let through.' );
+		$this->assertSame( 'rest_forbidden', $response->get_data()['code'], 'The request should be refused by the permission check of the datapoint.' );
+		$this->assertSame( 0, $this->batch_request_count, 'No report should run for a user the datapoint refuses.' );
+		$this->assertSame( array(), $this->service_requests, 'No request should reach the service for a user the datapoint refuses.' );
 	}
 
 	public function test_rest_endpoint__is_not_registered_without_the_feature_flag() {

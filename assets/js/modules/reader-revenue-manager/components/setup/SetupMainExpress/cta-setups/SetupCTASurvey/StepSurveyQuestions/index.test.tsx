@@ -31,7 +31,10 @@ import { Registry, Select } from '@/js/googlesitekit-data';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
 import { SURVEY_FORM } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/constants';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
-import { surveyQuestionCatalog } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
+import {
+	publications,
+	surveyQuestionCatalog,
+} from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
 import {
 	EXPRESS_SETUP_CTA_FORMS,
 	MODULES_READER_REVENUE_MANAGER,
@@ -61,6 +64,26 @@ const params = {
 const catalogEndpoint = new RegExp(
 	'^/google-site-kit/v1/modules/reader-revenue-manager/data/survey-question-catalog'
 );
+
+const createCTAEndpoint = new RegExp(
+	'^/google-site-kit/v1/modules/reader-revenue-manager/data/create-cta'
+);
+const publicationEndpoint = new RegExp(
+	'^/google-site-kit/v1/modules/reader-revenue-manager/data/publication(?:\\?|$)'
+);
+const ctasEndpoint = new RegExp(
+	'^/google-site-kit/v1/modules/reader-revenue-manager/data/ctas'
+);
+const settingsEndpoint = new RegExp(
+	'^/google-site-kit/v1/modules/reader-revenue-manager/data/settings'
+);
+
+const createdCTA = {
+	name: 'organizations/ABCD1234/publications/ABCD_123-4/ctas/1',
+	type: 'SURVEY',
+	state: 'DRAFT',
+	displayName: 'Survey',
+};
 
 const [ topicsQuestion, ageQuestion, frequencyQuestion, genderQuestion ] =
 	surveyQuestionCatalog;
@@ -185,8 +208,27 @@ describe( 'StepSurveyQuestions', () => {
 				onGoBack={ jest.fn() }
 				{ ...props }
 			/>,
-			{ registry }
+			{ registry, features: [ 'rrmSurveyCTA' ] }
 		);
+	}
+
+	function mockCreateCTARequests() {
+		fetchMock.postOnce( createCTAEndpoint, {
+			body: createdCTA,
+			status: 200,
+		} );
+		fetchMock.getOnce( publicationEndpoint, {
+			body: publications[ 0 ],
+			status: 200,
+		} );
+		fetchMock.getOnce( ctasEndpoint, {
+			body: [ createdCTA ],
+			status: 200,
+		} );
+		fetchMock.postOnce( settingsEndpoint, ( _url, opts ) => ( {
+			body: JSON.parse( opts.body as string ).data,
+			status: 200,
+		} ) );
 	}
 
 	function getSelectedQuestions() {
@@ -655,6 +697,8 @@ describe( 'StepSurveyQuestions', () => {
 		} );
 
 		it( 'enables Next once a question is selected and completes the step', async () => {
+			mockCreateCTARequests();
+
 			const onComplete = jest.fn();
 
 			renderStep( { onComplete } );
@@ -672,6 +716,107 @@ describe( 'StepSurveyQuestions', () => {
 			await waitFor( () => {
 				expect( onComplete ).toHaveBeenCalledTimes( 1 );
 			} );
+		} );
+
+		it( 'creates the survey CTA as a draft with the selected questions, then completes the step', async () => {
+			mockCreateCTARequests();
+
+			const onComplete = jest.fn();
+
+			renderStep( { onComplete } );
+
+			fireEvent.click( getAddButton( ageQuestion.label ) );
+			fireEvent.click( getAddButton( topicsQuestion.label ) );
+			fireEvent.click( screen.getByRole( 'button', { name: 'Next' } ) );
+
+			await waitFor( () => {
+				expect( onComplete ).toHaveBeenCalledTimes( 1 );
+			} );
+
+			expect( fetchMock ).toHaveFetchedTimes( 1, createCTAEndpoint );
+
+			const [ , options ] = fetchMock.lastCall( createCTAEndpoint ) as [
+				string,
+				{ body: string }
+			];
+
+			expect( JSON.parse( options.body ).data.data ).toEqual( {
+				type: 'SURVEY',
+				state: 'DRAFT',
+				config: {
+					questions: getSelectedQuestions().map(
+						( { question }: { question: object } ) => question
+					),
+					customMessage:
+						'Help us learn more about you by answering a few questions',
+				},
+			} );
+		} );
+
+		it( 'shows a spinner on Next and disables it while the CTA is being created', async () => {
+			freezeFetch( createCTAEndpoint );
+
+			const onComplete = jest.fn();
+
+			renderStep( { onComplete } );
+
+			fireEvent.click( getAddButton( ageQuestion.label ) );
+
+			const nextButton = screen.getByRole( 'button', { name: 'Next' } );
+
+			fireEvent.click( nextButton );
+
+			await waitFor( () => {
+				expect( nextButton ).toBeDisabled();
+			} );
+
+			expect( nextButton ).toHaveClass(
+				'googlesitekit-button-icon--spinner__running'
+			);
+
+			fireEvent.click( nextButton );
+
+			expect( fetchMock ).toHaveFetchedTimes( 1, createCTAEndpoint );
+			expect( onComplete ).not.toHaveBeenCalled();
+		} );
+
+		it( 'shows the error, keeps the selection, and stays on the step when creating the CTA fails', async () => {
+			const error = {
+				code: 'internal_server_error',
+				message: 'CTA creation failed',
+				data: { status: 500, reason: 'internalError' },
+			};
+
+			// The error notice scrolls itself into view, which jsdom lacks.
+			Element.prototype.scrollIntoView = jest.fn();
+
+			fetchMock.postOnce( createCTAEndpoint, {
+				body: error,
+				status: 500,
+			} );
+
+			const onComplete = jest.fn();
+
+			renderStep( { onComplete } );
+
+			fireEvent.click( getAddButton( ageQuestion.label ) );
+
+			const selectedQuestions = getSelectedQuestions();
+
+			fireEvent.click( screen.getByRole( 'button', { name: 'Next' } ) );
+
+			expect(
+				await screen.findByText( /CTA creation failed/ )
+			).toBeInTheDocument();
+			expect( console ).toHaveErrored();
+
+			expect( onComplete ).not.toHaveBeenCalled();
+			expect( getSelectedQuestions() ).toEqual( selectedQuestions );
+			expect( getPaneQuestions() ).toEqual( [ ageQuestion.label ] );
+			expect(
+				screen.getByRole( 'button', { name: 'Next' } )
+			).toBeEnabled();
+			expect( fetchMock ).not.toHaveFetched( publicationEndpoint );
 		} );
 
 		it( 'does not complete the step when the custom question is saved', () => {

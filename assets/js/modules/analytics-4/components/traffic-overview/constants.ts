@@ -19,6 +19,10 @@
 /**
  * Internal dependencies
  */
+import {
+	BenchmarkingInsightPart,
+	BenchmarkingKeyFactorKind,
+} from '@/js/modules/analytics-4/utils/benchmarking/types';
 import { WEEK_IN_SECONDS } from '@/js/util/dates';
 
 /**
@@ -26,12 +30,6 @@ import { WEEK_IN_SECONDS } from '@/js/util/dates';
  * `aria-labelledby` at this `id`, so the tab names the panel.
  */
 export const TRAFFIC_OVERVIEW_TAB_ID = 'googlesitekit-traffic-overview-tab';
-
-/**
- * The DOM `id` of the Typical Traffic tab. The panel points its
- * `aria-labelledby` at this `id`, so the tab names the panel.
- */
-export const TYPICAL_TRAFFIC_TAB_ID = 'googlesitekit-typical-traffic-tab';
 
 /**
  * The DOM `id` of the Recent activity tab. The Recent activity panel points
@@ -54,6 +52,74 @@ export const FRESH_DATA_FEEDBACK_GROUP_RECENT_ACTIVITY =
 	'recent_activity_widget';
 
 /**
+ * The namespace used when sending typical traffic feedback to the `core/user`
+ * `sendFeedback()` feedback endpoint.
+ *
+ * @since n.e.x.t
+ */
+export const TYPICAL_TRAFFIC_FEEDBACK_NAMESPACE = 'typical_traffic';
+
+/**
+ * The feedback group of a key factor card's thumbs, by the kind of the card's
+ * driver. No card shows a `SEARCH_KEYWORD` driver anymore, but the kind still
+ * has a group, because the map's type asks for a group for every kind the
+ * response can carry.
+ *
+ * @since n.e.x.t
+ */
+export const KEY_FACTOR_CARD_FEEDBACK_GROUPS_BY_KIND: Record<
+	BenchmarkingKeyFactorKind,
+	string
+> = {
+	CHANNEL: 'key_factor_card_channel',
+	CONTENT: 'key_factor_card_content',
+	SEARCH_KEYWORD: 'key_factor_card_search_keyword',
+	REFERRING_SITE: 'key_factor_card_referring_site',
+	CAMPAIGN: 'key_factor_card_campaign',
+	CHANNEL_GROUP: 'key_factor_card_channel_group',
+};
+
+/**
+ * The reasons a user can give after a thumbs down on a key factor card, sent
+ * as the `vote_reason` feedback value.
+ *
+ * @since n.e.x.t
+ */
+export const KEY_FACTOR_CARD_DOWNVOTE_REASONS = {
+	NOT_A_DRIVER: 'not_a_driver',
+	MISSING_PAGE_OR_SOURCE: 'missing_page_or_source',
+	CONFUSING_NUMBERS: 'confusing_numbers',
+} as const;
+
+/**
+ * The feedback group of the thumbs on each part of the generated traffic
+ * insight.
+ *
+ * @since n.e.x.t
+ */
+export const TRAFFIC_INSIGHT_FEEDBACK_GROUPS_BY_PART: Record<
+	BenchmarkingInsightPart,
+	string
+> = {
+	analysis: 'traffic_insight_analysis',
+	driver: 'traffic_insight_driver',
+};
+
+/**
+ * The reasons a user can give after a thumbs down on a part of the generated
+ * traffic insight, sent as the `vote_reason` feedback value. The Site Kit
+ * service's code of a reason is its value in capitals.
+ *
+ * @since n.e.x.t
+ */
+export const TRAFFIC_INSIGHT_DOWNVOTE_REASONS = {
+	INACCURATE_DATA: 'inaccurate_data',
+	HARD_TO_UNDERSTAND: 'hard_to_understand',
+	TOO_OBVIOUS: 'too_obvious',
+	MISSING_DRIVER: 'missing_driver',
+} as const;
+
+/**
  * How long the Recent activity tab stays shown, in milliseconds, before the
  * `view_all_recent_posts` event fires.
  *
@@ -66,6 +132,22 @@ export const TRAFFIC_OVERVIEW_WIDGET_SLUG = 'analyticsTrafficOverview';
 
 /** The most rows a breakdown column shows, counting the trailing "Others" row. */
 export const TRAFFIC_BREAKDOWN_MAX_ROWS = 5;
+
+/**
+ * The most rows a breakdown column shows after "Show more" is clicked,
+ * counting the trailing "Others" row.
+ *
+ * @since n.e.x.t
+ */
+export const TRAFFIC_BREAKDOWN_EXPANDED_MAX_ROWS = 9;
+
+/**
+ * The most key factor cards the benchmarking response gives, and so the
+ * number of placeholder cards the key factors show while they load.
+ *
+ * @since n.e.x.t
+ */
+export const KEY_FACTORS_MAX_CARDS = 3;
 
 /** The most rows a column of the Recent activity tab's traffic breakdown shows. */
 export const RECENT_TRAFFIC_BREAKDOWN_MAX_ROWS = 3;

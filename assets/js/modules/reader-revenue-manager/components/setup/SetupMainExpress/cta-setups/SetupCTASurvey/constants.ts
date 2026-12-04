@@ -49,3 +49,9 @@ export const MAX_SELECTED_QUESTIONS = 3;
 // with configurable answers.
 export const MIN_PRESET_ANSWERS = 2;
 export const MAX_PRESET_ANSWERS = 5;
+
+// The maximum lengths of the survey CTA fields.
+export const SURVEY_LIMITS = {
+	DISPLAY_NAME: 40,
+	SURVEY_TEXT: 90,
+} as const;

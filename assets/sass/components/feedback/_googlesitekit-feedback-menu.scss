@@ -76,6 +76,21 @@
 		inset-inline: auto 0 !important;
 	}
 
+	// MDC sets `bottom` inline when it opens the menu above its anchor. The
+	// rule in `vendor/_mdc-menu-surface.scss` keeps every menu under its
+	// anchor with `!important`, so this class moves the menu above the anchor
+	// in that case. The menu sits 10px from the anchor, with the right edges
+	// lined up, unless the component around it sets the two custom properties
+	// to place the menu by something smaller than the anchor's box.
+	.googlesitekit-feedback-menu--auto-end {
+		inset-block: calc(100% + var(--googlesitekit-feedback-menu-gap, 10px)) auto !important;
+		inset-inline: auto var(--googlesitekit-feedback-menu-end, 0) !important;
+
+		&[style*="bottom:"] {
+			inset-block: auto calc(100% + var(--googlesitekit-feedback-menu-gap, 10px)) !important;
+		}
+	}
+
 	.googlesitekit-feedback-menu__heading {
 		margin-block: 0;
 	}
