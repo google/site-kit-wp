@@ -17,9 +17,9 @@
  */
 
 /**
- * External dependencies
+ * WordPress dependencies
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from '@wordpress/element';
 
 /**
  * Internal dependencies
