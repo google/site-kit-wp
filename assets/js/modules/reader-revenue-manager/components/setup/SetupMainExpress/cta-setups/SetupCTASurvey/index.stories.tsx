@@ -244,16 +244,6 @@ SurveyCTA.args = {
 			);
 
 		provideSelectedSurveyQuestions( registry );
-
-		registry
-			.dispatch( MODULES_READER_REVENUE_MANAGER )
-			.receiveGetPublicationSurveyQuestionCatalog(
-				surveyQuestionCatalog,
-				{
-					organizationID: ORGANIZATION_ID,
-					publicationID: PUBLICATION_ID,
-				}
-			);
 	},
 };
 SurveyCTA.scenario = {};
