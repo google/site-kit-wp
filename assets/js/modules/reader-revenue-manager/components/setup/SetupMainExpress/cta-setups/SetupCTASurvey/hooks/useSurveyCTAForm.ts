@@ -16,9 +16,6 @@
  * limitations under the License.
  */
 
-// The survey configuration uses the field names of the `webcontentpublisher` API.
-/* eslint-disable sitekit/acronym-case */
-
 /**
  * WordPress dependencies
  */
