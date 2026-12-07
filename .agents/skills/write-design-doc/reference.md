@@ -182,11 +182,19 @@ Run both from the plugin root.
    without an installed Chrome).
 2. **Embed images**: `node design-doc/scripts/markdown-convert-embedded-images.ts embed
    <doc>-rendered.md` inlines every `![](…)` image as a base64 data URI, writing
-   `<doc>-embedded.md` — a single file that survives a paste into Google Docs. (`extract`
-   reverses this.)
+   `<doc>-rendered-embedded.md` — a single file that survives a paste into Google Docs
+   (`extract` reverses this). A doc with no images has nothing to embed, so the script writes
+   no file, and `<doc>-rendered.md` is the one to paste.
+
+After pasting, tables come out centered with narrow columns and cramped cells. Run
+`design-doc/scripts/google-docs-format-tables.gs` from the doc's **Extensions › Apps Script**:
+it pads every cell and sizes each table's columns to fit their text, leaving tables with smart
+chips, such as the reviewer table, at their widths. Set `TAB_TITLES` to the tabs just pasted,
+and for a pageless doc, `MAX_TABLE_WIDTH` (the page width Apps Script reports doesn't apply).
+Apps Script can't align a table, so set each one to left-aligned in its **Table options**.
 
 When the doc spans more than one Google Docs tab, each kept in its own Markdown file, run both
-steps on each file and paste each `-embedded.md` file into its own tab. Pasting can't create
+steps on each file and paste each one's final file into its own tab. Pasting can't create
 tabs or links between them, so after pasting, search each tab for the other tabs' names and turn
 those mentions into links.
 
