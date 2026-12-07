@@ -114,6 +114,7 @@ class AMP_Tag extends Module_AMP_Tag {
 
 		printf( "\n<!-- %s -->\n", esc_html__( 'Google AdSense AMP snippet added by Site Kit', 'google-site-kit' ) );
 
+		// The tag ID attribute comes before the filtered attributes, because an HTML parser keeps the first of two attributes with the same name.
 		printf(
 			'<amp-auto-ads type="adsense"%s %s%s></amp-auto-ads>',
 			$this->get_tag_id_attribute(), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_tag_id_attribute() escapes the tag ID.
