@@ -247,8 +247,7 @@ export async function getSharedStorage() {
  * `localStorage` keeps an item until something deletes it, so the cache
  * deletes the expired shared items the first time a page gets the shared
  * storage, and each time it writes a shared item. An item that isn't valid
- * JSON can't be read either, so it goes too. The screen WordPress shows after
- * the user logs out deletes every shared item, valid or not.
+ * JSON can't be read either, so it goes too.
  *
  * @since n.e.x.t
  * @private

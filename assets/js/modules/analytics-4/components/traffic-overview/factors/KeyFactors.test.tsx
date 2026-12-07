@@ -1658,6 +1658,7 @@ describe( 'KeyFactors feedback thumbs', () => {
 					data: {
 						interactionID: '01JDQ5Z6W2K8M3N4P5Q6R7S8T9',
 						scenario: 'ABOVE_EXPECTED.UP',
+						part: 'driver',
 						sentiment: 'POSITIVE',
 					},
 				},

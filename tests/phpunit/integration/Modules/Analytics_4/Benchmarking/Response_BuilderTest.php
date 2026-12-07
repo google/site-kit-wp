@@ -95,6 +95,15 @@ class Response_BuilderTest extends TestCase {
 	 */
 	private $refused_report_dimensions = array();
 
+	/**
+	 * The `batchRunReports` call the fake Analytics API answers with one report
+	 * fewer than it asked for, such as `1` for the first call, or `0` when it
+	 * answers every call in full.
+	 *
+	 * @var int
+	 */
+	private $short_batch_call = 0;
+
 	public function set_up() {
 		parent::set_up();
 
@@ -152,6 +161,10 @@ class Response_BuilderTest extends TestCase {
 							)
 						)
 					);
+				}
+
+				if ( count( $this->batch_requests ) === $this->short_batch_call ) {
+					$batch_request['requests'] = array_slice( $batch_request['requests'], 0, -1 );
 				}
 
 				return new FulfilledPromise( $this->create_analytics_batch_response( $batch_request ) );
@@ -471,6 +484,41 @@ class Response_BuilderTest extends TestCase {
 			'The error should have the status and the reason Analytics returned.'
 		);
 		$this->assertCount( 1, $this->batch_requests, 'The `build()` method should not make the second batch call after the first one fails.' );
+	}
+
+	public function test_build__returns_an_error_when_the_first_batch_call_returns_fewer_reports_than_it_asked_for() {
+		$this->short_batch_call = 1;
+
+		$response = $this->builder->build( '2026-08-19', '2026-09-15' );
+
+		$this->assertWPError( $response, 'The `build()` method should return an error, rather than fail, when the first batch call returns fewer reports than it asked for.' );
+		$this->assertSame( 'missing_batch_report', $response->get_error_code(), 'The error should say that a report of the batch call is missing.' );
+		$this->assertSame( array( 'status' => 500 ), $response->get_error_data(), 'The error should have the status 500.' );
+		$this->assertCount( 1, $this->batch_requests, 'The `build()` method should not make the second batch call after the first one returns too few reports.' );
+	}
+
+	public function test_build__returns_the_response_without_the_content_report_when_its_call_returns_no_report() {
+		$this->custom_dimensions_data_available->set_data_available( 'googlesitekit_post_date' );
+		$this->provide_reports_for_every_dimension();
+
+		$this->short_batch_call = 2;
+
+		$contextual_data = array();
+
+		add_filter(
+			'googlesitekit_benchmarking_contextual_data',
+			function ( $rows ) use ( &$contextual_data ) {
+				$contextual_data = $rows;
+
+				return $rows;
+			}
+		);
+
+		$response = $this->builder->build( '2026-08-19', '2026-09-15' );
+
+		$this->assertNotWPError( $response, 'The `build()` method should return the response when the call of the content report returns no report.' );
+		$this->assertCount( 28, $response['dailyTraffic'], 'The response should have the daily traffic of the first call.' );
+		$this->assertEmpty( isset( $contextual_data['content'] ) ? $contextual_data['content'] : array(), 'The content report should have no rows when its call returns no report.' );
 	}
 
 	public function test_build__returns_the_response_without_the_content_report_when_its_call_fails() {

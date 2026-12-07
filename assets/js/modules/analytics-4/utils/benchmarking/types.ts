@@ -262,7 +262,7 @@ export interface BenchmarkingInsight {
 	modelVersion: string | null;
 }
 
-/** A part of the generated insight, each with its own text and its own thumbs. */
+/** A part of the generated insight, each with its own text and its own votes. */
 export type BenchmarkingInsightPart = 'analysis' | 'driver';
 
 export interface BenchmarkingInsightFeedback {
@@ -270,6 +270,8 @@ export interface BenchmarkingInsightFeedback {
 	interactionID: string;
 	/** The service's label for the period, sent back as the insight had it. */
 	scenario: string;
+	/** The part of the insight the vote is about. */
+	part: BenchmarkingInsightPart;
 	/** The vote. */
 	sentiment: 'POSITIVE' | 'NEGATIVE';
 	/** The service's codes of the reasons chosen after the vote, such as `MISSING_DRIVER`. */

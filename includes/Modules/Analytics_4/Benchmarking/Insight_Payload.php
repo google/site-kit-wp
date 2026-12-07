@@ -18,14 +18,19 @@ namespace Google\Site_Kit\Modules\Analytics_4\Benchmarking;
  * run, and the browser sends it back unread to `POST:benchmarking-insight`,
  * which forwards it to the service. No request holds both a report call and a
  * call to the model, so a slow or failed generation never costs the widget its
- * numbers. The payload is the request, its locale and the time it expires, as
- * base64url-encoded JSON, signed with a keyed hash of the site's `auth` salt,
- * the site and the user it was built for. So a payload that a user wrote by
- * hand, that was built for another user or on another site of the network, or
- * that has expired, is refused rather than forwarded into the model's prompt. The
- * browser re-encodes nothing, so the request reaches the service byte for byte
- * as it was built, and the service's cache key, which hashes the request's
- * values, stays the same for the same figures.
+ * numbers. The payload is the request and its locale, as base64url-encoded
+ * JSON, signed with a keyed hash of the site's `auth` salt, the site and the
+ * user it was built for. So a payload that a user wrote by hand, or that was
+ * built for another user or on another site of the network, is refused rather
+ * than forwarded into the model's prompt. The browser re-encodes nothing, so
+ * the request reaches the service byte for byte as it was built, and the
+ * service's cache key, which hashes the request's values, stays the same for
+ * the same figures.
+ *
+ * The payload has nothing that changes from one build to the next, such as
+ * the time it was built, so the same figures always give the same payload:
+ * the browser keeps the generated insight, and any failure it holds back,
+ * under the payload.
  *
  * @since n.e.x.t
  * @access private
@@ -52,17 +57,7 @@ final class Insight_Payload {
 	const MAX_LENGTH = 1048576;
 
 	/**
-	 * How long a payload is valid after it is built, in seconds: two days.
-	 * The browser keeps the benchmarking response that carries the payload
-	 * for at most a day, so a payload it still holds is never refused.
-	 *
-	 * @since n.e.x.t
-	 */
-	const LIFETIME = 2 * DAY_IN_SECONDS;
-
-	/**
-	 * Encodes and signs a request for the given user on the current site. The
-	 * payload expires `LIFETIME` seconds later.
+	 * Encodes and signs a request for the given user on the current site.
 	 *
 	 * @since n.e.x.t
 	 *
@@ -76,7 +71,6 @@ final class Insight_Payload {
 			array(
 				'locale'  => (string) $locale,
 				'request' => $request,
-				'expires' => time() + self::LIFETIME,
 			)
 		);
 
@@ -97,7 +91,7 @@ final class Insight_Payload {
 	 *
 	 * @param mixed $payload The payload, as the browser sent it back.
 	 * @param int   $user_id The ID of the user who sent it.
-	 * @return array|null The decoded payload, with `request` and `locale`, or null when the payload isn't one this site built for the user, or has expired.
+	 * @return array|null The decoded payload, with `request` and `locale`, or null when the payload isn't one this site built for the user.
 	 */
 	public static function decode( $payload, $user_id ) {
 		if ( ! is_string( $payload ) || strlen( $payload ) > self::MAX_LENGTH ) {
@@ -120,9 +114,7 @@ final class Insight_Payload {
 
 		if (
 			! is_array( $data ) ||
-			! isset( $data['locale'], $data['request'], $data['expires'] ) ||
-			! is_int( $data['expires'] ) ||
-			$data['expires'] < time() ||
+			! isset( $data['locale'], $data['request'] ) ||
 			! is_string( $data['locale'] ) ||
 			! is_array( $data['request'] ) ||
 			! self::is_request( $data['request'] )

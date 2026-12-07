@@ -196,15 +196,13 @@ function getInsightCacheKey( payload: string ): string {
 }
 
 /**
- * The codes the datapoints answer a failure of the site's request to the Site
- * Kit service with, rather than a failure of the service: WordPress's
- * `http_request_failed` for a request that got no answer, such as one that
- * timed out, and `request_failed` for an answer with a status other than 2xx
- * and without a code of the service, such as a gateway's 502.
+ * The code of the error for an answer that has no insight the site can read,
+ * whether the datapoint or the store found it unreadable.
  *
  * @since n.e.x.t
  */
-const SITE_REQUEST_ERROR_CODES = [ 'http_request_failed', 'request_failed' ];
+const INVALID_INSIGHT_RESPONSE_ERROR_CODE =
+	'invalid_benchmarking_insight_response';
 
 /**
  * Gets how long the store keeps a failed request for a generated insight, so
@@ -221,15 +219,18 @@ const SITE_REQUEST_ERROR_CODES = [ 'http_request_failed', 'request_failed' ];
  *   request of a site the service has no record of (`SITE_NOT_FOUND`), which
  *   only a reset of Site Kit fixes, and which clears the entry.
  * - A failed generation (`MODEL_UNAVAILABLE`, `MODEL_OUTPUT_INVALID`, or
- *   `INTERNAL`, which is also how the datapoints answer any other failure of
- *   the service) can succeed on a later try, but each try can cost a
- *   generation from the rate limit, which refills two an hour. It is kept for
- *   an hour, so a failure that repeats never empties the rate limit.
- * - A failure of the site's request to the service, such as a request that
- *   timed out, is a 500 too, but without a code of the service. It isn't
- *   kept, as `SITE_REQUEST_ERROR_CODES` explains: the next load can get past
- *   it, and a request the service did get is answered from its cache or
- *   joins the generation it started, at no cost.
+ *   `INTERNAL` with a code of the service as `reason`, which is also how the
+ *   datapoints answer any other failure of the service) can succeed on a
+ *   later try, but each try can cost a generation from the rate limit, which
+ *   refills two an hour. It is kept for an hour, so a failure that repeats
+ *   never empties the rate limit. So is a generation that ended without an
+ *   insight the site can read (`INVALID_INSIGHT_RESPONSE_ERROR_CODE`).
+ * - Any other `INTERNAL`, without a code of the service, didn't come from
+ *   the service, such as a request to the service that timed out, an answer
+ *   from a gateway rather than the service, or an access token that couldn't
+ *   be refreshed. It isn't kept: the next load can get past it, and a
+ *   request the service did get is answered from its cache or joins the
+ *   generation it started, at no cost.
  * - A refusal for permissions (`PERMISSION_DENIED`) is kept as for any
  *   generated insight, by `getFailureLifetime()`.
  *
@@ -257,11 +258,10 @@ function getInsightFailureLifetime( error: ErrorObject ): number | undefined {
 			return HOUR_IN_SECONDS;
 
 		case AI_INSIGHT_ERROR_CODES.INTERNAL:
-			return ! error.data?.reason &&
-				typeof error.code === 'string' &&
-				SITE_REQUEST_ERROR_CODES.includes( error.code )
-				? undefined
-				: HOUR_IN_SECONDS;
+			return error.data?.reason ||
+				error.code === INVALID_INSIGHT_RESPONSE_ERROR_CODE
+				? HOUR_IN_SECONDS
+				: undefined;
 
 		default:
 			return getFailureLifetime( error );
@@ -436,10 +436,14 @@ interface BenchmarkingInsightFeedbackResult {
 function validateBenchmarkingInsightFeedback(
 	feedback: Partial< BenchmarkingInsightFeedback > = {}
 ): void {
-	const { interactionID, scenario, sentiment, reasons } = feedback;
+	const { interactionID, scenario, part, sentiment, reasons } = feedback;
 
 	invariant( interactionID, 'interactionID is required.' );
 	invariant( scenario, 'scenario is required.' );
+	invariant(
+		part === 'analysis' || part === 'driver',
+		'part must be analysis or driver.'
+	);
 	invariant(
 		sentiment === 'POSITIVE' || sentiment === 'NEGATIVE',
 		'sentiment must be POSITIVE or NEGATIVE.'
@@ -634,18 +638,17 @@ const baseActions = {
 	),
 
 	/**
-	 * Sends the current user's vote on the benchmarking insight to the Site
-	 * Kit service.
+	 * Sends the current user's vote on a part of the benchmarking insight to
+	 * the Site Kit service.
 	 *
-	 * The vote doesn't name the part of the insight it is about, because the
-	 * service has no field for it. Nothing is stored after the vote, so each
-	 * page load starts with no vote.
+	 * Nothing is stored after the vote, so each page load starts with no vote.
 	 *
 	 * @since n.e.x.t
 	 *
 	 * @param {Object}   feedback               The vote.
 	 * @param {string}   feedback.interactionID The ID of the generation that wrote the insight.
 	 * @param {string}   feedback.scenario      The service's label for the period, as the insight had it.
+	 * @param {string}   feedback.part          The part of the insight the vote is about: `analysis` or `driver`.
 	 * @param {string}   feedback.sentiment     The vote: `POSITIVE` or `NEGATIVE`.
 	 * @param {string[]} [feedback.reasons]     Optional. The service's codes of the reasons chosen after the vote.
 	 * @return {Object} Object with `response` and `error`.
@@ -709,7 +712,7 @@ const baseControls = {
 					shared: true,
 					getFailureLifetime: getInsightFailureLifetime,
 					invalidResponseErrorCode:
-						'invalid_benchmarking_insight_response',
+						INVALID_INSIGHT_RESPONSE_ERROR_CODE,
 					timeoutErrorCode: 'benchmarking_insight_timeout',
 					failedErrorCode: 'benchmarking_insight_failed',
 				} );

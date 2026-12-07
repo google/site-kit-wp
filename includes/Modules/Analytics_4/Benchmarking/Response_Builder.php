@@ -403,10 +403,14 @@ class Response_Builder {
 	 * Runs the reports in batch calls, because one `GET:batch-report` call takes
 	 * at most five reports.
 	 *
+	 * A call that returns fewer reports than it asked for fails like a call
+	 * that Analytics refused, rather than reading a report that isn't there.
+	 *
 	 * @since 1.190.0
+	 * @since n.e.x.t Returns an error for a call that returns fewer reports than it asked for.
 	 *
 	 * @param array $requests The report request options, keyed by what each report is for, such as `dailyTraffic`.
-	 * @return array|WP_Error Report rows, keyed like the requests, or the error the first failed call returned.
+	 * @return array|WP_Error Report rows, keyed like the requests, or the error of the first failed call.
 	 */
 	private function run_reports( array $requests ) {
 		$reports = array();
@@ -426,6 +430,14 @@ class Response_Builder {
 			$batch_reports = $response->getReports();
 
 			foreach ( array_keys( $chunk ) as $index => $request_key ) {
+				if ( ! isset( $batch_reports[ $index ] ) || ! $batch_reports[ $index ] instanceof Google_Service_AnalyticsData_RunReportResponse ) {
+					return new WP_Error(
+						'missing_batch_report',
+						__( 'Analytics returned fewer reports than Site Kit asked for.', 'google-site-kit' ),
+						array( 'status' => 500 )
+					);
+				}
+
 				$reports[ $request_key ] = $this->get_report_rows( $batch_reports[ $index ] );
 			}
 		}

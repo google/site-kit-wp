@@ -132,6 +132,7 @@ const TrafficInsightFeedback: FC< TrafficInsightFeedbackProps > = ( {
 			submitBenchmarkingInsightFeedback( {
 				interactionID,
 				scenario,
+				part,
 				sentiment: 'NEGATIVE',
 				// `ThumbsFeedback` sends the option's value, such as
 				// `too_obvious`, to the general feedback endpoint, and the Site
@@ -140,7 +141,7 @@ const TrafficInsightFeedback: FC< TrafficInsightFeedbackProps > = ( {
 				reasons: [ value.toUpperCase() ],
 			} );
 		},
-		[ interactionID, scenario, submitBenchmarkingInsightFeedback ]
+		[ interactionID, part, scenario, submitBenchmarkingInsightFeedback ]
 	);
 
 	// The `benchmarking-insight-feedback` datapoint sends the vote with the
@@ -156,6 +157,7 @@ const TrafficInsightFeedback: FC< TrafficInsightFeedbackProps > = ( {
 		submitBenchmarkingInsightFeedback( {
 			interactionID,
 			scenario,
+			part,
 			sentiment:
 				direction === VOTE_DIRECTION_UP ? 'POSITIVE' : 'NEGATIVE',
 		} );

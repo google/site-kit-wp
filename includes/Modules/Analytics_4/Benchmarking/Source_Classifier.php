@@ -85,6 +85,28 @@ final class Source_Classifier {
 	);
 
 	/**
+	 * The values that name no source or campaign, such as `direct` or `-`, in
+	 * lower case and without the parentheses Analytics puts around some of
+	 * them, such as `(not set)`. They are the service's
+	 * `sourcePlaceholderValues`, and `unlinked sa360 account`, which the
+	 * service's `isGenericOrPlaceholderReferrer()` leaves out of the
+	 * referrers too.
+	 *
+	 * @since n.e.x.t
+	 */
+	const PLACEHOLDER_VALUES = array(
+		'',
+		'not set',
+		'unknown',
+		'direct',
+		'null',
+		'undefined',
+		'-',
+		'data not available',
+		'unlinked sa360 account',
+	);
+
+	/**
 	 * The search engines, by the names Analytics reports them as.
 	 *
 	 * @since n.e.x.t
@@ -249,7 +271,7 @@ final class Source_Classifier {
 		$source = trim( (string) $source );
 		$name   = strtolower( $source );
 
-		if ( Insight_Request_Builder::is_placeholder( $source ) || 'unknown' === $name || Content_Screen::is_hidden( $source ) ) {
+		if ( self::is_placeholder( $source ) || Content_Screen::is_hidden( $source ) ) {
 			return null;
 		}
 
@@ -288,13 +310,13 @@ final class Source_Classifier {
 	 * empty string when no card may show it.
 	 *
 	 * Analytics names the visits of no campaign with a placeholder, such as
-	 * `(organic)`, which names no campaign. An ID or a first name tagged with
-	 * one is no name a reader would recognise, or one they shouldn't see:
-	 * `20103244`, `wnc_376106` and `Maria_20250417` are left out, and
-	 * `Summer 2024` and `getfluence-20230417` are kept. A name
-	 * `Content_Screen` hides, before or after it is named for readers, is
-	 * left out too. A name of one word is named for readers, and a name with
-	 * spaces is kept as typed.
+	 * `(organic)`, which names no campaign, and so can a site's own tagging,
+	 * such as `undefined`. An ID or a first name tagged with one is no name a
+	 * reader would recognise, or one they shouldn't see: `20103244`,
+	 * `wnc_376106` and `Maria_20250417` are left out, and `Summer 2024` and
+	 * `getfluence-20230417` are kept. A name `Content_Screen` hides, before or
+	 * after it is named for readers, is left out too. A name of one word is
+	 * named for readers, and a name with spaces is kept as typed.
 	 *
 	 * @since n.e.x.t
 	 *
@@ -304,7 +326,7 @@ final class Source_Classifier {
 	public static function get_campaign_title( $campaign ) {
 		$campaign = trim( self::truncate( trim( (string) $campaign ) ) );
 
-		if ( Insight_Request_Builder::is_placeholder( $campaign ) || Content_Screen::is_opaque_or_personal_label( $campaign ) || Content_Screen::is_hidden( $campaign ) ) {
+		if ( self::is_placeholder( $campaign ) || Content_Screen::is_opaque_or_personal_label( $campaign ) || Content_Screen::is_hidden( $campaign ) ) {
 			return '';
 		}
 
@@ -366,6 +388,22 @@ final class Source_Classifier {
 		}
 
 		return implode( ' ', $words );
+	}
+
+	/**
+	 * Tells whether a source or a campaign name is a placeholder that names
+	 * none: empty, in parentheses, such as `(not set)`, or one of
+	 * `PLACEHOLDER_VALUES`, read as the service reads it, in lower case and
+	 * without the parentheses around it.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param string $value The source or the campaign name.
+	 * @return bool True when it is.
+	 */
+	private static function is_placeholder( $value ) {
+		return Insight_Request_Builder::is_placeholder( $value )
+			|| in_array( strtolower( trim( trim( $value ), '()' ) ), self::PLACEHOLDER_VALUES, true );
 	}
 
 	/**

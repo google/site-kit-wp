@@ -2603,9 +2603,9 @@ describe( 'modules/analytics-4 benchmarking', () => {
 					DAY_IN_SECONDS,
 				],
 				[
-					'a 500 without a code, by its status, for an hour',
+					'a 500 with a code the store does not know, by its status, for an hour',
 					500,
-					undefined,
+					'A_NEW_CODE',
 					HOUR_IN_SECONDS,
 				],
 			] )(
@@ -2897,8 +2897,16 @@ describe( 'modules/analytics-4 benchmarking', () => {
 					"a status other than 2xx without a code of the service, such as a gateway's 502",
 					'request_failed',
 				],
+				[
+					'an access token the site could not refresh',
+					'access_token_refresh_failed',
+				],
+				[
+					'any other failure of the site',
+					'benchmarking_insight_error',
+				],
 			] )(
-				'should keep no 500 for %s, so the next load asks again',
+				'should keep no 500 without a code of the service for %s, so the next load asks again',
 				async ( _, code ) => {
 					provideResponseWithPayload();
 					fetchMock.post(
@@ -2938,6 +2946,30 @@ describe( 'modules/analytics-4 benchmarking', () => {
 				expect( await getSharedItem( getCacheKey() ) ).toMatchObject( {
 					cacheHit: true,
 					value: { error: refusal.body },
+				} );
+
+				jest.setSystemTime( Date.now() + HOUR_IN_SECONDS * 1000 );
+
+				expect( await getSharedItem( getCacheKey() ) ).toMatchObject( {
+					cacheHit: false,
+				} );
+			} );
+
+			it( 'should keep a 500 for an insight the datapoint could not read for an hour, though it has no code of the service', async () => {
+				const failure = errorResponse(
+					500,
+					{},
+					'invalid_benchmarking_insight_response'
+				);
+
+				provideResponseWithPayload();
+				fetchMock.postOnce( insightEndpoint, failure );
+
+				expect( await resolveInsight() ).toBeNull();
+				expect( console ).toHaveErrored();
+				expect( await getSharedItem( getCacheKey() ) ).toMatchObject( {
+					cacheHit: true,
+					value: { error: failure.body },
 				} );
 
 				jest.setSystemTime( Date.now() + HOUR_IN_SECONDS * 1000 );
@@ -3358,6 +3390,7 @@ describe( 'modules/analytics-4 benchmarking', () => {
 				.submitBenchmarkingInsightFeedback( {
 					interactionID: '01M4B0KB2E2VWF72GMV1X4BE08',
 					scenario: 'ABOVE_EXPECTED.UP',
+					part: 'driver',
 					sentiment: 'NEGATIVE',
 					reasons: [ 'MISSING_DRIVER' ],
 				} );
@@ -3370,6 +3403,7 @@ describe( 'modules/analytics-4 benchmarking', () => {
 						data: {
 							interactionID: '01M4B0KB2E2VWF72GMV1X4BE08',
 							scenario: 'ABOVE_EXPECTED.UP',
+							part: 'driver',
 							sentiment: 'NEGATIVE',
 							reasons: [ 'MISSING_DRIVER' ],
 						},
@@ -3392,6 +3426,11 @@ describe( 'modules/analytics-4 benchmarking', () => {
 				'scenario is required.',
 			],
 			[
+				'for a part the insight doesn’t have, such as `chart`',
+				{ part: 'chart' },
+				'part must be analysis or driver.',
+			],
+			[
 				'for a sentiment other than `POSITIVE` and `NEGATIVE`',
 				{ sentiment: 'NEUTRAL' },
 				'sentiment must be POSITIVE or NEGATIVE.',
@@ -3408,6 +3447,7 @@ describe( 'modules/analytics-4 benchmarking', () => {
 					.submitBenchmarkingInsightFeedback( {
 						interactionID: '01M4B0KB2E2VWF72GMV1X4BE08',
 						scenario: 'ABOVE_EXPECTED.UP',
+						part: 'driver',
 						sentiment: 'POSITIVE',
 						...field,
 					} )
