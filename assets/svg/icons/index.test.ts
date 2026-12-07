@@ -53,20 +53,15 @@ const FILLED_SHAPES = [
 	'polyline',
 ];
 
-const COLOR_PROPERTIES = [
-	'fill',
-	'stroke',
-	'stop-color',
-	'color',
-	'flood-color',
-	'lighting-color',
-];
+const COLOR_PROPERTIES = [ 'fill', 'stroke', 'color' ];
 
 // The PDF loader replaces only this exact spelling of `currentColor`.
 const ALLOWED_COLOR = /^(currentColor|none)$/;
 
 /**
- * Finds every color in an SVG icon that is not `currentColor`.
+ * Finds everything in an SVG icon that could draw a color other than
+ * `currentColor`: an element outside the allowed list, a `style` attribute, a
+ * color other than `currentColor` or `none`, and a shape with no fill.
  *
  * @since n.e.x.t
  *
@@ -161,6 +156,16 @@ describe( 'icons', () => {
 			).toEqual( [
 				{ element: 'line', attribute: 'stroke', value: '#3C7251' },
 			] );
+		} );
+
+		it( 'should not allow a color attribute other than currentColor', () => {
+			expect(
+				getColorProblems(
+					svg(
+						'<g color="red"><path fill="currentColor" d="M0 0h1v1z" /></g>'
+					)
+				)
+			).toEqual( [ { element: 'g', attribute: 'color', value: 'red' } ] );
 		} );
 
 		it.each( [ 'mask', 'clipPath' ] )(
