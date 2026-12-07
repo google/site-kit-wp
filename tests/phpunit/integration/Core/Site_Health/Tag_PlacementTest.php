@@ -531,6 +531,20 @@ class Tag_PlacementTest extends TestCase {
 				self::get_google_tag_script( 'G-1234567' ) . "<script>gtag('config', 'AW-123456789');</script>\n",
 				'<li><strong>Ads</strong>: Tag detected but could not verify that Site Kit placed the tag.</li>',
 			),
+			"the Ads ID in a script before Site Kit's"     => array(
+				Ads::class,
+				array( 'conversionID' => 'AW-123456789' ),
+				false,
+				"<script>gtag('config', 'AW-123456789');</script>\n" . self::get_google_tag_script( 'G-1234567' ),
+				'<li><strong>Ads</strong>: Tag detected but could not verify that Site Kit placed the tag.</li>',
+			),
+			'the Ads ID in a Google tag with another developer ID' => array(
+				Ads::class,
+				array( 'conversionID' => 'AW-123456789' ),
+				false,
+				"<script>gtag('set', 'developer_id.dOTHER1', true);\ngtag('config', 'AW-123456789');</script>\n",
+				'<li><strong>Ads</strong>: Tag detected but could not verify that Site Kit placed the tag.</li>',
+			),
 		);
 		// phpcs:enable WordPress.WP.EnqueuedResources.NonEnqueuedScript
 	}
