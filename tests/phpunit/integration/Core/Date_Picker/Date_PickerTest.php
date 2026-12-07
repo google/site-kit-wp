@@ -45,7 +45,10 @@ class Date_PickerTest extends TestCase {
 		$this->date_picker = new Date_Picker( $context, $this->options );
 
 		delete_option( Date_Picker_Settings::OPTION );
-		unregister_setting( Date_Picker_Settings::OPTION, Date_Picker_Settings::OPTION );
+		// Older WordPress versions raise a notice when unregistering a setting that is not registered.
+		if ( isset( get_registered_settings()[ Date_Picker_Settings::OPTION ] ) ) {
+			unregister_setting( Date_Picker_Settings::OPTION, Date_Picker_Settings::OPTION );
+		}
 	}
 
 	public function tear_down() {
