@@ -23,7 +23,9 @@ const MIME_TYPES: Record< string, string > = {
 	jpg: 'image/jpeg',
 	jpeg: 'image/jpeg',
 	gif: 'image/gif',
+	png: 'image/png',
 	svg: 'image/svg+xml',
+	webp: 'image/webp',
 };
 
 function ensureDir( dirPath: string ): void {
