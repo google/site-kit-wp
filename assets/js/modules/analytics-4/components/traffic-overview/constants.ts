@@ -42,6 +42,15 @@ export const RECENT_ACTIVITY_ANALYTICS_SETUP_CTA_SLUG =
 	'analytics-setup-cta-recent-activity';
 
 /**
+ * The dismissed item slug of the warning that the site has too little traffic
+ * for the typical traffic range and the key factors.
+ *
+ * @since n.e.x.t
+ */
+export const TYPICAL_TRAFFIC_LOW_TRAFFIC_NOTICE_SLUG =
+	'typical-traffic-low-traffic-notice';
+
+/**
  * The namespace used when sending Recent activity tab feedback to the
  * `core/user` `sendFeedback()` feedback endpoint.
  */

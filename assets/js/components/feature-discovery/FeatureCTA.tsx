@@ -180,6 +180,10 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 			isFeatureInProgress === true
 				? __( 'Complete setup', 'google-site-kit' )
 				: getFeatureCardCTALabel( feature );
+	} else if ( isFeatureInProgress === true ) {
+		label =
+			feature.setup.resumeCTALabel ||
+			__( 'Complete setup', 'google-site-kit' );
 	}
 
 	return (
