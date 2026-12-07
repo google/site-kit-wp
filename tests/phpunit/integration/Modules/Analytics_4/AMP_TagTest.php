@@ -33,6 +33,7 @@ class AMP_TagTest extends TestCase {
 		$this->analytics->get_settings()->merge(
 			array(
 				'measurementID' => 'G-1234567',
+				'googleTagID'   => 'GT-ABC1234',
 				'useSnippet'    => true,
 			)
 		);
