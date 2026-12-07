@@ -28,13 +28,20 @@ interface ColorProblem {
 	value?: string;
 }
 
-const COLOR_PROPERTIES = [
-	'fill',
-	'stroke',
-	'stop-color',
-	'color',
-	'flood-color',
-	'lighting-color',
+const ALLOWED_ELEMENTS = [
+	'svg',
+	'g',
+	'path',
+	'circle',
+	'ellipse',
+	'rect',
+	'line',
+	'polygon',
+	'polyline',
+	'mask',
+	'clipPath',
+	'defs',
+	'title',
 ];
 
 const FILLED_SHAPES = [
@@ -44,43 +51,19 @@ const FILLED_SHAPES = [
 	'rect',
 	'polygon',
 	'polyline',
-	'text',
+];
+
+const COLOR_PROPERTIES = [
+	'fill',
+	'stroke',
+	'stop-color',
+	'color',
+	'flood-color',
+	'lighting-color',
 ];
 
 // The PDF loader replaces only this exact spelling of `currentColor`.
-const ALLOWED_COLOR = /^(currentColor|none|transparent|inherit|url\(#[^)]+\))$/;
-
-function getStyleDeclarationNames( element: SVGElement ): string[] {
-	return ( element.getAttribute( 'style' ) || '' )
-		.split( ';' )
-		.map( ( declaration ) =>
-			declaration.split( ':' )[ 0 ].trim().toLowerCase()
-		)
-		.filter( Boolean );
-}
-
-function getOwnFill( element: SVGElement ): string | null {
-	return (
-		element.style?.getPropertyValue( 'fill' ) ||
-		element.getAttribute( 'fill' )
-	);
-}
-
-function hasFill( shape: SVGElement ): boolean {
-	let element: Element | null = shape;
-
-	while ( element ) {
-		const fill = getOwnFill( element as SVGElement );
-
-		if ( fill && fill !== 'inherit' ) {
-			return true;
-		}
-
-		element = element.parentElement;
-	}
-
-	return false;
-}
+const ALLOWED_COLOR = /^(currentColor|none)$/;
 
 /**
  * Finds every color in an SVG icon that is not `currentColor`.
@@ -92,59 +75,46 @@ function hasFill( shape: SVGElement ): boolean {
  */
 function getColorProblems( source: string ): ColorProblem[] {
 	const document = new DOMParser().parseFromString( source, 'image/svg+xml' );
-
-	if ( document.getElementsByTagName( 'parsererror' ).length ) {
-		return [ { element: 'parsererror' } ];
-	}
-
 	const problems: ColorProblem[] = [];
 
-	document.querySelectorAll< SVGElement >( '*' ).forEach( ( element ) => {
+	document.querySelectorAll( '*' ).forEach( ( element ) => {
 		const { localName } = element;
 
-		if ( localName === 'style' ) {
+		if ( ! ALLOWED_ELEMENTS.includes( localName ) ) {
 			problems.push( { element: localName } );
 			return;
+		}
+
+		const style = element.getAttribute( 'style' );
+
+		if ( style !== null ) {
+			problems.push( {
+				element: localName,
+				attribute: 'style',
+				value: style,
+			} );
 		}
 
 		if ( element.closest( 'mask, clipPath' ) ) {
 			return;
 		}
 
-		const styleNames = getStyleDeclarationNames( element );
-
 		COLOR_PROPERTIES.forEach( ( property ) => {
-			const attributeValue = element.getAttribute( property );
+			const value = element.getAttribute( property );
 
-			if (
-				attributeValue !== null &&
-				! ALLOWED_COLOR.test( attributeValue )
-			) {
+			if ( value !== null && ! ALLOWED_COLOR.test( value ) ) {
 				problems.push( {
 					element: localName,
 					attribute: property,
-					value: attributeValue,
-				} );
-			}
-
-			if ( ! styleNames.includes( property ) ) {
-				return;
-			}
-
-			// jsdom returns an empty value for colors it cannot parse, such as `lab()`.
-			const styleValue =
-				element.style?.getPropertyValue( property ) || '';
-
-			if ( ! ALLOWED_COLOR.test( styleValue ) ) {
-				problems.push( {
-					element: localName,
-					attribute: `style ${ property }`,
-					value: styleValue,
+					value,
 				} );
 			}
 		} );
 
-		if ( FILLED_SHAPES.includes( localName ) && ! hasFill( element ) ) {
+		if (
+			FILLED_SHAPES.includes( localName ) &&
+			! element.closest( '[fill]' )
+		) {
 			problems.push( { element: localName, attribute: 'fill' } );
 		}
 	} );
@@ -158,25 +128,38 @@ function svg( content: string, attributes = '' ): string {
 
 describe( 'icons', () => {
 	describe( 'getColorProblems', () => {
+		it.each( [ 'currentColor', 'none' ] )(
+			'should allow a fill of "%s"',
+			( value ) => {
+				expect(
+					getColorProblems(
+						svg( `<path fill="${ value }" d="M0 0h1v1z" />` )
+					)
+				).toEqual( [] );
+			}
+		);
+
 		it.each( [
-			'currentColor',
-			'none',
+			'currentcolor',
+			'#FFF',
+			'#FFFA',
+			'rgb(255, 255, 255)',
+			'hsl(0, 0%, 100%)',
+			'white',
 			'transparent',
 			'inherit',
 			'url(#a)',
-		] )( 'should allow a fill of "%s"', ( value ) => {
+		] )( 'should not allow a fill attribute of "%s"', ( value ) => {
 			expect(
-				getColorProblems(
-					svg( `<path fill="${ value }" />`, 'fill="currentColor"' )
-				)
-			).toEqual( [] );
+				getColorProblems( svg( `<path fill="${ value }" />` ) )
+			).toEqual( [ { element: 'path', attribute: 'fill', value } ] );
 		} );
 
-		it( 'should not allow a fill of "currentcolor"', () => {
+		it( 'should not allow a hex stroke attribute', () => {
 			expect(
-				getColorProblems( svg( '<path fill="currentcolor" />' ) )
+				getColorProblems( svg( '<line stroke="#3C7251" x2="10" />' ) )
 			).toEqual( [
-				{ element: 'path', attribute: 'fill', value: 'currentcolor' },
+				{ element: 'line', attribute: 'stroke', value: '#3C7251' },
 			] );
 		} );
 
@@ -193,60 +176,32 @@ describe( 'icons', () => {
 			}
 		);
 
-		it.each( [
-			'#FFF',
-			'#FFFA',
-			'rgb(255, 255, 255)',
-			'hsl(0, 0%, 100%)',
-			'white',
-			'url(icons.svg#a)',
-		] )( 'should not allow a fill attribute of "%s"', ( value ) => {
-			expect(
-				getColorProblems( svg( `<path fill="${ value }" />` ) )
-			).toEqual( [ { element: 'path', attribute: 'fill', value } ] );
-		} );
-
-		it( 'should not allow a hex stroke attribute', () => {
-			expect(
-				getColorProblems( svg( '<line stroke="#3C7251" x2="10" />' ) )
-			).toEqual( [
-				{ element: 'line', attribute: 'stroke', value: '#3C7251' },
-			] );
-		} );
-
-		it( 'should not allow a color in an inline style', () => {
-			expect(
-				getColorProblems( svg( '<path style="fill: #FFF" />' ) )
-			).toEqual( [
-				{ element: 'path', attribute: 'style fill', value: '#FFF' },
-			] );
-		} );
-
-		it( 'should allow an inline style of "fill: currentColor"', () => {
-			expect(
-				getColorProblems(
-					svg( '<path style="fill: currentColor" d="M0 0h1v1z" />' )
-				)
-			).toEqual( [] );
-		} );
-
-		it( 'should not allow a "stop-color: lab(50% 40 59)" inline style that jsdom reads as empty', () => {
-			expect(
-				getColorProblems(
-					svg(
-						'<linearGradient id="a"><stop style="stop-color: lab(50% 40 59)" /></linearGradient>'
+		it.each( [ 'fill: currentColor', '/**/fill: red' ] )(
+			'should not allow a style attribute of "%s"',
+			( value ) => {
+				expect(
+					getColorProblems(
+						svg( `<path fill="currentColor" style="${ value }" />` )
 					)
-				)
-			).toEqual( [
-				{ element: 'stop', attribute: 'style stop-color', value: '' },
-			] );
-		} );
+				).toEqual( [ { element: 'path', attribute: 'style', value } ] );
+			}
+		);
 
-		it( 'should not allow a <path> with no fill on it or on any ancestor', () => {
-			expect(
-				getColorProblems( svg( '<g><path d="M0 0h1v1z" /></g>' ) )
-			).toEqual( [ { element: 'path', attribute: 'fill' } ] );
-		} );
+		it.each( [
+			'path',
+			'circle',
+			'ellipse',
+			'rect',
+			'polygon',
+			'polyline',
+		] )(
+			'should not allow a <%s> with no fill on it or on any ancestor',
+			( shape ) => {
+				expect(
+					getColorProblems( svg( `<g><${ shape } /></g>` ) )
+				).toEqual( [ { element: shape, attribute: 'fill' } ] );
+			}
+		);
 
 		it( 'should allow a <path> that gets fill="currentColor" from the root <svg>', () => {
 			expect(
@@ -259,35 +214,6 @@ describe( 'icons', () => {
 			).toEqual( [] );
 		} );
 
-		it( 'should allow a <path> with fill="inherit" that gets fill="currentColor" from the root <svg>', () => {
-			expect(
-				getColorProblems(
-					svg(
-						'<path fill="inherit" d="M0 0h1v1z" />',
-						'fill="currentColor"'
-					)
-				)
-			).toEqual( [] );
-		} );
-
-		it( 'should not allow a <path> with fill="inherit" and no fill on any ancestor', () => {
-			expect(
-				getColorProblems(
-					svg( '<path fill="inherit" d="M0 0h1v1z" />' )
-				)
-			).toEqual( [ { element: 'path', attribute: 'fill' } ] );
-		} );
-
-		it( 'should read an inline style fill of "inherit" before a fill attribute', () => {
-			expect(
-				getColorProblems(
-					svg(
-						'<path style="fill: inherit" fill="currentColor" d="M0 0h1v1z" />'
-					)
-				)
-			).toEqual( [ { element: 'path', attribute: 'fill' } ] );
-		} );
-
 		it( 'should allow a <line> with only stroke="currentColor"', () => {
 			expect(
 				getColorProblems(
@@ -296,15 +222,29 @@ describe( 'icons', () => {
 			).toEqual( [] );
 		} );
 
-		it( 'should not allow a <style> block', () => {
-			expect(
-				getColorProblems(
-					svg(
-						'<style>.a { fill: currentColor; }</style>',
-						'fill="currentColor"'
-					)
-				)
-			).toEqual( [ { element: 'style' } ] );
+		it.each( [
+			[ '<style>.a { fill: red; }</style>', [ 'style' ] ],
+			[
+				'<path fill="currentColor"><set attributeName="fill" to="red" /></path>',
+				[ 'set' ],
+			],
+			[
+				'<path fill="currentColor"><animate attributeName="fill" values="red;blue" dur="1s" /></path>',
+				[ 'animate' ],
+			],
+			[
+				'<image href="data:image/png;base64,AAAA" width="10" height="10" />',
+				[ 'image' ],
+			],
+			[
+				'<linearGradient id="g"><stop offset="0" /></linearGradient>',
+				[ 'linearGradient', 'stop' ],
+			],
+			[ '<text fill="currentColor">a</text>', [ 'text' ] ],
+		] )( 'should not allow the elements in %s', ( content, elements ) => {
+			expect( getColorProblems( svg( content ) ) ).toEqual(
+				elements.map( ( element ) => ( { element } ) )
+			);
 		} );
 
 		it( 'should not allow a file that does not parse', () => {
