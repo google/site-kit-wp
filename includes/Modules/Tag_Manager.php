@@ -644,7 +644,7 @@ final class Tag_Manager extends Module implements Module_With_Scopes, Module_Wit
 	 *
 	 * @since n.e.x.t
 	 *
-	 * @return string[] The web container ID while Google tag gateway is active, and none otherwise.
+	 * @return string[] The web container ID while Google tag gateway is active, and an empty array otherwise.
 	 */
 	protected function get_google_tag_ids() {
 		if ( ! $this->is_google_tag_gateway_active() ) {

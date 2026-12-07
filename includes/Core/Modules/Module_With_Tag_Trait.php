@@ -56,7 +56,7 @@ trait Module_With_Tag_Trait {
 	 *
 	 * @since n.e.x.t
 	 *
-	 * @return string[] Tag IDs. None by default.
+	 * @return string[] Tag IDs. An empty array by default.
 	 */
 	protected function get_google_tag_ids() {
 		return array();

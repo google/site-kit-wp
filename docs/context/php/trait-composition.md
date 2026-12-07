@@ -392,7 +392,7 @@ trait Module_With_Tag_Trait {
     /**
      * Gets the tag IDs that the module adds to Site Kit's Google tag.
      *
-     * \@return string[] Tag IDs. None by default.
+     * \@return string[] Tag IDs. An empty array by default.
      */
     protected function get_google_tag_ids() {
         return array();
