@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { act, render } from '@tests/js/test-utils';
+import { act, fireEvent, render } from '@tests/js/test-utils';
 import TextField from './TextField';
 
 describe( 'TextField', () => {
@@ -376,4 +376,36 @@ describe( 'TextField', () => {
 			expect( inputRef ).toHaveBeenLastCalledWith( null );
 		}
 	);
+
+	it( 'calls `onFocus` when the input gets focus', () => {
+		const onFocus = jest.fn();
+		const { getByRole } = render(
+			<TextField { ...defaultProps } onFocus={ onFocus } />
+		);
+
+		act( () => {
+			getByRole( 'textbox' ).focus();
+		} );
+
+		expect( onFocus ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	it( 'calls `onTrailingIconSelect` when the trailing icon is clicked', () => {
+		const onTrailingIconSelect = jest.fn();
+		const { getByRole } = render(
+			<TextField
+				{ ...defaultProps }
+				trailingIcon={
+					<button type="button" aria-label="Clear">
+						x
+					</button>
+				}
+				onTrailingIconSelect={ onTrailingIconSelect }
+			/>
+		);
+
+		fireEvent.click( getByRole( 'button', { name: 'Clear' } ) );
+
+		expect( onTrailingIconSelect ).toHaveBeenCalledTimes( 1 );
+	} );
 } );
