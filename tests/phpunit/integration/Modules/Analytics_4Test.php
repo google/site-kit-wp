@@ -35,11 +35,14 @@ use Google\Site_Kit\Core\Storage\User_Options;
 use Google\Site_Kit\Core\Tags\GTag;
 use Google\Site_Kit\Modules\AdSense;
 use Google\Site_Kit\Modules\AdSense\Settings as AdSense_Settings;
+use Google\Site_Kit\Modules\Ads;
 use Google\Site_Kit\Modules\Analytics_4;
 use Google\Site_Kit\Modules\Analytics_4\Audience_Settings;
 use Google\Site_Kit\Modules\Analytics_4\Conversion_Reporting\Conversion_Reporting_Events_Sync;
 use Google\Site_Kit\Modules\Analytics_4\Conversion_Reporting\Conversion_Reporting_New_Badge_Events_Sync;
 use Google\Site_Kit\Modules\Analytics_4\Custom_Dimensions_Data_Available;
+use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Benchmarking_Insight;
+use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_AI_Insight_Operation;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Event_Collector;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Measurement_Protocol_Settings;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Server_Events_Guard;
@@ -2379,6 +2382,7 @@ class Analytics_4Test extends TestCase {
 				'advanced-data-breakdowns-settings',
 				'save-advanced-data-breakdowns-settings',
 				'form-metadata',
+				'benchmarking-data',
 				'plain-permalink-top-posts',
 			),
 			$this->analytics->get_datapoints(),
@@ -2386,21 +2390,34 @@ class Analytics_4Test extends TestCase {
 		);
 	}
 
-	public function test_get_datapoints__typicalTraffic() {
-		$this->enable_feature( 'typicalTraffic' );
+	public function test_get_datapoints__trafficInsights() {
+		$this->enable_feature( 'trafficInsights' );
 
+		$this->assertContains(
+			'benchmarking-insight',
+			$this->analytics->get_datapoints(),
+			'Analytics 4 module should expose the benchmarking insight datapoint with traffic insights enabled'
+		);
 		$this->assertContains(
 			'benchmarking-data',
 			$this->analytics->get_datapoints(),
-			'Analytics 4 module should expose the benchmarking data datapoint with typical traffic enabled'
+			'Analytics 4 module should still expose the benchmarking data datapoint with traffic insights enabled'
 		);
+
+		$create_datapoint = $this->analytics->get_datapoint_definition( 'POST:benchmarking-insight' );
+		$get_datapoint    = $this->analytics->get_datapoint_definition( 'GET:benchmarking-insight' );
+
+		$this->assertInstanceOf( Create_Benchmarking_Insight::class, $create_datapoint, 'The POST datapoint should ask the service for a benchmarking insight' );
+		$this->assertInstanceOf( Get_AI_Insight_Operation::class, $get_datapoint, 'The GET datapoint should read the operation that generates the benchmarking insight' );
+		$this->assertTrue( $create_datapoint->is_shareable(), 'The POST datapoint should be shareable, so a view-only user can ask for the insight' );
+		$this->assertTrue( $get_datapoint->is_shareable(), 'The GET datapoint should be shareable, so a view-only user can read the insight' );
 	}
 
-	public function test_get_datapoints__typicalTraffic_disabled() {
+	public function test_get_datapoints__trafficInsights_disabled() {
 		$this->assertNotContains(
-			'benchmarking-data',
+			'benchmarking-insight',
 			$this->analytics->get_datapoints(),
-			'Analytics 4 module should not expose the benchmarking data datapoint with typical traffic disabled'
+			'Analytics 4 module should not expose the benchmarking insight datapoint with traffic insights disabled'
 		);
 	}
 
@@ -2471,6 +2488,7 @@ class Analytics_4Test extends TestCase {
 				'advanced-data-breakdowns-settings',
 				'save-advanced-data-breakdowns-settings',
 				'form-metadata',
+				'benchmarking-data',
 				'plain-permalink-top-posts',
 			),
 			$this->analytics->get_datapoints(),
@@ -5878,6 +5896,87 @@ class Analytics_4Test extends TestCase {
 				),
 			),
 		);
+	}
+
+	public function test_block_on_consent_non_amp__script_text_in_the_config() {
+		$analytics = new Analytics_4( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) );
+		$analytics->get_settings()->merge(
+			array(
+				'propertyID'      => '12345678',
+				'webDataStreamID' => '1234567890',
+				'measurementID'   => 'A1B2C3D4E5',
+				'useSnippet'      => true,
+			)
+		);
+
+		remove_all_actions( 'template_redirect' );
+		$analytics->register();
+
+		// Hook `wp_print_head_scripts` on placeholder action for capturing.
+		add_action( '__test_print_scripts', 'wp_print_head_scripts' );
+
+		$this->setExpectedDeprecated( 'googlesitekit_analytics-4_tag_block_on_consent' );
+		add_filter( 'googlesitekit_analytics-4_tag_block_on_consent', '__return_true' );
+
+		// phpcs:disable WordPress.WP.EnqueuedResources.NonEnqueuedScript -- A config value with script tag text.
+		// Fails if the consent attributes land inside the inline script, whose quotes they then break.
+		// WordPress 7.0 and later escape `<script` there, so the test checks where the attributes land, not the value.
+		add_filter(
+			'googlesitekit_gtag_opt',
+			function ( $gtag_opt ) {
+				$gtag_opt['page_title'] = 'x<script src=y';
+
+				return $gtag_opt;
+			}
+		);
+
+		do_action( 'template_redirect' );
+		do_action( 'wp_enqueue_scripts' );
+
+		$output = $this->capture_action( '__test_print_scripts' );
+
+		$this->assertMatchesRegularExpression(
+			'/<script\b[^>]*\sdata-block-on-consent\b[^>]*\ssrc=["\']https:\/\/www\.googletagmanager\.com\/gtag\/js/',
+			$output,
+			'The gtag.js script should have the block-on-consent attribute when a config value has script tag text.'
+		);
+		$this->assertSame( 1, preg_match_all( '/\sdata-block-on-consent\b/', $output ), 'Only the gtag.js script should have the block-on-consent attribute.' );
+		// phpcs:enable WordPress.WP.EnqueuedResources.NonEnqueuedScript
+	}
+
+	public function test_block_on_consent_non_amp__with_ads() {
+		$context = new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE );
+		$ads     = new Ads( $context );
+		$ads->get_settings()->merge( array( 'conversionID' => 'AW-123456789' ) );
+
+		$analytics = new Analytics_4( $context );
+		$analytics->get_settings()->merge(
+			array(
+				'propertyID'      => '12345678',
+				'webDataStreamID' => '1234567890',
+				'measurementID'   => 'A1B2C3D4E5',
+				'useSnippet'      => true,
+			)
+		);
+
+		// Fails if the consent attributes skip the script that the Ads comment comes before.
+		remove_all_actions( 'template_redirect' );
+		$ads->register();
+		$analytics->register();
+
+		// Hook `wp_print_head_scripts` on placeholder action for capturing.
+		add_action( '__test_print_scripts', 'wp_print_head_scripts' );
+
+		$this->setExpectedDeprecated( 'googlesitekit_analytics-4_tag_block_on_consent' );
+		add_filter( 'googlesitekit_analytics-4_tag_block_on_consent', '__return_true' );
+
+		do_action( 'template_redirect' );
+		do_action( 'wp_enqueue_scripts' );
+
+		$output = $this->capture_action( '__test_print_scripts' );
+
+		$this->assertStringContainsString( "<!-- Google Ads snippet added by Site Kit -->\n<script", $output, 'The Ads comment should come before the gtag.js script.' );
+		$this->assertMatchesRegularExpression( '/<script[^>]*\sdata-block-on-consent\b[^>]*\/gtag\/js\?id=/', $output, 'The gtag.js script after the Ads comment should have the block-on-consent attribute.' );
 	}
 
 	/**

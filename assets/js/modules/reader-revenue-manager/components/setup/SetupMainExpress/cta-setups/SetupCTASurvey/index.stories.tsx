@@ -31,7 +31,12 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
 /**
  * Internal dependencies
  */
-import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
+import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
+import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
+import {
+	EDIT_SCOPE,
+	MODULES_ANALYTICS_4,
+} from '@/js/modules/analytics-4/datastore/constants';
 import {
 	publicationPoliciesStep,
 	publicationSetupStep,
@@ -40,20 +45,27 @@ import {
 } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/common-steps';
 import { EXPRESS_SETUP_SCOPES } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/constants';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
-import { publications } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
+import {
+	publications,
+	surveyQuestionCatalog,
+} from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
 import {
 	EXPRESS_SETUP_CTAS,
 	MODULES_READER_REVENUE_MANAGER,
 	SURVEY_CUSTOM_DIMENSIONS,
 } from '@/js/modules/reader-revenue-manager/datastore/constants';
 import { Publication } from '@/js/modules/reader-revenue-manager/datastore/publications';
-import { providePublications } from '@/js/modules/reader-revenue-manager/utils/test-utils';
+import {
+	providePublications,
+	provideSelectedSurveyQuestions,
+} from '@/js/modules/reader-revenue-manager/utils/test-utils';
 import { Story } from '@/js/types/Story';
 import {
 	provideModuleRegistrations,
 	provideModules,
 	provideSiteInfo,
 	provideUserAuthentication,
+	provideUserCapabilities,
 	provideUserInfo,
 } from '@tests/js/utils';
 import WithRegistrySetup from '@tests/js/WithRegistrySetup';
@@ -68,6 +80,7 @@ const createCustomDimensionEndpoint = new RegExp(
 	'^/google-site-kit/v1/modules/analytics-4/data/create-custom-dimension'
 );
 const PUBLICATION_ID = 'ABCD_123-4';
+const CTA_ID = '5c3027196-gh6d';
 
 /* eslint-disable sitekit/acronym-case -- `Id` and `Url` are the identifiers used by the API. */
 const PUBLICATION_WITHOUT_TERMS = {
@@ -93,19 +106,41 @@ const BASE_QUERY = {
 	cta: EXPRESS_SETUP_CTAS.SURVEY,
 };
 
-function setupBaseRegistry( registry: WPDataRegistry ) {
+function provideAnalyticsModule(
+	registry: WPDataRegistry,
+	{ active, connected }: { active: boolean; connected: boolean }
+) {
 	provideModules( registry, [
 		{
 			slug: MODULE_SLUG_READER_REVENUE_MANAGER,
 			active: true,
 			connected: true,
 		},
+		{
+			slug: MODULE_SLUG_ANALYTICS_4,
+			active,
+			connected,
+		},
 	] );
+}
+
+function setupBaseRegistry( registry: WPDataRegistry ) {
+	// The setup is shown once Analytics is connected and the user has access
+	// to its property.
+	provideAnalyticsModule( registry, { active: true, connected: true } );
+	registry
+		.dispatch( CORE_MODULES )
+		.receiveCheckModuleAccess(
+			{ access: true },
+			{ slug: MODULE_SLUG_ANALYTICS_4 }
+		);
 	provideModuleRegistrations( registry );
 	provideSiteInfo( registry );
 	provideUserInfo( registry );
+	// The edit scope is granted, so a missing survey dimension is created
+	// without a request for it.
 	provideUserAuthentication( registry, {
-		grantedScopes: EXPRESS_SETUP_SCOPES,
+		grantedScopes: [ ...EXPRESS_SETUP_SCOPES, EDIT_SCOPE ],
 	} );
 	providePublications( registry, publications );
 
@@ -198,8 +233,19 @@ SurveyQuestions.parameters = {
 	},
 };
 SurveyQuestions.args = {
-	setupRegistry: ( registry: WPDataRegistry ) =>
-		connectPublication( registry, COMPLETE_PUBLICATION ),
+	setupRegistry: ( registry: WPDataRegistry ) => {
+		connectPublication( registry, COMPLETE_PUBLICATION );
+
+		registry
+			.dispatch( MODULES_READER_REVENUE_MANAGER )
+			.receiveGetPublicationSurveyQuestionCatalog(
+				surveyQuestionCatalog,
+				{
+					organizationID: ORGANIZATION_ID,
+					publicationID: PUBLICATION_ID,
+				}
+			);
+	},
 };
 SurveyQuestions.scenario = {};
 
@@ -212,8 +258,21 @@ SurveyCTA.parameters = {
 	},
 };
 SurveyCTA.args = {
-	setupRegistry: ( registry: WPDataRegistry ) =>
-		connectPublication( registry, COMPLETE_PUBLICATION ),
+	setupRegistry: ( registry: WPDataRegistry ) => {
+		connectPublication( registry, COMPLETE_PUBLICATION );
+
+		registry
+			.dispatch( MODULES_READER_REVENUE_MANAGER )
+			.receiveGetPublicationSurveyQuestionCatalog(
+				surveyQuestionCatalog,
+				{
+					organizationID: ORGANIZATION_ID,
+					publicationID: PUBLICATION_ID,
+				}
+			);
+
+		provideSelectedSurveyQuestions( registry );
+	},
 };
 SurveyCTA.scenario = {};
 
@@ -226,8 +285,10 @@ SetupComplete.parameters = {
 	},
 };
 SetupComplete.args = {
-	setupRegistry: ( registry: WPDataRegistry ) =>
-		connectPublication( registry, COMPLETE_PUBLICATION ),
+	setupRegistry: ( registry: WPDataRegistry ) => {
+		connectPublication( registry, COMPLETE_PUBLICATION );
+		provideSelectedSurveyQuestions( registry );
+	},
 };
 SetupComplete.scenario = {};
 
@@ -289,6 +350,67 @@ InsufficientPermissionsError.args = {
 	},
 };
 InsufficientPermissionsError.scenario = {
+	readySelector: '.googlesitekit-rrm-express-setup__error',
+};
+
+export const AnalyticsNotConnected = Template.bind( {} ) as Story;
+AnalyticsNotConnected.storyName = 'Analytics Not Connected';
+AnalyticsNotConnected.parameters = {
+	query: {
+		...BASE_QUERY,
+		step: publicationSetupStep.slug,
+	},
+};
+AnalyticsNotConnected.args = {
+	setupRegistry: ( registry: WPDataRegistry ) => {
+		provideUserCapabilities( registry );
+		provideAnalyticsModule( registry, { active: false, connected: false } );
+	},
+};
+AnalyticsNotConnected.scenario = {
+	readySelector: '.googlesitekit-rrm-express-setup__error',
+};
+
+export const ErrorReadingCTA = Template.bind( {} ) as Story;
+ErrorReadingCTA.storyName = 'Error reading CTA';
+ErrorReadingCTA.parameters = {
+	query: {
+		...BASE_QUERY,
+		ctaID: CTA_ID,
+		step: surveyCTAStep.slug,
+	},
+};
+ErrorReadingCTA.args = {
+	setupRegistry: ( registry: WPDataRegistry ) => {
+		connectPublication( registry, COMPLETE_PUBLICATION );
+
+		const params = {
+			organizationID: ORGANIZATION_ID,
+			publicationID: PUBLICATION_ID,
+		};
+
+		registry
+			.dispatch( MODULES_READER_REVENUE_MANAGER )
+			.receiveGetPublicationCTAs( [], params );
+
+		const args = [ ORGANIZATION_ID, PUBLICATION_ID, CTA_ID ];
+
+		registry.dispatch( MODULES_READER_REVENUE_MANAGER ).setErrorForSelector(
+			{
+				code: 'internal_server_error',
+				message: 'Internal server error',
+				data: { status: 500 },
+			},
+			'getPublicationCTA',
+			args
+		);
+
+		registry
+			.dispatch( MODULES_READER_REVENUE_MANAGER )
+			.finishResolution( 'getPublicationCTA', args );
+	},
+};
+ErrorReadingCTA.scenario = {
 	readySelector: '.googlesitekit-rrm-express-setup__error',
 };
 

@@ -652,7 +652,7 @@ class WooCommerce extends Conversion_Events_Provider {
 
 		// Ensure the order key in the query param is valid for this
 		// order.
-		$order_key = $input->filter( INPUT_GET, 'key' );
+		$order_key = $input->filter( INPUT_GET, 'key' ); // @phpstan-ignore siteKit.nonceVerification (Checked against the order's own key by key_is_valid().)
 
 		// Don't output the script tag if the order key is invalid.
 		if ( ! $order->key_is_valid( (string) $order_key ) ) {

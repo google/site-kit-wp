@@ -18,6 +18,7 @@
 
 export { default as useCTAID } from './useCTAID';
 export { default as useCreateExpressSetupCTA } from './useCreateExpressSetupCTA';
+export { default as useEditedCTA } from './useEditedCTA';
 export { default as useExpressSetupEventCategory } from './useExpressSetupEventCategory';
 export { default as useExpressSetupScopes } from './useExpressSetupScopes';
 export { default as useExpressSetupStepEventLabel } from './useExpressSetupStepEventLabel';
@@ -26,9 +27,11 @@ export { default as useExpressSetupTrackEvent } from './useExpressSetupTrackEven
 export { default as useHasExistingCTAs } from './useHasExistingCTAs';
 export { default as useHasPreExistingCTAs } from './useHasPreExistingCTAs';
 export { default as useRecordExpressSetupProgress } from './useRecordExpressSetupProgress';
+export { default as useRefreshExpressSetupSettings } from './useRefreshExpressSetupSettings';
 export {
 	default as useSetupFlow,
 	findBlockingStep,
 	resolveStep,
 } from './useSetupFlow';
 export { default as useStep } from './useStep';
+export { default as useUpdateExpressSetupCTA } from './useUpdateExpressSetupCTA';
