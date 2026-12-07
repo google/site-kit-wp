@@ -28,6 +28,7 @@ import classnames from 'classnames';
 import {
 	ChangeEvent,
 	FC,
+	FocusEvent,
 	KeyboardEvent,
 	ReactElement,
 	ReactNode,
@@ -68,6 +69,12 @@ export interface TextFieldProps {
 	leadingIcon?: ReactElement;
 	/** The icon shown after the input. The warning icon replaces it while the field holds an error. */
 	trailingIcon?: ReactElement;
+	/**
+	 * Called when the user clicks the trailing icon, or presses Enter on it.
+	 * The field replaces the icon's own `onClick`, so an interactive icon
+	 * needs this instead.
+	 */
+	onTrailingIconSelect?: () => void;
 	/** The text shown under the input. A visible `errorMessage` replaces it. */
 	helperText?: ReactNode;
 	/**
@@ -105,6 +112,8 @@ export interface TextFieldProps {
 	onChange?: ( event: ChangeEvent< HTMLInputElement > ) => void;
 	/** Called when a key goes down in the input, before the value changes. */
 	onKeyDown?: ( event: KeyboardEvent< HTMLInputElement > ) => void;
+	/** Called when the input gets focus. */
+	onFocus?: ( event: FocusEvent< HTMLInputElement > ) => void;
 }
 
 const TextField: FC< TextFieldProps > = ( {
@@ -116,6 +125,7 @@ const TextField: FC< TextFieldProps > = ( {
 	textarea,
 	leadingIcon,
 	trailingIcon,
+	onTrailingIconSelect,
 	helperText,
 	errorMessage,
 	hasError,
@@ -130,6 +140,7 @@ const TextField: FC< TextFieldProps > = ( {
 	disabled,
 	onChange,
 	onKeyDown,
+	onFocus,
 } ) => {
 	const [ inputComponent, setInputComponent ] = useState< Input<
 		HTMLInputElement | HTMLTextAreaElement
@@ -205,6 +216,7 @@ const TextField: FC< TextFieldProps > = ( {
 						trailingIcon
 					)
 				}
+				onTrailingIconSelect={ onTrailingIconSelect }
 				helperText={ helperTextToShow }
 				characterCounter={
 					showCharacterCounter && maxLength ? (
@@ -222,6 +234,7 @@ const TextField: FC< TextFieldProps > = ( {
 					disabled={ disabled }
 					onChange={ onChange }
 					onKeyDown={ onKeyDown }
+					onFocus={ onFocus }
 					aria-invalid={ isInvalid || undefined }
 					aria-errormessage={ linkedErrorMessageID }
 					aria-describedby={ linkedErrorMessageID }
