@@ -24,7 +24,7 @@ hold material needed only for some tasks:
   Google Docs export. Read it when the template or examples are missing, when finishing a pass,
   or when preparing the doc for review.
 
-## Workspace {#workspace}
+## Workspace
 
 Design-doc work is kept out of the Site Kit repository. Everything written for a feature goes in
 `design-doc/workspace/<feature>/`, where `<feature>` is a kebab-case slug of the feature name
@@ -84,7 +84,7 @@ into `design-doc/workspace/<feature>/sources/`.
   rows, keeping the header row and one empty row. The epic lead maintains it once engineering
   starts; it is not written at design time.
 
-## Screenshots {#screenshots}
+## Screenshots
 
 Screenshots (e.g. exported from Figma) should be:
 
@@ -120,7 +120,7 @@ Figma URL, and `get_metadata` for its text):
   (the design doc, or for `preparation/screenshots/`, one of the preparation notes); delete
   any that end up unreferenced so the folder matches its documents.
 
-## Diagrams {#diagrams}
+## Diagrams
 
 Author diagrams in [Mermaid](https://mermaid.js.org/). The inlined ```mermaid fence in the
 document is the **authoritative source** for each diagram.
@@ -152,7 +152,7 @@ Avoid these Mermaid pitfalls, which break the parse or render literally:
 - No `<br/>` inside state-diagram edge/transition labels — keep those labels single-line.
 - No HTML entities (e.g. `&rarr;`) in labels — `mmdc` prints them literally. Use plain words.
 
-## Intra-document links {#intra-document-links}
+## Intra-document links
 
 The design doc (`design-doc.md`) is pasted from Markdown into Google Docs. To ensure its
 internal links still resolve there, give every link target section an explicit anchor and
@@ -190,7 +190,7 @@ so keep their headings plain and link to the slug a Markdown viewer generates
   list, each with a one-line "why"; add a concrete worked example; and define any notation
   explicitly rather than glossing it inline.
 
-## Keeping the doc short {#keeping-the-doc-short}
+## Keeping the doc short
 
 A shorter doc is quicker to review. Design docs vary a lot with their subject, so there's no
 fixed shape, but when a doc runs long, these can help:
@@ -210,7 +210,7 @@ fixed shape, but when a doc runs long, these can help:
 - **Keep the epic to its feature.** A fix for an existing bug can be its own issue, named in a
   sentence.
 
-## Tables {#tables}
+## Tables
 
 - Inventory surfaces as tables (e.g. `Surface | key | predicate`), not prose paragraphs.
 - **Show new components by where they render**, not as a list of every affected component:
@@ -225,7 +225,7 @@ fixed shape, but when a doc runs long, these can help:
   section — don't re-specify behavior there.
 - Escape literal pipes as `\|` inside cells (e.g. type unions like `'a' \| 'b'`).
 
-## Work estimates {#work-estimates}
+## Work estimates
 
 - Columns: Issue # / Title / Story Points / Description / Dependencies, replacing the
   template's `Notes` column with Description and Dependencies. Lead each Description with
@@ -250,7 +250,7 @@ fixed shape, but when a doc runs long, these can help:
   doesn't make, such as a surface the design skips, is a gap: settle it in the doc's own
   section, then size the issue.
 
-## Style guide {#style-guide}
+## Style guide
 
 - **Be concise, but use human-friendly language.** Favor clear prose over terse notes.
 - **Use diagrams sparingly.** Reach for one only when it carries information that prose

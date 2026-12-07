@@ -4,7 +4,7 @@ The optional staged workflow for producing a design doc, and where its outputs a
 this when starting or advancing a stage, or when a feature has no introduction yet. The
 conventions in [SKILL.md](SKILL.md) apply to every stage.
 
-## Feature layout {#feature-layout}
+## Feature layout
 
 Each output has one fixed location under the feature's [workspace](SKILL.md#workspace)
 directory, `design-doc/workspace/<feature>/`:
@@ -28,7 +28,7 @@ Each stage writes to its location, editing the file in place or rewriting it. Ea
 are kept in the workspace repository's git history, which the user manages; see
 [Managing the workspace history](#managing-the-workspace-history).
 
-## Feature introduction {#feature-introduction}
+## Feature introduction
 
 Each feature has one introduction, `introduction.md`, which is the only feature-specific input
 every stage reads. If it is missing, write it first (or ask for what it needs). It contains:
@@ -51,7 +51,7 @@ A full doc can be written in one pass, but for a large feature it is usually bet
 it in the stages below, one request per stage. Each stage is optional and can be run on its
 own — run only the ones the request asks for.
 
-### Preparation {#preparation}
+### Preparation
 
 Working notes that feed the doc, in the feature's `preparation/` directory.
 
@@ -62,7 +62,7 @@ Working notes that feed the doc, in the feature's `preparation/` directory.
 | P3. List components | `components.md` | P1, P2 | The new React components as a [hierarchy](SKILL.md#tables), and anything worth flagging that isn't an implementation detail. |
 | P4. Outline the detailed design | `outline.md` | P1–P3 | A skeleton of the detailed design section: sub-section headings, each with a very brief description. |
 
-### Authoring {#authoring}
+### Authoring
 
 All authoring stages work on `design-doc.md`.
 
@@ -83,7 +83,7 @@ edit): write it from the introduction, sources and preparation notes without rea
 existing output, then overwrite it. Reading a draft you are replacing anchors the new one on
 its mistakes.
 
-## Managing the workspace history {#managing-the-workspace-history}
+## Managing the workspace history
 
 The user decides when to commit; never commit unless asked. Keep the history easy for them to
 manage:

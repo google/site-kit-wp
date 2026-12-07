@@ -5,7 +5,7 @@ for checking a design doc and exporting it to Google Docs. Read this when the wo
 template, examples or a feature's documents are missing, when finishing a pass over a doc, or
 when preparing it for review.
 
-## Setting up the workspace {#setting-up-the-workspace}
+## Setting up the workspace
 
 The [workspace](SKILL.md#workspace) is a git repository at `design-doc/workspace/`, ignored by
 the Site Kit repo. Create it from the plugin root:
@@ -43,7 +43,7 @@ Then confirm the Site Kit repo ignores it: `git check-ignore design-doc/workspac
 the path. If it prints nothing, stop and tell the user rather than writing into it — the
 workspace would otherwise show up as an embedded repository in Site Kit's `git status`.
 
-## Fetching the template {#fetching-the-template}
+## Fetching the template
 
 The canonical template is the Google Doc
 <https://docs.google.com/document/d/1ZW8HLsdqepJJBseMeLGTiHcF05ZLsqCiZVzNJxsA7jM/edit>. If the
@@ -58,7 +58,7 @@ before reading the context:
 
 If the file already exists, use it as is; don't re-fetch it unless the user asks.
 
-## Fetching the examples {#fetching-the-examples}
+## Fetching the examples
 
 Example design docs live in `design-doc/workspace/sources/examples/`. If the directory is
 missing or contains no examples, fetch some before reading the context:
@@ -75,7 +75,7 @@ missing or contains no examples, fetch some before reading the context:
 If examples already exist, use them as they are; don't re-fetch them or ask for more unless the
 user asks.
 
-## Fetching feature documents {#fetching-feature-documents}
+## Fetching feature documents
 
 A feature's PRD, review documents and other written resources are kept as local copies in
 `design-doc/workspace/<feature>/sources/`, so every stage reads the same version without a
@@ -99,7 +99,7 @@ the document that uses them, as in the [screenshot conventions](SKILL.md#screens
 If a local copy exists, use it as is; re-fetch it only when the user says the original has
 changed.
 
-## Extracting embedded images {#extracting-embedded-images}
+## Extracting embedded images
 
 Google Docs' Markdown export embeds each image as a base64 data URI, in reference-style
 definitions at the end of the file (`[image1]: <data:image/png;base64,…>`). Reading such a file
@@ -117,7 +117,7 @@ alongside, and leaves the original unchanged. From then on, read the `-extracted
 instead of the original, and view an extracted image only when it matters. If the grep finds
 nothing, the file has no embedded images: read it directly.
 
-## Self-check {#self-check}
+## Self-check
 
 Before finishing, run these from the plugin root against the doc
 (`DOC=design-doc/workspace/<feature>/design-doc.md`, or a preparation note) and fix anything
@@ -162,7 +162,7 @@ they report:
   short](SKILL.md#keeping-the-doc-short) — concise, diagrams sparing, nothing obvious
   over-explained, no editing artifacts, US English.
 
-## Preparing the doc for Google Docs {#preparing-the-doc-for-google-docs}
+## Preparing the doc for Google Docs
 
 Design docs are reviewed in Google Docs, which can't render fenced ```mermaid blocks and
 won't follow relative image paths. Bake a self-contained companion of the source doc:
