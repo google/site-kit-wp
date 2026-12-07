@@ -30,14 +30,18 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
+import { Select, useDispatch, useSelect } from 'googlesitekit-data';
 import DocumentationLink from '@/js/components/DocumentationLink';
 import Notice from '@/js/components/Notice';
 import { NOTICE_TYPES } from '@/js/components/Notice/constants';
+import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import { TYPICAL_TRAFFIC_LOW_TRAFFIC_NOTICE_SLUG } from '@/js/modules/analytics-4/components/traffic-overview/constants';
 import { useTypicalTrafficDateRange } from '@/js/modules/analytics-4/components/traffic-overview/hooks/useTypicalTrafficDateRange';
 import {
 	TypicalTrafficAvailability,
 	getTypicalTrafficAvailabilityText,
 } from '@/js/modules/analytics-4/components/traffic-overview/utils';
+import { MONTH_IN_SECONDS } from '@/js/util/dates';
 
 export interface TypicalTrafficAvailabilityNoticeProps {
 	/** Which parts of the typical traffic view the selected date range has, as `getTypicalTrafficAvailability()` reads them. */
@@ -58,6 +62,22 @@ const TypicalTrafficAvailabilityNotice: FC<
 	const { endDate, latestDate: latestSelectableDate } =
 		useTypicalTrafficDateRange();
 
+	const { lowTraffic } = availability;
+
+	// Only a site with low traffic has the warning, so only its notice asks
+	// for the dismissed items.
+	const isLowTrafficNoticeDismissed = useSelect(
+		( select: Select ) =>
+			lowTraffic
+				? select( CORE_USER ).isItemDismissed(
+						TYPICAL_TRAFFIC_LOW_TRAFFIC_NOTICE_SLUG
+				  )
+				: false,
+		[ lowTraffic ]
+	);
+
+	const { dismissItem } = useDispatch( CORE_USER );
+
 	if ( ! loaded ) {
 		return null;
 	}
@@ -74,7 +94,13 @@ const TypicalTrafficAvailabilityNotice: FC<
 		return null;
 	}
 
-	if ( availability.lowTraffic ) {
+	if ( lowTraffic ) {
+		// The warning waits for the dismissed items, so a warning the user
+		// has dismissed doesn't show for a moment.
+		if ( isLowTrafficNoticeDismissed !== false ) {
+			return null;
+		}
+
 		// Waiting doesn't bring back what a site with low traffic lacks, so
 		// the design draws its notice as a warning rather than an info
 		// notice.
@@ -90,10 +116,15 @@ const TypicalTrafficAvailabilityNotice: FC<
 						</DocumentationLink>
 					</Fragment>
 				}
-				// The button has no action yet: the notice shows whenever the
-				// site has low traffic.
+				// The warning comes back after 30 days for a site that
+				// still has low traffic, and for one whose traffic drops
+				// again later.
 				dismissButton={ {
 					label: __( 'Got it', 'google-site-kit' ),
+					onClick: () =>
+						dismissItem( TYPICAL_TRAFFIC_LOW_TRAFFIC_NOTICE_SLUG, {
+							expiresInSeconds: MONTH_IN_SECONDS,
+						} ),
 				} }
 			/>
 		);

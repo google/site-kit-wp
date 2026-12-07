@@ -245,6 +245,10 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 						},
 						keyFactors: [],
 					} );
+					// The warning waits for the dismissed items.
+					registry
+						.dispatch( CORE_USER )
+						.receiveGetDismissedItems( [] );
 				},
 			],
 			[
@@ -2479,6 +2483,8 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 				insightLocale: 'en_US',
 				insightPayload: 'signed-payload',
 			} );
+			// The warning waits for the dismissed items.
+			registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 
 			const { container, getByRole, waitForRegistry } = renderPanel( {
 				features: [ 'typicalTraffic', 'trafficInsights' ],
