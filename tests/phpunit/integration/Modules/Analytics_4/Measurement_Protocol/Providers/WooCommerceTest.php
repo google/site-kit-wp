@@ -93,7 +93,7 @@ class WooCommerceTest extends TestCase {
 		$this->assertCount( 1, $this->added_events, 'A download should add one event.' );
 		$this->assertSame( 'product_download', $this->added_events[0]->get_name(), 'A download should add `product_download`.' );
 		$this->assertSame( 'product_download:download:a1b2c3d4', $this->added_events[0]->get_dedupe_key(), 'The dedupe key of `product_download` should have the download ID, the fifth argument of the action.' );
-		$this->assertSame( 10, $this->added_events[0]->get_specificity(), 'The `product_download` of WooCommerce should have specificity 10.' );
+		$this->assertSame( 0, $this->added_events[0]->get_specificity(), 'The `product_download` of WooCommerce should have the default specificity, 0.' );
 		$this->assertSame(
 			array(
 				'method'                       => 'woocommerce',

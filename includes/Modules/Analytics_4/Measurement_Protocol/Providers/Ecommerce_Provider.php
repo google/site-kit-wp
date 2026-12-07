@@ -73,7 +73,7 @@ abstract class Ecommerce_Provider extends Server_Events_Provider {
 			return;
 		}
 
-		$collector->add( new Event( 'product_download', $this->get_event_params(), "product_download:download:{$download_id}", 10 ) );
+		$collector->add( new Event( 'product_download', $this->get_event_params(), "product_download:download:{$download_id}" ) );
 	}
 
 	/**
