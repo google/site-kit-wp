@@ -19,7 +19,17 @@
 /**
  * Internal dependencies
  */
-import { fireEvent, render, waitFor } from '@tests/js/test-utils';
+import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
+import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import {
+	act,
+	createTestRegistry,
+	fireEvent,
+	render,
+	screen,
+	waitFor,
+} from '@tests/js/test-utils';
+import { FORM_DATE_RANGE_PICKER, FORM_KEY_SELECTION } from './constants';
 import DateRangePickerPanel from './DateRangePickerPanel';
 
 describe( 'DateRangePickerPanel', () => {
@@ -158,5 +168,87 @@ describe( 'DateRangePickerPanel', () => {
 		);
 
 		expect( getByRole( 'button', { name: 'Apply' } ) ).toBeDisabled();
+	} );
+
+	describe( 'month select', () => {
+		let registry: ReturnType< typeof createTestRegistry >;
+
+		beforeEach( () => {
+			registry = createTestRegistry();
+			registry.dispatch( CORE_USER ).setReferenceDate( '2026-08-20' );
+			registry.dispatch( CORE_FORMS ).setValues( FORM_DATE_RANGE_PICKER, {
+				[ FORM_KEY_SELECTION ]: {
+					type: 'preset',
+					slug: 'last-28-days',
+				},
+			} );
+		} );
+
+		function renderPanelWithRegistry() {
+			return render(
+				<DateRangePickerPanel
+					anchorTop={ 0 }
+					anchorLeft={ 0 }
+					triggerWrapperRef={ { current: null } }
+					onApply={ onApply }
+					onClose={ onClose }
+				/>,
+				{ registry }
+			);
+		}
+
+		it( 'should keep the panel open when a month is chosen', () => {
+			renderPanelWithRegistry();
+
+			const option = screen
+				.getAllByRole( 'menuitem', { hidden: true } )
+				.find( ( item ) => item.textContent === 'June 2026' );
+
+			act( () => {
+				fireEvent.mouseDown( option as Element );
+				fireEvent.click( option as Element );
+			} );
+
+			expect( onClose ).not.toHaveBeenCalled();
+			expect(
+				registry
+					.select( CORE_FORMS )
+					.getValue( FORM_DATE_RANGE_PICKER, FORM_KEY_SELECTION )
+			).toEqual( { type: 'calendarMonth', month: '2026-06' } );
+		} );
+
+		it( 'should let keyboard focus move into the month menu', async () => {
+			const { container } = renderPanelWithRegistry();
+
+			const selectedText = container.querySelector(
+				'.mdc-select__selected-text'
+			) as HTMLElement; // eslint-disable-line sitekit/acronym-case -- Native DOM type name.
+
+			await waitFor( () =>
+				expect(
+					container
+						.querySelector( '[role="dialog"]' )
+						?.contains( selectedText.ownerDocument.activeElement )
+				).toBe( true )
+			);
+
+			act( () => {
+				selectedText.focus();
+			} );
+			act( () => {
+				fireEvent.keyDown( selectedText, {
+					key: 'Enter',
+					keyCode: 13,
+				} );
+			} );
+
+			await waitFor( () =>
+				expect(
+					selectedText.ownerDocument.activeElement?.closest(
+						'.mdc-select__menu'
+					)
+				).not.toBeNull()
+			);
+		} );
 	} );
 } );
