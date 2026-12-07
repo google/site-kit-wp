@@ -5718,6 +5718,7 @@ class Analytics_4Test extends TestCase {
 
 		// phpcs:disable WordPress.WP.EnqueuedResources.NonEnqueuedScript -- A config value with script tag text.
 		// Fails if the consent attributes land inside the inline script, whose quotes they then break.
+		// WordPress 7.0 and later escape `<script` there, so the test checks where the attributes land, not the value.
 		add_filter(
 			'googlesitekit_gtag_opt',
 			function ( $gtag_opt ) {
@@ -5732,7 +5733,11 @@ class Analytics_4Test extends TestCase {
 
 		$output = $this->capture_action( '__test_print_scripts' );
 
-		$this->assertStringContainsString( '"page_title":"x<script src=y"', $output, 'The inline script should keep the config value as it is.' );
+		$this->assertMatchesRegularExpression(
+			'/<script\b[^>]*\sdata-block-on-consent\b[^>]*\ssrc=["\']https:\/\/www\.googletagmanager\.com\/gtag\/js/',
+			$output,
+			'The gtag.js script should have the block-on-consent attribute when a config value has script tag text.'
+		);
 		$this->assertSame( 1, preg_match_all( '/\sdata-block-on-consent\b/', $output ), 'Only the gtag.js script should have the block-on-consent attribute.' );
 		// phpcs:enable WordPress.WP.EnqueuedResources.NonEnqueuedScript
 	}

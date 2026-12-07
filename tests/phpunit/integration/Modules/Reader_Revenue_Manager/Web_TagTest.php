@@ -66,6 +66,7 @@ class Web_TagTest extends TestCase {
 	public function test_snippet_tag_id_attribute__product_id_with_script_text() {
 		// phpcs:disable WordPress.WP.EnqueuedResources.NonEnqueuedScript -- A product ID with script tag text.
 		// Fails if the tag ID attribute lands inside the inline script, whose quotes it then breaks.
+		// WordPress 7.0 and later escape `<script` there, so the test checks where the attribute lands, not the product ID.
 		add_filter(
 			'googlesitekit_reader_revenue_manager_product_id',
 			function () {
@@ -77,7 +78,11 @@ class Web_TagTest extends TestCase {
 
 		$footer_html = $this->capture_action( 'wp_footer' );
 
-		$this->assertStringContainsString( '"isPartOfProductId":"12345:x<script src=y"', $footer_html, 'The inline script should keep the product ID as it is.' );
+		$this->assertMatchesRegularExpression(
+			'/<script data-googlesitekit-tag="12345"[^>]*\ssrc=["\']https:\/\/news\.google\.com\/swg\/js\/v1\/swg-basic\.js/',
+			$footer_html,
+			'The swg-basic.js script should have the tag ID attribute when the product ID has script tag text.'
+		);
 		$this->assertSame( 1, substr_count( $footer_html, 'data-googlesitekit-tag' ), 'Only the swg-basic.js script should have the tag ID attribute.' );
 		// phpcs:enable WordPress.WP.EnqueuedResources.NonEnqueuedScript
 	}
