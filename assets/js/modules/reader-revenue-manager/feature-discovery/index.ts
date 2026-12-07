@@ -374,6 +374,10 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 			setup: {
 				type: FEATURE_SETUP_TYPES.SETUP_FLOW,
 				ctaLabel: __( 'Set up a sign-up form', 'google-site-kit' ),
+				resumeCTALabel: __(
+					'Complete sign-up form setup',
+					'google-site-kit'
+				),
 				moduleSlug: MODULE_SLUG_READER_REVENUE_MANAGER,
 				getSetupURL: ( select: Select ) =>
 					select( MODULES_READER_REVENUE_MANAGER ).getAdminReauthURL(
