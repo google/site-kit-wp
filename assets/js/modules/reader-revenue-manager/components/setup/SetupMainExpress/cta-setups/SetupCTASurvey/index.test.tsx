@@ -29,17 +29,25 @@ import {
 } from '@/js/modules/analytics-4/datastore/constants';
 import { EXPRESS_SETUP_SCOPES } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/constants';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
-import { publications } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
+import {
+	draftSurveyCTA,
+	publications,
+	surveyQuestionCatalog,
+} from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
 import {
 	MODULES_READER_REVENUE_MANAGER,
 	SURVEY_CUSTOM_DIMENSIONS,
 } from '@/js/modules/reader-revenue-manager/datastore/constants';
 import { Publication } from '@/js/modules/reader-revenue-manager/datastore/publications';
-import { providePublications } from '@/js/modules/reader-revenue-manager/utils/test-utils';
+import {
+	providePublications,
+	provideSelectedSurveyQuestions,
+} from '@/js/modules/reader-revenue-manager/utils/test-utils';
 import { mockLocation } from '@tests/js/mock-browser-utils';
 import {
 	createTestRegistry,
 	fireEvent,
+	freezeFetch,
 	provideModuleRegistrations,
 	provideModules,
 	provideSiteInfo,
@@ -93,8 +101,8 @@ const STEP_CONTENT = {
 		'To create a publication, you need to accept the Reader Revenue Manager Terms of Service.',
 	'publication-policies':
 		'To set up a survey using Reader Revenue Manager, you will need to add URLs to your publication’s policies.',
-	'survey-questions': 'Survey questions placeholder',
-	'survey-cta': 'Survey CTA placeholder',
+	'survey-questions': 'Select up to 3 questions for your survey',
+	'survey-cta': 'Set up your survey CTA',
 	'setup-complete': 'Your survey is published!',
 };
 
@@ -109,6 +117,12 @@ const customDimensionsEndpoint = new RegExp(
 const checkAccessEndpoint = new RegExp(
 	'^/google-site-kit/v1/core/modules/data/check-access'
 );
+
+const ctaEndpoint = new RegExp(
+	'^/google-site-kit/v1/modules/reader-revenue-manager/data/cta\\b'
+);
+
+const CTA_ID = '5c3027196-gh6d';
 
 const dashboardURL =
 	'http://example.com/wp-admin/admin.php?page=googlesitekit-dashboard';
@@ -144,7 +158,18 @@ function connectPublication( registry: Registry, publication: Publication ) {
 	registry
 		.dispatch( MODULES_READER_REVENUE_MANAGER )
 		.receiveGetPublicationCTAs( [], params );
+
+	registry
+		.dispatch( MODULES_READER_REVENUE_MANAGER )
+		.receiveGetPublicationSurveyQuestionCatalog(
+			surveyQuestionCatalog,
+			params
+		);
 }
+
+// The steps after the survey questions step open only once a question is
+// selected.
+const STEPS_AFTER_SURVEY_QUESTIONS = [ 'survey-cta', 'setup-complete' ];
 
 describe( 'SetupCTASurvey', () => {
 	mockLocation();
@@ -598,6 +623,101 @@ describe( 'SetupCTASurvey', () => {
 		} );
 	} );
 
+	describe( 'opening with a ctaID', () => {
+		beforeEach( () => {
+			connectPublication( registry, completePublication );
+		} );
+
+		it( 'should show only a progress bar while the CTA is read', async () => {
+			global.location.href = `http://example.com/?cta=survey&ctaID=${ CTA_ID }`;
+			freezeFetch( ctaEndpoint );
+
+			const { container } = render( <SetupCTASurvey />, { registry } );
+
+			await waitFor( () => {
+				expect( fetchMock ).toHaveFetched( ctaEndpoint );
+			} );
+
+			expectOnlyProgressBar( container );
+		} );
+
+		it( 'should open the first step that is not complete, filled from a draft, when the setup complete step is requested', async () => {
+			global.location.href = `http://example.com/?cta=survey&ctaID=${ CTA_ID }&step=setup-complete`;
+			fetchMock.getOnce( ctaEndpoint, {
+				body: draftSurveyCTA,
+				status: 200,
+			} );
+
+			const { container, getByLabelText, getByText } = render(
+				<SetupCTASurvey />,
+				{ registry }
+			);
+
+			await waitFor( () => {
+				expect(
+					getByText( STEP_CONTENT[ 'survey-cta' ] )
+				).toBeInTheDocument();
+			} );
+
+			expect( global.location.href ).toContain( 'step=survey-cta' );
+			expect( global.location.href ).toContain( `ctaID=${ CTA_ID }` );
+
+			expect(
+				container.querySelector( '.googlesitekit-stepper' )
+			).toBeInTheDocument();
+
+			expect( getByLabelText( 'CTA name' ) ).toHaveValue(
+				'Reader survey'
+			);
+		} );
+
+		it( 'should show the error screen with a Retry action that reads the CTA again', async () => {
+			global.location.href = `http://example.com/?cta=survey&ctaID=${ CTA_ID }`;
+
+			fetchMock.getOnce( ctaEndpoint, {
+				body: {
+					code: 500,
+					message: 'Internal error',
+					data: { status: 500 },
+				},
+				status: 500,
+			} );
+
+			const { container, getByRole, getByText } = render(
+				<SetupCTASurvey />,
+				{ registry }
+			);
+
+			await waitFor( () => {
+				expect(
+					getByText( 'We couldn’t set up your survey' )
+				).toBeInTheDocument();
+			} );
+
+			expect( console ).toHaveErrored();
+			expect( getByText( /Internal error/ ) ).toBeInTheDocument();
+
+			expect(
+				container.querySelector( '.googlesitekit-stepper' )
+			).not.toBeInTheDocument();
+
+			fetchMock.getOnce( ctaEndpoint, {
+				body: draftSurveyCTA,
+				status: 200,
+			} );
+
+			fireEvent.click( getByRole( 'button', { name: 'Retry' } ) );
+
+			await waitFor( () => {
+				expect(
+					getByText( STEP_CONTENT[ 'survey-cta' ] )
+				).toBeInTheDocument();
+			} );
+
+			expect( fetchMock ).toHaveFetchedTimes( 2, ctaEndpoint );
+		} );
+	} );
+
 	it( 'renders its steps in order, with the survey steps before setup complete', async () => {
 		global.location.href = 'http://example.com/';
 
@@ -735,6 +855,10 @@ describe( 'SetupCTASurvey', () => {
 					connectPublication( registry, completePublication );
 				}
 
+				if ( STEPS_AFTER_SURVEY_QUESTIONS.includes( step ) ) {
+					provideSelectedSurveyQuestions( registry );
+				}
+
 				const { getByText, queryByRole } = render( <SetupCTASurvey />, {
 					registry,
 				} );
@@ -764,6 +888,7 @@ describe( 'SetupCTASurvey', () => {
 				'http://example.com/?cta=survey&step=survey-cta';
 
 			connectPublication( registry, completePublication );
+			provideSelectedSurveyQuestions( registry );
 
 			const { getByRole, getByText, waitForRegistry } = render(
 				<SetupCTASurvey />,
@@ -841,6 +966,10 @@ describe( 'SetupCTASurvey', () => {
 				connectPublication( registry, completePublication );
 			}
 
+			if ( STEPS_AFTER_SURVEY_QUESTIONS.includes( step ) ) {
+				provideSelectedSurveyQuestions( registry );
+			}
+
 			const { getByText, queryByText } = render( <SetupCTASurvey />, {
 				registry,
 			} );
@@ -858,6 +987,27 @@ describe( 'SetupCTASurvey', () => {
 				} );
 		}
 	);
+
+	it( 'opens the survey questions step in place of the survey CTA step while no question is selected', async () => {
+		global.location.href = 'http://example.com/?cta=survey&step=survey-cta';
+
+		connectPublication( registry, completePublication );
+
+		const { getByText, queryByText } = render( <SetupCTASurvey />, {
+			registry,
+		} );
+
+		await waitFor( () => {
+			expect(
+				getByText( STEP_CONTENT[ 'survey-questions' ] )
+			).toBeInTheDocument();
+		} );
+
+		expect(
+			queryByText( STEP_CONTENT[ 'survey-cta' ] )
+		).not.toBeInTheDocument();
+		expect( global.location.href ).toContain( 'step=survey-questions' );
+	} );
 
 	it( 'redirects an unknown step to the first incomplete step', async () => {
 		global.location.href = 'http://example.com/?step=unknown-step';
@@ -887,6 +1037,7 @@ describe( 'SetupCTASurvey', () => {
 			.receiveGetSettings( { snippetMode: 'sitewide', postTypes: [] } );
 
 		connectPublication( registry, completePublication );
+		provideSelectedSurveyQuestions( registry );
 
 		const { getByRole } = render( <SetupCTASurvey />, { registry } );
 

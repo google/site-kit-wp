@@ -23,7 +23,7 @@
 	},
 	"devDependencies": {
 		"@types/jest": "^29.5.14",
-		"cross-spawn": "^7.0.6",
+		"cross-spawn": "^7.1.2",
 		"jest-matcher-utils": "^29.7.0"
 	}
 }

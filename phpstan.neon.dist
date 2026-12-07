@@ -25,3 +25,16 @@ parameters:
         - %currentWorkingDirectory%/gtg
         - %currentWorkingDirectory%/third-party
         - %currentWorkingDirectory%/tests/phpstan
+
+rules:
+    - Google\Site_Kit\PHPStan\Nonce_Verification\Nonce_Verification_Rule
+
+services:
+    -
+        class: Google\Site_Kit\PHPStan\Nonce_Verification\Call_Collector
+        tags:
+            - phpstan.collector
+    -
+        class: Google\Site_Kit\PHPStan\Nonce_Verification\Closure_Collector
+        tags:
+            - phpstan.collector

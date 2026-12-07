@@ -112,7 +112,7 @@ class Authenticator implements Authenticator_Interface {
 	 * @return string Redirect URL.
 	 */
 	public function authenticate_user( Input $input ) {
-		$credential = $input->filter( INPUT_POST, 'credential' );
+		$credential = $input->filter( INPUT_POST, 'credential' ); // @phpstan-ignore siteKit.nonceVerification (A Google ID token, whose nonce claim nonce_matches() checks against the nonce cookie.)
 
 		// Read and clear the nonce before anything else, so a given value can
 		// only ever be used for one sign-in attempt.

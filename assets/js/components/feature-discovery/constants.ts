@@ -25,6 +25,7 @@ import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { MODULE_SLUG_PAGESPEED_INSIGHTS } from '@/js/modules/pagespeed-insights/constants';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
 import { MODULE_SLUG_SIGN_IN_WITH_GOOGLE } from '@/js/modules/sign-in-with-google/constants';
+import { MODULE_SLUG_TAGMANAGER } from '@/js/modules/tagmanager/constants';
 
 export const ALL_SERVICES_TAB_PATH = '/all-services';
 export const WHATS_NEW_TAB_PATH = '/whats-new';
@@ -63,6 +64,7 @@ export const MODULE_SLUG_TO_FEATURE_SLUG: Record< string, string > = {
 	[ MODULE_SLUG_PAGESPEED_INSIGHTS ]: 'pagespeed-insights',
 	[ MODULE_SLUG_SIGN_IN_WITH_GOOGLE ]: 'sign-in-with-google',
 	[ MODULE_SLUG_READER_REVENUE_MANAGER ]: 'reader-revenue-manager',
+	[ MODULE_SLUG_TAGMANAGER ]: 'tagmanager',
 };
 
 export const FEATURE_SETUP_ERROR_NOTIFICATION_EVENT_ID = 'feature-setup';
