@@ -69,7 +69,7 @@ class Web_TagTest extends TestCase {
 		add_filter(
 			'googlesitekit_reader_revenue_manager_product_id',
 			function () {
-				return 'x<script,src=y';
+				return 'x<script src=y';
 			}
 		);
 
@@ -77,7 +77,7 @@ class Web_TagTest extends TestCase {
 
 		$footer_html = $this->capture_action( 'wp_footer' );
 
-		$this->assertStringContainsString( '"isPartOfProductId":"12345:x<script,src=y"', $footer_html, 'The inline script should keep the product ID as it is.' );
+		$this->assertStringContainsString( '"isPartOfProductId":"12345:x<script src=y"', $footer_html, 'The inline script should keep the product ID as it is.' );
 		$this->assertSame( 1, substr_count( $footer_html, 'data-googlesitekit-tag' ), 'Only the swg-basic.js script should have the tag ID attribute.' );
 		// phpcs:enable WordPress.WP.EnqueuedResources.NonEnqueuedScript
 	}
