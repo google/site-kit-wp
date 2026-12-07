@@ -260,7 +260,7 @@ final class Analytics_4 extends Module implements Module_With_Tag {
     public function register_tag() {
         $tag = $this->context->is_amp()
             ? new AMP_Tag( $this->get_measurement_id(), self::MODULE_SLUG )
-            : new Web_Tag( $this->get_measurement_id(), self::MODULE_SLUG );
+            : new Web_Tag( $this->get_tag_id(), self::MODULE_SLUG );
 
         // ...configure and register the tag...
         $tag->register();
