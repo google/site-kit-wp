@@ -22,8 +22,7 @@ use Google\Site_Kit\Core\Tags\Tag;
 abstract class Module_Tag extends Tag {
 
 	/**
-	 * HTML attribute that has the tag ID on each element Site Kit prints to load a module tag, other than Site Kit's
-	 * Google tag scripts.
+	 * HTML attribute with the module's tag ID, which the Tag Placement test looks for to tell that Site Kit placed the tag.
 	 *
 	 * @since n.e.x.t
 	 */
