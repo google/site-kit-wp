@@ -69,6 +69,14 @@ const RESOLVE_CONVERSION_INSIGHT = 'RESOLVE_CONVERSION_INSIGHT';
 const RECEIVE_CONVERSION_INSIGHT = 'RECEIVE_CONVERSION_INSIGHT';
 const SET_SENT_CONVERSION_INSIGHT_VOTE = 'SET_SENT_CONVERSION_INSIGHT_VOTE';
 
+/**
+ * The code of the error the store records once the wait for an insight runs out.
+ *
+ * @since n.e.x.t
+ */
+export const ERROR_CODE_CONVERSION_INSIGHT_TIMEOUT =
+	'conversion_insight_timeout';
+
 interface ConversionInsightParams {
 	/** The goal type of the widget: `lead` or `ecommerce`. */
 	goalType: GoalType;
@@ -503,7 +511,7 @@ const baseControls = {
 					cacheKey: getInsightCacheKey( payload ),
 					invalidResponseErrorCode:
 						'invalid_conversion_insight_response',
-					timeoutErrorCode: 'conversion_insight_timeout',
+					timeoutErrorCode: ERROR_CODE_CONVERSION_INSIGHT_TIMEOUT,
 					failedErrorCode: 'conversion_insight_failed',
 				} );
 			}
