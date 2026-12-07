@@ -186,6 +186,10 @@ Run both from the plugin root.
    (`extract` reverses this). A doc with no images has nothing to embed, so the script writes
    no file, and `<doc>-rendered.md` is the one to paste.
 
+Two Apps Scripts tidy the doc after pasting. Each holds example values in the settings at the top
+of the file, so paste it into the doc's **Extensions › Apps Script** and edit those for the doc
+before running it.
+
 After pasting, tables come out centered with narrow columns and cramped cells. Run
 `design-doc/scripts/google-docs-format-tables.gs` from the doc's **Extensions › Apps Script**:
 it pads every cell and sizes each table's columns to fit their text, leaving tables with smart
@@ -198,7 +202,10 @@ steps on each file and paste each one's final file into its own tab. Pasting can
 tabs or links between them, so after pasting, run `design-doc/scripts/google-docs-link-tabs.gs`
 from **Extensions › Apps Script**, with `LINKS` listing each tab's mentions of the others, to turn
 those mentions into links. A mention such as "the Reference tab's *Copy* section" links to that
-heading, which needs the Google Docs API added under the script's **Services**.
+heading, which needs the Google Docs API added under the script's **Services**. After pasting part of a
+tab, such as a revised section, run its `fixAnchorLinks` function too: it repairs `#anchor`
+links pasted without their heading. List any anchor that isn't its heading's name lowercased and
+hyphenated in `ANCHOR_HEADINGS`, and the tabs to repair in `ANCHOR_TABS`.
 
 The hand-written source `.md` is canonical; regenerate the rendered/embedded copies from it
 rather than editing them. Pasting back from Google Docs leaves Markdown specials

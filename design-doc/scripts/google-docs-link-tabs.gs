@@ -6,6 +6,11 @@
  * mention into a link to that tab, or, where the mention names one of the
  * tab's headings, such as "the Reference tab's Copy section", to that heading.
  *
+ * Its fixAnchorLinks function, run on its own, repairs `#anchor` links, which only
+ * work in Google Docs when their heading was pasted at the same time, by pointing
+ * each at its heading. It's slower, so run it only after pasting part of a tab,
+ * such as a revised section.
+ *
  * Usage: in the Google Doc, open Extensions > Apps Script and paste this file.
  * Linking to headings needs the Docs API: under Services, add Google Docs API
  * (it keeps the identifier Docs). Set LINKS, save, choose linkTabs in the
@@ -28,6 +33,21 @@ const LINKS = [
 	},
 	{ inTab: 'Phase 1 Reference', text: 'design doc', toTab: 'Phase 1' },
 ];
+
+/**
+ * Anchors whose heading's name doesn't turn into them, by tab title. Other
+ * `#anchor` links resolve by turning each heading's name into an anchor, as
+ * "Chart lines" becomes `chart-lines`.
+ */
+const ANCHOR_HEADINGS = {
+	'Phase 1': {
+		'setup-notices': 'Setup',
+		'open-question-scope': '❓ What is in scope',
+	},
+};
+
+/** The tabs whose `#anchor` links to repair, by title. */
+const ANCHOR_TABS = [ 'Phase 1', 'Phase 1 Reference' ];
 
 /** Links every mention LINKS lists. */
 function linkTabs() {
@@ -78,6 +98,96 @@ function linkTabs() {
 			`${ inTab }: linked ${ sectionCount } mentions to ${ toTab }'s headings, and ${ tabCount } to the tab.`
 		);
 	} );
+}
+
+/**
+ * Repairs `#anchor` links in the tabs ANCHOR_TABS lists. A Markdown link to a heading's anchor
+ * only works in Google Docs when the heading is pasted at the same time, so a
+ * line pasted on its own keeps a bare `#anchor` that goes nowhere. This points
+ * each one at the heading in the same tab.
+ */
+function fixAnchorLinks() {
+	const doc = DocumentApp.getActiveDocument();
+
+	getAllTabs( doc.getTabs() ).forEach( ( tab ) => {
+		if ( ! ANCHOR_TABS.includes( tab.getTitle() ) ) {
+			return;
+		}
+
+		const headings = getHeadings( doc.getId(), tab.getId() );
+		const named = ANCHOR_HEADINGS[ tab.getTitle() ] || {};
+		const baseURL = `https://docs.google.com/document/d/${ doc.getId() }/edit?tab=${ tab.getId() }`;
+		const unresolved = new Set();
+		let count = 0;
+
+		const findHeading = ( anchor ) =>
+			matchHeading( anchor, headings, named[ anchor ] );
+
+		forEachText( tab.asDocumentTab().getBody(), ( text ) => {
+			const length = text.getText().length;
+			const starts = text.getTextAttributeIndices();
+
+			starts.forEach( ( start, i ) => {
+				const url = text.getLinkUrl( start );
+				const match = url && url.match( /^(?:[^#]*docs\.google\.com[^#]*)?#([\w-]+)$/ );
+				if ( ! match || match[ 1 ].startsWith( 'heading=' ) ) {
+					return;
+				}
+
+				const heading = findHeading( match[ 1 ] );
+				if ( ! heading ) {
+					unresolved.add( match[ 1 ] );
+					return;
+				}
+
+				const end = ( i + 1 < starts.length ? starts[ i + 1 ] : length ) - 1;
+				text.setLinkUrl( start, end, `${ baseURL }#heading=${ heading.id }` );
+				count++;
+			} );
+		} );
+
+		Logger.log( `${ tab.getTitle() }: repaired ${ count } anchor links.` );
+		if ( unresolved.size ) {
+			Logger.log(
+				`${ tab.getTitle() }: no heading for ${ [ ...unresolved ].join( ', ' ) }. Add them to ANCHOR_HEADINGS.`
+			);
+		}
+	} );
+}
+
+/**
+ * Finds the heading an anchor points to, or returns null: the heading named in
+ * ANCHOR_HEADINGS if there is one, and otherwise the heading whose name turns
+ * into the anchor, as "Chart lines" becomes `chart-lines`.
+ */
+function matchHeading( anchor, headings, name ) {
+	if ( name ) {
+		return headings.find( ( heading ) => heading.text === name ) || null;
+	}
+	return headings.find( ( heading ) => toAnchor( heading.text ) === anchor ) || null;
+}
+
+/** Calls a function for every text element inside an element. */
+function forEachText( element, callback ) {
+	if ( element.getType() === DocumentApp.ElementType.TEXT ) {
+		callback( element.asText() );
+		return;
+	}
+	if ( typeof element.getNumChildren !== 'function' ) {
+		return;
+	}
+	for ( let i = 0; i < element.getNumChildren(); i++ ) {
+		forEachText( element.getChild( i ), callback );
+	}
+}
+
+/** Turns a heading's name into an anchor, as "A 16-month window" becomes `a-16-month-window`. */
+function toAnchor( text ) {
+	return text
+		.toLowerCase()
+		.replace( /[^a-z0-9 -]/g, '' )
+		.trim()
+		.replace( /\s+/g, '-' );
 }
 
 /**
