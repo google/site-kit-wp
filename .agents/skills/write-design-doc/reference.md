@@ -195,8 +195,10 @@ Apps Script can't align a table, so set each one to left-aligned in its **Table 
 
 When the doc spans more than one Google Docs tab, each kept in its own Markdown file, run both
 steps on each file and paste each one's final file into its own tab. Pasting can't create
-tabs or links between them, so after pasting, search each tab for the other tabs' names and turn
-those mentions into links.
+tabs or links between them, so after pasting, run `design-doc/scripts/google-docs-link-tabs.gs`
+from **Extensions › Apps Script**, with `LINKS` listing each tab's mentions of the others, to turn
+those mentions into links. A mention such as "the Reference tab's *Copy* section" links to that
+heading, which needs the Google Docs API added under the script's **Services**.
 
 The hand-written source `.md` is canonical; regenerate the rendered/embedded copies from it
 rather than editing them. Pasting back from Google Docs leaves Markdown specials

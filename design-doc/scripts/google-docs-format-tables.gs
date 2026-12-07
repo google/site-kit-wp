@@ -12,7 +12,7 @@
  */
 
 /** The tabs to format, by title. Leave empty to format every tab. */
-const TAB_TITLES = [];
+const TAB_TITLES = [ 'Phase 1' ];
 
 /**
  * The widest a table can be, in points. Leave it null to use the page's text width.
