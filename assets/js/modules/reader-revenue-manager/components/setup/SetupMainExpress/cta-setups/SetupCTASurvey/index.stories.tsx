@@ -171,6 +171,15 @@ function setupBaseRegistry( registry: WPDataRegistry ) {
 		postTypes: [],
 	} );
 
+	// The publication has no CTAs yet, so the setup steps are shown rather
+	// than the existing CTA step.
+	registry
+		.dispatch( MODULES_READER_REVENUE_MANAGER )
+		.receiveGetPublicationCTAs( [], {
+			organizationID: ORGANIZATION_ID,
+			publicationID: PUBLICATION_ID,
+		} );
+
 	registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSettings( {
 		propertyID: PROPERTY_ID,
 		availableCustomDimensions: [],
@@ -452,15 +461,6 @@ ErrorReadingCTA.parameters = {
 ErrorReadingCTA.args = {
 	setupRegistry: ( registry: WPDataRegistry ) => {
 		connectPublication( registry, COMPLETE_PUBLICATION );
-
-		const params = {
-			organizationID: ORGANIZATION_ID,
-			publicationID: PUBLICATION_ID,
-		};
-
-		registry
-			.dispatch( MODULES_READER_REVENUE_MANAGER )
-			.receiveGetPublicationCTAs( [], params );
 
 		const args = [ ORGANIZATION_ID, PUBLICATION_ID, CTA_ID ];
 
