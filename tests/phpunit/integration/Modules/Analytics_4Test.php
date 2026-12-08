@@ -45,6 +45,7 @@ use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Benchmarking_Insight;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_AI_Insight_Operation;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Event_Collector;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Measurement_Protocol_Settings;
+use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\Server_Events_Providers;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Server_Events_Guard;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Sync_Measurement_Protocol_Secret;
 use Google\Site_Kit\Modules\Analytics_4\Resource_Data_Availability_Date;
@@ -2099,6 +2100,29 @@ class Analytics_4Test extends TestCase {
 
 		$this->assertNull( $this->analytics->get_event_collector(), 'The module should create no `Event_Collector` with the `serverSideEvents` flag off.' );
 		$this->assertFalse( has_action( 'shutdown' ), 'Nothing should hook to `shutdown` with the `serverSideEvents` flag off.' );
+	}
+
+	public function test_get_server_events_providers__with_feature_flag() {
+		$this->enable_feature( 'serverSideEvents' );
+		remove_all_actions( 'comment_post' );
+		remove_all_actions( 'user_register' );
+
+		$this->analytics->register();
+
+		$this->assertInstanceOf( Server_Events_Providers::class, $this->analytics->get_server_events_providers(), 'The module should create `Server_Events_Providers` with the `serverSideEvents` flag on.' );
+		$this->assertTrue( has_action( 'comment_post' ), 'The `comments` provider should hook to `comment_post` with the `serverSideEvents` flag on.' );
+		$this->assertTrue( has_action( 'user_register' ), 'The `accounts` provider should hook to `user_register` with the `serverSideEvents` flag on.' );
+	}
+
+	public function test_get_server_events_providers__without_feature_flag() {
+		remove_all_actions( 'comment_post' );
+		remove_all_actions( 'user_register' );
+
+		$this->analytics->register();
+
+		$this->assertNull( $this->analytics->get_server_events_providers(), 'The module should create no `Server_Events_Providers` with the `serverSideEvents` flag off.' );
+		$this->assertFalse( has_action( 'comment_post' ), 'Nothing should hook to `comment_post` with the `serverSideEvents` flag off.' );
+		$this->assertFalse( has_action( 'user_register' ), 'Nothing should hook to `user_register` with the `serverSideEvents` flag off.' );
 	}
 
 	public function test_register__schedules_measurement_protocol_secret_sync_on_admin_init__with_feature_flag() {
