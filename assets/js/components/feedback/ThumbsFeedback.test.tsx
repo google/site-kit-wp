@@ -462,6 +462,71 @@ describe( 'ThumbsFeedback', () => {
 		}
 	);
 
+	it( 'should label the feedback menu with the `feedbackMenuHeading`', () => {
+		mockSendFeedback();
+
+		const { getByRole } = render(
+			<ThumbsFeedback
+				feedbackNamespace="analytics"
+				feedbackGroup="site_goals_widget_online_store"
+				feedbackOptions={ {
+					down: [ { id: 'a-reason', label: 'A reason' } ],
+				} }
+				feedbackMenuHeading="What seems off?"
+			/>,
+			{ registry }
+		);
+
+		fireEvent.click(
+			getByRole( 'button', { name: 'No, this was not helpful' } )
+		);
+
+		expect(
+			getByRole( 'menu', { name: 'What seems off?' } )
+		).toBeInTheDocument();
+	} );
+
+	it( 'should close the open feedback menu without another vote when its thumb is clicked again, and open it again on the next click', async () => {
+		mockSendFeedback();
+
+		const { getByRole, queryByRole } = render(
+			<ThumbsFeedback
+				feedbackNamespace="analytics"
+				feedbackGroup="site_goals_widget_online_store"
+				feedbackOptions={ {
+					down: [ { id: 'a-reason', label: 'A reason' } ],
+				} }
+			/>,
+			{ registry }
+		);
+
+		fireEvent.click(
+			getByRole( 'button', { name: 'No, this was not helpful' } )
+		);
+		fireEvent.click(
+			getByRole( 'button', { name: 'No, this was not helpful' } )
+		);
+
+		expect( queryByRole( 'menu' ) ).not.toBeInTheDocument();
+		expect(
+			getByRole( 'button', { name: 'No, this was not helpful' } )
+		).toHaveAttribute( 'aria-expanded', 'false' );
+
+		await waitFor( () =>
+			expect( fetchMock ).toHaveFetchedTimes( 1, feedbackEndpoint )
+		);
+
+		fireEvent.click(
+			getByRole( 'button', { name: 'No, this was not helpful' } )
+		);
+
+		expect( getByRole( 'menu' ) ).toBeInTheDocument();
+
+		await waitFor( () =>
+			expect( fetchMock ).toHaveFetchedTimes( 2, feedbackEndpoint )
+		);
+	} );
+
 	describe( 'feedback reasons', () => {
 		function renderAndDownvote() {
 			const renderResult = render(

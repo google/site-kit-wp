@@ -61,11 +61,13 @@ use Google\Site_Kit\Modules\Analytics_4\AMP_Tag;
 use Google\Site_Kit\Modules\Analytics_4\Audience_Utilities;
 use Google\Site_Kit\Modules\Analytics_4\Custom_Dimensions_Data_Available;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Acknowledge_User_Data_Collection;
+use Google\Site_Kit\Modules\Analytics_4\Datapoints\Benchmarking_Insight_Reader;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Conversion_Insight_Reader;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Account_Ticket;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Audience;
+use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_AI_Insight_Feedback;
+use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Benchmarking_Insight;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Conversion_Insight;
-use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Conversion_Insight_Feedback;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Custom_Dimension;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Measurement_Protocol_Secret;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Property;
@@ -998,7 +1000,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	 * @since 1.191.0 Registers `GET:plain-permalink-top-posts` with the `freshData` feature flag on.
 	 * @since 1.192.0 Always registers `GET:plain-permalink-top-posts`.
 	 * @since 1.193.0 Registers `POST:conversion-insights` and `GET:conversion-insights` with the `siteGoalsInsights` feature flag on.
-	 * @since n.e.x.t Registers `POST:acknowledge-user-data-collection` and `POST:create-measurement-protocol-secret` with the `serverSideEvents` feature flag on, and `POST:conversion-insights-feedback` with the `siteGoalsInsights` feature flag on.
+	 * @since n.e.x.t Registers `POST:acknowledge-user-data-collection` and `POST:create-measurement-protocol-secret` with the `serverSideEvents` feature flag on, `POST:conversion-insights-feedback` with the `siteGoalsInsights` feature flag on, and `POST:benchmarking-insight-feedback` with the `trafficInsights` feature flag on.
 	 *
 	 * @return array Map of datapoints to their definitions.
 	 */
@@ -1295,26 +1297,41 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 					'service' => '',
 				)
 			),
-		);
-
-		if ( Feature_Flags::enabled( 'typicalTraffic' ) ) {
-			$this->datapoints['GET:benchmarking-data'] = new Get_Benchmarking_Data(
+			'GET:benchmarking-data'                       => new Get_Benchmarking_Data(
 				array(
 					'module'                           => $this,
 					'custom_dimensions_data_available' => $this->custom_dimensions_data_available,
 				)
-			);
-		}
+			),
+		);
 
 		$insight_definition = array(
-			'google_proxy' => fn() => $this->authentication->get_google_proxy(),
-			'credentials'  => fn() => $this->authentication->credentials(),
+			'google_proxy' => $this->authentication->get_google_proxy(),
+			'credentials'  => $this->authentication->credentials(),
 		);
+
+		if ( Feature_Flags::enabled( 'trafficInsights' ) ) {
+			$benchmarking_insight_definition = array_merge( $insight_definition, array( 'insight_reader' => new Benchmarking_Insight_Reader() ) );
+
+			$this->datapoints['POST:benchmarking-insight']          = new Create_Benchmarking_Insight( $benchmarking_insight_definition );
+			$this->datapoints['GET:benchmarking-insight']           = new Get_AI_Insight_Operation( $benchmarking_insight_definition );
+			$this->datapoints['POST:benchmarking-insight-feedback'] = new Create_AI_Insight_Feedback(
+				array_merge(
+					$insight_definition,
+					array(
+						'feature'       => 'benchmarking',
+						'insight_parts' => array( 'analysis', 'driver' ),
+					)
+				)
+			);
+		}
 
 		if ( Feature_Flags::enabled( 'siteGoalsInsights' ) ) {
 			$conversion_insight_definition = array_merge( $insight_definition, array( 'insight_reader' => new Conversion_Insight_Reader() ) );
 
-			$this->datapoints['POST:conversion-insights'] = new Create_Conversion_Insight(
+			$this->datapoints['GET:conversion-insights']           = new Get_AI_Insight_Operation( $conversion_insight_definition );
+			$this->datapoints['POST:conversion-insights-feedback'] = new Create_AI_Insight_Feedback( array_merge( $insight_definition, array( 'feature' => 'conversion' ) ) );
+			$this->datapoints['POST:conversion-insights']          = new Create_Conversion_Insight(
 				array_merge(
 					$conversion_insight_definition,
 					array(
@@ -1323,9 +1340,6 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 					)
 				)
 			);
-			$this->datapoints['GET:conversion-insights']  = new Get_AI_Insight_Operation( $conversion_insight_definition );
-
-			$this->datapoints['POST:conversion-insights-feedback'] = new Create_Conversion_Insight_Feedback( $conversion_insight_definition );
 		}
 
 		if ( Feature_Flags::enabled( 'serverSideEvents' ) ) {
@@ -1910,6 +1924,28 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	 */
 	public function get_tag_matchers() {
 		return new Tag_Matchers();
+	}
+
+	/**
+	 * Gets the tag IDs that the module's elements can have in their tag ID attribute.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return string[] The measurement ID, which the AMP tag uses.
+	 */
+	protected function get_tag_attribute_ids() {
+		return array( $this->get_measurement_id() );
+	}
+
+	/**
+	 * Gets the tag IDs that the module adds to Site Kit's Google tag.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return string[] The Google tag ID, or the measurement ID where that is empty.
+	 */
+	protected function get_google_tag_ids() {
+		return array( $this->get_tag_id() );
 	}
 
 	/**

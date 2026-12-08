@@ -897,6 +897,7 @@ final class Authentication implements Provides_Feature_Metrics {
 	 *
 	 * @since 1.2.0
 	 * @since 1.191.0 Redoes setup from the site after a proxy access code.
+	 * @since n.e.x.t Passes the proxy support link URL to sites that do not use the proxy.
 	 *
 	 * @param array $data Inline JS data.
 	 * @return array Filtered $data.
@@ -910,7 +911,7 @@ final class Authentication implements Provides_Feature_Metrics {
 		$data['setupErrorCode']      = null;
 		$data['setupErrorMessage']   = null;
 		$data['setupErrorRedoURL']   = null;
-		$data['proxySupportLinkURL'] = null;
+		$data['proxySupportLinkURL'] = esc_url_raw( $this->get_proxy_support_link_url() );
 		$data['updateCoreURL']       = null;
 
 		if ( $this->credentials->using_proxy() ) {
@@ -918,7 +919,6 @@ final class Authentication implements Provides_Feature_Metrics {
 			$data['proxySetupURL']       = esc_url_raw( $this->get_proxy_setup_url() );
 			$data['proxyPermissionsURL'] = esc_url_raw( $this->get_proxy_permissions_url() );
 			$data['usingProxy']          = true;
-			$data['proxySupportLinkURL'] = esc_url_raw( $this->get_proxy_support_link_url() );
 			$data['updateCoreURL']       = esc_url_raw( $this->get_update_core_url() );
 
 			// Check for an error in the proxy setup.
@@ -1356,7 +1356,7 @@ final class Authentication implements Provides_Feature_Metrics {
 
 		// The setup mode is resolved on the setup-start request, which does not have
 		// the splash screen's query arguments.
-		if ( Google_Proxy::PURPOSE_INTENT === $this->context->input()->filter( INPUT_GET, Google_Proxy::PARAM_PURPOSE ) ) {
+		if ( Google_Proxy::PURPOSE_INTENT === $this->context->input()->filter( INPUT_GET, Google_Proxy::PARAM_PURPOSE ) ) { // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
 			$query_args[ Google_Proxy::PARAM_PURPOSE ] = Google_Proxy::PURPOSE_INTENT;
 		}
 
