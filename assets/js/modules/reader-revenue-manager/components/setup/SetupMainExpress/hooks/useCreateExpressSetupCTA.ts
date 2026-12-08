@@ -29,6 +29,7 @@ import { MODULES_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-mana
 import type { CreateCTAParams } from '@/js/modules/reader-revenue-manager/datastore/ctas';
 import { getCTAID } from '@/js/modules/reader-revenue-manager/utils/ctas';
 import useCTAID from './useCTAID';
+import useRefreshExpressSetupSettings from './useRefreshExpressSetupSettings';
 
 interface CreateExpressSetupCTAResult {
 	response?: unknown;
@@ -54,13 +55,8 @@ type CreateExpressSetupCTACallback = (
  *                    to the `createCTA()` result.
  */
 export default function useCreateExpressSetupCTA(): CreateExpressSetupCTACallback {
-	const {
-		createCTA,
-		refreshPublication,
-		refreshCTAs,
-		setPublicationOnboardingStateChanged,
-		saveSettings,
-	} = useDispatch( MODULES_READER_REVENUE_MANAGER );
+	const { createCTA } = useDispatch( MODULES_READER_REVENUE_MANAGER );
+	const refreshExpressSetupSettings = useRefreshExpressSetupSettings();
 
 	const [ , setCTAID ] = useCTAID();
 
@@ -80,25 +76,10 @@ export default function useCreateExpressSetupCTA(): CreateExpressSetupCTACallbac
 				setCTAID( ctaID );
 			}
 
-			// Request the publication and its CTAs again rather than reading
-			// the selectors: their resolvers do nothing when the store already
-			// has data, so selecting would not refresh it.
-			await Promise.all( [ refreshPublication(), refreshCTAs() ] );
-
-			// Save only after both fetches finish, as `saveSettings()` sends
-			// the whole settings object from the store.
-			setPublicationOnboardingStateChanged( false );
-			await saveSettings();
+			await refreshExpressSetupSettings();
 
 			return result;
 		},
-		[
-			createCTA,
-			refreshPublication,
-			refreshCTAs,
-			saveSettings,
-			setCTAID,
-			setPublicationOnboardingStateChanged,
-		]
+		[ createCTA, refreshExpressSetupSettings, setCTAID ]
 	);
 }

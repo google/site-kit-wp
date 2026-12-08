@@ -36,6 +36,11 @@ import {
 import { ReportOptions } from '@/js/modules/analytics-4/datastore/types';
 import { getPreviousDate } from '@/js/util';
 
+// The datapoint that takes each vote on a Site Goals insight.
+export const conversionInsightsFeedbackEndpoint = new RegExp(
+	'^/google-site-kit/v1/modules/analytics-4/data/conversion-insights-feedback'
+);
+
 /**
  * Builds the options of the report that counts a goal type's conversion events
  * in the selected date range.

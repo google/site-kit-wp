@@ -20,10 +20,20 @@
  * Internal dependencies
  */
 import { Registry } from '@/js/googlesitekit-data';
-import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
+import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
+import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
+import {
+	EDIT_SCOPE,
+	MODULES_ANALYTICS_4,
+} from '@/js/modules/analytics-4/datastore/constants';
 import { EXPRESS_SETUP_SCOPES } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/constants';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
-import { publications } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
+import {
+	draftSurveyCTA,
+	publications,
+	surveyQuestionCatalog,
+} from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
 import {
 	MODULES_READER_REVENUE_MANAGER,
 	SURVEY_CUSTOM_DIMENSIONS,
@@ -33,15 +43,20 @@ import {
 	CTA_TYPES,
 } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 import { Publication } from '@/js/modules/reader-revenue-manager/datastore/publications';
-import { providePublications } from '@/js/modules/reader-revenue-manager/utils/test-utils';
+import {
+	providePublications,
+	provideSelectedSurveyQuestions,
+} from '@/js/modules/reader-revenue-manager/utils/test-utils';
 import { mockLocation } from '@tests/js/mock-browser-utils';
 import {
 	createTestRegistry,
 	fireEvent,
+	freezeFetch,
 	provideModuleRegistrations,
 	provideModules,
 	provideSiteInfo,
 	provideUserAuthentication,
+	provideUserCapabilities,
 	render,
 	waitFor,
 } from '@tests/js/test-utils';
@@ -90,8 +105,8 @@ const STEP_CONTENT = {
 		'To create a publication, you need to accept the Reader Revenue Manager Terms of Service.',
 	'publication-policies':
 		'To set up a survey using Reader Revenue Manager, you will need to add URLs to your publication’s policies.',
-	'survey-questions': 'Survey questions placeholder',
-	'survey-cta': 'Survey CTA placeholder',
+	'survey-questions': 'Select up to 3 questions for your survey',
+	'survey-cta': 'Set up your survey CTA',
 	'setup-complete': 'Your survey is published!',
 };
 
@@ -100,6 +115,18 @@ const PROPERTY_ID = '123456';
 const createCustomDimensionEndpoint = new RegExp(
 	'^/google-site-kit/v1/modules/analytics-4/data/create-custom-dimension'
 );
+const customDimensionsEndpoint = new RegExp(
+	'^/google-site-kit/v1/modules/analytics-4/data/custom-dimensions'
+);
+const checkAccessEndpoint = new RegExp(
+	'^/google-site-kit/v1/core/modules/data/check-access'
+);
+
+const ctaEndpoint = new RegExp(
+	'^/google-site-kit/v1/modules/reader-revenue-manager/data/cta\\b'
+);
+
+const CTA_ID = '5c3027196-gh6d';
 
 const dashboardURL =
 	'http://example.com/wp-admin/admin.php?page=googlesitekit-dashboard';
@@ -135,7 +162,18 @@ function connectPublication( registry: Registry, publication: Publication ) {
 	registry
 		.dispatch( MODULES_READER_REVENUE_MANAGER )
 		.receiveGetPublicationCTAs( [], params );
+
+	registry
+		.dispatch( MODULES_READER_REVENUE_MANAGER )
+		.receiveGetPublicationSurveyQuestionCatalog(
+			surveyQuestionCatalog,
+			params
+		);
 }
+
+// The steps after the survey questions step open only once a question is
+// selected.
+const STEPS_AFTER_SURVEY_QUESTIONS = [ 'survey-cta', 'setup-complete' ];
 
 describe( 'SetupCTASurvey', () => {
 	mockLocation();
@@ -145,7 +183,7 @@ describe( 'SetupCTASurvey', () => {
 	beforeEach( () => {
 		registry = createTestRegistry() as Registry;
 		provideUserAuthentication( registry, {
-			grantedScopes: EXPRESS_SETUP_SCOPES,
+			grantedScopes: [ ...EXPRESS_SETUP_SCOPES, EDIT_SCOPE ],
 		} );
 
 		const moduleData = [
@@ -153,6 +191,11 @@ describe( 'SetupCTASurvey', () => {
 				slug: MODULE_SLUG_READER_REVENUE_MANAGER,
 				active: true,
 				connected: false,
+			},
+			{
+				slug: MODULE_SLUG_ANALYTICS_4,
+				active: true,
+				connected: true,
 			},
 		];
 
@@ -176,9 +219,20 @@ describe( 'SetupCTASurvey', () => {
 			availableCustomDimensions: [],
 		} );
 
-		// The setup is shown once the survey custom dimensions exist.
+		// The setup is shown once the user has access to the Analytics
+		// property and the survey custom dimensions exist.
+		providePropertyAccess( true );
 		providePropertyDimensions( SURVEY_CUSTOM_DIMENSIONS );
 	} );
+
+	function providePropertyAccess( access: boolean ) {
+		registry
+			.dispatch( CORE_MODULES )
+			.receiveCheckModuleAccess(
+				{ access },
+				{ slug: MODULE_SLUG_ANALYTICS_4 }
+			);
+	}
 
 	function providePropertyDimensions( dimensions: string[] ) {
 		registry
@@ -199,6 +253,225 @@ describe( 'SetupCTASurvey', () => {
 			container.querySelector( '.googlesitekit-rrm-express-setup__error' )
 		).not.toBeInTheDocument();
 	}
+
+	function expectErrorScreen( container: Element ) {
+		expect(
+			container.querySelector( '.googlesitekit-rrm-express-setup__error' )
+		).toBeInTheDocument();
+		expect(
+			container.querySelector( '.googlesitekit-stepper' )
+		).not.toBeInTheDocument();
+		expect(
+			container.querySelector( '.mdc-linear-progress' )
+		).not.toBeInTheDocument();
+	}
+
+	describe( 'Analytics gate', () => {
+		beforeEach( () => {
+			global.location.href =
+				'http://example.com/?cta=survey&step=connect-publication';
+		} );
+
+		function provideAnalyticsModule( active: boolean, connected: boolean ) {
+			provideModules( registry, [
+				{
+					slug: MODULE_SLUG_READER_REVENUE_MANAGER,
+					active: true,
+					connected: false,
+				},
+				{ slug: MODULE_SLUG_ANALYTICS_4, active, connected },
+			] );
+		}
+
+		it( 'should show the Analytics required screen when Analytics is not connected, without checking access or requesting scopes', async () => {
+			provideAnalyticsModule( false, false );
+			provideUserAuthentication( registry, { grantedScopes: [] } );
+			provideUserCapabilities( registry );
+
+			const { container, getByRole, getByText, waitForRegistry } = render(
+				<SetupCTASurvey />,
+				{ registry }
+			);
+
+			await waitForRegistry();
+
+			expectErrorScreen( container );
+			expect(
+				getByText( 'We couldn’t set up your survey' )
+			).toBeInTheDocument();
+			expect(
+				getByText( 'Google Analytics is required to set up a survey' )
+			).toBeInTheDocument();
+			expect(
+				getByText(
+					'Survey responses are recorded in Google Analytics. Connect Google Analytics to continue.'
+				)
+			).toBeInTheDocument();
+			expect(
+				getByRole( 'button', { name: 'Connect Analytics' } )
+			).toBeInTheDocument();
+
+			expect( fetchMock ).not.toHaveFetched( checkAccessEndpoint );
+			expect( fetchMock ).not.toHaveFetched( customDimensionsEndpoint );
+			expect(
+				registry.select( CORE_USER ).getPermissionScopeError()
+			).toBeNull();
+		} );
+
+		it( 'should start Analytics activation from the "Connect Analytics" button', async () => {
+			provideAnalyticsModule( false, false );
+			provideUserCapabilities( registry );
+
+			const moduleActivationEndpoint = new RegExp(
+				'^/google-site-kit/v1/core/modules/data/activation'
+			);
+
+			fetchMock.postOnce(
+				moduleActivationEndpoint,
+				new Promise( () => {} )
+			);
+
+			const { getByRole, waitForRegistry } = render( <SetupCTASurvey />, {
+				registry,
+			} );
+
+			await waitForRegistry();
+
+			fireEvent.click(
+				getByRole( 'button', { name: 'Connect Analytics' } )
+			);
+
+			await waitFor( () => {
+				expect( fetchMock ).toHaveFetched( moduleActivationEndpoint );
+			} );
+		} );
+
+		it( 'should show the insufficient permissions screen when the user has no access to the property, without requesting scopes', async () => {
+			providePropertyAccess( false );
+			providePropertyDimensions( [] );
+			provideUserAuthentication( registry, { grantedScopes: [] } );
+
+			const { container, getByRole, getByText, waitForRegistry } = render(
+				<SetupCTASurvey />,
+				{ registry }
+			);
+
+			await waitForRegistry();
+
+			expectErrorScreen( container );
+			expect(
+				getByText( 'We couldn’t set up your survey' )
+			).toBeInTheDocument();
+			expect(
+				getByText(
+					'We were unable to configure your Google Analytics account settings for your survey due to insufficient permissions'
+				)
+			).toBeInTheDocument();
+
+			fireEvent.click(
+				getByRole( 'button', { name: 'Return to dashboard' } )
+			);
+
+			expect( global.location.assign ).toHaveBeenCalledWith(
+				dashboardURL
+			);
+			expect(
+				registry.select( CORE_USER ).getPermissionScopeError()
+			).toBeNull();
+			expect( fetchMock ).not.toHaveFetched(
+				createCustomDimensionEndpoint
+			);
+		} );
+
+		it( 'should show the error screen when the access check fails', async () => {
+			// Clears the access provided in the outer `beforeEach()`, so the
+			// check is requested.
+			registry
+				.dispatch( CORE_MODULES )
+				.receiveCheckModuleAccess(
+					{ access: undefined },
+					{ slug: MODULE_SLUG_ANALYTICS_4 }
+				);
+
+			fetchMock.post( checkAccessEndpoint, {
+				body: {
+					code: 'internal_server_error',
+					message: 'Internal server error',
+					data: { status: 500 },
+				},
+				status: 500,
+			} );
+
+			const { container, getByText } = render( <SetupCTASurvey />, {
+				registry,
+			} );
+
+			await waitFor( () => {
+				expect(
+					getByText( /Internal server error/ )
+				).toBeInTheDocument();
+			} );
+
+			expect( console ).toHaveErrored();
+			expectErrorScreen( container );
+			expect(
+				registry.select( CORE_USER ).getPermissionScopeError()
+			).toBeNull();
+		} );
+
+		it( 'should request the edit scope with the express setup scopes when a dimension is missing', async () => {
+			provideUserAuthentication( registry, { grantedScopes: [] } );
+			providePropertyDimensions( [ 'survey_question' ] );
+
+			const { container, waitForRegistry } = render( <SetupCTASurvey />, {
+				registry,
+			} );
+
+			await waitForRegistry();
+
+			expectOnlyProgressBar( container );
+			expect(
+				registry.select( CORE_USER ).getPermissionScopeError()?.data
+					?.scopes
+			).toEqual( [ ...EXPRESS_SETUP_SCOPES, EDIT_SCOPE ] );
+		} );
+
+		it( 'should not request the edit scope when all the survey dimensions exist', async () => {
+			provideUserAuthentication( registry, { grantedScopes: [] } );
+
+			const { waitForRegistry } = render( <SetupCTASurvey />, {
+				registry,
+			} );
+
+			await waitForRegistry();
+
+			expect(
+				registry.select( CORE_USER ).getPermissionScopeError()?.data
+					?.scopes
+			).toEqual( EXPRESS_SETUP_SCOPES );
+		} );
+
+		it( 'should not request any scope when the edit scope is already granted', async () => {
+			providePropertyDimensions( [ 'survey_question' ] );
+
+			// Holds the creation open, so the progress bar stays.
+			fetchMock.post(
+				createCustomDimensionEndpoint,
+				new Promise( () => {} )
+			);
+
+			const { waitForRegistry } = render( <SetupCTASurvey />, {
+				registry,
+			} );
+
+			await waitForRegistry();
+
+			expect(
+				registry.select( CORE_USER ).getPermissionScopeError()
+			).toBeNull();
+			expect( fetchMock ).toHaveFetched( createCustomDimensionEndpoint );
+		} );
+	} );
 
 	describe( 'survey custom dimensions', () => {
 		beforeEach( () => {
@@ -354,6 +627,101 @@ describe( 'SetupCTASurvey', () => {
 		} );
 	} );
 
+	describe( 'opening with a ctaID', () => {
+		beforeEach( () => {
+			connectPublication( registry, completePublication );
+		} );
+
+		it( 'should show only a progress bar while the CTA is read', async () => {
+			global.location.href = `http://example.com/?cta=survey&ctaID=${ CTA_ID }`;
+			freezeFetch( ctaEndpoint );
+
+			const { container } = render( <SetupCTASurvey />, { registry } );
+
+			await waitFor( () => {
+				expect( fetchMock ).toHaveFetched( ctaEndpoint );
+			} );
+
+			expectOnlyProgressBar( container );
+		} );
+
+		it( 'should open the first step that is not complete, filled from a draft, when the setup complete step is requested', async () => {
+			global.location.href = `http://example.com/?cta=survey&ctaID=${ CTA_ID }&step=setup-complete`;
+			fetchMock.getOnce( ctaEndpoint, {
+				body: draftSurveyCTA,
+				status: 200,
+			} );
+
+			const { container, getByLabelText, getByText } = render(
+				<SetupCTASurvey />,
+				{ registry }
+			);
+
+			await waitFor( () => {
+				expect(
+					getByText( STEP_CONTENT[ 'survey-cta' ] )
+				).toBeInTheDocument();
+			} );
+
+			expect( global.location.href ).toContain( 'step=survey-cta' );
+			expect( global.location.href ).toContain( `ctaID=${ CTA_ID }` );
+
+			expect(
+				container.querySelector( '.googlesitekit-stepper' )
+			).toBeInTheDocument();
+
+			expect( getByLabelText( 'CTA name' ) ).toHaveValue(
+				'Reader survey'
+			);
+		} );
+
+		it( 'should show the error screen with a Retry action that reads the CTA again', async () => {
+			global.location.href = `http://example.com/?cta=survey&ctaID=${ CTA_ID }`;
+
+			fetchMock.getOnce( ctaEndpoint, {
+				body: {
+					code: 500,
+					message: 'Internal error',
+					data: { status: 500 },
+				},
+				status: 500,
+			} );
+
+			const { container, getByRole, getByText } = render(
+				<SetupCTASurvey />,
+				{ registry }
+			);
+
+			await waitFor( () => {
+				expect(
+					getByText( 'We couldn’t set up your survey' )
+				).toBeInTheDocument();
+			} );
+
+			expect( console ).toHaveErrored();
+			expect( getByText( /Internal error/ ) ).toBeInTheDocument();
+
+			expect(
+				container.querySelector( '.googlesitekit-stepper' )
+			).not.toBeInTheDocument();
+
+			fetchMock.getOnce( ctaEndpoint, {
+				body: draftSurveyCTA,
+				status: 200,
+			} );
+
+			fireEvent.click( getByRole( 'button', { name: 'Retry' } ) );
+
+			await waitFor( () => {
+				expect(
+					getByText( STEP_CONTENT[ 'survey-cta' ] )
+				).toBeInTheDocument();
+			} );
+
+			expect( fetchMock ).toHaveFetchedTimes( 2, ctaEndpoint );
+		} );
+	} );
+
 	it( 'renders its steps in order, with the survey steps before setup complete', async () => {
 		global.location.href = 'http://example.com/';
 
@@ -491,6 +859,10 @@ describe( 'SetupCTASurvey', () => {
 					connectPublication( registry, completePublication );
 				}
 
+				if ( STEPS_AFTER_SURVEY_QUESTIONS.includes( step ) ) {
+					provideSelectedSurveyQuestions( registry );
+				}
+
 				const { getByText, queryByRole } = render( <SetupCTASurvey />, {
 					registry,
 				} );
@@ -520,6 +892,7 @@ describe( 'SetupCTASurvey', () => {
 				'http://example.com/?cta=survey&step=survey-cta';
 
 			connectPublication( registry, completePublication );
+			provideSelectedSurveyQuestions( registry );
 
 			const { getByRole, getByText, waitForRegistry } = render(
 				<SetupCTASurvey />,
@@ -597,6 +970,10 @@ describe( 'SetupCTASurvey', () => {
 				connectPublication( registry, completePublication );
 			}
 
+			if ( STEPS_AFTER_SURVEY_QUESTIONS.includes( step ) ) {
+				provideSelectedSurveyQuestions( registry );
+			}
+
 			const { getByText, queryByText } = render( <SetupCTASurvey />, {
 				registry,
 			} );
@@ -614,6 +991,27 @@ describe( 'SetupCTASurvey', () => {
 				} );
 		}
 	);
+
+	it( 'opens the survey questions step in place of the survey CTA step while no question is selected', async () => {
+		global.location.href = 'http://example.com/?cta=survey&step=survey-cta';
+
+		connectPublication( registry, completePublication );
+
+		const { getByText, queryByText } = render( <SetupCTASurvey />, {
+			registry,
+		} );
+
+		await waitFor( () => {
+			expect(
+				getByText( STEP_CONTENT[ 'survey-questions' ] )
+			).toBeInTheDocument();
+		} );
+
+		expect(
+			queryByText( STEP_CONTENT[ 'survey-cta' ] )
+		).not.toBeInTheDocument();
+		expect( global.location.href ).toContain( 'step=survey-questions' );
+	} );
 
 	it( 'redirects an unknown step to the first incomplete step', async () => {
 		global.location.href = 'http://example.com/?step=unknown-step';
@@ -711,6 +1109,7 @@ describe( 'SetupCTASurvey', () => {
 			.receiveGetSettings( { snippetMode: 'sitewide', postTypes: [] } );
 
 		connectPublication( registry, completePublication );
+		provideSelectedSurveyQuestions( registry );
 
 		const { getByRole } = render( <SetupCTASurvey />, { registry } );
 

@@ -24,9 +24,11 @@ use WP_Error;
 use WP_REST_Request;
 
 /**
- * The datapoint reads the operation of every insight the same way, so the
- * tests read it through `GET:conversion-insights`, the route of the Site Goals
- * insight. `Conversion_Insight_ReaderTest` tests how the insight is read.
+ * The datapoint reads the operation of every insight the same way, so most
+ * tests read it through `GET:benchmarking-insight`. The tests at the end check
+ * that each insight's route reads its own insight, under its own feature flag.
+ * `Benchmarking_Insight_ReaderTest` and `Conversion_Insight_ReaderTest` test
+ * how each insight is read.
  *
  * @group Modules
  * @group Analytics_4
@@ -44,7 +46,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 	/**
 	 * The route most tests read the operation through.
 	 */
-	const DATAPOINT = 'conversion-insights';
+	const DATAPOINT = 'benchmarking-insight';
 
 	public function set_up() {
 		parent::set_up();
@@ -111,7 +113,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 	}
 
 	public function test_rest_endpoint__reads_the_operation_from_the_service() {
-		$this->enable_insight_datapoints( array( 'siteGoalsInsights' ) );
+		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
 		$this->answer_service_with_a_running_operation();
 
 		$response = $this->request();
@@ -132,7 +134,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 	}
 
 	public function test_rest_endpoint__encodes_the_operation_id_in_the_url() {
-		$this->enable_insight_datapoints( array( 'siteGoalsInsights' ) );
+		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
 		$this->answer_service_with_a_running_operation();
 
 		$this->request( array( 'operationID' => 'operations/a b?c' ) );
@@ -146,7 +148,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 	 * @param array $operation The operation the service returns.
 	 */
 	public function test_rest_endpoint__answers_running_for_an_operation_that_is_not_done( array $operation ) {
-		$this->enable_insight_datapoints( array( 'siteGoalsInsights' ) );
+		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
 		$this->answer_service_with( 200, $operation );
 
 		$this->assertSame(
@@ -179,7 +181,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 	}
 
 	public function test_rest_endpoint__answers_with_the_wait_the_service_asks_for_before_the_next_read() {
-		$this->enable_insight_datapoints( array( 'siteGoalsInsights' ) );
+		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
 		$this->answer_service_with(
 			200,
 			array(
@@ -206,13 +208,13 @@ class Get_AI_Insight_OperationTest extends TestCase {
 	 * @param mixed $operation The operation the service returns.
 	 */
 	public function test_rest_endpoint__answers_500_for_an_operation_it_cannot_read( $operation ) {
-		$this->enable_insight_datapoints( array( 'siteGoalsInsights' ) );
+		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
 		$this->answer_service_with( 200, $operation );
 
 		$response = $this->request();
 
 		$this->assertSame( 500, $response->get_status(), 'An operation the datapoint cannot read, such as a done one that neither succeeded with a response nor failed, should answer 500.' );
-		$this->assertSame( 'invalid_conversion_insight_response', $response->get_data()['code'], 'The error should say the operation could not be read.' );
+		$this->assertSame( 'invalid_benchmarking_insight_response', $response->get_data()['code'], 'The error should say the operation could not be read.' );
 	}
 
 	public function data_unreadable_operations() {
@@ -250,7 +252,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 	 * @param array  $data            The data the error should carry.
 	 */
 	public function test_rest_endpoint__answers_an_error_for_a_failed_operation( array $operation_error, $status, $message, array $data ) {
-		$this->enable_insight_datapoints( array( 'siteGoalsInsights' ) );
+		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
 		$this->answer_service_with(
 			200,
 			array(
@@ -265,7 +267,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 		$this->assertSame( $status, $response->get_status(), "A failed operation should answer $status." );
 		$this->assertSame(
 			array(
-				'code'    => 'conversion_insight_failed',
+				'code'    => 'benchmarking_insight_failed',
 				'message' => $message,
 				'data'    => $data,
 			),
@@ -337,7 +339,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 	 * @param string $expected_code The code of the error the request should answer with.
 	 */
 	public function test_rest_endpoint__refuses_a_missing_or_unusable_operation_id( array $params, $expected_code ) {
-		$this->enable_insight_datapoints( array( 'siteGoalsInsights' ) );
+		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
 
 		$response = $this->request( $params );
 
@@ -357,7 +359,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 	}
 
 	public function test_rest_endpoint__accepts_an_operation_id_of_256_characters() {
-		$this->enable_insight_datapoints( array( 'siteGoalsInsights' ) );
+		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
 		$this->answer_service_with_a_running_operation();
 
 		$response = $this->request( array( 'operationID' => str_repeat( 'a', 256 ) ) );
@@ -367,7 +369,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 	}
 
 	public function test_create_request__refuses_an_operation_id_that_is_not_a_string() {
-		$this->enable_insight_datapoints( array( 'siteGoalsInsights' ) );
+		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
 
 		$this->expectException( Invalid_Param_Exception::class );
 
@@ -384,7 +386,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 	 * @param array $expected_data   The data the error should carry.
 	 */
 	public function test_rest_endpoint__answers_a_service_error_with_its_status_or_500( $status, array $headers, $expected_status, array $expected_data ) {
-		$this->enable_insight_datapoints( array( 'siteGoalsInsights' ) );
+		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
 		$this->answer_service_with(
 			$status,
 			array(
@@ -494,7 +496,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 	}
 
 	public function test_rest_endpoint__answers_500_when_the_service_cannot_be_reached() {
-		$this->enable_insight_datapoints( array( 'siteGoalsInsights' ) );
+		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
 		$this->fail_service_requests_with( new WP_Error( 'http_request_failed', 'cURL error 6: Could not resolve host.' ) );
 
 		$response = $this->request();
@@ -504,7 +506,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 	}
 
 	public function test_create_request__sends_the_access_token_the_client_refreshed() {
-		$this->enable_insight_datapoints( array( 'siteGoalsInsights' ) );
+		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
 		$this->answer_service_with_a_running_operation();
 
 		$request = $this->create_operation_request();
@@ -543,7 +545,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 	 * @param int       $expected_status The status of the error.
 	 */
 	public function test_create_request__answers_an_error_without_a_request_when_the_token_cannot_be_refreshed( Exception $exception, $expected_code, $expected_status ) {
-		$this->enable_insight_datapoints( array( 'siteGoalsInsights' ) );
+		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
 
 		$request = $this->create_operation_request();
 
@@ -568,7 +570,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 	 * @param mixed $token The token the client has after `authorize()`.
 	 */
 	public function test_create_request__answers_403_without_a_request_for_a_client_without_an_access_token( $token ) {
-		$this->enable_insight_datapoints( array( 'siteGoalsInsights' ) );
+		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
 
 		$request = $this->create_operation_request();
 
@@ -613,7 +615,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 		$view_only_user_id = $this->create_view_only_user_of_analytics();
 
 		$this->switch_to_user( $view_only_user_id );
-		$this->enable_insight_datapoints( array( 'siteGoalsInsights' ) );
+		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
 		$this->answer_service_with_a_running_operation();
 
 		$this->assertFalse( ( new Authentication( $this->context, $this->options, new User_Options( $this->context, $view_only_user_id ) ) )->is_authenticated(), 'The view-only user should not have connected a Google account of their own.' );
@@ -634,7 +636,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 		$view_only_user_id = $this->create_view_only_user_of_analytics();
 
 		$this->switch_to_user( $view_only_user_id );
-		$this->enable_insight_datapoints( array( 'siteGoalsInsights' ) );
+		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
 		$this->disconnect_owner_of_analytics( $state );
 
 		$response = $this->request();
@@ -656,7 +658,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 		$subscriber_id = $this->factory()->user->create( array( 'role' => 'subscriber' ) );
 
 		$this->switch_to_user( $subscriber_id );
-		$this->enable_insight_datapoints( array( 'siteGoalsInsights' ) );
+		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
 
 		$this->assertFalse( current_user_can( Permissions::VIEW_DASHBOARD ), 'The subscriber should not be able to view the dashboard.' );
 
@@ -667,14 +669,63 @@ class Get_AI_Insight_OperationTest extends TestCase {
 		$this->assertSame( array(), $this->service_requests, 'No request should reach the service for a user who cannot view the dashboard.' );
 	}
 
-	public function test_rest_endpoint__answers_with_the_insight_of_a_succeeded_operation() {
-		$this->enable_insight_datapoints( array( 'siteGoalsInsights' ) );
+	/**
+	 * @dataProvider data_insights
+	 *
+	 * @param string $datapoint          The route of the insight's datapoint.
+	 * @param string $feature            The feature flag that defines the datapoint.
+	 * @param array  $operation_response The response of the succeeded operation.
+	 * @param array  $expected_insight   The insight the datapoint should answer with.
+	 */
+	public function test_rest_endpoint__answers_with_the_insight_of_its_route( $datapoint, $feature, array $operation_response, array $expected_insight ) {
+		$this->enable_insight_datapoints( array( $feature ) );
 		$this->answer_service_with(
 			200,
 			array(
 				'done'     => true,
 				'state'    => 'SUCCEEDED',
-				'response' => array(
+				'response' => $operation_response,
+			)
+		);
+
+		$response = $this->request( array( 'operationID' => self::OPERATION_ID ), $datapoint );
+
+		$this->assertSame( 200, $response->get_status(), 'Reading a succeeded operation should answer 200.' );
+		$this->assertSame(
+			array(
+				'done'    => true,
+				'state'   => 'SUCCEEDED',
+				'insight' => $expected_insight,
+			),
+			$response->get_data(),
+			'A succeeded operation should answer that it is done, with the insight the reader of its route reads.'
+		);
+	}
+
+	public function data_insights() {
+		return array(
+			'the benchmarking insight' => array(
+				'benchmarking-insight',
+				'trafficInsights',
+				array(
+					'scenario'       => 'BELOW_EXPECTED',
+					'analysis'       => 'Your site had fewer visits than usual, mostly from Organic Search.',
+					'driver'         => 'Organic Search brought fewer visits.',
+					'interaction_id' => '01M4ZDVWTA3J4SBF8QX8NVXT93',
+					'model_version'  => 'model-1',
+				),
+				array(
+					'scenario'      => 'BELOW_EXPECTED',
+					'analysis'      => 'Your site had fewer visits than usual, mostly from Organic Search.',
+					'driver'        => 'Organic Search brought fewer visits.',
+					'interactionID' => '01M4ZDVWTA3J4SBF8QX8NVXT93',
+					'modelVersion'  => 'model-1',
+				),
+			),
+			'the Site Goals insight'   => array(
+				'conversion-insights',
+				'siteGoalsInsights',
+				array(
 					'interaction_id' => '01M4B0KB2E2VWF72GMV1X4BE08',
 					'scenario'       => 'DECLINE_VOL_DOWN_CR_FLAT',
 					'model_version'  => 'model-1',
@@ -687,17 +738,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 						),
 					),
 				),
-			)
-		);
-
-		$response = $this->request();
-
-		$this->assertSame( 200, $response->get_status(), 'Reading a succeeded operation should answer 200.' );
-		$this->assertSame(
-			array(
-				'done'    => true,
-				'state'   => 'SUCCEEDED',
-				'insight' => array(
+				array(
 					'interactionID'            => '01M4B0KB2E2VWF72GMV1X4BE08',
 					'scenario'                 => 'DECLINE_VOL_DOWN_CR_FLAT',
 					'code'                     => 'DECLINE_VOL_DOWN',
@@ -705,8 +746,6 @@ class Get_AI_Insight_OperationTest extends TestCase {
 					'actionableRecommendation' => 'Fewer visits to your site led to fewer purchases.',
 				),
 			),
-			$response->get_data(),
-			'A succeeded operation should answer that it is done, with the insight the reader of its route reads.'
 		);
 	}
 
@@ -731,7 +770,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 				'state'   => 'SUCCEEDED',
 				'insight' => null,
 			),
-			$this->request()->get_data(),
+			$this->request( array( 'operationID' => self::OPERATION_ID ), 'conversion-insights' )->get_data(),
 			'A succeeded operation without an insight should answer with a null insight.'
 		);
 	}
@@ -751,19 +790,68 @@ class Get_AI_Insight_OperationTest extends TestCase {
 			)
 		);
 
-		$response = $this->request();
+		$response = $this->request( array( 'operationID' => self::OPERATION_ID ), 'conversion-insights' );
 
 		$this->assertSame( 500, $response->get_status(), 'An insight the reader cannot read should answer 500.' );
 		$this->assertSame( 'invalid_conversion_insight_response', $response->get_data()['code'], 'The error should be the one of the reader, which names the insight of the route.' );
 	}
 
-	public function test_rest_endpoint__is_not_registered_without_the_feature_flag() {
-		$this->assertNotContains( self::DATAPOINT, $this->analytics->get_datapoints(), 'The datapoint should not be defined without the `siteGoalsInsights` feature flag.' );
+	/**
+	 * @dataProvider data_error_codes_of_each_insight
+	 *
+	 * @param string $datapoint      The route of the insight's datapoint.
+	 * @param string $feature        The feature flag that defines the datapoint.
+	 * @param string $failed_code    The code of the error for a failed operation.
+	 * @param string $invalid_code   The code of the error for an operation the datapoint cannot read.
+	 */
+	public function test_rest_endpoint__names_the_insight_of_its_route_in_its_errors( $datapoint, $feature, $failed_code, $invalid_code ) {
+		$this->enable_insight_datapoints( array( $feature ) );
 
-		$response = $this->request();
+		$this->answer_service_with(
+			200,
+			array(
+				'done'  => true,
+				'state' => 'FAILED',
+				'error' => array( 'code' => 13 ),
+			)
+		);
 
-		$this->assertSame( 400, $response->get_status(), 'A request should answer 400 without the `siteGoalsInsights` feature flag.' );
+		$this->assertSame( $failed_code, $this->request( array( 'operationID' => self::OPERATION_ID ), $datapoint )->get_data()['code'], 'The error for a failed operation should name the insight of the route, which its store checks for.' );
+
+		$this->answer_service_with( 200, array( 'done' => true ) );
+
+		$this->assertSame( $invalid_code, $this->request( array( 'operationID' => self::OPERATION_ID ), $datapoint )->get_data()['code'], 'The error for an operation the datapoint cannot read should name the insight of the route.' );
+	}
+
+	public function data_error_codes_of_each_insight() {
+		return array(
+			'the benchmarking insight' => array( 'benchmarking-insight', 'trafficInsights', 'benchmarking_insight_failed', 'invalid_benchmarking_insight_response' ),
+			'the Site Goals insight'   => array( 'conversion-insights', 'siteGoalsInsights', 'conversion_insight_failed', 'invalid_conversion_insight_response' ),
+		);
+	}
+
+	/**
+	 * @dataProvider data_feature_flags_of_each_insight
+	 *
+	 * @param string $datapoint     The route of the insight's datapoint.
+	 * @param string $other_feature The feature flag of the other insight, which is on.
+	 */
+	public function test_rest_endpoint__is_not_registered_without_its_feature_flag( $datapoint, $other_feature ) {
+		$this->enable_insight_datapoints( array( $other_feature ) );
+
+		$this->assertNotContains( $datapoint, $this->analytics->get_datapoints(), 'The datapoint should not be defined without its own feature flag, even with the flag of the other insight on.' );
+
+		$response = $this->request( array( 'operationID' => self::OPERATION_ID ), $datapoint );
+
+		$this->assertSame( 400, $response->get_status(), 'A request should answer 400 without the feature flag.' );
 		$this->assertSame( 'invalid_datapoint', $response->get_data()['code'], 'The error code should name the unknown datapoint.' );
 		$this->assertSame( array(), $this->service_requests, 'No request should reach the service without the feature flag.' );
+	}
+
+	public function data_feature_flags_of_each_insight() {
+		return array(
+			'the benchmarking insight' => array( 'benchmarking-insight', 'siteGoalsInsights' ),
+			'the Site Goals insight'   => array( 'conversion-insights', 'trafficInsights' ),
+		);
 	}
 }

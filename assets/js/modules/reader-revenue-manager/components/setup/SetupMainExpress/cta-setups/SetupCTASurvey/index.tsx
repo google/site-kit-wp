@@ -41,6 +41,7 @@ import ExpressSetupFallback from '@/js/modules/reader-revenue-manager/components
 import ExpressSetupLayout from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupLayout';
 import ExpressSetupSteps from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupSteps';
 import {
+	useEditedCTA,
 	useExpressSetupScopes,
 	useSetupFlow,
 } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks';
@@ -48,11 +49,16 @@ import PublisherCenterLink from '@/js/modules/reader-revenue-manager/components/
 import { SetupStep } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/types';
 import ViewOnSiteCTA from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ViewOnSiteCTA';
 import { EXPRESS_SETUP_CTAS } from '@/js/modules/reader-revenue-manager/datastore/constants';
+import useSurveyAdditionalScopes from './hooks/useSurveyAdditionalScopes';
+import useSurveyAnalyticsGate from './hooks/useSurveyAnalyticsGate';
+import useSurveyCTAForm from './hooks/useSurveyCTAForm';
 import useSurveyCustomDimensions from './hooks/useSurveyCustomDimensions';
 import StepSetupCompleteSurvey from './StepSetupCompleteSurvey';
 import { surveyCTAStep } from './StepSurveyCTA';
 import { surveyQuestionsStep } from './StepSurveyQuestions';
+import SurveyAnalyticsRequiredNotice from './SurveyAnalyticsRequiredNotice';
 import SurveyCustomDimensionsError from './SurveyCustomDimensionsError';
+import SurveyInsufficientPermissionsNotice from './SurveyInsufficientPermissionsNotice';
 
 const STEPS: SetupStep[] = [
 	publicationSetupStep,
@@ -63,15 +69,34 @@ const STEPS: SetupStep[] = [
 	setupCompleteStep,
 ];
 
+const NO_ADDITIONAL_SCOPES: string[] = [];
+
 const SetupCTASurvey: FC = () => {
-	const hasRequiredScopes = useExpressSetupScopes();
+	const gate = useSurveyAnalyticsGate();
+	const isReady = gate.status === 'ready';
+
+	// Undefined until the gate is ready and the property is checked, so no
+	// scope is requested before the edit scope's need is known, nor at all on
+	// the error screens.
+	const additionalScopes = useSurveyAdditionalScopes( isReady );
+
+	const hasRequiredScopes = useExpressSetupScopes(
+		additionalScopes ?? NO_ADDITIONAL_SCOPES,
+		{ isRequestDeferred: additionalScopes === undefined }
+	);
 	const customDimensionsState = useSurveyCustomDimensions(
-		hasRequiredScopes === true
+		isReady && hasRequiredScopes === true
 	);
 
+	const fillForm = useSurveyCTAForm();
+	const editedCTA = useEditedCTA( EXPRESS_SETUP_CTAS.SURVEY, { fillForm } );
+
+	// The flow resolves its step only once `useEditedCTA()` has set the step
+	// the CTA opens on.
 	const { currentStep, goBack, goForward } = useSetupFlow(
 		STEPS,
-		EXPRESS_SETUP_CTAS.SURVEY
+		EXPRESS_SETUP_CTAS.SURVEY,
+		{ waitForStep: editedCTA === undefined }
 	);
 
 	// Copy this flow overrides on the shared steps, keyed by step slug.
@@ -138,6 +163,39 @@ const SetupCTASurvey: FC = () => {
 		'google-site-kit'
 	);
 
+	if ( gate.status === 'analytics-not-connected' ) {
+		return (
+			<ExpressSetupFallback
+				showErrors={ false }
+				errorTitle={ errorTitle }
+			>
+				<SurveyAnalyticsRequiredNotice />
+			</ExpressSetupFallback>
+		);
+	}
+
+	if ( gate.status === 'no-property-access' ) {
+		return (
+			<ExpressSetupFallback
+				showErrors={ false }
+				errorTitle={ errorTitle }
+			>
+				<SurveyInsufficientPermissionsNotice />
+			</ExpressSetupFallback>
+		);
+	}
+
+	if ( gate.status === 'failed' ) {
+		return (
+			<ExpressSetupFallback
+				showErrors={ false }
+				errorTitle={ errorTitle }
+			>
+				<SurveyCustomDimensionsError error={ gate.error } />
+			</ExpressSetupFallback>
+		);
+	}
+
 	if ( customDimensionsState.status === 'failed' ) {
 		return (
 			<ExpressSetupFallback
@@ -151,14 +209,18 @@ const SetupCTASurvey: FC = () => {
 		);
 	}
 
-	// The setup is shown only once the survey custom dimensions exist.
+	// The setup is shown only once the survey custom dimensions exist, and
+	// the CTA to edit, if any, has been read. An error reading the CTA is
+	// shown with an action to read it again.
 	if (
+		! isReady ||
 		hasRequiredScopes !== true ||
-		customDimensionsState.status === 'pending'
+		customDimensionsState.status === 'pending' ||
+		editedCTA === undefined
 	) {
 		return (
 			<ExpressSetupFallback
-				showErrors={ false }
+				showErrors={ hasRequiredScopes === true }
 				errorTitle={ errorTitle }
 			/>
 		);

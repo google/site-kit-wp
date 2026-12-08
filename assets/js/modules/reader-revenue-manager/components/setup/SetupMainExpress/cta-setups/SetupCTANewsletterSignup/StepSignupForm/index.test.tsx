@@ -162,6 +162,27 @@ describe( 'StepSignupForm', () => {
 			'http://example.com/?step=newsletter-signup-form';
 	} );
 
+	it( 'should render the CTA settings above the CTAs placement', () => {
+		renderStepSignupForm( {}, registry );
+
+		expect(
+			screen
+				.getAllByRole( 'heading', { level: 2 } )
+				.map( ( { textContent } ) => textContent )
+		).toEqual( [
+			'General details',
+			'Newsletter sign-up form text',
+			'CTA settings',
+			'CTAs placement',
+		] );
+
+		expect(
+			screen.getByText(
+				'You can always change your sign-up form settings in Publisher Center'
+			)
+		).toBeInTheDocument();
+	} );
+
 	it( 'should disable publish when the display name is empty', () => {
 		renderStepSignupForm(
 			{

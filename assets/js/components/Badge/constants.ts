@@ -46,3 +46,14 @@ export const enum BADGE_VARIANTS {
 	 */
 	WARNING = 'warning',
 }
+
+/**
+ * Sizes a `<Badge />` component can be rendered at.
+ *
+ * @since n.e.x.t
+ */
+export const enum BADGE_SIZES {
+	SMALL = 'small',
+	MEDIUM = 'medium',
+	LARGE = 'large',
+}

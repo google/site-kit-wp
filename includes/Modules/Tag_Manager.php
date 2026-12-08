@@ -563,6 +563,7 @@ final class Tag_Manager extends Module implements Module_With_Scopes, Module_Wit
 			'googlesitekit-modules',
 			'googlesitekit-vendor',
 			'googlesitekit-components',
+			'googlesitekit-feature-discovery',
 		);
 
 		$analytics_exists = apply_filters( 'googlesitekit_module_exists', false, 'analytics-4' );
@@ -624,6 +625,34 @@ final class Tag_Manager extends Module implements Module_With_Scopes, Module_Wit
 	 */
 	public function get_tag_matchers() {
 		return new Tag_Matchers();
+	}
+
+	/**
+	 * Gets the tag IDs that the module's elements can have in their tag ID attribute.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return string[] The web and the AMP container IDs.
+	 */
+	protected function get_tag_attribute_ids() {
+		$settings = $this->get_settings()->get();
+
+		return array( $settings['containerID'], $settings['ampContainerID'] );
+	}
+
+	/**
+	 * Gets the tag IDs that the module adds to Site Kit's Google tag.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return string[] The web container ID while Google tag gateway is active, and an empty array otherwise.
+	 */
+	protected function get_google_tag_ids() {
+		if ( ! $this->is_google_tag_gateway_active() ) {
+			return array();
+		}
+
+		return array( $this->get_settings()->get()['containerID'] );
 	}
 
 	/**

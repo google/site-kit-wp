@@ -22,6 +22,11 @@
 import { FC, useCallback } from 'react';
 
 /**
+ * WordPress dependencies
+ */
+import { __ } from '@wordpress/i18n';
+
+/**
  * Internal dependencies
  */
 import { Select, useDispatch, useSelect } from 'googlesitekit-data';
@@ -31,6 +36,7 @@ import useFeatureDiscoveryInteractionSurveyTrigger from '@/js/components/feature
 import { CORE_FEATURE_DISCOVERY } from '@/js/googlesitekit/datastore/feature-discovery/constants';
 import { Feature } from '@/js/googlesitekit/datastore/feature-discovery/types';
 import {
+	getFeatureResumeSurveyTriggerID,
 	getFeatureSetupModuleSlug,
 	getFeatureSetupSurveyTriggerID,
 } from '@/js/googlesitekit/datastore/feature-discovery/utils';
@@ -91,8 +97,17 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 		[ slug ]
 	);
 
+	// The resume URL is only needed while the feature is in progress.
+	const resumeURL = useSelect(
+		( select: Select ) =>
+			isFeatureInProgress === true
+				? select( CORE_FEATURE_DISCOVERY ).getFeatureResumeURL( slug )
+				: undefined,
+		[ isFeatureInProgress, slug ]
+	);
+
 	const { triggerSurvey } = useDispatch( CORE_USER );
-	const { setupFeature } = useDispatch( CORE_FEATURE_DISCOVERY );
+	const { setupFeature, resumeSetup } = useDispatch( CORE_FEATURE_DISCOVERY );
 	const triggerInteractionSurvey =
 		useFeatureDiscoveryInteractionSurveyTrigger();
 
@@ -104,16 +119,25 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 		);
 
 		// Not awaited: recording the setup must never block or fail it.
-		triggerSurvey( getFeatureSetupSurveyTriggerID( slug ) );
+		triggerSurvey(
+			isFeatureInProgress
+				? getFeatureResumeSurveyTriggerID( slug )
+				: getFeatureSetupSurveyTriggerID( slug )
+		);
 		triggerInteractionSurvey();
 
-		await setupFeature( slug );
+		if ( isFeatureInProgress ) {
+			await resumeSetup( slug );
+		} else {
+			await setupFeature( slug );
+		}
 
 		onSetupComplete?.();
 	}, [
 		gaEventCategory,
 		isFeatureInProgress,
 		onSetupComplete,
+		resumeSetup,
 		setupFeature,
 		slug,
 		triggerInteractionSurvey,
@@ -121,6 +145,18 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 	] );
 
 	if ( ! feature?.setup?.ctaLabel ) {
+		return null;
+	}
+
+	// Whether the feature is in progress decides which setup the click
+	// starts, so the CTA stays hidden until it has resolved.
+	if ( isFeatureInProgress === undefined ) {
+		return null;
+	}
+
+	// A resume that has no URL yet is hidden, like the other checks that
+	// have not resolved.
+	if ( isFeatureInProgress === true && resumeURL === undefined ) {
 		return null;
 	}
 
@@ -137,6 +173,19 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 		return null;
 	}
 
+	let label = feature.setup.ctaLabel;
+
+	if ( isFeatureCardCTA ) {
+		label =
+			isFeatureInProgress === true
+				? __( 'Complete setup', 'google-site-kit' )
+				: getFeatureCardCTALabel( feature );
+	} else if ( isFeatureInProgress === true ) {
+		label =
+			feature.setup.resumeCTALabel ||
+			__( 'Complete setup', 'google-site-kit' );
+	}
+
 	return (
 		<FeatureCTAButton
 			isBusy={ isSetupInProgress }
@@ -144,9 +193,7 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 			isTertiary={ isFeatureCardCTA }
 			onClick={ onClick }
 		>
-			{ isFeatureCardCTA
-				? getFeatureCardCTALabel( feature )
-				: feature.setup.ctaLabel }
+			{ label }
 		</FeatureCTAButton>
 	);
 };

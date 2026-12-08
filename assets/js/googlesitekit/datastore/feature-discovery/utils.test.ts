@@ -29,6 +29,7 @@ import {
 	getFeatureDismissalKey,
 	getFeatureIncompleteSetupReminderKey,
 	getFeatureNewnessKey,
+	getFeatureResumeSurveyTriggerID,
 	getFeatureSetupModuleSlug,
 	isFeatureIncompleteSetupReminderKey,
 } from './utils';
@@ -48,6 +49,14 @@ function createFeature( setup: FeatureSetup ): Feature {
 }
 
 describe( 'core/feature-discovery utils', () => {
+	describe( 'getFeatureResumeSurveyTriggerID', () => {
+		it( 'should return the resume survey trigger ID for the feature', () => {
+			expect( getFeatureResumeSurveyTriggerID( 'test-feature' ) ).toBe(
+				'setup:feature_resume_test-feature'
+			);
+		} );
+	} );
+
 	describe( 'isFeatureIncompleteSetupReminderKey', () => {
 		it.each( [ 'test-feature', 'another_feature', 'feature-123' ] )(
 			'should return true for the incomplete setup reminder key of feature "%s"',

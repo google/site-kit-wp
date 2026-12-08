@@ -79,7 +79,7 @@ class Create_Conversion_Insight extends AI_Insight_Datapoint implements Schema_A
 	 * @since 1.193.0
 	 * @since n.e.x.t Takes the plugin `context`, to get the language of the user from.
 	 *
-	 * @param array $definition Definition fields, with the `google_proxy` and the `credentials` callbacks that return what reaches the service, the `insight_reader` of the insight, the Analytics `module` that runs the reports, and the plugin `context`.
+	 * @param array $definition Definition fields, with the `google_proxy` and the `credentials` to reach the service with, the `insight_reader` of the insight, the Analytics `module` that runs the reports, and the plugin `context`.
 	 */
 	public function __construct( array $definition ) {
 		parent::__construct( $definition );

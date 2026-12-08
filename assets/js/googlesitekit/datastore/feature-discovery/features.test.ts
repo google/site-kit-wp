@@ -44,6 +44,7 @@ import {
 } from '@/js/googlesitekit/feature-discovery/pending-setup';
 import { registerDefaults } from '@/js/googlesitekit/feature-discovery/register-defaults';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
+import { waitFor } from '@tests/js/test-utils';
 import {
 	createTestRegistry,
 	freezeFetch,
@@ -1311,6 +1312,114 @@ describe( 'core/feature-discovery features', () => {
 						expect( await consumePendingSetup() ).toBeNull();
 					}
 				);
+			} );
+		} );
+
+		describe( 'resumeSetup', () => {
+			const resumeURL = 'http://example.com/resume';
+			let navigateTo: jest.SpyInstance;
+
+			beforeEach( () => {
+				navigateTo = jest
+					.spyOn( registry.dispatch( CORE_LOCATION ), 'navigateTo' )
+					.mockImplementation( () => ( {} ) );
+			} );
+
+			afterEach( async () => {
+				await consumePendingSetup();
+				global.history.replaceState( {}, '', '/' );
+			} );
+
+			function registerResumableFeature( getResumeURL?: () => string ) {
+				registry.dispatch( CORE_FEATURE_DISCOVERY ).registerFeature(
+					'test-feature',
+					createSettings( {
+						setup: {
+							type: FEATURE_SETUP_TYPES.SETUP_FLOW,
+							moduleSlug: 'test-module',
+							...( getResumeURL ? { getResumeURL } : {} ),
+						},
+					} )
+				);
+			}
+
+			it( 'should write the pending setup with the current tab, then navigate to the resume URL', async () => {
+				registerResumableFeature( () => resumeURL );
+				global.history.replaceState( {}, '', '/#/whats-new' );
+
+				await expect(
+					registry
+						.dispatch( CORE_FEATURE_DISCOVERY )
+						.resumeSetup( 'test-feature' )
+				).resolves.toEqual( {} );
+
+				expect( navigateTo ).toHaveBeenCalledTimes( 1 );
+				expect( navigateTo ).toHaveBeenCalledWith( resumeURL );
+				expect( await consumePendingSetup() ).toEqual( {
+					featureSlug: 'test-feature',
+					returnTab: '/whats-new',
+				} );
+			} );
+
+			it( 'should not activate a module', async () => {
+				registerResumableFeature( () => resumeURL );
+				const activateModule = jest.spyOn(
+					registry.dispatch( CORE_MODULES ),
+					'activateModule'
+				);
+
+				await registry
+					.dispatch( CORE_FEATURE_DISCOVERY )
+					.resumeSetup( 'test-feature' );
+
+				expect( activateModule ).not.toHaveBeenCalled();
+			} );
+
+			it( 'should mark the setup as in progress while the action runs', async () => {
+				registerResumableFeature( () => resumeURL );
+
+				let finishNavigation: ( () => void ) | undefined;
+				navigateTo.mockImplementation(
+					() =>
+						new Promise< void >( ( resolve ) => {
+							finishNavigation = resolve;
+						} )
+				);
+
+				const { isSetupInProgress } = registry.select(
+					CORE_FEATURE_DISCOVERY
+				);
+
+				expect( isSetupInProgress( 'test-feature' ) ).toBe( false );
+
+				const resume = registry
+					.dispatch( CORE_FEATURE_DISCOVERY )
+					.resumeSetup( 'test-feature' );
+
+				expect( isSetupInProgress( 'test-feature' ) ).toBe( true );
+
+				await waitFor( () => expect( navigateTo ).toHaveBeenCalled() );
+				finishNavigation?.();
+				await resume;
+
+				expect( isSetupInProgress( 'test-feature' ) ).toBe( false );
+			} );
+
+			it( 'should return and record an error when the feature has no resume URL', async () => {
+				registerResumableFeature();
+
+				const result = await registry
+					.dispatch( CORE_FEATURE_DISCOVERY )
+					.resumeSetup( 'test-feature' );
+
+				expect( result ).toEqual( { error: expect.any( Error ) } );
+				expect(
+					registry
+						.select( CORE_FEATURE_DISCOVERY )
+						.getErrorForAction( 'resumeSetup', [ 'test-feature' ] )
+				).toBe( result.error );
+				expect( navigateTo ).not.toHaveBeenCalled();
+				expect( await consumePendingSetup() ).toBeNull();
 			} );
 		} );
 
