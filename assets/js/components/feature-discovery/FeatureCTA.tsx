@@ -19,7 +19,7 @@
 /**
  * External dependencies
  */
-import { FC, useCallback } from 'react';
+import { FC, useCallback, useState } from 'react';
 
 /**
  * WordPress dependencies
@@ -111,6 +111,10 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 	const triggerInteractionSurvey =
 		useFeatureDiscoveryInteractionSurveyTrigger();
 
+	// Covers the wait for the resume survey trigger, before `resumeSetup`
+	// starts and sets its own busy state.
+	const [ isRecordingResume, setIsRecordingResume ] = useState( false );
+
 	const onClick = useCallback( async () => {
 		trackEvent(
 			gaEventCategory,
@@ -118,17 +122,18 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 			slug
 		);
 
-		// Not awaited: recording the setup must never block or fail it.
-		triggerSurvey(
-			isFeatureInProgress
-				? getFeatureResumeSurveyTriggerID( slug )
-				: getFeatureSetupSurveyTriggerID( slug )
-		);
 		triggerInteractionSurvey();
 
 		if ( isFeatureInProgress ) {
+			// Awaited, unlike the trigger below: a resume navigates away at
+			// once, which would cancel a request that is still in flight.
+			setIsRecordingResume( true );
+			await triggerSurvey( getFeatureResumeSurveyTriggerID( slug ) );
+			setIsRecordingResume( false );
 			await resumeSetup( slug );
 		} else {
+			// Not awaited: recording the setup must never block or fail it.
+			triggerSurvey( getFeatureSetupSurveyTriggerID( slug ) );
 			await setupFeature( slug );
 		}
 
@@ -188,7 +193,7 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 
 	return (
 		<FeatureCTAButton
-			isBusy={ isSetupInProgress }
+			isBusy={ isSetupInProgress || isRecordingResume }
 			isDisabled={ canActivateModule === false }
 			isTertiary={ isFeatureCardCTA }
 			onClick={ onClick }
