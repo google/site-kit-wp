@@ -111,9 +111,9 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 	const triggerInteractionSurvey =
 		useFeatureDiscoveryInteractionSurveyTrigger();
 
-	// Covers the wait for the resume survey trigger, before `resumeSetup`
-	// starts and sets its own busy state.
-	const [ isRecordingResume, setIsRecordingResume ] = useState( false );
+	// Covers the whole resume, including the wait for the survey trigger
+	// before `resumeSetup` starts and sets its own busy state.
+	const [ isResuming, setIsResuming ] = useState( false );
 
 	const onClick = useCallback( async () => {
 		trackEvent(
@@ -127,10 +127,13 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 		if ( isFeatureInProgress ) {
 			// Awaited, unlike the trigger below: a resume navigates away at
 			// once, which would cancel a request that is still in flight.
-			setIsRecordingResume( true );
-			await triggerSurvey( getFeatureResumeSurveyTriggerID( slug ) );
-			setIsRecordingResume( false );
-			await resumeSetup( slug );
+			try {
+				setIsResuming( true );
+				await triggerSurvey( getFeatureResumeSurveyTriggerID( slug ) );
+				await resumeSetup( slug );
+			} finally {
+				setIsResuming( false );
+			}
 		} else {
 			// Not awaited: recording the setup must never block or fail it.
 			triggerSurvey( getFeatureSetupSurveyTriggerID( slug ) );
@@ -193,7 +196,7 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 
 	return (
 		<FeatureCTAButton
-			isBusy={ isSetupInProgress || isRecordingResume }
+			isBusy={ isSetupInProgress || isResuming }
 			isDisabled={ canActivateModule === false }
 			isTertiary={ isFeatureCardCTA }
 			onClick={ onClick }
