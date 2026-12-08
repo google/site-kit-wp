@@ -565,12 +565,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 					$new_value['availableCustomDimensions'] = null;
 				}
 
-				// Force the next Google tag sync to run, so its destination IDs are refreshed for the new measurement ID.
-				if ( $new_value['measurementID'] !== $old_value['measurementID'] ) {
-					$new_value['googleTagLastSyncedAtMs'] = 0;
-				}
-
-				return $new_value;
+				return $this->reset_google_tag_settings_on_measurement_id_change( $new_value, $old_value );
 			},
 			10,
 			2
@@ -1723,6 +1718,34 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 		}
 
 		$settings->merge( $google_tag_settings );
+	}
+
+	/**
+	 * Resets Google tag settings that belong to the previous measurement ID.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param array $new_value New settings being saved.
+	 * @param array $old_value Previously saved settings.
+	 * @return array Settings to save.
+	 */
+	private function reset_google_tag_settings_on_measurement_id_change( array $new_value, array $old_value ) {
+		if ( $new_value['measurementID'] === $old_value['measurementID'] ) {
+			return $new_value;
+		}
+
+		// Force the next Google tag sync to run, so its destination IDs are refreshed for the new measurement ID.
+		$new_value['googleTagLastSyncedAtMs'] = 0;
+
+		// An unchanged list belongs to the previous Google tag, e.g. when the client
+		// saved `null` for a failed lookup and `merge` dropped it.
+		$old_destination_ids = $old_value['googleTagContainerDestinationIDs'] ?? null;
+		$new_destination_ids = $new_value['googleTagContainerDestinationIDs'] ?? null;
+		if ( null !== $old_destination_ids && $new_destination_ids === $old_destination_ids ) {
+			$new_value['googleTagContainerDestinationIDs'] = null;
+		}
+
+		return $new_value;
 	}
 
 	/**
