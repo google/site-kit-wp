@@ -35,6 +35,7 @@ use Google\Site_Kit\Core\Storage\User_Options;
 use Google\Site_Kit\Core\Tags\GTag;
 use Google\Site_Kit\Modules\AdSense;
 use Google\Site_Kit\Modules\AdSense\Settings as AdSense_Settings;
+use Google\Site_Kit\Modules\Ads;
 use Google\Site_Kit\Modules\Analytics_4;
 use Google\Site_Kit\Modules\Analytics_4\Audience_Settings;
 use Google\Site_Kit\Modules\Analytics_4\Conversion_Reporting\Conversion_Reporting_Events_Sync;
@@ -5895,6 +5896,87 @@ class Analytics_4Test extends TestCase {
 				),
 			),
 		);
+	}
+
+	public function test_block_on_consent_non_amp__script_text_in_the_config() {
+		$analytics = new Analytics_4( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) );
+		$analytics->get_settings()->merge(
+			array(
+				'propertyID'      => '12345678',
+				'webDataStreamID' => '1234567890',
+				'measurementID'   => 'A1B2C3D4E5',
+				'useSnippet'      => true,
+			)
+		);
+
+		remove_all_actions( 'template_redirect' );
+		$analytics->register();
+
+		// Hook `wp_print_head_scripts` on placeholder action for capturing.
+		add_action( '__test_print_scripts', 'wp_print_head_scripts' );
+
+		$this->setExpectedDeprecated( 'googlesitekit_analytics-4_tag_block_on_consent' );
+		add_filter( 'googlesitekit_analytics-4_tag_block_on_consent', '__return_true' );
+
+		// phpcs:disable WordPress.WP.EnqueuedResources.NonEnqueuedScript -- A config value with script tag text.
+		// Fails if the consent attributes land inside the inline script, whose quotes they then break.
+		// WordPress 7.0 and later escape `<script` there, so the test checks where the attributes land, not the value.
+		add_filter(
+			'googlesitekit_gtag_opt',
+			function ( $gtag_opt ) {
+				$gtag_opt['page_title'] = 'x<script src=y';
+
+				return $gtag_opt;
+			}
+		);
+
+		do_action( 'template_redirect' );
+		do_action( 'wp_enqueue_scripts' );
+
+		$output = $this->capture_action( '__test_print_scripts' );
+
+		$this->assertMatchesRegularExpression(
+			'/<script\b[^>]*\sdata-block-on-consent\b[^>]*\ssrc=["\']https:\/\/www\.googletagmanager\.com\/gtag\/js/',
+			$output,
+			'The gtag.js script should have the block-on-consent attribute when a config value has script tag text.'
+		);
+		$this->assertSame( 1, preg_match_all( '/\sdata-block-on-consent\b/', $output ), 'Only the gtag.js script should have the block-on-consent attribute.' );
+		// phpcs:enable WordPress.WP.EnqueuedResources.NonEnqueuedScript
+	}
+
+	public function test_block_on_consent_non_amp__with_ads() {
+		$context = new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE );
+		$ads     = new Ads( $context );
+		$ads->get_settings()->merge( array( 'conversionID' => 'AW-123456789' ) );
+
+		$analytics = new Analytics_4( $context );
+		$analytics->get_settings()->merge(
+			array(
+				'propertyID'      => '12345678',
+				'webDataStreamID' => '1234567890',
+				'measurementID'   => 'A1B2C3D4E5',
+				'useSnippet'      => true,
+			)
+		);
+
+		// Fails if the consent attributes skip the script that the Ads comment comes before.
+		remove_all_actions( 'template_redirect' );
+		$ads->register();
+		$analytics->register();
+
+		// Hook `wp_print_head_scripts` on placeholder action for capturing.
+		add_action( '__test_print_scripts', 'wp_print_head_scripts' );
+
+		$this->setExpectedDeprecated( 'googlesitekit_analytics-4_tag_block_on_consent' );
+		add_filter( 'googlesitekit_analytics-4_tag_block_on_consent', '__return_true' );
+
+		do_action( 'template_redirect' );
+		do_action( 'wp_enqueue_scripts' );
+
+		$output = $this->capture_action( '__test_print_scripts' );
+
+		$this->assertStringContainsString( "<!-- Google Ads snippet added by Site Kit -->\n<script", $output, 'The Ads comment should come before the gtag.js script.' );
+		$this->assertMatchesRegularExpression( '/<script[^>]*\sdata-block-on-consent\b[^>]*\/gtag\/js\?id=/', $output, 'The gtag.js script after the Ads comment should have the block-on-consent attribute.' );
 	}
 
 	/**

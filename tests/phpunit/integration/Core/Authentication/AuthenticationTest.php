@@ -1356,6 +1356,32 @@ class AuthenticationTest extends TestCase {
 		$this->assertFalse( get_user_option( OAuth_Client::OPTION_PROXY_ACCESS_CODE, $admin_id ), 'The access code should be deleted.' );
 	}
 
+	public function test_googlesitekit_inline_base_data__proxy_support_link_url_with_own_oauth_client() {
+		remove_all_filters( 'googlesitekit_inline_base_data' );
+		$this->fake_site_connection();
+
+		$auth = new Authentication( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) );
+		$auth->register();
+
+		$data = apply_filters( 'googlesitekit_inline_base_data', array() );
+
+		$this->assertFalse( $data['usingProxy'], 'A site with its own OAuth client should not use the proxy.' );
+		$this->assertEquals( 'https://sitekit.withgoogle.com/support', $data['proxySupportLinkURL'], 'A site with its own OAuth client should get the Site Kit support URL.' );
+	}
+
+	public function test_googlesitekit_inline_base_data__proxy_support_link_url_with_proxy() {
+		remove_all_filters( 'googlesitekit_inline_base_data' );
+		$this->fake_proxy_site_connection();
+
+		$auth = new Authentication( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) );
+		$auth->register();
+
+		$data = apply_filters( 'googlesitekit_inline_base_data', array() );
+
+		$this->assertTrue( $data['usingProxy'], 'A site that signs in through the Site Kit service should use the proxy.' );
+		$this->assertEquals( 'https://sitekit.withgoogle.com/support', $data['proxySupportLinkURL'], 'A site that signs in through the Site Kit service should get the Site Kit support URL.' );
+	}
+
 	public function test_googlesitekit_inline_js_wp_version_non_standard_version() {
 		$version = '42';
 
