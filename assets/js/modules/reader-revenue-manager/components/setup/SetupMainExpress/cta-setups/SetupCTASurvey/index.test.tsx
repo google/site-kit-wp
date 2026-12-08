@@ -38,6 +38,7 @@ import {
 	MODULES_READER_REVENUE_MANAGER,
 	SURVEY_CUSTOM_DIMENSIONS,
 } from '@/js/modules/reader-revenue-manager/datastore/constants';
+import { CTA_STATES } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 import { Publication } from '@/js/modules/reader-revenue-manager/datastore/publications';
 import {
 	providePublications,
@@ -1027,6 +1028,54 @@ describe( 'SetupCTASurvey', () => {
 		} );
 
 		expect( global.location.href ).toContain( 'step=connect-publication' );
+	} );
+
+	it( 'renders the survey details on the setup complete step', async () => {
+		global.location.href = `http://example.com/?cta=survey&ctaID=${ CTA_ID }&step=setup-complete`;
+
+		registry
+			.dispatch( MODULES_READER_REVENUE_MANAGER )
+			.receiveGetSettings( { snippetMode: 'sitewide', postTypes: [] } );
+
+		connectPublication( registry, completePublication );
+
+		// The published survey CTA identified by `ctaID`.
+		fetchMock.getOnce( ctaEndpoint, {
+			body: { ...draftSurveyCTA, state: CTA_STATES.ACTIVE },
+			status: 200,
+		} );
+
+		const { getByRole, getByText, queryByText } = render(
+			<SetupCTASurvey />,
+			{ registry, features: [ 'rrmSurveyCTA' ] }
+		);
+
+		await waitFor( () => {
+			expect(
+				getByText( STEP_CONTENT[ 'setup-complete' ] )
+			).toBeInTheDocument();
+		} );
+
+		[
+			'Responses',
+			'Placement',
+			'Targeting',
+			'Content',
+			"Don't see it on your site?",
+		].forEach( ( title ) => {
+			expect(
+				getByRole( 'heading', { name: title } )
+			).toBeInTheDocument();
+		} );
+
+		expect( getByRole( 'link', { name: /Data Studio/ } ) ).toHaveAttribute(
+			'href',
+			// eslint-disable-next-line sitekit/acronym-case -- `Url` is the identifier used by the API.
+			draftSurveyCTA.surveyConfig?.reportUrl
+		);
+		expect(
+			queryByText( 'Survey details placeholder' )
+		).not.toBeInTheDocument();
 	} );
 
 	it( 'renders the "View on your site" CTA on the setup complete step', async () => {

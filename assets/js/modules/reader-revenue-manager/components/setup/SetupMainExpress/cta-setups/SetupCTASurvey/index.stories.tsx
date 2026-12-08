@@ -46,6 +46,7 @@ import {
 import { EXPRESS_SETUP_SCOPES } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/constants';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
 import {
+	draftSurveyCTA,
 	publications,
 	surveyQuestionCatalog,
 } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
@@ -54,6 +55,10 @@ import {
 	MODULES_READER_REVENUE_MANAGER,
 	SURVEY_CUSTOM_DIMENSIONS,
 } from '@/js/modules/reader-revenue-manager/datastore/constants';
+import {
+	CTA_STATES,
+	CTA_TYPES,
+} from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 import { Publication } from '@/js/modules/reader-revenue-manager/datastore/publications';
 import {
 	providePublications,
@@ -106,6 +111,21 @@ const BASE_QUERY = {
 	cta: EXPRESS_SETUP_CTAS.SURVEY,
 };
 
+const SURVEY_CTA_ID = 'a1b2c3';
+
+// The published survey CTA, with a report URL, identified by `ctaID`.
+const SURVEY_CTA = {
+	...draftSurveyCTA,
+	name: `organizations/${ ORGANIZATION_ID }/publications/${ PUBLICATION_ID }/ctas/${ SURVEY_CTA_ID }`,
+	state: CTA_STATES.ACTIVE,
+};
+
+const PRE_EXISTING_CTA = {
+	name: `organizations/${ ORGANIZATION_ID }/publications/${ PUBLICATION_ID }/ctas/1`,
+	type: CTA_TYPES.NEWSLETTER_SIGNUP,
+	state: CTA_STATES.ACTIVE,
+};
+
 function provideAnalyticsModule(
 	registry: WPDataRegistry,
 	{ active, connected }: { active: boolean; connected: boolean }
@@ -151,6 +171,15 @@ function setupBaseRegistry( registry: WPDataRegistry ) {
 		postTypes: [],
 	} );
 
+	// The publication has no CTAs yet, so the setup steps are shown rather
+	// than the existing CTA step.
+	registry
+		.dispatch( MODULES_READER_REVENUE_MANAGER )
+		.receiveGetPublicationCTAs( [], {
+			organizationID: ORGANIZATION_ID,
+			publicationID: PUBLICATION_ID,
+		} );
+
 	registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSettings( {
 		propertyID: PROPERTY_ID,
 		availableCustomDimensions: [],
@@ -173,6 +202,34 @@ function connectPublication(
 	publication: Publication
 ) {
 	providePublications( registry, [ ...publications, publication ] );
+}
+
+// Provides the survey CTA identified by `ctaID`, which the setup created, and
+// the publication's other CTAs. The survey CTA is left out of the list, as a
+// survey in the list is taken for one that existed before the setup.
+function provideSurveyCTA( registry: WPDataRegistry, otherCTAs: object[] ) {
+	const params = {
+		organizationID: ORGANIZATION_ID,
+		publicationID: PUBLICATION_ID,
+	};
+
+	registry
+		.dispatch( MODULES_READER_REVENUE_MANAGER )
+		.receiveGetPublicationCTAs( otherCTAs, params );
+
+	registry
+		.dispatch( MODULES_READER_REVENUE_MANAGER )
+		.receiveGetPublicationCTA( SURVEY_CTA, {
+			...params,
+			ctaID: SURVEY_CTA_ID,
+		} );
+
+	registry
+		.dispatch( MODULES_READER_REVENUE_MANAGER )
+		.receiveGetPublicationSurveyQuestionCatalog(
+			surveyQuestionCatalog,
+			params
+		);
 }
 
 function Template() {
@@ -282,15 +339,36 @@ SetupComplete.parameters = {
 	query: {
 		...BASE_QUERY,
 		step: setupCompleteStep.slug,
+		ctaID: SURVEY_CTA_ID,
 	},
+	features: [ 'rrmSurveyCTA' ],
 };
 SetupComplete.args = {
 	setupRegistry: ( registry: WPDataRegistry ) => {
 		connectPublication( registry, COMPLETE_PUBLICATION );
-		provideSelectedSurveyQuestions( registry );
+		provideSurveyCTA( registry, [] );
 	},
 };
 SetupComplete.scenario = {};
+
+export const SetupCompleteWithPreExistingCTAs = Template.bind( {} ) as Story;
+SetupCompleteWithPreExistingCTAs.storyName =
+	'7. Setup Complete - With Pre-existing CTAs';
+SetupCompleteWithPreExistingCTAs.parameters = {
+	query: {
+		...BASE_QUERY,
+		step: setupCompleteStep.slug,
+		ctaID: SURVEY_CTA_ID,
+	},
+	features: [ 'rrmSurveyCTA' ],
+};
+SetupCompleteWithPreExistingCTAs.args = {
+	setupRegistry: ( registry: WPDataRegistry ) => {
+		connectPublication( registry, COMPLETE_PUBLICATION );
+		provideSurveyCTA( registry, [ PRE_EXISTING_CTA ] );
+	},
+};
+SetupCompleteWithPreExistingCTAs.scenario = {};
 
 export const CreatingDimensions = Template.bind( {} ) as Story;
 CreatingDimensions.storyName = 'Creating Dimensions';
@@ -383,15 +461,6 @@ ErrorReadingCTA.parameters = {
 ErrorReadingCTA.args = {
 	setupRegistry: ( registry: WPDataRegistry ) => {
 		connectPublication( registry, COMPLETE_PUBLICATION );
-
-		const params = {
-			organizationID: ORGANIZATION_ID,
-			publicationID: PUBLICATION_ID,
-		};
-
-		registry
-			.dispatch( MODULES_READER_REVENUE_MANAGER )
-			.receiveGetPublicationCTAs( [], params );
 
 		const args = [ ORGANIZATION_ID, PUBLICATION_ID, CTA_ID ];
 
