@@ -45,6 +45,7 @@ import ExpressSetupSteps from '@/js/modules/reader-revenue-manager/components/se
 import {
 	useEditedCTA,
 	useExpressSetupScopes,
+	useRecordExpressSetupProgress,
 	useSetupFlow,
 } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks';
 import PublisherCenterLink from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/PublisherCenterLink';
@@ -98,6 +99,11 @@ const SetupCTASurvey: FC = () => {
 		STEPS,
 		EXPRESS_SETUP_CTAS.SURVEY,
 		{ waitForStep: editedCTA === undefined }
+	);
+
+	useRecordExpressSetupProgress(
+		EXPRESS_SETUP_CTAS.SURVEY,
+		currentStep?.slug
 	);
 
 	// Copy this flow overrides on the shared steps, keyed by step slug.

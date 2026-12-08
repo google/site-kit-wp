@@ -1459,7 +1459,14 @@ describe( 'SetupCTANewsletterSignup', () => {
 			await waitFor( () => {
 				expect( getSavedExpressSetupEntries() ).toEqual( [
 					savedTimestamp,
-					{ 'newsletter-signup:new': null },
+					{
+						'newsletter-signup:new': null,
+						'newsletter-signup:5': expect.any( Number ),
+					},
+					{
+						'newsletter-signup:new': null,
+						'newsletter-signup:5': null,
+					},
 				] );
 			} );
 		} );
