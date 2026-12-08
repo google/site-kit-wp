@@ -46,6 +46,7 @@ import {
 import { EXPRESS_SETUP_SCOPES } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/constants';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
 import {
+	draftSurveyCTA,
 	publications,
 	surveyQuestionCatalog,
 } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
@@ -112,15 +113,11 @@ const BASE_QUERY = {
 
 const SURVEY_CTA_ID = 'a1b2c3';
 
+// The published survey CTA, with a report URL, identified by `ctaID`.
 const SURVEY_CTA = {
+	...draftSurveyCTA,
 	name: `organizations/${ ORGANIZATION_ID }/publications/${ PUBLICATION_ID }/ctas/${ SURVEY_CTA_ID }`,
-	type: CTA_TYPES.SURVEY,
 	state: CTA_STATES.ACTIVE,
-	surveyConfig: {
-		questions: [],
-		// eslint-disable-next-line sitekit/acronym-case -- `Url` is the identifier used by the API.
-		reportUrl: 'https://lookerstudio.google.com/reporting/1',
-	},
 };
 
 const PRE_EXISTING_CTA = {
@@ -198,13 +195,32 @@ function connectPublication(
 	providePublications( registry, [ ...publications, publication ] );
 }
 
-function provideCTAs( registry: WPDataRegistry, ctas: object[] ) {
+// Provides the survey CTA identified by `ctaID`, which the setup created, and
+// the publication's other CTAs. The survey CTA is left out of the list, as a
+// survey in the list is taken for one that existed before the setup.
+function provideSurveyCTA( registry: WPDataRegistry, otherCTAs: object[] ) {
+	const params = {
+		organizationID: ORGANIZATION_ID,
+		publicationID: PUBLICATION_ID,
+	};
+
 	registry
 		.dispatch( MODULES_READER_REVENUE_MANAGER )
-		.receiveGetPublicationCTAs( ctas, {
-			organizationID: ORGANIZATION_ID,
-			publicationID: PUBLICATION_ID,
+		.receiveGetPublicationCTAs( otherCTAs, params );
+
+	registry
+		.dispatch( MODULES_READER_REVENUE_MANAGER )
+		.receiveGetPublicationCTA( SURVEY_CTA, {
+			...params,
+			ctaID: SURVEY_CTA_ID,
 		} );
+
+	registry
+		.dispatch( MODULES_READER_REVENUE_MANAGER )
+		.receiveGetPublicationSurveyQuestionCatalog(
+			surveyQuestionCatalog,
+			params
+		);
 }
 
 function Template() {
@@ -316,12 +332,12 @@ SetupComplete.parameters = {
 		step: setupCompleteStep.slug,
 		ctaID: SURVEY_CTA_ID,
 	},
+	features: [ 'rrmSurveyCTA' ],
 };
 SetupComplete.args = {
 	setupRegistry: ( registry: WPDataRegistry ) => {
 		connectPublication( registry, COMPLETE_PUBLICATION );
-		provideCTAs( registry, [ SURVEY_CTA ] );
-		provideSelectedSurveyQuestions( registry );
+		provideSurveyCTA( registry, [] );
 	},
 };
 SetupComplete.scenario = {};
@@ -335,11 +351,12 @@ SetupCompleteWithPreExistingCTAs.parameters = {
 		step: setupCompleteStep.slug,
 		ctaID: SURVEY_CTA_ID,
 	},
+	features: [ 'rrmSurveyCTA' ],
 };
 SetupCompleteWithPreExistingCTAs.args = {
 	setupRegistry: ( registry: WPDataRegistry ) => {
 		connectPublication( registry, COMPLETE_PUBLICATION );
-		provideCTAs( registry, [ PRE_EXISTING_CTA, SURVEY_CTA ] );
+		provideSurveyCTA( registry, [ PRE_EXISTING_CTA ] );
 	},
 };
 SetupCompleteWithPreExistingCTAs.scenario = {};

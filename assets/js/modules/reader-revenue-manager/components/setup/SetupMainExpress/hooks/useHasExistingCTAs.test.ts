@@ -107,19 +107,7 @@ describe( 'useHasExistingCTAs', () => {
 		expect( result.current ).toBe( false );
 	} );
 
-	it( 'returns true when the publication has a survey CTA and the `rrmSurveyCTA` feature flag is enabled', () => {
-		receiveCTAs( [ { ...newsletterCTA, type: CTA_TYPES.SURVEY } ] );
-
-		const { result } = renderHook(
-			() =>
-				useHasExistingCTAs( PUBLICATION_ID, EXPRESS_SETUP_CTAS.SURVEY ),
-			{ registry, features: [ 'rrmSurveyCTA' ] }
-		);
-
-		expect( result.current ).toBe( true );
-	} );
-
-	it( 'returns false for survey CTAs when the `rrmSurveyCTA` feature flag is disabled', () => {
+	it( 'returns true when the publication has a survey CTA', () => {
 		receiveCTAs( [ { ...newsletterCTA, type: CTA_TYPES.SURVEY } ] );
 
 		const { result } = renderHook(
@@ -128,7 +116,7 @@ describe( 'useHasExistingCTAs', () => {
 			{ registry }
 		);
 
-		expect( result.current ).toBe( false );
+		expect( result.current ).toBe( true );
 	} );
 
 	it( 'returns the result on the first render when the CTAs are already loaded', () => {

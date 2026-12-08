@@ -20,6 +20,7 @@
  *
  * Internal dependencies
  */
+import { enabledFeatures } from '@/js/features';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { decodeServiceURL } from '@tests/js/mock-accountChooserURL-utils';
 import { createTestRegistry } from '@tests/js/utils';
@@ -207,6 +208,10 @@ describe( 'modules/reader-revenue-manager service store', () => {
 					} );
 			}
 
+			afterEach( () => {
+				enabledFeatures.delete( 'rrmSurveyCTA' );
+			} );
+
 			it( 'should return the newsletter CTA edit screen URL when no CTA type is given', () => {
 				const ctaEditLinkURL = registry
 					.select( MODULES_READER_REVENUE_MANAGER )
@@ -225,6 +230,8 @@ describe( 'modules/reader-revenue-manager service store', () => {
 			] )(
 				'should return the %s CTA edit screen URL at its /%s/ path',
 				( ctaType, segment ) => {
+					enabledFeatures.add( 'rrmSurveyCTA' );
+
 					const ctaEditLinkURL = registry
 						.select( MODULES_READER_REVENUE_MANAGER )
 						.getCTAEditLinkURL( ctaID, ctaType );
@@ -233,6 +240,29 @@ describe( 'modules/reader-revenue-manager service store', () => {
 						new URL( decodeServiceURL( ctaEditLinkURL ) )
 					).toEqual(
 						new URL( decodeServiceURL( getExpectedURL( segment ) ) )
+					);
+				}
+			);
+
+			it.each( [
+				[
+					'the survey type when the `rrmSurveyCTA` feature flag is disabled',
+					CTA_TYPES.SURVEY,
+				],
+				[ 'an unknown type', 'unknown' ],
+			] )(
+				'should fall back to the newsletter CTA edit screen URL for %s',
+				( _, ctaType ) => {
+					const ctaEditLinkURL = registry
+						.select( MODULES_READER_REVENUE_MANAGER )
+						.getCTAEditLinkURL( ctaID, ctaType );
+
+					expect(
+						new URL( decodeServiceURL( ctaEditLinkURL ) )
+					).toEqual(
+						new URL(
+							decodeServiceURL( getExpectedURL( 'newsletter' ) )
+						)
 					);
 				}
 			);

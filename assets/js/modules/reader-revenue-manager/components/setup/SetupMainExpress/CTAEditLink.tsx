@@ -32,12 +32,18 @@ import PublisherCenterLink from '@/js/modules/reader-revenue-manager/components/
 import { MODULES_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/datastore/constants';
 import { CallToActionType } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 
-interface EditLinkProps extends ExpressSetupStepLinkProps {
+// eslint-disable-next-line sitekit/acronym-case
+interface CTAEditLinkProps extends ExpressSetupStepLinkProps {
 	ctaID?: string;
 	ctaType?: CallToActionType;
 }
 
-const CTAEditLink: FC< EditLinkProps > = ( { ctaID, ctaType, ...props } ) => {
+// eslint-disable-next-line sitekit/acronym-case
+const CTAEditLink: FC< CTAEditLinkProps > = ( {
+	ctaID,
+	ctaType,
+	...props
+} ) => {
 	const ctaEditLinkURL = useSelect(
 		( select: Select ) =>
 			ctaID

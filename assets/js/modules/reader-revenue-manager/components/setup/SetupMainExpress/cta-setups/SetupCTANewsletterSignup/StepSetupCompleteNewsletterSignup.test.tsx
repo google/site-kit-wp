@@ -224,32 +224,26 @@ describe( 'StepSetupCompleteNewsletterSignup', () => {
 			expect( link.querySelector( 'svg' ) ).not.toBeInTheDocument();
 		} );
 
-		it.each( [
-			[
-				'Content',
-				'You can edit the content of the CTA any time in Publisher Center',
-			],
-		] )(
-			'links the "%s" section to the newsletter CTA in the Publisher Center in a new tab, with the external link icon',
-			( title, text ) => {
-				const link = getSection( container, title ).getByRole( 'link', {
-					name: /Publisher Center/,
-				} );
-				const url = getServiceURL( link );
+		it( 'links the "Content" section to the newsletter CTA in the Publisher Center in a new tab, with the external link icon', () => {
+			const link = getSection( container, 'Content' ).getByRole( 'link', {
+				name: /Publisher Center/,
+			} );
+			const url = getServiceURL( link );
 
-				expect(
-					getSectionElement( container, title )
-				).toHaveTextContent( text );
-				expect( url.pathname ).toBe(
-					`/reader-revenue-manager/content-access/ctas/newsletter/${ CTA_ID }`
-				);
-				expect( url.searchParams.get( 'publication' ) ).toBe(
-					PUBLICATION_PARAMS.publicationID
-				);
-				expect( link ).toHaveAttribute( 'target', '_blank' );
-				expect( link.querySelector( 'svg' ) ).toBeInTheDocument();
-			}
-		);
+			expect(
+				getSectionElement( container, 'Content' )
+			).toHaveTextContent(
+				'You can edit the content of the CTA any time in Publisher Center'
+			);
+			expect( url.pathname ).toBe(
+				`/reader-revenue-manager/content-access/ctas/newsletter/${ CTA_ID }`
+			);
+			expect( url.searchParams.get( 'publication' ) ).toBe(
+				PUBLICATION_PARAMS.publicationID
+			);
+			expect( link ).toHaveAttribute( 'target', '_blank' );
+			expect( link.querySelector( 'svg' ) ).toBeInTheDocument();
+		} );
 
 		it( 'links "contact support" to the plugin support forum in a new tab, without the external link icon', () => {
 			const title = "Don't see it on your site?";

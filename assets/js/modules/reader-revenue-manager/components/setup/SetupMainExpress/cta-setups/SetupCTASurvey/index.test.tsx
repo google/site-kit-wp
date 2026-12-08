@@ -38,10 +38,7 @@ import {
 	MODULES_READER_REVENUE_MANAGER,
 	SURVEY_CUSTOM_DIMENSIONS,
 } from '@/js/modules/reader-revenue-manager/datastore/constants';
-import {
-	CTA_STATES,
-	CTA_TYPES,
-} from '@/js/modules/reader-revenue-manager/datastore/cta-types';
+import { CTA_STATES } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 import { Publication } from '@/js/modules/reader-revenue-manager/datastore/publications';
 import {
 	providePublications,
@@ -1034,8 +1031,7 @@ describe( 'SetupCTASurvey', () => {
 	} );
 
 	it( 'renders the survey details on the setup complete step', async () => {
-		global.location.href =
-			'http://example.com/?cta=survey&step=setup-complete&ctaID=a1b2c3';
+		global.location.href = `http://example.com/?cta=survey&ctaID=${ CTA_ID }&step=setup-complete`;
 
 		registry
 			.dispatch( MODULES_READER_REVENUE_MANAGER )
@@ -1043,35 +1039,15 @@ describe( 'SetupCTASurvey', () => {
 
 		connectPublication( registry, completePublication );
 
-		/* eslint-disable sitekit/acronym-case -- `Id` and `Url` are the identifiers used by the API. */
-		const { organizationId, publicationId } = completePublication;
-
-		registry
-			.dispatch( MODULES_READER_REVENUE_MANAGER )
-			.receiveGetPublicationCTAs(
-				[
-					{
-						name: `organizations/${ organizationId }/publications/${ publicationId }/ctas/a1b2c3`,
-						type: CTA_TYPES.SURVEY,
-						state: CTA_STATES.ACTIVE,
-						surveyConfig: {
-							questions: [],
-							reportUrl:
-								'https://lookerstudio.google.com/reporting/1',
-						},
-					},
-				],
-				{
-					organizationID: organizationId,
-					publicationID: publicationId,
-				}
-			);
-
-		/* eslint-enable sitekit/acronym-case */
+		// The published survey CTA identified by `ctaID`.
+		fetchMock.getOnce( ctaEndpoint, {
+			body: { ...draftSurveyCTA, state: CTA_STATES.ACTIVE },
+			status: 200,
+		} );
 
 		const { getByRole, getByText, queryByText } = render(
 			<SetupCTASurvey />,
-			{ registry }
+			{ registry, features: [ 'rrmSurveyCTA' ] }
 		);
 
 		await waitFor( () => {
@@ -1094,7 +1070,8 @@ describe( 'SetupCTASurvey', () => {
 
 		expect( getByRole( 'link', { name: /Data Studio/ } ) ).toHaveAttribute(
 			'href',
-			'https://lookerstudio.google.com/reporting/1'
+			// eslint-disable-next-line sitekit/acronym-case -- `Url` is the identifier used by the API.
+			draftSurveyCTA.surveyConfig?.reportUrl
 		);
 		expect(
 			queryByText( 'Survey details placeholder' )

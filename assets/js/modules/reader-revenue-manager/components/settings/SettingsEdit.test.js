@@ -359,6 +359,13 @@ describe( 'SettingsEdit', () => {
 		} );
 
 		it( 'should render survey CTAs by name, or as "Survey" without one, with links to their edit screens when the `rrmSurveyCTA` feature flag is enabled', async () => {
+			registry = createTestRegistryWithFeatures( [
+				'rrmExpressSetup',
+				'rrmSurveyCTA',
+			] );
+
+			setupRegistry();
+
 			registry
 				.dispatch( MODULES_READER_REVENUE_MANAGER )
 				.receiveGetSettings( {

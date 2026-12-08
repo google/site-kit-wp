@@ -42,7 +42,6 @@ import {
 } from './types';
 
 export {
-	CTA_EDIT_PATH_SEGMENTS,
 	CTA_STATES,
 	CTA_TYPES,
 	type CallToActionState,

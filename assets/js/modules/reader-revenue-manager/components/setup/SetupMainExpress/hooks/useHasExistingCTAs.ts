@@ -25,10 +25,8 @@ import { useEffect, useState } from 'react';
  * Internal dependencies
  */
 import { Select, useSelect } from 'googlesitekit-data';
-import { isFeatureEnabled } from '@/js/features';
 import { EXPRESS_SETUP_CTA_TO_CTA_TYPE } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/constants';
 import {
-	EXPRESS_SETUP_CTAS,
 	ExpressSetupCTAType,
 	MODULES_READER_REVENUE_MANAGER,
 } from '@/js/modules/reader-revenue-manager/datastore/constants';
@@ -43,10 +41,7 @@ import { CTA } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
  * CTAs, which would otherwise make the publication look as if it had an
  * existing CTA that the setup itself just created.
  *
- * Survey CTAs are only checked when the `rrmSurveyCTA` feature flag is enabled.
- *
  * @since 1.192.0
- * @since n.e.x.t Checks survey CTAs when the `rrmSurveyCTA` feature flag is enabled.
  *
  * @param {string} publicationID The publication ID.
  * @param {string} ctaType       The express setup CTA type, one of `EXPRESS_SETUP_CTAS`.
@@ -60,13 +55,7 @@ export default function useHasExistingCTAs(
 ): boolean | undefined {
 	const [ record, setRecord ] = useState< Record< string, boolean > >( {} );
 
-	const isSurveyCTAEnabled = isFeatureEnabled( 'rrmSurveyCTA' );
-
-	const type =
-		ctaType &&
-		( isSurveyCTAEnabled || ctaType !== EXPRESS_SETUP_CTAS.SURVEY )
-			? EXPRESS_SETUP_CTA_TO_CTA_TYPE[ ctaType ]
-			: undefined;
+	const type = ctaType ? EXPRESS_SETUP_CTA_TO_CTA_TYPE[ ctaType ] : undefined;
 
 	const ctas: CTA[] | undefined = useSelect(
 		( select: Select ) =>

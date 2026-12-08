@@ -88,6 +88,9 @@ const otherDraftCTA = {
 	},
 };
 
+// The survey setup is only available with the `rrmSurveyCTA` feature flag.
+const FEATURES = [ 'rrmSurveyCTA' ];
+
 const SETUP_COMPLETE_URL = `http://example.com/?cta=survey&step=setup-complete&ctaID=${ CTA_ID }`;
 
 describe( 'StepSetupCompleteSurvey', () => {
@@ -137,6 +140,7 @@ describe( 'StepSetupCompleteSurvey', () => {
 
 		const { getAllByRole } = render( <StepSetupCompleteSurvey />, {
 			registry,
+			features: FEATURES,
 		} );
 
 		expect(
@@ -155,7 +159,7 @@ describe( 'StepSetupCompleteSurvey', () => {
 
 		const { getAllByRole, container } = render(
 			<StepSetupCompleteSurvey />,
-			{ registry }
+			{ registry, features: FEATURES }
 		);
 
 		expect(
@@ -179,6 +183,7 @@ describe( 'StepSetupCompleteSurvey', () => {
 
 		const { queryByRole } = render( <StepSetupCompleteSurvey />, {
 			registry,
+			features: FEATURES,
 		} );
 
 		expect(
@@ -193,6 +198,7 @@ describe( 'StepSetupCompleteSurvey', () => {
 
 		const { container } = render( <StepSetupCompleteSurvey />, {
 			registry,
+			features: FEATURES,
 		} );
 
 		expect(
@@ -213,6 +219,7 @@ describe( 'StepSetupCompleteSurvey', () => {
 
 			( { container } = render( <StepSetupCompleteSurvey />, {
 				registry,
+				features: FEATURES,
 			} ) );
 		} );
 
@@ -222,11 +229,16 @@ describe( 'StepSetupCompleteSurvey', () => {
 				{ name: /Data Studio/ }
 			);
 
-			expect(
-				getSectionElement( container, 'Responses' )
-			).toHaveTextContent(
-				"You can view your survey responses in Data Studio. If you don't see responses, get help"
+			const section = getSectionElement( container, 'Responses' );
+
+			expect( section ).toHaveTextContent(
+				'You can view your survey responses in Data Studio'
 			);
+			expect( section ).toHaveTextContent(
+				"If you don't see responses, get help"
+			);
+			// The help text starts on a new line.
+			expect( section.querySelector( 'br' ) ).toBeInTheDocument();
 			expect( link ).toHaveAttribute( 'href', REPORT_URL );
 			expect( link ).toHaveAttribute( 'target', '_blank' );
 			expect( link.querySelector( 'svg' ) ).toBeInTheDocument();
@@ -391,6 +403,7 @@ describe( 'StepSetupCompleteSurvey', () => {
 				( title, name, action ) => {
 					const { container } = render( <StepSetupCompleteSurvey />, {
 						registry,
+						features: FEATURES,
 						viewContext,
 					} );
 

@@ -44,11 +44,9 @@ import PublisherCenterLink from '@/js/modules/reader-revenue-manager/components/
 import StepSetupCompleteDetail from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/StepSetupCompleteDetail';
 import { MODULES_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/datastore/constants';
 import {
-	CTA,
 	CTA_TYPES,
 	SurveyCTA,
 } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
-import { getCTAID } from '@/js/modules/reader-revenue-manager/utils/ctas';
 
 const StepSetupCompleteSurvey: FC = () => {
 	const [ ctaID ] = useCTAID();
@@ -57,18 +55,16 @@ const StepSetupCompleteSurvey: FC = () => {
 
 	const reportURL = useSelect(
 		( select: Select ) => {
-			const ctas: CTA[] | undefined = select(
-				MODULES_READER_REVENUE_MANAGER
-			).getCTAs();
+			if ( ! ctaID ) {
+				return undefined;
+			}
 
-			const surveyCTA = ctas?.find(
-				( cta ): cta is SurveyCTA =>
-					cta.type === CTA_TYPES.SURVEY &&
-					getCTAID( cta.name ) === ctaID
-			);
+			const cta: SurveyCTA | null | undefined = select(
+				MODULES_READER_REVENUE_MANAGER
+			).getCTA( ctaID );
 
 			// eslint-disable-next-line sitekit/acronym-case -- `Url` is the identifier used by the API.
-			return surveyCTA?.surveyConfig?.reportUrl;
+			return cta?.surveyConfig?.reportUrl;
 		},
 		[ ctaID ]
 	);
@@ -89,7 +85,7 @@ const StepSetupCompleteSurvey: FC = () => {
 				>
 					{ createInterpolateElement(
 						__(
-							"You can view your survey responses in <a>Data Studio</a>. If you don't see responses, <help>get help</help>",
+							'You can view your survey responses in <a>Data Studio</a>',
 							'google-site-kit'
 						),
 						{
@@ -100,7 +96,16 @@ const StepSetupCompleteSurvey: FC = () => {
 									external
 								/>
 							),
-							help: (
+						}
+					) }
+					<br />
+					{ createInterpolateElement(
+						__(
+							"If you don't see responses, <a>get help</a>",
+							'google-site-kit'
+						),
+						{
+							a: (
 								<ExpressSetupStepLink
 									href={ responsesHelpURL }
 									eventName="click_responses_help_link"

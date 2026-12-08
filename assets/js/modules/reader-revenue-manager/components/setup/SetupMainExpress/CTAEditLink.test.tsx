@@ -31,21 +31,10 @@ import { decodeServiceURL } from '@tests/js/mock-accountChooserURL-utils';
 import { mockLocation } from '@tests/js/mock-browser-utils';
 import {
 	createTestRegistry,
-	fireEvent,
 	provideUserInfo,
 	render,
 } from '@tests/js/test-utils';
 import CTAEditLink from './CTAEditLink';
-
-const mockTrackEvent = jest.fn();
-
-jest.mock(
-	'@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks/useExpressSetupTrackEvent',
-	() => ( {
-		__esModule: true,
-		default: () => mockTrackEvent,
-	} )
-);
 
 // eslint-disable-next-line sitekit/acronym-case -- `Id` is the identifier used by the API.
 const PUBLICATION_ID = publications[ 0 ].publicationId;
@@ -56,8 +45,6 @@ describe( 'CTAEditLink', () => {
 	let registry: WPDataRegistry;
 
 	beforeEach( () => {
-		mockTrackEvent.mockClear();
-
 		registry = createTestRegistry();
 		provideUserInfo( registry );
 		providePublication( registry, publications[ 0 ] );
@@ -87,7 +74,7 @@ describe( 'CTAEditLink', () => {
 				>
 					Publisher Center
 				</CTAEditLink>,
-				{ registry }
+				{ registry, features: [ 'rrmSurveyCTA' ] }
 			);
 
 			const link = getByRole( 'link', { name: /Publisher Center/ } );
@@ -108,7 +95,7 @@ describe( 'CTAEditLink', () => {
 			<CTAEditLink eventName="click_edit_content_link" ctaID="a1b2c3">
 				Publisher Center
 			</CTAEditLink>,
-			{ registry }
+			{ registry, features: [ 'rrmSurveyCTA' ] }
 		);
 
 		expect(
@@ -127,7 +114,7 @@ describe( 'CTAEditLink', () => {
 			>
 				Publisher Center
 			</CTAEditLink>,
-			{ registry }
+			{ registry, features: [ 'rrmSurveyCTA' ] }
 		);
 
 		const link = getByRole( 'link', { name: /Publisher Center/ } );
@@ -136,33 +123,5 @@ describe( 'CTAEditLink', () => {
 			'/reader-revenue-manager/content-access/overview'
 		);
 		expect( link ).toHaveAttribute( 'target', '_blank' );
-	} );
-
-	it.each( [
-		[ 'with a CTA ID', 'a1b2c3' ],
-		[ 'without a CTA ID', undefined ],
-	] )( 'tracks the given event when clicked, %s', ( _, ctaID ) => {
-		const { getByRole } = render(
-			<CTAEditLink
-				eventName="click_edit_content_link"
-				ctaID={ ctaID }
-				ctaType={ CTA_TYPES.SURVEY }
-			>
-				Publisher Center
-			</CTAEditLink>,
-			{ registry }
-		);
-
-		const link = getByRole( 'link', { name: /Publisher Center/ } );
-
-		// jsdom can't navigate, so keep the click from trying to.
-		link.addEventListener( 'click', ( event ) => event.preventDefault() );
-
-		fireEvent.click( link );
-
-		expect( mockTrackEvent ).toHaveBeenCalledWith(
-			'click_edit_content_link',
-			'setup-complete'
-		);
 	} );
 } );
