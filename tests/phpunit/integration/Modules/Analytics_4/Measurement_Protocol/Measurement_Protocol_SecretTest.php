@@ -91,6 +91,7 @@ class Measurement_Protocol_SecretTest extends TestCase {
 				'propertyID'      => '123456789',
 				'webDataStreamID' => '987654321',
 				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
 			)
 		);
 
@@ -119,6 +120,7 @@ class Measurement_Protocol_SecretTest extends TestCase {
 				'propertyID'      => $property_id,
 				'webDataStreamID' => $web_data_stream_id,
 				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
 			)
 		);
 
@@ -138,6 +140,7 @@ class Measurement_Protocol_SecretTest extends TestCase {
 				'propertyID'      => '123456789',
 				'webDataStreamID' => '987654321',
 				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
 			)
 		);
 		$this->analytics->get_settings()->merge( array( 'measurementProtocolSecretID' => 'other-secret-id' ) );
@@ -162,6 +165,7 @@ class Measurement_Protocol_SecretTest extends TestCase {
 				'propertyID'      => $property_id,
 				'webDataStreamID' => $web_data_stream_id,
 				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
 			)
 		);
 
@@ -174,13 +178,93 @@ class Measurement_Protocol_SecretTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @dataProvider data_other_property_or_stream
+	 *
+	 * @param string $property_id        Property ID of the stored secret.
+	 * @param string $web_data_stream_id Web data stream ID of the stored secret.
+	 */
+	public function test_get_source__other_property_or_stream( $property_id, $web_data_stream_id ) {
+		$is_stored = $this->measurement_protocol_settings->set(
+			array(
+				'secretValue'     => 'test-secret-value',
+				'propertyID'      => $property_id,
+				'webDataStreamID' => $web_data_stream_id,
+				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
+			)
+		);
+
+		$this->assertTrue( $is_stored, 'The secret of another property or stream should be stored before its source is read.' );
+
+		$this->assertSame(
+			'',
+			$this->measurement_protocol_secret->get_source(),
+			'An empty source should be returned when the stored secret belongs to another property or stream.'
+		);
+	}
+
+	public function test_get_status__matching_property_and_stream() {
+		$is_stored = $this->measurement_protocol_settings->set(
+			array(
+				'secretValue'     => 'test-secret-value',
+				'propertyID'      => '123456789',
+				'webDataStreamID' => '987654321',
+				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
+			)
+		);
+
+		$this->assertTrue( $is_stored, 'The secret of the connected property and stream should be stored before its status is read.' );
+
+		$this->assertSame(
+			'set',
+			$this->measurement_protocol_secret->get_status(),
+			'The status should be `set` when the stored secret belongs to the connected property and stream.'
+		);
+	}
+
+	/**
+	 * @dataProvider data_other_property_or_stream
+	 *
+	 * @param string $property_id        Property ID of the stored secret.
+	 * @param string $web_data_stream_id Web data stream ID of the stored secret.
+	 */
+	public function test_get_status__other_property_or_stream( $property_id, $web_data_stream_id ) {
+		$is_stored = $this->measurement_protocol_settings->set(
+			array(
+				'secretValue'     => 'test-secret-value',
+				'propertyID'      => $property_id,
+				'webDataStreamID' => $web_data_stream_id,
+				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
+			)
+		);
+
+		$this->assertTrue( $is_stored, 'The secret of another property or stream should be stored before its status is read.' );
+
+		$this->assertSame(
+			'other-stream',
+			$this->measurement_protocol_secret->get_status(),
+			'The status should be `other-stream` when the stored secret belongs to another property or stream.'
+		);
+	}
+
+	public function test_get_status__no_stored_secret() {
+		$this->assertSame(
+			'not-set',
+			$this->measurement_protocol_secret->get_status(),
+			'The status should be `not-set` when no secret is stored.'
+		);
+	}
+
 	public function test_store() {
 		$secret = new GoogleAnalyticsAdminV1betaMeasurementProtocolSecret();
 		$secret->setName( 'properties/123456789/dataStreams/987654321/measurementProtocolSecrets/test-secret-id' );
 		$secret->setSecretValue( 'test-secret-value' );
 
 		$this->assertTrue(
-			$this->measurement_protocol_secret->store( $secret ),
+			$this->measurement_protocol_secret->store( $secret, 'created' ),
 			'Storing a secret of the connected stream should succeed.'
 		);
 		$this->assertSame(
@@ -189,9 +273,10 @@ class Measurement_Protocol_SecretTest extends TestCase {
 				'propertyID'      => '123456789',
 				'webDataStreamID' => '987654321',
 				'secretID'        => 'test-secret-id',
+				'source'          => 'created',
 			),
 			$this->measurement_protocol_settings->get(),
-			'The secret value should be stored with the property, stream and secret ID from its name.'
+			'The secret value should be stored with the property, stream and secret ID from its name, and the given source.'
 		);
 		$this->assertSame(
 			'test-secret-id',
@@ -206,7 +291,7 @@ class Measurement_Protocol_SecretTest extends TestCase {
 		$secret->setSecretValue( '' );
 
 		$this->assertFalse(
-			$this->measurement_protocol_secret->store( $secret ),
+			$this->measurement_protocol_secret->store( $secret, 'adopted' ),
 			'Storing a secret without a value should fail.'
 		);
 		$this->assertOptionNotExists(
@@ -233,7 +318,7 @@ class Measurement_Protocol_SecretTest extends TestCase {
 		$secret->setSecretValue( 'test-secret-value' );
 
 		$this->assertFalse(
-			$this->measurement_protocol_secret->store( $secret ),
+			$this->measurement_protocol_secret->store( $secret, 'adopted' ),
 			'Storing should fail when the secret value cannot be saved.'
 		);
 		$this->assertSame(
@@ -255,7 +340,7 @@ class Measurement_Protocol_SecretTest extends TestCase {
 		$secret->setSecretValue( 'test-secret-value' );
 
 		$this->assertFalse(
-			$this->measurement_protocol_secret->store( $secret ),
+			$this->measurement_protocol_secret->store( $secret, 'adopted' ),
 			'Storing a secret of another property or stream should fail.'
 		);
 		$this->assertOptionNotExists(
@@ -319,6 +404,11 @@ class Measurement_Protocol_SecretTest extends TestCase {
 			'test-secret-value',
 			$this->measurement_protocol_secret->get_api_secret(),
 			'The "Site Kit by Google" secret should be stored.'
+		);
+		$this->assertSame(
+			'adopted',
+			$this->measurement_protocol_secret->get_source(),
+			'The "Site Kit by Google" secret that `adopt()` finds should be stored as `adopted`.'
 		);
 	}
 
@@ -462,6 +552,11 @@ class Measurement_Protocol_SecretTest extends TestCase {
 			$this->measurement_protocol_secret->get_api_secret(),
 			'The existing "Site Kit by Google" secret should be stored.'
 		);
+		$this->assertSame(
+			'adopted',
+			$this->measurement_protocol_secret->get_source(),
+			'The existing "Site Kit by Google" secret should be stored as `adopted`, though `create()` found it.'
+		);
 	}
 
 	public function test_create__no_existing_secret() {
@@ -502,6 +597,11 @@ class Measurement_Protocol_SecretTest extends TestCase {
 			'new-secret-value',
 			$this->measurement_protocol_secret->get_api_secret(),
 			'The created secret should be stored.'
+		);
+		$this->assertSame(
+			'created',
+			$this->measurement_protocol_secret->get_source(),
+			'The secret that `create()` made should be stored as `created`.'
 		);
 	}
 
@@ -673,14 +773,16 @@ class Measurement_Protocol_SecretTest extends TestCase {
 	 * @dataProvider data_refresh
 	 *
 	 * @param string $setting_secret_id Value of the `measurementProtocolSecretID` setting.
+	 * @param string $source            How Site Kit got the stored secret, `adopted` or `created`.
 	 */
-	public function test_refresh( $setting_secret_id ) {
+	public function test_refresh( $setting_secret_id, $source ) {
 		$this->measurement_protocol_settings->set(
 			array(
 				'secretValue'     => 'test-secret-value',
 				'propertyID'      => '123456789',
 				'webDataStreamID' => '987654321',
 				'secretID'        => 'test-secret-id',
+				'source'          => $source,
 			)
 		);
 		$this->analytics->get_settings()->merge( array( 'measurementProtocolSecretID' => $setting_secret_id ) );
@@ -718,12 +820,17 @@ class Measurement_Protocol_SecretTest extends TestCase {
 			$this->analytics->get_settings()->get()['measurementProtocolSecretID'],
 			'The `measurementProtocolSecretID` setting should name the stored secret again.'
 		);
+		$this->assertSame(
+			$source,
+			$this->measurement_protocol_secret->get_source(),
+			'The refreshed secret should keep the source it was stored with.'
+		);
 	}
 
 	public function data_refresh() {
 		return array(
-			'setting empty'                 => array( '' ),
-			'setting naming another secret' => array( 'other-secret-id' ),
+			'setting empty, `created` source' => array( '', 'created' ),
+			'setting naming another secret, `adopted` source' => array( 'other-secret-id', 'adopted' ),
 		);
 	}
 
@@ -734,6 +841,7 @@ class Measurement_Protocol_SecretTest extends TestCase {
 				'propertyID'      => '123456789',
 				'webDataStreamID' => '987654321',
 				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
 			)
 		);
 		$this->analytics->get_settings()->merge( array( 'measurementProtocolSecretID' => 'test-secret-id' ) );
@@ -787,6 +895,7 @@ class Measurement_Protocol_SecretTest extends TestCase {
 				'propertyID'      => '123456789',
 				'webDataStreamID' => '987654321',
 				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
 			)
 		);
 		$this->analytics->get_settings()->merge( array( 'measurementProtocolSecretID' => 'test-secret-id' ) );
@@ -841,6 +950,7 @@ class Measurement_Protocol_SecretTest extends TestCase {
 				'propertyID'      => '123456789',
 				'webDataStreamID' => '987654321',
 				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
 			)
 		);
 		$this->analytics->get_settings()->merge( array( 'measurementProtocolSecretID' => 'test-secret-id' ) );
@@ -914,6 +1024,7 @@ class Measurement_Protocol_SecretTest extends TestCase {
 				'propertyID'      => '123456789',
 				'webDataStreamID' => '987654321',
 				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
 			)
 		);
 		$this->assertTrue( $is_stored, 'The secret should be stored before it is cleared.' );
