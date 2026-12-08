@@ -38,6 +38,12 @@ export const EXPRESS_SETUP_CTA_ID_UI_KEY = 'express-setup-cta-id';
 // Used by the publication setup step while its create form is shown.
 export const CREATE_PUBLICATION_EVENT_LABEL = 'create-publication';
 
+// The `start_setup` labels, for how the setup started: resuming a CTA from
+// its `ctaID`, with a publication already connected, or with none.
+export const RESUME_DRAFT_EVENT_LABEL = 'resume-draft';
+export const CONNECTED_PUBLICATION_EVENT_LABEL = 'connected-publication';
+export const NO_PUBLICATION_EVENT_LABEL = 'no-publication';
+
 // The CTA type each express setup creates.
 export const EXPRESS_SETUP_CTA_TO_CTA_TYPE: Partial<
 	Record< string, CallToActionType >
