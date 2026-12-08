@@ -20,6 +20,7 @@
  * External dependencies
  */
 import { FC, useCallback, useState } from 'react';
+import { useMountedState } from 'react-use';
 
 /**
  * WordPress dependencies
@@ -111,9 +112,11 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 	const triggerInteractionSurvey =
 		useFeatureDiscoveryInteractionSurveyTrigger();
 
-	// Covers the whole resume, including the wait for the survey trigger
-	// before `resumeSetup` starts and sets its own busy state.
-	const [ isResuming, setIsResuming ] = useState( false );
+	// Covers the whole setup or resume, including the wait for the survey
+	// trigger before `setupFeature` or `resumeSetup` starts and sets its own
+	// busy state.
+	const [ isStartingSetup, setIsStartingSetup ] = useState( false );
+	const isMounted = useMountedState();
 
 	const onClick = useCallback( async () => {
 		trackEvent(
@@ -124,26 +127,34 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 
 		triggerInteractionSurvey();
 
-		if ( isFeatureInProgress ) {
-			// Awaited, unlike the trigger below: a resume navigates away at
-			// once, which would cancel a request that is still in flight.
-			try {
-				setIsResuming( true );
-				await triggerSurvey( getFeatureResumeSurveyTriggerID( slug ) );
+		try {
+			setIsStartingSetup( true );
+
+			// Awaited, because a setup or a resume can navigate away at once,
+			// which would cancel a request that is still in flight.
+			await triggerSurvey(
+				isFeatureInProgress
+					? getFeatureResumeSurveyTriggerID( slug )
+					: getFeatureSetupSurveyTriggerID( slug )
+			);
+
+			if ( isFeatureInProgress ) {
 				await resumeSetup( slug );
-			} finally {
-				setIsResuming( false );
+			} else {
+				await setupFeature( slug );
 			}
-		} else {
-			// Not awaited: recording the setup must never block or fail it.
-			triggerSurvey( getFeatureSetupSurveyTriggerID( slug ) );
-			await setupFeature( slug );
+		} finally {
+			// An in-place setup closes the panel that holds this CTA.
+			if ( isMounted() ) {
+				setIsStartingSetup( false );
+			}
 		}
 
 		onSetupComplete?.();
 	}, [
 		gaEventCategory,
 		isFeatureInProgress,
+		isMounted,
 		onSetupComplete,
 		resumeSetup,
 		setupFeature,
@@ -196,7 +207,7 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 
 	return (
 		<FeatureCTAButton
-			isBusy={ isSetupInProgress || isResuming }
+			isBusy={ isSetupInProgress || isStartingSetup }
 			isDisabled={ canActivateModule === false }
 			isTertiary={ isFeatureCardCTA }
 			onClick={ onClick }
