@@ -70,7 +70,8 @@ const RECEIVE_CONVERSION_INSIGHT = 'RECEIVE_CONVERSION_INSIGHT';
 const SET_SENT_CONVERSION_INSIGHT_VOTE = 'SET_SENT_CONVERSION_INSIGHT_VOTE';
 
 /**
- * The code of the error the store records once the wait for an insight runs out.
+ * The code of the error the store records when the insight is still being
+ * generated as it stops waiting for it.
  *
  * @since n.e.x.t
  */

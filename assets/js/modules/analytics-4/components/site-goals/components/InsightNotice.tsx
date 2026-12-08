@@ -137,10 +137,11 @@ const InsightNotice: FC< InsightNoticeProps > = forwardRef<
 	// date range.
 	return (
 		<div
-			// The default export watches this live region for
-			// `insight_unavailable`, because it is on the page with an insight
-			// or without one. While empty it has no height, and still counts
-			// as in view once it is on the screen.
+			// `withIntersectionObserver()` in the default export watches this
+			// live region for `insight_unavailable`. Unlike the notice, it is on
+			// the page without an insight, and unlike the widget, it fits on a
+			// short screen, where 45% of the widget never shows. While empty it
+			// has no height, and still counts as in view once it is on the screen.
 			ref={ ref }
 			className="googlesitekit-site-goals-insight"
 			role="status"

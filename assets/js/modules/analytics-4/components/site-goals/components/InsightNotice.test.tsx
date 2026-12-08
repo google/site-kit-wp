@@ -771,6 +771,7 @@ describe( 'InsightNotice', () => {
 			<InsightNotice goalType={ GOAL_TYPES.LEAD } tabID="newsletter" />
 		);
 
+		expect( mockTrackEvent ).toHaveBeenCalledTimes( 2 );
 		expect( mockTrackEvent ).toHaveBeenNthCalledWith(
 			1,
 			'mainDashboard_site-goals-insight',
@@ -887,6 +888,7 @@ describe( 'InsightNotice', () => {
 		);
 		bringNoticeIntoView( container );
 
+		expect( mockTrackEvent ).toHaveBeenCalledTimes( 2 );
 		expect( mockTrackEvent ).toHaveBeenNthCalledWith(
 			1,
 			'mainDashboard_site-goals-insight',
@@ -923,6 +925,7 @@ describe( 'InsightNotice', () => {
 		);
 		bringNoticeIntoView( container );
 
+		expect( mockTrackEvent ).toHaveBeenCalledTimes( 2 );
 		expect( mockTrackEvent ).toHaveBeenNthCalledWith(
 			1,
 			'mainDashboardViewOnly_site-goals-insight',
@@ -1012,6 +1015,54 @@ describe( 'InsightNotice', () => {
 			'mainDashboard_site-goals-insight',
 			'view_notification',
 			'lead:GROWTH_VOL_UP_CR_UP_NOT_SEASONAL'
+		);
+	} );
+
+	it( 'should send view_notification with the scenario of each tab’s own insight', () => {
+		provideBreakdownOutOfPartialData( GOAL_TYPES.LEAD );
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.receiveConversionInsight( conversionInsight, {
+				goalType: GOAL_TYPES.LEAD,
+				tabID: 'contact-form',
+				endDate: '2026-11-24',
+			} );
+		registry.dispatch( MODULES_ANALYTICS_4 ).receiveConversionInsight(
+			{
+				...conversionInsight,
+				interactionID: '01M7Q3WVB3D4G1X62C99R321FA',
+				scenario: 'DECLINE_VOL_DOWN_CR_FLAT',
+			},
+			{
+				goalType: GOAL_TYPES.LEAD,
+				tabID: 'newsletter',
+				endDate: '2026-11-24',
+			}
+		);
+
+		const { container, rerender } = render(
+			<InsightNotice goalType={ GOAL_TYPES.LEAD } tabID="contact-form" />,
+			{ registry, viewContext: VIEW_CONTEXT_MAIN_DASHBOARD }
+		);
+
+		bringNoticeIntoView( container );
+
+		rerender(
+			<InsightNotice goalType={ GOAL_TYPES.LEAD } tabID="newsletter" />
+		);
+
+		bringNoticeIntoView( container );
+
+		expect( mockTrackEvent ).toHaveBeenCalledTimes( 2 );
+		expect( mockTrackEvent ).toHaveBeenCalledWith(
+			'mainDashboard_site-goals-insight',
+			'view_notification',
+			'lead:GROWTH_VOL_UP_CR_UP_NOT_SEASONAL'
+		);
+		expect( mockTrackEvent ).toHaveBeenCalledWith(
+			'mainDashboard_site-goals-insight',
+			'view_notification',
+			'lead:DECLINE_VOL_DOWN_CR_FLAT'
 		);
 	} );
 
