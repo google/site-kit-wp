@@ -262,9 +262,9 @@ Do **not** include:
 - **Rationale.** No "because", no "this keeps X out of Y", no trade-off discussion, no
   restatement of a decision's benefits. The design doc and the acceptance criteria hold the
   *why*; the brief holds the *what*. A reason is the exception, allowed in two places only:
-  where a choice would otherwise look wrong, kept to a clause ("without saving the settings,
-  which would save the placement fields"), and for a section the issue template asks for that
-  needs nothing (see the next bullet).
+  where a choice would otherwise look wrong, and for a section the issue template asks for that
+  needs nothing (see the next bullet). Keep the first to a clause, such as "without saving the
+  settings, which would save the placement fields".
 - **Work that isn't needed.** No "no migration needed", "no new settings", "no REST route" for a
   concern the issue never raised. Silence already says it. The exception is what the template
   asks for by name — automated tests, and Storybook and VRT changes: when those aren't needed,
