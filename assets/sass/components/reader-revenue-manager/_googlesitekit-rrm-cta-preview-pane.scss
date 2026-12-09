@@ -34,7 +34,7 @@
 		text-align: center;
 
 		.googlesitekit-typography {
-			overflow: hidden;
+			overflow-wrap: anywhere;
 		}
 	}
 
@@ -116,7 +116,7 @@
 		gap: 8px;
 		letter-spacing: $ls-xs;
 		line-height: 1.6;
-		overflow: hidden;
+		overflow-wrap: anywhere;
 	}
 
 	.googlesitekit-rrm-cta-preview-pane__survey {
