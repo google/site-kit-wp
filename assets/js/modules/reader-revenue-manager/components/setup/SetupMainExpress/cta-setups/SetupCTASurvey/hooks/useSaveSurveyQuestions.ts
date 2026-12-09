@@ -52,7 +52,7 @@ interface SaveSurveyQuestionsResult {
  * the `ctaID` query arg. With one, it updates that CTA's survey configuration,
  * leaving its state and display name unchanged.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @return {Function} Callback that resolves to the request's result.
  */

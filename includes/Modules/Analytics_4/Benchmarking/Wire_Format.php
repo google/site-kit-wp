@@ -37,7 +37,7 @@ final class Wire_Format {
 	 *
 	 * @since 1.189.0
 	 * @since 1.191.0 Renamed the constants of members `3` and `4` from visitors to visits, and replaced members `5` and `6` with the key factor cards and their attributes.
-	 * @since n.e.x.t Added members `7` to `13`, for the typical traffic view and the generated insight.
+	 * @since 1.194.0 Added members `7` to `13`, for the typical traffic view and the generated insight.
 	 */
 	const MEMBER_VERSION               = 0;
 	const MEMBER_STRINGS               = 1;
@@ -59,7 +59,7 @@ final class Wire_Format {
 	 * `Typical_Traffic_Availability::get()` returns them. Each `*_FROM` field
 	 * is a day, which travels as its offset from the first plotted day.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const AVAILABILITY_RANGE_TOO_SHORT               = 0;
 	const AVAILABILITY_BAND_AVAILABLE                = 1;
@@ -77,7 +77,7 @@ final class Wire_Format {
 	 * only ever added at the end, so a position never changes meaning.
 	 *
 	 * @since 1.191.0
-	 * @since n.e.x.t Added `CHANNEL_GROUP`, the paid channels as one group. No card is a `SEARCH_KEYWORD` any more, but its position keeps its meaning.
+	 * @since 1.194.0 Added `CHANNEL_GROUP`, the paid channels as one group. No card is a `SEARCH_KEYWORD` any more, but its position keeps its meaning.
 	 */
 	const KEY_FACTOR_KINDS = array(
 		'CHANNEL'        => 0,
@@ -93,7 +93,7 @@ final class Wire_Format {
 	 * kind is only ever added at the end, so a position never changes meaning.
 	 *
 	 * @since 1.191.0
-	 * @since n.e.x.t Added `ASSISTANT`, the AI assistant behind an `AI Assistant` card.
+	 * @since 1.194.0 Added `ASSISTANT`, the AI assistant behind an `AI Assistant` card.
 	 */
 	const KEY_FACTOR_ATTRIBUTE_KINDS = array(
 		'TRAFFIC_CHANNEL' => 0,
@@ -112,7 +112,7 @@ final class Wire_Format {
 	 * the share is of, as the decomposition's `share_basis` names it. A basis
 	 * is only ever added at the end, so a position never changes meaning.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const KEY_FACTOR_SHARE_BASES = array(
 		'GROSS_CHANGE'   => 0,
@@ -137,7 +137,7 @@ final class Wire_Format {
 	 * `true`. A field without a value travels as null when a later field has
 	 * one.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const KEY_FACTOR_ROW_FIELD_COUNT = 5;
 
@@ -146,14 +146,14 @@ final class Wire_Format {
 	 * the format carries is an integer, except the bounds of the expected range.
 	 *
 	 * @since 1.191.0
-	 * @since n.e.x.t Names the bounds of the expected range as the other numbers with decimals.
+	 * @since 1.194.0 Names the bounds of the expected range as the other numbers with decimals.
 	 */
 	const SHARE_DECIMAL_PLACES = 1;
 
 	/**
 	 * The decimal places each bound of a day's expected range keeps.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const EXPECTED_RANGE_DECIMAL_PLACES = 1;
 }

@@ -57,7 +57,7 @@ const styles = createPDFStyles( {
  * them. The card leaves out the values inside the driver, which the dashboard
  * lists under the card.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object}      props             Component props.
  * @param {string}      props.name        The card's name.

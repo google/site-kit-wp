@@ -294,7 +294,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	/**
 	 * Tracking_Exclusions instance.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @var Tracking_Exclusions
 	 */
@@ -303,7 +303,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	/**
 	 * Server_Events_Guard instance, or null while the `serverSideEvents` feature flag is off.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @var Server_Events_Guard|null
 	 */
@@ -312,7 +312,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	/**
 	 * Event_Collector instance, or null while the `serverSideEvents` feature flag is off.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @var Event_Collector|null
 	 */
@@ -372,6 +372,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	 * @since 1.101.0 Added a filter hook to add the required `https://www.googleapis.com/auth/tagmanager.readonly` scope for GTE support.
 	 * @since 1.190.0 The `googlesitekit_proxy_setup_mode` callback no longer overrides a mode that is already set.
 	 * @since 1.193.0 Registers the Measurement Protocol secret setting, which the settings change callback deletes when the property, web data stream or measurement ID changes.
+	 * @since 1.194.0 Registers `Server_Events_Guard` and the daily check of the Measurement Protocol secret with the `serverSideEvents` feature flag on, and hooks `Event_Collector::flush()` to `shutdown`.
 	 * @since n.e.x.t Registers `Server_Events_Guard`, the server-side event providers, and the daily check of the Measurement Protocol secret with the `serverSideEvents` feature flag on, and hooks `Event_Collector::flush()` to `shutdown`.
 	 */
 	public function register() {
@@ -757,7 +758,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	 *
 	 * @since 1.30.0
 	 * @since 1.193.0 Deletes the stored Measurement Protocol secret.
-	 * @since n.e.x.t Clears the daily check of the Measurement Protocol secret.
+	 * @since 1.194.0 Clears the daily check of the Measurement Protocol secret.
 	 */
 	public function on_deactivation() {
 		// We need to reset the resource data availability dates before deleting the settings.
@@ -788,7 +789,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	/**
 	 * Gets the Tracking_Exclusions instance.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return Tracking_Exclusions Tracking_Exclusions instance.
 	 */
@@ -799,7 +800,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	/**
 	 * Gets the Server_Events_Guard instance.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return Server_Events_Guard|null Server_Events_Guard instance, or null while the `serverSideEvents` feature flag is off.
 	 */
@@ -810,7 +811,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	/**
 	 * Gets the Event_Collector instance.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return Event_Collector|null Event_Collector instance, or null while the `serverSideEvents` feature flag is off.
 	 */
@@ -1030,7 +1031,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	 * @since 1.191.0 Registers `GET:plain-permalink-top-posts` with the `freshData` feature flag on.
 	 * @since 1.192.0 Always registers `GET:plain-permalink-top-posts`.
 	 * @since 1.193.0 Registers `POST:conversion-insights` and `GET:conversion-insights` with the `siteGoalsInsights` feature flag on.
-	 * @since n.e.x.t Registers `POST:acknowledge-user-data-collection` and `POST:create-measurement-protocol-secret` with the `serverSideEvents` feature flag on, `POST:conversion-insights-feedback` with the `siteGoalsInsights` feature flag on, and `POST:benchmarking-insight-feedback` with the `trafficInsights` feature flag on.
+	 * @since 1.194.0 Registers `POST:acknowledge-user-data-collection` and `POST:create-measurement-protocol-secret` with the `serverSideEvents` feature flag on, `POST:conversion-insights-feedback` with the `siteGoalsInsights` feature flag on, and `POST:benchmarking-insight-feedback` with the `trafficInsights` feature flag on.
 	 *
 	 * @return array Map of datapoints to their definitions.
 	 */
@@ -1782,7 +1783,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	/**
 	 * Resets Google tag settings that don't belong to the measurement ID being saved.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $new_value New settings being saved.
 	 * @param array $old_value Previously saved settings.

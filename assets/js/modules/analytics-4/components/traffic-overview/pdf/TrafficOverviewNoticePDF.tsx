@@ -58,7 +58,7 @@ export interface TrafficOverviewNoticePDFProps {
  * notices. The names a generated insight highlights print in the medium
  * weight, as on the dashboard, and no other markup is read.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} props         Component props.
  * @param {string} props.text    The notice's text.

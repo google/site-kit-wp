@@ -18,7 +18,7 @@ use Google\Site_Kit\Modules\Analytics_4\Settings;
  *
  * It writes nothing to the database.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @access private
  * @ignore
  */
@@ -27,7 +27,7 @@ class Event_Collector {
 	/**
 	 * Maximum number of events in one request to the Measurement Protocol.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MAX_EVENTS = 25;
 
@@ -36,7 +36,7 @@ class Event_Collector {
 	 *
 	 * The count includes the params that `Measurement_Protocol_Client::send()` adds.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MAX_EVENT_PARAMS = 25;
 
@@ -45,7 +45,7 @@ class Event_Collector {
 	 *
 	 * It ends on `\z`, because `$` also accepts a trailing newline.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const NAME_PATTERN = '/\A[A-Za-z][A-Za-z0-9_]{0,39}\z/';
 
@@ -54,7 +54,7 @@ class Event_Collector {
 	 *
 	 * Google reserves each of them, and allows the last three for app streams alone.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const RESERVED_EVENT_NAMES = array(
 		'ad_activeview',
@@ -98,14 +98,14 @@ class Event_Collector {
 	 *
 	 * `NAME_PATTERN` refuses the other two, `_` and `gtag.`.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const RESERVED_PARAM_PREFIXES = array( 'google_', 'ga_', 'firebase_' );
 
 	/**
 	 * Plugin context.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var Context
 	 */
 	private $context;
@@ -113,7 +113,7 @@ class Event_Collector {
 	/**
 	 * Analytics 4 settings instance.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var Settings
 	 */
 	private $settings;
@@ -121,7 +121,7 @@ class Event_Collector {
 	/**
 	 * Measurement_Protocol_Secret instance.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var Measurement_Protocol_Secret
 	 */
 	private $measurement_protocol_secret;
@@ -129,7 +129,7 @@ class Event_Collector {
 	/**
 	 * Measurement_Protocol_Client instance.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var Measurement_Protocol_Client
 	 */
 	private $measurement_protocol_client;
@@ -137,7 +137,7 @@ class Event_Collector {
 	/**
 	 * Server_Events_Guard instance.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var Server_Events_Guard
 	 */
 	private $server_events_guard;
@@ -145,7 +145,7 @@ class Event_Collector {
 	/**
 	 * Events of the request, keyed by dedupe key.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var Event[]
 	 */
 	private $events = array();
@@ -153,7 +153,7 @@ class Event_Collector {
 	/**
 	 * Visitor's Google Analytics session, or null where the visitor has none.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var GA_Session|null
 	 */
 	private $session;
@@ -161,7 +161,7 @@ class Event_Collector {
 	/**
 	 * Whether the visitor's session was read in this request.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var bool
 	 */
 	private $has_read_session = false;
@@ -169,7 +169,7 @@ class Event_Collector {
 	/**
 	 * Constructor.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param Context                     $context                     Plugin context.
 	 * @param Settings                    $settings                    Analytics 4 settings instance.
@@ -198,7 +198,7 @@ class Event_Collector {
 	 * It drops every event of a visitor with no current Google Analytics session.
 	 * Of two events with one dedupe key, it keeps the more specific one, or the first where both are as specific.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param Event $event Event to add.
 	 */
@@ -219,7 +219,7 @@ class Event_Collector {
 	/**
 	 * Checks whether an event of the given dedupe key is stored.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $dedupe_key Key of the event, as `<event name>:<object type>:<object ID>`.
 	 * @return bool True if an event of that key is stored, otherwise false.
@@ -234,7 +234,7 @@ class Event_Collector {
 	 * It sends nothing where the measurement ID or the API secret is empty.
 	 * Otherwise it sends the first 25 events, and empties the store.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	public function flush() {
 		if ( empty( $this->events ) || empty( $this->settings->get()['measurementID'] ) || empty( $this->measurement_protocol_secret->get_api_secret() ) ) {
@@ -260,7 +260,7 @@ class Event_Collector {
 	 *
 	 * A test replaces it, because PHPUnit keeps an output buffer open.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return int Output buffering level.
 	 */
@@ -273,7 +273,7 @@ class Event_Collector {
 	 *
 	 * The request to Google Analytics then adds no wait to the response.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return bool True if the response was finished, otherwise false.
 	 */
@@ -294,7 +294,7 @@ class Event_Collector {
 	 *
 	 * It reads the session once a request, at the first call.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return GA_Session|null Session, or null where the visitor has none.
 	 */
@@ -310,7 +310,7 @@ class Event_Collector {
 	/**
 	 * Checks whether an event meets the limits of the Measurement Protocol.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param Event $event Event to check.
 	 * @return bool True if the Measurement Protocol takes the event, otherwise false.
@@ -345,7 +345,7 @@ class Event_Collector {
 	/**
 	 * Gets how to send the events of the request.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return string Dispatch mode: `finish`, `blocking` or `async`.
 	 */
@@ -358,7 +358,7 @@ class Event_Collector {
 		 * `blocking` waits up to 2 seconds for the response of Google Analytics. `async` ignores the response, though
 		 * WordPress's cURL transport still waits up to 1 second for the request to end. Any other value becomes `finish`.
 		 *
-		 * @since n.e.x.t
+		 * @since 1.194.0
 		 *
 		 * @param string $mode Dispatch mode. Default `finish`.
 		 */

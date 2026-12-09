@@ -15,7 +15,7 @@ use Google\Site_Kit\Modules\Analytics_4\Settings;
 /**
  * Class that sends server-side events to the Measurement Protocol.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @access private
  * @ignore
  */
@@ -26,7 +26,7 @@ class Measurement_Protocol_Client {
 	 *
 	 * The `googlesitekit_analytics_4_mp_endpoint` filter can change it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const DEFAULT_ENDPOINT = 'https://www.google-analytics.com/mp/collect';
 
@@ -35,21 +35,21 @@ class Measurement_Protocol_Client {
 	 *
 	 * Google's limit is 130kB. It is read here at 1,000 bytes a kB, so a body sent is under the limit at 1,024 bytes a kB too.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MAX_BODY_BYTES = 130000;
 
 	/**
 	 * Number of params that `send()` adds to each event.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const ADDED_PARAMS_COUNT = 3;
 
 	/**
 	 * Analytics 4 settings instance.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var Settings
 	 */
 	private $settings;
@@ -57,7 +57,7 @@ class Measurement_Protocol_Client {
 	/**
 	 * Measurement_Protocol_Secret instance.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var Measurement_Protocol_Secret
 	 */
 	private $measurement_protocol_secret;
@@ -65,7 +65,7 @@ class Measurement_Protocol_Client {
 	/**
 	 * Constructor.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param Settings                    $settings                    Analytics 4 settings instance.
 	 * @param Measurement_Protocol_Secret $measurement_protocol_secret Measurement_Protocol_Secret instance.
@@ -80,7 +80,7 @@ class Measurement_Protocol_Client {
 	 *
 	 * It sends nothing where the JSON body has `MAX_BODY_BYTES` or more.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param GA_Session $session Session of the visitor the events belong to.
 	 * @param Event[]    $events  Events to send.
@@ -122,7 +122,7 @@ class Measurement_Protocol_Client {
 		 *
 		 * A result that is not a URL is ignored.
 		 *
-		 * @since n.e.x.t
+		 * @since 1.194.0
 		 *
 		 * @param string $endpoint Endpoint URL.
 		 */

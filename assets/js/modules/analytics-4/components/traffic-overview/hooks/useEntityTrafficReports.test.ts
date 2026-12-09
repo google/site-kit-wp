@@ -98,7 +98,7 @@ describe( 'useEntityTrafficReports', () => {
 	/**
 	 * Puts all five reports in the store, with mock figures.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return {void}
 	 */
@@ -116,7 +116,7 @@ describe( 'useEntityTrafficReports', () => {
 	 * Stores an error for the report under the given arguments, and finishes
 	 * its resolution, so the store sends no request for it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {Object} error The error the report failed with.
 	 * @param {Object} args  The report's arguments.

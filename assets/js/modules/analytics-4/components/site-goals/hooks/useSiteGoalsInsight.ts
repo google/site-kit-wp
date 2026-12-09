@@ -57,7 +57,7 @@ export function useSiteGoalsInsightEndDate(): string {
  * data is being gathered, and stays `undefined` for good on a property that
  * doesn't have the breakdown dimension.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string}             goalType The goal type of the widget: `lead` or `ecommerce`.
  * @param {(string|undefined)} tabID    The open tab, an empty string for a widget without tabs, or `undefined` while it is not known yet whether the widget has tabs.

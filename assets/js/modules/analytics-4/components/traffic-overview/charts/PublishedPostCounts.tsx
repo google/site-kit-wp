@@ -55,7 +55,7 @@ export const MAX_SHOWN_POST_COUNT = 99;
 /**
  * Gets the text of a dot's post count.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {number} postCount The number of posts of the group.
  * @return {string} The count, or "99+" for a count above `MAX_SHOWN_POST_COUNT`.

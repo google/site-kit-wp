@@ -35,7 +35,7 @@ class Response_Builder {
 	 * in the order the report asks for the dimensions, keyed by contextual data
 	 * key.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const BREAKDOWN_FIELDS = array(
 		'channelBreakdowns' => array( 'channel', 'device', 'userType' ),
@@ -64,7 +64,7 @@ class Response_Builder {
 	 * The titles of the published posts at the paths the key factor cards
 	 * name, each a title or null, keyed by path, once looked up.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var array
 	 */
 	private $page_titles = array();
@@ -202,7 +202,7 @@ class Response_Builder {
 	 * homepage by, and which tells the homepage of a site that lives under a
 	 * folder.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return string The path, with a trailing slash, such as `/` or `/blog/`.
 	 */
@@ -218,7 +218,7 @@ class Response_Builder {
 	 *
 	 * Each path is looked up once per request.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $path The path of the page on the site's host, such as `/plant-garlic/`.
 	 * @return string|null The post's title, with its HTML characters decoded, or null when the page isn't a published post.
@@ -245,7 +245,7 @@ class Response_Builder {
 	 * A landing page's path already has the folder a site lives under, so the
 	 * site's own path is left out.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return string The scheme and host, with the port when the URL has one, such as `https://example.com`.
 	 */
@@ -264,7 +264,7 @@ class Response_Builder {
 	 * and the cards describe the same visits. The breakdowns themselves are
 	 * passed on too.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $contextual_data The rows, keyed by contextual data key.
 	 * @return array The rows, keyed by `channels`, `devices`, `visitorMix`, `referrers`, `searchQueries`, `content`, and by the contextual data keys passed on. Each `channels`, `devices`, `visitorMix` and `referrers` row has `label`, `current` and `previous`.
@@ -338,7 +338,7 @@ class Response_Builder {
 	/**
 	 * Gets the visits of each page of the report of the posts' visits.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $report_rows The rows of the report, each with the page path as its one value.
 	 * @return array The visits, keyed by page path.
@@ -366,7 +366,7 @@ class Response_Builder {
 	 * that has data on a site without such a tile. A dimension that has no data
 	 * yet returns no rows.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $custom_dimension The custom dimension slug, such as `googlesitekit_post_date`.
 	 * @return bool True if the property has the custom dimension, otherwise false.
@@ -422,7 +422,7 @@ class Response_Builder {
 	 * Gets the rows of a report, as plain arrays.
 	 *
 	 * @since 1.190.0
-	 * @since n.e.x.t Each row has its `count` in place of its `visitors`, since the daily series counts visits.
+	 * @since 1.194.0 Each row has its `count` in place of its `visitors`, since the daily series counts visits.
 	 *
 	 * @param Google_Service_AnalyticsData_RunReportResponse $report A report from a batch call.
 	 * @return array List of rows, each with its dimension `values` in the order the report asked for them, its `dateRange`, and its `count`, the value of the report's one metric: the visits of a day of the daily series, or of a dimension value.
@@ -507,7 +507,7 @@ class Response_Builder {
 	 * which `dailyTraffic` leaves out.
 	 *
 	 * @since 1.192.0
-	 * @since n.e.x.t Added the `$end_date` and `$period_baseline` parameters, and gives each day `expectedMin` and `expectedMax`.
+	 * @since 1.194.0 Added the `$end_date` and `$period_baseline` parameters, and gives each day `expectedMin` and `expectedMax`.
 	 *
 	 * @param array                $daily_series    The days of the daily series, oldest first, each with `visits` and a `date` as `YYYY-MM-DD`.
 	 * @param string               $start_date      The first day of the selected period, as `YYYY-MM-DD`.
@@ -570,7 +570,7 @@ class Response_Builder {
 	 * Builds the rows of each contextual data key from its report.
 	 *
 	 * @since 1.190.0
-	 * @since n.e.x.t Builds the rows of the channel breakdowns, keyed by contextual data key.
+	 * @since 1.194.0 Builds the rows of the channel breakdowns, keyed by contextual data key.
 	 *
 	 * @param array  $reports  The report rows, keyed by `dailyTraffic` or by contextual data key.
 	 * @param string $end_date The end date, as `YYYY-MM-DD`.
@@ -596,7 +596,7 @@ class Response_Builder {
 	 * Builds the rows of a breakdown report, one per combination of its
 	 * dimension values.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $breakdown   The key of the breakdown in `BREAKDOWN_FIELDS`, such as `channelPages`.
 	 * @param array  $report_rows The rows of the report.
@@ -716,7 +716,7 @@ class Response_Builder {
 	 * title, and the rows of the selected period are read first.
 	 *
 	 * @since 1.190.0
-	 * @since n.e.x.t Added the `$key_count` parameter.
+	 * @since 1.194.0 Added the `$key_count` parameter.
 	 *
 	 * @param array $report_rows The rows of a dimension report.
 	 * @param int   $key_count   The number of dimensions, from the first, whose values identify a pair.

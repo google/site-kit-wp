@@ -34,7 +34,7 @@ class Conversion_Insight_Reader extends AI_Insight_Reader {
 	 * The code of the error for an operation that failed to generate the
 	 * insight.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const FAILED_OPERATION_ERROR_CODE = 'conversion_insight_failed';
 

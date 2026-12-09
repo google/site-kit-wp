@@ -54,7 +54,7 @@ class Newsletter_Signup_CTA_Type_Handler implements CTA_Type_Handler_Interface {
 	/**
 	 * Gets the CTA field that holds the newsletter configuration.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return string CTA configuration field name.
 	 */

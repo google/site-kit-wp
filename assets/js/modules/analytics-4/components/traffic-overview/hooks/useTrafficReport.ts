@@ -68,7 +68,7 @@ export interface TrafficReport {
  * the user's role can view Analytics.
  *
  * @since 1.188.0
- * @since n.e.x.t Added the `isEnabled` option.
+ * @since 1.194.0 Added the `isEnabled` option.
  *
  * @param {Object}  reportOptions       The options for one report.
  * @param {Object}  [options]           Optional. The hook's options.

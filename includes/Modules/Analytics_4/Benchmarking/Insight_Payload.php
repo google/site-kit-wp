@@ -26,7 +26,7 @@ namespace Google\Site_Kit\Modules\Analytics_4\Benchmarking;
  * as it was built, and the service's cache key, which hashes the request's
  * values, stays the same for the same figures.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @access private
  * @ignore
  */
@@ -35,7 +35,7 @@ final class Insight_Payload {
 	/**
 	 * The hash algorithm of the signature.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const SIGNATURE_ALGORITHM = 'sha256';
 
@@ -46,14 +46,14 @@ final class Insight_Payload {
 	 * real payload is at most a few hundred kilobytes, well under the
 	 * service's limit of 2 MiB.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MAX_LENGTH = 1048576;
 
 	/**
 	 * Encodes and signs a request for the given user.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array  $request The request, as `Insight_Request_Builder::build()` returns it.
 	 * @param string $locale  The locale the insight is to be written in, such as `de_DE`.
@@ -80,7 +80,7 @@ final class Insight_Payload {
 	/**
 	 * Checks a payload's signature for the given user, and decodes it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param mixed $payload The payload, as the browser sent it back.
 	 * @param int   $user_id The ID of the user who sent it.
@@ -127,7 +127,7 @@ final class Insight_Payload {
 	 * The signature already proves that this site built the request, so this
 	 * only guards against a request that a later version encoded differently.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $request The decoded request.
 	 * @return bool True when the request has its required fields, false otherwise.
@@ -143,7 +143,7 @@ final class Insight_Payload {
 	/**
 	 * Signs an encoded body for the given user.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $body    The base64url-encoded body.
 	 * @param int    $user_id The ID of the user.
@@ -159,7 +159,7 @@ final class Insight_Payload {
 	 * Encodes data as base64url, without padding, so the payload needs no
 	 * escaping in a URL or in JSON.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $data The data.
 	 * @return string The encoded data.
@@ -172,7 +172,7 @@ final class Insight_Payload {
 	/**
 	 * Decodes base64url data.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $data The encoded data.
 	 * @return string The decoded data, or an empty string when it is not base64url.

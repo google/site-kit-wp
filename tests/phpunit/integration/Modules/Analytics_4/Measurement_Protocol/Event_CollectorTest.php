@@ -555,7 +555,7 @@ class Event_CollectorTest extends TestCase {
 	/**
 	 * Creates the given number of params.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param int $count Number of params.
 	 * @return array Params from `param_1` to `param_<count>`, each with the value `a`.
@@ -573,7 +573,7 @@ class Event_CollectorTest extends TestCase {
 	/**
 	 * Gets the arguments of the collector's constructor.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param Server_Events_Guard|null $server_events_guard Optional. Server_Events_Guard instance of the collector. Default a stub that allows every event.
 	 * @return array Arguments of `Event_Collector::__construct()`, with the real client.
@@ -601,7 +601,7 @@ class Event_CollectorTest extends TestCase {
 	 *
 	 * PHPUnit keeps an output buffer open, and finishes no response, so the collector takes both from the test.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param Server_Events_Guard|null $server_events_guard Optional. Server_Events_Guard instance of the collector. Default a stub that allows every event.
 	 * @param int                      $output_buffer_level Optional. Output buffering level that the collector reads. Default 0.
@@ -634,7 +634,7 @@ class Event_CollectorTest extends TestCase {
 			/**
 			 * Constructor.
 			 *
-			 * @since n.e.x.t
+			 * @since 1.194.0
 			 *
 			 * @param int   $output_buffer_level Output buffering level.
 			 * @param bool  $is_request_finished What `finish_request()` returns.

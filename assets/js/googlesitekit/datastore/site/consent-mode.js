@@ -277,7 +277,7 @@ const baseActions = {
 	 *
 	 * Call this after saving settings that the Ads connection status depends on.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	*resetAdsConnected() {
 		const { dispatch } = yield getRegistry();
