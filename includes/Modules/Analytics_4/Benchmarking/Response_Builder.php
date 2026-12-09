@@ -127,7 +127,7 @@ class Response_Builder {
 	 *     @type array       $keyFactors        The key factor cards, as `Key_Factors::get_cards()` returns them. Empty when `availability` has no key factors for the period: it is shorter than 7 days, the compare period starts before the site's first day with visits, since a day before it wasn't measured yet, or the site has low traffic. Also empty when nothing moved enough for a card.
 	 *     @type bool        $steadyTraffic     Whether no channel changed notably, as `Key_Factors::is_steady()` tells. The key factor cards are then the channels with the most visits, each with its share of the site's visits as `sharePct`. False when the period has no key factors.
 	 *     @type array       $contentMarkers    The groups of days of the selected period that posts were published on, each with the day its dot sits on, the days its posts span, its post count and the posts with the most visits, as `Content_Markers::build()` returns them. Empty when no post was published in the period.
-	 *     @type array|null  $insightRequest    Only with the `trafficInsights` feature: the request the generated insight is written from, as `Insight_Request_Builder::build()` returns it, or null when there is no insight to request, which includes a period without key factors.
+	 *     @type array|null  $insightRequest    Only with the `typicalTraffic` feature: the request the generated insight is written from, as `Insight_Request_Builder::build()` returns it, or null when there is no insight to request, which includes a period without key factors.
 	 * }
 	 */
 	public function build( $start_date, $end_date ) {
@@ -218,7 +218,7 @@ class Response_Builder {
 			),
 		);
 
-		if ( Feature_Flags::enabled( 'trafficInsights' ) ) {
+		if ( Feature_Flags::enabled( 'typicalTraffic' ) ) {
 			// The insight's driver describes the change the key factor cards
 			// show, so the insight is requested only with them, whether the
 			// period has a band or not, and the request carries them. The

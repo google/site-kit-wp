@@ -447,7 +447,7 @@ describe( 'EntityTypicalTrafficOverviewPanel', () => {
 		provideReports();
 
 		const { container, waitForRegistry } = renderPanel( {
-			features: [ 'typicalTraffic', 'trafficInsights' ],
+			features: [ 'typicalTraffic' ],
 		} );
 
 		await waitForRegistry();

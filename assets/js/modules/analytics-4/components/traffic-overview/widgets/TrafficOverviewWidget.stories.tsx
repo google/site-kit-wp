@@ -402,13 +402,12 @@ export const TypicalTrafficWithInsights = Template.bind(
 	{}
 ) as Story< TrafficOverviewWidgetStoryProps >;
 TypicalTrafficWithInsights.storyName =
-	'Typical Traffic With Insights (typicalTraffic and trafficInsights enabled)';
+	'Typical Traffic With Insights (typicalTraffic enabled)';
 TypicalTrafficWithInsights.args = {
 	setupRegistry: ( registry: WPDataRegistry ) => {
 		TypicalTraffic.args?.setupRegistry?.( registry );
-		// With the `trafficInsights` feature, the panel shows the insight
-		// generated from the benchmarking response, here with the sentences
-		// of the design.
+		// The panel shows the insight generated from the benchmarking
+		// response, here with the sentences of the design.
 		provideBenchmarkingInsight(
 			registry,
 			getTypicalTrafficDateRange( registry ),
@@ -424,7 +423,7 @@ TypicalTrafficWithInsights.args = {
 	},
 };
 TypicalTrafficWithInsights.parameters = {
-	features: [ 'typicalTraffic', 'trafficInsights' ],
+	features: [ 'typicalTraffic' ],
 };
 TypicalTrafficWithInsights.scenario = {
 	readySelector: '[id^="googlesitekit-chart-"] svg',
@@ -529,7 +528,7 @@ export const TypicalTrafficLowTraffic = Template.bind(
 	{}
 ) as Story< TrafficOverviewWidgetStoryProps >;
 TypicalTrafficLowTraffic.storyName =
-	'Typical Traffic, Low Traffic (typicalTraffic and trafficInsights enabled)';
+	'Typical Traffic, Low Traffic (typicalTraffic enabled)';
 TypicalTrafficLowTraffic.args = {
 	setupRegistry: ( registry: WPDataRegistry ) => {
 		typicalTrafficSetup( registry );
@@ -566,7 +565,7 @@ TypicalTrafficLowTraffic.args = {
 	},
 };
 TypicalTrafficLowTraffic.parameters = {
-	features: [ 'typicalTraffic', 'trafficInsights' ],
+	features: [ 'typicalTraffic' ],
 };
 TypicalTrafficLowTraffic.scenario = {
 	readySelector: '[id^="googlesitekit-chart-"] svg',
