@@ -85,6 +85,34 @@ class Response_BuilderTest extends TestCase {
 	 */
 	private $refused_batch_call = 0;
 
+	/**
+	 * The HTTP status the fake Analytics API refuses the call of
+	 * `$refused_batch_call` with, such as `403`.
+	 *
+	 * @var int
+	 */
+	private $refused_batch_status = 403;
+
+	/**
+	 * The dimensions of a report the fake Analytics API refuses: it refuses
+	 * every `batchRunReports` call that has a report with exactly these
+	 * dimensions, with the `400` status of an invalid request, as Analytics
+	 * refuses a whole call for one report it can't run. Empty when it refuses
+	 * none.
+	 *
+	 * @var array
+	 */
+	private $refused_report_dimensions = array();
+
+	/**
+	 * The `batchRunReports` call the fake Analytics API answers with one report
+	 * fewer than it asked for, such as `1` for the first call, or `0` when it
+	 * answers every call in full.
+	 *
+	 * @var int
+	 */
+	private $short_batch_call = 0;
+
 	public function set_up() {
 		parent::set_up();
 
@@ -114,29 +142,21 @@ class Response_BuilderTest extends TestCase {
 				$batch_request          = json_decode( (string) $request->getBody(), true );
 				$this->batch_requests[] = $batch_request;
 
+				$report_dimensions = array_map(
+					fn( $report_request ) => array_column( $report_request['dimensions'], 'name' ),
+					$batch_request['requests']
+				);
+
 				if ( count( $this->batch_requests ) === $this->refused_batch_call ) {
-					return new FulfilledPromise(
-						new Response(
-							403,
-							array(),
-							wp_json_encode(
-								array(
-									'error' => array(
-										'code'    => 403,
-										'message' => 'User does not have sufficient permissions for this property.',
-										'errors'  => array(
-											array(
-												'message' => 'User does not have sufficient permissions for this property.',
-												'domain'  => 'global',
-												'reason'  => 'forbidden',
-											),
-										),
-										'status'  => 'PERMISSION_DENIED',
-									),
-								)
-							)
-						)
-					);
+					return new FulfilledPromise( $this->create_error_response( $this->refused_batch_status ) );
+				}
+
+				if ( in_array( $this->refused_report_dimensions, $report_dimensions, true ) ) {
+					return new FulfilledPromise( $this->create_error_response( 400 ) );
+				}
+
+				if ( count( $this->batch_requests ) === $this->short_batch_call ) {
+					$batch_request['requests'] = array_slice( $batch_request['requests'], 0, -1 );
 				}
 
 				return new FulfilledPromise( $this->create_analytics_batch_response( $batch_request ) );
@@ -148,14 +168,57 @@ class Response_BuilderTest extends TestCase {
 	}
 
 	/**
+	 * Builds the response the fake Analytics API refuses a call with.
+	 *
+	 * A refusal for exhausted quota has no `errors`, as Analytics sends it,
+	 * so the Google client doesn't retry it, and neither a `403` nor a `504`
+	 * is a status the client retries.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param int $status The HTTP status, one of `400`, `403`, `429` and `504`.
+	 * @return Response The response.
+	 */
+	private function create_error_response( $status ) {
+		$errors = array(
+			400 => array( 'Invalid argument.', 'INVALID_ARGUMENT', 'badRequest' ),
+			403 => array( 'User does not have sufficient permissions for this property.', 'PERMISSION_DENIED', 'forbidden' ),
+			429 => array( 'Exhausted property tokens per hour for this property.', 'RESOURCE_EXHAUSTED', '' ),
+			504 => array( 'The request timed out.', 'DEADLINE_EXCEEDED', 'backendError' ),
+		);
+
+		list( $message, $error_status, $reason ) = $errors[ $status ];
+
+		$error = array(
+			'code'    => $status,
+			'message' => $message,
+			'status'  => $error_status,
+		);
+
+		if ( '' !== $reason ) {
+			$error['errors'] = array(
+				array(
+					'message' => $message,
+					'domain'  => 'global',
+					'reason'  => $reason,
+				),
+			);
+		}
+
+		return new Response( $status, array(), wp_json_encode( array( 'error' => $error ) ) );
+	}
+
+	/**
 	 * Builds the report the fake Analytics API returns for one report request,
 	 * from the rows in `$report_rows` for the report's dimensions.
 	 *
 	 * The rows are keyed by the report's dimensions joined by commas, such as
-	 * `self::CHANNEL_PAGES`.
+	 * `self::CHANNEL_PAGES`. A report filtered on a list of page paths gets
+	 * only the rows of those paths, as Analytics returns them.
 	 *
 	 * @since 1.190.0
 	 * @since 1.194.0 Keys the rows by every dimension of the report.
+	 * @since n.e.x.t Keeps only the rows of the page paths a report is filtered on.
 	 *
 	 * @param array $report_request The report request, as the batch call sent it.
 	 * @return array The report, in the shape Analytics returns it.
@@ -163,6 +226,17 @@ class Response_BuilderTest extends TestCase {
 	private function build_report( array $report_request ) {
 		$dimension_names = array_column( $report_request['dimensions'], 'name' );
 		$rows_key        = implode( ',', $dimension_names );
+		$report_rows     = $this->report_rows[ $rows_key ] ?? array();
+		$page_paths      = $this->get_filtered_page_paths( $report_request );
+
+		if ( null !== $page_paths ) {
+			$report_rows = array_values(
+				array_filter(
+					$report_rows,
+					fn( $row ) => in_array( $row[ array_search( 'pagePath', $dimension_names, true ) ], $page_paths, true )
+				)
+			);
+		}
 
 		// Analytics adds a `dateRange` dimension to a report with two periods.
 		if ( count( $report_request['dateRanges'] ) > 1 ) {
@@ -194,7 +268,7 @@ class Response_BuilderTest extends TestCase {
 					array( 'value' => (string) $row[ count( $row ) - 1 ] ),
 				),
 			),
-			$this->report_rows[ $rows_key ] ?? array()
+			$report_rows
 		);
 
 		// Analytics omits the `rows` key from a report with no rows.
@@ -203,6 +277,100 @@ class Response_BuilderTest extends TestCase {
 		}
 
 		return $report;
+	}
+
+	/**
+	 * Gets the page paths a report request is filtered on.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param array $report_request The report request, as the batch call sent it.
+	 * @return string[]|null The paths of the report's `inListFilter` on `pagePath`, or null when it has none.
+	 */
+	private function get_filtered_page_paths( array $report_request ) {
+		return $this->get_report_filters( $report_request )['pagePath']['inListFilter']['values'] ?? null;
+	}
+
+	/**
+	 * Gets the dimension filters of a report request.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param array $report_request The report request, as the batch call sent it.
+	 * @return array The filters, keyed by the dimension each is on.
+	 */
+	private function get_report_filters( array $report_request ) {
+		$expressions = $report_request['dimensionFilter']['andGroup']['expressions'] ?? array();
+
+		return array_column( array_column( $expressions, 'filter' ), null, 'fieldName' );
+	}
+
+	/**
+	 * Gets the reports of the posts' visits, the reports filtered on a list of
+	 * page paths, of each batch call.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return array List of batch calls, each a list of its reports of the posts' visits, each with the `paths` it asks for and its row `limit`.
+	 */
+	private function get_post_visits_reports() {
+		return array_map(
+			fn( $batch_request ) => array_values(
+				array_filter(
+					array_map(
+						fn( $report_request ) => null === $this->get_filtered_page_paths( $report_request ) ? null : array(
+							'paths' => $this->get_filtered_page_paths( $report_request ),
+							'limit' => (int) $report_request['limit'],
+						),
+						$batch_request['requests']
+					)
+				)
+			),
+			$this->batch_requests
+		);
+	}
+
+	/**
+	 * Adds published posts to the site in one query, which is much faster than
+	 * creating them one by one when a test needs thousands of them.
+	 *
+	 * Each post is named `{$slug_prefix}-{n}`, counting from 1, and they share
+	 * the time they were published at, so they are listed in the order of
+	 * their IDs.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param int    $count       The number of posts.
+	 * @param string $slug_prefix The start of each post's slug, such as `post`.
+	 * @param string $post_date   The time the posts were published, in the site's time zone, as `YYYY-MM-DD HH:MM:SS`.
+	 * @return string[] The path of each post, in the order they were added, such as `/post-1/`.
+	 */
+	private function insert_published_posts( $count, $slug_prefix, $post_date ) {
+		global $wpdb;
+
+		$post_date_gmt = get_gmt_from_date( $post_date );
+		$rows          = array();
+		$paths         = array();
+
+		for ( $index = 1; $index <= $count; $index++ ) {
+			$slug    = "{$slug_prefix}-{$index}";
+			$rows[]  = $wpdb->prepare(
+				"(%d, %s, %s, '', %s, '', 'publish', %s, %s, %s, '', '', '', 'post')",
+				1,
+				$post_date,
+				$post_date_gmt,
+				ucfirst( str_replace( '-', ' ', $slug ) ),
+				$slug,
+				$post_date,
+				$post_date_gmt
+			);
+			$paths[] = "/{$slug}/";
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- Each row is prepared above.
+		$wpdb->query( "INSERT INTO {$wpdb->posts} (post_author, post_date, post_date_gmt, post_content, post_title, post_excerpt, post_status, post_name, post_modified, post_modified_gmt, to_ping, pinged, post_content_filtered, post_type) VALUES " . implode( ', ', $rows ) );
+
+		return $paths;
 	}
 
 	/**
@@ -458,17 +626,224 @@ class Response_BuilderTest extends TestCase {
 		$this->assertCount( 1, $this->batch_requests, 'The `build()` method should not make the second batch call after the first one fails.' );
 	}
 
-	public function test_build__returns_the_error_of_the_second_batch_call() {
-		$this->custom_dimensions_data_available->set_data_available( 'googlesitekit_post_date' );
-		$this->custom_dimensions_data_available->set_data_available( 'googlesitekit_post_categories' );
-
-		$this->refused_batch_call = 2;
+	public function test_build__returns_an_error_when_the_first_batch_call_returns_fewer_reports_than_it_asked_for() {
+		$this->short_batch_call = 1;
 
 		$response = $this->builder->build( '2026-08-19', '2026-09-15' );
 
-		$this->assertWPError( $response, 'The `build()` method should return an error when the second batch call fails.' );
-		$this->assertSame( 403, $response->get_error_code(), 'The error should have the `403` code the Analytics 4 module returned for the failed second batch call.' );
-		$this->assertCount( 2, $this->batch_requests, 'The `build()` method should make the second batch call after the first one succeeds.' );
+		$this->assertWPError( $response, 'The `build()` method should return an error, rather than fail, when the first batch call returns fewer reports than it asked for.' );
+		$this->assertSame( 'missing_batch_report', $response->get_error_code(), 'The error should say that a report of the batch call is missing.' );
+		$this->assertSame( array( 'status' => 500 ), $response->get_error_data(), 'The error should have the status 500.' );
+		$this->assertCount( 1, $this->batch_requests, 'The `build()` method should not make the second batch call after the first one returns too few reports.' );
+	}
+
+	public function test_build__returns_the_response_without_the_content_report_when_its_call_returns_no_report() {
+		$this->custom_dimensions_data_available->set_data_available( 'googlesitekit_post_date' );
+		$this->provide_reports_for_every_dimension();
+
+		$this->short_batch_call = 2;
+
+		$contextual_data = array();
+
+		add_filter(
+			'googlesitekit_benchmarking_contextual_data',
+			function ( $rows ) use ( &$contextual_data ) {
+				$contextual_data = $rows;
+
+				return $rows;
+			}
+		);
+
+		$response = $this->builder->build( '2026-08-19', '2026-09-15' );
+
+		$this->assertNotWPError( $response, 'The `build()` method should return the response when the call of the content report returns no report.' );
+		$this->assertCount( 28, $response['dailyTraffic'], 'The response should have the daily traffic of the first call.' );
+		$this->assertEmpty( isset( $contextual_data['content'] ) ? $contextual_data['content'] : array(), 'The content report should have no rows when its call returns no report.' );
+	}
+
+	public function test_build__returns_the_response_without_the_content_report_when_its_call_fails() {
+		$this->custom_dimensions_data_available->set_data_available( 'googlesitekit_post_date' );
+		$this->provide_reports_for_every_dimension();
+
+		$this->refused_batch_call = 2;
+
+		$contextual_data = array();
+
+		add_filter(
+			'googlesitekit_benchmarking_contextual_data',
+			function ( $rows ) use ( &$contextual_data ) {
+				$contextual_data = $rows;
+
+				return $rows;
+			}
+		);
+
+		$response = $this->builder->build( '2026-08-19', '2026-09-15' );
+
+		$this->assertNotWPError( $response, 'The `build()` method should return the response when the call of the content report fails.' );
+		$this->assertCount( 28, $response['dailyTraffic'], 'The response should have the daily traffic of the first call.' );
+		$this->assertNotEmpty( $contextual_data['channelBreakdowns'], 'The rows of the first call should be kept.' );
+		$this->assertEmpty( isset( $contextual_data['content'] ) ? $contextual_data['content'] : array(), 'The content report should have no rows when its call fails.' );
+	}
+
+	public function test_build__returns_the_response_without_the_visits_of_the_posts_when_their_report_fails() {
+		$this->set_permalink_structure( '/%postname%/' );
+
+		$this->create_published_post( 'garlic', '2026-09-01 08:00:00' );
+
+		$this->refused_report_dimensions = array( 'pagePath' );
+
+		$response = $this->builder->build( '2026-08-19', '2026-09-15' );
+
+		$this->assertNotWPError( $response, 'The `build()` method should return the response when the report of the posts\' visits fails.' );
+		$this->assertSame( array( '2026-09-01' ), array_column( $response['contentMarkers'], 'date' ), '`contentMarkers` should still mark the posts, without their visits.' );
+	}
+
+	public function test_build__keeps_the_content_report_when_the_report_of_the_posts_visits_in_the_same_call_fails() {
+		$this->set_permalink_structure( '/%postname%/' );
+		$this->custom_dimensions_data_available->set_data_available( 'googlesitekit_post_date' );
+
+		$this->create_published_post( 'garlic', '2026-09-01 08:00:00' );
+
+		$this->report_rows = array(
+			self::CONTENT => array(
+				array( '/how-to-plant-garlic/', 'How to plant garlic', '20260901', 'date_range_0', 96 ),
+			),
+		);
+
+		$this->refused_report_dimensions = array( 'pagePath' );
+
+		$contextual_data = $this->get_contextual_data();
+
+		$this->assertSame(
+			array(
+				$this->get_first_call_dimensions(),
+				array(
+					array( 'pagePath', 'pageTitle', 'customEvent:googlesitekit_post_date' ),
+					array( 'pagePath' ),
+				),
+				array(
+					array( 'pagePath', 'pageTitle', 'customEvent:googlesitekit_post_date' ),
+				),
+				array(
+					array( 'pagePath' ),
+				),
+			),
+			$this->get_requested_dimensions(),
+			'After the call of the content report and the report of the posts\' visits fails, the `build()` method should ask for each of them in a call of its own.'
+		);
+		$this->assertSame( array( '/how-to-plant-garlic/' ), array_column( $contextual_data['content'], 'url' ), 'The content report should keep its rows when only the report of the posts\' visits fails.' );
+	}
+
+	public function test_build__does_not_ask_again_for_the_one_report_of_a_failed_second_call() {
+		$this->custom_dimensions_data_available->set_data_available( 'googlesitekit_post_date' );
+
+		$this->refused_batch_call = 2;
+
+		$this->builder->build( '2026-08-19', '2026-09-15' );
+
+		$this->assertCount( 2, $this->batch_requests, 'The `build()` method should not ask again for the content report when it was the only report of the failed call.' );
+	}
+
+	/**
+	 * @dataProvider data_refusals_not_caused_by_one_report
+	 *
+	 * @param int $status The HTTP status Analytics refuses the second call with.
+	 */
+	public function test_build__does_not_ask_for_each_report_of_a_failed_second_call_again_unless_the_call_was_invalid( $status ) {
+		$this->set_permalink_structure( '/%postname%/' );
+		$this->custom_dimensions_data_available->set_data_available( 'googlesitekit_post_date' );
+
+		$this->create_published_post( 'garlic', '2026-09-01 08:00:00' );
+
+		$this->refused_batch_call   = 2;
+		$this->refused_batch_status = $status;
+
+		$response = $this->builder->build( '2026-08-19', '2026-09-15' );
+
+		$this->assertNotWPError( $response, 'The `build()` method should return the response when the second call fails.' );
+		$this->assertCount( 2, $this->batch_requests, 'The `build()` method should not ask for the content report and the report of the posts\' visits again, each in a call of its own, when Analytics refused the call for a reason other than an invalid report, since each of them would fail the same way.' );
+	}
+
+	public function data_refusals_not_caused_by_one_report() {
+		return array(
+			'no permission'    => array( 403 ),
+			'quota exhausted'  => array( 429 ),
+			'server timed out' => array( 504 ),
+		);
+	}
+
+	/**
+	 * @dataProvider data_post_counts
+	 *
+	 * @param int   $post_count     The number of posts published in the selected period.
+	 * @param bool  $with_content   Whether the property has the post date dimension, so the second call has the content report.
+	 * @param int[] $expected_sizes The number of paths each report of the posts' visits should ask for.
+	 */
+	public function test_build__spreads_the_paths_of_many_posts_over_the_free_reports_of_the_second_call( $post_count, $with_content, array $expected_sizes ) {
+		$this->set_permalink_structure( '/%postname%/' );
+
+		if ( $with_content ) {
+			$this->custom_dimensions_data_available->set_data_available( 'googlesitekit_post_date' );
+		}
+
+		$paths = $this->insert_published_posts( $post_count, 'post', '2026-09-01 10:00:00' );
+
+		$this->builder->build( '2026-08-19', '2026-09-15' );
+
+		$this->assertSame(
+			array(
+				$this->get_first_call_dimensions(),
+				array_merge(
+					$with_content ? array( array( 'pagePath', 'pageTitle', 'customEvent:googlesitekit_post_date' ) ) : array(),
+					array_fill( 0, count( $expected_sizes ), array( 'pagePath' ) )
+				),
+			),
+			$this->get_requested_dimensions(),
+			'The `build()` method should ask for the visits of the posts in the second call, alongside the content report when the property has the post date dimension.'
+		);
+
+		$post_visits_reports = $this->get_post_visits_reports()[1];
+
+		$this->assertSame( $expected_sizes, array_map( fn( $report ) => count( $report['paths'] ), $post_visits_reports ), 'The paths of the posts should be spread over the reports of the posts\' visits as evenly as they go.' );
+		$this->assertSame( $paths, array_merge( ...array_column( $post_visits_reports, 'paths' ) ), 'The reports of the posts\' visits should ask for the path of every post once, in the order the posts were published.' );
+		$this->assertSame( $expected_sizes, array_column( $post_visits_reports, 'limit' ), 'Each report of the posts\' visits should have room for a row of each of its paths.' );
+	}
+
+	public function data_post_counts() {
+		return array(
+			'500 posts in one report'     => array( 500, false, array( 500 ) ),
+			'501 posts in two reports'    => array( 501, false, array( 251, 250 ) ),
+			'5,000 posts in five reports' => array( 5000, false, array( 1000, 1000, 1000, 1000, 1000 ) ),
+			'5,000 posts in four reports beside the content' => array( 5000, true, array( 1250, 1250, 1250, 1250 ) ),
+		);
+	}
+
+	public function test_build__names_the_posts_with_the_most_visits_from_every_report_of_the_posts_visits() {
+		$this->set_permalink_structure( '/%postname%/' );
+
+		// 501 posts take two reports: the earliest post is in the first, and
+		// the latest one in the second.
+		$this->create_published_post( 'garlic', '2026-09-01 08:00:00' );
+		$this->insert_published_posts( 499, 'filler', '2026-09-01 10:00:00' );
+		$this->create_published_post( 'onions', '2026-09-01 23:00:00' );
+
+		$this->report_rows = array(
+			'pagePath' => array(
+				array( '/onions/', 96 ),
+				array( '/garlic/', 40 ),
+			),
+		);
+
+		$response = $this->builder->build( '2026-08-19', '2026-09-15' );
+
+		$this->assertCount( 2, $this->get_post_visits_reports()[1], 'The `build()` method should ask for the visits of the 501 posts in two reports.' );
+		$this->assertSame( 501, $response['contentMarkers'][0]['postCount'], 'The marker should count every post of its day.' );
+		$this->assertSame(
+			array( 'Onions', 'Garlic', 'Filler 1' ),
+			array_column( $response['contentMarkers'][0]['posts'], 'title' ),
+			'The marker should name the posts with the most visits from both reports, then the earliest post without visits.'
+		);
 	}
 
 	public function test_build__asks_for_six_reports_in_two_calls_when_the_post_date_has_data() {
