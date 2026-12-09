@@ -36,7 +36,7 @@ class Measurement_Protocol_Settings extends Setting {
 	public function get() {
 		$option = parent::get();
 
-		// A value with no `source` reads as not stored, so `Sync_Measurement_Protocol_Secret` stores the secret again as `adopted`.
+		// Site Kit stores a secret only with the `serverSideEvents` feature flag on, so only test sites can have one with no `source`. It reads as not stored until Site Kit stores the secret again.
 		if ( ! $this->is_valid_value( $option ) ) {
 			return $this->get_default();
 		}
