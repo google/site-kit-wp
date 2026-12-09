@@ -83,7 +83,7 @@ export interface TypicalTrafficChartProps {
 	dailyTraffic?: BenchmarkingDailyTrafficRow[];
 	/** Whether the daily traffic has arrived. */
 	loaded?: boolean;
-	/** Whether the panel shows its gathering-data state: while the Analytics property is gathering data, or Analytics has no data for it yet. There are no visits to plot then, so once the daily traffic has arrived, the chart leaves its place empty, as tall as the chart and its legend. */
+	/** Whether the panel shows its gathering-data state, while the Analytics property is gathering data. There are no visits to plot then, so once the daily traffic has arrived, the chart leaves its place empty, as tall as the chart and its legend. */
 	gatheringData?: boolean;
 	/** The groups of days of the selected range that posts were published on, each with the day its dot sits on, its post count and the posts with the most visits. The chart marks each group with a dot on the line, whose tooltip names the posts. A group with more than one post has a bigger dot, with its post count on it. */
 	publishedPosts?: PublishedPostsGroup[];
