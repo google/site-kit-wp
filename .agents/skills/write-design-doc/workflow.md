@@ -91,12 +91,13 @@ There are two approaches to drafting the doc:
 
 - **Full draft**: A1 writes each section at full depth, and A2 refines it.
 - **Decisions first**: A1 opens each section with its decisions and adds only a few sentences
-  or a table, and the traceability table, leaving out reference material. A2 then adds detail
-  only where a reviewer would be left with a question, or where the user asks for it.
+  or a table, along with the traceability table, leaving out reference material. A2 then adds
+  detail only where a reviewer would be left with a question, or where the user asks for it.
 
-The feature introduction records which one the feature uses. If neither it nor the request
-says, ask the user before A1, or before writing the doc in one pass, and add their answer to
-the introduction. Later stages follow the recorded approach without asking again.
+The feature introduction records which approach the feature uses. If it is not specified in
+either the introduction or the request, ask the user before A1 (or before writing the doc in
+one pass) and add their answer to the introduction. Later stages follow the recorded approach
+without asking again.
 
 ## Managing the workspace history
 
