@@ -29,9 +29,10 @@ import { Fragment } from '@wordpress/element';
 /**
  * Internal dependencies
  */
-import { Select, useSelect } from 'googlesitekit-data';
+import { Select, useInViewSelect, useSelect } from 'googlesitekit-data';
 import ReportError from '@/js/components/ReportError';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
+import useCanViewSharedModule from '@/js/hooks/useCanViewSharedModule';
 import { useFeature } from '@/js/hooks/useFeature';
 import TypicalTrafficBreakdown from '@/js/modules/analytics-4/components/traffic-overview/breakdown/TypicalTrafficBreakdown';
 import TypicalTrafficChart from '@/js/modules/analytics-4/components/traffic-overview/charts/TypicalTrafficChart';
@@ -45,7 +46,6 @@ import KeyFactors from '@/js/modules/analytics-4/components/traffic-overview/fac
 import { useBenchmarkingInsight } from '@/js/modules/analytics-4/components/traffic-overview/hooks/useBenchmarkingInsight';
 import { useKeyFactorsVisibility } from '@/js/modules/analytics-4/components/traffic-overview/hooks/useKeyFactorsVisibility';
 import { useTypicalTrafficDateRange } from '@/js/modules/analytics-4/components/traffic-overview/hooks/useTypicalTrafficDateRange';
-import { useTypicalTrafficGatheringData } from '@/js/modules/analytics-4/components/traffic-overview/hooks/useTypicalTrafficGatheringData';
 import { useTypicalTrafficOverviewReports } from '@/js/modules/analytics-4/components/traffic-overview/hooks/useTypicalTrafficOverviewReports';
 import {
 	getPublishedPosts,
@@ -53,6 +53,7 @@ import {
 	getTypicalTrafficAvailability,
 } from '@/js/modules/analytics-4/components/traffic-overview/utils';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
+import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 
 const TypicalTrafficOverviewPanel: FC = () => {
 	const {
@@ -71,7 +72,16 @@ const TypicalTrafficOverviewPanel: FC = () => {
 	// recorded traffic shows the panel's zero-data state, as the other widgets
 	// show theirs: no visits in the figures and the chart, and no data in the
 	// breakdown.
-	const isGatheringData = useTypicalTrafficGatheringData();
+	const canViewSharedAnalytics4 = useCanViewSharedModule(
+		MODULE_SLUG_ANALYTICS_4
+	);
+	const isGatheringData = useInViewSelect< boolean | undefined >(
+		( select: Select ) =>
+			canViewSharedAnalytics4
+				? select( MODULES_ANALYTICS_4 ).isGatheringData()
+				: undefined,
+		[ canViewSharedAnalytics4 ]
+	);
 
 	// Without recorded traffic, the panel also leaves out the key factors, the
 	// notice, the published posts and the insight, since the response has
