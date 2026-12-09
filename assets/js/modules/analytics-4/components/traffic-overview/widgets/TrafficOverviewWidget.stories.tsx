@@ -599,21 +599,46 @@ TypicalTrafficGatheringData.scenario = {
 /**
  * Analytics has no data for the property yet, though the property is past the
  * days `isGatheringData()` waits for: the benchmarking response finds no day
- * with recorded traffic. The panel shows the same gathering-data state as
- * `TypicalTrafficGatheringData`, so this story sets no `scenario` and runs no
- * visual check of its own.
+ * with recorded traffic, and the reports have no visitors. The panel shows its
+ * zero-data state, as the other widgets do: no visits in the figures and a
+ * line at zero in the chart, no data in each breakdown column, and no notice
+ * or key factors.
  */
-export const TypicalTrafficNoRecordedTraffic = Template.bind(
+export const TypicalTrafficZeroData = Template.bind(
 	{}
 ) as Story< TrafficOverviewWidgetStoryProps >;
-TypicalTrafficNoRecordedTraffic.storyName =
-	'Typical Traffic, No Recorded Traffic (typicalTraffic enabled)';
-TypicalTrafficNoRecordedTraffic.args = {
+TypicalTrafficZeroData.storyName =
+	'Typical Traffic, Zero Data (typicalTraffic enabled)';
+TypicalTrafficZeroData.args = {
 	setupRegistry: ( registry: WPDataRegistry ) => {
 		typicalTrafficSetup( registry );
-		provideTypicalTrafficOverviewReports( registry );
 
-		const { startDate, endDate } = getTypicalTrafficDateRange( registry );
+		const { startDate, endDate, compareStartDate, compareEndDate } =
+			getTypicalTrafficDateRange( registry );
+
+		// The unique visitors come from the totals report.
+		registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetReport(
+			{
+				totals: [
+					{ metricValues: [ { value: '0' } ] },
+					{ metricValues: [ { value: '0' } ] },
+				],
+			},
+			{
+				options: getTotalsReportArgs( {
+					startDate,
+					endDate,
+					compareStartDate,
+					compareEndDate,
+				} ),
+			}
+		);
+		provideTypicalTrafficBreakdownReports( registry, {
+			channels: [],
+			locations: [],
+			devices: [],
+		} );
+
 		const response = createBenchmarkingResponse( startDate, endDate );
 
 		provideBenchmarkingResponse( registry, {
@@ -632,8 +657,12 @@ TypicalTrafficNoRecordedTraffic.args = {
 		} );
 	},
 };
-TypicalTrafficNoRecordedTraffic.parameters = {
+TypicalTrafficZeroData.parameters = {
 	features: [ 'typicalTraffic' ],
+};
+TypicalTrafficZeroData.scenario = {
+	readySelector: '[id^="googlesitekit-chart-"] svg',
+	viewport: 'large',
 };
 
 /**
