@@ -71,6 +71,10 @@ stages, one request per stage. Every stage is optional.
 | A4. Work estimates                            | `design-doc.md`               |
 | A5. Refine the whole doc                      | `design-doc.md`               |
 
+The overview and detailed design can be drafted in one of two ways: a full draft that A2 then
+tightens, or a decisions-first draft that A2 fleshes out where needed. The agent asks which one
+you want before writing the first draft, and records your answer in the feature introduction.
+
 To have a stage written again from scratch rather than edited, ask for a fresh version. The
 agent then won't read the old draft, so the new one doesn't repeat its mistakes.
 
