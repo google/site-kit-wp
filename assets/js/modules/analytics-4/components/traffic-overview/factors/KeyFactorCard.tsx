@@ -19,7 +19,6 @@
 /**
  * External dependencies
  */
-import classnames from 'classnames';
 import { FC, MouseEvent } from 'react';
 
 /**
@@ -193,15 +192,9 @@ const KeyFactorCard: FC< KeyFactorCardProps > = ( {
 
 	return (
 		<section
-			className={ classnames(
-				'googlesitekit-traffic-overview__key-factor',
-				{
-					// A card with nothing under its title has no connector
-					// running down to the attributes.
-					'googlesitekit-traffic-overview__key-factor--without-details':
-						! hasDetails,
-				}
-			) }
+			// Every card keeps its rail, with or without attributes, since the
+			// rail is what sets the card apart from the one beside it.
+			className="googlesitekit-traffic-overview__key-factor"
 			aria-labelledby={ titleID }
 		>
 			<div className="googlesitekit-traffic-overview__key-factor-header">
