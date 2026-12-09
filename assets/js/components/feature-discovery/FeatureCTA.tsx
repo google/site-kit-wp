@@ -130,17 +130,13 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 		try {
 			setIsStartingSetup( true );
 
-			// Awaited, because a setup or a resume can navigate away at once,
-			// which would cancel a request that is still in flight.
-			await triggerSurvey(
-				isFeatureInProgress
-					? getFeatureResumeSurveyTriggerID( slug )
-					: getFeatureSetupSurveyTriggerID( slug )
-			);
-
+			// The survey trigger is awaited, because a setup or a resume can navigate
+			// away at once, which would cancel a request that is still in flight.
 			if ( isFeatureInProgress ) {
+				await triggerSurvey( getFeatureResumeSurveyTriggerID( slug ) );
 				await resumeSetup( slug );
 			} else {
+				await triggerSurvey( getFeatureSetupSurveyTriggerID( slug ) );
 				await setupFeature( slug );
 			}
 		} finally {
