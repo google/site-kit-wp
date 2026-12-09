@@ -953,6 +953,62 @@ describe( 'FeatureCTA', () => {
 			expect( activate ).not.toHaveBeenCalled();
 		} );
 
+		it( 'should wait for the resume survey trigger to finish before navigating away', async () => {
+			let respond: ( () => void ) | undefined;
+			fetchMock.post(
+				surveyTriggerEndpoint,
+				new Promise( ( resolve ) => {
+					respond = () => resolve( { body: {} } );
+				} )
+			);
+
+			provideFeatures( registry, [
+				{
+					slug: 'test-feature',
+					setup: {
+						type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+						activate: jest.fn().mockResolvedValue( {} ),
+						isEnabled: () => false,
+						isInProgress: () => true,
+						getResumeURL: () => resumeURL,
+					},
+				},
+			] );
+
+			const { getByRole } = render(
+				<FeatureCTA
+					gaEventCategory="test_category"
+					slug="test-feature"
+				/>,
+				{ registry }
+			);
+
+			fireEvent.click(
+				getByRole( 'button', { name: 'Complete setup' } )
+			);
+
+			await waitFor( () =>
+				expect( fetchMock ).toHaveFetched( surveyTriggerEndpoint, {
+					body: {
+						data: {
+							triggerID: 'setup:feature_resume_test-feature',
+						},
+					},
+				} )
+			);
+
+			// The trigger request has not finished, so the page must not change.
+			expect( global.location.assign ).not.toHaveBeenCalled();
+
+			respond?.();
+
+			await waitFor( () =>
+				expect( global.location.assign ).toHaveBeenCalledWith(
+					resumeURL
+				)
+			);
+		} );
+
 		it( 'should keep the setup survey trigger and setupFeature for a feature that is not in progress', async () => {
 			fetchMock.post( surveyTriggerEndpoint, { body: {} } );
 

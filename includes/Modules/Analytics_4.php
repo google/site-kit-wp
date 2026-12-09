@@ -554,7 +554,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 			}
 		);
 
-		// Check if the property ID has changed and reset applicable settings to null.
+		// Reset settings that don't belong to the property or measurement ID being saved.
 		//
 		// This is not done using the `get_settings()->merge` method because
 		// `Module_Settings::merge` doesn't support setting a value to `null`.
@@ -565,12 +565,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 					$new_value['availableCustomDimensions'] = null;
 				}
 
-				// Force the next Google tag sync to run, so its destination IDs are refreshed for the new measurement ID.
-				if ( $new_value['measurementID'] !== $old_value['measurementID'] ) {
-					$new_value['googleTagLastSyncedAtMs'] = 0;
-				}
-
-				return $new_value;
+				return $this->reset_stale_google_tag_settings( $new_value, $old_value );
 			},
 			10,
 			2
@@ -1723,6 +1718,31 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 		}
 
 		$settings->merge( $google_tag_settings );
+	}
+
+	/**
+	 * Resets Google tag settings that don't belong to the measurement ID being saved.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param array $new_value New settings being saved.
+	 * @param array $old_value Previously saved settings.
+	 * @return array Settings to save.
+	 */
+	private function reset_stale_google_tag_settings( array $new_value, array $old_value ) {
+		// The Google tag is looked up by the measurement ID as one of its destinations, so a list
+		// without the measurement ID belongs to another Google tag, e.g. the previous one when the
+		// lookup failed and the dashboard sync fetched the destinations of the saved container.
+		if ( ! in_array( $new_value['measurementID'], (array) ( $new_value['googleTagContainerDestinationIDs'] ?? null ), true ) ) {
+			$new_value['googleTagContainerDestinationIDs'] = null;
+		}
+
+		if ( $new_value['measurementID'] !== $old_value['measurementID'] ) {
+			// Force the next Google tag sync to run, so its destination IDs are refreshed for the new measurement ID.
+			$new_value['googleTagLastSyncedAtMs'] = 0;
+		}
+
+		return $new_value;
 	}
 
 	/**
