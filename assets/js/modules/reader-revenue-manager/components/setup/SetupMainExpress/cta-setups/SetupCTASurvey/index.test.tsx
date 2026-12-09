@@ -1118,7 +1118,7 @@ describe( 'SetupCTASurvey', () => {
 				);
 		}
 
-		it( 'saves the step under survey:new when the URL has no ctaID', async () => {
+		it( 'should save the step under survey:new when the URL has no ctaID', async () => {
 			global.location.href =
 				'http://example.com/?cta=survey&step=terms-of-service';
 
@@ -1133,7 +1133,7 @@ describe( 'SetupCTASurvey', () => {
 			} );
 		} );
 
-		it( 'saves the step under survey:<ctaID> when the URL has a ctaID', async () => {
+		it( 'should save the step under survey:<ctaID> when the URL has a ctaID', async () => {
 			global.location.href = `http://example.com/?cta=survey&ctaID=${ CTA_ID }&step=survey-cta`;
 
 			fetchMock.getOnce( ctaEndpoint, {

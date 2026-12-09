@@ -44,12 +44,12 @@ export interface ProgressUpdate {
  *
  * @since n.e.x.t
  *
- * @param {Object}              what               The arguments.
- * @param {string}              what.ctaType       The CTA type being set up.
- * @param {EXPRESS_SETUP_STEPS} what.stepSlug      The step that begins.
- * @param {string|undefined}    what.ctaID         The current `ctaID`, if any.
- * @param {string|undefined}    what.previousCTAID The `ctaID` last saved under, if any.
- * @param {number}              what.now           The current Unix timestamp in seconds.
+ * @param {Object}              args               The arguments.
+ * @param {string}              args.ctaType       The CTA type being set up.
+ * @param {EXPRESS_SETUP_STEPS} args.stepSlug      The step that begins.
+ * @param {string|undefined}    args.ctaID         The current `ctaID`, if any.
+ * @param {string|undefined}    args.previousCTAID The `ctaID` last saved under, if any.
+ * @param {number}              args.now           The current Unix timestamp in seconds.
  * @return {Object} The update to save.
  */
 export function getProgressUpdate( {
@@ -59,48 +59,37 @@ export function getProgressUpdate( {
 	previousCTAID,
 	now,
 }: ProgressUpdateArgs ): ProgressUpdate {
-	const newKey = `${ ctaType }:new`;
-	const key = ctaID ? `${ ctaType }:${ ctaID }` : newKey;
-	const previousKey = previousCTAID
-		? `${ ctaType }:${ previousCTAID }`
-		: undefined;
-	const wasAdded = ! previousCTAID && !! ctaID;
-	const wasRemoved = !! previousCTAID && ! ctaID;
+	function getKey( id?: string ) {
+		return `${ ctaType }:${ id || 'new' }`;
+	}
+
+	const currentKey = getKey( ctaID );
+	const lastSavedKey = getKey( previousCTAID );
+	const newCTAKey = getKey();
+
+	// Remove the entry saved before the `ctaID` changed.
+	const staleEntry =
+		lastSavedKey !== currentKey ? { [ lastSavedKey ]: null } : {};
 
 	if ( stepSlug === EXPRESS_SETUP_STEPS.SETUP_COMPLETE ) {
 		return {
 			lastActionedExpressSetups: {
-				[ newKey ]: null,
-				...( ctaID && { [ key ]: null } ),
+				...staleEntry,
+				[ newCTAKey ]: null,
+				[ currentKey ]: null,
 			},
-			...( ctaID && { completedExpressSetups: { [ key ]: now } } ),
+			...( ctaID && { completedExpressSetups: { [ currentKey ]: now } } ),
 		};
 	}
 
 	// The existing CTA screen ends the setup without completing it.
 	if ( stepSlug === EXPRESS_SETUP_STEPS.EXISTING_CTA ) {
 		return {
-			lastActionedExpressSetups: {
-				[ key ]: null,
-				...( wasRemoved && previousKey && { [ previousKey ]: null } ),
-			},
+			lastActionedExpressSetups: { ...staleEntry, [ currentKey ]: null },
 		};
 	}
 
-	if ( wasAdded ) {
-		return {
-			lastActionedExpressSetups: { [ newKey ]: null, [ key ]: now },
-		};
-	}
-
-	if ( wasRemoved && previousKey ) {
-		return {
-			lastActionedExpressSetups: {
-				[ previousKey ]: null,
-				[ newKey ]: now,
-			},
-		};
-	}
-
-	return { lastActionedExpressSetups: { [ key ]: now } };
+	return {
+		lastActionedExpressSetups: { ...staleEntry, [ currentKey ]: now },
+	};
 }
