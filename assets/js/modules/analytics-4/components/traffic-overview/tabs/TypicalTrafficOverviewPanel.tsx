@@ -67,11 +67,15 @@ const TypicalTrafficOverviewPanel: FC = () => {
 	} = useTypicalTrafficOverviewReports();
 
 	// The panel shows its gathering-data state while the property is gathering
-	// data, and also while Analytics has no data for it yet, as the
-	// benchmarking response says.
-	const isGatheringData =
-		useTypicalTrafficGatheringData( benchmarkingResponse );
+	// data, as the other widgets do. Once it has finished, a site without
+	// recorded traffic shows the panel's zero-data state, as the other widgets
+	// show theirs: no visits in the figures and the chart, and no data in the
+	// breakdown.
+	const isGatheringData = useTypicalTrafficGatheringData();
 
+	// Without recorded traffic, the panel also leaves out the key factors, the
+	// notice, the published posts and the insight, since the response has
+	// none of them and no day when they will show.
 	const { isShown: isKeyFactorsShown } =
 		useKeyFactorsVisibility( benchmarkingResponse );
 	const trafficInsightsEnabled = useFeature( 'trafficInsights' );

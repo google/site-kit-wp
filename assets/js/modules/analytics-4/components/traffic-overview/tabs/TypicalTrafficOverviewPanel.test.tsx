@@ -1305,17 +1305,33 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 			).not.toBeInTheDocument();
 		} );
 
-		it( 'should render the gathering-data state, with no notice or key factors and an empty chart, when the site has no recorded traffic, as for a property Analytics has no data for yet', async () => {
-			// The property is past the days `isGatheringData()` waits for, but
+		it( 'should render the zero-data state, with no notice or key factors, when the site has no recorded traffic once the property has finished gathering data, as the other widgets do', async () => {
+			// The property is past the days `isGatheringData()` waits for, and
 			// the benchmarking response finds no day with recorded traffic up
 			// to the end of the selected range.
+			const response = createResponse();
+
 			provideBenchmarkingResponse(
 				registry,
 				createResponse( {
+					visits: { current: 0, previous: 0 },
+					dailyTraffic: response.dailyTraffic.map( ( day ) => ( {
+						...day,
+						visits: 0,
+						expectedMin: null,
+						expectedMax: null,
+					} ) ),
 					availability: availabilityWithoutTraffic,
+					bandReferenceDays: null,
 					keyFactors: [],
+					contentMarkers: [],
 				} )
 			);
+			provideTypicalTrafficBreakdownReports( registry, {
+				channels: [],
+				locations: [],
+				devices: [],
+			} );
 
 			const {
 				container,
@@ -1327,9 +1343,19 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 
 			await waitForRegistry();
 
-			expect( getByText( 'Gathering data…' ) ).toBeInTheDocument();
+			expect( queryByText( 'Gathering data…' ) ).not.toBeInTheDocument();
 			expect(
-				getAllByText( 'We’re still collecting data' )
+				queryByText( 'We’re still collecting data' )
+			).not.toBeInTheDocument();
+			expect(
+				container.querySelector(
+					'.googlesitekit-traffic-overview__total-visits-figure'
+				)
+			).toHaveTextContent( '0' );
+			expect(
+				getAllByText(
+					'No data to display: your site hasn’t received any visitors yet'
+				)
 			).toHaveLength( 3 );
 			expect(
 				queryByText( /There isn’t enough traffic history/ )
@@ -1337,11 +1363,14 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 			expect(
 				container.querySelector( '.googlesitekit-notice' )
 			).not.toBeInTheDocument();
+			// The chart draws its line at zero, rather than keeping its place
+			// empty, and the key factors stay out.
 			expect( getSectionClassNames( container ) ).toEqual( [
 				'googlesitekit-traffic-overview__summary',
-				'googlesitekit-traffic-overview__chart googlesitekit-traffic-overview__chart--gathering-data',
+				'googlesitekit-traffic-overview__chart',
 				'googlesitekit-traffic-overview__breakdown',
 			] );
+			expect( getByText( 'Traffic over time' ) ).toBeInTheDocument();
 		} );
 
 		it( 'should ask for a date range that ends on or after the day of each part when the selected range ends in the past, whether the day has passed or not', async () => {
