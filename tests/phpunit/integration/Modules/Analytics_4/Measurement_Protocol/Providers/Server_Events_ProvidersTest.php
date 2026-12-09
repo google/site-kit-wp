@@ -55,11 +55,11 @@ class Server_Events_ProvidersTest extends TestCase {
 		$this->assertInstanceOf( Easy_Digital_Downloads::class, $active_providers['easy-digital-downloads'], 'The `easy-digital-downloads` provider should be an `Easy_Digital_Downloads` instance.' );
 	}
 
-	public function test_get_active_providers__sends_no_event_that_conversion_reporting_detects() {
+	public function test_providers__send_no_event_that_conversion_reporting_detects() {
 		$event_names = array();
 
-		foreach ( ( new Server_Events_Providers( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) ) )->get_active_providers() as $provider ) {
-			$event_names = array_merge( $event_names, $provider->get_event_names() );
+		foreach ( Server_Events_Providers::PROVIDERS as $provider_class ) {
+			$event_names = array_merge( $event_names, ( new $provider_class( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) ) )->get_event_names() );
 		}
 
 		$this->assertSame(
