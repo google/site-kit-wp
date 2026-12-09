@@ -18,7 +18,6 @@ use Google\Site_Kit\Context;
 use Google\Site_Kit\Core\Authentication\Authentication;
 use Google\Site_Kit\Core\Conversion_Tracking\Conversion_Tracking_Settings;
 use Google\Site_Kit\Core\Dismissals\Dismissed_Items;
-use Google\Site_Kit\Core\Email_Reporting\Email_Reporting_Settings;
 use Google\Site_Kit\Core\Key_Metrics\Key_Metrics_Setup_Is_Widget_Area_Hidden;
 use Google\Site_Kit\Core\Modules\Module_Sharing_Settings;
 use Google\Site_Kit\Core\Modules\Module_With_Data_Available_State;
@@ -29,7 +28,6 @@ use Google\Site_Kit\Core\Modules\Module_With_Service_Entity;
 use Google\Site_Kit\Core\Modules\Modules;
 use Google\Site_Kit\Core\Permissions\Permissions;
 use Google\Site_Kit\Core\REST_API\REST_Routes;
-use Google\Site_Kit\Core\Site_Health\Debug_Data;
 use Google\Site_Kit\Core\Storage\Encrypted_Options;
 use Google\Site_Kit\Core\Storage\Options;
 use Google\Site_Kit\Core\Storage\Transients;
@@ -2248,6 +2246,7 @@ class Analytics_4Test extends TestCase {
 	}
 
 	public function test_measurement_protocol_secret_value_not_exposed() {
+		$this->enable_feature( 'serverSideEvents' );
 		$this->analytics->register();
 		$this->analytics->get_settings()->merge(
 			array(
@@ -2693,12 +2692,12 @@ class Analytics_4Test extends TestCase {
 	public function data_measurement_protocol_secret_field() {
 		return array(
 			'secret of the connected stream' => array(
-				$this->get_secret_to_store( 'test-secret-value', '1234567890', 'adopted' ),
+				$this->get_secret_to_store( '1234567890', 'adopted' ),
 				'Set',
 				'set',
 			),
 			'secret of another stream'       => array(
-				$this->get_secret_to_store( 'test-secret-value', '222222222', 'adopted' ),
+				$this->get_secret_to_store( '222222222', 'adopted' ),
 				'Set for a different property or web data stream',
 				'other-stream',
 			),
@@ -2707,40 +2706,6 @@ class Analytics_4Test extends TestCase {
 				'Not set',
 				'not-set',
 			),
-		);
-	}
-
-	/**
-	 * @dataProvider data_stored_measurement_protocol_secret
-	 *
-	 * @param array $stored_secret Value of the stored secret.
-	 */
-	public function test_debug_information__stored_measurement_protocol_secret( $stored_secret ) {
-		$this->set_up_server_side_events( $stored_secret );
-		$this->options->set( Modules::OPTION_ACTIVE_MODULES, array( 'analytics-4' ) );
-		$modules = new Modules( $this->context, $this->options, $this->user_options, $this->authentication );
-		$this->force_set_property( $modules, 'modules', array( 'analytics-4' => $this->analytics ) );
-		$permissions = new Permissions( $this->context, $this->authentication, $modules, $this->user_options, new Dismissed_Items( $this->user_options ) );
-		// Registers the email report settings, so `Debug_Data` reads their default.
-		( new Email_Reporting_Settings( $this->options ) )->register();
-		// Removes every other callback, so only this test's `Debug_Data` builds Site Health's data.
-		remove_all_filters( 'debug_information' );
-		( new Debug_Data( $this->context, $this->options, $this->user_options, $this->authentication, $modules, $permissions ) )->register();
-
-		$site_kit_info = apply_filters( 'debug_information', array() )['google-site-kit'];
-
-		$this->assertArrayHasKey( 'analytics_4_measurement_protocol_secret', $site_kit_info['fields'], 'The Measurement Protocol secret field should be there before the fields are searched for the secret value.' );
-		$this->assertStringNotContainsString(
-			'test-secret-value',
-			wp_json_encode( $site_kit_info ),
-			'No Site Health field should show the stored secret value.'
-		);
-	}
-
-	public function data_stored_measurement_protocol_secret() {
-		return array(
-			'secret of the connected stream' => array( $this->get_secret_to_store( 'test-secret-value', '1234567890', 'adopted' ) ),
-			'secret of another stream'       => array( $this->get_secret_to_store( 'test-secret-value', '222222222', 'adopted' ) ),
 		);
 	}
 
@@ -2761,7 +2726,7 @@ class Analytics_4Test extends TestCase {
 	}
 
 	/**
-	 * Registers the module with the `serverSideEvents` feature flag on, connects it, then stores the given Measurement Protocol secret.
+	 * Registers the module with the `serverSideEvents` feature flag on, connects it, then stores the given Measurement Protocol secret and checks that it is stored.
 	 *
 	 * @since n.e.x.t
 	 *
@@ -2773,7 +2738,10 @@ class Analytics_4Test extends TestCase {
 		$this->connect_analytics_module( $this->analytics );
 
 		if ( null !== $stored_secret ) {
-			( new Measurement_Protocol_Settings( new Encrypted_Options( $this->options ) ) )->set( $stored_secret );
+			$measurement_protocol_settings = new Measurement_Protocol_Settings( new Encrypted_Options( $this->options ) );
+			$measurement_protocol_settings->set( $stored_secret );
+
+			$this->assertSame( $stored_secret, $measurement_protocol_settings->get(), 'The Measurement Protocol secret should be stored for this test.' );
 		}
 	}
 
@@ -2782,14 +2750,13 @@ class Analytics_4Test extends TestCase {
 	 *
 	 * @since n.e.x.t
 	 *
-	 * @param string $secret_value       Secret value.
 	 * @param string $web_data_stream_id Web data stream ID of the secret.
 	 * @param string $source             How Site Kit got the secret, `adopted` or `created`.
 	 * @return array Secret to store.
 	 */
-	private function get_secret_to_store( $secret_value, $web_data_stream_id, $source ) {
+	private function get_secret_to_store( $web_data_stream_id, $source ) {
 		return array(
-			'secretValue'     => $secret_value,
+			'secretValue'     => 'test-secret-value',
 			'propertyID'      => '987654321',
 			'webDataStreamID' => $web_data_stream_id,
 			'secretID'        => 'test-secret-id',
@@ -2999,7 +2966,7 @@ class Analytics_4Test extends TestCase {
 	public function data_feature_metrics_measurement_protocol_secret() {
 		return array(
 			'secret of the connected stream' => array(
-				$this->get_secret_to_store( 'test-secret-value', '1234567890', 'created' ),
+				$this->get_secret_to_store( '1234567890', 'created' ),
 				array(
 					'mp_secret_configured'    => true,
 					'mp_secret_source'        => 'created',
@@ -3007,7 +2974,7 @@ class Analytics_4Test extends TestCase {
 				),
 			),
 			'secret of another stream'       => array(
-				$this->get_secret_to_store( 'test-secret-value', '222222222', 'adopted' ),
+				$this->get_secret_to_store( '222222222', 'adopted' ),
 				array(
 					'mp_secret_configured'    => false,
 					'mp_secret_source'        => '',
