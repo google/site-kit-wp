@@ -44,8 +44,9 @@ class Easy_Digital_Downloads extends Ecommerce_Provider {
 	 *
 	 * `edd_insert_user` fires for each customer account that Easy Digital Downloads creates, such as at checkout or
 	 * with its registration form. `edd_process_download_headers` fires for each request of a purchased file, after
-	 * every check that can refuse the download. `edd_process_verified_download` fires before some of those checks,
-	 * such as the one that refuses a file the store may not send. A refused download would then still send an event.
+	 * Easy Digital Downloads has checked the file and the download limit. `edd_process_verified_download` fires before
+	 * those checks, such as the one that refuses a file the store may not send. A refused download would then still
+	 * send an event.
 	 *
 	 * @since n.e.x.t
 	 *
