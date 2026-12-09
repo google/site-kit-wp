@@ -25,37 +25,34 @@ links to example design docs, or a feature introduction.
 
 ## Workspace
 
-Nothing from design-doc work is committed to Site Kit. All output goes in
-`design-doc/workspace/`, which:
+Nothing from design-doc work is committed to Site Kit. All output goes in `design-doc/`, which:
 
 -   is ignored by Site Kit, both in `.gitignore` and in `.git/info/exclude`, so it stays ignored
     when you switch to a branch that doesn't have this skill;
 -   is its own git repository, which you can push to a private repository of your own to back
     it up or share it (see [Setting up the workspace](reference.md#setting-up-the-workspace)).
 
-The agent sets the workspace up the first time it's needed and tells you if it adds entries to
+The agent sets the workspace up the first time it's needed and tells you if it adds an entry to
 `.git/info/exclude`.
 
 ```
-design-doc/
-├── scripts/                      # Shared tooling, tracked by Site Kit
-├── puppeteer-config.json         # Optional and git-ignored: per-machine Chrome settings
-└── workspace/                    # Its own git repo, optionally pushed to a private remote
-    ├── sources/
-    │   ├── design-doc-template.md   # Fetched from the canonical Google Doc
-    │   └── examples/                # Example design docs you supply
-    └── <feature>/                   # e.g. date-picker
-        ├── introduction.md          # Feature, resources, scope: every stage reads this
-        ├── sources/                 # Local copies of the PRD, review docs, etc.
-        ├── preparation/             # P1–P4 working notes
-        ├── design-doc.md            # The design doc
-        ├── screenshots/
-        └── diagrams/                # Rendered Mermaid PNGs
+design-doc/                    # Its own git repo, optionally pushed to a private remote
+├── puppeteer-config.json      # Optional and git-ignored: per-machine Chrome settings
+├── sources/
+│   ├── design-doc-template.md # Fetched from the canonical Google Doc
+│   └── examples/              # Example design docs you supply
+└── <feature>/                 # e.g. date-picker
+    ├── introduction.md        # Feature, resources, scope: every stage reads this
+    ├── sources/               # Local copies of the PRD, review docs, etc.
+    ├── preparation/           # P1–P4 working notes
+    ├── design-doc.md          # The design doc
+    ├── screenshots/
+    └── diagrams/              # Rendered Mermaid PNGs
 ```
 
 The agent never commits to the workspace unless you ask. At the end of each pass it suggests a
-`git -C design-doc/workspace …` commit command, and it checks before overwriting a file that
-has uncommitted changes.
+`git -C design-doc …` commit command, and it checks before overwriting a file that has
+uncommitted changes.
 
 ## Stages
 
@@ -79,7 +76,7 @@ agent then won't read the old draft, so the new one doesn't repeat its mistakes.
 
 ## Scripts
 
-Both scripts are in `design-doc/scripts/` and run from the plugin root. They're written in
+Both scripts are in `scripts/design-doc/` and run from the plugin root. They're written in
 TypeScript and run directly with `node`, so you need a Node version that can strip types
 (22.18+ or 23.6+).
 

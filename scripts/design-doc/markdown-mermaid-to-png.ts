@@ -36,7 +36,7 @@ const MERMAID_CLI_PACKAGE = '@mermaid-js/mermaid-cli@12.2.0';
 
 // Per-machine Puppeteer config, used when `--puppeteer-config` isn't given.
 const LOCAL_PUPPETEER_CONFIG = fileURLToPath(
-	new URL( '../puppeteer-config.json', import.meta.url )
+	new URL( '../../design-doc/puppeteer-config.json', import.meta.url )
 );
 
 const USAGE =

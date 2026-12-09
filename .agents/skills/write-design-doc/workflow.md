@@ -7,7 +7,7 @@ conventions in [SKILL.md](SKILL.md) apply to every stage.
 ## Feature layout
 
 Each output has one fixed location under the feature's [workspace](SKILL.md#workspace)
-directory, `design-doc/workspace/<feature>/`:
+directory, `design-doc/<feature>/`:
 
 ```
 introduction.md          # the feature introduction
@@ -38,9 +38,9 @@ every stage reads. If it is missing, write it first (or ask for what it needs). 
   and, for documents, the path of its [local copy](reference.md#fetching-feature-documents) in
   the feature's `sources/` directory. Stages read the local copy, not the original. Also note
   where extra context lives (e.g. comments on a Google Doc).
-- **Template and examples** — `design-doc/workspace/sources/design-doc-template.md` (fetched
-  if missing; see [Fetching the template](reference.md#fetching-the-template)) and
-  `design-doc/workspace/sources/examples/` (fetched if missing; see [Fetching the
+- **Template and examples** — `design-doc/sources/design-doc-template.md` (fetched if
+  missing; see [Fetching the template](reference.md#fetching-the-template)) and
+  `design-doc/sources/examples/` (fetched if missing; see [Fetching the
   examples](reference.md#fetching-the-examples)).
 - **Scope** — the phase being designed, what is in scope, and what is deferred to a later
   phase.
@@ -88,16 +88,16 @@ its mistakes.
 The user decides when to commit; never commit unless asked. Keep the history easy for them to
 manage:
 
-- **Before overwriting a file wholesale**, run `git -C design-doc/workspace status --short` on
-  it. If it has uncommitted changes, stop, tell the user, and offer to commit them first, so a
-  draft is never silently lost.
+- **Before overwriting a file wholesale**, run `git -C design-doc status --short` on it. If it
+  has uncommitted changes, stop, tell the user, and offer to commit them first, so a draft is
+  never silently lost.
 - **Keep `diagrams/` in step with the doc.** The rendered PNGs are tracked, so when a pass
   changed a ```` ```mermaid ```` fence, re-render the changed document with
-  `node design-doc/scripts/markdown-mermaid-to-png.ts <doc>.md` (see [Preparing the doc for
+  `node scripts/design-doc/markdown-mermaid-to-png.ts <doc>.md` (see [Preparing the doc for
   Google Docs](reference.md#preparing-the-doc-for-google-docs)) before suggesting a commit.
   The `-rendered.md` and `-embedded.md` copies are regenerated on each export and ignored by
   the workspace's `.gitignore`.
 - **When a stage or edit pass is done**, end the reply with a suggested commit command for the
   files it changed, including `diagrams/`, e.g.
-  `git -C design-doc/workspace add date-picker && git -C design-doc/workspace commit -m "P2: define architecture."`.
+  `git -C design-doc add date-picker && git -C design-doc commit -m "P2: define architecture."`.
   Don't run it unless asked.

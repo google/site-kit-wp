@@ -27,12 +27,12 @@ hold material needed only for some tasks:
 ## Workspace
 
 Design-doc work is kept out of the Site Kit repository. Everything written for a feature goes in
-`design-doc/workspace/<feature>/`, where `<feature>` is a kebab-case slug of the feature name
-(e.g. `date-picker`). `design-doc/workspace/` is ignored by the Site Kit repo and is its own
-git repository. The user may give it a remote, which must be a private repository, to back up
-or share their design-doc work.
+`design-doc/<feature>/`, where `<feature>` is a kebab-case slug of the feature name (e.g.
+`date-picker`). `design-doc/` is ignored by the Site Kit repo and is its own git repository.
+The user may give it a remote, which must be a private repository, to back up or share their
+design-doc work.
 
-- If `design-doc/workspace/` doesn't exist, or isn't a git repository, [set it
+- If `design-doc/` doesn't exist, or isn't a git repository, [set it
   up](reference.md#setting-up-the-workspace) before writing anything.
 - Never write design-doc output anywhere else in the Site Kit repo.
 - Commit in the workspace repository only when the user asks, but help them keep its history
@@ -40,24 +40,24 @@ or share their design-doc work.
   add a remote to it or push it unless the user asks, and never commit design-doc files to
   the Site Kit repository.
 
-Only `design-doc/scripts/` (shared tooling) is tracked by Site Kit. All source material lives
-in the workspace, versioned with the work: the fetched template and examples, shared by every
-feature, in `design-doc/workspace/sources/` (so no feature can be named `sources`), and a
+The shared tooling, tracked by Site Kit, lives in `scripts/design-doc/`. All source material
+lives in the workspace, versioned with the work: the fetched template and examples, shared by
+every feature, in `design-doc/sources/` (so no feature can be named `sources`), and a
 feature's own documents (PRD, review docs), [copied](reference.md#fetching-feature-documents)
-into `design-doc/workspace/<feature>/sources/`.
+into `design-doc/<feature>/sources/`.
 
 ## Procedure
 
 1. **Identify the feature** and its `<feature>` slug from the request or an existing
-   `design-doc/workspace/<feature>/` directory; if neither makes it clear, ask.
+   `design-doc/<feature>/` directory; if neither makes it clear, ask.
 2. **Read the context** before writing:
-   - the feature introduction (`design-doc/workspace/<feature>/introduction.md`; if it is
-     missing, [write it first](workflow.md#feature-introduction)), and every resource it and
-     the request point to, [fetching a local copy](reference.md#fetching-feature-documents) of
+   - the feature introduction (`design-doc/<feature>/introduction.md`; if it is missing,
+     [write it first](workflow.md#feature-introduction)), and every resource it and the
+     request point to, [fetching a local copy](reference.md#fetching-feature-documents) of
      any document that has none;
-   - the template (`design-doc/workspace/sources/design-doc-template.md`;
+   - the template (`design-doc/sources/design-doc-template.md`;
      [fetch it](reference.md#fetching-the-template) first if it doesn't exist) and, for
-     structure and depth, the example design docs in `design-doc/workspace/sources/examples/`
+     structure and depth, the example design docs in `design-doc/sources/examples/`
      ([fetch them](reference.md#fetching-the-examples) first if there are none);
    - the target document, if one already exists and you are editing it (not when [redoing a
      stage from scratch](workflow.md#authoring)).
@@ -134,7 +134,7 @@ document is the **authoritative source** for each diagram.
   ````
 
 - Rendered PNGs live in the `diagrams/` directory next to the document, generated from the
-  inline fences by `design-doc/scripts/markdown-mermaid-to-png.ts` (see [Preparing the doc
+  inline fences by `scripts/design-doc/markdown-mermaid-to-png.ts` (see [Preparing the doc
   for Google Docs](reference.md#preparing-the-doc-for-google-docs)). They are named after the
   document and their order in it (`design-doc-01.png`, `design-doc-02.png`, …), so the
   preparation notes can share `preparation/diagrams/`, and a document's PNGs are replaced on
