@@ -160,8 +160,9 @@ acceptance criteria imply but do not name. Leave out:
 
 - follow-on work after a move or rename — imports, usages, tests, stories, story titles;
 - a value the acceptance criteria define — point at the criterion instead;
-- what the acceptance criteria or existing patterns already settle, such as error paths, loading
-  states and the order of calls;
+- detail the acceptance criteria or an existing pattern already settle, such as error paths,
+  loading states and the order of calls; name the pattern to follow instead ("handle errors as
+  `SetupCTANewsletterSignup` does");
 - names that no code outside this issue depends on — say what to add and where ("add constants
   for the feedback namespaces and keys next to the existing vote ID constants in: …"), and let
   the engineer name them.
@@ -170,13 +171,13 @@ acceptance criteria imply but do not name. Leave out:
 holds. Give a signature, type or field list only when that shape is itself the decision, such as
 a function other code calls.
 
-Before:
+Too detailed:
 
 ```
 * [ ] In `cta-setups/SetupCTASurvey/utils.ts`, add `isSurveyConfigUnchanged( savedConfig: SurveyConfigResponse | undefined, config: SurveyConfig ): boolean`. It compares `customMessage` and `questions`, keeping only the question fields that `validateSurveyConfig()` in `datastore/cta-types/survey.ts` accepts, so the `id` the API sets on custom questions is left out. A missing `questions` counts as an empty list.
 ```
 
-After:
+Right:
 
 ```
 * [ ] In `cta-setups/SetupCTASurvey/utils.ts`, add `hasSurveyConfigChanged( savedConfig, config )`, which compares the survey text and questions, leaving out the `id` the API sets on custom questions.
@@ -253,9 +254,10 @@ express-flow routing/gating changes in this step." "The live API wiring lands in
 integration work." "Keep shared stepper/layout styles untouched."
 
 **For UI work**, reference the design (a Figma node link, or "per the design") rather than
-restating measurements, and spell out any interaction state the acceptance criteria and existing
-patterns leave open: what disables the CTA, the pending state, what happens on success, what
-renders on error. Name the SCSS partial to create or extend and the index file to import it into.
+restating measurements, and spell out the interaction states: what disables the CTA, the pending
+state, what happens on success, what renders on error. Where an existing component handles a state
+the same way, name it instead of describing the state. Name the SCSS partial to create or extend
+and the index file to import it into.
 
 Do **not** include:
 
@@ -334,14 +336,11 @@ Keep it short — a handful of bullets, not a test plan. Two shapes, both in use
 - Cover every acceptance criterion at least once, in the suite of the unit that owns it,
   including the negative cases: precondition unmet, feature disabled, invalid input, empty or
   error response.
-- **A suite covers only what its own unit does.** Leave out a case that another unit owns and
-  already tests, such as a handler's validation in a datapoint test, a feature flag check outside
-  the registry that holds it, `Module::execute_data_request()` turning API errors into
-  `WP_Error`, or a hook's create and update requests repeated in the test of the component that
-  calls the hook. Leave out a case that only proves tested units work together, such as a
-  datapoint and a cron that each have their own tests. How the unit handles its own inputs stays
-  in scope, even when the case looks defensive: a datapoint ignoring identifiers sent with the
-  request is that datapoint's own behavior.
+- **A suite covers only what its own unit does.** Leave out cases that another unit owns and
+  tests. For example, a datapoint test does not check the handler's validation, and a component
+  test does not check the requests of a hook it calls. Also leave out cases that only check that
+  tested units work together. Keep cases for how the unit handles its own inputs, even defensive
+  ones.
 - **Storybook stories belong here, not in the brief.** "Add a Story for `<Component>`", or list
   the states when there is more than one: "(default, loading, error)".
 - **VRT belongs here too, not in a section of its own.** Say what the change does to the VRT
