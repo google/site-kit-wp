@@ -79,6 +79,7 @@ class Event_CollectorTest extends TestCase {
 				'propertyID'      => '123456789',
 				'webDataStreamID' => '987654321',
 				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
 			)
 		);
 		$_COOKIE['_ga']        = 'GA1.1.1234567890.1700000000';

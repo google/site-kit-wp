@@ -855,6 +855,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	 * Gets an array of debug field definitions.
 	 *
 	 * @since 1.30.0
+	 * @since n.e.x.t Adds the Measurement Protocol secret and server event provider fields with the `serverSideEvents` feature flag on.
 	 *
 	 * @return array
 	 */
@@ -970,6 +971,31 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 				: join( ', ', $active_widget_slugs ),
 		);
 
+		if ( Feature_Flags::enabled( 'serverSideEvents' ) ) {
+			$secret_status        = $this->measurement_protocol_secret->get_status();
+			$secret_status_labels = array(
+				'set'          => __( 'Set', 'google-site-kit' ),
+				'other-stream' => __( 'Set for a different property or web data stream', 'google-site-kit' ),
+				'not-set'      => __( 'Not set', 'google-site-kit' ),
+			);
+
+			$debug_fields['analytics_4_measurement_protocol_secret'] = array(
+				'label' => __( 'Analytics: Measurement Protocol secret', 'google-site-kit' ),
+				'value' => $secret_status_labels[ $secret_status ],
+				'debug' => $secret_status,
+			);
+
+			$provider_event_names = array();
+			foreach ( $this->server_events_providers->get_active_providers() as $slug => $provider ) {
+				$provider_event_names[ $slug ] = $provider->get_debug_data();
+			}
+
+			$debug_fields['analytics_4_server_event_providers'] = array(
+				'label' => __( 'Analytics: Server event providers', 'google-site-kit' ),
+				'value' => $provider_event_names,
+			);
+		}
+
 		return $debug_fields;
 	}
 
@@ -977,13 +1003,14 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	 * Gets an array of internal feature metrics.
 	 *
 	 * @since 1.163.0
+	 * @since n.e.x.t Adds the Measurement Protocol secret and server event provider metrics with the `serverSideEvents` feature flag on.
 	 *
 	 * @return array
 	 */
 	public function get_feature_metrics() {
 		$settings = $this->get_settings()->get();
 
-		return array(
+		$feature_metrics = array(
 			'audseg_setup_completed'              => (bool) $this->audience_settings->get()['audienceSegmentationSetupCompletedBy'],
 			'audseg_audience_count'               => count( $this->audience_settings->get()['availableAudiences'] ?? array() ),
 			'analytics_adsense_linked'            => $this->is_adsense_connected() && $settings['adSenseLinked'],
@@ -991,6 +1018,14 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 			'site_goals_widgets'                  => $this->site_goals_site_settings->get()['activeWidgets'] ?? array(),
 			'custom_dimensions'                   => $settings['availableCustomDimensions'] ?: array(),
 		);
+
+		if ( Feature_Flags::enabled( 'serverSideEvents' ) ) {
+			$feature_metrics['mp_secret_configured']    = 'set' === $this->measurement_protocol_secret->get_status();
+			$feature_metrics['mp_secret_source']        = $this->measurement_protocol_secret->get_source();
+			$feature_metrics['server_events_providers'] = array_keys( $this->server_events_providers->get_active_providers() );
+		}
+
+		return $feature_metrics;
 	}
 
 	/**
