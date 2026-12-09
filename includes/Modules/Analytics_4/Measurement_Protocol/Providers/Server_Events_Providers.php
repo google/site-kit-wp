@@ -29,8 +29,10 @@ class Server_Events_Providers {
 	 * @since n.e.x.t
 	 */
 	const PROVIDERS = array(
-		Comments::SLUG => Comments::class,
-		Accounts::SLUG => Accounts::class,
+		Comments::SLUG               => Comments::class,
+		Accounts::SLUG               => Accounts::class,
+		WooCommerce::SLUG            => WooCommerce::class,
+		Easy_Digital_Downloads::SLUG => Easy_Digital_Downloads::class,
 	);
 
 	/**
