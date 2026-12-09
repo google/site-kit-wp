@@ -45,14 +45,25 @@ class Response_Builder {
 	);
 
 	/**
-	 * The reports the view can do without: the content report, which adds
-	 * the posts to the key factor cards, and the report of the posts' visits,
-	 * which orders the posts of each content marker. When they fail, the
-	 * response is built without them, rather than failing as a whole.
+	 * The most reports one `GET:batch-report` call takes.
 	 *
 	 * @since n.e.x.t
 	 */
-	const OPTIONAL_REPORTS = array( 'content', 'postVisits' );
+	const REPORTS_PER_CALL = 5;
+
+	/**
+	 * The most page paths a report of the posts' visits asks for while the
+	 * call it runs in has room for another one.
+	 *
+	 * Analytics documents no limit on the values of an `inListFilter`, so the
+	 * paths of a period with many posts are spread over several reports, in
+	 * the slots the second call has free, so that no report lists thousands
+	 * of them. Each report costs its own quota, so a period with fewer posts
+	 * keeps them in one report.
+	 *
+	 * @since n.e.x.t
+	 */
+	const POST_PATHS_PER_REPORT = 500;
 
 	/**
 	 * Analytics 4 module instance.
@@ -100,14 +111,14 @@ class Response_Builder {
 	 * @since 1.190.0
 	 * @since 1.191.0 Returns `visits` in place of `visitors`, and each day's count as `visits`.
 	 * @since 1.192.0 `dailyTraffic` changed from the 395 days that end on the end date to the days of the selected period.
-	 * @since n.e.x.t Builds the response without a report of `OPTIONAL_REPORTS` that fails.
+	 * @since n.e.x.t Builds the response without the content report or a report of the posts' visits that fails, and spreads the paths of many posts over several reports.
 	 *
 	 * @param string $start_date The start date, as `YYYY-MM-DD`.
 	 * @param string $end_date   The end date, as `YYYY-MM-DD`.
 	 * @return array|WP_Error {
 	 *     The assembled response, or the error a failed report returned. A
-	 *     failed report of `OPTIONAL_REPORTS` returns no error: the response is
-	 *     built without it.
+	 *     failed report of `get_optional_report_requests()` returns no error:
+	 *     the response is built without it.
 	 *
 	 *     @type array       $visits            Visit totals for the selected period and the one before it.
 	 *     @type array       $dailyTraffic      List of the days of the selected period, oldest first, each with `date` as `YYYY-MM-DD`, `visits`, and the bounds of its expected range as `expectedMin` and `expectedMax`: the band `Period_Baseline::get_daily_ranges()` fits for the period. The bounds are null on every day when `availability` has no band for the period: it has fewer than `Period_Baseline::get_min_band_history_days()` days of recorded traffic up to and including its last day, or the site has low traffic.
@@ -123,13 +134,22 @@ class Response_Builder {
 		$content_markers = new Content_Markers();
 		$published_posts = $content_markers->get_published_posts( $start_date, $end_date );
 		$report_options  = new Report_Options( $start_date, $end_date );
-		$requests        = $this->get_report_requests( $report_options, Content_Markers::get_page_paths( $published_posts ) );
-		$reports         = $this->run_reports( array_diff_key( $requests, array_flip( self::OPTIONAL_REPORTS ) ) );
+		$requests        = $this->get_report_requests( $report_options );
+		$reports         = $this->run_reports( $requests );
 		if ( is_wp_error( $reports ) ) {
 			return $reports;
 		}
 
-		$reports += $this->run_optional_reports( array_intersect_key( $requests, array_flip( self::OPTIONAL_REPORTS ) ) );
+		$optional_requests = $this->get_optional_report_requests( $report_options, Content_Markers::get_page_paths( $published_posts ) );
+		$optional_reports  = $this->run_optional_reports( $optional_requests );
+
+		if ( isset( $optional_reports['content'] ) ) {
+			$reports['content'] = $optional_reports['content'];
+		}
+
+		// The rows of the reports of the posts' visits that succeeded, each
+		// post's row in the one report that asked for its path.
+		$post_visits_rows = array_merge( array(), ...array_values( array_diff_key( $optional_reports, array( 'content' => true ) ) ) );
 
 		$daily_series    = $this->get_daily_series( $reports['dailyTraffic'], $requests['dailyTraffic']['startDate'], $end_date );
 		$period_baseline = Period_Baseline::from_daily_series( $daily_series );
@@ -192,7 +212,7 @@ class Response_Builder {
 			'steadyTraffic'     => $steady_traffic,
 			'contentMarkers'    => $content_markers->build(
 				$published_posts,
-				$this->get_visits_by_page_path( isset( $reports['postVisits'] ) ? $reports['postVisits'] : array() ),
+				$this->get_visits_by_page_path( $post_visits_rows ),
 				$start_date,
 				$end_date
 			),
@@ -316,46 +336,76 @@ class Response_Builder {
 	}
 
 	/**
-	 * Gets the options of every report the response needs before the key
-	 * factor cards are picked.
-	 *
-	 * The content report counts visits by the post date custom dimension, so it
-	 * runs only when the property has the dimension. See `has_custom_dimension()`.
-	 * The report of the posts' visits runs only when a post published in the
-	 * period has a page path to ask for.
+	 * Gets the options of the reports the response can't do without, which
+	 * run in the first call: the daily series and the four channel
+	 * breakdowns.
 	 *
 	 * @since 1.190.0
+	 * @since n.e.x.t Gets the daily series and the channel breakdowns alone. See `get_optional_report_requests()` for the others.
 	 *
-	 * @param Report_Options $report_options  The report options for the selected period.
-	 * @param string[]       $post_page_paths The page paths of the posts published in the selected period.
-	 * @return array Report request options, keyed by `dailyTraffic`, by `postVisits` or by contextual data key, such as `channelBreakdowns`. The daily series is first.
+	 * @param Report_Options $report_options The report options for the selected period.
+	 * @return array Report request options, keyed by `dailyTraffic` or by contextual data key, such as `channelBreakdowns`. The daily series is first.
 	 */
-	private function get_report_requests( Report_Options $report_options, array $post_page_paths ) {
-		$requests = array(
+	private function get_report_requests( Report_Options $report_options ) {
+		return array(
 			'dailyTraffic'      => $report_options->get_daily_series_options(),
 			'channelBreakdowns' => $report_options->get_channel_breakdowns_options(),
 			'channelSources'    => $report_options->get_channel_sources_options(),
 			'channelPages'      => $report_options->get_channel_pages_options(),
 			'channelCampaigns'  => $report_options->get_channel_campaigns_options(),
 		);
+	}
+
+	/**
+	 * Gets the options of the reports the view can do without, which run in
+	 * the second call: the content report, which adds the posts to the key
+	 * factor cards, and the reports of the posts' visits, which order the
+	 * posts of each content marker. When they fail, the response is built
+	 * without them, rather than failing as a whole.
+	 *
+	 * The content report counts visits by the post date custom dimension, so it
+	 * runs only when the property has the dimension. See `has_custom_dimension()`.
+	 * The reports of the posts' visits run only when a post published in the
+	 * period has a page path to ask for. Up to `POST_PATHS_PER_REPORT` paths
+	 * take one report. More are spread as evenly as they go over as many
+	 * reports as they need, in the order the posts were published, up to the
+	 * reports the second call has room for beside the content report.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param Report_Options $report_options  The report options for the selected period.
+	 * @param string[]       $post_page_paths The page paths of the posts published in the selected period.
+	 * @return array Report request options, keyed by `content`, or by `postVisits` and the report's index from 0 for a report of the posts' visits, such as `postVisits0`.
+	 */
+	private function get_optional_report_requests( Report_Options $report_options, array $post_page_paths ) {
+		$requests = array();
 
 		if ( $this->has_custom_dimension( Analytics_4::CUSTOM_DIMENSION_POST_DATE ) ) {
 			$requests['content'] = $report_options->get_content_options();
 		}
 
-		if ( ! empty( $post_page_paths ) ) {
-			$requests['postVisits'] = $report_options->get_post_visits_options( $post_page_paths );
+		if ( empty( $post_page_paths ) ) {
+			return $requests;
+		}
+
+		$report_count = min(
+			max( 1, self::REPORTS_PER_CALL - count( $requests ) ),
+			(int) ceil( count( $post_page_paths ) / self::POST_PATHS_PER_REPORT )
+		);
+
+		foreach ( array_chunk( $post_page_paths, (int) ceil( count( $post_page_paths ) / $report_count ) ) as $index => $page_paths ) {
+			$requests[ "postVisits{$index}" ] = $report_options->get_post_visits_options( $page_paths );
 		}
 
 		return $requests;
 	}
 
 	/**
-	 * Gets the visits of each page of the report of the posts' visits.
+	 * Gets the visits of each page of the reports of the posts' visits.
 	 *
 	 * @since n.e.x.t
 	 *
-	 * @param array $report_rows The rows of the report, each with the page path as its one value.
+	 * @param array $report_rows The rows of the reports, each with the page path as its one value.
 	 * @return array The visits, keyed by page path.
 	 */
 	private function get_visits_by_page_path( array $report_rows ) {
@@ -401,7 +451,7 @@ class Response_Builder {
 
 	/**
 	 * Runs the reports in batch calls, because one `GET:batch-report` call takes
-	 * at most five reports.
+	 * at most `REPORTS_PER_CALL` reports.
 	 *
 	 * A call that returns fewer reports than it asked for fails like a call
 	 * that Analytics refused, rather than reading a report that isn't there.
@@ -415,7 +465,7 @@ class Response_Builder {
 	private function run_reports( array $requests ) {
 		$reports = array();
 
-		foreach ( array_chunk( $requests, 5, true ) as $chunk ) {
+		foreach ( array_chunk( $requests, self::REPORTS_PER_CALL, true ) as $chunk ) {
 			$response = $this->analytics_4->get_data(
 				'batch-report',
 				array(
@@ -446,17 +496,24 @@ class Response_Builder {
 	}
 
 	/**
-	 * Runs the reports of `OPTIONAL_REPORTS` in one batch call, and leaves out
-	 * the ones that fail.
+	 * Runs the reports of `get_optional_report_requests()` in one batch call,
+	 * and leaves out the ones that fail.
 	 *
-	 * Analytics refuses a whole batch call when one of its reports fails,
+	 * Analytics refuses a whole batch call when one of its reports is invalid,
 	 * such as a report of the posts' visits whose filter names too many
-	 * pages. So after a failed call of several reports, each of them runs in
-	 * a call of its own, and the ones that succeed keep their rows.
+	 * pages, with the `400` status. So after a call of several reports fails
+	 * with it, each of them runs in a call of its own, and the ones that
+	 * succeed keep their rows.
+	 *
+	 * A call refused for any other reason, such as missing permission,
+	 * exhausted quota or a server error, isn't run again report by report:
+	 * each report would fail the same way, and would spend more of the
+	 * property's quota, whose server errors are few an hour and block every
+	 * request of Site Kit to the property once they run out.
 	 *
 	 * @since n.e.x.t
 	 *
-	 * @param array $requests The report request options, keyed by what each report is for, such as `postVisits`.
+	 * @param array $requests The report request options, keyed by what each report is for, such as `content`.
 	 * @return array Report rows, keyed like the requests, without the reports that failed.
 	 */
 	private function run_optional_reports( array $requests ) {
@@ -469,7 +526,7 @@ class Response_Builder {
 			return $reports;
 		}
 
-		if ( count( $requests ) === 1 ) {
+		if ( count( $requests ) === 1 || ! self::is_invalid_request_error( $reports ) ) {
 			return array();
 		}
 
@@ -484,6 +541,21 @@ class Response_Builder {
 		}
 
 		return $reports;
+	}
+
+	/**
+	 * Checks whether Analytics refused a call because a report of it is
+	 * invalid, with the `400` status.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param WP_Error $error The error of the call.
+	 * @return bool True if the call was refused as invalid, otherwise false.
+	 */
+	private static function is_invalid_request_error( WP_Error $error ) {
+		$data = $error->get_error_data();
+
+		return is_array( $data ) && isset( $data['status'] ) && 400 === (int) $data['status'];
 	}
 
 	/**
