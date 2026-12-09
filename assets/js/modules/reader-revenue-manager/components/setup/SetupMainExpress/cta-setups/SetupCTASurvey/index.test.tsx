@@ -123,6 +123,10 @@ const ctaEndpoint = new RegExp(
 	'^/google-site-kit/v1/modules/reader-revenue-manager/data/cta\\b'
 );
 
+const userSettingsEndpoint = new RegExp(
+	'^/google-site-kit/v1/modules/reader-revenue-manager/data/user-settings'
+);
+
 const CTA_ID = '5c3027196-gh6d';
 
 const dashboardURL =
@@ -220,6 +224,12 @@ describe( 'SetupCTASurvey', () => {
 		// property and the survey custom dimensions exist.
 		providePropertyAccess( true );
 		providePropertyDimensions( SURVEY_CUSTOM_DIMENSIONS );
+
+		// The setup records its progress in the user settings.
+		fetchMock.post( userSettingsEndpoint, {
+			body: { lastActionedExpressSetups: {} },
+			status: 200,
+		} );
 	} );
 
 	function providePropertyAccess( access: boolean ) {
@@ -1094,6 +1104,52 @@ describe( 'SetupCTASurvey', () => {
 			expect(
 				getByRole( 'button', { name: /View on your site/i } )
 			).toBeInTheDocument();
+		} );
+	} );
+
+	describe( 'recording setup progress', () => {
+		function getSavedEntries(): Record< string, number | null >[] {
+			return fetchMock
+				.calls( userSettingsEndpoint )
+				.map(
+					( call ) =>
+						JSON.parse( String( call[ 1 ]?.body ) ).data
+							.lastActionedExpressSetups
+				);
+		}
+
+		it( 'should save the step under survey:new when the URL has no ctaID', async () => {
+			global.location.href =
+				'http://example.com/?cta=survey&step=terms-of-service';
+
+			connectPublication( registry, publicationWithoutTerms );
+
+			render( <SetupCTASurvey />, { registry } );
+
+			await waitFor( () => {
+				expect( getSavedEntries() ).toEqual( [
+					{ 'survey:new': expect.any( Number ) },
+				] );
+			} );
+		} );
+
+		it( 'should save the step under survey:<ctaID> when the URL has a ctaID', async () => {
+			global.location.href = `http://example.com/?cta=survey&ctaID=${ CTA_ID }&step=survey-cta`;
+
+			fetchMock.getOnce( ctaEndpoint, {
+				body: draftSurveyCTA,
+				status: 200,
+			} );
+
+			connectPublication( registry, completePublication );
+
+			render( <SetupCTASurvey />, { registry } );
+
+			await waitFor( () => {
+				expect( getSavedEntries() ).toEqual( [
+					{ [ `survey:${ CTA_ID }` ]: expect.any( Number ) },
+				] );
+			} );
 		} );
 	} );
 } );
