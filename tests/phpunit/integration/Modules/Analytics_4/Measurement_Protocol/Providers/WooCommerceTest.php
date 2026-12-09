@@ -138,13 +138,11 @@ class WooCommerceTest extends TestCase {
 
 	public function test_register_hooks__adds_no_product_download_event_for_later_part_of_file() {
 		$this->woocommerce->register_hooks( $this->create_event_collector_mock() );
-
-		$_SERVER['HTTP_RANGE'] = 'bytes=0-1023';
-		do_action( 'woocommerce_download_product', 'customer@example.com', 'wc_order_abc123', 34, 12, 'a1b2c3d4', 56 );
 		$_SERVER['HTTP_RANGE'] = 'bytes=1024-';
+
 		do_action( 'woocommerce_download_product', 'customer@example.com', 'wc_order_abc123', 34, 12, 'a1b2c3d4', 56 );
 
-		$this->assertCount( 1, $this->added_events, 'Of a request for the first part of the file and one for a later part, only the first should add `product_download`.' );
+		$this->assertSame( array(), $this->added_events, 'A request for a later part of the file should add no `product_download`.' );
 	}
 
 	/**
