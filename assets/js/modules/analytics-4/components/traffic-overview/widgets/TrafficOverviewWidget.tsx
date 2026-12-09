@@ -167,10 +167,7 @@ const TrafficOverviewWidget = forwardRef<
 
 	// While the modules load, the widget returns `null` rather than
 	// `WidgetNull`, which would mark the widget as inactive until they load.
-	if (
-		isAnalyticsConnected === undefined ||
-		shouldShowRecentActivityTab === undefined
-	) {
+	if ( isAnalyticsConnected === undefined ) {
 		return null;
 	}
 

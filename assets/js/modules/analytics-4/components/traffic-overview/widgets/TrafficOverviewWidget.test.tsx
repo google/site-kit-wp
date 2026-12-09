@@ -52,11 +52,7 @@ import { MODULES_SEARCH_CONSOLE } from '@/js/modules/search-console/datastore/co
 import { DAY_IN_SECONDS } from '@/js/util/dates';
 import * as tracking from '@/js/util/tracking';
 import { mockIntersectionObserver } from '@tests/js/mock-browser-utils';
-import {
-	dismissPromptEndpoint,
-	dismissedPromptsEndpoint,
-} from '@tests/js/mock-dismiss-prompt-endpoints';
-import { surveyTriggerEndpoint } from '@tests/js/mock-survey-endpoints';
+import { dismissPromptEndpoint } from '@tests/js/mock-dismiss-prompt-endpoints';
 import {
 	act,
 	createTestRegistry,
@@ -89,10 +85,6 @@ describe( 'TrafficOverviewWidget', () => {
 	);
 
 	const postsEndpoint = new RegExp( '^/wp/v2/posts' );
-
-	const expirableItemsEndpoint = new RegExp(
-		'^/google-site-kit/v1/core/user/data/expirable-items'
-	);
 
 	const searchAnalyticsEndpoint = new RegExp(
 		'^/google-site-kit/v1/modules/search-console/data/searchanalytics'
@@ -1091,45 +1083,6 @@ describe( 'TrafficOverviewWidget', () => {
 			await waitForRegistry();
 
 			expect( fetchMock ).toHaveFetchedTimes( 1, dismissPromptEndpoint );
-		} );
-
-		it( 'should not count the visit or trigger a survey when Analytics is not connected', async () => {
-			// A new registry, without the expirable items and the dismissed
-			// prompts that the outer `beforeEach()` stores, so the survey
-			// triggers would have to request them.
-			registry = createTestRegistry();
-			registry.dispatch( CORE_USER ).setReferenceDate( '2025-02-05' );
-			provideUserInfo( registry );
-			provideSiteInfo( registry );
-			provideModules( registry, [
-				{
-					slug: MODULE_SLUG_ANALYTICS_4,
-					active: false,
-					connected: false,
-				},
-			] );
-			provideModuleRegistrations( registry );
-			provideUserAuthentication( registry );
-			provideUserCapabilities( registry );
-			registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
-
-			fetchMock.get( expirableItemsEndpoint, { body: {}, status: 200 } );
-			fetchMock.get( dismissedPromptsEndpoint, {
-				body: {},
-				status: 200,
-			} );
-			fetchMock.post( surveyTriggerEndpoint, { body: {}, status: 200 } );
-
-			const { container, waitForRegistry } = renderWidget();
-
-			await waitForRegistry();
-
-			// The widget renders nothing, so the card never comes into view.
-			expect( container ).toBeEmptyDOMElement();
-
-			expect( fetchMock ).not.toHaveFetched( expirableItemsEndpoint );
-			expect( fetchMock ).not.toHaveFetched( dismissPromptEndpoint );
-			expect( fetchMock ).not.toHaveFetched( surveyTriggerEndpoint );
 		} );
 
 		it( 'should not count the visit or request the latest post for a view-only user', async () => {

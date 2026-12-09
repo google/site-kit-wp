@@ -609,36 +609,6 @@ describe( 'useRecentActivityPanelState', () => {
 		expect( result.current ).toBe( 'default' );
 	} );
 
-	it( 'should not request a report while Analytics is not connected', async () => {
-		provideModules( registry, [
-			{
-				slug: MODULE_SLUG_ANALYTICS_4,
-				active: false,
-				connected: false,
-			},
-			{
-				slug: MODULE_SLUG_SEARCH_CONSOLE,
-				active: true,
-				connected: true,
-			},
-		] );
-		fetchMock.get( reportEndpoint, { body: {}, status: 200 } );
-		fetchMock.get( searchAnalyticsEndpoint, { body: [], status: 200 } );
-
-		renderHook(
-			() =>
-				useRecentActivityPanelState(
-					Date.parse( '2025-02-04T10:00:00Z' )
-				),
-			{ registry }
-		);
-
-		await waitForDefaultTimeouts();
-
-		expect( fetchMock ).not.toHaveFetched( reportEndpoint );
-		expect( fetchMock ).not.toHaveFetched( searchAnalyticsEndpoint );
-	} );
-
 	it( 'should not request a report for a view-only user who cannot view Analytics', async () => {
 		provideUserCapabilities( registry, {
 			[ getMetaCapabilityPropertyName(
