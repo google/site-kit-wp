@@ -2292,7 +2292,7 @@ class Analytics_4Test extends TestCase {
 	/**
 	 * Connects Analytics and turns conversion tracking on, so that the Measurement Protocol secret check can run.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	private function set_up_measurement_protocol_secret_sync() {
 		( new Conversion_Tracking_Settings( $this->options ) )->set( array( 'enabled' => true ) );

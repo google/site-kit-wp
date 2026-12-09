@@ -111,7 +111,7 @@ export function dispatchAPIError( error ) {
  *
  * @since 1.5.0
  * @since 1.187.0 Normalizes falsy errors returned by the API fetch implementation.
- * @since n.e.x.t Added the `shared` option.
+ * @since 1.194.0 Added the `shared` option.
  * @private
  *
  * @param {string}  type                The data to access. One of 'core' or 'modules'.
@@ -233,7 +233,7 @@ export async function siteKitRequest(
  * are required to use this method.
  *
  * @since 1.5.0
- * @since n.e.x.t Added the `shared` option.
+ * @since 1.194.0 Added the `shared` option.
  *
  * @param {string}  type               The data to access. One of 'core' or 'modules'.
  * @param {string}  identifier         The data identifier, eg. a module slug like `search-console`.
@@ -352,7 +352,7 @@ export function usingCache() {
  * The items that every tab shares are invalidated too.
  *
  * @since 1.5.0
- * @since n.e.x.t Resolves once every item is deleted, and deletes the shared items too.
+ * @since 1.194.0 Resolves once every item is deleted, and deletes the shared items too.
  *
  * @param {string} type       The data type to operate on. One of 'core' or 'modules'.
  * @param {string} identifier The data identifier, eg. a module slug like `'adsense'`.

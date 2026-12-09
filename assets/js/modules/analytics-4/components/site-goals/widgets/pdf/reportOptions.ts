@@ -71,7 +71,7 @@ export const LEAD_BREAKDOWN_DIMENSION = `customEvent:${
  * request per report returns every group, instead of one request per group.
  *
  * @since 1.187.0
- * @since n.e.x.t Added the Key action sessions report.
+ * @since 1.194.0 Added the Key action sessions report.
  *
  * @param dates              Date range, including the compare range.
  * @param eventFilter        `eventName` dimension filter for the event and Key action sessions reports.

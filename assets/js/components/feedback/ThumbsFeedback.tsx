@@ -83,7 +83,7 @@ export interface ThumbsFeedbackProps {
  *
  * @since 1.182.0
  * @since 1.192.0 Replaced the `voteID` prop with `feedbackNamespace` and `feedbackGroup`, and send votes to the feedback endpoint instead of triggering a survey.
- * @since n.e.x.t Sent the selected feedback option's value to the feedback endpoint, added the `feedbackMenuPlacement`, `feedbackMenuHeading`, and `feedbackMenuNotice` props, passed `onSelectFeedback` the direction of the menu, and closed an open feedback menu when its thumb is clicked again.
+ * @since 1.194.0 Sent the selected feedback option's value to the feedback endpoint, added the `feedbackMenuPlacement`, `feedbackMenuHeading`, and `feedbackMenuNotice` props, passed `onSelectFeedback` the direction of the menu, and closed an open feedback menu when its thumb is clicked again.
  *
  * @param props                       Component props.
  * @param props.feedbackNamespace     The product area the feedback is about.

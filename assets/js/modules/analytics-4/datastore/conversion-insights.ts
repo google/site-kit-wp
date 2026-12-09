@@ -158,7 +158,7 @@ function validateConversionInsightParams( {
 /**
  * Throws an error when an insight lacks a field that a vote on it sends.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} insight               The insight, or the fields of a vote on it.
  * @param {string} insight.interactionID The ID of the generation that wrote the insight.
@@ -225,7 +225,7 @@ function getInsightCacheKey( {
  * Gets the slug of the dismissed item that keeps the current user's vote on
  * a Site Goals insight.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string} interactionID The ID of the generation that wrote the insight.
  * @param {string} direction     The vote's direction: `up` or `down`.
@@ -362,7 +362,7 @@ const baseActions = {
 	 * write still have the other direction's item, such as one that another
 	 * browser tab kept, that item is removed.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {Object} insight   The insight, with its `interactionID` and `scenario`.
 	 * @param {string} direction The vote's direction: `up` or `down`.
@@ -655,7 +655,7 @@ const baseSelectors = {
 	/**
 	 * Gets the vote this page load sent on a Site Goals insight.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {Object} state         The data store's state.
 	 * @param {string} interactionID The ID of the generation that wrote the insight.
@@ -675,7 +675,7 @@ const baseSelectors = {
 	 * `voteOnConversionInsight()` keeps for two days, once the Site Kit service
 	 * accepted it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {Object} state         The data store's state.
 	 * @param {string} interactionID The ID of the generation that wrote the insight.

@@ -94,7 +94,7 @@ class Measurement_Protocol_Secret {
 	/**
 	 * Gets the ID of the stored secret when it belongs to the connected property and web data stream.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return string The secret ID, or an empty string when no secret is stored for the connected web data stream.
 	 */
@@ -206,7 +206,7 @@ class Measurement_Protocol_Secret {
 	/**
 	 * Stores the "Site Kit by Google" secret of the connected web data stream, and creates it when there is none.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return true|WP_Error True if the secret is stored, otherwise a WP_Error.
 	 */
@@ -258,7 +258,7 @@ class Measurement_Protocol_Secret {
 	 *
 	 * Call it only while a secret is stored: with none, the request goes out with no secret ID.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return bool|WP_Error True if Google Analytics still has the secret. False when Google Analytics answers that the secret
 	 *                       is not found, after clearing the stored secret. A WP_Error when the request fails for another
@@ -299,7 +299,7 @@ class Measurement_Protocol_Secret {
 	/**
 	 * Converts an error response of the Google Analytics Admin API to a WP_Error.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param Google_Service_Exception $exception Exception thrown for the error response. Its message is the response body.
 	 * @return WP_Error The Editor access error for a 403 `PERMISSION_DENIED` response. Otherwise an error with the `error.message` of the response,

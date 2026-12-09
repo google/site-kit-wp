@@ -78,7 +78,7 @@ describe( 'useBenchmarkingInsight', () => {
 	/**
 	 * Gives a view-only user's role the capability to view Analytics, or not.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {Object}  args                  The capability.
 	 * @param {boolean} args.canViewAnalytics Whether the role can view Analytics.
@@ -109,7 +109,7 @@ describe( 'useBenchmarkingInsight', () => {
 	 * Checks whether the store has started to resolve the insight of the
 	 * selected date range.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return {boolean} Whether it has started.
 	 */

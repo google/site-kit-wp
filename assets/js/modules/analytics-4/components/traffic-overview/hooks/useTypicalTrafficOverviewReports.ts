@@ -97,7 +97,7 @@ export interface TypicalTrafficOverviewReports {
  * place, so a failed benchmarking request never leaves the panel without its
  * figures.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @return {Object} The totals report, the daily visits report, the values of each breakdown column, and the benchmarking response, whether they have finished, their errors, and a function that requests the benchmarking response again.
  */

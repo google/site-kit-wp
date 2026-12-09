@@ -37,8 +37,8 @@ use WP_Error;
  * account, as the reports the insight describes do.
  *
  * @since 1.193.0
- * @since n.e.x.t Renamed from `Get_Conversion_Insight`, and reads the insight with the reader of the insight it is defined for.
- * @since n.e.x.t Declares itself shareable and checks its permission, both moved from `AI_Insight_Datapoint`.
+ * @since 1.194.0 Renamed from `Get_Conversion_Insight`, and reads the insight with the reader of the insight it is defined for.
+ * @since 1.194.0 Declares itself shareable and checks its permission, both moved from `AI_Insight_Datapoint`.
  * @access private
  * @ignore
  */
@@ -68,7 +68,7 @@ class Get_AI_Insight_Operation extends AI_Insight_Datapoint implements Schema_Aw
 	/**
 	 * Checks if the datapoint is shareable.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return bool True, so a view-only user's request runs with the module owner's Google account.
 	 */
@@ -83,7 +83,7 @@ class Get_AI_Insight_Operation extends AI_Insight_Datapoint implements Schema_Aw
 	 * user has to reach the datapoint.
 	 *
 	 * @since 1.193.0
-	 * @since n.e.x.t Moved from `AI_Insight_Datapoint`.
+	 * @since 1.194.0 Moved from `AI_Insight_Datapoint`.
 	 *
 	 * @return bool True if the current user can view the dashboard, false otherwise.
 	 */

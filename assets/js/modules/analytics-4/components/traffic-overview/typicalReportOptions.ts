@@ -38,7 +38,7 @@ const SESSIONS_METRIC: ReportOptions[ 'metrics' ] = [ { name: 'sessions' } ];
  * The fragment has no `startDate`, `endDate`, or `url`. `useTrafficReport`
  * adds them.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 export const DAILY_VISITS_REPORT_OPTIONS: Pick<
 	ReportOptions,
@@ -58,7 +58,7 @@ export const DAILY_VISITS_REPORT_OPTIONS: Pick<
  * `getTypicalBreakdownReportArgs` and `useTrafficReport` add the dates and the
  * entity URL.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} options               Options.
  * @param {string} options.dimensionName GA4 dimension to group the report by.
@@ -96,7 +96,7 @@ export function getTypicalBreakdownReportOptions( {
  * With the range before the selected one, the report's totals hold the visits
  * of both ranges.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} options                    Options.
  * @param {string} options.startDate          Report start date.
@@ -135,7 +135,7 @@ export function getDailyVisitsReportArgs( {
  * Builds the complete GA4 `getReport` args for one breakdown dimension of the
  * Typical Traffic Overview panel.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} options               Options.
  * @param {string} options.dimensionName GA4 dimension to break down by.

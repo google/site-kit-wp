@@ -33,7 +33,7 @@ class Report_Options {
 	 * either period.
 	 *
 	 * @since 1.190.0
-	 * @since n.e.x.t Raised from 50 to 500.
+	 * @since 1.194.0 Raised from 50 to 500.
 	 */
 	const REPORT_ROW_LIMIT = 500;
 
@@ -41,7 +41,7 @@ class Report_Options {
 	 * How far back, in days, last year's periods sit: 52 whole weeks, so each
 	 * starts on the same weekday as the period it mirrors.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const LAST_YEAR_OFFSET_DAYS = 364;
 
@@ -77,7 +77,7 @@ class Report_Options {
 	/**
 	 * Gets the number of days in the selected period, both ends included.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return int The number of days.
 	 */
@@ -126,7 +126,7 @@ class Report_Options {
 	 *
 	 * @since 1.190.0
 	 * @since 1.192.0 The report starts on the first day of the compare period, in place of the first of the 395 days that end on the last day of the selected period.
-	 * @since n.e.x.t The report counts `sessions` in place of `totalUsers`, and starts on the first day of last year's compare period or of the band's reference, whichever is earlier.
+	 * @since 1.194.0 The report counts `sessions` in place of `totalUsers`, and starts on the first day of last year's compare period or of the band's reference, whichever is earlier.
 	 *
 	 * @return array Report request options array.
 	 */
@@ -161,7 +161,7 @@ class Report_Options {
 	 * The key factor cards take the channels, the site's totals, and the device
 	 * and visitor type rows of a channel card from it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return array Report request options array.
 	 */
@@ -175,7 +175,7 @@ class Report_Options {
 	 * The key factor cards take each channel's referring sites, platforms,
 	 * assistants and source campaigns from it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return array Report request options array.
 	 */
@@ -190,7 +190,7 @@ class Report_Options {
 	 * The key factor cards take each channel's landing pages, and `Direct`'s
 	 * homepage, from it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return array Report request options array.
 	 */
@@ -204,7 +204,7 @@ class Report_Options {
 	 *
 	 * The key factor cards take each channel's campaigns from it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return array Report request options array.
 	 */
@@ -217,7 +217,7 @@ class Report_Options {
 	 * post's title and publication date.
 	 *
 	 * @since 1.190.0
-	 * @since n.e.x.t Counts visits in place of visitors.
+	 * @since 1.194.0 Counts visits in place of visitors.
 	 *
 	 * @return array Report request options array.
 	 */
@@ -245,7 +245,7 @@ class Report_Options {
 	 * visits are the sessions that viewed it. The report asks only for the
 	 * posts' paths, so a post isn't cut off by the pages with more visits.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string[] $page_paths The paths of the posts, such as `/how-to-plant-garlic/`.
 	 * @return array Report request options array.
@@ -280,7 +280,7 @@ class Report_Options {
 	 * add up to the channel, page, source or campaign they break down.
 	 *
 	 * @since 1.190.0
-	 * @since n.e.x.t The report counts `sessions` in place of `totalUsers`.
+	 * @since 1.194.0 The report counts `sessions` in place of `totalUsers`.
 	 *
 	 * @param array $dimension_names   The dimensions to count visits by, such as `array( 'deviceCategory' )`.
 	 * @param array $dimension_filters Optional. The dimension filters, keyed by dimension name. A list of values keeps the visits with any of them. Default empty array.

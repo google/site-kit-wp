@@ -14,7 +14,7 @@ namespace Google\Site_Kit\Tests;
  * Fakes a simple WooCommerce `WC_Product`, for a test that formats an order
  * with the WooCommerce plugin inactive.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @access private
  * @ignore
  */
@@ -23,7 +23,7 @@ class WC_Product_Fake {
 	/**
 	 * The product ID.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var int
 	 */
 	private $id;
@@ -31,7 +31,7 @@ class WC_Product_Fake {
 	/**
 	 * The product name.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var string
 	 */
 	private $title;
@@ -39,7 +39,7 @@ class WC_Product_Fake {
 	/**
 	 * The price the shop lists, such as `'55.00'`.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var string
 	 */
 	private $price;
@@ -47,7 +47,7 @@ class WC_Product_Fake {
 	/**
 	 * Constructor.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param int    $id    The product ID.
 	 * @param string $title The product name.
@@ -62,7 +62,7 @@ class WC_Product_Fake {
 	/**
 	 * Gets the product ID.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return int The product ID.
 	 */
@@ -74,7 +74,7 @@ class WC_Product_Fake {
 	 * Checks the product type. This fake is a simple product, so it matches no
 	 * other type, such as `variation` or `bundle`.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $type The product type to check.
 	 * @return bool Whether the product has the type, `true` only for `simple`.
@@ -86,7 +86,7 @@ class WC_Product_Fake {
 	/**
 	 * Gets the product name.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return string The product name.
 	 */
@@ -97,7 +97,7 @@ class WC_Product_Fake {
 	/**
 	 * Gets the price the shop lists.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return string The price, such as `'55.00'`.
 	 */

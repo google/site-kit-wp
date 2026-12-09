@@ -50,7 +50,7 @@ const REFERENCE_SITE_URL = 'https://example.com';
  * Puts in the store the site info, whose admin URL a landing page's link is
  * built on, and lets the thumbs send a vote.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} registry The registry to set up.
  * @return {void}

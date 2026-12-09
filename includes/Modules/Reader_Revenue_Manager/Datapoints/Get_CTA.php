@@ -19,7 +19,7 @@ use Google\Site_Kit\Core\REST_API\Exception\Missing_Required_Param_Exception;
 /**
  * Class for the single CTA retrieval datapoint.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @access private
  * @ignore
  */
@@ -30,7 +30,7 @@ class Get_CTA extends Datapoint implements Executable_Datapoint {
 	/**
 	 * Creates a request object.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param Data_Request $data_request Data request object.
 	 * @return mixed Request object.
@@ -56,7 +56,7 @@ class Get_CTA extends Datapoint implements Executable_Datapoint {
 	/**
 	 * Parses a response.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param mixed        $response CTA resource.
 	 * @param Data_Request $data     Data request object.

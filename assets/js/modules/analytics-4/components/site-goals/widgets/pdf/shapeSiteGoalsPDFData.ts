@@ -122,7 +122,7 @@ function toMetric( rows: RowPair, index: number ): SiteGoalsPDFMetric {
  * than a gap when there are no sessions.
  *
  * @since 1.187.0
- * @since n.e.x.t Divided the sessions with a Key action, not the event count.
+ * @since 1.194.0 Divided the sessions with a Key action, not the event count.
  *
  * @param keyActionSessions Sessions with a Key action metric.
  * @param sessions          The site's sessions metric.
@@ -204,7 +204,7 @@ function sumTotals( entries: RowPair[] ): SiteGoalsPDFMetric {
  * Builds one full group from its report rows and the site's sessions.
  *
  * @since 1.187.0
- * @since n.e.x.t Computed the rate from the group's sessions with a Key action over the site's sessions.
+ * @since 1.194.0 Computed the rate from the group's sessions with a Key action over the site's sessions.
  *
  * @param id                    Group ID.
  * @param label                 Group heading.
@@ -274,7 +274,7 @@ export interface ShapeSiteGoalsPDFDataArgs {
  *
  * @since 1.187.0
  * @since 1.188.0 Counted "Other sources" from the site-wide total, so it matches the dashboard.
- * @since n.e.x.t Computed each rate from the sessions with a Key action over the site's sessions.
+ * @since 1.194.0 Computed each rate from the sessions with a Key action over the site's sessions.
  *
  * @param args                                   Reports, breakdown values and labels.
  * @param args.eventsReport                      Grouped event report.

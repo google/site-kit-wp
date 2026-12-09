@@ -89,7 +89,7 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 	 * Renders the panel the way the widget does: with the `typicalTraffic`
 	 * feature, on the main dashboard.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {Object} [options] Optional. Options for `render`, in place of the defaults.
 	 * @return {Object} The render result.
@@ -142,7 +142,7 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 	 * report, over the selected date range.
 	 *
 	 * @since 1.189.0
-	 * @since n.e.x.t Renamed from `getReportArgs()`, and builds the totals report's arguments alone.
+	 * @since 1.194.0 Renamed from `getReportArgs()`, and builds the totals report's arguments alone.
 	 *
 	 * @return {Object} The totals report's arguments.
 	 */
@@ -828,7 +828,7 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 		 * Builds a benchmarking response for the selected date range with the
 		 * figures of the design, and the given fields in place of theirs.
 		 *
-		 * @since n.e.x.t
+		 * @since 1.194.0
 		 *
 		 * @param {Object} [fields] Optional. The fields to set.
 		 * @return {Object} The decoded response.
@@ -849,7 +849,7 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 		 * Stores an error for the benchmarking request over the selected date
 		 * range, and finishes its resolution, so the store sends no request.
 		 *
-		 * @since n.e.x.t
+		 * @since 1.194.0
 		 *
 		 * @return {void}
 		 */
@@ -1966,7 +1966,7 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 		 * Stores a benchmarking response for the selected date range with the
 		 * figures of the design, and each day changed by `mapDay`.
 		 *
-		 * @since n.e.x.t
+		 * @since 1.194.0
 		 *
 		 * @param {Function} mapDay Gets a day of the response from the design's day and its position.
 		 * @return {void}
@@ -1990,7 +1990,7 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 		/**
 		 * Reads the labels of the chart's legend items.
 		 *
-		 * @since n.e.x.t
+		 * @since 1.194.0
 		 *
 		 * @param {Element} container The element the panel rendered into.
 		 * @return {Array.<string>} The label of each legend item, in order.
@@ -2216,7 +2216,7 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 		 * Stores a benchmarking response for the selected date range that
 		 * carries the request of the generated insight.
 		 *
-		 * @since n.e.x.t
+		 * @since 1.194.0
 		 *
 		 * @return {void}
 		 */

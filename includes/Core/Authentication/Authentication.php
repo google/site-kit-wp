@@ -574,7 +574,7 @@ final class Authentication implements Provides_Feature_Metrics {
 	 * Only the token and its OAuth data are removed, so the user's Site Kit settings, such as dismissed items, stay for
 	 * when they sign in again.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	public function maybe_remove_revoked_token() {
 		$oauth_client = $this->get_oauth_client();
@@ -845,7 +845,7 @@ final class Authentication implements Provides_Feature_Metrics {
 	 * Handles request to disconnect via oAuth.
 	 *
 	 * @since 1.32.0
-	 * @since n.e.x.t Redirects to the splash screen with the `revoked` context.
+	 * @since 1.194.0 Redirects to the splash screen with the `revoked` context.
 	 */
 	private function handle_disconnect() {
 		$nonce = $this->context->input()->filter( INPUT_GET, 'nonce' );

@@ -28,7 +28,7 @@ class Contextual_Data_Validator {
 	 * The fields of a row, and the type of each, keyed by contextual data key.
 	 *
 	 * @since 1.190.0
-	 * @since n.e.x.t Keyed by contextual data key, and lists the rows the insight request sends.
+	 * @since 1.194.0 Keyed by contextual data key, and lists the rows the insight request sends.
 	 */
 	const ROW_FIELDS = array(
 		'channelBreakdowns' => array(

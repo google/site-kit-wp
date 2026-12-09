@@ -143,7 +143,7 @@ interface LineChartParts {
 /**
  * Turns the daily traffic into the line chart's points.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Array<Object>} dailyTraffic The visits on each day, oldest first.
  * @return {Array<Object>} Points of `{ date, value, typicalRange }`, in the same order.
@@ -170,7 +170,7 @@ function getLineChartPoints(
  * which `getTypicalTrafficChartData()` builds, and the two interval columns of the
  * typical traffic range when the chart draws the band.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Array<Object>} points          Parsed chart points.
  * @param {Object}        options         The chart's parts.
@@ -216,7 +216,7 @@ function buildLineChartDataTable(
 /**
  * Builds Google Charts options matching the Traffic Overview card's line chart.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Array<Object>} points          Parsed chart points.
  * @param {Object}        options         The chart's parts.
@@ -316,7 +316,7 @@ function getLineChartOptions(
  * generation, so the PDF prints the insight only once its request has
  * finished.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} registry  WordPress data registry.
  * @param {string} startDate The first day of the date range.
@@ -354,7 +354,7 @@ function getLoadedInsight(
  * The check reads the property's state only once the dashboard has resolved
  * it, so the export sends no request for it.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} registry             WordPress data registry.
  * @param {Object} benchmarkingResponse The benchmarking response for the date range.
@@ -415,7 +415,7 @@ function getTypicalTraffic(
  * A report that fails reads as a report without rows, so the rest of the
  * section still prints.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object}      params          Loader parameters.
  * @param {Object}      params.registry WordPress data registry.

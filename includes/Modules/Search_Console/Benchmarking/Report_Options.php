@@ -111,7 +111,7 @@ class Report_Options {
 	 * The query report can't give them, since its row limit leaves out the
 	 * queries with the fewest clicks.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return array List of the two `searchanalytics-batch` requests, identified by `current-totals` for the selected period and `previous-totals` for the compare period.
 	 */

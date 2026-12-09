@@ -16,7 +16,7 @@ if ( ! function_exists( 'litespeed_finish_request' ) ) {
 	 *
 	 * It adds its name to `$GLOBALS['googlesitekit_finish_request_calls']` at each call.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return bool Always true.
 	 */

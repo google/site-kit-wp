@@ -442,7 +442,7 @@ export const actions = {
 	 * Records that the user left the hub to resume the setup, then takes them
 	 * to the feature's resume URL. No module is activated.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {string} slug Feature's slug.
 	 * @return {Object} Empty object, or an object with an `error` if the feature has no resume URL or navigation could not start.
