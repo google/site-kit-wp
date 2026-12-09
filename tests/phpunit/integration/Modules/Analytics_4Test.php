@@ -1963,6 +1963,85 @@ class Analytics_4Test extends TestCase {
 		$this->assertSame( array( 'G-F6G7H8I9J0' ), $settings['googleTagContainerDestinationIDs'], 'Destination IDs saved with the new measurement ID should be kept.' );
 	}
 
+	public function test_google_tag_container_destination_ids_reset_when_not_saved_with_new_measurement_id() {
+		$this->analytics->register();
+		$this->analytics->get_settings()->register();
+		$this->analytics->get_settings()->merge( array( 'measurementID' => 'G-A1B2C3D4E5' ) );
+		$this->analytics->get_settings()->merge(
+			array( 'googleTagContainerDestinationIDs' => array( 'G-A1B2C3D4E5', 'AW-123456789' ) )
+		);
+
+		// The client saves `null` when the Google tag lookup fails, which `merge` drops.
+		$this->analytics->get_settings()->merge(
+			array(
+				'measurementID'                    => 'G-F6G7H8I9J0',
+				'googleTagContainerDestinationIDs' => null,
+			)
+		);
+
+		$this->assertNull( $this->analytics->get_settings()->get()['googleTagContainerDestinationIDs'], 'Destination IDs of the previous Google tag should be reset when the measurement ID changes.' );
+	}
+
+	public function test_google_tag_container_destination_ids_reset_when_measurement_id_cleared() {
+		$this->analytics->register();
+		$this->analytics->get_settings()->register();
+		$this->analytics->get_settings()->merge(
+			array(
+				'measurementID'                    => 'G-A1B2C3D4E5',
+				'googleTagContainerDestinationIDs' => array( 'G-A1B2C3D4E5', 'AW-123456789' ),
+			)
+		);
+
+		$this->analytics->get_settings()->merge( array( 'measurementID' => '' ) );
+
+		$this->assertNull( $this->analytics->get_settings()->get()['googleTagContainerDestinationIDs'], 'Destination IDs should be reset when the measurement ID is cleared.' );
+	}
+
+	public function test_google_tag_container_destination_ids_reset_when_they_do_not_include_measurement_id() {
+		$this->analytics->register();
+		$this->analytics->get_settings()->register();
+		$this->analytics->get_settings()->merge( array( 'measurementID' => 'G-F6G7H8I9J0' ) );
+
+		// The dashboard sync saves the destinations of the saved Google tag container, which can
+		// still be the previous one when the Google tag lookup for the new measurement ID failed.
+		$this->analytics->get_settings()->merge(
+			array( 'googleTagContainerDestinationIDs' => array( 'G-A1B2C3D4E5', 'AW-123456789' ) )
+		);
+
+		$this->assertNull( $this->analytics->get_settings()->get()['googleTagContainerDestinationIDs'], 'Destination IDs that do not include the measurement ID should be reset.' );
+	}
+
+	public function test_google_tag_container_destination_ids_kept_when_shared_with_new_measurement_id() {
+		$this->analytics->register();
+		$this->analytics->get_settings()->register();
+		$this->analytics->get_settings()->merge(
+			array(
+				'measurementID'                    => 'G-A1B2C3D4E5',
+				'googleTagContainerDestinationIDs' => array( 'G-A1B2C3D4E5', 'G-F6G7H8I9J0', 'AW-123456789' ),
+			)
+		);
+
+		// Both web data streams send data to the same Google tag, so its list does not change.
+		$this->analytics->get_settings()->merge( array( 'measurementID' => 'G-F6G7H8I9J0' ) );
+
+		$this->assertSame( array( 'G-A1B2C3D4E5', 'G-F6G7H8I9J0', 'AW-123456789' ), $this->analytics->get_settings()->get()['googleTagContainerDestinationIDs'], 'Destination IDs of a Google tag that includes the new measurement ID should be kept.' );
+	}
+
+	public function test_google_tag_container_destination_ids_kept_when_measurement_id_unchanged() {
+		$this->analytics->register();
+		$this->analytics->get_settings()->register();
+		$this->analytics->get_settings()->merge(
+			array(
+				'measurementID'                    => 'G-A1B2C3D4E5',
+				'googleTagContainerDestinationIDs' => array( 'G-A1B2C3D4E5', 'AW-123456789' ),
+			)
+		);
+
+		$this->analytics->get_settings()->merge( array( 'useSnippet' => false ) );
+
+		$this->assertSame( array( 'G-A1B2C3D4E5', 'AW-123456789' ), $this->analytics->get_settings()->get()['googleTagContainerDestinationIDs'], 'Destination IDs should be kept when the measurement ID does not change.' );
+	}
+
 	public function test_google_tag_last_synced_at_ms_kept_on_other_settings_change() {
 		$this->analytics->register();
 		$this->analytics->get_settings()->register();
