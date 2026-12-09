@@ -22,36 +22,16 @@
 import { FC } from 'react';
 
 /**
- * WordPress dependencies
- */
-import { useCallback } from '@wordpress/element';
-
-/**
  * Internal dependencies
  */
 import { Select, useSelect } from 'googlesitekit-data';
-import Link from '@/js/components/Link';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
-import useExpressSetupTrackEvent from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks/useExpressSetupTrackEvent';
-import useStep from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks/useStep';
+import ExpressSetupStepLink, {
+	type ExpressSetupStepLinkProps,
+} from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupStepLink';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
 
-interface ModuleSettingsLinkProps {
-	/**
-	 * The GA event tracked when the link is clicked, with the current step as
-	 * its label.
-	 */
-	eventName: string;
-}
-
-const ModuleSettingsLink: FC< ModuleSettingsLinkProps > = ( {
-	eventName,
-	children,
-} ) => {
-	const [ stepSlug ] = useStep();
-
-	const trackEvent = useExpressSetupTrackEvent();
-
+const ModuleSettingsLink: FC< ExpressSetupStepLinkProps > = ( props ) => {
 	const rrmSettingsURL = useSelect(
 		( select: Select ) =>
 			select( CORE_SITE ).getModuleSettingsEditURL(
@@ -60,15 +40,7 @@ const ModuleSettingsLink: FC< ModuleSettingsLinkProps > = ( {
 		[]
 	);
 
-	const onClick = useCallback( () => {
-		trackEvent( eventName, stepSlug );
-	}, [ eventName, stepSlug, trackEvent ] );
-
-	return (
-		<Link href={ rrmSettingsURL } onClick={ onClick }>
-			{ children }
-		</Link>
-	);
+	return <ExpressSetupStepLink { ...props } href={ rrmSettingsURL } />;
 };
 
 export default ModuleSettingsLink;
