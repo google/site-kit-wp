@@ -44,6 +44,8 @@ every stage reads. If it is missing, write it first (or ask for what it needs). 
   examples](reference.md#fetching-the-examples)).
 - **Scope** — the phase being designed, what is in scope, and what is deferred to a later
   phase.
+- **Approach** — the [drafting approach](#drafting-approaches) the doc uses, once the user has
+  chosen one.
 
 ## Stages
 
@@ -68,8 +70,8 @@ All authoring stages work on `design-doc.md`.
 
 | Stage | Content |
 | --- | --- |
-| A1. Overview and detailed design | Write every template section up to and including the detailed design. Follow the P4 outline, if there is one. |
-| A2. Refine the overview and detailed design | Revise those sections in place. |
+| A1. Overview and detailed design | Write every template section up to and including the detailed design, using the feature's [drafting approach](#drafting-approaches). Follow the P4 outline, if there is one. |
+| A2. Refine the overview and detailed design | Revise those sections in place: tighten a full draft, or flesh out a decisions-first one. |
 | A3. Remaining sections, barring work estimates | Add every other template section except the work estimates. |
 | A4. Work estimates | Add the [work estimates](SKILL.md#work-estimates) section, once the rest of the design is settled. |
 | A5. Refine the whole doc | Revise all sections together for consistency, accuracy and the [style guide](SKILL.md#style-guide). |
@@ -82,6 +84,20 @@ preparation notes, not only the existing draft — the draft may have drifted fr
 edit): write it from the introduction, sources and preparation notes without reading the
 existing output, then overwrite it. Reading a draft you are replacing anchors the new one on
 its mistakes.
+
+#### Drafting approaches
+
+There are two approaches to drafting the doc:
+
+- **Full draft**: A1 writes each section at full depth, and A2 refines it.
+- **Decisions first**: A1 opens each section with its decisions and adds only a few sentences
+  or a table, along with the traceability table, leaving out reference material. A2 then adds
+  detail only where a reviewer would be left with a question, or where the user asks for it.
+
+The feature introduction records which approach the feature uses. If it is not specified in
+either the introduction or the request, ask the user before A1 (or before writing the doc in
+one pass) and add their answer to the introduction. Later stages follow the recorded approach
+without asking again.
 
 ## Managing the workspace history
 
