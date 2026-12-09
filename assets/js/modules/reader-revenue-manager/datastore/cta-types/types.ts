@@ -41,5 +41,7 @@ export interface CallToActionTypeHandler<
 	Type extends CallToActionType = CallToActionType
 > {
 	type: Type;
+	// The path segment of the type's CTA edit screen in the Publisher Center.
+	editPathSegment: string;
 	validateConfig: ( config: unknown ) => void;
 }

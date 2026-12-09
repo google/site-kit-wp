@@ -116,6 +116,61 @@ describe( 'useExpressSetupScopes', () => {
 		).toBeNull();
 	} );
 
+	describe( 'deferred request', () => {
+		const ADDITIONAL_SCOPES = [ 'extra-scope' ];
+
+		it( 'should not request scopes while the request is deferred', () => {
+			provideUserAuthentication( registry, { grantedScopes: [] } );
+			const dispatch = jest.spyOn(
+				registry.dispatch( CORE_USER ),
+				'setPermissionScopeError'
+			);
+
+			const { result, rerender } = renderHook(
+				() =>
+					useExpressSetupScopes( ADDITIONAL_SCOPES, {
+						isRequestDeferred: true,
+					} ),
+				{ registry }
+			);
+			rerender();
+
+			expect( result.current ).toBeUndefined();
+			expect( dispatch ).not.toHaveBeenCalled();
+		} );
+
+		it( 'should request the base and additional scopes once, in one request, when no longer deferred', () => {
+			provideUserAuthentication( registry, { grantedScopes: [] } );
+			const dispatch = jest.spyOn(
+				registry.dispatch( CORE_USER ),
+				'setPermissionScopeError'
+			);
+
+			let isRequestDeferred = true;
+			const { result, rerender } = renderHook(
+				() =>
+					useExpressSetupScopes( ADDITIONAL_SCOPES, {
+						isRequestDeferred,
+					} ),
+				{ registry }
+			);
+
+			expect( dispatch ).not.toHaveBeenCalled();
+
+			isRequestDeferred = false;
+			rerender();
+			rerender();
+
+			expect( result.current ).toBe( false );
+			expect( dispatch ).toHaveBeenCalledTimes( 1 );
+			expect(
+				registry.select( CORE_USER ).getPermissionScopeError()
+			).toMatchObject( {
+				data: { scopes: [ ...EXPRESS_SETUP_SCOPES, 'extra-scope' ] },
+			} );
+		} );
+	} );
+
 	describe( 'return value', () => {
 		it( 'should return undefined while the granted scopes are loading', () => {
 			registry = createTestRegistry() as Registry;

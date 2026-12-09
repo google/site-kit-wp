@@ -19,6 +19,8 @@ use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Event;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Event_Collector;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Measurement_Protocol_Client;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Measurement_Protocol_Settings;
+use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\Accounts;
+use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\WooCommerce;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Server_Events_Guard;
 use Google\Site_Kit\Modules\Analytics_4\Settings;
 use Google\Site_Kit\Tests\Measurement_Protocol_Requests_Trait;
@@ -77,6 +79,7 @@ class Event_CollectorTest extends TestCase {
 				'propertyID'      => '123456789',
 				'webDataStreamID' => '987654321',
 				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
 			)
 		);
 		$_COOKIE['_ga']        = 'GA1.1.1234567890.1700000000';
@@ -237,6 +240,23 @@ class Event_CollectorTest extends TestCase {
 
 		$this->assertCount( 1, $events, 'One event should be sent for one dedupe key.' );
 		$this->assertSame( 'first', $events[0]['params']['method'], 'Of two events as specific, the first should be sent.' );
+	}
+
+	public function test_add__keeps_the_woocommerce_sign_up_over_the_accounts_one() {
+		$collector = $this->create_collector();
+		( new Accounts( $this->context ) )->register_hooks( $collector );
+		( new WooCommerce( $this->context ) )->register_hooks( $collector );
+
+		// `wc_create_new_customer()` fires `user_register` through `wp_insert_user()`, then `woocommerce_created_customer`.
+		// This test fails if one new customer sends two `sign_up` events.
+		$user_id = $this->factory()->user->create();
+		do_action( 'woocommerce_created_customer', $user_id, array(), false );
+		$collector->flush();
+
+		$events = $this->get_sent_body()['events'];
+
+		$this->assertCount( 1, $events, 'One `sign_up` should be sent for the new customer.' );
+		$this->assertSame( 'woocommerce', $events[0]['params']['method'], 'The `sign_up` of WooCommerce should replace the `sign_up` of `Accounts`.' );
 	}
 
 	public function test_add__drops_a_more_specific_event_that_breaks_a_limit() {
