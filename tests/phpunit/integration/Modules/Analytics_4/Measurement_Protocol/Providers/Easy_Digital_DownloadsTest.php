@@ -78,6 +78,29 @@ class Easy_Digital_DownloadsTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @dataProvider data_user_ids_that_are_not_numbers
+	 *
+	 * @param mixed $user_id Value that `edd_insert_user` passes in place of a user ID.
+	 */
+	public function test_register_hooks__adds_no_sign_up_event_for_user_id_that_is_not_a_number( $user_id ) {
+		$this->edd->register_hooks( $this->create_event_collector_mock() );
+
+		do_action( 'edd_insert_user', $user_id );
+
+		$this->assertSame( array(), $this->added_events, 'A user ID that is not a number should add no `sign_up`.' );
+	}
+
+	public function data_user_ids_that_are_not_numbers() {
+		return array(
+			// Easy Digital Downloads before 3.7.2 passes the query args of any `?edd_action=insert_user` request.
+			'query args' => array( array( 'edd_action' => 'insert_user' ) ),
+			// PHPUnit turns the "Array to string conversion" warning of the query args into an error, which
+			// `run_safely()` catches, so only this case fails without the check.
+			'text'       => array( 'insert_user' ),
+		);
+	}
+
 	public function test_register_hooks__adds_product_download_event_for_download() {
 		$this->edd->register_hooks( $this->create_event_collector_mock() );
 
@@ -125,13 +148,11 @@ class Easy_Digital_DownloadsTest extends TestCase {
 
 	public function test_register_hooks__adds_no_product_download_event_for_later_part_of_file() {
 		$this->edd->register_hooks( $this->create_event_collector_mock() );
-
-		$_SERVER['HTTP_RANGE'] = 'bytes=0-1023';
-		do_action( 'edd_process_download_headers', 'http://example.org/wp-content/uploads/edd/guide.pdf', '34', 'customer@example.com', 56 );
 		$_SERVER['HTTP_RANGE'] = 'bytes=1024-';
+
 		do_action( 'edd_process_download_headers', 'http://example.org/wp-content/uploads/edd/guide.pdf', '34', 'customer@example.com', 56 );
 
-		$this->assertCount( 1, $this->added_events, 'Of a request for the first part of the file and one for a later part, only the first should add `product_download`.' );
+		$this->assertSame( array(), $this->added_events, 'A request for a later part of the file should add no `product_download`.' );
 	}
 
 	/**

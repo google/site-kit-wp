@@ -52,9 +52,15 @@ abstract class Ecommerce_Provider extends Server_Events_Provider {
 	 * @since n.e.x.t
 	 *
 	 * @param Event_Collector $collector Collector of the request's server-side events.
-	 * @param int             $user_id   User ID of the new account.
+	 * @param mixed           $user_id   User ID of the new account, or another value a plugin passes in its place.
 	 */
 	protected function add_sign_up( Event_Collector $collector, $user_id ) {
+		// Easy Digital Downloads before 3.7.2 fires `edd_insert_user` for any visitor who opens
+		// `?edd_action=insert_user`, with the request's query args in place of a user ID.
+		if ( ! is_numeric( $user_id ) ) {
+			return;
+		}
+
 		$collector->add( new Event( 'sign_up', $this->get_event_params(), "sign_up:user:{$user_id}", 10 ) );
 	}
 
