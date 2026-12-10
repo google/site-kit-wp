@@ -810,7 +810,9 @@ these calls:
 
 -   `time()`, `microtime()`, and `current_time()`.
 -   `date()` and `gmdate()` without a timestamp argument.
--   `strtotime()` with a relative string such as `'now'`.
+-   `strtotime()` without a base timestamp, unless the string starts with a date in `YYYY-MM-DD`
+    format. This includes relative strings such as `'now'`, and absolute dates in other formats,
+    such as `'01/01/2024'`.
 
 Use one of these patterns, in order of preference.
 
@@ -848,7 +850,8 @@ Use one of these patterns, in order of preference.
     example, with a delta of 2, an expected `0` also matches `1`.
 
 A timestamp captured in a variable, `date()` or `gmdate()` with an explicit timestamp, and
-`strtotime()` with an absolute date such as `'2024-01-01'` are fine in an exact assertion.
+`strtotime()` with a `YYYY-MM-DD` date such as `'2024-01-01'` are fine in an exact assertion.
+The sniff treats other date formats as relative, so write absolute dates in `YYYY-MM-DD` format.
 
 ## PHPUnit Groups
 
