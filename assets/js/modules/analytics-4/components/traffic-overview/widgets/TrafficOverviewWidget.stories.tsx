@@ -418,6 +418,9 @@ TypicalTrafficWithInsights.args = {
 				driver: PLACEHOLDER_KEY_FACTORS_INSIGHT,
 			}
 		);
+		// The thumbs of the insight wait for the dismissed items, which keep
+		// the user's vote.
+		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 	},
 };
 TypicalTrafficWithInsights.parameters = {
