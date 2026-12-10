@@ -101,7 +101,7 @@ If Chrome isn't installed, use `{ "args": [ "--no-sandbox" ] }` instead.
 ## Reviewing in Google Docs
 
 1. Ask the agent to prepare the doc for Google Docs. It runs both scripts and produces
-   `design-doc-embedded.md`.
+   `design-doc-rendered-embedded.md`.
 2. Copy the contents of that file and paste them into Google Docs with **Paste from Markdown**
    (Edit menu or right-click). If it isn't there, turn on **Tools → Preferences → Enable
    Markdown**.
