@@ -140,4 +140,25 @@ describe( 'PublishedPostDots', () => {
 
 		expect( onBlur ).toHaveBeenCalledTimes( 1 );
 	} );
+
+	it( 'should get the button on the next dot, if there is one', () => {
+		const { getAllByRole, dots: handle } = renderDots();
+
+		act( () => handle.current?.show( dots ) );
+
+		const [ first, second ] = getAllByRole(
+			'button'
+		) as HTMLButtonElement[];
+
+		expect( handle.current?.getNext( first ) ).toBe( second );
+		expect( handle.current?.getNext( second ) ).toBeUndefined();
+		expect(
+			handle.current?.getNext( document.createElement( 'button' ) )
+		).toBeUndefined();
+
+		// The chart draws fewer dots.
+		act( () => handle.current?.show( [ dots[ 0 ] ] ) );
+
+		expect( handle.current?.getNext( first ) ).toBeUndefined();
+	} );
 } );

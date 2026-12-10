@@ -288,6 +288,12 @@ const TypicalTrafficChart: FC< TypicalTrafficChartProps > = ( {
 		postTooltipRef.current?.hide();
 	}
 
+	// Tab from the last post of a tooltip the keyboard opened moves on to the
+	// next dot, rather than skip the dots after its own.
+	function getNextPostDot( dot: HTMLButtonElement ) {
+		return postDotsRef.current?.getNext( dot );
+	}
+
 	function handleChartMouseOut() {
 		postTooltipRef.current?.hide();
 	}
@@ -331,7 +337,10 @@ const TypicalTrafficChart: FC< TypicalTrafficChartProps > = ( {
 							onOpen={ handlePostDotOpen }
 							onBlur={ handlePostDotBlur }
 						/>
-						<PublishedPostTooltip ref={ postTooltipRef } />
+						<PublishedPostTooltip
+							ref={ postTooltipRef }
+							getNextDot={ getNextPostDot }
+						/>
 					</Fragment>
 				) }
 			</GoogleChart>

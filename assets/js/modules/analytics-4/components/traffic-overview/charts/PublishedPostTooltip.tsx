@@ -20,7 +20,7 @@
  * External dependencies
  */
 import { clamp } from 'lodash';
-import type { FocusEvent } from 'react';
+import type { FocusEvent, ForwardedRef } from 'react';
 
 /**
  * WordPress dependencies
@@ -89,6 +89,11 @@ export interface PublishedPostTooltipHandle {
 	hide: () => void;
 }
 
+export interface PublishedPostTooltipProps {
+	/** Gets the button on the dot after the given dot, if there is one. Tab moves the focus on to it from the last post of a tooltip the keyboard opened from the given dot. */
+	getNextDot?: ( dot: HTMLButtonElement ) => HTMLButtonElement | undefined;
+}
+
 /**
  * How long the tooltip stays open after the pointer leaves its dot, in
  * milliseconds. The pointer crosses other days on its way to the tooltip's
@@ -96,8 +101,11 @@ export interface PublishedPostTooltipHandle {
  */
 export const PUBLISHED_POST_TOOLTIP_HIDE_DELAY = 300;
 
-const PublishedPostTooltip = forwardRef< PublishedPostTooltipHandle >(
-	( _props, ref ) => {
+const PublishedPostTooltip = forwardRef(
+	(
+		{ getNextDot }: PublishedPostTooltipProps,
+		ref: ForwardedRef< PublishedPostTooltipHandle >
+	) => {
 		const [ group, setGroup ] =
 			useState< PublishedPostTooltipGroup | null >( null );
 		// How far the card moves sideways from the middle of the dot to stay
@@ -206,6 +214,59 @@ const PublishedPostTooltip = forwardRef< PublishedPostTooltipHandle >(
 				global.document.removeEventListener( 'keydown', handleKeyDown );
 			};
 		}, [ group, cancelHide ] );
+
+		// The tooltip comes after all the dots, so the keyboard that leaves a
+		// tooltip it opened moves on as though the tooltip came right after
+		// its dot: Tab from its last post on to the next dot, and Shift+Tab
+		// from its first post back to its dot. After the last dot, Tab leaves
+		// the chart, as it would from that dot.
+		useEffect( () => {
+			const tooltip = tooltipRef.current;
+
+			if ( ! group || ! tooltip ) {
+				return () => {};
+			}
+
+			function handleTabKeyDown( event: KeyboardEvent ) {
+				const dot = returnFocusToRef.current;
+
+				if ( event.key !== 'Tab' || ! dot || ! tooltip ) {
+					return;
+				}
+
+				// The focus leaves the tooltip from its first post backwards,
+				// and from its last post forwards. The tooltip has the focus
+				// itself when no post has a link.
+				const links = tooltip.querySelectorAll( 'a[href]' );
+				const edge = event.shiftKey
+					? links[ 0 ]
+					: links[ links.length - 1 ];
+
+				if ( event.target !== ( edge ?? tooltip ) ) {
+					return;
+				}
+
+				const nextFocus = event.shiftKey ? dot : getNextDot?.( dot );
+
+				if ( ! nextFocus ) {
+					return;
+				}
+
+				event.preventDefault();
+				nextFocus.focus();
+
+				// The tooltip closes at once, as with Escape, so its dot opens
+				// it again rather than find it open without the focus.
+				cancelHide();
+				setGroup( null );
+			}
+
+			tooltip.addEventListener( 'keydown', handleTabKeyDown );
+
+			return () => {
+				tooltip.removeEventListener( 'keydown', handleTabKeyDown );
+			};
+		}, [ group, getNextDot, cancelHide ] );
 
 		function handleBlur( event: FocusEvent< HTMLDivElement > ) {
 			// The focus that moves from one post to another keeps it open.

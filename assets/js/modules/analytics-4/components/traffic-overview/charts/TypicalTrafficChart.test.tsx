@@ -1229,6 +1229,52 @@ describe( 'TypicalTrafficChart', () => {
 			expect( dot ).toHaveFocus();
 		} );
 
+		it( 'should move the focus on to the next dot when Tab leaves the last post of the tooltip the keyboard opened', async () => {
+			const { getByRole } = render(
+				<TypicalTrafficChart
+					dailyTraffic={ dailyTraffic }
+					publishedPosts={ [
+						{
+							date: '2025-01-14',
+							startDate: '2025-01-14',
+							endDate: '2025-01-14',
+							postCount: 1,
+							posts: [
+								{
+									date: '2025-01-14',
+									title: 'Eat ice cream every day',
+									url: 'http://example.com/eat-ice-cream/',
+								},
+							],
+						},
+						...publishedPosts,
+					] }
+				/>,
+				{ registry }
+			);
+
+			const { onReady } = await getLastChartProps();
+
+			act( () => onReady( { chartWrapper } ) );
+
+			const dot = getByRole( 'button', {
+				name: '1 post published on January 14, 2025',
+			} );
+
+			act( () => dot.focus() );
+			fireEvent.click( dot );
+			fireEvent.keyDown(
+				getByRole( 'link', { name: 'Eat ice cream every day' } ),
+				{ key: 'Tab' }
+			);
+
+			expect(
+				getByRole( 'button', {
+					name: '4 posts published from January 15, 2025 to January 16, 2025',
+				} )
+			).toHaveFocus();
+		} );
+
 		it( 'should close the tooltip after a moment when the pointer leaves the chart', async () => {
 			const { container } = render(
 				<TypicalTrafficChart

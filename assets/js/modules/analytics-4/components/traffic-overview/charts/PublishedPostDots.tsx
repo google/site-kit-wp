@@ -23,6 +23,7 @@ import {
 	Fragment,
 	forwardRef,
 	useImperativeHandle,
+	useRef,
 	useState,
 } from '@wordpress/element';
 import { _n, sprintf } from '@wordpress/i18n';
@@ -47,6 +48,8 @@ export interface PublishedPostDot {
 export interface PublishedPostDotsHandle {
 	/** Puts a button on the dot of each group, once the chart has drawn the dots. */
 	show: ( dots: PublishedPostDot[] ) => void;
+	/** Gets the button on the dot after the given button's dot, if there is one. */
+	getNext: ( button: HTMLButtonElement ) => HTMLButtonElement | undefined;
 }
 
 export interface PublishedPostDotsProps {
@@ -112,12 +115,30 @@ const PublishedPostDots = forwardRef<
 	PublishedPostDotsProps
 >( ( { onOpen, onBlur }, ref ) => {
 	const [ dots, setDots ] = useState< PublishedPostDot[] >( [] );
+	// The buttons, in the order of their dots.
+	const buttonsRef = useRef< ( HTMLButtonElement | null )[] >( [] );
 
-	useImperativeHandle( ref, () => ( { show: setDots } ), [] );
+	useImperativeHandle(
+		ref,
+		() => ( {
+			show: setDots,
+			getNext( button ) {
+				const buttons = buttonsRef.current;
+				const index = buttons.indexOf( button );
+
+				if ( index === -1 ) {
+					return undefined;
+				}
+
+				return buttons[ index + 1 ] ?? undefined;
+			},
+		} ),
+		[]
+	);
 
 	return (
 		<Fragment>
-			{ dots.map( ( dot ) => {
+			{ dots.map( ( dot, index ) => {
 				const { group } = dot;
 				const size = 2 * getPublishedPostsDotRadius( group.postCount );
 
@@ -126,6 +147,9 @@ const PublishedPostDots = forwardRef<
 					// the keyboard uses it, and its focus ring shows on the dot.
 					<button
 						key={ `${ group.x },${ group.y }` }
+						ref={ ( button ) => {
+							buttonsRef.current[ index ] = button;
+						} }
 						type="button"
 						className="googlesitekit-traffic-overview__post-dot"
 						style={ {
