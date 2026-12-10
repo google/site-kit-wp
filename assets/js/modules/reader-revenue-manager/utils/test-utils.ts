@@ -114,3 +114,28 @@ export function provideSelectedSurveyQuestions(
 		[ SURVEY_FORM.SELECTED_QUESTIONS ]: selectedQuestions,
 	} );
 }
+
+/**
+ * Clicks "Save draft" once it is enabled, for a story's `play` function.
+ *
+ * "Save draft" is disabled until the step has loaded the CTA it compares the
+ * form values with, so this waits for it, up to 5 seconds.
+ *
+ * @since n.e.x.t
+ *
+ * @return {Promise} Resolves once "Save draft" is clicked, or after 5 seconds.
+ */
+export async function clickSaveDraft() {
+	for ( let attempt = 0; attempt < 50; attempt++ ) {
+		const button = Array.from(
+			document.querySelectorAll< HTMLButtonElement >( 'button' )
+		).find( ( { textContent } ) => textContent === 'Save draft' );
+
+		if ( button && ! button.disabled ) {
+			button.click();
+			return;
+		}
+
+		await new Promise( ( resolve ) => setTimeout( resolve, 100 ) );
+	}
+}

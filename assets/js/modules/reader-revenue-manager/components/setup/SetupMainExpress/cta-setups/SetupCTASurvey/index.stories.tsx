@@ -31,6 +31,7 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
 /**
  * Internal dependencies
  */
+import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import {
@@ -162,6 +163,9 @@ function setupBaseRegistry( registry: WPDataRegistry ) {
 	provideUserAuthentication( registry, {
 		grantedScopes: [ ...EXPRESS_SETUP_SCOPES, EDIT_SCOPE ],
 	} );
+
+	registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
+
 	providePublications( registry, publications );
 
 	registry.dispatch( MODULES_READER_REVENUE_MANAGER ).receiveGetSettings( {

@@ -22,6 +22,7 @@
 /**
  * External dependencies
  */
+import { withQuery } from '@storybook/addon-queryparams';
 import fetchMock from 'fetch-mock';
 import { ElementType } from 'react';
 
@@ -30,19 +31,29 @@ import { ElementType } from 'react';
  */
 import { Registry } from '@/js/googlesitekit-data';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
+import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { SURVEY_FORM } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/constants';
 import {
 	createPresetQuestionEntry,
 	getDefaultPresetAnswerIDs,
+	getDefaultSurveyText,
 } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/utils';
 import ExpressSetupLayout from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupLayout';
-import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
-import { surveyQuestionCatalog } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
 import {
+	MODULE_SLUG_READER_REVENUE_MANAGER,
+	RRM_SURVEY_DRAFT_SAVED_NOTICE_DISMISSED_KEY,
+} from '@/js/modules/reader-revenue-manager/constants';
+import {
+	publications,
+	surveyQuestionCatalog,
+} from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
+import {
+	EXPRESS_SETUP_CTAS,
 	EXPRESS_SETUP_CTA_FORMS,
 	MODULES_READER_REVENUE_MANAGER,
 } from '@/js/modules/reader-revenue-manager/datastore/constants';
 import { type IdentifiedSurveyQuestion } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
+import { clickSaveDraft } from '@/js/modules/reader-revenue-manager/utils/test-utils';
 import { Story } from '@/js/types/Story';
 import {
 	freezeFetch,
@@ -78,6 +89,19 @@ const CUSTOM_QUESTION: IdentifiedSurveyQuestion = {
 		},
 	},
 };
+
+const CREATE_CTA_ENDPOINT = new RegExp(
+	'^/google-site-kit/v1/modules/reader-revenue-manager/data/create-cta'
+);
+const PUBLICATION_ENDPOINT = new RegExp(
+	'^/google-site-kit/v1/modules/reader-revenue-manager/data/publication(?:\\?|$)'
+);
+const CTAS_ENDPOINT = new RegExp(
+	'^/google-site-kit/v1/modules/reader-revenue-manager/data/ctas'
+);
+const DISMISS_ITEM_ENDPOINT = new RegExp(
+	'^/google-site-kit/v1/core/user/data/dismiss-item'
+);
 
 function provideCatalog( registry: Registry ) {
 	registry
@@ -144,6 +168,60 @@ ThreeSelected.args = {
 };
 ThreeSelected.scenario = {};
 
+export const DraftSaved = Template.bind( {} ) as Story;
+DraftSaved.storyName = 'Draft Saved';
+DraftSaved.args = {
+	setupRegistry: ( registry: Registry ) => {
+		provideCatalog( registry );
+		provideSelection( registry, [
+			CUSTOM_QUESTION,
+			createPresetQuestionEntry( ageQuestion ),
+		] );
+
+		// The first draft save creates the survey CTA, as there is no `ctaID`
+		// yet, and shows the notice for a first save.
+		const createdCTA = {
+			name: `organizations/${ PUBLICATION_PARAMS.organizationID }/publications/${ PUBLICATION_PARAMS.publicationID }/ctas/123`,
+			type: 'SURVEY',
+			state: 'DRAFT',
+			displayName: 'Survey',
+			surveyConfig: {
+				customMessage: getDefaultSurveyText(),
+				questions: [
+					CUSTOM_QUESTION.question,
+					createPresetQuestionEntry( ageQuestion ).question,
+				],
+			},
+		};
+
+		fetchMock.post( CREATE_CTA_ENDPOINT, {
+			body: createdCTA,
+			status: 200,
+		} );
+		fetchMock.get( PUBLICATION_ENDPOINT, {
+			body: {
+				...publications[ 0 ],
+				organizationId: PUBLICATION_PARAMS.organizationID,
+				publicationId: PUBLICATION_PARAMS.publicationID,
+			},
+			status: 200,
+		} );
+		fetchMock.get( CTAS_ENDPOINT, { body: [ createdCTA ], status: 200 } );
+		fetchMock.post( DISMISS_ITEM_ENDPOINT, {
+			body: [ RRM_SURVEY_DRAFT_SAVED_NOTICE_DISMISSED_KEY ],
+			status: 200,
+		} );
+	},
+};
+// The setup page's `cta` query arg, which the CTA's identifier is saved with.
+DraftSaved.parameters = {
+	query: { cta: EXPRESS_SETUP_CTAS.SURVEY },
+};
+DraftSaved.play = clickSaveDraft;
+DraftSaved.scenario = {
+	readySelector: '.googlesitekit-notice',
+};
+
 export const Loading = Template.bind( {} ) as Story;
 Loading.storyName = 'Loading';
 Loading.args = {
@@ -173,8 +251,10 @@ export default {
 	component: StepSurveyQuestions,
 	parameters: {
 		layout: 'fullscreen',
+		features: [ 'rrmExpressSetup', 'rrmSurveyCTA' ],
 	},
 	decorators: [
+		withQuery,
 		(
 			StoryComponent: ElementType,
 			{ args }: { args: Story[ 'args' ] }
@@ -194,6 +274,8 @@ export default {
 				registry
 					.dispatch( MODULES_READER_REVENUE_MANAGER )
 					.receiveGetSettings( PUBLICATION_PARAMS );
+
+				registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 
 				args?.setupRegistry?.( registry );
 			}

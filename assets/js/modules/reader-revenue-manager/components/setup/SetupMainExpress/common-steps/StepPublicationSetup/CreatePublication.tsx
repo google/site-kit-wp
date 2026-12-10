@@ -313,7 +313,7 @@ const CreatePublication: FC< CreatePublicationProps > = ( {
 			</div>
 			<ExpressSetupStepActions
 				canGoForward={ canGoForward }
-				isBusy={ isBusy }
+				isGoingForward={ isBusy }
 				label={ __( 'Create publication', 'google-site-kit' ) }
 				onGoBack={ onGoBack }
 			/>

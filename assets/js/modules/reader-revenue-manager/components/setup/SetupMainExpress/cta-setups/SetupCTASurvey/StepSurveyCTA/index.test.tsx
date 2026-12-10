@@ -24,6 +24,7 @@
  */
 import { Registry } from '@/js/googlesitekit-data';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
+import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { SURVEY_FORM } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/constants';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
 import {
@@ -97,6 +98,19 @@ const updatedCTA = {
 	type: CTA_TYPES.SURVEY,
 	state: CTA_STATES.ACTIVE,
 	displayName: 'My survey',
+};
+
+// The draft as the survey questions step saved it, before this step changes
+// its name and survey text.
+const draftCTA = {
+	name: 'organizations/ABCD1234/publications/ABCDEFGH/ctas/123',
+	type: CTA_TYPES.SURVEY,
+	state: CTA_STATES.DRAFT,
+	displayName: 'Survey',
+	surveyConfig: {
+		customMessage: DEFAULT_SURVEY_TEXT,
+		questions: [],
+	},
 };
 
 const testPublication = {
@@ -232,6 +246,17 @@ describe( 'StepSurveyCTA', () => {
 					publicationID: validSettings.publicationID,
 				}
 			);
+
+		// The draft identified by the `ctaID` query arg, as last saved.
+		registry
+			.dispatch( MODULES_READER_REVENUE_MANAGER )
+			.receiveGetPublicationCTA( draftCTA, {
+				organizationID: validSettings.organizationID,
+				publicationID: validSettings.publicationID,
+				ctaID: '123',
+			} );
+
+		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 	} );
 
 	it( 'should render the title, the description and the sections', () => {
@@ -616,6 +641,121 @@ describe( 'StepSurveyCTA', () => {
 			);
 			expect( getPublishButton() ).toBeEnabled();
 			expect( console ).toHaveErrored();
+		} );
+	} );
+
+	describe( '"Save draft"', () => {
+		const dismissItemEndpoint = new RegExp(
+			'^/google-site-kit/v1/core/user/data/dismiss-item'
+		);
+
+		function getSaveDraftButton() {
+			return screen.getByRole( 'button', { name: 'Save draft' } );
+		}
+
+		it( 'should save the CTA name and the survey configuration, leave a changed placement unsaved, and not call onComplete', async () => {
+			registry
+				.dispatch( MODULES_READER_REVENUE_MANAGER )
+				.setSnippetMode( 'post_types' );
+
+			const savedCTA = { ...updatedCTA, state: CTA_STATES.DRAFT };
+
+			fetchMock.postOnce( updateCTAEndpoint, {
+				body: savedCTA,
+				status: 200,
+			} );
+			fetchMock.getOnce( ctasEndpoint, {
+				body: [ savedCTA ],
+				status: 200,
+			} );
+			fetchMock.postOnce( dismissItemEndpoint, {
+				body: [],
+				status: 200,
+			} );
+
+			const onComplete = jest.fn();
+
+			renderStep( formWithValues, { onComplete } );
+
+			fireEvent.click( getSaveDraftButton() );
+
+			expect(
+				await screen.findByText( 'Your draft was saved' )
+			).toBeInTheDocument();
+
+			expect( fetchMock ).toHaveFetched( updateCTAEndpoint, {
+				body: {
+					data: {
+						organizationID: validSettings.organizationID,
+						publicationID: validSettings.publicationID,
+						ctaID: '123',
+						data: {
+							type: CTA_TYPES.SURVEY,
+							config: {
+								customMessage: 'Tell us about yourself',
+								questions: [
+									customEntry.question,
+									presetEntry.question,
+								],
+							},
+							displayName: 'My survey',
+						},
+					},
+				},
+			} );
+			expect( fetchMock ).not.toHaveFetched( settingsEndpoint );
+			expect(
+				registry
+					.select( MODULES_READER_REVENUE_MANAGER )
+					.haveSettingsChanged()
+			).toBe( true );
+			expect( onComplete ).not.toHaveBeenCalled();
+		} );
+
+		it.each( [
+			[ 'CTA name is empty', SURVEY_FORM.DISPLAY_NAME, '' ],
+			[ 'CTA name is only spaces', SURVEY_FORM.DISPLAY_NAME, '   ' ],
+			[ 'header is empty', SURVEY_FORM.SURVEY_TEXT, '' ],
+			[ 'header is only spaces', SURVEY_FORM.SURVEY_TEXT, '   ' ],
+		] )( 'should be disabled when the %s', ( _, key, value ) => {
+			renderStep( { ...formWithValues, [ key ]: value } );
+
+			expect( getSaveDraftButton() ).toBeDisabled();
+		} );
+
+		it( 'should be disabled while publishing', async () => {
+			freezeFetch( updateCTAEndpoint );
+
+			renderStep();
+
+			expect( getSaveDraftButton() ).toBeEnabled();
+
+			fireEvent.click( getPublishButton() );
+
+			await waitFor( () => {
+				expect( getPublishButton() ).toBeDisabled();
+			} );
+
+			expect( getSaveDraftButton() ).toBeDisabled();
+		} );
+
+		it( 'should disable "Publish to your site" without its spinner while saving', async () => {
+			freezeFetch( updateCTAEndpoint );
+
+			renderStep();
+
+			fireEvent.click( getSaveDraftButton() );
+
+			await waitFor( () => {
+				expect( getPublishButton() ).toBeDisabled();
+			} );
+
+			expect( getPublishButton() ).not.toHaveClass(
+				'googlesitekit-button-icon--spinner__running'
+			);
+			expect(
+				screen.getByRole( 'button', { name: 'Back' } )
+			).toBeDisabled();
 		} );
 	} );
 

@@ -28,6 +28,7 @@ if ( typeof global.googlesitekit === 'undefined' ) {
 global.googlesitekit.components = Components;
 
 export const {
+	ActionLink,
 	Button,
 	Checkbox,
 	Chip,

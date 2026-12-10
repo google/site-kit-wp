@@ -22,7 +22,7 @@
 /**
  * External dependencies
  */
-import { uniqueId } from 'lodash';
+import { isEqual, uniqueId } from 'lodash';
 
 /**
  * WordPress dependencies
@@ -36,6 +36,8 @@ import {
 	type CustomQuestion,
 	type IdentifiedSurveyQuestion,
 	type SurveyConfig,
+	type SurveyConfigResponse,
+	type SurveyQuestion,
 	type SurveyQuestionResponse,
 } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 import { type SurveyQuestion as CatalogQuestion } from '@/js/modules/reader-revenue-manager/datastore/types';
@@ -381,4 +383,73 @@ export function getSurveyConfig(
 		questions: selectedQuestions.map( ( { question } ) => question ),
 		customMessage: surveyText?.trim() || getDefaultSurveyText(),
 	};
+}
+
+/**
+ * Normalizes a survey question for comparison.
+ *
+ * The `id` the API sets on a custom question is left out, as are empty
+ * optional fields, which the API and the survey form leave out alike.
+ *
+ * @since n.e.x.t
+ *
+ * @param  question Survey question, as the API returns it or as it is sent.
+ * @return {Object} Normalized survey question.
+ */
+function normalizeSurveyQuestion(
+	question: SurveyQuestionResponse
+): SurveyQuestion {
+	if ( question.customQuestion ) {
+		const { displayText, categoryLabel, answerChoices } =
+			question.customQuestion;
+
+		return {
+			customQuestion: {
+				...( displayText ? { displayText } : {} ),
+				...( categoryLabel ? { categoryLabel } : {} ),
+				answerChoices: ( answerChoices || [] ).map(
+					( { displayText: answerText } ) => ( {
+						displayText: answerText,
+					} )
+				),
+			},
+		};
+	}
+
+	const { questionId, answerIds } = question.presetQuestion;
+
+	return {
+		presetQuestion: {
+			questionId,
+			...( answerIds?.length ? { answerIds } : {} ),
+		},
+	};
+}
+
+/**
+ * Checks whether a survey configuration differs from the one last saved.
+ *
+ * The survey text and the questions, in order, are compared. The `id` the API
+ * sets on each custom question is left out of the comparison.
+ *
+ * @since n.e.x.t
+ *
+ * @param  savedConfig Survey configuration as the API returns it.
+ * @param  config      Survey configuration to compare.
+ * @return {boolean} Whether the configuration differs from the saved one.
+ */
+export function hasSurveyConfigChanged(
+	savedConfig: SurveyConfigResponse | undefined,
+	config: SurveyConfig
+): boolean {
+	if (
+		( savedConfig?.customMessage || '' ) !== ( config.customMessage || '' )
+	) {
+		return true;
+	}
+
+	return ! isEqual(
+		( savedConfig?.questions || [] ).map( normalizeSurveyQuestion ),
+		config.questions.map( normalizeSurveyQuestion )
+	);
 }

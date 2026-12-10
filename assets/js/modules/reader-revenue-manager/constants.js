@@ -51,6 +51,8 @@ export const RRM_EXPRESS_SETUP_TRAFFIC_CTA_WIDGET_SLUG =
 	'rrmExpressSetupTrafficCTA';
 export const RRM_EXPRESS_SETUP_TRAFFIC_CTA_DISMISSED_KEY =
 	'rrm-express-setup-traffic-cta';
+export const RRM_SURVEY_DRAFT_SAVED_NOTICE_DISMISSED_KEY =
+	'rrm-survey-draft-saved-notice';
 export const RRM_SETUP_SUCCESS_NOTIFICATION_ID =
 	'setup-success-notification-rrm';
 export const RRM_PRODUCT_ID_CONTRIBUTIONS_NOTIFICATION_ID =

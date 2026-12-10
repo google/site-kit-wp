@@ -253,7 +253,7 @@ const ConnectPublication: FC< ConnectPublicationProps > = ( {
 			</div>
 			<ExpressSetupStepActions
 				canGoForward={ canSubmitChanges }
-				isBusy={ isBusy }
+				isGoingForward={ isBusy }
 				label={ __(
 					'Connect existing publication',
 					'google-site-kit'
