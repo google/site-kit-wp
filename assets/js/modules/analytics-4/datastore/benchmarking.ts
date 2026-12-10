@@ -122,7 +122,7 @@ interface BenchmarkingState {
 /**
  * The fields of the insight that a vote on it sends.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 interface VotableBenchmarkingInsight {
 	/** The ID of the generation that wrote the insight. */
@@ -398,7 +398,7 @@ interface BenchmarkingInsightFeedbackResult {
  * Gets the slug of the dismissed item that keeps the current user's vote on
  * a part of the benchmarking insight.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string} interactionID The ID of the generation that wrote the insight.
  * @param {string} part          The part of the insight: `analysis` or `driver`.
@@ -644,8 +644,7 @@ const baseActions = {
 	 * the write still have the other direction's item, such as one that
 	 * another browser tab kept, that item is removed.
 	 *
-	 * @since 1.194.0
-	 * @since n.e.x.t Renamed from `submitBenchmarkingInsightFeedback()`. Takes the insight, the part, the direction, and a reason, sends one vote and one reason on each part, and keeps the vote for two days.
+	 * @since 1.194.0 Renamed from `submitBenchmarkingInsightFeedback()`. Takes the insight, the part, the direction, and a reason, sends one vote and one reason on each part, and keeps the vote for two days.
 	 *
 	 * @param {Object} insight   The insight, with its `interactionID` and `scenario`.
 	 * @param {string} part      The part of the insight the vote is about: `analysis` or `driver`.
@@ -1042,7 +1041,7 @@ const baseSelectors = {
 	 * Gets the vote this page load sent on a part of the benchmarking
 	 * insight.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {Object} state         The data store's state.
 	 * @param {string} interactionID The ID of the generation that wrote the insight.
@@ -1068,7 +1067,7 @@ const baseSelectors = {
 	 * `voteOnBenchmarkingInsight()` keeps for two days, once the Site Kit
 	 * service accepted it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {Object} state         The data store's state.
 	 * @param {string} interactionID The ID of the generation that wrote the insight.
