@@ -183,6 +183,12 @@
 			.mdc-menu-surface {
 				right: 0;
 			}
+
+			// The icon margin above is for the trigger, not for the clear
+			// buttons in the date range picker's date fields.
+			.googlesitekit-date-range-picker__date-field-clear svg {
+				margin-right: 0;
+			}
 		}
 
 		.googlesitekit-dropdown-menu.googlesitekit-dropdown-menu__icon-menu {
@@ -294,6 +300,11 @@
 
 			&:hover {
 				background-color: $c-utility-divider;
+				text-decoration: none;
+			}
+
+			&:focus {
+				outline: 0;
 			}
 
 			&:focus-visible {
