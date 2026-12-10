@@ -183,6 +183,7 @@ export async function submitChanges( { select, dispatch } ) {
 	}
 
 	await invalidateCache( 'modules', MODULE_SLUG_TAGMANAGER );
+	await dispatch( CORE_SITE ).resetAdsConnected();
 
 	return {};
 }

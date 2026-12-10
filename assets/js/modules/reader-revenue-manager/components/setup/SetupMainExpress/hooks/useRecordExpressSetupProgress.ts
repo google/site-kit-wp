@@ -29,20 +29,26 @@ import {
 	EXPRESS_SETUP_STEPS,
 	MODULES_READER_REVENUE_MANAGER,
 } from '@/js/modules/reader-revenue-manager/datastore/constants';
+import { getProgressUpdate } from '@/js/modules/reader-revenue-manager/utils/progress';
 import useCTAID from './useCTAID';
 
 /**
  * Records the user's progress through an express setup in their
  * `lastActionedExpressSetups` user setting.
  *
- * Saves the current time against the setup's entry each time a step begins,
- * and removes the entry once the setup complete or existing CTA step begins.
- * Only the setup complete step records a completion. When the setup
- * has a `ctaID`, the same save records it in `completedExpressSetups`. The save
- * is not awaited, so the step works the same whether it succeeds or fails.
+ * Saves the current time against the setup's entry each time a step begins.
+ * The entry is keyed by the setup's `ctaID` when it has one, and by `new`
+ * when it does not. Adding or removing the `ctaID` moves the entry to its new
+ * key. The setup complete and existing CTA steps remove the entry. Only the
+ * setup complete step records a completion, in `completedExpressSetups`, when
+ * the setup has a `ctaID`. See `getProgressUpdate()` for each case.
+ *
+ * Saves run one after another, in the order they were requested. They are
+ * not awaited by the step, so it works the same whether they succeed or fail.
  *
  * @since 1.191.0
  * @since 1.192.0 Records the completed setup in `completedExpressSetups`.
+ * @since n.e.x.t Keys the entry by the `ctaID`, and saves when it is added or removed.
  *
  * @param {string}                          ctaType  The CTA type being set up.
  * @param {EXPRESS_SETUP_STEPS | undefined} stepSlug The current step's slug, or `undefined` while it is resolving.
@@ -58,45 +64,42 @@ export default function useRecordExpressSetupProgress(
 
 	const [ ctaID ] = useCTAID();
 
-	// Read through a ref so a `ctaID` set mid-setup doesn't count as a step
-	// beginning.
-	const ctaIDRef = useRef( ctaID );
-	ctaIDRef.current = ctaID;
+	// The `ctaID` the hook last saved under, so a `ctaID` added or removed
+	// is told apart from one already set when the hook mounted.
+	const savedCTAIDRef = useRef( ctaID );
+	const queueRef = useRef< Promise< void > >( Promise.resolve() );
 
 	useEffect( () => {
 		if ( stepSlug === undefined ) {
 			return;
 		}
 
-		const key = `${ ctaType }:new`;
-
 		// The reference date only holds the date, while this records the
 		// actual time the user was last active in the setup.
 		const now = Math.floor( Date.now() / 1000 ); // eslint-disable-line sitekit/no-direct-date
-		const isComplete = stepSlug === EXPRESS_SETUP_STEPS.SETUP_COMPLETE;
-		// The existing CTA screen ends the setup without completing it, so
-		// the setup is no longer in progress, but nothing is marked complete.
-		const isEnded =
-			isComplete || stepSlug === EXPRESS_SETUP_STEPS.EXISTING_CTA;
-		const completedKey = ctaIDRef.current
-			? `${ ctaType }:${ ctaIDRef.current }`
-			: undefined;
+
+		const update = getProgressUpdate( {
+			ctaType,
+			stepSlug,
+			ctaID,
+			previousCTAID: savedCTAIDRef.current,
+			now,
+		} );
+		savedCTAIDRef.current = ctaID;
 
 		async function storeProgress() {
-			const { error } = await saveUserSettings( {
-				lastActionedExpressSetups: { [ key ]: isEnded ? null : now },
-				...( isComplete &&
-					completedKey && {
-						completedExpressSetups: { [ completedKey ]: now },
-					} ),
-			} );
+			try {
+				const { error } = await saveUserSettings( update );
 
-			if ( error ) {
-				// If an error occurs, don't expose it to the user.
-				clearActionErrors( 'saveUserSettings' );
+				if ( error ) {
+					// If an error occurs, don't expose it to the user.
+					clearActionErrors( 'saveUserSettings' );
+				}
+			} catch {
+				// A failed save must not stop the saves after it.
 			}
 		}
 
-		storeProgress();
-	}, [ ctaType, stepSlug, saveUserSettings, clearActionErrors ] );
+		queueRef.current = queueRef.current.then( storeProgress );
+	}, [ ctaType, stepSlug, ctaID, saveUserSettings, clearActionErrors ] );
 }

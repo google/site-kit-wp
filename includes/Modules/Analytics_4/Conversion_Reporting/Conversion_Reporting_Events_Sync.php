@@ -33,6 +33,8 @@ class Conversion_Reporting_Events_Sync {
 	 */
 	public const LOST_EVENTS_TRANSIENT = 'googlesitekit_conversion_reporting_lost_events';
 
+	// Do not add `sign_up`, `comment_submit`, `comment_publish`, or `product_download`: Site Kit sends them itself
+	// from the server, so this class would then report them as detected events, as if a plugin on the site sent them.
 	const EVENT_NAMES = array(
 		'add_to_cart',
 		'purchase',

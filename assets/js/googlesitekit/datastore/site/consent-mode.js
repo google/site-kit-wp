@@ -23,7 +23,7 @@ import { isPlainObject } from 'lodash';
 /**
  * Internal dependencies
  */
-import { get, set } from 'googlesitekit-api';
+import { get, invalidateCache, set } from 'googlesitekit-api';
 import {
 	combineStores,
 	commonActions,
@@ -43,6 +43,7 @@ const INSTALL_ACTIVATE_WP_CONSENT_API_RESPONSE =
 	'INSTALL_ACTIVATE_WP_CONSENT_API_RESPONSE';
 const INSTALL_ACTIVATE_WP_CONSENT_API_FETCHING =
 	'INSTALL_ACTIVATE_WP_CONSENT_API_FETCHING';
+const RESET_ADS_CONNECTED = 'RESET_ADS_CONNECTED';
 
 const settingsReducerCallback = createReducer( ( state, settings ) => {
 	state.consentMode.settings = settings;
@@ -270,6 +271,33 @@ const baseActions = {
 		// Fetch the latest info, if plugin is activated it will show the success message.
 		yield fetchGetConsentAPIInfoStore.actions.fetchGetConsentAPIInfo();
 	},
+
+	/**
+	 * Resets the Ads connection status, so the next read fetches it again.
+	 *
+	 * Call this after saving settings that the Ads connection status depends on.
+	 *
+	 * @since n.e.x.t
+	 */
+	*resetAdsConnected() {
+		const { dispatch } = yield getRegistry();
+
+		yield commonActions.await(
+			invalidateCache( 'core', 'site', 'ads-measurement-status' )
+		);
+
+		yield {
+			type: RESET_ADS_CONNECTED,
+			payload: {},
+		};
+
+		dispatch( CORE_SITE ).invalidateResolutionForStoreSelector(
+			'isAdsConnected'
+		);
+		dispatch( CORE_SITE ).invalidateResolutionForStoreSelector(
+			'isAdsConnectedUncached'
+		);
+	},
 };
 
 const baseControls = {};
@@ -287,6 +315,11 @@ const baseReducer = createReducer( ( state, { type, payload } ) => {
 
 		case INSTALL_ACTIVATE_WP_CONSENT_API_FETCHING:
 			state.consentMode.isApiFetching = payload;
+			break;
+
+		case RESET_ADS_CONNECTED:
+			state.consentMode.adsConnected = undefined;
+			state.consentMode.adsConnectedUncached = undefined;
 			break;
 
 		default:
