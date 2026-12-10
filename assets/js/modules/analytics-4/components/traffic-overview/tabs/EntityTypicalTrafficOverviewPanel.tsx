@@ -29,7 +29,9 @@ import { Fragment } from '@wordpress/element';
 /**
  * Internal dependencies
  */
+import { Select, useInViewSelect } from 'googlesitekit-data';
 import ReportError from '@/js/components/ReportError';
+import useCanViewSharedModule from '@/js/hooks/useCanViewSharedModule';
 import TypicalTrafficBreakdown from '@/js/modules/analytics-4/components/traffic-overview/breakdown/TypicalTrafficBreakdown';
 import TypicalTrafficChart from '@/js/modules/analytics-4/components/traffic-overview/charts/TypicalTrafficChart';
 import TrafficOverTimeHeading from '@/js/modules/analytics-4/components/traffic-overview/components/TrafficOverTimeHeading';
@@ -37,20 +39,29 @@ import TypicalTotalVisitors from '@/js/modules/analytics-4/components/traffic-ov
 import { TRAFFIC_OVERVIEW_TAB_ID } from '@/js/modules/analytics-4/components/traffic-overview/constants';
 import { useEntityTrafficReports } from '@/js/modules/analytics-4/components/traffic-overview/hooks/useEntityTrafficReports';
 import { useTypicalTrafficDateRange } from '@/js/modules/analytics-4/components/traffic-overview/hooks/useTypicalTrafficDateRange';
-import { useTypicalTrafficGatheringData } from '@/js/modules/analytics-4/components/traffic-overview/hooks/useTypicalTrafficGatheringData';
 import {
 	getDailyTrafficFromReport,
 	getMetricValue,
 } from '@/js/modules/analytics-4/components/traffic-overview/utils';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
+import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 
 const EntityTypicalTrafficOverviewPanel: FC = () => {
 	const { totalsReport, dailyVisitsReport, breakdownValues, loaded, errors } =
 		useEntityTrafficReports();
 
-	// The panel requests no benchmarking response, so it shows its
-	// gathering-data state only while the property is gathering data.
-	const isGatheringData = useTypicalTrafficGatheringData();
+	// The panel shows its gathering-data state while the property is gathering
+	// data, as the other widgets do.
+	const canViewSharedAnalytics4 = useCanViewSharedModule(
+		MODULE_SLUG_ANALYTICS_4
+	);
+	const isGatheringData = useInViewSelect< boolean | undefined >(
+		( select: Select ) =>
+			canViewSharedAnalytics4
+				? select( MODULES_ANALYTICS_4 ).isGatheringData()
+				: undefined,
+		[ canViewSharedAnalytics4 ]
+	);
 
 	// The typical traffic view ends its ranges on the last full day.
 	const { startDate, endDate } = useTypicalTrafficDateRange();
