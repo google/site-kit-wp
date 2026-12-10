@@ -66,6 +66,7 @@ use Google\Site_Kit\Modules\Reader_Revenue_Manager\Datapoints\Get_Survey_Questio
 use Google\Site_Kit\Modules\Reader_Revenue_Manager\Datapoints\Get_Terms_Of_Service;
 use Google\Site_Kit\Modules\Reader_Revenue_Manager\Datapoints\Get_User_Settings;
 use Google\Site_Kit\Modules\Reader_Revenue_Manager\Datapoints\Save_User_Settings;
+use Google\Site_Kit\Modules\Reader_Revenue_Manager\Datapoints\Update_CTA;
 use Google\Site_Kit\Modules\Reader_Revenue_Manager\Datapoints\Update_Publication;
 use Google\Site_Kit\Modules\Reader_Revenue_Manager\Subscribe_With_Google_Block;
 use Google\Site_Kit\Modules\Reader_Revenue_Manager\Post_Product_ID;
@@ -518,6 +519,13 @@ final class Reader_Revenue_Manager extends Module implements Module_With_Scopes,
 				)
 			);
 
+			$datapoints['POST:cta'] = new Update_CTA(
+				array(
+					'scopes'  => array( self::MANAGE_SCOPE ),
+					'service' => fn() => $this->get_service( 'webcontentpublisher' ),
+				)
+			);
+
 			if ( Feature_Flags::enabled( 'rrmSurveyCTA' ) ) {
 				$datapoints['GET:survey-question-catalog'] = new Get_Survey_Question_Catalog(
 					array(
@@ -787,6 +795,17 @@ final class Reader_Revenue_Manager extends Module implements Module_With_Scopes,
 	 */
 	public function get_tag_matchers() {
 		return new Tag_Matchers();
+	}
+
+	/**
+	 * Gets the tag IDs that the module's elements can have in their tag ID attribute.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return string[] The publication ID.
+	 */
+	protected function get_tag_attribute_ids() {
+		return array( $this->get_settings()->get()['publicationID'] );
 	}
 
 	/**

@@ -34,7 +34,10 @@ import {
 	VOTE_DIRECTION_UP,
 	VoteDirection,
 } from '@/js/components/feedback/constants';
-import { FeedbackMenuOption } from '@/js/components/feedback/FeedbackMenu';
+import {
+	FeedbackMenuOption,
+	FeedbackMenuProps,
+} from '@/js/components/feedback/FeedbackMenu';
 import FeedbackPrompt from '@/js/components/feedback/FeedbackPrompt';
 import useViewContext from '@/js/hooks/useViewContext';
 import {
@@ -98,20 +101,24 @@ const FEEDBACK_OPTIONS: Record< VoteDirection, FeedbackMenuOption[] > = {
 
 interface SiteGoalsWidgetFeedbackProps {
 	goalType: GoalType;
+	/** Where the "Help us improve" menu opens, in place of the placement for the screen size. */
+	feedbackMenuPlacement?: FeedbackMenuProps[ 'placement' ];
 }
 
 /**
  * Renders the "Is this section helpful?" feedback in a Site Goals widget's
  * footer, with a "Help us improve" menu of reasons after each vote.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
- * @param props          Component props.
- * @param props.goalType Goal type of the widget (`ecommerce` or `lead`).
+ * @param props                         Component props.
+ * @param props.goalType                Goal type of the widget (`ecommerce` or `lead`).
+ * @param [props.feedbackMenuPlacement] Optional. Where the "Help us improve" menu opens, in place of the placement for the screen size.
  * @return React element.
  */
 const SiteGoalsWidgetFeedback: FC< SiteGoalsWidgetFeedbackProps > = ( {
 	goalType,
+	feedbackMenuPlacement,
 } ) => {
 	const viewContext = useViewContext();
 
@@ -122,6 +129,7 @@ const SiteGoalsWidgetFeedback: FC< SiteGoalsWidgetFeedbackProps > = ( {
 				SITE_GOALS_WIDGET_FEEDBACK_GROUPS_BY_GOAL_TYPE[ goalType ]
 			}
 			feedbackOptions={ FEEDBACK_OPTIONS }
+			feedbackMenuPlacement={ feedbackMenuPlacement }
 			gaTrackingEventArgs={ {
 				category: `${ viewContext }_site-goals-widget-survey`,
 				label: goalType,

@@ -19,29 +19,21 @@
 /**
  * External dependencies
  */
-import type { FC, ReactNode } from 'react';
-
-/**
- * WordPress dependencies
- */
-import { createInterpolateElement, useCallback } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
+import type { FC } from 'react';
 
 /**
  * Internal dependencies
  */
-import { Select, useDispatch, useSelect } from 'googlesitekit-data';
-import Link from '@/js/components/Link';
 import Notice from '@/js/components/Notice';
 import { NOTICE_TYPES } from '@/js/components/Notice/constants';
-import { CORE_LOCATION } from '@/js/googlesitekit/datastore/location/constants';
-import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { sanitizeHTML } from '@/js/util';
 import {
 	ErrorObject,
 	getErrorNoticeMessage,
 	isInsufficientPermissionsError,
 } from '@/js/util/errors';
+import useReturnToDashboardButton from './hooks/useReturnToDashboardButton';
+import SurveyInsufficientPermissionsNotice from './SurveyInsufficientPermissionsNotice';
 
 const sanitizeArgs = {
 	ALLOWED_TAGS: [ 'a' ],
@@ -55,61 +47,10 @@ interface SurveyCustomDimensionsErrorProps {
 const SurveyCustomDimensionsError: FC< SurveyCustomDimensionsErrorProps > = ( {
 	error,
 } ) => {
-	const { navigateTo } = useDispatch( CORE_LOCATION );
-
-	const dashboardURL = useSelect(
-		( select: Select ): string | undefined =>
-			select( CORE_SITE ).getAdminURL( 'googlesitekit-dashboard' ),
-		[]
-	);
-
-	const helpLink = useSelect(
-		( select: Select ): string | undefined =>
-			select( CORE_SITE ).getErrorTroubleshootingLinkURL( {
-				code: 'analytics-4_insufficient_permissions',
-			} ),
-		[]
-	);
-
-	const onReturnClick = useCallback( () => {
-		if ( dashboardURL ) {
-			navigateTo( dashboardURL );
-		}
-	}, [ dashboardURL, navigateTo ] );
-
-	const ctaButton = {
-		label: __( 'Return to dashboard', 'google-site-kit' ),
-		onClick: onReturnClick,
-	};
+	const ctaButton = useReturnToDashboardButton();
 
 	if ( isInsufficientPermissionsError( error ) ) {
-		return (
-			<Notice
-				type={ NOTICE_TYPES.ERROR }
-				title={ __(
-					'We were unable to configure your Google Analytics account settings for your survey due to insufficient permissions',
-					'google-site-kit'
-				) }
-				description={
-					createInterpolateElement(
-						__(
-							'This step is required before you can set up your survey. To fix this, contact your administrator or <a>get help</a>',
-							'google-site-kit'
-						),
-						{
-							a: (
-								<Link
-									href={ helpLink }
-									external
-									hideExternalIndicator
-								/>
-							),
-						}
-					) as ReactNode
-				}
-				ctaButton={ ctaButton }
-			/>
-		);
+		return <SurveyInsufficientPermissionsNotice />;
 	}
 
 	const message = getErrorNoticeMessage( error.message, error, {

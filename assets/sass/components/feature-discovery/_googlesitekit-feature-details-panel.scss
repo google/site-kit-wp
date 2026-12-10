@@ -156,12 +156,43 @@
 		padding-inline: var(--googlesitekit-feature-details-panel-padding-m);
 	}
 
+	.googlesitekit-notice.googlesitekit-feature-details-panel__requirements-notice {
+		min-block-size: 52px;
+		padding-block: 10px;
+		padding-inline: var(--googlesitekit-feature-details-panel-padding-m);
+
+		.googlesitekit-notice__content {
+			color: $c-surfaces-inverse-on-surface;
+		}
+	}
+
 	.googlesitekit-feature-details-panel__actions {
 		align-items: center;
 		background: $c-surfaces-background;
 		display: flex;
+		flex-wrap: wrap;
 		gap: var(--googlesitekit-feature-details-panel-padding-s);
 		justify-content: end;
 		padding: var(--googlesitekit-feature-details-panel-padding-m);
+	}
+
+	.googlesitekit-feature-details-panel__actions--in-progress {
+		--googlesitekit-feature-details-panel-actions-background-color: #{$c-yellow-y-10};
+		--googlesitekit-feature-details-panel-actions-accent-color: #{$c-utility-on-warning-container};
+
+		background: var(--googlesitekit-feature-details-panel-actions-background-color);
+
+		.googlesitekit-badge {
+			margin-inline-end: auto;
+		}
+
+		.mdc-button:not(.mdc-button--raised) {
+			color: var(--googlesitekit-feature-details-panel-actions-accent-color);
+		}
+
+		.mdc-button--raised {
+			background-color: var(--googlesitekit-feature-details-panel-actions-accent-color);
+			color: $c-white;
+		}
 	}
 }

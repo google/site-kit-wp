@@ -2,9 +2,9 @@
 
 Contributors:      google
 Requires at least: 5.2
-Tested up to:      7.1
+Tested up to:      7.2
 Requires PHP:      7.4
-Stable tag:        1.193.0
+Stable tag:        1.194.0
 License:           Apache License 2.0
 License URI:       https://www.apache.org/licenses/LICENSE-2.0
 Tags:              google, search-console, analytics, adsense, pagespeed-insights
@@ -112,43 +112,52 @@ Please create a new topic on our [WordPress.org support forum](https://wordpress
 
 == Changelog ==
 
-= 1.193.0 =
+= 1.194.0 =
+
+**Added**
+
+* Add metadata to prerelease zips when testing. See [#14335](https://github.com/google/site-kit-wp/issues/14335).
 
 **Enhanced**
 
-* Adjust survey triggers for Fresh Data. See [#14185](https://github.com/google/site-kit-wp/issues/14185).
-* Update the footer link on the Ad Blocking Recovery setup screen to read "Exit setup" instead of "Cancel" after the user clicks "Create message". See [#14151](https://github.com/google/site-kit-wp/issues/14151).
-* Update the CTA label in feature hub cards. See [#14143](https://github.com/google/site-kit-wp/issues/14143).
-* Improve error notice in the "Recent activity" tab when the user encounters a permissions error. See [#14121](https://github.com/google/site-kit-wp/issues/14121).
-* Add encrypted storage support for Measurement Protocol data. See [#14031](https://github.com/google/site-kit-wp/issues/14031).
-* Hide the "Unlock more Site Kit features" callout once the user has visited the Feature Discovery Hub. See [#13999](https://github.com/google/site-kit-wp/issues/13999).
-* Update the Feature Discovery Hub's feature cards for mobile viewports. See [#13987](https://github.com/google/site-kit-wp/issues/13987).
-* Add GA events for the incomplete-setup reminder and its “Add features” tooltip. See [#13935](https://github.com/google/site-kit-wp/issues/13935).
-* Add GA events for interaction with the setup success, setup error and auto-update notices on the Feature Discovery Hub. See [#13934](https://github.com/google/site-kit-wp/issues/13934).
-* Add GA event tracking for the Feature Discovery Hub's feature cards and feature detail panel. See [#13933](https://github.com/google/site-kit-wp/issues/13933).
-* Add GA event tracking for the Feature Discovery Hub's entry points and navigation. See [#13932](https://github.com/google/site-kit-wp/issues/13932).
-* Show a spinner on the splash screen's "Sign in with Google" button until the Google sign-in page loads. See [#13910](https://github.com/google/site-kit-wp/issues/13910).
-* Show a one-time tooltip pointing to "Add features" when the user first dismisses an incomplete-setup reminder. See [#13789](https://github.com/google/site-kit-wp/issues/13789).
-* Add a dashboard reminder notification to resume abandoned Reader Revenue Manager newsletter sign-up form setup. See [#13788](https://github.com/google/site-kit-wp/issues/13788).
-* Add the survey CTA type and its configuration to the Reader Revenue Manager module. See [#13739](https://github.com/google/site-kit-wp/issues/13739).
-* Add a dashboard notification that invites publishers to set up a Reader Revenue Manager survey. See [#13734](https://github.com/google/site-kit-wp/issues/13734).
-* Add a "Back" button to the survey questions and survey CTA steps of the Reader Revenue Manager express setup. See [#13733](https://github.com/google/site-kit-wp/issues/13733).
-* Create the Google Analytics custom dimensions required for the Reader Revenue Manager survey when entering the survey setup. See [#13731](https://github.com/google/site-kit-wp/issues/13731).
-* Add the selected questions pane to the Reader Revenue Manager survey setup, where users can remove and reorder their survey questions. See [#13729](https://github.com/google/site-kit-wp/issues/13729).
-* Add the custom question side sheet to the Reader Revenue Manager survey setup. See [#13728](https://github.com/google/site-kit-wp/issues/13728).
-* Require the organization and publication IDs in Reader Revenue Manager's publication and CTA datapoints. See [#13429](https://github.com/google/site-kit-wp/issues/13429).
-* Show a success notice in place of a feature's card on the Feature Discovery Hub when the feature is set up without leaving the hub. See [#13346](https://github.com/google/site-kit-wp/issues/13346).
-* Add argument and response schemas to Site Kit’s REST API routes. See [#6760](https://github.com/google/site-kit-wp/issues/6760).
+* Launch the Feature Discovery Hub by force-enabling the feature flag in the plugin. See [#14408](https://github.com/google/site-kit-wp/issues/14408).
+* Update the "Learn more" link on the auto-updates banner. See [#14256](https://github.com/google/site-kit-wp/issues/14256).
+* Disable the setup CTA and show a warning in a feature card when its setup activates a module that fails its requirements. See [#14249](https://github.com/google/site-kit-wp/issues/14249).
+* Add the Tag Manager feature to the Feature Discovery Hub. See [#14247](https://github.com/google/site-kit-wp/issues/14247).
+* Remove the "Setup seems complex" option from the feature card's dismiss menu. See [#14165](https://github.com/google/site-kit-wp/issues/14165).
+* Update the Ads setup checklist in the Feature Discovery Hub. See [#14067](https://github.com/google/site-kit-wp/issues/14067).
+* Add thumbs up and down feedback, with reasons, to the AI insight on the Site Goals widgets. See [#14057](https://github.com/google/site-kit-wp/issues/14057).
+* Add checks that decide when Site Kit may send a server-side Analytics event. See [#14037](https://github.com/google/site-kit-wp/issues/14037).
+* Add a collector that sends server-side events to Google Analytics through the Measurement Protocol. See [#14035](https://github.com/google/site-kit-wp/issues/14035).
+* Add a daily check that keeps the Measurement Protocol secret in sync with Google Analytics. See [#14034](https://github.com/google/site-kit-wp/issues/14034).
+* Add REST endpoints for Analytics Measurement Protocol Secrets. See [#14030](https://github.com/google/site-kit-wp/issues/14030).
+* Add the AI insight notice in the Site Goals widgets and tabs. See [#14027](https://github.com/google/site-kit-wp/issues/14027).
+* Align the source link to the right in all widget footers. See [#14009](https://github.com/google/site-kit-wp/issues/14009).
+* Add feedback elements to the performance benchmarking insights. See [#13950](https://github.com/google/site-kit-wp/issues/13950).
+* Show feedback buttons on the key factor cards. See [#13801](https://github.com/google/site-kit-wp/issues/13801).
+* Show the in-progress state for a feature in its detail panel on the Feature Discovery Hub. See [#13787](https://github.com/google/site-kit-wp/issues/13787).
+* Resume the newsletter sign-up form setup when clicking the "Complete setup" CTA on its feature card in the Feature Discovery Hub. See [#13786](https://github.com/google/site-kit-wp/issues/13786).
+* Show the newsletter sign-up form's in-progress state on its feature card in the Feature Discovery Hub. See [#13785](https://github.com/google/site-kit-wp/issues/13785).
+* Require a nonce to disconnect from the user menu, and only remove a user's token on the "revoked" splash screen when Google refuses to refresh it. See [#13773](https://github.com/google/site-kit-wp/issues/13773).
+* Add the survey CTA step to the Reader Revenue Manager survey setup. See [#13742](https://github.com/google/site-kit-wp/issues/13742).
+* Add a draft survey CTA that saves the selected questions in the Reader Revenue Manager survey setup. See [#13741](https://github.com/google/site-kit-wp/issues/13741).
+* Add the survey questions step to the Reader Revenue Manager survey setup. See [#13740](https://github.com/google/site-kit-wp/issues/13740).
+* Add a datapoint and action for updating a Reader Revenue Manager publication's CTA. See [#13738](https://github.com/google/site-kit-wp/issues/13738).
+* Add necessary infrastructure to retrieve a specific Reader Revenue Manager publication. See [#13737](https://github.com/google/site-kit-wp/issues/13737).
+* Add necessary infrastructure to retrieve catalog of Reader Revenue Manager survey questions. See [#13736](https://github.com/google/site-kit-wp/issues/13736).
+* Update the RRM newsletter feature's release version to the correct value. See [#13558](https://github.com/google/site-kit-wp/issues/13558).
+* Add a "Help us improve" menu with feedback reasons to the thumbs feedback in the Site Goals widgets and selection panel. See [#13447](https://github.com/google/site-kit-wp/issues/13447).
 
 **Fixed**
 
-* Fix Site Kit emails being rejected or marked as spam by sending them from the site’s domain. See [#14189](https://github.com/google/site-kit-wp/issues/14189).
-* Fix "See all recent posts" so that it scrolls to the "Latest content" card and moves keyboard focus to its "Latest content" tab. See [#14122](https://github.com/google/site-kit-wp/issues/14122).
-* Update the latest post performance tiles to use a light blue background and a smaller title, and use the same smaller title in the Site goals tiles. See [#14119](https://github.com/google/site-kit-wp/issues/14119).
-* Fix the icon of the insight notice on the "Recent activity" tab to match the design. See [#14115](https://github.com/google/site-kit-wp/issues/14115).
-* Fix the color of the pin icon in the "Latest post performance since published" section. See [#14114](https://github.com/google/site-kit-wp/issues/14114).
-* Fix the heading level of the tile titles in the "Latest post performance" section of the Recent activity tab. See [#14112](https://github.com/google/site-kit-wp/issues/14112).
-* Fix the alignment of the Site Kit icon in the WordPress admin menu on small screens and in the collapsed menu. Props jibin7jose. See [#13378](https://github.com/google/site-kit-wp/issues/13378).
-* Fix a bug where Key Metrics was hidden on the dashboard after another admin signed in to Site Kit. See [#13371](https://github.com/google/site-kit-wp/issues/13371).
+* Fix the layout of the Ads conversion tracking screen so its content sits on a white panel, like other Site Kit setup screens. See [#14396](https://github.com/google/site-kit-wp/issues/14396).
+* Update Google Tag Container Destination IDs when Analytics sources change. See [#14334](https://github.com/google/site-kit-wp/issues/14334).
+* Fix typos and align with the style guide for grammar and punctuation in copy for features on the Feature Discovery Hub. See [#14218](https://github.com/google/site-kit-wp/issues/14218).
+* Fix inconsistent locales in Google support article links. See [#14217](https://github.com/google/site-kit-wp/issues/14217).
+* Fix the "Show me" button on PageSpeed Insights and visitor groups success notices. See [#14216](https://github.com/google/site-kit-wp/issues/14216).
+* Ensure the Reader Revenue Manager newsletter sign-up feature's card remains present on the "What's new?" tab when its setup is interrupted. See [#14215](https://github.com/google/site-kit-wp/issues/14215).
+* Add an info icon with a tooltip to the “Visitor breakdown” tile in the latest post performance section of the Recent activity tab. See [#14111](https://github.com/google/site-kit-wp/issues/14111).
+* Ensure WooCommerce purchase events with discounts reflect actual price paid in event tracking. See [#14095](https://github.com/google/site-kit-wp/issues/14095).
+* Fix the Key action rate in Site Goals, the Sales rate and Form completion rate Key Metrics tiles, the dashboard PDF, and the email report showing values above 100%. See [#14010](https://github.com/google/site-kit-wp/issues/14010).
 
 [See changelog for all versions](https://raw.githubusercontent.com/google/site-kit-wp/main/changelog.txt).

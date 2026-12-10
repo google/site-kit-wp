@@ -172,6 +172,7 @@ export async function submitChanges( { dispatch, select, resolveSelect } ) {
 	dispatch( CORE_USER ).resetUserAudienceSettings();
 
 	await invalidateCache( 'modules', MODULE_SLUG_ANALYTICS_4 );
+	await dispatch( CORE_SITE ).resetAdsConnected();
 
 	return {};
 }

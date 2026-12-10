@@ -190,18 +190,6 @@ describe( 'setting up the Analytics module with an existing account and no exist
 					body: JSON.stringify( container ),
 					status: 200,
 				} );
-			} else if (
-				request.url().match( 'analytics-4/data/container-destinations' )
-			) {
-				const googleTagID = global.googlesitekit.data
-					.select( 'modules/analytics-4' )
-					.googleTagID();
-				// eslint-disable-next-line sitekit/acronym-case
-				const destination = { destinationId: googleTagID };
-				request.respond( {
-					status: 200,
-					body: JSON.stringify( [ destination ] ),
-				} );
 			} else {
 				request.continue();
 			}

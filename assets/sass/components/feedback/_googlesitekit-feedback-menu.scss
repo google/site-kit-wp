@@ -76,6 +76,21 @@
 		inset-inline: auto 0 !important;
 	}
 
+	// MDC sets `bottom` inline when it opens the menu above its anchor. The
+	// rule in `vendor/_mdc-menu-surface.scss` keeps every menu under its
+	// anchor with `!important`, so this class moves the menu above the anchor
+	// in that case. The menu sits 10px from the anchor, with the right edges
+	// lined up, unless the component around it sets the two custom properties
+	// to place the menu by something smaller than the anchor's box.
+	.googlesitekit-feedback-menu--auto-end {
+		inset-block: calc(100% + var(--googlesitekit-feedback-menu-gap, 10px)) auto !important;
+		inset-inline: auto var(--googlesitekit-feedback-menu-end, 0) !important;
+
+		&[style*="bottom:"] {
+			inset-block: auto calc(100% + var(--googlesitekit-feedback-menu-gap, 10px)) !important;
+		}
+	}
+
 	.googlesitekit-feedback-menu__heading {
 		margin-block: 0;
 	}
@@ -87,5 +102,19 @@
 		&:is(.mdc-list-item:is(:focus,:hover) *) {
 			font-weight: $fw-medium;
 		}
+	}
+
+	// A divider separates the last option from the notice below it.
+	.googlesitekit-feedback-menu--has-notice .mdc-list .mdc-list-item:last-child {
+		border-block-end: 1px solid $c-utility-divider-1;
+	}
+
+	.googlesitekit-feedback-menu__notice {
+		color: $c-surfaces-on-background-variant;
+		margin-block: 0 12px;
+
+		// Lines up with the text of the options, which sits inside the list
+		// item's padding.
+		padding-inline: 16px;
 	}
 }

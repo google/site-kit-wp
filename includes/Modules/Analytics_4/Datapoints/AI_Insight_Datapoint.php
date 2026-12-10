@@ -15,76 +15,124 @@ use Google\Site_Kit\Core\Authentication\Credentials;
 use Google\Site_Kit\Core\Authentication\Exception\Google_OAuth_Exception;
 use Google\Site_Kit\Core\Authentication\Exception\Google_Proxy_Code_Exception;
 use Google\Site_Kit\Core\Authentication\Google_Proxy;
+use Google\Site_Kit\Core\Modules\Datapoint;
 use Google\Site_Kit\Core\Modules\Executable_Datapoint;
 use Google\Site_Kit\Core\Modules\Permission_Aware_Datapoint;
-use Google\Site_Kit\Core\Modules\Shareable_Datapoint;
-use Google\Site_Kit\Core\Permissions\Permissions;
 use Google\Site_Kit\Core\REST_API\Data_Request;
 use WP_Error;
 
 /**
  * Base class for the datapoints that reach the Site Kit service's generative
- * AI endpoints: a datapoint that asks for an insight, and a datapoint that
- * reads the operation that generates it.
+ * AI endpoints: a datapoint that asks for an insight, a datapoint that reads
+ * the operation that generates it, and a datapoint that sends a vote on it.
  *
- * They are shareable, so on a view-only dashboard of a role that Analytics is
- * shared with, the request runs with the module owner's Google account, as the
- * reports the insight describes do. The closure `create_request()` returns
- * receives the Google client the request runs with, and its access token
- * authenticates the call to the service.
+ * The closure `create_request()` returns receives the Google client the
+ * request runs with, and its access token authenticates the call to the
+ * service. Each datapoint says who may use it, because the module data route
+ * otherwise lets every user who can manage options send a `POST`: a view-only
+ * user couldn't ask for the insight, and an administrator who hasn't
+ * connected Site Kit could vote on it.
+ *
+ * What differs between insights is what the service writes for them, so a
+ * datapoint that reads an insight does it with that insight's
+ * `AI_Insight_Reader`. A datapoint that doesn't read one, such as the one that
+ * sends a vote, is given no reader.
  *
  * @since 1.193.0
+ * @since 1.194.0 Extends `Datapoint` instead of `Shareable_Datapoint` and no longer checks permissions, so each subclass declares both.
  * @access private
  * @ignore
  */
-abstract class AI_Insight_Datapoint extends Shareable_Datapoint implements Executable_Datapoint, Permission_Aware_Datapoint {
+abstract class AI_Insight_Datapoint extends Datapoint implements Executable_Datapoint, Permission_Aware_Datapoint {
 
 	/**
-	 * The statuses of a failed service request the browser acts on. Each of
-	 * them means one thing to the store that waits for the insight. Any other
-	 * failure, including a transport error that has no status, is a 500. A
-	 * datapoint that the service answers with fewer of them overrides the list.
+	 * The statuses of a failed service request that the datapoint passes on.
+	 * Any other failure, including a transport error that has no status, is a
+	 * 500. A datapoint that the service answers with fewer of them overrides
+	 * the list.
+	 *
+	 * The store that waits for the insight acts on the service's code, which
+	 * the error carries as `reason`, and on the status only for an error
+	 * without a code it knows, as the service's contract asks.
 	 *
 	 * @since 1.193.0
 	 */
 	const PASSED_ERROR_STATUSES = array( 400, 403, 404, 409, 429, 503 );
 
 	/**
-	 * The code of the error for a service response the datapoint can't read.
-	 * Each subclass names its own insight in it.
-	 *
-	 * @since 1.193.0
-	 */
-	const INVALID_RESPONSE_ERROR_CODE = 'invalid_ai_insight_response';
-
-	/**
 	 * Google_Proxy instance.
 	 *
 	 * @since 1.193.0
+	 * @since 1.194.0 Is `private`.
 	 * @var Google_Proxy
 	 */
-	protected $google_proxy;
+	private $google_proxy;
 
 	/**
 	 * Credentials instance.
 	 *
 	 * @since 1.193.0
+	 * @since 1.194.0 Is `private`.
 	 * @var Credentials
 	 */
-	protected $credentials;
+	private $credentials;
+
+	/**
+	 * The reader of the insight the datapoint reads, or null for a datapoint
+	 * that doesn't read one.
+	 *
+	 * @since 1.194.0
+	 * @var AI_Insight_Reader|null
+	 */
+	private $insight_reader;
 
 	/**
 	 * Constructor.
 	 *
 	 * @since 1.193.0
+	 * @since 1.194.0 Takes the optional `insight_reader` of the insight.
 	 *
-	 * @param array $definition Definition fields, with the `google_proxy` and the `credentials` to reach the service with.
+	 * @param array $definition Definition fields, with the `google_proxy` and the `credentials` to reach the service with, and, for a datapoint that reads an insight, the `insight_reader` of that insight.
 	 */
 	public function __construct( array $definition ) {
 		parent::__construct( $definition );
 
-		$this->google_proxy = $definition['google_proxy'];
-		$this->credentials  = $definition['credentials'];
+		$this->google_proxy   = $definition['google_proxy'];
+		$this->credentials    = $definition['credentials'];
+		$this->insight_reader = $definition['insight_reader'] ?? null;
+	}
+
+	/**
+	 * Gets the Google_Proxy instance to reach the service with.
+	 *
+	 * @since 1.194.0
+	 *
+	 * @return Google_Proxy The Google_Proxy instance.
+	 */
+	protected function get_google_proxy() {
+		return $this->google_proxy;
+	}
+
+	/**
+	 * Gets the credentials to reach the service with.
+	 *
+	 * @since 1.194.0
+	 *
+	 * @return Credentials The Credentials instance.
+	 */
+	protected function get_credentials() {
+		return $this->credentials;
+	}
+
+	/**
+	 * Gets the reader of the insight the datapoint reads.
+	 *
+	 * @since 1.194.0
+	 *
+	 * @return AI_Insight_Reader|null The AI_Insight_Reader instance, or null for a datapoint that doesn't read an insight.
+	 */
+	protected function get_insight_reader() {
+		return $this->insight_reader;
 	}
 
 	/**
@@ -98,22 +146,6 @@ abstract class AI_Insight_Datapoint extends Shareable_Datapoint implements Execu
 	 */
 	public function parse_response( $response, Data_Request $data ) {
 		return $response;
-	}
-
-	/**
-	 * Checks whether the current user is allowed to access the datapoint.
-	 *
-	 * The generated insight is part of the shared dashboard, so a view-only
-	 * user has to reach the datapoint. Declaring the check matters for a
-	 * `POST` datapoint in particular: without it, the module data route lets
-	 * only users who can manage options write.
-	 *
-	 * @since 1.193.0
-	 *
-	 * @return bool True if the current user can view the dashboard, false otherwise.
-	 */
-	public function permission_callback() {
-		return current_user_can( Permissions::VIEW_DASHBOARD );
 	}
 
 	/**
@@ -197,53 +229,25 @@ abstract class AI_Insight_Datapoint extends Shareable_Datapoint implements Execu
 	}
 
 	/**
-	 * Gets the error the datapoint answers with when it can't read the
-	 * service's response, such as one with neither an operation nor an
-	 * insight in it, or an insight without a text.
+	 * Adds the time the service asks the browser to wait to an answer that
+	 * points at a running operation.
 	 *
-	 * @since 1.193.0
+	 * The service sends a `Retry-After` header with an operation it started
+	 * or joined, and with every read of an operation that still runs: the
+	 * seconds to wait before the next read. `Google_Proxy` returns it as
+	 * `retryAfter`, and the answer keeps that name, as an error does.
 	 *
-	 * @return WP_Error The error, with the `INVALID_RESPONSE_ERROR_CODE` of the datapoint and status 500.
+	 * @since 1.194.0
+	 *
+	 * @param array $answer   The answer of the datapoint.
+	 * @param array $response The service's response, as `Google_Proxy` returns it.
+	 * @return array The answer, with `retryAfter` when the service's response has it.
 	 */
-	protected function get_invalid_response_error() {
-		return new WP_Error(
-			static::INVALID_RESPONSE_ERROR_CODE,
-			__( 'Site Kit received a generated insight it can’t read.', 'google-site-kit' ),
-			array( 'status' => 500 )
-		);
-	}
-
-	/**
-	 * Gets the error the datapoint answers with for a failed operation.
-	 *
-	 * The service fails an operation with code 503 when an instance shutdown
-	 * interrupted it, or when its instance died, and asking for the insight
-	 * again then starts a new generation. Any other failure is a failed
-	 * generation, which is a 500.
-	 *
-	 * @since 1.193.0
-	 *
-	 * @param mixed  $operation_error The operation's `error`, with `code`, `message` and `status`.
-	 * @param string $error_code      The code of the error, which names the insight that failed.
-	 * @return WP_Error The error, with status 503 or 500, and the operation's `status` as `reason`.
-	 */
-	protected function get_failed_operation_error( $operation_error, $error_code ) {
-		$operation_error = is_array( $operation_error ) ? $operation_error : array();
-
-		$data = array(
-			'status' => isset( $operation_error['code'] ) && 503 === (int) $operation_error['code'] ? 503 : 500,
-		);
-
-		if ( ! empty( $operation_error['status'] ) && is_string( $operation_error['status'] ) ) {
-			$data['reason'] = $operation_error['status'];
+	protected function with_retry_after( array $answer, array $response ) {
+		if ( isset( $response['retryAfter'] ) && is_int( $response['retryAfter'] ) ) {
+			$answer['retryAfter'] = $response['retryAfter'];
 		}
 
-		return new WP_Error(
-			$error_code,
-			! empty( $operation_error['message'] ) && is_string( $operation_error['message'] )
-				? $operation_error['message']
-				: __( 'The insight could not be generated.', 'google-site-kit' ),
-			$data
-		);
+		return $answer;
 	}
 }

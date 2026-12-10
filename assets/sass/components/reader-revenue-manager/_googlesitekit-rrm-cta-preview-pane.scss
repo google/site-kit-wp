@@ -32,6 +32,10 @@
 		display: grid;
 		gap: 3px;
 		text-align: center;
+
+		.googlesitekit-typography {
+			overflow-wrap: anywhere;
+		}
 	}
 
 	.googlesitekit-rrm-cta-preview-pane__publication {
@@ -46,6 +50,7 @@
 		border: 1px solid currentColor;
 		box-sizing: border-box;
 		display: block;
+		flex-shrink: 0;
 	}
 
 	.googlesitekit-rrm-cta-preview-pane__radio {
@@ -111,6 +116,7 @@
 		gap: 8px;
 		letter-spacing: $ls-xs;
 		line-height: 1.6;
+		overflow-wrap: anywhere;
 	}
 
 	.googlesitekit-rrm-cta-preview-pane__survey {

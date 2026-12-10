@@ -24,16 +24,28 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
 /**
  * Internal dependencies
  */
+import { VoteDirection } from '@/js/components/feedback/constants';
 import { createCacheKey } from '@/js/googlesitekit/api';
 import {
 	STORAGE_KEY_PREFIX,
 	getItem,
 	setItem,
 } from '@/js/googlesitekit/api/cache';
+import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import { conversionInsightsFeedbackEndpoint } from '@/js/modules/analytics-4/components/site-goals/test-utils';
 import { conversionInsight } from '@/js/modules/analytics-4/datastore/__fixtures__';
 import { DAY_IN_SECONDS, HOUR_IN_SECONDS } from '@/js/util';
+import {
+	dismissItemEndpoint,
+	dismissedItemsEndpoint,
+} from '@tests/js/mock-dismiss-item-endpoints';
 import { createTestRegistry, freezeFetch } from '@tests/js/utils';
+import {
+	decodedBenchmarkingResponse,
+	provideBenchmarkingData,
+} from './__factories__/benchmarking';
 import { MODULES_ANALYTICS_4 } from './constants';
+import { AI_INSIGHT_RATE_LIMIT_HOLD } from './utils/ai-insight';
 
 describe( 'modules/analytics-4 conversion-insights', () => {
 	const insightEndpoint = new RegExp(
@@ -497,12 +509,10 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 		} );
 
 		it.each( [ 409, 503 ] )(
-			'should submit again five seconds after the service answers a submit with a %d',
+			'should submit again after the `retryAfter` the service answers a submit with a %d with',
 			async ( status ) => {
 				fetchMock.postOnce(
 					insightEndpoint,
-					// The store waits five seconds whatever `retryAfter`
-					// the service sends.
 					errorResponse( status, { retryAfter: 1 } )
 				);
 				fetchMock.postOnce( insightEndpoint, {
@@ -513,7 +523,7 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 					.select( MODULES_ANALYTICS_4 )
 					.getConversionInsight( 'lead', '', '2026-11-01' );
 
-				await jest.advanceTimersByTimeAsync( 4999 );
+				await jest.advanceTimersByTimeAsync( 999 );
 
 				expect( fetchMock ).toHaveFetchedTimes( 1, insightEndpoint );
 
@@ -539,6 +549,160 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 				).toBeUndefined();
 			}
 		);
+
+		it.each( [ 409, 503 ] )(
+			'should submit again five seconds after the service answers a submit with a %d without a `retryAfter`',
+			async ( status ) => {
+				fetchMock.postOnce( insightEndpoint, errorResponse( status ) );
+				fetchMock.postOnce( insightEndpoint, {
+					body: { insight: conversionInsight },
+				} );
+
+				registry
+					.select( MODULES_ANALYTICS_4 )
+					.getConversionInsight( 'lead', '', '2026-11-01' );
+
+				await jest.advanceTimersByTimeAsync( 4999 );
+
+				expect( fetchMock ).toHaveFetchedTimes( 1, insightEndpoint );
+
+				await jest.advanceTimersByTimeAsync( 1 );
+
+				expect( console ).toHaveErrored();
+				expect( fetchMock ).toHaveFetchedTimes( 2, insightEndpoint );
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getConversionInsight( 'lead', '', '2026-11-01' )
+				).toEqual( conversionInsight );
+			}
+		);
+
+		it( 'should not submit again when the `retryAfter` of a 409 ends after its deadline', async () => {
+			const refusal = errorResponse( 409, {
+				reason: 'GENERATION_IN_PROGRESS',
+				retryAfter: 60,
+			} );
+
+			fetchMock.post( insightEndpoint, refusal );
+
+			expect( await resolveInsight() ).toBeNull();
+			expect( console ).toHaveErrored();
+			expect( fetchMock ).toHaveFetchedTimes( 1, insightEndpoint );
+			expect( getInsightError() ).toEqual( refusal.body );
+		} );
+
+		it( 'should read the operation after the `retryAfter` of the submit, and then after the `retryAfter` of each read', async () => {
+			fetchMock.postOnce( insightEndpoint, {
+				body: { operationID: 'operation-1', retryAfter: 3 },
+			} );
+			fetchMock.getOnce( insightEndpoint, {
+				body: { done: false, state: 'RUNNING', retryAfter: 1 },
+			} );
+			fetchMock.getOnce( insightEndpoint, {
+				body: {
+					done: true,
+					state: 'SUCCEEDED',
+					insight: conversionInsight,
+				},
+			} );
+
+			registry
+				.select( MODULES_ANALYTICS_4 )
+				.getConversionInsight( 'lead', '', '2026-11-01' );
+
+			await jest.advanceTimersByTimeAsync( 0 );
+			await jest.advanceTimersByTimeAsync( 2999 );
+
+			expect( fetchMock ).not.toHaveFetched( insightEndpoint, {
+				method: 'GET',
+			} );
+
+			await jest.advanceTimersByTimeAsync( 1 );
+
+			expect( fetchMock ).toHaveFetchedTimes( 1, insightEndpoint, {
+				method: 'GET',
+			} );
+
+			await jest.advanceTimersByTimeAsync( 999 );
+
+			expect( fetchMock ).toHaveFetchedTimes( 1, insightEndpoint, {
+				method: 'GET',
+			} );
+
+			await jest.advanceTimersByTimeAsync( 1 );
+
+			expect( fetchMock ).toHaveFetchedTimes( 2, insightEndpoint, {
+				method: 'GET',
+			} );
+			expect(
+				registry
+					.select( MODULES_ANALYTICS_4 )
+					.getConversionInsight( 'lead', '', '2026-11-01' )
+			).toEqual( conversionInsight );
+		} );
+
+		it.each( [
+			[ 'a second for a `retryAfter` of 0', 0, 1000 ],
+			[ 'two seconds for a negative `retryAfter`', -1, 2000 ],
+			[
+				'two seconds for a `retryAfter` that is not a number',
+				'1',
+				2000,
+			],
+		] )(
+			'should read the operation after %s',
+			async ( _, retryAfter, expectedDelay ) => {
+				fetchMock.postOnce( insightEndpoint, {
+					body: { operationID: 'operation-1', retryAfter },
+				} );
+				fetchMock.getOnce( insightEndpoint, {
+					body: {
+						done: true,
+						state: 'SUCCEEDED',
+						insight: conversionInsight,
+					},
+				} );
+
+				registry
+					.select( MODULES_ANALYTICS_4 )
+					.getConversionInsight( 'lead', '', '2026-11-01' );
+
+				await jest.advanceTimersByTimeAsync( 0 );
+				await jest.advanceTimersByTimeAsync( expectedDelay - 1 );
+
+				expect( fetchMock ).not.toHaveFetched( insightEndpoint, {
+					method: 'GET',
+				} );
+
+				await jest.advanceTimersByTimeAsync( 1 );
+
+				expect( fetchMock ).toHaveFetchedTimes( 1, insightEndpoint, {
+					method: 'GET',
+				} );
+			}
+		);
+
+		it( 'should stop waiting, and keep the operation, when the `retryAfter` of a read ends after its deadline', async () => {
+			fetchMock.postOnce( insightEndpoint, {
+				body: { operationID: 'operation-1' },
+			} );
+			fetchMock.getOnce( insightEndpoint, {
+				body: { done: false, state: 'RUNNING', retryAfter: 60 },
+			} );
+
+			expect( await resolveInsight() ).toBeNull();
+			expect( fetchMock ).toHaveFetchedTimes( 1, insightEndpoint, {
+				method: 'GET',
+			} );
+			expect( getInsightError() ).toMatchObject( {
+				code: 'conversion_insight_timeout',
+			} );
+			expect( await getItem( getCacheKey() ) ).toMatchObject( {
+				cacheHit: true,
+				value: { operationID: 'operation-1' },
+			} );
+		} );
 
 		it.each( [
 			[ 'has expired', 404, 'request_failed' ],
@@ -805,7 +969,13 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 
 		it.each( [
 			[ 'a 403, for an hour', 403, undefined, HOUR_IN_SECONDS ],
-			[ 'a 429, for an hour', 429, 60, HOUR_IN_SECONDS ],
+			[ 'a 429, for its retryAfter of a minute', 429, 60, 60 ],
+			[
+				'a 429 without a retryAfter, for a minute',
+				429,
+				undefined,
+				AI_INSIGHT_RATE_LIMIT_HOLD,
+			],
 			[
 				'a 429, for as long as its retryAfter asks',
 				429,
@@ -846,6 +1016,54 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 				expect( fetchMock ).toHaveFetchedTimes( 2 );
 			}
 		);
+
+		it( 'should hold back the request for the benchmarking insight after a refusal for the quota, which the two insights share', async () => {
+			const refusal = errorResponse( 429, {
+				reason: 'DAILY_CAP',
+				retryAfter: 7200,
+			} );
+			const benchmarkingInsightEndpoint = new RegExp(
+				'^/google-site-kit/v1/modules/analytics-4/data/benchmarking-insight'
+			);
+			const dates = {
+				startDate: '2026-10-05',
+				endDate: '2026-11-01',
+			};
+
+			fetchMock.postOnce( insightEndpoint, refusal );
+
+			expect( await resolveInsight() ).toBeNull();
+			expect( console ).toHaveErrored();
+
+			provideBenchmarkingData( registry, dates, {
+				...decodedBenchmarkingResponse,
+				insightLocale: 'en_US',
+				insightPayload: 'signed-payload',
+			} );
+			registry
+				.select( MODULES_ANALYTICS_4 )
+				.getBenchmarkingInsight( dates.startDate, dates.endDate );
+
+			await jest.advanceTimersByTimeAsync( 0 );
+			await jest.advanceTimersByTimeAsync( 100 );
+
+			expect(
+				registry
+					.select( MODULES_ANALYTICS_4 )
+					.getBenchmarkingInsight( dates.startDate, dates.endDate )
+			).toBeNull();
+			expect(
+				registry
+					.select( MODULES_ANALYTICS_4 )
+					.getErrorForSelector( 'getBenchmarkingInsight', [
+						dates.startDate,
+						dates.endDate,
+					] )
+			).toEqual( refusal.body );
+			expect( fetchMock ).not.toHaveFetched(
+				benchmarkingInsightEndpoint
+			);
+		} );
 
 		it( 'should keep no other failure, so the next load submits again', async () => {
 			fetchMock.post( insightEndpoint, errorResponse( 500 ) );
@@ -1093,6 +1311,297 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 					.select( MODULES_ANALYTICS_4 )
 					.getConversionInsight( 'lead', '', '2026-11-01' )
 			).toBeUndefined();
+		} );
+	} );
+
+	describe( 'voteOnConversionInsight', () => {
+		beforeEach( () => {
+			registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
+		} );
+
+		it.each< [ string, string, VoteDirection ] >( [
+			[ 'a thumbs up', 'POSITIVE', 'up' ],
+			[ 'a thumbs down', 'NEGATIVE', 'down' ],
+		] )(
+			"should post the insight's interactionID and scenario for %s, with sentiment %s and no reasons key",
+			async ( _vote, sentiment, direction ) => {
+				fetchMock.postOnce( conversionInsightsFeedbackEndpoint, {
+					body: { success: true },
+				} );
+				fetchMock.postOnce( dismissItemEndpoint, { body: [] } );
+
+				await registry
+					.dispatch( MODULES_ANALYTICS_4 )
+					.voteOnConversionInsight( conversionInsight, direction );
+
+				expect( fetchMock ).toHaveFetched(
+					conversionInsightsFeedbackEndpoint,
+					{
+						body: {
+							data: {
+								interactionID: '01M7Q3WVB3D4G1X62C99R321F9',
+								scenario: 'GROWTH_VOL_UP_CR_UP_NOT_SEASONAL',
+								sentiment,
+							},
+						},
+					}
+				);
+			}
+		);
+
+		it.each< VoteDirection >( [ 'up', 'down' ] )(
+			'should dismiss conversion-insight-vote-<interactionID>-%s for two days after a 200',
+			async ( direction ) => {
+				fetchMock.postOnce( conversionInsightsFeedbackEndpoint, {
+					body: { success: true },
+				} );
+				fetchMock.postOnce( dismissItemEndpoint, {
+					body: [
+						`conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321F9-${ direction }`,
+					],
+				} );
+
+				await registry
+					.dispatch( MODULES_ANALYTICS_4 )
+					.voteOnConversionInsight( conversionInsight, direction );
+
+				expect( fetchMock ).toHaveFetched( dismissItemEndpoint, {
+					body: {
+						data: {
+							slug: `conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321F9-${ direction }`,
+							expiration: 2 * DAY_IN_SECONDS,
+						},
+					},
+				} );
+				expect(
+					registry
+						.select( CORE_USER )
+						.isItemDismissed(
+							`conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321F9-${ direction }`
+						)
+				).toBe( true );
+			}
+		);
+
+		it( 'should throw for a direction other than up or down', () => {
+			expect( () =>
+				registry
+					.dispatch( MODULES_ANALYTICS_4 )
+					.voteOnConversionInsight( conversionInsight, 'sideways' )
+			).toThrow( 'direction must be up or down.' );
+		} );
+
+		it.each( [
+			[ 'interactionID', { ...conversionInsight, interactionID: null } ],
+			[ 'scenario', { ...conversionInsight, scenario: null } ],
+		] )(
+			'should throw for an insight without its %s',
+			( field, insightWithoutField ) => {
+				expect( () =>
+					registry
+						.dispatch( MODULES_ANALYTICS_4 )
+						.voteOnConversionInsight( insightWithoutField, 'up' )
+				).toThrow( `${ field } is required.` );
+			}
+		);
+
+		it( 'should return the error of a 500, and write no dismissed item', async () => {
+			fetchMock.postOnce(
+				conversionInsightsFeedbackEndpoint,
+				errorResponse( 500 )
+			);
+			fetchMock.post( dismissItemEndpoint, { body: [] } );
+
+			const { error } = await registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.voteOnConversionInsight( conversionInsight, 'up' );
+
+			expect( console ).toHaveErrored();
+			expect( error ).toMatchObject( { data: { status: 500 } } );
+			expect(
+				registry
+					.select( MODULES_ANALYTICS_4 )
+					.getMetaDataForSelectorError( error )
+			).toBeNull();
+			expect( fetchMock ).not.toHaveFetched( dismissItemEndpoint );
+		} );
+
+		it( 'should post the reason as the one entry of `reasons`, and write no second dismissed item', async () => {
+			fetchMock.post( conversionInsightsFeedbackEndpoint, {
+				body: { success: true },
+			} );
+			fetchMock.post( dismissItemEndpoint, {
+				body: [
+					'conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321F9-down',
+				],
+			} );
+
+			await registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.voteOnConversionInsight( conversionInsight, 'down' );
+			await registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.voteOnConversionInsight(
+					conversionInsight,
+					'down',
+					'INACCURATE_DATA'
+				);
+
+			expect( fetchMock ).toHaveFetched(
+				conversionInsightsFeedbackEndpoint,
+				{
+					body: {
+						data: {
+							interactionID: '01M7Q3WVB3D4G1X62C99R321F9',
+							scenario: 'GROWTH_VOL_UP_CR_UP_NOT_SEASONAL',
+							sentiment: 'NEGATIVE',
+							reasons: [ 'INACCURATE_DATA' ],
+						},
+					},
+				}
+			);
+			expect( fetchMock ).toHaveFetchedTimes( 1, dismissItemEndpoint );
+		} );
+
+		it( 'should write the dismissed item for a reason after a 200, when the vote before it failed', async () => {
+			fetchMock.postOnce(
+				conversionInsightsFeedbackEndpoint,
+				errorResponse( 500 )
+			);
+			fetchMock.postOnce( conversionInsightsFeedbackEndpoint, {
+				body: { success: true },
+			} );
+			fetchMock.postOnce( dismissItemEndpoint, {
+				body: [
+					'conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321F9-down',
+				],
+			} );
+
+			await registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.voteOnConversionInsight( conversionInsight, 'down' );
+			expect( console ).toHaveErrored();
+
+			await registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.voteOnConversionInsight(
+					conversionInsight,
+					'down',
+					'INACCURATE_DATA'
+				);
+
+			expect( fetchMock ).toHaveFetched( dismissItemEndpoint );
+		} );
+
+		it( "should remove the other direction's item only where the dismissed items still have it after the write", async () => {
+			fetchMock.post( conversionInsightsFeedbackEndpoint, {
+				body: { success: true },
+			} );
+			fetchMock.postOnce( dismissItemEndpoint, {
+				body: [
+					'conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321F9-up',
+				],
+			} );
+			fetchMock.postOnce( dismissItemEndpoint, {
+				body: [
+					'conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321FA-up',
+					'conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321FA-down',
+				],
+			} );
+			fetchMock.post(
+				dismissedItemsEndpoint,
+				{
+					body: [
+						'conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321FA-up',
+					],
+				},
+				{
+					headers: {
+						// The @wordpress/api-fetch middleware uses this header to
+						// tunnel DELETE requests through POST.
+						'X-HTTP-Method-Override': 'DELETE',
+					},
+				}
+			);
+
+			await registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.voteOnConversionInsight( conversionInsight, 'up' );
+
+			expect( fetchMock ).not.toHaveFetched( dismissedItemsEndpoint );
+
+			await registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.voteOnConversionInsight(
+					{
+						...conversionInsight,
+						interactionID: '01M7Q3WVB3D4G1X62C99R321FA',
+					},
+					'up'
+				);
+
+			expect( fetchMock ).toHaveFetched( dismissedItemsEndpoint, {
+				headers: { 'X-HTTP-Method-Override': 'DELETE' },
+				body: {
+					data: {
+						slugs: [
+							'conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321FA-down',
+						],
+					},
+				},
+			} );
+			expect(
+				registry
+					.select( CORE_USER )
+					.isItemDismissed(
+						'conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321FA-down'
+					)
+			).toBe( false );
+		} );
+	} );
+
+	describe( 'getConversionInsightVote', () => {
+		it( 'should return undefined while the dismissed items load', () => {
+			freezeFetch( dismissedItemsEndpoint );
+
+			expect(
+				registry
+					.select( MODULES_ANALYTICS_4 )
+					.getConversionInsightVote( '01M7Q3WVB3D4G1X62C99R321F9' )
+			).toBeUndefined();
+		} );
+
+		it.each< VoteDirection >( [ 'up', 'down' ] )(
+			"should return %s for the insight's stored vote",
+			( direction ) => {
+				registry
+					.dispatch( CORE_USER )
+					.receiveGetDismissedItems( [
+						`conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321F9-${ direction }`,
+					] );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getConversionInsightVote(
+							'01M7Q3WVB3D4G1X62C99R321F9'
+						)
+				).toBe( direction );
+			}
+		);
+
+		it( 'should return null for an insight with no stored vote, where another insight has one', () => {
+			registry
+				.dispatch( CORE_USER )
+				.receiveGetDismissedItems( [
+					'conversion-insight-vote-01M7Q3WVB3D4G1X62C99R321F9-down',
+				] );
+
+			expect(
+				registry
+					.select( MODULES_ANALYTICS_4 )
+					.getConversionInsightVote( '01M7Q3WVB3D4G1X62C99R321FA' )
+			).toBeNull();
 		} );
 	} );
 } );

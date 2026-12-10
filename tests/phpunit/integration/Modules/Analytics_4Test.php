@@ -16,6 +16,7 @@ namespace Google\Site_Kit\Tests\Modules;
 use Closure;
 use Google\Site_Kit\Context;
 use Google\Site_Kit\Core\Authentication\Authentication;
+use Google\Site_Kit\Core\Conversion_Tracking\Conversion_Tracking_Settings;
 use Google\Site_Kit\Core\Dismissals\Dismissed_Items;
 use Google\Site_Kit\Core\Key_Metrics\Key_Metrics_Setup_Is_Widget_Area_Hidden;
 use Google\Site_Kit\Core\Modules\Module_Sharing_Settings;
@@ -34,13 +35,19 @@ use Google\Site_Kit\Core\Storage\User_Options;
 use Google\Site_Kit\Core\Tags\GTag;
 use Google\Site_Kit\Modules\AdSense;
 use Google\Site_Kit\Modules\AdSense\Settings as AdSense_Settings;
+use Google\Site_Kit\Modules\Ads;
 use Google\Site_Kit\Modules\Analytics_4;
 use Google\Site_Kit\Modules\Analytics_4\Audience_Settings;
 use Google\Site_Kit\Modules\Analytics_4\Conversion_Reporting\Conversion_Reporting_Events_Sync;
 use Google\Site_Kit\Modules\Analytics_4\Conversion_Reporting\Conversion_Reporting_New_Badge_Events_Sync;
 use Google\Site_Kit\Modules\Analytics_4\Custom_Dimensions_Data_Available;
+use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Benchmarking_Insight;
+use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_AI_Insight_Operation;
+use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Event_Collector;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Measurement_Protocol_Settings;
+use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\Server_Events_Providers;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Server_Events_Guard;
+use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Sync_Measurement_Protocol_Secret;
 use Google\Site_Kit\Modules\Analytics_4\Resource_Data_Availability_Date;
 use Google\Site_Kit\Modules\Analytics_4\Settings;
 use Google\Site_Kit\Modules\Analytics_4\Site_Goals_Site_Settings;
@@ -1935,6 +1942,119 @@ class Analytics_4Test extends TestCase {
 		$this->assertNull( $settings['availableCustomDimensions'], 'Available custom dimensions should be reset to null when property ID changes' );
 	}
 
+	public function test_google_tag_last_synced_at_ms_reset_on_measurement_id_change() {
+		$this->analytics->register();
+		$this->analytics->get_settings()->register();
+		$this->analytics->get_settings()->merge( array( 'measurementID' => 'G-A1B2C3D4E5' ) );
+		$this->analytics->get_settings()->merge(
+			array(
+				'googleTagContainerDestinationIDs' => array( 'G-A1B2C3D4E5', 'AW-123456789' ),
+				'googleTagLastSyncedAtMs'          => 1670123456789,
+			)
+		);
+
+		$this->analytics->get_settings()->merge(
+			array(
+				'measurementID'                    => 'G-F6G7H8I9J0',
+				'googleTagContainerDestinationIDs' => array( 'G-F6G7H8I9J0' ),
+			)
+		);
+
+		$settings = $this->analytics->get_settings()->get();
+		$this->assertSame( 0, $settings['googleTagLastSyncedAtMs'], 'The Google tag last synced time should be reset when the measurement ID changes.' );
+		$this->assertSame( array( 'G-F6G7H8I9J0' ), $settings['googleTagContainerDestinationIDs'], 'Destination IDs saved with the new measurement ID should be kept.' );
+	}
+
+	public function test_google_tag_container_destination_ids_reset_when_not_saved_with_new_measurement_id() {
+		$this->analytics->register();
+		$this->analytics->get_settings()->register();
+		$this->analytics->get_settings()->merge( array( 'measurementID' => 'G-A1B2C3D4E5' ) );
+		$this->analytics->get_settings()->merge(
+			array( 'googleTagContainerDestinationIDs' => array( 'G-A1B2C3D4E5', 'AW-123456789' ) )
+		);
+
+		// The client saves `null` when the Google tag lookup fails, which `merge` drops.
+		$this->analytics->get_settings()->merge(
+			array(
+				'measurementID'                    => 'G-F6G7H8I9J0',
+				'googleTagContainerDestinationIDs' => null,
+			)
+		);
+
+		$this->assertNull( $this->analytics->get_settings()->get()['googleTagContainerDestinationIDs'], 'Destination IDs of the previous Google tag should be reset when the measurement ID changes.' );
+	}
+
+	public function test_google_tag_container_destination_ids_reset_when_measurement_id_cleared() {
+		$this->analytics->register();
+		$this->analytics->get_settings()->register();
+		$this->analytics->get_settings()->merge(
+			array(
+				'measurementID'                    => 'G-A1B2C3D4E5',
+				'googleTagContainerDestinationIDs' => array( 'G-A1B2C3D4E5', 'AW-123456789' ),
+			)
+		);
+
+		$this->analytics->get_settings()->merge( array( 'measurementID' => '' ) );
+
+		$this->assertNull( $this->analytics->get_settings()->get()['googleTagContainerDestinationIDs'], 'Destination IDs should be reset when the measurement ID is cleared.' );
+	}
+
+	public function test_google_tag_container_destination_ids_reset_when_they_do_not_include_measurement_id() {
+		$this->analytics->register();
+		$this->analytics->get_settings()->register();
+		$this->analytics->get_settings()->merge( array( 'measurementID' => 'G-F6G7H8I9J0' ) );
+
+		// The dashboard sync saves the destinations of the saved Google tag container, which can
+		// still be the previous one when the Google tag lookup for the new measurement ID failed.
+		$this->analytics->get_settings()->merge(
+			array( 'googleTagContainerDestinationIDs' => array( 'G-A1B2C3D4E5', 'AW-123456789' ) )
+		);
+
+		$this->assertNull( $this->analytics->get_settings()->get()['googleTagContainerDestinationIDs'], 'Destination IDs that do not include the measurement ID should be reset.' );
+	}
+
+	public function test_google_tag_container_destination_ids_kept_when_shared_with_new_measurement_id() {
+		$this->analytics->register();
+		$this->analytics->get_settings()->register();
+		$this->analytics->get_settings()->merge(
+			array(
+				'measurementID'                    => 'G-A1B2C3D4E5',
+				'googleTagContainerDestinationIDs' => array( 'G-A1B2C3D4E5', 'G-F6G7H8I9J0', 'AW-123456789' ),
+			)
+		);
+
+		// Both web data streams send data to the same Google tag, so its list does not change.
+		$this->analytics->get_settings()->merge( array( 'measurementID' => 'G-F6G7H8I9J0' ) );
+
+		$this->assertSame( array( 'G-A1B2C3D4E5', 'G-F6G7H8I9J0', 'AW-123456789' ), $this->analytics->get_settings()->get()['googleTagContainerDestinationIDs'], 'Destination IDs of a Google tag that includes the new measurement ID should be kept.' );
+	}
+
+	public function test_google_tag_container_destination_ids_kept_when_measurement_id_unchanged() {
+		$this->analytics->register();
+		$this->analytics->get_settings()->register();
+		$this->analytics->get_settings()->merge(
+			array(
+				'measurementID'                    => 'G-A1B2C3D4E5',
+				'googleTagContainerDestinationIDs' => array( 'G-A1B2C3D4E5', 'AW-123456789' ),
+			)
+		);
+
+		$this->analytics->get_settings()->merge( array( 'useSnippet' => false ) );
+
+		$this->assertSame( array( 'G-A1B2C3D4E5', 'AW-123456789' ), $this->analytics->get_settings()->get()['googleTagContainerDestinationIDs'], 'Destination IDs should be kept when the measurement ID does not change.' );
+	}
+
+	public function test_google_tag_last_synced_at_ms_kept_on_other_settings_change() {
+		$this->analytics->register();
+		$this->analytics->get_settings()->register();
+		$this->analytics->get_settings()->merge( array( 'measurementID' => 'G-A1B2C3D4E5' ) );
+		$this->analytics->get_settings()->merge( array( 'googleTagLastSyncedAtMs' => 1670123456789 ) );
+
+		$this->analytics->get_settings()->merge( array( 'useSnippet' => false ) );
+
+		$this->assertSame( 1670123456789, $this->analytics->get_settings()->get()['googleTagLastSyncedAtMs'], 'The Google tag last synced time should be kept when the measurement ID does not change.' );
+	}
+
 	public function test_get_web_data_stream_name() {
 		$this->assertSame(
 			'properties/123456789/dataStreams/987654321',
@@ -1961,7 +2081,7 @@ class Analytics_4Test extends TestCase {
 		$secret->setName( 'properties/123456789/dataStreams/987654321/measurementProtocolSecrets/test-secret-id' );
 		$secret->setSecretValue( 'test-secret-value' );
 		$this->assertTrue(
-			$this->analytics->get_measurement_protocol_secret()->store( $secret ),
+			$this->analytics->get_measurement_protocol_secret()->store( $secret, 'adopted' ),
 			'The secret should be stored before the web data stream changes.'
 		);
 
@@ -2004,7 +2124,7 @@ class Analytics_4Test extends TestCase {
 		$secret->setName( 'properties/123456789/dataStreams/987654321/measurementProtocolSecrets/test-secret-id' );
 		$secret->setSecretValue( 'test-secret-value' );
 		$this->assertTrue(
-			$this->analytics->get_measurement_protocol_secret()->store( $secret ),
+			$this->analytics->get_measurement_protocol_secret()->store( $secret, 'adopted' ),
 			'The secret should be stored before other settings change.'
 		);
 
@@ -2041,7 +2161,171 @@ class Analytics_4Test extends TestCase {
 		$this->assertFalse( has_action( 'init' ), 'Nothing should hook to `init` with the `serverSideEvents` flag off.' );
 	}
 
+	public function test_get_event_collector__with_feature_flag() {
+		$this->enable_feature( 'serverSideEvents' );
+		remove_all_actions( 'shutdown' );
+
+		$this->analytics->register();
+		$event_collector = $this->analytics->get_event_collector();
+
+		$this->assertInstanceOf( Event_Collector::class, $event_collector, 'The module should create `Event_Collector` with the `serverSideEvents` flag on.' );
+		$this->assertSame( PHP_INT_MAX, has_action( 'shutdown', array( $event_collector, 'flush' ) ), '`Event_Collector::flush()` should run on `shutdown` after every other callback.' );
+	}
+
+	public function test_get_event_collector__without_feature_flag() {
+		remove_all_actions( 'shutdown' );
+
+		$this->analytics->register();
+
+		$this->assertNull( $this->analytics->get_event_collector(), 'The module should create no `Event_Collector` with the `serverSideEvents` flag off.' );
+		$this->assertFalse( has_action( 'shutdown' ), 'Nothing should hook to `shutdown` with the `serverSideEvents` flag off.' );
+	}
+
+	public function test_get_server_events_providers__with_feature_flag() {
+		$this->enable_feature( 'serverSideEvents' );
+		remove_all_actions( 'comment_post' );
+		remove_all_actions( 'user_register' );
+
+		$this->analytics->register();
+
+		$this->assertInstanceOf( Server_Events_Providers::class, $this->analytics->get_server_events_providers(), 'The module should create `Server_Events_Providers` with the `serverSideEvents` flag on.' );
+		$this->assertTrue( has_action( 'comment_post' ), 'The `comments` provider should hook to `comment_post` with the `serverSideEvents` flag on.' );
+		$this->assertTrue( has_action( 'user_register' ), 'The `accounts` provider should hook to `user_register` with the `serverSideEvents` flag on.' );
+	}
+
+	public function test_get_server_events_providers__without_feature_flag() {
+		remove_all_actions( 'comment_post' );
+		remove_all_actions( 'user_register' );
+
+		$this->analytics->register();
+
+		$this->assertNull( $this->analytics->get_server_events_providers(), 'The module should create no `Server_Events_Providers` with the `serverSideEvents` flag off.' );
+		$this->assertFalse( has_action( 'comment_post' ), 'Nothing should hook to `comment_post` with the `serverSideEvents` flag off.' );
+		$this->assertFalse( has_action( 'user_register' ), 'Nothing should hook to `user_register` with the `serverSideEvents` flag off.' );
+	}
+
+	public function test_register__schedules_measurement_protocol_secret_sync_on_admin_init__with_feature_flag() {
+		$this->enable_feature( 'serverSideEvents' );
+		$this->set_up_measurement_protocol_secret_sync();
+		remove_all_actions( 'admin_init' );
+
+		$this->analytics->register();
+		do_action( 'admin_init' );
+
+		$this->assertEqualsWithDelta(
+			time(),
+			wp_next_scheduled( Sync_Measurement_Protocol_Secret::CRON_ACTION ),
+			1,
+			'An admin page load should schedule the Measurement Protocol secret check with the `serverSideEvents` flag on.'
+		);
+	}
+
+	public function test_register__does_not_schedule_measurement_protocol_secret_sync_on_admin_init__without_feature_flag() {
+		$this->set_up_measurement_protocol_secret_sync();
+		remove_all_actions( 'admin_init' );
+
+		$this->analytics->register();
+		do_action( 'admin_init' );
+
+		$this->assertFalse(
+			wp_next_scheduled( Sync_Measurement_Protocol_Secret::CRON_ACTION ),
+			'An admin page load should schedule no Measurement Protocol secret check with the `serverSideEvents` flag off.'
+		);
+		$this->assertFalse( has_action( Sync_Measurement_Protocol_Secret::CRON_ACTION ), 'Nothing should run the Measurement Protocol secret check with the `serverSideEvents` flag off.' );
+	}
+
+	/**
+	 * @dataProvider data_web_data_stream_settings_changes
+	 *
+	 * @param array $settings_change Change to the property, web data stream or measurement ID.
+	 */
+	public function test_register__reschedules_measurement_protocol_secret_sync_on_web_data_stream_change( $settings_change ) {
+		$this->enable_feature( 'serverSideEvents' );
+		$this->set_up_measurement_protocol_secret_sync();
+		$this->analytics->register();
+		wp_schedule_event( time() + DAY_IN_SECONDS, 'daily', Sync_Measurement_Protocol_Secret::CRON_ACTION );
+
+		$this->analytics->get_settings()->merge( $settings_change );
+
+		$this->assertEqualsWithDelta(
+			time(),
+			wp_next_scheduled( Sync_Measurement_Protocol_Secret::CRON_ACTION ),
+			1,
+			'A change of the property, web data stream or measurement ID should schedule the Measurement Protocol secret check to run now, not a day later.'
+		);
+	}
+
+	public function test_register__runs_measurement_protocol_secret_sync_as_owner() {
+		$this->enable_feature( 'serverSideEvents' );
+		$this->set_up_measurement_protocol_secret_sync();
+		$this->analytics->get_settings()->merge( array( 'ownerID' => $this->user->ID ) );
+		// The owner has signed in to Site Kit with Google, so the owner can view the authenticated dashboard.
+		$this->set_user_access_token( $this->user->ID, 'owner-access-token' );
+		$this->authentication->verification()->set( true );
+		$this->fake_site_connection();
+		add_filter( 'googlesitekit_setup_complete', '__return_true', 100 );
+		// WP-Cron runs with no current user.
+		$this->user_options->switch_user( 0 );
+		$request_user_ids = array();
+		FakeHttp::fake_google_http_handler(
+			$this->analytics->get_client(),
+			function () use ( &$request_user_ids ) {
+				$request_user_ids[] = $this->user_options->get_user_id();
+
+				return new FulfilledPromise( new Response( 200, array(), wp_json_encode( new GoogleAnalyticsAdminV1betaListMeasurementProtocolSecretsResponse() ) ) );
+			}
+		);
+		$this->analytics->register();
+
+		do_action( Sync_Measurement_Protocol_Secret::CRON_ACTION );
+
+		$this->assertSame(
+			array( $this->user->ID ),
+			$request_user_ids,
+			'The check should switch the user options of the module, which its Google client reads, to the owner.'
+		);
+	}
+
+	public function test_register__keeps_measurement_protocol_secret_sync_on_other_settings_change() {
+		$this->enable_feature( 'serverSideEvents' );
+		$this->set_up_measurement_protocol_secret_sync();
+		$this->analytics->register();
+		$next_run = time() + DAY_IN_SECONDS;
+		wp_schedule_event( $next_run, 'daily', Sync_Measurement_Protocol_Secret::CRON_ACTION );
+
+		$this->analytics->get_settings()->merge( array( 'useSnippet' => false ) );
+
+		$this->assertSame(
+			$next_run,
+			wp_next_scheduled( Sync_Measurement_Protocol_Secret::CRON_ACTION ),
+			'A change of another setting should keep the Measurement Protocol secret check a day away.'
+		);
+	}
+
+	public function test_register__does_not_reschedule_measurement_protocol_secret_sync_on_web_data_stream_change__without_feature_flag() {
+		$this->set_up_measurement_protocol_secret_sync();
+		$this->analytics->register();
+
+		$this->analytics->get_settings()->merge( array( 'webDataStreamID' => '222222222' ) );
+
+		$this->assertFalse(
+			wp_next_scheduled( Sync_Measurement_Protocol_Secret::CRON_ACTION ),
+			'A change of the web data stream should schedule no Measurement Protocol secret check with the `serverSideEvents` flag off.'
+		);
+	}
+
+	/**
+	 * Connects Analytics and turns conversion tracking on, so that the Measurement Protocol secret check can run.
+	 *
+	 * @since 1.194.0
+	 */
+	private function set_up_measurement_protocol_secret_sync() {
+		( new Conversion_Tracking_Settings( $this->options ) )->set( array( 'enabled' => true ) );
+		$this->connect_analytics_module( $this->analytics );
+	}
+
 	public function test_measurement_protocol_secret_value_not_exposed() {
+		$this->enable_feature( 'serverSideEvents' );
 		$this->analytics->register();
 		$this->analytics->get_settings()->merge(
 			array(
@@ -2054,7 +2338,7 @@ class Analytics_4Test extends TestCase {
 		$secret = new GoogleAnalyticsAdminV1betaMeasurementProtocolSecret();
 		$secret->setName( 'properties/123456789/dataStreams/987654321/measurementProtocolSecrets/test-secret-id' );
 		$secret->setSecretValue( 'test-secret-value' );
-		$this->analytics->get_measurement_protocol_secret()->store( $secret );
+		$this->analytics->get_measurement_protocol_secret()->store( $secret, 'adopted' );
 
 		$this->assertSame(
 			'test-secret-value',
@@ -2141,6 +2425,7 @@ class Analytics_4Test extends TestCase {
 				'propertyID'      => '123456789',
 				'webDataStreamID' => '987654321',
 				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
 			)
 		);
 
@@ -2153,6 +2438,14 @@ class Analytics_4Test extends TestCase {
 		$this->assertOptionNotExists( Settings::OPTION, 'Analytics 4 settings option should be removed on deactivation' );
 		$this->assertOptionNotExists( Measurement_Protocol_Settings::OPTION, 'The stored Measurement Protocol secret should be removed on deactivation.' );
 		$this->assertFalse( $analytics->is_data_available(), 'Data availability should be reset on deactivation' );
+	}
+
+	public function test_on_deactivation__clears_measurement_protocol_secret_sync() {
+		wp_schedule_event( time(), 'daily', Sync_Measurement_Protocol_Secret::CRON_ACTION );
+
+		$this->analytics->on_deactivation();
+
+		$this->assertFalse( wp_next_scheduled( Sync_Measurement_Protocol_Secret::CRON_ACTION ), 'Deactivating Analytics should clear the daily check of the Measurement Protocol secret.' );
 	}
 
 	public function test_get_datapoints() {
@@ -2194,6 +2487,7 @@ class Analytics_4Test extends TestCase {
 				'advanced-data-breakdowns-settings',
 				'save-advanced-data-breakdowns-settings',
 				'form-metadata',
+				'benchmarking-data',
 				'plain-permalink-top-posts',
 			),
 			$this->analytics->get_datapoints(),
@@ -2201,21 +2495,34 @@ class Analytics_4Test extends TestCase {
 		);
 	}
 
-	public function test_get_datapoints__typicalTraffic() {
-		$this->enable_feature( 'typicalTraffic' );
+	public function test_get_datapoints__trafficInsights() {
+		$this->enable_feature( 'trafficInsights' );
 
+		$this->assertContains(
+			'benchmarking-insight',
+			$this->analytics->get_datapoints(),
+			'Analytics 4 module should expose the benchmarking insight datapoint with traffic insights enabled'
+		);
 		$this->assertContains(
 			'benchmarking-data',
 			$this->analytics->get_datapoints(),
-			'Analytics 4 module should expose the benchmarking data datapoint with typical traffic enabled'
+			'Analytics 4 module should still expose the benchmarking data datapoint with traffic insights enabled'
 		);
+
+		$create_datapoint = $this->analytics->get_datapoint_definition( 'POST:benchmarking-insight' );
+		$get_datapoint    = $this->analytics->get_datapoint_definition( 'GET:benchmarking-insight' );
+
+		$this->assertInstanceOf( Create_Benchmarking_Insight::class, $create_datapoint, 'The POST datapoint should ask the service for a benchmarking insight' );
+		$this->assertInstanceOf( Get_AI_Insight_Operation::class, $get_datapoint, 'The GET datapoint should read the operation that generates the benchmarking insight' );
+		$this->assertTrue( $create_datapoint->is_shareable(), 'The POST datapoint should be shareable, so a view-only user can ask for the insight' );
+		$this->assertTrue( $get_datapoint->is_shareable(), 'The GET datapoint should be shareable, so a view-only user can read the insight' );
 	}
 
-	public function test_get_datapoints__typicalTraffic_disabled() {
+	public function test_get_datapoints__trafficInsights_disabled() {
 		$this->assertNotContains(
-			'benchmarking-data',
+			'benchmarking-insight',
 			$this->analytics->get_datapoints(),
-			'Analytics 4 module should not expose the benchmarking data datapoint with typical traffic disabled'
+			'Analytics 4 module should not expose the benchmarking insight datapoint with traffic insights disabled'
 		);
 	}
 
@@ -2286,6 +2593,7 @@ class Analytics_4Test extends TestCase {
 				'advanced-data-breakdowns-settings',
 				'save-advanced-data-breakdowns-settings',
 				'form-metadata',
+				'benchmarking-data',
 				'plain-permalink-top-posts',
 			),
 			$this->analytics->get_datapoints(),
@@ -2414,6 +2722,125 @@ class Analytics_4Test extends TestCase {
 
 		$this->assertEquals( 'Online store performance, Lead generation performance', $field['value'], 'value should list both widget labels joined by comma' );
 		$this->assertEquals( 'ecommerce, lead', $field['debug'], 'debug should list both raw slugs joined by comma' );
+	}
+
+	public function test_get_debug_fields__serverSideEvents() {
+		$this->set_up_server_side_events( null );
+
+		$this->assertEqualSets(
+			array(
+				'analytics_4_account_id',
+				'analytics_4_property_id',
+				'analytics_4_web_data_stream_id',
+				'analytics_4_measurement_id',
+				'analytics_4_use_snippet',
+				'analytics_4_available_custom_dimensions',
+				'analytics_4_ads_linked',
+				'analytics_4_ads_linked_last_synced_at',
+				'analytics_4_site_kit_audiences',
+				'analytics_4_site_goals_widgets',
+				'analytics_4_measurement_protocol_secret',
+				'analytics_4_server_event_providers',
+			),
+			array_keys( $this->analytics->get_debug_fields() ),
+			'Analytics 4 module should expose the Measurement Protocol secret status field and the server event providers field with the `serverSideEvents` feature flag enabled.'
+		);
+	}
+
+	/**
+	 * @dataProvider data_measurement_protocol_secret_field
+	 *
+	 * @param array|null $stored_secret  Value of the stored secret, or null to store none.
+	 * @param string     $expected_value Expected value of the field.
+	 * @param string     $expected_debug Expected debug value of the field.
+	 */
+	public function test_get_debug_fields__measurement_protocol_secret( $stored_secret, $expected_value, $expected_debug ) {
+		$this->set_up_server_side_events( $stored_secret );
+
+		$this->assertSame(
+			array(
+				'label' => 'Analytics: Measurement Protocol secret',
+				'value' => $expected_value,
+				'debug' => $expected_debug,
+			),
+			$this->analytics->get_debug_fields()['analytics_4_measurement_protocol_secret'],
+			'The Measurement Protocol secret field should show the status of the stored secret.'
+		);
+	}
+
+	public function data_measurement_protocol_secret_field() {
+		return array(
+			'secret of the connected stream' => array(
+				$this->get_secret_to_store( '1234567890', 'adopted' ),
+				'Set',
+				'set',
+			),
+			'secret of another stream'       => array(
+				$this->get_secret_to_store( '222222222', 'adopted' ),
+				'Set for a different property or web data stream',
+				'other-stream',
+			),
+			'no secret'                      => array(
+				null,
+				'Not set',
+				'not-set',
+			),
+		);
+	}
+
+	public function test_get_debug_fields__server_event_providers() {
+		$this->set_up_server_side_events( null );
+
+		$this->assertSame(
+			array(
+				'label' => 'Analytics: Server event providers',
+				'value' => array(
+					'comments' => 'comment_submit, comment_publish',
+					'accounts' => 'sign_up',
+				),
+			),
+			$this->analytics->get_debug_fields()['analytics_4_server_event_providers'],
+			'The server event providers field should list each active provider with the events it sends.'
+		);
+	}
+
+	/**
+	 * Registers the module with the `serverSideEvents` feature flag on, connects it, then stores the given Measurement Protocol secret and checks that it is stored.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param array|null $stored_secret Value of the stored secret, or null to store none.
+	 */
+	private function set_up_server_side_events( $stored_secret ) {
+		$this->enable_feature( 'serverSideEvents' );
+		$this->analytics->register();
+		$this->connect_analytics_module( $this->analytics );
+
+		if ( null !== $stored_secret ) {
+			$measurement_protocol_settings = new Measurement_Protocol_Settings( new Encrypted_Options( $this->options ) );
+			$measurement_protocol_settings->set( $stored_secret );
+
+			$this->assertSame( $stored_secret, $measurement_protocol_settings->get(), 'The Measurement Protocol secret should be stored for this test.' );
+		}
+	}
+
+	/**
+	 * Gets a Measurement Protocol secret to store, of the property that `connect_analytics_module()` connects.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param string $web_data_stream_id Web data stream ID of the secret.
+	 * @param string $source             How Site Kit got the secret, `adopted` or `created`.
+	 * @return array Secret to store.
+	 */
+	private function get_secret_to_store( $web_data_stream_id, $source ) {
+		return array(
+			'secretValue'     => 'test-secret-value',
+			'propertyID'      => '987654321',
+			'webDataStreamID' => $web_data_stream_id,
+			'secretID'        => 'test-secret-id',
+			'source'          => $source,
+		);
 	}
 
 	/**
@@ -2578,6 +3005,68 @@ class Analytics_4Test extends TestCase {
 					$default_new_metrics
 				),
 				'When availableCustomDimensions is null, custom_dimensions should default to an empty array.',
+			),
+		);
+	}
+
+	/**
+	 * @dataProvider data_feature_metrics_measurement_protocol_secret
+	 *
+	 * @param array|null $stored_secret            Value of the stored secret, or null to store none.
+	 * @param array      $expected_feature_metrics Expected metrics of the server-side events.
+	 */
+	public function test_get_feature_metrics__serverSideEvents( $stored_secret, $expected_feature_metrics ) {
+		$this->set_up_server_side_events( $stored_secret );
+
+		$feature_metrics = $this->analytics->get_feature_metrics();
+
+		$this->assertEqualSets(
+			array(
+				'audseg_setup_completed',
+				'audseg_audience_count',
+				'analytics_adsense_linked',
+				'conversion_tracking_detected_events',
+				'site_goals_widgets',
+				'custom_dimensions',
+				'mp_secret_configured',
+				'mp_secret_source',
+				'server_events_providers',
+			),
+			array_keys( $feature_metrics ),
+			'The feature metrics should include the other Analytics metrics as well as the server-side event metrics.'
+		);
+		$this->assertSame(
+			$expected_feature_metrics,
+			array_intersect_key( $feature_metrics, $expected_feature_metrics ),
+			'The feature metrics should report whether the Measurement Protocol secret is set, how Site Kit got it, and the active server event providers.'
+		);
+	}
+
+	public function data_feature_metrics_measurement_protocol_secret() {
+		return array(
+			'secret of the connected stream' => array(
+				$this->get_secret_to_store( '1234567890', 'created' ),
+				array(
+					'mp_secret_configured'    => true,
+					'mp_secret_source'        => 'created',
+					'server_events_providers' => array( 'comments', 'accounts' ),
+				),
+			),
+			'secret of another stream'       => array(
+				$this->get_secret_to_store( '222222222', 'adopted' ),
+				array(
+					'mp_secret_configured'    => false,
+					'mp_secret_source'        => '',
+					'server_events_providers' => array( 'comments', 'accounts' ),
+				),
+			),
+			'no secret'                      => array(
+				null,
+				array(
+					'mp_secret_configured'    => false,
+					'mp_secret_source'        => '',
+					'server_events_providers' => array( 'comments', 'accounts' ),
+				),
 			),
 		);
 	}
@@ -5693,6 +6182,87 @@ class Analytics_4Test extends TestCase {
 				),
 			),
 		);
+	}
+
+	public function test_block_on_consent_non_amp__script_text_in_the_config() {
+		$analytics = new Analytics_4( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) );
+		$analytics->get_settings()->merge(
+			array(
+				'propertyID'      => '12345678',
+				'webDataStreamID' => '1234567890',
+				'measurementID'   => 'A1B2C3D4E5',
+				'useSnippet'      => true,
+			)
+		);
+
+		remove_all_actions( 'template_redirect' );
+		$analytics->register();
+
+		// Hook `wp_print_head_scripts` on placeholder action for capturing.
+		add_action( '__test_print_scripts', 'wp_print_head_scripts' );
+
+		$this->setExpectedDeprecated( 'googlesitekit_analytics-4_tag_block_on_consent' );
+		add_filter( 'googlesitekit_analytics-4_tag_block_on_consent', '__return_true' );
+
+		// phpcs:disable WordPress.WP.EnqueuedResources.NonEnqueuedScript -- A config value with script tag text.
+		// Fails if the consent attributes land inside the inline script, whose quotes they then break.
+		// WordPress 7.0 and later escape `<script` there, so the test checks where the attributes land, not the value.
+		add_filter(
+			'googlesitekit_gtag_opt',
+			function ( $gtag_opt ) {
+				$gtag_opt['page_title'] = 'x<script src=y';
+
+				return $gtag_opt;
+			}
+		);
+
+		do_action( 'template_redirect' );
+		do_action( 'wp_enqueue_scripts' );
+
+		$output = $this->capture_action( '__test_print_scripts' );
+
+		$this->assertMatchesRegularExpression(
+			'/<script\b[^>]*\sdata-block-on-consent\b[^>]*\ssrc=["\']https:\/\/www\.googletagmanager\.com\/gtag\/js/',
+			$output,
+			'The gtag.js script should have the block-on-consent attribute when a config value has script tag text.'
+		);
+		$this->assertSame( 1, preg_match_all( '/\sdata-block-on-consent\b/', $output ), 'Only the gtag.js script should have the block-on-consent attribute.' );
+		// phpcs:enable WordPress.WP.EnqueuedResources.NonEnqueuedScript
+	}
+
+	public function test_block_on_consent_non_amp__with_ads() {
+		$context = new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE );
+		$ads     = new Ads( $context );
+		$ads->get_settings()->merge( array( 'conversionID' => 'AW-123456789' ) );
+
+		$analytics = new Analytics_4( $context );
+		$analytics->get_settings()->merge(
+			array(
+				'propertyID'      => '12345678',
+				'webDataStreamID' => '1234567890',
+				'measurementID'   => 'A1B2C3D4E5',
+				'useSnippet'      => true,
+			)
+		);
+
+		// Fails if the consent attributes skip the script that the Ads comment comes before.
+		remove_all_actions( 'template_redirect' );
+		$ads->register();
+		$analytics->register();
+
+		// Hook `wp_print_head_scripts` on placeholder action for capturing.
+		add_action( '__test_print_scripts', 'wp_print_head_scripts' );
+
+		$this->setExpectedDeprecated( 'googlesitekit_analytics-4_tag_block_on_consent' );
+		add_filter( 'googlesitekit_analytics-4_tag_block_on_consent', '__return_true' );
+
+		do_action( 'template_redirect' );
+		do_action( 'wp_enqueue_scripts' );
+
+		$output = $this->capture_action( '__test_print_scripts' );
+
+		$this->assertStringContainsString( "<!-- Google Ads snippet added by Site Kit -->\n<script", $output, 'The Ads comment should come before the gtag.js script.' );
+		$this->assertMatchesRegularExpression( '/<script[^>]*\sdata-block-on-consent\b[^>]*\/gtag\/js\?id=/', $output, 'The gtag.js script after the Ads comment should have the block-on-consent attribute.' );
 	}
 
 	/**

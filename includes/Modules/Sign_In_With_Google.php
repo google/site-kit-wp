@@ -166,7 +166,7 @@ final class Sign_In_With_Google extends Module implements Module_With_Inline_Dat
 				$settings       = $this->get_settings();
 				$profile_reader = new Profile_Reader( $settings );
 
-				$integration         = $this->context->input()->filter( INPUT_POST, 'integration' );
+				$integration         = $this->context->input()->filter( INPUT_POST, 'integration' ); // @phpstan-ignore siteKit.nonceVerification (Only selects the authenticator, which verifies the request.)
 				$authenticator_class = $this->resolve_authenticator_class( $integration );
 
 				$this->handle_auth_callback( new $authenticator_class( $this->user_options, $profile_reader ) );
@@ -445,7 +445,7 @@ final class Sign_In_With_Google extends Module implements Module_With_Inline_Dat
 	 * @return WP_Error $error WP_Error instance.
 	 */
 	public function handle_login_errors( $error ) {
-		$error_code = $this->context->input()->filter( INPUT_GET, 'error' );
+		$error_code = $this->context->input()->filter( INPUT_GET, 'error' ); // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
 		if ( ! $error_code ) {
 			return $error;
 		}
@@ -888,7 +888,7 @@ final class Sign_In_With_Google extends Module implements Module_With_Inline_Dat
 	public function register_tag() {
 		// Skip on the WordPress email verification interstitial (wp-login.php?action=confirm_admin_email).
 		$is_wp_login = false !== stripos( wp_login_url(), $_SERVER['SCRIPT_NAME'] ?? '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-		if ( $is_wp_login && 'confirm_admin_email' === $this->context->input()->filter( INPUT_GET, 'action' ) ) {
+		if ( $is_wp_login && 'confirm_admin_email' === $this->context->input()->filter( INPUT_GET, 'action' ) ) { // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
 			return;
 		}
 
@@ -899,7 +899,7 @@ final class Sign_In_With_Google extends Module implements Module_With_Inline_Dat
 
 		$tag->set_settings( $this->get_settings()->get() );
 		$tag->set_is_wp_login( $is_wp_login );
-		$tag->set_redirect_to( $this->context->input()->filter( INPUT_GET, 'redirect_to' ) );
+		$tag->set_redirect_to( $this->context->input()->filter( INPUT_GET, 'redirect_to' ) ); // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
 		$tag->register();
 	}
 
@@ -993,7 +993,7 @@ final class Sign_In_With_Google extends Module implements Module_With_Inline_Dat
 			return;
 		}
 
-		$error_code = $this->context->input()->filter( INPUT_GET, Existing_User_Authenticator::ERROR_QUERY_ARG );
+		$error_code = $this->context->input()->filter( INPUT_GET, Existing_User_Authenticator::ERROR_QUERY_ARG ); // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
 		if ( Existing_User_Authenticator::ERROR_ACCOUNT_ALREADY_CONNECTED !== $error_code ) {
 			return;
 		}
@@ -1013,6 +1013,17 @@ final class Sign_In_With_Google extends Module implements Module_With_Inline_Dat
 	 */
 	public function get_tag_matchers() {
 		return new Tag_Matchers();
+	}
+
+	/**
+	 * Gets the tag IDs that the module's elements can have in their tag ID attribute.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return string[] The client ID.
+	 */
+	protected function get_tag_attribute_ids() {
+		return array( $this->get_settings()->get()['clientID'] );
 	}
 
 	/**
@@ -1038,33 +1049,6 @@ final class Sign_In_With_Google extends Module implements Module_With_Inline_Dat
 			);
 		}
 		return $wp_login_url;
-	}
-
-	/**
-	 * Checks if the Sign in with Google button, specifically inserted by Site Kit,
-	 * is found in the provided content.
-	 *
-	 * This method overrides the `Module_With_Tag_Trait` implementation since the HTML
-	 * comment inserted for SiwG's button is different to the standard comment inserted
-	 * for other modules' script snippets. This should be improved as speicified in the
-	 * TODO within the trait method.
-	 *
-	 * @since 1.140.0
-	 *
-	 * @param string $content Content to search for the button.
-	 * @return bool TRUE if tag is found, FALSE if not.
-	 */
-	public function has_placed_tag_in_content( $content ) {
-		$search_string              = 'Sign in with Google button added by Site Kit';
-		$search_translatable_string =
-			/* translators: %s: Sign in with Google service name */
-			sprintf( __( '%s button added by Site Kit', 'google-site-kit' ), _x( 'Sign in with Google', 'Service name', 'google-site-kit' ) );
-
-		if ( strpos( $content, $search_string ) !== false || strpos( $content, $search_translatable_string ) !== false ) {
-			return Module_Tag_Matchers::TAG_EXISTS_WITH_COMMENTS;
-		}
-
-		return Module_Tag_Matchers::NO_TAG_FOUND;
 	}
 
 	/**

@@ -306,7 +306,7 @@ class Site_Goals_Section_Builder {
 	 *
 	 * @since 1.187.0
 	 * @since 1.188.0 Added the "Other sources" counts to the section input.
-	 * @since n.e.x.t Replaced the session counts of each group with the sessions with a key
+	 * @since 1.194.0 Replaced the session counts of each group with the sessions with a key
 	 *                action and the site's session count.
 	 *
 	 * @param array $section_input {
@@ -373,7 +373,7 @@ class Site_Goals_Section_Builder {
 	 * Builds one group, holding the rate tile and the total tile.
 	 *
 	 * @since 1.187.0
-	 * @since n.e.x.t Computed the rate from the sessions with a key action over the site's sessions.
+	 * @since 1.194.0 Computed the rate from the sessions with a key action over the site's sessions.
 	 *
 	 * @param string $label               Label of the group, such as a plugin name or a form title.
 	 * @param array  $counts              Key action counts of this group, by date range key.
@@ -417,7 +417,7 @@ class Site_Goals_Section_Builder {
 	 * A session counts once, however many key actions it holds, so the rate never goes above 100%.
 	 *
 	 * @since 1.187.0
-	 * @since n.e.x.t Divided the sessions with a key action, in place of the key action count.
+	 * @since 1.194.0 Divided the sessions with a key action, in place of the key action count.
 	 *
 	 * @param array  $key_action_sessions Counts of the sessions with a key action, by date range key.
 	 * @param array  $site_sessions       The site's session counts, by date range key.
@@ -711,7 +711,7 @@ class Site_Goals_Section_Builder {
 	 * Sums the session count of each group in a report.
 	 *
 	 * @since 1.187.0
-	 * @since n.e.x.t Took any report with a `sessions` metric, in place of the engagement report alone.
+	 * @since 1.194.0 Took any report with a `sessions` metric, in place of the engagement report alone.
 	 *
 	 * @param array  $report          Report with a `sessions` metric.
 	 * @param string $group_dimension Dimension whose value names the group. An empty string
@@ -729,7 +729,7 @@ class Site_Goals_Section_Builder {
 	/**
 	 * Gets the site's session count, which every group's rate is a share of.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $module_payload Module payload keyed by request key.
 	 * @return array The site's session counts, by date range key.

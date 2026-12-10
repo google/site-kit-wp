@@ -23,6 +23,7 @@ use Google\Site_Kit\Tests\TestCase;
 use Google\Site_Kit_Dependencies\Google\Service\Exception as Google_Service_Exception;
 use Google\Site_Kit_Dependencies\Google\Service\GoogleAnalyticsAdmin\GoogleAnalyticsAdminV1betaListMeasurementProtocolSecretsResponse;
 use Google\Site_Kit_Dependencies\Google\Service\GoogleAnalyticsAdmin\GoogleAnalyticsAdminV1betaMeasurementProtocolSecret;
+use Google\Site_Kit_Dependencies\GuzzleHttp\Exception\ConnectException;
 use Google\Site_Kit_Dependencies\GuzzleHttp\Promise\FulfilledPromise;
 use Google\Site_Kit_Dependencies\GuzzleHttp\Psr7\Request;
 use Google\Site_Kit_Dependencies\GuzzleHttp\Psr7\Response;
@@ -90,6 +91,7 @@ class Measurement_Protocol_SecretTest extends TestCase {
 				'propertyID'      => '123456789',
 				'webDataStreamID' => '987654321',
 				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
 			)
 		);
 
@@ -118,6 +120,7 @@ class Measurement_Protocol_SecretTest extends TestCase {
 				'propertyID'      => $property_id,
 				'webDataStreamID' => $web_data_stream_id,
 				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
 			)
 		);
 
@@ -130,13 +133,138 @@ class Measurement_Protocol_SecretTest extends TestCase {
 		);
 	}
 
+	public function test_get_secret_id() {
+		$this->measurement_protocol_settings->set(
+			array(
+				'secretValue'     => 'test-secret-value',
+				'propertyID'      => '123456789',
+				'webDataStreamID' => '987654321',
+				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
+			)
+		);
+		$this->analytics->get_settings()->merge( array( 'measurementProtocolSecretID' => 'other-secret-id' ) );
+
+		$this->assertSame(
+			'test-secret-id',
+			$this->measurement_protocol_secret->get_secret_id(),
+			'The ID of the stored secret should be returned when its property and stream match the settings, whatever the `measurementProtocolSecretID` setting is.'
+		);
+	}
+
+	/**
+	 * @dataProvider data_other_property_or_stream
+	 *
+	 * @param string $property_id        Property ID of the stored secret.
+	 * @param string $web_data_stream_id Web data stream ID of the stored secret.
+	 */
+	public function test_get_secret_id__other_property_or_stream( $property_id, $web_data_stream_id ) {
+		$is_stored = $this->measurement_protocol_settings->set(
+			array(
+				'secretValue'     => 'test-secret-value',
+				'propertyID'      => $property_id,
+				'webDataStreamID' => $web_data_stream_id,
+				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
+			)
+		);
+
+		$this->assertTrue( $is_stored, 'The secret of another property or stream should be stored for this test.' );
+
+		$this->assertSame(
+			'',
+			$this->measurement_protocol_secret->get_secret_id(),
+			'An empty secret ID should be returned when the stored secret belongs to another property or stream.'
+		);
+	}
+
+	/**
+	 * @dataProvider data_other_property_or_stream
+	 *
+	 * @param string $property_id        Property ID of the stored secret.
+	 * @param string $web_data_stream_id Web data stream ID of the stored secret.
+	 */
+	public function test_get_source__other_property_or_stream( $property_id, $web_data_stream_id ) {
+		$is_stored = $this->measurement_protocol_settings->set(
+			array(
+				'secretValue'     => 'test-secret-value',
+				'propertyID'      => $property_id,
+				'webDataStreamID' => $web_data_stream_id,
+				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
+			)
+		);
+
+		$this->assertTrue( $is_stored, 'The secret of another property or stream should be stored before its source is read.' );
+
+		$this->assertSame(
+			'',
+			$this->measurement_protocol_secret->get_source(),
+			'An empty source should be returned when the stored secret belongs to another property or stream.'
+		);
+	}
+
+	public function test_get_status__matching_property_and_stream() {
+		$is_stored = $this->measurement_protocol_settings->set(
+			array(
+				'secretValue'     => 'test-secret-value',
+				'propertyID'      => '123456789',
+				'webDataStreamID' => '987654321',
+				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
+			)
+		);
+
+		$this->assertTrue( $is_stored, 'The secret of the connected property and stream should be stored before its status is read.' );
+
+		$this->assertSame(
+			'set',
+			$this->measurement_protocol_secret->get_status(),
+			'The status should be `set` when the stored secret belongs to the connected property and stream.'
+		);
+	}
+
+	/**
+	 * @dataProvider data_other_property_or_stream
+	 *
+	 * @param string $property_id        Property ID of the stored secret.
+	 * @param string $web_data_stream_id Web data stream ID of the stored secret.
+	 */
+	public function test_get_status__other_property_or_stream( $property_id, $web_data_stream_id ) {
+		$is_stored = $this->measurement_protocol_settings->set(
+			array(
+				'secretValue'     => 'test-secret-value',
+				'propertyID'      => $property_id,
+				'webDataStreamID' => $web_data_stream_id,
+				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
+			)
+		);
+
+		$this->assertTrue( $is_stored, 'The secret of another property or stream should be stored before its status is read.' );
+
+		$this->assertSame(
+			'other-stream',
+			$this->measurement_protocol_secret->get_status(),
+			'The status should be `other-stream` when the stored secret belongs to another property or stream.'
+		);
+	}
+
+	public function test_get_status__no_stored_secret() {
+		$this->assertSame(
+			'not-set',
+			$this->measurement_protocol_secret->get_status(),
+			'The status should be `not-set` when no secret is stored.'
+		);
+	}
+
 	public function test_store() {
 		$secret = new GoogleAnalyticsAdminV1betaMeasurementProtocolSecret();
 		$secret->setName( 'properties/123456789/dataStreams/987654321/measurementProtocolSecrets/test-secret-id' );
 		$secret->setSecretValue( 'test-secret-value' );
 
 		$this->assertTrue(
-			$this->measurement_protocol_secret->store( $secret ),
+			$this->measurement_protocol_secret->store( $secret, 'created' ),
 			'Storing a secret of the connected stream should succeed.'
 		);
 		$this->assertSame(
@@ -145,9 +273,10 @@ class Measurement_Protocol_SecretTest extends TestCase {
 				'propertyID'      => '123456789',
 				'webDataStreamID' => '987654321',
 				'secretID'        => 'test-secret-id',
+				'source'          => 'created',
 			),
 			$this->measurement_protocol_settings->get(),
-			'The secret value should be stored with the property, stream and secret ID from its name.'
+			'The secret value should be stored with the property, stream and secret ID from its name, and the given source.'
 		);
 		$this->assertSame(
 			'test-secret-id',
@@ -162,7 +291,7 @@ class Measurement_Protocol_SecretTest extends TestCase {
 		$secret->setSecretValue( '' );
 
 		$this->assertFalse(
-			$this->measurement_protocol_secret->store( $secret ),
+			$this->measurement_protocol_secret->store( $secret, 'adopted' ),
 			'Storing a secret without a value should fail.'
 		);
 		$this->assertOptionNotExists(
@@ -189,7 +318,7 @@ class Measurement_Protocol_SecretTest extends TestCase {
 		$secret->setSecretValue( 'test-secret-value' );
 
 		$this->assertFalse(
-			$this->measurement_protocol_secret->store( $secret ),
+			$this->measurement_protocol_secret->store( $secret, 'adopted' ),
 			'Storing should fail when the secret value cannot be saved.'
 		);
 		$this->assertSame(
@@ -211,7 +340,7 @@ class Measurement_Protocol_SecretTest extends TestCase {
 		$secret->setSecretValue( 'test-secret-value' );
 
 		$this->assertFalse(
-			$this->measurement_protocol_secret->store( $secret ),
+			$this->measurement_protocol_secret->store( $secret, 'adopted' ),
 			'Storing a secret of another property or stream should fail.'
 		);
 		$this->assertOptionNotExists(
@@ -275,6 +404,11 @@ class Measurement_Protocol_SecretTest extends TestCase {
 			'test-secret-value',
 			$this->measurement_protocol_secret->get_api_secret(),
 			'The "Site Kit by Google" secret should be stored.'
+		);
+		$this->assertSame(
+			'adopted',
+			$this->measurement_protocol_secret->get_source(),
+			'The "Site Kit by Google" secret that `adopt()` finds should be stored as `adopted`.'
 		);
 	}
 
@@ -418,6 +552,11 @@ class Measurement_Protocol_SecretTest extends TestCase {
 			$this->measurement_protocol_secret->get_api_secret(),
 			'The existing "Site Kit by Google" secret should be stored.'
 		);
+		$this->assertSame(
+			'adopted',
+			$this->measurement_protocol_secret->get_source(),
+			'The existing "Site Kit by Google" secret should be stored as `adopted`, though `create()` found it.'
+		);
 	}
 
 	public function test_create__no_existing_secret() {
@@ -458,6 +597,11 @@ class Measurement_Protocol_SecretTest extends TestCase {
 			'new-secret-value',
 			$this->measurement_protocol_secret->get_api_secret(),
 			'The created secret should be stored.'
+		);
+		$this->assertSame(
+			'created',
+			$this->measurement_protocol_secret->get_source(),
+			'The secret that `create()` made should be stored as `created`.'
 		);
 	}
 
@@ -626,6 +770,218 @@ class Measurement_Protocol_SecretTest extends TestCase {
 	}
 
 	/**
+	 * @dataProvider data_refresh
+	 *
+	 * @param string $setting_secret_id Value of the `measurementProtocolSecretID` setting.
+	 * @param string $source            How Site Kit got the stored secret, `adopted` or `created`.
+	 */
+	public function test_refresh( $setting_secret_id, $source ) {
+		$this->measurement_protocol_settings->set(
+			array(
+				'secretValue'     => 'test-secret-value',
+				'propertyID'      => '123456789',
+				'webDataStreamID' => '987654321',
+				'secretID'        => 'test-secret-id',
+				'source'          => $source,
+			)
+		);
+		$this->analytics->get_settings()->merge( array( 'measurementProtocolSecretID' => $setting_secret_id ) );
+		FakeHttp::fake_google_http_handler(
+			$this->analytics->get_client(),
+			function ( Request $request ) {
+				$this->requests[] = $request;
+
+				$secret = new GoogleAnalyticsAdminV1betaMeasurementProtocolSecret();
+				$secret->setName( 'properties/123456789/dataStreams/987654321/measurementProtocolSecrets/test-secret-id' );
+				$secret->setDisplayName( 'Site Kit by Google' );
+				$secret->setSecretValue( 'refreshed-secret-value' );
+
+				return new FulfilledPromise( new Response( 200, array(), wp_json_encode( $secret ) ) );
+			}
+		);
+
+		$this->assertTrue(
+			$this->measurement_protocol_secret->refresh(),
+			'Refreshing should return true when Google Analytics still has the secret.'
+		);
+		$this->assertCount( 1, $this->requests, 'Refreshing should send one request.' );
+		$this->assertSame(
+			'GET https://analyticsadmin.googleapis.com/v1beta/properties/123456789/dataStreams/987654321/measurementProtocolSecrets/test-secret-id',
+			$this->requests[0]->getMethod() . ' ' . $this->requests[0]->getUri(),
+			'The stored secret should be requested by its stored ID, whatever the `measurementProtocolSecretID` setting is.'
+		);
+		$this->assertSame(
+			'refreshed-secret-value',
+			$this->measurement_protocol_secret->get_api_secret(),
+			'The value that Google Analytics returns should be stored.'
+		);
+		$this->assertSame(
+			'test-secret-id',
+			$this->analytics->get_settings()->get()['measurementProtocolSecretID'],
+			'The `measurementProtocolSecretID` setting should name the stored secret again.'
+		);
+		$this->assertSame(
+			$source,
+			$this->measurement_protocol_secret->get_source(),
+			'The refreshed secret should keep the source it was stored with.'
+		);
+	}
+
+	public function data_refresh() {
+		return array(
+			'setting empty, `created` source' => array( '', 'created' ),
+			'setting naming another secret, `adopted` source' => array( 'other-secret-id', 'adopted' ),
+		);
+	}
+
+	public function test_refresh__not_found() {
+		$this->measurement_protocol_settings->set(
+			array(
+				'secretValue'     => 'test-secret-value',
+				'propertyID'      => '123456789',
+				'webDataStreamID' => '987654321',
+				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
+			)
+		);
+		$this->analytics->get_settings()->merge( array( 'measurementProtocolSecretID' => 'test-secret-id' ) );
+		FakeHttp::fake_google_http_handler(
+			$this->analytics->get_client(),
+			function () {
+				return new FulfilledPromise(
+					new Response(
+						404,
+						array(),
+						wp_json_encode(
+							array(
+								'error' => array(
+									'code'    => 404,
+									'message' => 'Requested entity was not found.',
+									'status'  => 'NOT_FOUND',
+								),
+							)
+						)
+					)
+				);
+			}
+		);
+
+		$this->assertFalse(
+			$this->measurement_protocol_secret->refresh(),
+			'Refreshing should return false when Google Analytics no longer has the secret.'
+		);
+		$this->assertOptionNotExists(
+			Measurement_Protocol_Settings::OPTION,
+			'The stored secret should be deleted once Google Analytics no longer has it.'
+		);
+		$this->assertSame(
+			'',
+			$this->analytics->get_settings()->get()['measurementProtocolSecretID'],
+			'The `measurementProtocolSecretID` setting should be emptied once Google Analytics no longer has the secret.'
+		);
+	}
+
+	/**
+	 * @dataProvider data_refresh__request_fails
+	 *
+	 * @param int    $status        HTTP status of the response.
+	 * @param string $reason        `error.status` of the response.
+	 * @param string $expected_code Code of the error that `refresh()` should return.
+	 */
+	public function test_refresh__request_fails( $status, $reason, $expected_code ) {
+		$this->measurement_protocol_settings->set(
+			array(
+				'secretValue'     => 'test-secret-value',
+				'propertyID'      => '123456789',
+				'webDataStreamID' => '987654321',
+				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
+			)
+		);
+		$this->analytics->get_settings()->merge( array( 'measurementProtocolSecretID' => 'test-secret-id' ) );
+		$body = wp_json_encode(
+			array(
+				'error' => array(
+					'code'    => $status,
+					'message' => 'The request failed.',
+					'status'  => $reason,
+				),
+			)
+		);
+		FakeHttp::fake_google_http_handler(
+			$this->analytics->get_client(),
+			function () use ( $status, $body ) {
+				return new FulfilledPromise( new Response( $status, array(), $body ) );
+			}
+		);
+
+		$result = $this->measurement_protocol_secret->refresh();
+
+		$this->assertWPError( $result, 'Refreshing should return a WP_Error when the request fails.' );
+		$this->assertSame( $expected_code, $result->get_error_code(), 'The error code should match the status and the reason of the response.' );
+		$this->assertEquals(
+			Measurement_Protocol_Secret::exception_to_error( new Google_Service_Exception( $body, $status ) ),
+			$result,
+			'The error should be the one `exception_to_error()` returns for the response.'
+		);
+		$this->assertSame(
+			'test-secret-value',
+			$this->measurement_protocol_secret->get_api_secret(),
+			'The stored secret should be kept when the request fails for a reason other than not found.'
+		);
+		$this->assertSame(
+			'test-secret-id',
+			$this->analytics->get_settings()->get()['measurementProtocolSecretID'],
+			'The `measurementProtocolSecretID` setting should be kept when the request fails for a reason other than not found.'
+		);
+	}
+
+	public function data_refresh__request_fails() {
+		return array(
+			'403 PERMISSION_DENIED' => array( 403, 'PERMISSION_DENIED', 'analytics_editor_access_required' ),
+			'500 INTERNAL'          => array( 500, 'INTERNAL', 'analytics_admin_request_failed' ),
+		);
+	}
+
+	public function test_refresh__network_error() {
+		$this->measurement_protocol_settings->set(
+			array(
+				'secretValue'     => 'test-secret-value',
+				'propertyID'      => '123456789',
+				'webDataStreamID' => '987654321',
+				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
+			)
+		);
+		$this->analytics->get_settings()->merge( array( 'measurementProtocolSecretID' => 'test-secret-id' ) );
+		FakeHttp::fake_google_http_handler(
+			$this->analytics->get_client(),
+			function ( Request $request ) {
+				throw new ConnectException( 'cURL error 7: Failed to connect to analyticsadmin.googleapis.com.', $request );
+			}
+		);
+
+		$result = $this->measurement_protocol_secret->refresh();
+
+		$this->assertWPError( $result, 'Refreshing should return a WP_Error on a network error.' );
+		$this->assertSame(
+			'analytics_admin_request_failed',
+			$result->get_error_code(),
+			'The error code should be `analytics_admin_request_failed` on a network error.'
+		);
+		$this->assertSame(
+			'test-secret-value',
+			$this->measurement_protocol_secret->get_api_secret(),
+			'The stored secret should be kept on a network error.'
+		);
+		$this->assertSame(
+			'test-secret-id',
+			$this->analytics->get_settings()->get()['measurementProtocolSecretID'],
+			'The `measurementProtocolSecretID` setting should be kept on a network error.'
+		);
+	}
+
+	/**
 	 * @dataProvider data_exception_to_error__body_not_json
 	 *
 	 * @param string $body   Response body.
@@ -668,6 +1024,7 @@ class Measurement_Protocol_SecretTest extends TestCase {
 				'propertyID'      => '123456789',
 				'webDataStreamID' => '987654321',
 				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
 			)
 		);
 		$this->assertTrue( $is_stored, 'The secret should be stored before it is cleared.' );

@@ -12,6 +12,7 @@ namespace Google\Site_Kit\Tests\Modules\Analytics_4\Datapoints;
 
 use Google\Site_Kit\Core\Authentication\Exception\Google_OAuth_Exception;
 use Google\Site_Kit\Core\Authentication\Google_Proxy;
+use Google\Site_Kit\Core\Permissions\Permissions;
 use Google\Site_Kit\Core\REST_API\Data_Request;
 use Google\Site_Kit\Core\REST_API\REST_Routes;
 use Google\Site_Kit\Tests\AI_Insight_Datapoints_Trait;
@@ -165,6 +166,57 @@ class Create_Conversion_InsightTest extends TestCase {
 			json_decode( $service_request['args']['body'], true ),
 			'The body should be the entry the payload builder built from the reports of `2026-09-15`, with `async` set to true and the site credentials.'
 		);
+	}
+
+	public function test_rest_endpoint__answers_with_the_wait_the_service_asks_for_before_the_first_read() {
+		$this->enable_conversion_insights();
+		$this->answer_service_with(
+			200,
+			array(
+				'operation_id'   => 'YhMZgdgne7B3vkpA7VTLJa',
+				'interaction_id' => '01M4B0KB2E2VWF72GMV1X4BE08',
+				'model_version'  => 'model-1',
+			),
+			array( 'retry-after' => '2' )
+		);
+
+		$response = $this->request(
+			array(
+				'goalType' => 'lead',
+				'endDate'  => '2026-09-15',
+			)
+		);
+
+		$this->assertSame(
+			array(
+				'operationID' => 'YhMZgdgne7B3vkpA7VTLJa',
+				'retryAfter'  => 2,
+			),
+			$response->get_data(),
+			'The response should carry the `Retry-After` of the service, in seconds, as `retryAfter`.'
+		);
+	}
+
+	public function test_rest_endpoint__should_send_only_the_language_and_region_of_the_user_locale_as_hl() {
+		$this->enable_conversion_insights();
+		$this->answer_service_with(
+			200,
+			array(
+				'operation_id'   => 'YhMZgdgne7B3vkpA7VTLJa',
+				'interaction_id' => '01M4B0KB2E2VWF72GMV1X4BE08',
+				'model_version'  => 'model-1',
+			)
+		);
+		update_user_meta( $this->admin_id, 'locale', 'de_DE_formal' );
+
+		$this->request(
+			array(
+				'goalType' => 'lead',
+				'endDate'  => '2026-09-15',
+			)
+		);
+
+		$this->assertSame( $this->get_service_url( '/v1/ai/conversion-insights?hl=de_DE' ), $this->service_requests[0]['url'], 'The request should send the user locale `de_DE_formal` as `hl=de_DE`, without the variant the service does not accept.' );
 	}
 
 	public function test_rest_endpoint__answers_with_the_insight_the_service_had_in_its_cache() {
@@ -520,17 +572,9 @@ class Create_Conversion_InsightTest extends TestCase {
 			)
 		);
 
-		// The reports of the payload run with the module's client. The
-		// stand-in, which the request to the service runs with, throws in
-		// `authorize()`, as the Google client does for a token refresh that
-		// Google refuses.
-		$client = new class() {
-			public function authorize() {
-				throw new Google_OAuth_Exception( 'invalid_grant' );
-			}
-		};
-
-		$response = $request( $client );
+		// The reports of the payload run with the module's client, and the
+		// request to the service runs with the stand-in.
+		$response = $request( $this->create_client_whose_token_refresh_fails( new Google_OAuth_Exception( 'invalid_grant' ) ) );
 
 		$this->assertSame( 1, $this->batch_request_count, 'The reports of the payload should run before the token is refreshed.' );
 		$this->assertWPError( $response, 'A client whose token refresh fails should give an error.' );
@@ -595,6 +639,49 @@ class Create_Conversion_InsightTest extends TestCase {
 			// datapoint asks for the token.
 			'no token'                       => array( 'no_token', 401, 401 ),
 		);
+	}
+
+	public function test_rest_endpoint__refuses_a_user_who_cannot_view_the_dashboard() {
+		$subscriber_id = $this->factory()->user->create( array( 'role' => 'subscriber' ) );
+
+		$this->switch_to_user( $subscriber_id );
+		$this->enable_conversion_insights();
+
+		$this->assertFalse( current_user_can( Permissions::VIEW_DASHBOARD ), 'The subscriber should not be able to view the dashboard.' );
+
+		$response = $this->request(
+			array(
+				'goalType' => 'lead',
+				'endDate'  => '2026-09-15',
+			)
+		);
+
+		$this->assertSame( 403, $response->get_status(), 'A user who cannot view the dashboard should be refused.' );
+		$this->assertSame( 'rest_forbidden', $response->get_data()['code'], 'The request should be refused by a permission check, before any Google account is looked at.' );
+		$this->assertSame( 0, $this->batch_request_count, 'No report should run for a user who cannot view the dashboard.' );
+		$this->assertSame( array(), $this->service_requests, 'No request should reach the service for a user who cannot view the dashboard.' );
+	}
+
+	public function test_rest_endpoint__refuses_an_administrator_who_is_not_authenticated() {
+		$other_admin_id = $this->factory()->user->create( array( 'role' => 'administrator' ) );
+
+		$this->switch_to_user( $other_admin_id );
+		$this->enable_conversion_insights();
+
+		$this->assertTrue( current_user_can( Permissions::SETUP ), 'The administrator should be able to run setup, which the route default accepts for a write.' );
+		$this->assertFalse( current_user_can( Permissions::VIEW_DASHBOARD ), 'The administrator should not be able to view the dashboard without an account of their own.' );
+
+		$response = $this->request(
+			array(
+				'goalType' => 'lead',
+				'endDate'  => '2026-09-15',
+			)
+		);
+
+		$this->assertSame( 403, $response->get_status(), 'The declared permission check should refuse a user the route default would have let through.' );
+		$this->assertSame( 'rest_forbidden', $response->get_data()['code'], 'The request should be refused by the permission check of the datapoint.' );
+		$this->assertSame( 0, $this->batch_request_count, 'No report should run for a user the datapoint refuses.' );
+		$this->assertSame( array(), $this->service_requests, 'No request should reach the service for a user the datapoint refuses.' );
 	}
 
 	public function test_rest_endpoint__is_not_registered_without_the_feature_flag() {

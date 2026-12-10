@@ -61,8 +61,12 @@ use Google\Site_Kit\Modules\Analytics_4\AMP_Tag;
 use Google\Site_Kit\Modules\Analytics_4\Audience_Utilities;
 use Google\Site_Kit\Modules\Analytics_4\Custom_Dimensions_Data_Available;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Acknowledge_User_Data_Collection;
+use Google\Site_Kit\Modules\Analytics_4\Datapoints\Benchmarking_Insight_Reader;
+use Google\Site_Kit\Modules\Analytics_4\Datapoints\Conversion_Insight_Reader;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Account_Ticket;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Audience;
+use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_AI_Insight_Feedback;
+use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Benchmarking_Insight;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Conversion_Insight;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Custom_Dimension;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Measurement_Protocol_Secret;
@@ -71,6 +75,7 @@ use Google\Site_Kit\Modules\Analytics_4\Datapoints\Create_Webdatastream;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_Account_Summaries;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_Accounts;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_Advanced_Data_Breakdowns_Settings;
+use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_AI_Insight_Operation;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_Ads_Links;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_Adsense_Links;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_Audience_Settings;
@@ -78,7 +83,6 @@ use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_Batch_Report;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_Benchmarking_Data;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_Container_Lookup;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_Container_Destinations;
-use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_Conversion_Insight;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_Custom_Dimensions;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_Enhanced_Measurement_Settings;
 use Google\Site_Kit\Modules\Analytics_4\Datapoints\Get_Form_Metadata;
@@ -106,9 +110,13 @@ use Google\Site_Kit\Modules\Analytics_4\Datapoints\Update_Enhanced_Measurement_S
 use Google\Site_Kit\Modules\Analytics_4\Synchronize_Property;
 use Google\Site_Kit\Modules\Analytics_4\Synchronize_AdSenseLinked;
 use Google\Site_Kit\Modules\Analytics_4\GoogleAnalyticsAdmin\AccountProvisioningService;
+use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Event_Collector;
+use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Measurement_Protocol_Client;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Measurement_Protocol_Secret;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Measurement_Protocol_Settings;
+use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\Server_Events_Providers;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Server_Events_Guard;
+use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Sync_Measurement_Protocol_Secret;
 use Google\Site_Kit\Modules\Analytics_4\Plain_Permalink_Top_Posts;
 use Google\Site_Kit\Modules\Analytics_4\Resource_Data_Availability_Date;
 use Google\Site_Kit\Modules\Analytics_4\Settings;
@@ -286,7 +294,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	/**
 	 * Tracking_Exclusions instance.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @var Tracking_Exclusions
 	 */
@@ -295,11 +303,29 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	/**
 	 * Server_Events_Guard instance, or null while the `serverSideEvents` feature flag is off.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @var Server_Events_Guard|null
 	 */
 	protected $server_events_guard;
+
+	/**
+	 * Event_Collector instance, or null while the `serverSideEvents` feature flag is off.
+	 *
+	 * @since 1.194.0
+	 *
+	 * @var Event_Collector|null
+	 */
+	protected $event_collector;
+
+	/**
+	 * Server_Events_Providers instance, or null while the `serverSideEvents` feature flag is off.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @var Server_Events_Providers|null
+	 */
+	protected $server_events_providers;
 
 	/**
 	 * Constructor.
@@ -346,7 +372,8 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	 * @since 1.101.0 Added a filter hook to add the required `https://www.googleapis.com/auth/tagmanager.readonly` scope for GTE support.
 	 * @since 1.190.0 The `googlesitekit_proxy_setup_mode` callback no longer overrides a mode that is already set.
 	 * @since 1.193.0 Registers the Measurement Protocol secret setting, which the settings change callback deletes when the property, web data stream or measurement ID changes.
-	 * @since n.e.x.t Registers `Server_Events_Guard` with the `serverSideEvents` feature flag on.
+	 * @since 1.194.0 Registers `Server_Events_Guard` and the daily check of the Measurement Protocol secret with the `serverSideEvents` feature flag on, and hooks `Event_Collector::flush()` to `shutdown`.
+	 * @since n.e.x.t Registers `Server_Events_Guard`, the server-side event providers, and the daily check of the Measurement Protocol secret with the `serverSideEvents` feature flag on, and hooks `Event_Collector::flush()` to `shutdown`.
 	 */
 	public function register() {
 		$this->register_scopes_hook();
@@ -385,15 +412,41 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 		$this->advanced_data_breakdowns_settings->register();
 		$this->measurement_protocol_settings->register();
 
+		$sync_measurement_protocol_secret = null;
+
 		if ( Feature_Flags::enabled( 'serverSideEvents' ) ) {
+			$conversion_tracking_settings = new Conversion_Tracking_Settings( $this->options );
+
 			$this->server_events_guard = new Server_Events_Guard(
 				$this->context,
 				$this,
-				new Conversion_Tracking_Settings( $this->options ),
+				$conversion_tracking_settings,
 				$this->measurement_protocol_secret,
 				$this->tracking_exclusions
 			);
 			$this->server_events_guard->register();
+
+			$sync_measurement_protocol_secret = new Sync_Measurement_Protocol_Secret(
+				$this,
+				$this->user_options,
+				$conversion_tracking_settings,
+				$this->measurement_protocol_secret
+			);
+			$sync_measurement_protocol_secret->register();
+			add_action( 'admin_init', array( $sync_measurement_protocol_secret, 'maybe_schedule' ) );
+
+			$this->event_collector = new Event_Collector(
+				$this->context,
+				$this->get_settings(),
+				$this->measurement_protocol_secret,
+				new Measurement_Protocol_Client( $this->get_settings(), $this->measurement_protocol_secret ),
+				$this->server_events_guard
+			);
+			// `flush()` can finish the visitor's response, so it runs last: after core ends the output buffers at priority 1, and after other callbacks that print at the end of the page.
+			add_action( 'shutdown', array( $this->event_collector, 'flush' ), PHP_INT_MAX );
+
+			$this->server_events_providers = new Server_Events_Providers( $this->context );
+			$this->server_events_providers->register( $this->event_collector );
 		}
 
 		( new Advanced_Tracking( $this->context ) )->register();
@@ -444,7 +497,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 		);
 
 		$this->get_settings()->on_change(
-			function ( $old_value, $new_value ) {
+			function ( $old_value, $new_value ) use ( $sync_measurement_protocol_secret ) {
 				// Ensure that the data available state is reset when the property ID or measurement ID changes.
 				if ( $old_value['propertyID'] !== $new_value['propertyID'] || $old_value['measurementID'] !== $new_value['measurementID'] ) {
 					$this->reset_data_available();
@@ -495,12 +548,17 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 				}
 
 				// A stored Measurement Protocol secret only works for the web data stream it was created on.
+				// So clear it, and schedule the check of the secret to run now.
 				if (
 					$old_value['propertyID'] !== $new_value['propertyID'] ||
 					$old_value['webDataStreamID'] !== $new_value['webDataStreamID'] ||
 					$old_value['measurementID'] !== $new_value['measurementID']
 				) {
 					$this->measurement_protocol_secret->clear();
+
+					if ( $sync_measurement_protocol_secret ) {
+						$sync_measurement_protocol_secret->reschedule();
+					}
 				}
 
 				if ( $this->is_connected() ) {
@@ -510,7 +568,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 			}
 		);
 
-		// Check if the property ID has changed and reset applicable settings to null.
+		// Reset settings that don't belong to the property or measurement ID being saved.
 		//
 		// This is not done using the `get_settings()->merge` method because
 		// `Module_Settings::merge` doesn't support setting a value to `null`.
@@ -521,7 +579,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 					$new_value['availableCustomDimensions'] = null;
 				}
 
-				return $new_value;
+				return $this->reset_stale_google_tag_settings( $new_value, $old_value );
 			},
 			10,
 			2
@@ -700,6 +758,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	 *
 	 * @since 1.30.0
 	 * @since 1.193.0 Deletes the stored Measurement Protocol secret.
+	 * @since 1.194.0 Clears the daily check of the Measurement Protocol secret.
 	 */
 	public function on_deactivation() {
 		// We need to reset the resource data availability dates before deleting the settings.
@@ -713,6 +772,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 		$this->site_goals_settings->delete();
 		$this->advanced_data_breakdowns_settings->delete();
 		$this->measurement_protocol_settings->delete();
+		wp_clear_scheduled_hook( Sync_Measurement_Protocol_Secret::CRON_ACTION );
 	}
 
 	/**
@@ -729,7 +789,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	/**
 	 * Gets the Tracking_Exclusions instance.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return Tracking_Exclusions Tracking_Exclusions instance.
 	 */
@@ -740,12 +800,34 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	/**
 	 * Gets the Server_Events_Guard instance.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return Server_Events_Guard|null Server_Events_Guard instance, or null while the `serverSideEvents` feature flag is off.
 	 */
 	public function get_server_events_guard() {
 		return $this->server_events_guard;
+	}
+
+	/**
+	 * Gets the Event_Collector instance.
+	 *
+	 * @since 1.194.0
+	 *
+	 * @return Event_Collector|null Event_Collector instance, or null while the `serverSideEvents` feature flag is off.
+	 */
+	public function get_event_collector() {
+		return $this->event_collector;
+	}
+
+	/**
+	 * Gets the Server_Events_Providers instance.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return Server_Events_Providers|null Server_Events_Providers instance, or null while the `serverSideEvents` feature flag is off.
+	 */
+	public function get_server_events_providers() {
+		return $this->server_events_providers;
 	}
 
 	/**
@@ -769,6 +851,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	 * Gets an array of debug field definitions.
 	 *
 	 * @since 1.30.0
+	 * @since n.e.x.t Adds the Measurement Protocol secret and server event provider fields with the `serverSideEvents` feature flag on.
 	 *
 	 * @return array
 	 */
@@ -884,6 +967,31 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 				: join( ', ', $active_widget_slugs ),
 		);
 
+		if ( Feature_Flags::enabled( 'serverSideEvents' ) ) {
+			$secret_status        = $this->measurement_protocol_secret->get_status();
+			$secret_status_labels = array(
+				'set'          => __( 'Set', 'google-site-kit' ),
+				'other-stream' => __( 'Set for a different property or web data stream', 'google-site-kit' ),
+				'not-set'      => __( 'Not set', 'google-site-kit' ),
+			);
+
+			$debug_fields['analytics_4_measurement_protocol_secret'] = array(
+				'label' => __( 'Analytics: Measurement Protocol secret', 'google-site-kit' ),
+				'value' => $secret_status_labels[ $secret_status ],
+				'debug' => $secret_status,
+			);
+
+			$provider_event_names = array();
+			foreach ( $this->server_events_providers->get_active_providers() as $slug => $provider ) {
+				$provider_event_names[ $slug ] = $provider->get_debug_data();
+			}
+
+			$debug_fields['analytics_4_server_event_providers'] = array(
+				'label' => __( 'Analytics: Server event providers', 'google-site-kit' ),
+				'value' => $provider_event_names,
+			);
+		}
+
 		return $debug_fields;
 	}
 
@@ -891,13 +999,14 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	 * Gets an array of internal feature metrics.
 	 *
 	 * @since 1.163.0
+	 * @since n.e.x.t Adds the Measurement Protocol secret and server event provider metrics with the `serverSideEvents` feature flag on.
 	 *
 	 * @return array
 	 */
 	public function get_feature_metrics() {
 		$settings = $this->get_settings()->get();
 
-		return array(
+		$feature_metrics = array(
 			'audseg_setup_completed'              => (bool) $this->audience_settings->get()['audienceSegmentationSetupCompletedBy'],
 			'audseg_audience_count'               => count( $this->audience_settings->get()['availableAudiences'] ?? array() ),
 			'analytics_adsense_linked'            => $this->is_adsense_connected() && $settings['adSenseLinked'],
@@ -905,6 +1014,14 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 			'site_goals_widgets'                  => $this->site_goals_site_settings->get()['activeWidgets'] ?? array(),
 			'custom_dimensions'                   => $settings['availableCustomDimensions'] ?: array(),
 		);
+
+		if ( Feature_Flags::enabled( 'serverSideEvents' ) ) {
+			$feature_metrics['mp_secret_configured']    = 'set' === $this->measurement_protocol_secret->get_status();
+			$feature_metrics['mp_secret_source']        = $this->measurement_protocol_secret->get_source();
+			$feature_metrics['server_events_providers'] = array_keys( $this->server_events_providers->get_active_providers() );
+		}
+
+		return $feature_metrics;
 	}
 
 	/**
@@ -914,7 +1031,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	 * @since 1.191.0 Registers `GET:plain-permalink-top-posts` with the `freshData` feature flag on.
 	 * @since 1.192.0 Always registers `GET:plain-permalink-top-posts`.
 	 * @since 1.193.0 Registers `POST:conversion-insights` and `GET:conversion-insights` with the `siteGoalsInsights` feature flag on.
-	 * @since n.e.x.t Registers `POST:acknowledge-user-data-collection` and `POST:create-measurement-protocol-secret` with the `serverSideEvents` feature flag on.
+	 * @since 1.194.0 Registers `POST:acknowledge-user-data-collection` and `POST:create-measurement-protocol-secret` with the `serverSideEvents` feature flag on, `POST:conversion-insights-feedback` with the `siteGoalsInsights` feature flag on, and `POST:benchmarking-insight-feedback` with the `trafficInsights` feature flag on.
 	 *
 	 * @return array Map of datapoints to their definitions.
 	 */
@@ -1211,25 +1328,49 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 					'service' => '',
 				)
 			),
-		);
-
-		if ( Feature_Flags::enabled( 'typicalTraffic' ) ) {
-			$this->datapoints['GET:benchmarking-data'] = new Get_Benchmarking_Data(
+			'GET:benchmarking-data'                       => new Get_Benchmarking_Data(
 				array(
 					'module'                           => $this,
 					'custom_dimensions_data_available' => $this->custom_dimensions_data_available,
+				)
+			),
+		);
+
+		$insight_definition = array(
+			'google_proxy' => $this->authentication->get_google_proxy(),
+			'credentials'  => $this->authentication->credentials(),
+		);
+
+		if ( Feature_Flags::enabled( 'trafficInsights' ) ) {
+			$benchmarking_insight_definition = array_merge( $insight_definition, array( 'insight_reader' => new Benchmarking_Insight_Reader() ) );
+
+			$this->datapoints['POST:benchmarking-insight']          = new Create_Benchmarking_Insight( $benchmarking_insight_definition );
+			$this->datapoints['GET:benchmarking-insight']           = new Get_AI_Insight_Operation( $benchmarking_insight_definition );
+			$this->datapoints['POST:benchmarking-insight-feedback'] = new Create_AI_Insight_Feedback(
+				array_merge(
+					$insight_definition,
+					array(
+						'feature'       => 'benchmarking',
+						'insight_parts' => array( 'analysis', 'driver' ),
+					)
 				)
 			);
 		}
 
 		if ( Feature_Flags::enabled( 'siteGoalsInsights' ) ) {
-			$conversion_insights_definition = array(
-				'google_proxy' => $this->authentication->get_google_proxy(),
-				'credentials'  => $this->authentication->credentials(),
-			);
+			$conversion_insight_definition = array_merge( $insight_definition, array( 'insight_reader' => new Conversion_Insight_Reader() ) );
 
-			$this->datapoints['POST:conversion-insights'] = new Create_Conversion_Insight( array_merge( $conversion_insights_definition, array( 'module' => $this ) ) );
-			$this->datapoints['GET:conversion-insights']  = new Get_Conversion_Insight( $conversion_insights_definition );
+			$this->datapoints['GET:conversion-insights']           = new Get_AI_Insight_Operation( $conversion_insight_definition );
+			$this->datapoints['POST:conversion-insights-feedback'] = new Create_AI_Insight_Feedback( array_merge( $insight_definition, array( 'feature' => 'conversion' ) ) );
+			$this->datapoints['POST:conversion-insights']          = new Create_Conversion_Insight(
+				array_merge(
+					$conversion_insight_definition,
+					array(
+						'module'  => $this,
+						'context' => $this->context,
+					)
+				)
+			);
 		}
 
 		if ( Feature_Flags::enabled( 'serverSideEvents' ) ) {
@@ -1640,6 +1781,31 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	}
 
 	/**
+	 * Resets Google tag settings that don't belong to the measurement ID being saved.
+	 *
+	 * @since 1.194.0
+	 *
+	 * @param array $new_value New settings being saved.
+	 * @param array $old_value Previously saved settings.
+	 * @return array Settings to save.
+	 */
+	private function reset_stale_google_tag_settings( array $new_value, array $old_value ) {
+		// The Google tag is looked up by the measurement ID as one of its destinations, so a list
+		// without the measurement ID belongs to another Google tag, e.g. the previous one when the
+		// lookup failed and the dashboard sync fetched the destinations of the saved container.
+		if ( ! in_array( $new_value['measurementID'], (array) ( $new_value['googleTagContainerDestinationIDs'] ?? null ), true ) ) {
+			$new_value['googleTagContainerDestinationIDs'] = null;
+		}
+
+		if ( $new_value['measurementID'] !== $old_value['measurementID'] ) {
+			// Force the next Google tag sync to run, so its destination IDs are refreshed for the new measurement ID.
+			$new_value['googleTagLastSyncedAtMs'] = 0;
+		}
+
+		return $new_value;
+	}
+
+	/**
 	 * Gets the configured TagManager service instance.
 	 *
 	 * @since 1.92.0
@@ -1814,6 +1980,28 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	 */
 	public function get_tag_matchers() {
 		return new Tag_Matchers();
+	}
+
+	/**
+	 * Gets the tag IDs that the module's elements can have in their tag ID attribute.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return string[] The measurement ID, which the AMP tag uses.
+	 */
+	protected function get_tag_attribute_ids() {
+		return array( $this->get_measurement_id() );
+	}
+
+	/**
+	 * Gets the tag IDs that the module adds to Site Kit's Google tag.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return string[] The Google tag ID, or the measurement ID where that is empty.
+	 */
+	protected function get_google_tag_ids() {
+		return array( $this->get_tag_id() );
 	}
 
 	/**

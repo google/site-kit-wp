@@ -218,8 +218,8 @@ class Context {
 	 */
 	public function get_reference_entity() {
 		// Support specific URL stats being checked in Site Kit dashboard details view.
-		if ( is_admin() && 'googlesitekit-dashboard' === $this->input()->filter( INPUT_GET, 'page' ) ) {
-			$entity_url_query_param = $this->input()->filter( INPUT_GET, 'permaLink' );
+		if ( is_admin() && 'googlesitekit-dashboard' === $this->input()->filter( INPUT_GET, 'page' ) ) { // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
+			$entity_url_query_param = $this->input()->filter( INPUT_GET, 'permaLink' ); // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
 			if ( ! empty( $entity_url_query_param ) ) {
 				return $this->get_reference_entity_from_url( $entity_url_query_param );
 			}
@@ -501,6 +501,7 @@ class Context {
 	 * Calls the WordPress core functions to get the locale and return it in the required format.
 	 *
 	 * @since 1.32.0
+	 * @since 1.194.0 The `language-variant` format keeps the second part of the locale only when it is a region, such as `DE`.
 	 *
 	 * @param string $context Optional. Defines which WordPress core locale function to call.
 	 * @param string $format Optional. Defines the format the locale is returned in.
@@ -521,9 +522,16 @@ class Context {
 			return $code_array[0];
 
 		} elseif ( 'language-variant' === $format ) {
-			$variant_array  = explode( '_', $wp_locale );
-			$variant_string = implode( '_', array_slice( $variant_array, 0, 2 ) );
-			return $variant_string;
+			$variant_array = explode( '_', $wp_locale );
+
+			// A WordPress locale can end in a variant, such as `de_DE_formal`,
+			// or have a variant in place of the region, such as `ca_valencia`.
+			// Google services accept only the language and the region.
+			if ( isset( $variant_array[1] ) && preg_match( '/^[A-Z]{2}$/', $variant_array[1] ) ) {
+				return $variant_array[0] . '_' . $variant_array[1];
+			}
+
+			return $variant_array[0];
 		}
 
 		return $wp_locale;
