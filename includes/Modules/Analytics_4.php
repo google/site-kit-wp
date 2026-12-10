@@ -971,7 +971,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	 * @since 1.191.0 Registers `GET:plain-permalink-top-posts` with the `freshData` feature flag on.
 	 * @since 1.192.0 Always registers `GET:plain-permalink-top-posts`.
 	 * @since 1.193.0 Registers `POST:conversion-insights` and `GET:conversion-insights` with the `siteGoalsInsights` feature flag on.
-	 * @since 1.194.0 Registers `POST:acknowledge-user-data-collection` and `POST:create-measurement-protocol-secret` with the `serverSideEvents` feature flag on, `POST:conversion-insights-feedback` with the `siteGoalsInsights` feature flag on, and `POST:benchmarking-insight-feedback` with the `trafficInsights` feature flag on.
+	 * @since 1.194.0 Registers `POST:acknowledge-user-data-collection` and `POST:create-measurement-protocol-secret` with the `serverSideEvents` feature flag on, `POST:conversion-insights-feedback` with the `siteGoalsInsights` feature flag on, and `POST:benchmarking-insight-feedback` with the `typicalTraffic` feature flag on.
 	 *
 	 * @return array Map of datapoints to their definitions.
 	 */
@@ -1281,7 +1281,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 			'credentials'  => $this->authentication->credentials(),
 		);
 
-		if ( Feature_Flags::enabled( 'trafficInsights' ) ) {
+		if ( Feature_Flags::enabled( 'typicalTraffic' ) ) {
 			$benchmarking_insight_definition = array_merge( $insight_definition, array( 'insight_reader' => new Benchmarking_Insight_Reader() ) );
 
 			$this->datapoints['POST:benchmarking-insight']          = new Create_Benchmarking_Insight( $benchmarking_insight_definition );

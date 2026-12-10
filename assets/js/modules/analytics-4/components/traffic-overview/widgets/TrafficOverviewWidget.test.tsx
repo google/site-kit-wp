@@ -781,10 +781,10 @@ describe( 'TrafficOverviewWidget', () => {
 		] );
 	} );
 
-	it( 'should render the AI disclosure and the "Sources: Analytics Search Console" footer on the Traffic overview tab when the `typicalTraffic` and `trafficInsights` feature flags are enabled', async () => {
+	it( 'should render the AI disclosure and the "Sources: Analytics Search Console" footer on the Traffic overview tab when the `typicalTraffic` feature flag is enabled', async () => {
 		// With the `typicalTraffic` feature, the panel reads the benchmarking
-		// response, and with the `trafficInsights` feature, the insight
-		// generated from it, which the footer discloses. The key factors'
+		// response, and the insight generated from it, which the footer
+		// discloses. The key factors'
 		// search keywords come from Search Console, which the footer names.
 		registry
 			.dispatch( MODULES_SEARCH_CONSOLE )
@@ -794,12 +794,15 @@ describe( 'TrafficOverviewWidget', () => {
 			registry,
 			getTypicalTrafficDateRange( registry )
 		);
+		// The thumbs of the insight show once the dismissed items, which keep
+		// the user's vote, have loaded.
+		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 
 		const { container, waitForRegistry } = render(
 			<TrafficOverviewWidget { ...widgetComponentProps } />,
 			{
 				registry,
-				features: [ 'typicalTraffic', 'trafficInsights' ],
+				features: [ 'typicalTraffic' ],
 				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
 			}
 		);
