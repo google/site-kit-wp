@@ -53,7 +53,9 @@ function linkTabs() {
 	const doc = DocumentApp.getActiveDocument();
 	const tabs = getAllTabs( doc.getTabs() );
 	const findTab = ( title ) => {
-		const tab = tabs.find( ( candidate ) => candidate.getTitle() === title );
+		const tab = tabs.find(
+			( candidate ) => candidate.getTitle() === title
+		);
 		if ( ! tab ) {
 			throw new Error( `No tab titled "${ title }".` );
 		}
@@ -128,7 +130,9 @@ function fixAnchorLinks() {
 
 			starts.forEach( ( start, i ) => {
 				const url = text.getLinkUrl( start );
-				const match = url && url.match( /^(?:[^#]*docs\.google\.com[^#]*)?#([\w-]+)$/ );
+				const match =
+					url &&
+					url.match( /^(?:[^#]*docs\.google\.com[^#]*)?#([\w-]+)$/ );
 				if ( ! match || match[ 1 ].startsWith( 'heading=' ) ) {
 					return;
 				}
@@ -139,8 +143,13 @@ function fixAnchorLinks() {
 					return;
 				}
 
-				const end = ( i + 1 < starts.length ? starts[ i + 1 ] : length ) - 1;
-				text.setLinkUrl( start, end, `${ baseURL }#heading=${ heading.id }` );
+				const end =
+					( i + 1 < starts.length ? starts[ i + 1 ] : length ) - 1;
+				text.setLinkUrl(
+					start,
+					end,
+					`${ baseURL }#heading=${ heading.id }`
+				);
 				count++;
 			} );
 		} );
@@ -148,7 +157,9 @@ function fixAnchorLinks() {
 		Logger.log( `${ tab.getTitle() }: repaired ${ count } anchor links.` );
 		if ( unresolved.size ) {
 			Logger.log(
-				`${ tab.getTitle() }: no heading for ${ [ ...unresolved ].join( ', ' ) }. Add them to ANCHOR_HEADINGS.`
+				`${ tab.getTitle() }: no heading for ${ [ ...unresolved ].join(
+					', '
+				) }. Add them to ANCHOR_HEADINGS.`
 			);
 		}
 	} );
@@ -163,7 +174,10 @@ function matchHeading( anchor, headings, name ) {
 	if ( name ) {
 		return headings.find( ( heading ) => heading.text === name ) || null;
 	}
-	return headings.find( ( heading ) => toAnchor( heading.text ) === anchor ) || null;
+	return (
+		headings.find( ( heading ) => toAnchor( heading.text ) === anchor ) ||
+		null
+	);
 }
 
 /** Calls a function for every text element inside an element. */
@@ -223,10 +237,14 @@ function getHeadings( documentId, tabId ) {
 		);
 	}
 
-	const { tabs } = Docs.Documents.get( documentId, { includeTabsContent: true } );
+	const { tabs } = Docs.Documents.get( documentId, {
+		includeTabsContent: true,
+	} );
 	const tab = findApiTab( tabs, tabId );
 	if ( ! tab ) {
-		throw new Error( `No tab with ID "${ tabId }" in the Docs API response.` );
+		throw new Error(
+			`No tab with ID "${ tabId }" in the Docs API response.`
+		);
 	}
 	const headings = [];
 
@@ -270,5 +288,8 @@ function escapeRegExp( string ) {
 
 /** Returns the tabs and all their child tabs, in order. */
 function getAllTabs( tabs ) {
-	return tabs.flatMap( ( tab ) => [ tab, ...getAllTabs( tab.getChildTabs() ) ] );
+	return tabs.flatMap( ( tab ) => [
+		tab,
+		...getAllTabs( tab.getChildTabs() ),
+	] );
 }
