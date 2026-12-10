@@ -182,9 +182,6 @@ function extractImages( inputPath: string ): void {
  */
 function embedImages( inputPath: string ): void {
 	const inputDir = path.dirname( inputPath );
-	const inputBase = path.basename( inputPath, '.md' );
-	const outputPath = path.join( inputDir, `${ inputBase }-embedded.md` );
-
 	const src = fs.readFileSync( inputPath, 'utf8' );
 
 	// Matches inline image references, with an optional title: ![alt](path "title").
@@ -234,10 +231,14 @@ function embedImages( inputPath: string ): void {
 		}
 	}
 
+	// A doc with no images is normal: there's nothing to embed, so write no file.
 	if ( count === 0 && errors.length === 0 ) {
-		console.error( 'No external image references found.' );
-		process.exit( 1 );
+		console.log( 'No local images to embed, so no file was written.' );
+		return;
 	}
+
+	const inputBase = path.basename( inputPath, '.md' );
+	const outputPath = path.join( inputDir, `${ inputBase }-embedded.md` );
 
 	// Replace inline references with reference-style links.
 	let output = src.replace(
