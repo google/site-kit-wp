@@ -1275,6 +1275,58 @@ describe( 'TypicalTrafficChart', () => {
 			).toHaveFocus();
 		} );
 
+		it( 'should point the button on the dot whose tooltip is open at the tooltip, however the tooltip opened', async () => {
+			const { getByRole, queryByRole } = render(
+				<TypicalTrafficChart
+					dailyTraffic={ dailyTraffic }
+					publishedPosts={ publishedPosts }
+				/>,
+				{ registry }
+			);
+
+			const { onReady, onMouseOver } = await getLastChartProps();
+
+			act( () => onReady( { chartWrapper } ) );
+
+			const dot = getByRole( 'button', {
+				name: '4 posts published from January 15, 2025 to January 16, 2025',
+			} );
+
+			expect( dot ).toHaveAttribute( 'aria-haspopup', 'dialog' );
+			expect( dot ).not.toHaveAttribute( 'aria-expanded' );
+			expect( dot ).not.toHaveAttribute( 'aria-controls' );
+
+			act( () => dot.focus() );
+			fireEvent.click( dot );
+
+			const { id } = getByRole( 'dialog' );
+
+			expect( id ).toMatch(
+				/^googlesitekit-traffic-overview__post-tooltip-\d+$/
+			);
+			expect( dot ).toHaveAttribute( 'aria-expanded', 'true' );
+			expect( dot ).toHaveAttribute( 'aria-controls', id );
+
+			fireEvent.keyDown(
+				getByRole( 'link', {
+					name: 'Ice cream is good for your health',
+				} ),
+				{ key: 'Escape' }
+			);
+
+			expect( queryByRole( 'dialog' ) ).not.toBeInTheDocument();
+			expect( dot ).not.toHaveAttribute( 'aria-expanded' );
+			expect( dot ).not.toHaveAttribute( 'aria-controls' );
+
+			// The second row of the chart table is the dot's day.
+			act( () =>
+				onMouseOver( { row: 1, column: null }, { chartWrapper } )
+			);
+
+			expect( dot ).toHaveAttribute( 'aria-expanded', 'true' );
+			expect( dot ).toHaveAttribute( 'aria-controls', id );
+		} );
+
 		it( 'should close the tooltip after a moment when the pointer leaves the chart', async () => {
 			const { container } = render(
 				<TypicalTrafficChart

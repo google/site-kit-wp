@@ -24,6 +24,7 @@ import { FC, useMemo, useRef } from 'react';
 /**
  * WordPress dependencies
  */
+import { useInstanceId } from '@wordpress/compose';
 import { Fragment } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 
@@ -135,6 +136,12 @@ const TypicalTrafficChart: FC< TypicalTrafficChartProps > = ( {
 	const postTooltipRef = useRef< PublishedPostTooltipHandle >( null );
 	const postCountsRef = useRef< PublishedPostCountsHandle >( null );
 	const postDotsRef = useRef< PublishedPostDotsHandle >( null );
+
+	// The button on the dot the tooltip is open over points at it.
+	const postTooltipID = useInstanceId(
+		TypicalTrafficChart,
+		'googlesitekit-traffic-overview__post-tooltip'
+	) as string;
 
 	// While the panel gathers data, there are no visits to plot, so the chart
 	// draws nothing, but keeps its place, as the design has it. It keeps its
@@ -294,6 +301,14 @@ const TypicalTrafficChart: FC< TypicalTrafficChartProps > = ( {
 		return postDotsRef.current?.getNext( dot );
 	}
 
+	// The button on the dot the tooltip is open over tells screen readers that
+	// its dialog is open, whether the keyboard or the pointer opened it.
+	function handlePostTooltipGroupChange(
+		group: PublishedPostTooltipGroup | null
+	) {
+		postDotsRef.current?.setOpenGroup( group );
+	}
+
 	function handleChartMouseOut() {
 		postTooltipRef.current?.hide();
 	}
@@ -334,12 +349,15 @@ const TypicalTrafficChart: FC< TypicalTrafficChartProps > = ( {
 							// chart draws its dots.
 							key={ `dots-${ startDate }:${ endDate }` }
 							ref={ postDotsRef }
+							tooltipID={ postTooltipID }
 							onOpen={ handlePostDotOpen }
 							onBlur={ handlePostDotBlur }
 						/>
 						<PublishedPostTooltip
 							ref={ postTooltipRef }
+							id={ postTooltipID }
 							getNextDot={ getNextPostDot }
+							onGroupChange={ handlePostTooltipGroupChange }
 						/>
 					</Fragment>
 				) }

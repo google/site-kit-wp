@@ -75,6 +75,7 @@ describe( 'PublishedPostDots', () => {
 		const result = render(
 			<PublishedPostDots
 				ref={ ref }
+				tooltipID="googlesitekit-traffic-overview__post-tooltip"
 				onOpen={ onOpen }
 				onBlur={ onBlur }
 			/>
@@ -160,5 +161,50 @@ describe( 'PublishedPostDots', () => {
 		act( () => handle.current?.show( [ dots[ 0 ] ] ) );
 
 		expect( handle.current?.getNext( first ) ).toBeUndefined();
+	} );
+
+	it( 'should tell that each button opens a dialog', () => {
+		const { getAllByRole, dots: handle } = renderDots();
+
+		act( () => handle.current?.show( dots ) );
+
+		const buttons = getAllByRole( 'button' );
+
+		expect(
+			buttons.map( ( button ) => button.getAttribute( 'aria-haspopup' ) )
+		).toEqual( [ 'dialog', 'dialog' ] );
+		// No tooltip is open yet.
+		expect(
+			buttons.filter(
+				( button ) =>
+					button.hasAttribute( 'aria-expanded' ) ||
+					button.hasAttribute( 'aria-controls' )
+			)
+		).toEqual( [] );
+	} );
+
+	it( 'should point the button on the dot the tooltip is open over at the tooltip, until it closes', () => {
+		const { getAllByRole, dots: handle } = renderDots();
+
+		act( () => handle.current?.show( dots ) );
+
+		const [ first, second ] = getAllByRole( 'button' );
+
+		// The pointer opens the tooltip with a group of its own, at the
+		// position of the second dot.
+		act( () => handle.current?.setOpenGroup( { ...dots[ 1 ].group } ) );
+
+		expect( first ).not.toHaveAttribute( 'aria-expanded' );
+		expect( first ).not.toHaveAttribute( 'aria-controls' );
+		expect( second ).toHaveAttribute( 'aria-expanded', 'true' );
+		expect( second ).toHaveAttribute(
+			'aria-controls',
+			'googlesitekit-traffic-overview__post-tooltip'
+		);
+
+		act( () => handle.current?.setOpenGroup( null ) );
+
+		expect( second ).not.toHaveAttribute( 'aria-expanded' );
+		expect( second ).not.toHaveAttribute( 'aria-controls' );
 	} );
 } );

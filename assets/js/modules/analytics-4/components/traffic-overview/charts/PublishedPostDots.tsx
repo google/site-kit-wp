@@ -50,9 +50,13 @@ export interface PublishedPostDotsHandle {
 	show: ( dots: PublishedPostDot[] ) => void;
 	/** Gets the button on the dot after the given button's dot, if there is one. */
 	getNext: ( button: HTMLButtonElement ) => HTMLButtonElement | undefined;
+	/** Marks the button on the dot the tooltip is open over, given the group the tooltip shows, or `null` once it closes. */
+	setOpenGroup: ( group: PublishedPostTooltipGroup | null ) => void;
 }
 
 export interface PublishedPostDotsProps {
+	/** The ID of the tooltip, which the button on the dot it is open over points at. */
+	tooltipID: string;
 	/** Opens the tooltip of a group, from the button on its dot. */
 	onOpen: (
 		group: PublishedPostTooltipGroup,
@@ -113,8 +117,11 @@ function getDotName( dot: PublishedPostDot ): string {
 const PublishedPostDots = forwardRef<
 	PublishedPostDotsHandle,
 	PublishedPostDotsProps
->( ( { onOpen, onBlur }, ref ) => {
+>( ( { tooltipID, onOpen, onBlur }, ref ) => {
 	const [ dots, setDots ] = useState< PublishedPostDot[] >( [] );
+	// The group the tooltip shows, over its dot, while it is open.
+	const [ openGroup, setOpenGroup ] =
+		useState< PublishedPostTooltipGroup | null >( null );
 	// The buttons, in the order of their dots.
 	const buttonsRef = useRef< ( HTMLButtonElement | null )[] >( [] );
 
@@ -122,6 +129,7 @@ const PublishedPostDots = forwardRef<
 		ref,
 		() => ( {
 			show: setDots,
+			setOpenGroup,
 			getNext( button ) {
 				const buttons = buttonsRef.current;
 				const index = buttons.indexOf( button );
@@ -141,6 +149,10 @@ const PublishedPostDots = forwardRef<
 			{ dots.map( ( dot, index ) => {
 				const { group } = dot;
 				const size = 2 * getPublishedPostsDotRadius( group.postCount );
+				// The tooltip is open over the dot at its group's position,
+				// whether the keyboard or the pointer opened it.
+				const isOpen =
+					openGroup?.x === group.x && openGroup?.y === group.y;
 
 				return (
 					// The pointer passes through the button to the dot, so only
@@ -162,6 +174,11 @@ const PublishedPostDots = forwardRef<
 							onOpen( group, event.currentTarget )
 						}
 						onBlur={ onBlur }
+						// The button tells screen readers that it opens a
+						// dialog, and which dialog is open while it is.
+						aria-haspopup="dialog"
+						aria-expanded={ isOpen || undefined }
+						aria-controls={ isOpen ? tooltipID : undefined }
 					>
 						<VisuallyHidden>{ getDotName( dot ) }</VisuallyHidden>
 					</button>

@@ -315,6 +315,29 @@ describe( 'PublishedPostTooltip', () => {
 		expect( getByText( 'Jan 16' ) ).toBeInTheDocument();
 	} );
 
+	it( "should tell when it opens over a group's dot, shows another group, and closes", () => {
+		jest.useFakeTimers();
+
+		const onGroupChange = jest.fn();
+		const { tooltip } = renderTooltip( { onGroupChange } );
+		const otherGroup = { ...group, x: 160, y: 60 };
+
+		act( () => tooltip.current?.show( group ) );
+
+		expect( onGroupChange ).toHaveBeenLastCalledWith( group );
+
+		act( () => tooltip.current?.show( otherGroup ) );
+
+		expect( onGroupChange ).toHaveBeenLastCalledWith( otherGroup );
+
+		act( () => tooltip.current?.hide() );
+		act( () => {
+			jest.advanceTimersByTime( PUBLISHED_POST_TOOLTIP_HIDE_DELAY );
+		} );
+
+		expect( onGroupChange ).toHaveBeenLastCalledWith( null );
+	} );
+
 	describe( 'with the keyboard', () => {
 		let dot: HTMLButtonElement;
 		let nextDot: HTMLButtonElement;

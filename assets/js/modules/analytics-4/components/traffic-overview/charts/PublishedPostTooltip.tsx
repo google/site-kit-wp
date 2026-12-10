@@ -90,8 +90,12 @@ export interface PublishedPostTooltipHandle {
 }
 
 export interface PublishedPostTooltipProps {
+	/** The ID of the tooltip, which the button on the dot it is open over points at. */
+	id?: string;
 	/** Gets the button on the dot after the given dot, if there is one. Tab moves the focus on to it from the last post of a tooltip the keyboard opened from the given dot. */
 	getNextDot?: ( dot: HTMLButtonElement ) => HTMLButtonElement | undefined;
+	/** Called with the group the tooltip shows when it opens or shows another group, and with `null` when it closes. */
+	onGroupChange?: ( group: PublishedPostTooltipGroup | null ) => void;
 }
 
 /**
@@ -103,7 +107,7 @@ export const PUBLISHED_POST_TOOLTIP_HIDE_DELAY = 300;
 
 const PublishedPostTooltip = forwardRef(
 	(
-		{ getNextDot }: PublishedPostTooltipProps,
+		{ id, getNextDot, onGroupChange }: PublishedPostTooltipProps,
 		ref: ForwardedRef< PublishedPostTooltipHandle >
 	) => {
 		const [ group, setGroup ] =
@@ -268,6 +272,12 @@ const PublishedPostTooltip = forwardRef(
 			};
 		}, [ group, getNextDot, cancelHide ] );
 
+		// The button on the dot the tooltip is open over tells screen readers
+		// that its dialog is open.
+		useEffect( () => {
+			onGroupChange?.( group );
+		}, [ group, onGroupChange ] );
+
 		function handleBlur( event: FocusEvent< HTMLDivElement > ) {
 			// The focus that moves from one post to another keeps it open.
 			if (
@@ -326,6 +336,7 @@ const PublishedPostTooltip = forwardRef(
 		return (
 			<div
 				ref={ tooltipRef }
+				id={ id }
 				className="googlesitekit-traffic-overview__post-tooltip"
 				style={ {
 					left: group.x + shift,
