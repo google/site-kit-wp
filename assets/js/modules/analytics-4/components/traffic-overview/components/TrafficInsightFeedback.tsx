@@ -33,11 +33,13 @@ import { __ } from '@wordpress/i18n';
 import { Select, useDispatch, useSelect } from 'googlesitekit-data';
 import {
 	VOTE_DIRECTION_DOWN,
+	VOTE_DIRECTION_UP,
 	VoteDirection,
 } from '@/js/components/feedback/constants';
 import ThumbsFeedback, {
 	ThumbsFeedbackProps,
 } from '@/js/components/feedback/ThumbsFeedback';
+import useViewContext from '@/js/hooks/useViewContext';
 import useViewOnly from '@/js/hooks/useViewOnly';
 import {
 	TRAFFIC_INSIGHT_DOWNVOTE_REASONS,
@@ -49,6 +51,7 @@ import {
 	BenchmarkingInsight,
 	BenchmarkingInsightPart,
 } from '@/js/modules/analytics-4/utils/benchmarking/types';
+import { trackEvent } from '@/js/util';
 
 // The "What seems off?" reasons offered after a thumbs down on each part of
 // the insight. A thumbs up asks for no reason.
@@ -113,6 +116,7 @@ const TrafficInsightFeedback: FC< TrafficInsightFeedbackProps > = ( {
 	insight,
 	part,
 } ) => {
+	const viewContext = useViewContext();
 	const isViewOnly = useViewOnly();
 	const { interactionID, scenario } = insight;
 
@@ -165,6 +169,22 @@ const TrafficInsightFeedback: FC< TrafficInsightFeedbackProps > = ( {
 	}
 
 	function handleVote( direction: VoteDirection ) {
+		// `ThumbsFeedback` tracks no event of its own, so the vote is tracked
+		// here, with the part of the insight it is on as the label.
+		trackEvent(
+			`${ viewContext }_traffic-insights-survey`,
+			direction === VOTE_DIRECTION_UP ? 'vote_up' : 'vote_down',
+			part
+		);
+
+		voteOnBenchmarkingInsight( {
+			interactionID,
+			scenario,
+			part,
+			sentiment:
+				direction === VOTE_DIRECTION_UP ? 'POSITIVE' : 'NEGATIVE',
+		} );
+
 		// The store sends one vote on each part of the insight, so voting
 		// again sends nothing to the Site Kit service.
 		voteOnBenchmarkingInsight( insight, part, direction );
