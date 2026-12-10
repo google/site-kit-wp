@@ -28,6 +28,23 @@ const MIME_TYPES: Record< string, string > = {
 	webp: 'image/webp',
 };
 
+/**
+ * Returns the file extension for an image's MIME subtype: the first extension
+ * MIME_TYPES lists for it, so `jpeg` gets `jpg` and `svg+xml` gets `svg`.
+ *
+ * @since n.e.x.t
+ *
+ * @param  subtype MIME subtype, as in `image/<subtype>`.
+ * @return {string} The file extension, without a dot.
+ */
+function extensionFor( subtype: string ): string {
+	const mime = `image/${ subtype.toLowerCase() }`;
+	const ext = Object.keys( MIME_TYPES ).find(
+		( key ) => MIME_TYPES[ key ] === mime
+	);
+	return ext || subtype.toLowerCase().replace( /[^a-z0-9]/g, '' );
+}
+
 function ensureDir( dirPath: string ): void {
 	fs.mkdirSync( dirPath, { recursive: true } );
 }
@@ -50,13 +67,15 @@ function errorMessage( err: unknown ): string {
 }
 
 /**
- * Extracts embedded base64 images to external PNG files.
+ * Extracts embedded base64 images to image files.
  *
  * Input:  ![alt text][label]  (body)
  * [label]: <data:image/TYPE;base64,DATA>  (definitions)
  * Output: ![alt text](<inputBase>/label.png)  +  <inputBase>/ folder containing
- * the PNG files (named after the input file to avoid collisions when
- * extracting multiple files into the same directory).
+ * the image files (named after the input file to avoid collisions when
+ * extracting multiple files into the same directory). Each file is named after
+ * its label, with any character other than a letter, digit, `-` or `_`
+ * replaced, so a label can't write outside that folder.
  *
  * @since n.e.x.t
  *
@@ -82,12 +101,18 @@ function extractImages( inputPath: string ): void {
 	const errors: string[] = [];
 	const labelToPath = new Map< string, string >();
 	const definitionsToRemove: string[] = [];
+	const usedStems = new Set< string >();
 
 	for ( const match of src.matchAll( DEF_RE ) ) {
 		const [ fullMatch, label, subtype, b64 ] = match;
-		const ext =
-			subtype.toLowerCase() === 'jpeg' ? 'jpg' : subtype.toLowerCase();
-		const filename = `${ label }.${ ext }`;
+		const stem = label.replace( /[^\w-]/g, '-' );
+		let unique = stem;
+		let index = 2;
+		while ( usedStems.has( unique ) ) {
+			unique = `${ stem }-${ index++ }`;
+		}
+		usedStems.add( unique );
+		const filename = `${ unique }.${ extensionFor( subtype ) }`;
 		const outPath = path.join( imagesDir, filename );
 		const relativePath = `${ inputBase }/${ filename }`;
 
