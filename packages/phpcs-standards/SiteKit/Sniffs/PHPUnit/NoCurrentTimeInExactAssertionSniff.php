@@ -9,7 +9,10 @@ namespace Google\Site_Kit\PHPCS\Sniffs\PHPUnit;
 
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Files\File;
-use PHP_CodeSniffer\Util\Tokens;
+use PHPCSUtils\BackCompat\BCTokens;
+use PHPCSUtils\Tokens\Collections;
+use PHPCSUtils\Utils\PassedParameters;
+use PHPCSUtils\Utils\TextStrings;
 
 /**
  * Class NoCurrentTimeInExactAssertionSniff
@@ -22,52 +25,33 @@ use PHP_CodeSniffer\Util\Tokens;
 class NoCurrentTimeInExactAssertionSniff implements Sniff {
 
 	/**
-	 * Exact assertion methods whose expected value is checked.
+	 * Exact assertion methods whose expected value is checked, in lowercase.
 	 *
 	 * @var array
 	 */
 	protected $assertion_methods = array(
-		'assertEquals',
-		'assertSame',
-		'assertNotEquals',
-		'assertNotSame',
+		'assertequals',
+		'assertsame',
+		'assertnotequals',
+		'assertnotsame',
 	);
 
 	/**
-	 * Functions that always read the current time.
+	 * Functions that read the current time, mapped to the name of their timestamp parameter.
+	 *
+	 * A function mapped to `false` always reads the current time. The others read it only
+	 * when the call does not pass a timestamp.
 	 *
 	 * @var array
 	 */
 	protected $time_functions = array(
-		'time',
-		'microtime',
-		'current_time',
+		'time'         => false,
+		'microtime'    => false,
+		'current_time' => false,
+		'date'         => 'timestamp',
+		'gmdate'       => 'timestamp',
+		'strtotime'    => 'baseTimestamp',
 	);
-
-	/**
-	 * Functions that read the current time when called without a timestamp argument.
-	 *
-	 * @var array
-	 */
-	protected $date_functions = array(
-		'date',
-		'gmdate',
-	);
-
-	/**
-	 * Tokens that carry no code, such as whitespace and comments.
-	 *
-	 * @var array
-	 */
-	protected $empty_tokens = array();
-
-	/**
-	 * Constructor.
-	 */
-	public function __construct() {
-		// phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- The property is defined by PHPCS.
-		$this->empty_tokens = Tokens::$emptyTokens;
-	}
 
 	/**
 	 * Returns an array of tokens this sniff wants to listen for.
@@ -87,51 +71,59 @@ class NoCurrentTimeInExactAssertionSniff implements Sniff {
 	 * @return void Errors are emitted on the file directly.
 	 */
 	public function process( File $phpcs_file, $stack_ptr ) {
-		$tokens    = $phpcs_file->getTokens();
-		$assertion = $tokens[ $stack_ptr ]['content'];
+		$tokens        = $phpcs_file->getTokens();
+		$function_name = strtolower( $tokens[ $stack_ptr ]['content'] );
 
-		if ( ! in_array( $assertion, $this->assertion_methods, true ) ) {
+		if ( ! isset( $this->time_functions[ $function_name ] ) || empty( $tokens[ $stack_ptr ]['nested_parenthesis'] ) ) {
 			return;
 		}
 
-		$open_parenthesis = $phpcs_file->findNext( $this->empty_tokens, $stack_ptr + 1, null, true );
-		if ( false === $open_parenthesis || T_OPEN_PARENTHESIS !== $tokens[ $open_parenthesis ]['code'] ) {
+		if ( ! $this->is_global_function_call( $phpcs_file, $stack_ptr ) || ! $this->reads_current_time( $phpcs_file, $stack_ptr, $function_name ) ) {
 			return;
 		}
 
-		$arguments = $this->get_arguments( $tokens, $open_parenthesis );
-		if ( empty( $arguments ) ) {
+		$assertion_ptr = $this->find_enclosing_assertion( $phpcs_file, $stack_ptr );
+		if ( false === $assertion_ptr ) {
 			return;
 		}
 
-		// Only the expected value, which is the first argument, is checked.
-		list( $start, $end ) = $arguments[0];
-
-		for ( $ptr = $start; $ptr <= $end; $ptr++ ) {
-			if ( T_STRING !== $tokens[ $ptr ]['code'] ) {
-				continue;
-			}
-
-			$function_name = strtolower( $tokens[ $ptr ]['content'] );
-			if ( ! $this->is_global_function_call( $phpcs_file, $ptr ) ) {
-				continue;
-			}
-
-			if ( ! $this->reads_current_time( $phpcs_file, $ptr, $function_name ) ) {
-				continue;
-			}
-
-			$phpcs_file->addError(
-				'Do not call %s() in the expected value of "%s", because the time can change between calls. Capture the time once in a variable and reuse it, or assert that the value is within a range.',
-				$ptr,
-				'CurrentTimeInExactAssertion',
-				array( $function_name, $assertion )
-			);
+		// Only the expected value is checked.
+		$expected = PassedParameters::getParameter( $phpcs_file, $assertion_ptr, 1, 'expected' );
+		if ( false === $expected || $stack_ptr < $expected['start'] || $stack_ptr > $expected['end'] ) {
+			return;
 		}
+
+		$phpcs_file->addError(
+			'Do not call %s() in the expected value of "%s", because the time can change between calls. Capture the time once in a variable and reuse it, or assert that the value is within a range.',
+			$stack_ptr,
+			'CurrentTimeInExactAssertion',
+			array( $function_name, $tokens[ $assertion_ptr ]['content'] )
+		);
 	}
 
 	/**
-	 * Checks whether a function call reads the current time.
+	 * Finds the exact assertion call that encloses a token, starting from the innermost call.
+	 *
+	 * @param File $phpcs_file The file being scanned.
+	 * @param int  $ptr        The position of the token.
+	 * @return int|false The position of the assertion name token, or false if there is none.
+	 */
+	private function find_enclosing_assertion( File $phpcs_file, $ptr ) {
+		$tokens = $phpcs_file->getTokens();
+
+		foreach ( array_reverse( array_keys( $tokens[ $ptr ]['nested_parenthesis'] ) ) as $open_parenthesis ) {
+			$name_ptr = $phpcs_file->findPrevious( BCTokens::emptyTokens(), $open_parenthesis - 1, null, true );
+
+			if ( false !== $name_ptr && T_STRING === $tokens[ $name_ptr ]['code'] && in_array( strtolower( $tokens[ $name_ptr ]['content'] ), $this->assertion_methods, true ) ) {
+				return $name_ptr;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Checks whether a call to one of the time functions reads the current time.
 	 *
 	 * @param File   $phpcs_file    The file being scanned.
 	 * @param int    $ptr           The position of the function name token.
@@ -139,20 +131,14 @@ class NoCurrentTimeInExactAssertionSniff implements Sniff {
 	 * @return bool True if the call reads the current time, false otherwise.
 	 */
 	private function reads_current_time( File $phpcs_file, $ptr, $function_name ) {
-		if ( in_array( $function_name, $this->time_functions, true ) ) {
+		$timestamp_param = $this->time_functions[ $function_name ];
+
+		if ( false === $timestamp_param ) {
 			return true;
 		}
 
-		if ( ! in_array( $function_name, $this->date_functions, true ) && 'strtotime' !== $function_name ) {
-			return false;
-		}
-
-		$tokens           = $phpcs_file->getTokens();
-		$open_parenthesis = $phpcs_file->findNext( $this->empty_tokens, $ptr + 1, null, true );
-		$arguments        = $this->get_arguments( $tokens, $open_parenthesis );
-
-		// With a second argument, date(), gmdate() and strtotime() use the given timestamp.
-		if ( 1 !== count( $arguments ) ) {
+		// With a timestamp argument, date(), gmdate() and strtotime() use the given timestamp.
+		if ( false !== PassedParameters::getParameter( $phpcs_file, $ptr, 2, $timestamp_param ) ) {
 			return false;
 		}
 
@@ -161,13 +147,17 @@ class NoCurrentTimeInExactAssertionSniff implements Sniff {
 		}
 
 		// An absolute date such as '2024-01-01' does not depend on the current time.
-		list( $start, $end ) = $arguments[0];
-		$first               = $phpcs_file->findNext( $this->empty_tokens, $start, $end + 1, true );
-		$last                = $phpcs_file->findPrevious( $this->empty_tokens, $end, $start - 1, true );
+		$datetime = PassedParameters::getParameter( $phpcs_file, $ptr, 1, 'datetime' );
+		if ( false === $datetime ) {
+			return true;
+		}
+
+		$tokens = $phpcs_file->getTokens();
+		$first  = $phpcs_file->findNext( BCTokens::emptyTokens(), $datetime['start'], $datetime['end'] + 1, true );
+		$last   = $phpcs_file->findPrevious( BCTokens::emptyTokens(), $datetime['end'], $datetime['start'] - 1, true );
 
 		if ( $first === $last && T_CONSTANT_ENCAPSED_STRING === $tokens[ $first ]['code'] ) {
-			$value = substr( $tokens[ $first ]['content'], 1, -1 );
-			return ! preg_match( '/^\d{4}-\d{2}-\d{2}/', $value );
+			return ! preg_match( '/^\d{4}-\d{2}-\d{2}/', TextStrings::stripQuotes( $tokens[ $first ]['content'] ) );
 		}
 
 		return true;
@@ -176,8 +166,8 @@ class NoCurrentTimeInExactAssertionSniff implements Sniff {
 	/**
 	 * Checks whether a T_STRING token is a call to a global function.
 	 *
-	 * Method calls, static calls, declarations and calls with a namespace prefix other than a
-	 * single leading backslash are not global function calls.
+	 * Method calls, static calls, declarations, instantiations and calls with a namespace
+	 * prefix other than a single leading backslash are not global function calls.
 	 *
 	 * @param File $phpcs_file The file being scanned.
 	 * @param int  $ptr        The position of the T_STRING token.
@@ -186,80 +176,22 @@ class NoCurrentTimeInExactAssertionSniff implements Sniff {
 	private function is_global_function_call( File $phpcs_file, $ptr ) {
 		$tokens = $phpcs_file->getTokens();
 
-		$next = $phpcs_file->findNext( $this->empty_tokens, $ptr + 1, null, true );
+		$next = $phpcs_file->findNext( BCTokens::emptyTokens(), $ptr + 1, null, true );
 		if ( false === $next || T_OPEN_PARENTHESIS !== $tokens[ $next ]['code'] ) {
 			return false;
 		}
 
-		$prev = $phpcs_file->findPrevious( $this->empty_tokens, $ptr - 1, null, true );
-		if ( false === $prev ) {
-			return true;
-		}
-
-		// PHPCompatibility reports the T_NULLSAFE_OBJECT_OPERATOR constant as PHP 8.0 only, so the operator is matched by its type name.
-		$non_global = array( T_OBJECT_OPERATOR, T_DOUBLE_COLON, T_FUNCTION, T_NEW );
-		if ( in_array( $tokens[ $prev ]['code'], $non_global, true ) || 'T_NULLSAFE_OBJECT_OPERATOR' === $tokens[ $prev ]['type'] ) {
+		$prev = $phpcs_file->findPrevious( BCTokens::emptyTokens(), $ptr - 1, null, true );
+		if ( isset( Collections::objectOperators()[ $tokens[ $prev ]['code'] ] ) || in_array( $tokens[ $prev ]['code'], array( T_FUNCTION, T_NEW ), true ) ) {
 			return false;
 		}
 
 		if ( T_NS_SEPARATOR === $tokens[ $prev ]['code'] ) {
 			// A leading backslash is allowed, but a namespace prefix such as Foo\time() is not.
-			$before = $phpcs_file->findPrevious( $this->empty_tokens, $prev - 1, null, true );
-			if ( false !== $before && in_array( $tokens[ $before ]['code'], array( T_STRING, T_NAMESPACE ), true ) ) {
-				return false;
-			}
+			$before = $phpcs_file->findPrevious( BCTokens::emptyTokens(), $prev - 1, null, true );
+			return ! in_array( $tokens[ $before ]['code'], array( T_STRING, T_NAMESPACE ), true );
 		}
 
 		return true;
-	}
-
-	/**
-	 * Gets the token ranges of the arguments of a function call.
-	 *
-	 * Arguments are split on top-level commas, so commas inside nested calls, arrays and
-	 * closures are ignored.
-	 *
-	 * @param array $tokens           The file tokens.
-	 * @param int   $open_parenthesis The position of the opening parenthesis of the call.
-	 * @return array List of arguments, each as an array of its first and last token position.
-	 */
-	private function get_arguments( array $tokens, $open_parenthesis ) {
-		if ( ! isset( $tokens[ $open_parenthesis ]['parenthesis_closer'] ) ) {
-			return array();
-		}
-
-		$close_parenthesis = $tokens[ $open_parenthesis ]['parenthesis_closer'];
-		$arguments         = array();
-		$start             = $open_parenthesis + 1;
-		$has_content       = false;
-
-		for ( $ptr = $start; $ptr < $close_parenthesis; $ptr++ ) {
-			$code = $tokens[ $ptr ]['code'];
-
-			if ( T_COMMA === $code ) {
-				$arguments[] = array( $start, $ptr - 1 );
-				$start       = $ptr + 1;
-				$has_content = false;
-				continue;
-			}
-
-			if ( ! isset( $this->empty_tokens[ $code ] ) ) {
-				$has_content = true;
-			}
-
-			// Skip nested groups so that their commas are not counted.
-			if ( T_OPEN_PARENTHESIS === $code && isset( $tokens[ $ptr ]['parenthesis_closer'] ) ) {
-				$ptr = $tokens[ $ptr ]['parenthesis_closer'];
-			} elseif ( in_array( $code, array( T_OPEN_SHORT_ARRAY, T_OPEN_SQUARE_BRACKET, T_OPEN_CURLY_BRACKET ), true ) && isset( $tokens[ $ptr ]['bracket_closer'] ) ) {
-				$ptr = $tokens[ $ptr ]['bracket_closer'];
-			}
-		}
-
-		// Add the last argument, unless the call has no arguments or ends with a trailing comma.
-		if ( $has_content ) {
-			$arguments[] = array( $start, $close_parenthesis - 1 );
-		}
-
-		return $arguments;
 	}
 }

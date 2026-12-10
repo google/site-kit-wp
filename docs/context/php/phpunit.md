@@ -804,8 +804,9 @@ once, and the expected value reads it again. If the clock moves to the next seco
 two reads, an exact assertion fails, and the next run usually passes.
 
 The `PHPCS.PHPUnit.NoCurrentTimeInExactAssertion` sniff reports this mistake in `composer lint`.
-It checks the expected value, which is the first argument, of `assertEquals()`, `assertSame()`,
-`assertNotEquals()`, and `assertNotSame()`. It reports these calls:
+It checks the expected value of `assertEquals()`, `assertSame()`, `assertNotEquals()`, and
+`assertNotSame()`. That is the first argument, or the `expected:` named argument. It reports
+these calls:
 
 -   `time()`, `microtime()`, and `current_time()`.
 -   `date()` and `gmdate()` without a timestamp argument.
