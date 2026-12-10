@@ -173,6 +173,7 @@ class Sync_Measurement_Protocol_SecretTest extends TestCase {
 				'propertyID'      => '123456789',
 				'webDataStreamID' => '987654321',
 				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
 			)
 		);
 		$this->analytics->get_settings()->merge( array( 'measurementProtocolSecretID' => '' ) );
@@ -233,6 +234,7 @@ class Sync_Measurement_Protocol_SecretTest extends TestCase {
 				'propertyID'      => '123456789',
 				'webDataStreamID' => '987654321',
 				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
 			)
 		);
 		$this->analytics->get_settings()->merge( array( 'measurementProtocolSecretID' => '' ) );

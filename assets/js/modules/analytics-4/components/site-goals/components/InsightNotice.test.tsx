@@ -24,14 +24,27 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
 /**
  * Internal dependencies
  */
-import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
+import {
+	VIEW_CONTEXT_MAIN_DASHBOARD,
+	VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY,
+} from '@/js/googlesitekit/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import {
+	SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE,
+	SITE_GOALS_BREAKDOWN_OTHER_SOURCES_TAB_ID,
+} from '@/js/modules/analytics-4/components/site-goals/constants';
 import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
 import { GoalType } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
-import { conversionInsightsFeedbackEndpoint } from '@/js/modules/analytics-4/components/site-goals/test-utils';
+import {
+	conversionInsightsEndpoint,
+	conversionInsightsFeedbackEndpoint,
+} from '@/js/modules/analytics-4/components/site-goals/test-utils';
 import { conversionInsight } from '@/js/modules/analytics-4/datastore/__fixtures__';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
+import { ERROR_CODE_CONVERSION_INSIGHT_TIMEOUT } from '@/js/modules/analytics-4/datastore/conversion-insights';
+import { ErrorObject } from '@/js/util/errors';
 import * as tracking from '@/js/util/tracking';
+import { mockIntersectionObserver } from '@tests/js/mock-browser-utils';
 import { dismissItemEndpoint } from '@tests/js/mock-dismiss-item-endpoints';
 import { feedbackEndpoint } from '@tests/js/mock-feedback-endpoint';
 import {
@@ -51,6 +64,8 @@ mockTrackEvent.mockImplementation( () => Promise.resolve() );
 describe( 'InsightNotice', () => {
 	let registry: WPDataRegistry;
 
+	const { simulateIntersection } = mockIntersectionObserver();
+
 	beforeEach( () => {
 		registry = createTestRegistry();
 		registry.dispatch( CORE_USER ).setReferenceDate( '2026-11-25' );
@@ -63,11 +78,7 @@ describe( 'InsightNotice', () => {
 	} );
 
 	it( 'should render a placeholder inside the live region while the insight loads', () => {
-		freezeFetch(
-			new RegExp(
-				'^/google-site-kit/v1/modules/analytics-4/data/conversion-insights'
-			)
-		);
+		freezeFetch( conversionInsightsEndpoint );
 
 		const { getByRole } = render(
 			<InsightNotice goalType={ GOAL_TYPES.LEAD } tabID="" />,
@@ -282,6 +293,30 @@ describe( 'InsightNotice', () => {
 	);
 
 	/**
+	 * Takes the breakdown dimension of a goal type out of the partial data
+	 * state, so each tab of its widget can show an insight.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param {string} goalType The goal type of the widget.
+	 * @return {void}
+	 */
+	function provideBreakdownOutOfPartialData( goalType: GoalType ) {
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.receiveIsGatheringData( false );
+		registry.dispatch( MODULES_ANALYTICS_4 ).receiveModuleData( {
+			resourceAvailabilityDates: {
+				customDimension: {
+					[ SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE[
+						goalType
+					] ]: 20260101,
+				},
+			},
+		} );
+	}
+
+	/**
 	 * Makes the form tabs `contact-form` and `newsletter` ready, each with an
 	 * insight in the store.
 	 *
@@ -290,16 +325,7 @@ describe( 'InsightNotice', () => {
 	 * @return {void}
 	 */
 	function receiveTabInsights() {
-		registry
-			.dispatch( MODULES_ANALYTICS_4 )
-			.receiveIsGatheringData( false );
-		// The form tabs show insights only once the form ID dimension has
-		// left the partial data state.
-		registry.dispatch( MODULES_ANALYTICS_4 ).receiveModuleData( {
-			resourceAvailabilityDates: {
-				customDimension: { googlesitekit_form_id: 20260101 },
-			},
-		} );
+		provideBreakdownOutOfPartialData( GOAL_TYPES.LEAD );
 		registry
 			.dispatch( MODULES_ANALYTICS_4 )
 			.receiveConversionInsight( conversionInsight, {
@@ -447,5 +473,628 @@ describe( 'InsightNotice', () => {
 		).not.toBeInTheDocument();
 
 		await waitForRegistry();
+	} );
+
+	it( 'should show no “Thanks for the feedback!” beside a new insight of the same widget, after a reason on the first one', async () => {
+		fetchMock.post( conversionInsightsFeedbackEndpoint, {
+			body: { success: true },
+		} );
+		fetchMock.post( feedbackEndpoint, { body: { success: true } } );
+		fetchMock.post( dismissItemEndpoint, ( _url, { body } ) => [
+			JSON.parse( body as string ).data.slug,
+		] );
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.receiveConversionInsight( conversionInsight, {
+				goalType: GOAL_TYPES.LEAD,
+				tabID: '',
+				endDate: '2026-11-24',
+			} );
+
+		const { getByRole, getByText, queryByText, waitForRegistry } = render(
+			<InsightNotice goalType={ GOAL_TYPES.LEAD } tabID="" />,
+			{ registry, viewContext: VIEW_CONTEXT_MAIN_DASHBOARD }
+		);
+
+		fireEvent.click(
+			getByRole( 'button', { name: 'Yes, this was helpful' } )
+		);
+		fireEvent.click(
+			getByRole( 'menuitem', {
+				name: 'Told me something I hadn’t noticed',
+			} )
+		);
+
+		await waitFor( () =>
+			expect(
+				getByText( 'Thanks for the feedback!' )
+			).toBeInTheDocument()
+		);
+
+		act( () => {
+			registry.dispatch( MODULES_ANALYTICS_4 ).receiveConversionInsight(
+				{
+					...conversionInsight,
+					interactionID: '01M7Q3WVB3D4G1X62C99R321FA',
+				},
+				{ goalType: GOAL_TYPES.LEAD, tabID: '', endDate: '2026-11-24' }
+			);
+		} );
+
+		expect(
+			queryByText( 'Thanks for the feedback!' )
+		).not.toBeInTheDocument();
+
+		await waitForRegistry();
+	} );
+
+	/**
+	 * Puts the insight of a widget or a tab in the store as one with nothing
+	 * to show. A given error goes in first, as the error of its request.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param {string} goalType The goal type of the widget.
+	 * @param {string} tabID    The tab, or an empty string for the whole widget.
+	 * @param {Object} [error]  The error of the request, for one that failed.
+	 * @return {void}
+	 */
+	function receiveNoInsight(
+		goalType: GoalType,
+		tabID: string,
+		error?: ErrorObject
+	) {
+		if ( error ) {
+			registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.setErrorForSelector( error, 'getConversionInsight', [
+					goalType,
+					tabID,
+					'2026-11-24',
+				] );
+		}
+
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.receiveConversionInsight( null, {
+				goalType,
+				tabID,
+				endDate: '2026-11-24',
+			} );
+	}
+
+	/**
+	 * Renders the notice of a widget or a tab, and brings its live region
+	 * into view.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param {string} goalType      The goal type of the widget.
+	 * @param {string} tabID         The open tab, or an empty string for the whole widget.
+	 * @param {string} [viewContext] The view context of the dashboard, `mainDashboard` by default.
+	 * @return {Object} What `render()` returns.
+	 */
+	function renderInView(
+		goalType: GoalType,
+		tabID: string,
+		viewContext = VIEW_CONTEXT_MAIN_DASHBOARD
+	) {
+		const result = render(
+			<InsightNotice goalType={ goalType } tabID={ tabID } />,
+			{ registry, viewContext }
+		);
+
+		act( () => {
+			simulateIntersection( result.getByRole( 'status' ) );
+		} );
+
+		return result;
+	}
+
+	/**
+	 * Brings the notice of the insight that shows into view.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param {Element} container The element the notice renders in.
+	 * @return {void}
+	 */
+	function bringNoticeIntoView( container: Element ) {
+		act( () => {
+			simulateIntersection(
+				container.querySelector(
+					'.googlesitekit-site-goals-insight-notice'
+				) as Element
+			);
+		} );
+	}
+
+	it( 'should send insight_unavailable with lead:no_insight once the live region comes into view', () => {
+		receiveNoInsight( GOAL_TYPES.LEAD, '' );
+
+		const { getByRole } = render(
+			<InsightNotice goalType={ GOAL_TYPES.LEAD } tabID="" />,
+			{ registry, viewContext: VIEW_CONTEXT_MAIN_DASHBOARD }
+		);
+
+		expect( mockTrackEvent ).not.toHaveBeenCalled();
+
+		act( () => {
+			simulateIntersection( getByRole( 'status' ) );
+		} );
+
+		expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+		expect( mockTrackEvent ).toHaveBeenCalledWith(
+			'mainDashboard_site-goals-insight',
+			'insight_unavailable',
+			'lead:no_insight'
+		);
+	} );
+
+	it( 'should send insight_unavailable with lead:no_insight once the insight finishes loading with none to show, after the live region came into view while it loaded', () => {
+		freezeFetch( conversionInsightsEndpoint );
+
+		renderInView( GOAL_TYPES.LEAD, '' );
+
+		expect( mockTrackEvent ).not.toHaveBeenCalled();
+
+		act( () => {
+			receiveNoInsight( GOAL_TYPES.LEAD, '' );
+		} );
+
+		expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+		expect( mockTrackEvent ).toHaveBeenCalledWith(
+			'mainDashboard_site-goals-insight',
+			'insight_unavailable',
+			'lead:no_insight'
+		);
+	} );
+
+	it.each< [ string, string, ErrorObject ] >( [
+		[
+			'lead:error_429',
+			'for a request that failed with a 429',
+			{
+				code: 'request_failed',
+				message: 'The service refused the request.',
+				data: { status: 429 },
+			},
+		],
+		[
+			'lead:error_timeout',
+			'once the wait for the insight runs out',
+			{
+				code: ERROR_CODE_CONVERSION_INSIGHT_TIMEOUT,
+				message: 'The generated insight took too long.',
+			},
+		],
+		[
+			'lead:error_unknown',
+			'for a failed request with no HTTP status',
+			{
+				code: 'fetch_error',
+				message: 'Could not get a valid response from the server.',
+			},
+		],
+	] )(
+		'should send insight_unavailable with %s %s',
+		( label, _description, error ) => {
+			receiveNoInsight( GOAL_TYPES.LEAD, '', error );
+
+			renderInView( GOAL_TYPES.LEAD, '' );
+
+			expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+			expect( mockTrackEvent ).toHaveBeenCalledWith(
+				'mainDashboard_site-goals-insight',
+				'insight_unavailable',
+				label
+			);
+		}
+	);
+
+	it.each< [ string, string, () => void ] >( [
+		[
+			'another date range',
+			'',
+			() => {
+				registry.dispatch( CORE_USER ).setDateRangeSelection( {
+					type: 'preset',
+					slug: 'last-7-days',
+				} );
+			},
+		],
+		[
+			'a tab whose breakdown is in the partial data state',
+			'contact-form',
+			() => {
+				registry
+					.dispatch( MODULES_ANALYTICS_4 )
+					.receiveIsGatheringData( false );
+				// The form ID dimension has data only since a day inside the
+				// selected range.
+				registry.dispatch( MODULES_ANALYTICS_4 ).receiveModuleData( {
+					resourceAvailabilityDates: {
+						customDimension: { googlesitekit_form_id: 20261101 },
+					},
+				} );
+			},
+		],
+		[
+			'the “Other sources” tab',
+			SITE_GOALS_BREAKDOWN_OTHER_SOURCES_TAB_ID,
+			() => provideBreakdownOutOfPartialData( GOAL_TYPES.LEAD ),
+		],
+	] )(
+		'should send no event when the widget can’t show an insight, on %s',
+		( _description, tabID, setUp ) => {
+			setUp();
+			receiveNoInsight( GOAL_TYPES.LEAD, tabID );
+
+			renderInView( GOAL_TYPES.LEAD, tabID );
+
+			expect( mockTrackEvent ).not.toHaveBeenCalled();
+		}
+	);
+
+	it( 'should send insight_unavailable for a second tab with the same reason', () => {
+		provideBreakdownOutOfPartialData( GOAL_TYPES.LEAD );
+		receiveNoInsight( GOAL_TYPES.LEAD, 'contact-form' );
+		receiveNoInsight( GOAL_TYPES.LEAD, 'newsletter' );
+
+		const { rerender } = renderInView( GOAL_TYPES.LEAD, 'contact-form' );
+
+		rerender(
+			<InsightNotice goalType={ GOAL_TYPES.LEAD } tabID="newsletter" />
+		);
+
+		expect( mockTrackEvent ).toHaveBeenCalledTimes( 2 );
+		expect( mockTrackEvent ).toHaveBeenNthCalledWith(
+			2,
+			'mainDashboard_site-goals-insight',
+			'insight_unavailable',
+			'lead:no_insight'
+		);
+	} );
+
+	it( 'should send insight_unavailable with the reason of each tab’s own request', () => {
+		provideBreakdownOutOfPartialData( GOAL_TYPES.LEAD );
+		receiveNoInsight( GOAL_TYPES.LEAD, 'contact-form' );
+		receiveNoInsight( GOAL_TYPES.LEAD, 'newsletter', {
+			code: 'request_failed',
+			message: 'The service refused the request.',
+			data: { status: 429 },
+		} );
+
+		const { rerender } = renderInView( GOAL_TYPES.LEAD, 'contact-form' );
+
+		rerender(
+			<InsightNotice goalType={ GOAL_TYPES.LEAD } tabID="newsletter" />
+		);
+
+		expect( mockTrackEvent ).toHaveBeenCalledTimes( 2 );
+		expect( mockTrackEvent ).toHaveBeenNthCalledWith(
+			1,
+			'mainDashboard_site-goals-insight',
+			'insight_unavailable',
+			'lead:no_insight'
+		);
+		expect( mockTrackEvent ).toHaveBeenNthCalledWith(
+			2,
+			'mainDashboard_site-goals-insight',
+			'insight_unavailable',
+			'lead:error_429'
+		);
+	} );
+
+	it( 'should send insight_unavailable with each widget’s own reason, when neither widget has tabs', () => {
+		receiveNoInsight( GOAL_TYPES.LEAD, '' );
+		receiveNoInsight( GOAL_TYPES.ECOMMERCE, '', {
+			code: 'request_failed',
+			message: 'The service refused the request.',
+			data: { status: 429 },
+		} );
+
+		const { getAllByRole } = render(
+			<div>
+				<InsightNotice goalType={ GOAL_TYPES.LEAD } tabID="" />
+				<InsightNotice goalType={ GOAL_TYPES.ECOMMERCE } tabID="" />
+			</div>,
+			{ registry, viewContext: VIEW_CONTEXT_MAIN_DASHBOARD }
+		);
+
+		const [ leadRegion, ecommerceRegion ] = getAllByRole( 'status' );
+
+		act( () => {
+			simulateIntersection( leadRegion );
+			simulateIntersection( ecommerceRegion );
+		} );
+
+		expect( mockTrackEvent ).toHaveBeenCalledTimes( 2 );
+		expect( mockTrackEvent ).toHaveBeenNthCalledWith(
+			1,
+			'mainDashboard_site-goals-insight',
+			'insight_unavailable',
+			'lead:no_insight'
+		);
+		expect( mockTrackEvent ).toHaveBeenNthCalledWith(
+			2,
+			'mainDashboard_site-goals-insight',
+			'insight_unavailable',
+			'ecommerce:error_429'
+		);
+	} );
+
+	it( 'should send no second insight_unavailable when a tab shows again', () => {
+		provideBreakdownOutOfPartialData( GOAL_TYPES.LEAD );
+		receiveNoInsight( GOAL_TYPES.LEAD, 'contact-form' );
+		// The second tab sends nothing while its insight loads, so the count
+		// checks the first tab alone.
+		freezeFetch( conversionInsightsEndpoint );
+
+		const { rerender } = renderInView( GOAL_TYPES.LEAD, 'contact-form' );
+
+		rerender(
+			<InsightNotice goalType={ GOAL_TYPES.LEAD } tabID="newsletter" />
+		);
+		rerender(
+			<InsightNotice goalType={ GOAL_TYPES.LEAD } tabID="contact-form" />
+		);
+
+		expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+		expect( mockTrackEvent ).toHaveBeenCalledWith(
+			'mainDashboard_site-goals-insight',
+			'insight_unavailable',
+			'lead:no_insight'
+		);
+	} );
+
+	it( 'should send no second insight_unavailable when the notice renders again in the same page load', () => {
+		receiveNoInsight( GOAL_TYPES.LEAD, '' );
+
+		const { unmount } = renderInView( GOAL_TYPES.LEAD, '' );
+
+		unmount();
+		renderInView( GOAL_TYPES.LEAD, '' );
+
+		expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+		expect( mockTrackEvent ).toHaveBeenCalledWith(
+			'mainDashboard_site-goals-insight',
+			'insight_unavailable',
+			'lead:no_insight'
+		);
+	} );
+
+	it( 'should label both events of the Online store widget with ecommerce', () => {
+		provideBreakdownOutOfPartialData( GOAL_TYPES.ECOMMERCE );
+		receiveNoInsight( GOAL_TYPES.ECOMMERCE, 'woocommerce' );
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.receiveConversionInsight( conversionInsight, {
+				goalType: GOAL_TYPES.ECOMMERCE,
+				tabID: 'easy-digital-downloads',
+				endDate: '2026-11-24',
+			} );
+
+		const { container, rerender } = renderInView(
+			GOAL_TYPES.ECOMMERCE,
+			'woocommerce'
+		);
+
+		rerender(
+			<InsightNotice
+				goalType={ GOAL_TYPES.ECOMMERCE }
+				tabID="easy-digital-downloads"
+			/>
+		);
+		bringNoticeIntoView( container );
+
+		expect( mockTrackEvent ).toHaveBeenCalledTimes( 2 );
+		expect( mockTrackEvent ).toHaveBeenNthCalledWith(
+			1,
+			'mainDashboard_site-goals-insight',
+			'insight_unavailable',
+			'ecommerce:no_insight'
+		);
+		expect( mockTrackEvent ).toHaveBeenNthCalledWith(
+			2,
+			'mainDashboard_site-goals-insight',
+			'view_notification',
+			'ecommerce:GROWTH_VOL_UP_CR_UP_NOT_SEASONAL'
+		);
+	} );
+
+	it( 'should start the category of both events with mainDashboardViewOnly on the view-only dashboard', () => {
+		provideBreakdownOutOfPartialData( GOAL_TYPES.LEAD );
+		receiveNoInsight( GOAL_TYPES.LEAD, 'contact-form' );
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.receiveConversionInsight( conversionInsight, {
+				goalType: GOAL_TYPES.LEAD,
+				tabID: 'newsletter',
+				endDate: '2026-11-24',
+			} );
+
+		const { container, rerender } = renderInView(
+			GOAL_TYPES.LEAD,
+			'contact-form',
+			VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY
+		);
+
+		rerender(
+			<InsightNotice goalType={ GOAL_TYPES.LEAD } tabID="newsletter" />
+		);
+		bringNoticeIntoView( container );
+
+		expect( mockTrackEvent ).toHaveBeenCalledTimes( 2 );
+		expect( mockTrackEvent ).toHaveBeenNthCalledWith(
+			1,
+			'mainDashboardViewOnly_site-goals-insight',
+			'insight_unavailable',
+			'lead:no_insight'
+		);
+		expect( mockTrackEvent ).toHaveBeenNthCalledWith(
+			2,
+			'mainDashboardViewOnly_site-goals-insight',
+			'view_notification',
+			'lead:GROWTH_VOL_UP_CR_UP_NOT_SEASONAL'
+		);
+	} );
+
+	it( 'should send view_notification with lead:GROWTH_VOL_UP_CR_UP_NOT_SEASONAL once the notice comes into view, and not before', () => {
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.receiveConversionInsight( conversionInsight, {
+				goalType: GOAL_TYPES.LEAD,
+				tabID: '',
+				endDate: '2026-11-24',
+			} );
+
+		const { container } = render(
+			<InsightNotice goalType={ GOAL_TYPES.LEAD } tabID="" />,
+			{ registry, viewContext: VIEW_CONTEXT_MAIN_DASHBOARD }
+		);
+
+		expect( mockTrackEvent ).not.toHaveBeenCalled();
+
+		bringNoticeIntoView( container );
+
+		expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+		expect( mockTrackEvent ).toHaveBeenCalledWith(
+			'mainDashboard_site-goals-insight',
+			'view_notification',
+			'lead:GROWTH_VOL_UP_CR_UP_NOT_SEASONAL'
+		);
+	} );
+
+	it( 'should send view_notification only once the notice comes into view, when the live region came into view while the insight loaded', () => {
+		freezeFetch( conversionInsightsEndpoint );
+
+		const { container } = renderInView( GOAL_TYPES.LEAD, '' );
+
+		act( () => {
+			registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.receiveConversionInsight( conversionInsight, {
+					goalType: GOAL_TYPES.LEAD,
+					tabID: '',
+					endDate: '2026-11-24',
+				} );
+		} );
+
+		expect( mockTrackEvent ).not.toHaveBeenCalled();
+
+		bringNoticeIntoView( container );
+
+		expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+		expect( mockTrackEvent ).toHaveBeenCalledWith(
+			'mainDashboard_site-goals-insight',
+			'view_notification',
+			'lead:GROWTH_VOL_UP_CR_UP_NOT_SEASONAL'
+		);
+	} );
+
+	it( 'should send view_notification for a second tab with the same scenario', () => {
+		receiveTabInsights();
+
+		const { container, rerender } = render(
+			<InsightNotice goalType={ GOAL_TYPES.LEAD } tabID="contact-form" />,
+			{ registry, viewContext: VIEW_CONTEXT_MAIN_DASHBOARD }
+		);
+
+		bringNoticeIntoView( container );
+
+		rerender(
+			<InsightNotice goalType={ GOAL_TYPES.LEAD } tabID="newsletter" />
+		);
+
+		bringNoticeIntoView( container );
+
+		expect( mockTrackEvent ).toHaveBeenCalledTimes( 2 );
+		expect( mockTrackEvent ).toHaveBeenNthCalledWith(
+			2,
+			'mainDashboard_site-goals-insight',
+			'view_notification',
+			'lead:GROWTH_VOL_UP_CR_UP_NOT_SEASONAL'
+		);
+	} );
+
+	it( 'should send view_notification with the scenario of each tab’s own insight', () => {
+		provideBreakdownOutOfPartialData( GOAL_TYPES.LEAD );
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.receiveConversionInsight( conversionInsight, {
+				goalType: GOAL_TYPES.LEAD,
+				tabID: 'contact-form',
+				endDate: '2026-11-24',
+			} );
+		registry.dispatch( MODULES_ANALYTICS_4 ).receiveConversionInsight(
+			{
+				...conversionInsight,
+				interactionID: '01M7Q3WVB3D4G1X62C99R321FA',
+				scenario: 'DECLINE_VOL_DOWN_CR_FLAT',
+			},
+			{
+				goalType: GOAL_TYPES.LEAD,
+				tabID: 'newsletter',
+				endDate: '2026-11-24',
+			}
+		);
+
+		const { container, rerender } = render(
+			<InsightNotice goalType={ GOAL_TYPES.LEAD } tabID="contact-form" />,
+			{ registry, viewContext: VIEW_CONTEXT_MAIN_DASHBOARD }
+		);
+
+		bringNoticeIntoView( container );
+
+		rerender(
+			<InsightNotice goalType={ GOAL_TYPES.LEAD } tabID="newsletter" />
+		);
+
+		bringNoticeIntoView( container );
+
+		expect( mockTrackEvent ).toHaveBeenCalledTimes( 2 );
+		expect( mockTrackEvent ).toHaveBeenCalledWith(
+			'mainDashboard_site-goals-insight',
+			'view_notification',
+			'lead:GROWTH_VOL_UP_CR_UP_NOT_SEASONAL'
+		);
+		expect( mockTrackEvent ).toHaveBeenCalledWith(
+			'mainDashboard_site-goals-insight',
+			'view_notification',
+			'lead:DECLINE_VOL_DOWN_CR_FLAT'
+		);
+	} );
+
+	it( 'should send no second view_notification when the notice renders again in the same page load', () => {
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.receiveConversionInsight( conversionInsight, {
+				goalType: GOAL_TYPES.LEAD,
+				tabID: '',
+				endDate: '2026-11-24',
+			} );
+
+		const { container, unmount } = render(
+			<InsightNotice goalType={ GOAL_TYPES.LEAD } tabID="" />,
+			{ registry, viewContext: VIEW_CONTEXT_MAIN_DASHBOARD }
+		);
+
+		bringNoticeIntoView( container );
+		unmount();
+
+		const { container: containerAgain } = render(
+			<InsightNotice goalType={ GOAL_TYPES.LEAD } tabID="" />,
+			{ registry, viewContext: VIEW_CONTEXT_MAIN_DASHBOARD }
+		);
+
+		bringNoticeIntoView( containerAgain );
+
+		expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+		expect( mockTrackEvent ).toHaveBeenCalledWith(
+			'mainDashboard_site-goals-insight',
+			'view_notification',
+			'lead:GROWTH_VOL_UP_CR_UP_NOT_SEASONAL'
+		);
 	} );
 } );

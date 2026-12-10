@@ -83,6 +83,10 @@ Watch in particular for:
 - PHP language features newer than 7.4 — e.g. enums, `match`, named arguments, constructor property promotion, nullsafe `?->`, or 8.0+ standard-library functions (`str_contains`, `str_starts_with`, etc.).
 - WordPress functions, hooks, classes, or arguments introduced after 5.2 used without a `function_exists()`/`method_exists()` guard, a version check, or a bundled polyfill.
 - JavaScript or browser APIs that fall outside the project's supported targets without the appropriate polyfill or transpilation.
+- REST schema keywords, judged per keyword rather than per schema:
+  - On 5.2, `rest_validate_value_from_schema()` checks only these keywords, in nested properties too. They are `type` (a single type other than `null`), `enum`, `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`, `items`, `properties`, `additionalProperties: false`, and `format` set to `date-time`, `email` or `ip`.
+  - Flag every other keyword, `type` value or `format` value as not enforced, because 5.2 skips it with no error. Those include a list of types such as `[ 'string', 'null' ]`, and `required` inside an object.
+  - `'required' => true` on a top-level route argument is fine, because `WP_REST_Request::has_valid_params()` checks it.
 
 Automated tooling (e.g. PHPCS compatibility checks) covers some of this but does not catch everything, so call out version-range risks even when CI is green — especially indirect cases like a newer function reached through a wrapper or passed as a callback.
 

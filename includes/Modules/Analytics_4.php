@@ -114,6 +114,7 @@ use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Event_Collector;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Measurement_Protocol_Client;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Measurement_Protocol_Secret;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Measurement_Protocol_Settings;
+use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\Server_Events_Providers;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Server_Events_Guard;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Sync_Measurement_Protocol_Secret;
 use Google\Site_Kit\Modules\Analytics_4\Plain_Permalink_Top_Posts;
@@ -318,6 +319,15 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	protected $event_collector;
 
 	/**
+	 * Server_Events_Providers instance, or null while the `serverSideEvents` feature flag is off.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @var Server_Events_Providers|null
+	 */
+	protected $server_events_providers;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.113.0
@@ -363,6 +373,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	 * @since 1.190.0 The `googlesitekit_proxy_setup_mode` callback no longer overrides a mode that is already set.
 	 * @since 1.193.0 Registers the Measurement Protocol secret setting, which the settings change callback deletes when the property, web data stream or measurement ID changes.
 	 * @since 1.194.0 Registers `Server_Events_Guard` and the daily check of the Measurement Protocol secret with the `serverSideEvents` feature flag on, and hooks `Event_Collector::flush()` to `shutdown`.
+	 * @since n.e.x.t Registers `Server_Events_Guard`, the server-side event providers, and the daily check of the Measurement Protocol secret with the `serverSideEvents` feature flag on, and hooks `Event_Collector::flush()` to `shutdown`.
 	 */
 	public function register() {
 		$this->register_scopes_hook();
@@ -433,6 +444,9 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 			);
 			// `flush()` can finish the visitor's response, so it runs last: after core ends the output buffers at priority 1, and after other callbacks that print at the end of the page.
 			add_action( 'shutdown', array( $this->event_collector, 'flush' ), PHP_INT_MAX );
+
+			$this->server_events_providers = new Server_Events_Providers( $this->context );
+			$this->server_events_providers->register( $this->event_collector );
 		}
 
 		( new Advanced_Tracking( $this->context ) )->register();
@@ -806,6 +820,17 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	}
 
 	/**
+	 * Gets the Server_Events_Providers instance.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return Server_Events_Providers|null Server_Events_Providers instance, or null while the `serverSideEvents` feature flag is off.
+	 */
+	public function get_server_events_providers() {
+		return $this->server_events_providers;
+	}
+
+	/**
 	 * Checks whether the AdSense module is connected.
 	 *
 	 * @since 1.121.0
@@ -826,6 +851,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	 * Gets an array of debug field definitions.
 	 *
 	 * @since 1.30.0
+	 * @since n.e.x.t Adds the Measurement Protocol secret and server event provider fields with the `serverSideEvents` feature flag on.
 	 *
 	 * @return array
 	 */
@@ -941,6 +967,31 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 				: join( ', ', $active_widget_slugs ),
 		);
 
+		if ( Feature_Flags::enabled( 'serverSideEvents' ) ) {
+			$secret_status        = $this->measurement_protocol_secret->get_status();
+			$secret_status_labels = array(
+				'set'          => __( 'Set', 'google-site-kit' ),
+				'other-stream' => __( 'Set for a different property or web data stream', 'google-site-kit' ),
+				'not-set'      => __( 'Not set', 'google-site-kit' ),
+			);
+
+			$debug_fields['analytics_4_measurement_protocol_secret'] = array(
+				'label' => __( 'Analytics: Measurement Protocol secret', 'google-site-kit' ),
+				'value' => $secret_status_labels[ $secret_status ],
+				'debug' => $secret_status,
+			);
+
+			$provider_event_names = array();
+			foreach ( $this->server_events_providers->get_active_providers() as $slug => $provider ) {
+				$provider_event_names[ $slug ] = $provider->get_debug_data();
+			}
+
+			$debug_fields['analytics_4_server_event_providers'] = array(
+				'label' => __( 'Analytics: Server event providers', 'google-site-kit' ),
+				'value' => $provider_event_names,
+			);
+		}
+
 		return $debug_fields;
 	}
 
@@ -948,13 +999,14 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	 * Gets an array of internal feature metrics.
 	 *
 	 * @since 1.163.0
+	 * @since n.e.x.t Adds the Measurement Protocol secret and server event provider metrics with the `serverSideEvents` feature flag on.
 	 *
 	 * @return array
 	 */
 	public function get_feature_metrics() {
 		$settings = $this->get_settings()->get();
 
-		return array(
+		$feature_metrics = array(
 			'audseg_setup_completed'              => (bool) $this->audience_settings->get()['audienceSegmentationSetupCompletedBy'],
 			'audseg_audience_count'               => count( $this->audience_settings->get()['availableAudiences'] ?? array() ),
 			'analytics_adsense_linked'            => $this->is_adsense_connected() && $settings['adSenseLinked'],
@@ -962,6 +1014,14 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 			'site_goals_widgets'                  => $this->site_goals_site_settings->get()['activeWidgets'] ?? array(),
 			'custom_dimensions'                   => $settings['availableCustomDimensions'] ?: array(),
 		);
+
+		if ( Feature_Flags::enabled( 'serverSideEvents' ) ) {
+			$feature_metrics['mp_secret_configured']    = 'set' === $this->measurement_protocol_secret->get_status();
+			$feature_metrics['mp_secret_source']        = $this->measurement_protocol_secret->get_source();
+			$feature_metrics['server_events_providers'] = array_keys( $this->server_events_providers->get_active_providers() );
+		}
+
+		return $feature_metrics;
 	}
 
 	/**
@@ -1920,6 +1980,28 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	 */
 	public function get_tag_matchers() {
 		return new Tag_Matchers();
+	}
+
+	/**
+	 * Gets the tag IDs that the module's elements can have in their tag ID attribute.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return string[] The measurement ID, which the AMP tag uses.
+	 */
+	protected function get_tag_attribute_ids() {
+		return array( $this->get_measurement_id() );
+	}
+
+	/**
+	 * Gets the tag IDs that the module adds to Site Kit's Google tag.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return string[] The Google tag ID, or the measurement ID where that is empty.
+	 */
+	protected function get_google_tag_ids() {
+		return array( $this->get_tag_id() );
 	}
 
 	/**

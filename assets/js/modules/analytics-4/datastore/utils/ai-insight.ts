@@ -390,11 +390,12 @@ export function getRetryAfterDelay(
  * Gets the status of a failed request.
  *
  * @since 1.193.0
+ * @since n.e.x.t Exported.
  *
  * @param {Object} error The error of the request.
  * @return {(number|undefined)} The status, or `undefined` when the error has none, as a network error doesn't.
  */
-function getErrorStatus( error: ErrorObject ): number | undefined {
+export function getErrorStatus( error: ErrorObject ): number | undefined {
 	const status = error.data?.status;
 
 	return typeof status === 'number' ? status : undefined;

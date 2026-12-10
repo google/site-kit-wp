@@ -59,6 +59,7 @@ import {
 import ObservedStep from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ObservedStep';
 import PublisherCenterLink from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/PublisherCenterLink';
 import { SetupStep } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/types';
+import ViewOnSiteCTA from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ViewOnSiteCTA';
 import {
 	EXPRESS_SETUP_CTAS,
 	EXPRESS_SETUP_STEPS,
@@ -66,7 +67,6 @@ import {
 import { FEATURE_SLUG_NEWSLETTER_SIGNUP } from '@/js/modules/reader-revenue-manager/feature-discovery/constants';
 import StepSetupCompleteNewsletterSignup from './StepSetupCompleteNewsletterSignup';
 import { signupFormStep } from './StepSignupForm';
-import ViewOnSiteCTANewsletterSignup from './ViewOnSiteCTANewsletterSignup';
 
 const STEPS: SetupStep[] = [
 	publicationSetupStep,
@@ -202,7 +202,7 @@ const SetupCTANewsletterSignup: FC = () => {
 				'Your newsletter signup form is ready!',
 				'google-site-kit'
 			),
-			secondaryCTA: <ViewOnSiteCTANewsletterSignup />,
+			secondaryCTA: <ViewOnSiteCTA />,
 			children: <StepSetupCompleteNewsletterSignup />,
 		},
 	};
