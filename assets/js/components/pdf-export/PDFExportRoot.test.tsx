@@ -50,11 +50,37 @@ describe( 'PDFExportRoot', () => {
 	let registry: ReturnType< typeof createTestRegistry >;
 
 	beforeEach( () => {
-		// Jest keeps the orchestrator's mock once its factory returns. The
-		// reset makes each test's `import()` call the factory again.
+		// Jest keeps the orchestrator's mock once its factory returns, so the
+		// module reset makes each test's `import()` call the factory again.
+		// The mock reset drops the calls and once-values a test leaves.
 		jest.resetModules();
+		mockLoadPDFExportOrchestrator.mockReset();
 		registry = createTestRegistry();
 	} );
+
+	/**
+	 * Starts an export, and unmounts the root before the `import()` of the
+	 * orchestrator finishes.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return {Promise} Resolves once that `import()` calls the mock's factory.
+	 */
+	async function unmountWhileTheOrchestratorLoads() {
+		const { unmount, waitForRegistry } = render( <PDFExportRoot />, {
+			registry,
+		} );
+		await waitForRegistry();
+
+		act( () => {
+			registry.dispatch( CORE_PDF ).startExporting();
+		} );
+		unmount();
+
+		await waitFor( () =>
+			expect( mockLoadPDFExportOrchestrator ).toHaveBeenCalledTimes( 1 )
+		);
+	}
 
 	it( 'should send the survey trigger for a user who downloaded a PDF report', async () => {
 		setupSurveyTriggerTest( registry, [
@@ -154,5 +180,31 @@ describe( 'PDFExportRoot', () => {
 		expect(
 			queryByRole( 'button', { name: 'Finish the export' } )
 		).not.toBeInTheDocument();
+	} );
+
+	it( 'should leave the export as it is when the PDF report code fails to load after the root unmounts', async () => {
+		setupSurveyTriggerTest( registry );
+		mockLoadPDFExportOrchestrator.mockImplementationOnce( () => {
+			throw new Error( 'Loading chunk 397 failed.' );
+		} );
+
+		await unmountWhileTheOrchestratorLoads();
+
+		expect( registry.select( CORE_PDF ).getStatus() ).toBe( 'idle' );
+		expect( registry.select( CORE_PDF ).isExporting() ).toBe( true );
+	} );
+
+	it( 'should not set state when the PDF report code loads after the root unmounts', async () => {
+		setupSurveyTriggerTest( registry );
+		mockLoadPDFExportOrchestrator.mockReturnValueOnce( {
+			__esModule: true,
+			default: () => null,
+		} );
+
+		await unmountWhileTheOrchestratorLoads();
+
+		// Fails if the root sets its state after it unmounts. React logs such
+		// a call as an error.
+		expect( console ).not.toHaveErrored();
 	} );
 } );

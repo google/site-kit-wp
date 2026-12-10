@@ -55,8 +55,10 @@ const PDFExportRoot: FC = () => {
 	// for every later export.
 	useEffect( () => {
 		if ( ! isExporting ) {
-			return;
+			return undefined;
 		}
+
+		let ignore = false;
 
 		async function loadPDFExportOrchestrator() {
 			try {
@@ -65,16 +67,26 @@ const PDFExportRoot: FC = () => {
 					'./PDFExportOrchestrator'
 				);
 
-				// React calls a function passed to a state setter, so an arrow
-				// function returns the component.
-				setPDFExportOrchestrator( () => orchestratorModule.default );
+				if ( ! ignore ) {
+					// React calls a function passed to a state setter, so an arrow
+					// function returns the component.
+					setPDFExportOrchestrator(
+						() => orchestratorModule.default
+					);
+				}
 			} catch {
-				setStatus( 'error' );
-				finishExporting();
+				if ( ! ignore ) {
+					setStatus( 'error' );
+					finishExporting();
+				}
 			}
 		}
 
 		loadPDFExportOrchestrator();
+
+		return () => {
+			ignore = true;
+		};
 	}, [ isExporting, setStatus, finishExporting ] );
 
 	// Re-opens the side sheet panel (the same panel toggled by the dashboard
