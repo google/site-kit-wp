@@ -65,7 +65,7 @@ export type TrafficOverviewKeyFactorsPDFProps = Pick<
  * As on the dashboard, a section with nothing under its heading, where a lone
  * card with nothing under its title was left out, isn't printed.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object}        props                  Component props.
  * @param {number}        props.daysInRange      The number of days in the date range, which the heading names.

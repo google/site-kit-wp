@@ -186,7 +186,7 @@ export const INSUFFICIENT_PERMISSIONS_ERROR: ErrorObject = {
  * The key factor cards of the design. The first card's visits changed more
  * than in the design.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 export const KEY_FACTORS: BenchmarkingKeyFactor[] = [
 	{
@@ -471,7 +471,7 @@ export function createBreakdownReport(
  * Builds the values of a breakdown column of the Typical Traffic Overview
  * panel from label and visits pairs, in the order given.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Array<Array>} pairs `[ label, visits ]` pairs.
  * @return {Array<Object>} The column's values.
@@ -487,7 +487,7 @@ export function createBreakdownValues(
  * by the column's `id`, each as `[ label, visits ]` pairs ordered by visits, most
  * first. The device names are lowercase, the way GA4 writes them.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 export const TRAFFIC_BREAKDOWN_PAIRS: Record<
 	string,
@@ -516,7 +516,7 @@ export const TRAFFIC_BREAKDOWN_PAIRS: Record<
  * Gets the selected date range as the typical traffic view reads it, ending on
  * the day before the reference date, the last full day.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} registry The registry with the selected date range.
  * @return {Object} The range's dates, the number of its days, and the last day a range can end on.
@@ -533,7 +533,7 @@ export function getTypicalTrafficDateRange(
  * breakdown, over the selected date range as the typical traffic view reads
  * it, ending on the last full day, and for the current entity URL.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} registry The registry with the selected date range and the entity URL.
  * @return {Object} The arguments of each report, keyed by the column's `id`.
@@ -566,7 +566,7 @@ export function getTypicalTrafficBreakdownReportArgs(
  * traffic view reads it and for the current entity URL, so the breakdown
  * renders without sending a request for them.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} registry        The registry with the selected date range and the entity URL.
  * @param {Object} [pairsByColumn] Optional. The `[ label, visits ]` pairs of each column, keyed by the column's `id`. A column left out gets no report. Default `TRAFFIC_BREAKDOWN_PAIRS`.
@@ -596,7 +596,7 @@ export function provideTypicalTrafficBreakdownReports(
  * the typical traffic view reads it, against the range before it, and for the
  * current entity URL.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} registry The registry with the selected date range and the entity URL.
  * @return {Object} The daily visits report's arguments.
@@ -626,7 +626,7 @@ export function getTypicalTrafficDailyVisitsReportArgs(
  * over the selected range, then over the range before it. By default, they
  * are the design's.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object}        registry      The registry with the selected date range and the entity URL.
  * @param {Array.<Array>} [days]        Optional. Each day of the selected range as `[ YYYYMMDD, visits ]`. Default is the visits the design plots on each day.
@@ -1064,7 +1064,7 @@ export function provideRecentActivitySurveyState(
  * the average of the seven days centered on it, and at least 5 visits either
  * way, so the band follows the line.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Array.<Object>} dailyTraffic The visits on each day, oldest first.
  * @return {Array.<Object>} The same days, each with the bounds of its typical range.
@@ -1092,7 +1092,7 @@ export function addTypicalTrafficRange(
  * total visits, its visits and typical range on each day of the date range,
  * its key factor cards, and its published posts.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string} startDate The first day of the date range, as `YYYY-MM-DD`.
  * @param {string} endDate   The last day of the date range, as `YYYY-MM-DD`.
@@ -1149,7 +1149,7 @@ export function createBenchmarkingResponse(
  * traffic view reads it, so the Traffic overview panel renders it without a
  * request.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} registry   The registry with the selected date range.
  * @param {Object} [response] Optional. The decoded response to store. Default is the response `createBenchmarkingResponse()` builds for the range.
@@ -1179,7 +1179,7 @@ export const benchmarkingInsightFeedbackEndpoint = new RegExp(
  * and answers the general feedback endpoint and the endpoint of a vote on the
  * traffic insight with success.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} registry The registry to set up.
  * @return {void}

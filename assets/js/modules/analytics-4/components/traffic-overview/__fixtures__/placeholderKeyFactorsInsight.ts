@@ -24,7 +24,7 @@
  * The generated text comes from the insight service in the site's language,
  * so this placeholder is not a translated string.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 export const PLACEHOLDER_KEY_FACTORS_INSIGHT =
 	'Referral traffic from **substack.com** is up most. Visits to **“Ice cream is good for your health”** are also up, mainly from the Search query **“healthy ice cream types”**';

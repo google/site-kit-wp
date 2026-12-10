@@ -45,7 +45,7 @@ class Create_AI_Insight_FeedbackTest extends TestCase {
 	/**
 	 * Sends a vote to a feedback datapoint.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array  $data      Optional. Fields that replace or add to those of a positive vote without reasons. Default empty array.
 	 * @param string $datapoint Optional. The datapoint to send the vote to. Default `conversion-insights-feedback`.

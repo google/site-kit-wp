@@ -31,7 +31,7 @@ import { ReactNode } from 'react';
  * the chart received.
  *
  * @since 1.192.0
- * @since n.e.x.t Renders the chart's children.
+ * @since 1.194.0 Renders the chart's children.
  *
  * @return {Object} The `GoogleChart` module, with a `jest.fn()` as its default export.
  */

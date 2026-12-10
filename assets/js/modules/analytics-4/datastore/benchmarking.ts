@@ -110,7 +110,7 @@ interface ResolveInsightPayload {
  * still update. A date range that ends before them has figures that no longer
  * change.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 const BENCHMARKING_DATA_SETTLING_DAYS = 3;
 
@@ -151,7 +151,7 @@ function validateBenchmarkingDataParams( {
  * other report. The figures of a date range that ends before them no longer
  * change, so its response is kept for a day.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string} endDate       The last day of the date range, as `YYYY-MM-DD`.
  * @param {string} referenceDate Today, as `YYYY-MM-DD`.
@@ -181,7 +181,7 @@ export function getBenchmarkingDataCacheTTL(
  * wrote to, so the entry has a group of its own rather than one that starts
  * with `benchmarking-insight`.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string} payload The signed request of the insight, as the benchmarking response has it.
  * @return {string} The key.
@@ -242,7 +242,8 @@ const INVALID_INSIGHT_RESPONSE_ERROR_CODE =
  * (`RATE_LIMITED` or `DAILY_CAP`) isn't kept here either: it holds back the
  * requests for every insight, for as long as `getQuotaHoldLifetime()` says.
  *
- * @since n.e.x.t
+ * @since 1.194.0
+ * @since n.e.x.t Doesn't keep an `INTERNAL` failure that didn't come from the service.
  *
  * @param {Object} error The error of the request.
  * @return {(number|undefined)} The time to keep the failure, in seconds, or `undefined` when it isn't kept.
@@ -428,7 +429,7 @@ interface BenchmarkingInsightFeedbackResult {
  * Throws an error when a vote on the benchmarking insight is missing a field
  * the `benchmarking-insight-feedback` datapoint requires.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} feedback The vote to validate.
  * @return {void}
@@ -492,7 +493,7 @@ const baseActions = {
 	 * `clearBenchmarkingInsight()`.
 	 *
 	 * @since 1.190.0
-	 * @since n.e.x.t Deletes the generated insight of the date range too.
+	 * @since 1.194.0 Deletes the generated insight of the date range too.
 	 *
 	 * @param {string} startDate The first day of the date range, as `YYYY-MM-DD`.
 	 * @param {string} endDate   The last day of the date range, as `YYYY-MM-DD`.
@@ -545,7 +546,7 @@ const baseActions = {
 	 * Stores the generated insight of the benchmarking response for a date
 	 * range.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {(Object|null)} insight          The insight, or null when there is none to show.
 	 * @param {Object}        params           The date range.
@@ -582,7 +583,7 @@ const baseActions = {
 	 * has that response. `clearBenchmarkingData()` calls this action before it
 	 * deletes the response.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {string} startDate The first day of the date range, as `YYYY-MM-DD`.
 	 * @param {string} endDate   The last day of the date range, as `YYYY-MM-DD`.
@@ -643,7 +644,7 @@ const baseActions = {
 	 *
 	 * Nothing is stored after the vote, so each page load starts with no vote.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {Object}   feedback               The vote.
 	 * @param {string}   feedback.interactionID The ID of the generation that wrote the insight.
@@ -906,7 +907,7 @@ const baseSelectors = {
 	 * stopped it with
 	 * `getErrorForSelector( 'getBenchmarkingInsight', [ startDate, endDate ] )`.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {Object} state     The data store's state.
 	 * @param {string} startDate The first day of the date range, as `YYYY-MM-DD`.

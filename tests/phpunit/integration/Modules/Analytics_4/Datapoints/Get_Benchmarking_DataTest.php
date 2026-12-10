@@ -248,7 +248,7 @@ class Get_Benchmarking_DataTest extends TestCase {
 	 *
 	 * The visit totals of the two periods stay 200 and 400.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	private function provide_traffic_from_the_first_day_of_the_compare_period() {
 		$this->report_rows['date'] = array(

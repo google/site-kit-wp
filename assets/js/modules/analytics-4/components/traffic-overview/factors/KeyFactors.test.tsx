@@ -138,7 +138,7 @@ const STEADY_KEY_FACTORS: BenchmarkingKeyFactor[] = [
  * the thumbs of the cards and of the insight need to send a vote, and
  * `2025-02-05` as today.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} [props]       Optional. The props to render the section with in place of the defaults.
  * @param {string} [viewContext] Optional. The view context to render the section in.
@@ -168,7 +168,7 @@ function renderKeyFactors(
  * Reads the attributes of a card: the title of each, then its value and change,
  * then what its change is a share of, when it says.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Element} card The card's element.
  * @return {Array} One list of texts per attribute, in order.
@@ -1811,7 +1811,7 @@ describe( 'KeyFactors page links', () => {
 	 * rows, and the section leaves out a lone card with nothing under its
 	 * title.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {Array} keyFactors The cards.
 	 * @return {Object} The render result.

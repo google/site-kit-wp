@@ -217,7 +217,8 @@ class Response_BuilderTest extends TestCase {
 	 * only the rows of those paths, as Analytics returns them.
 	 *
 	 * @since 1.190.0
-	 * @since n.e.x.t Keys the rows by every dimension of the report, and keeps only the rows of the page paths a report is filtered on.
+	 * @since 1.194.0 Keys the rows by every dimension of the report.
+	 * @since n.e.x.t Keeps only the rows of the page paths a report is filtered on.
 	 *
 	 * @param array $report_request The report request, as the batch call sent it.
 	 * @return array The report, in the shape Analytics returns it.
@@ -394,7 +395,7 @@ class Response_BuilderTest extends TestCase {
 	 * Gets the dimensions of the five reports of the first batch call: the daily
 	 * series and the four channel breakdowns.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return array List of reports, each a list of dimension names.
 	 */
@@ -412,7 +413,7 @@ class Response_BuilderTest extends TestCase {
 	 * Builds the response, and gets the rows the Analytics reports gave the
 	 * `googlesitekit_benchmarking_contextual_data` filter.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return array The rows, keyed by contextual data key.
 	 */
@@ -442,7 +443,7 @@ class Response_BuilderTest extends TestCase {
 	 * one breakdown do.
 	 *
 	 * @since 1.190.0
-	 * @since n.e.x.t Returns the rows of the four channel breakdowns in place of the channel, device, visitor mix, referrer and category reports.
+	 * @since 1.194.0 Returns the rows of the four channel breakdowns in place of the channel, device, visitor mix, referrer and category reports.
 	 */
 	private function provide_reports_for_every_dimension() {
 		$this->custom_dimensions_data_available->set_data_available( 'googlesitekit_post_date' );
@@ -510,7 +511,7 @@ class Response_BuilderTest extends TestCase {
 	 * `Direct` gains 80, all from returning visitors. The content report has
 	 * the post only when the property has the post date dimension.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	private function provide_key_factor_reports() {
 		$pages = array(
@@ -545,7 +546,7 @@ class Response_BuilderTest extends TestCase {
 	 * The site has 700 visits in each period, and no channel moved by more than
 	 * two visits, so no channel changed notably.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	private function provide_steady_reports() {
 		$this->report_rows = array(
@@ -567,7 +568,7 @@ class Response_BuilderTest extends TestCase {
 	 * Gets a day for each date from one day to another, with its visits, in the
 	 * shape of the daily report's rows.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string   $first_date The first day, as `YYYY-MM-DD`.
 	 * @param string   $last_date  The last day, as `YYYY-MM-DD`.
@@ -591,7 +592,7 @@ class Response_BuilderTest extends TestCase {
 	/**
 	 * Gets the bounds of each day of `dailyTraffic`.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $daily_traffic The `dailyTraffic` rows.
 	 * @return array List of the bounds of each day, as `array( expectedMin, expectedMax )`.

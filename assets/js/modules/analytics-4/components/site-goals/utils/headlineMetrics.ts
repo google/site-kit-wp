@@ -77,7 +77,7 @@ export function buildPrimaryEventReportOptions(
  * A session counts once in this report, however many matching events it
  * holds, so a Key action rate built from it never goes above 100%.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object}          dates             The date range, including the compare dates.
  * @param {string|string[]} [primaryEvent]    The primary conversion event name, or names to match any of.
@@ -112,7 +112,7 @@ export function buildKeyActionSessionsReportOptions(
  * A single event name filters by equality; several event names are matched
  * with an `inListFilter`.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string|string[]} [primaryEvent]    The primary conversion event name, or names to match any of.
  * @param {Object}          [breakdownFilter] Optional dimension filter scoping the report to a breakdown tab.

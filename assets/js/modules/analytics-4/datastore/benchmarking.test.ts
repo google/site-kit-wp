@@ -64,7 +64,7 @@ import {
  * Reads an item that every tab of the login session shares, as the store keeps
  * the benchmarking response and the insight.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string} key The key of the item.
  * @return {Promise<Object>} The read, with `cacheHit` and `value`.
@@ -76,7 +76,7 @@ function getSharedItem( key: string ) {
 /**
  * Writes an item that every tab of the login session shares.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string} key         The key of the item.
  * @param {*}      value       The value.
@@ -1775,7 +1775,7 @@ describe( 'modules/analytics-4 benchmarking', () => {
 		/**
 		 * Gets the key of the insight's cache entry.
 		 *
-		 * @since n.e.x.t
+		 * @since 1.194.0
 		 *
 		 * @param {string} [entryPayload] Optional. The request the insight is written from. Default is the test's request.
 		 * @return {string} The key.
@@ -1792,7 +1792,7 @@ describe( 'modules/analytics-4 benchmarking', () => {
 		/**
 		 * Stores a benchmarking response with the insight's request.
 		 *
-		 * @since n.e.x.t
+		 * @since 1.194.0
 		 *
 		 * @param {Object} [targetRegistry] Optional. The registry to store it in. Default is the test's registry.
 		 * @param {string} [insightPayload] Optional. The request the insight is written from. Default is the test's request.
@@ -1816,7 +1816,7 @@ describe( 'modules/analytics-4 benchmarking', () => {
 		/**
 		 * Checks whether the resolution of the insight has finished.
 		 *
-		 * @since n.e.x.t
+		 * @since 1.194.0
 		 *
 		 * @param {Object} targetRegistry The registry to check.
 		 * @return {boolean} Whether it has finished.
@@ -1834,7 +1834,7 @@ describe( 'modules/analytics-4 benchmarking', () => {
 		 * Runs the timers, 100 milliseconds at a time, until the resolution of the
 		 * insight has finished.
 		 *
-		 * @since n.e.x.t
+		 * @since 1.194.0
 		 *
 		 * @param {Object} targetRegistry        The registry that resolves the insight.
 		 * @param {number} remainingMilliseconds The longest time to run the timers for.
@@ -1863,7 +1863,7 @@ describe( 'modules/analytics-4 benchmarking', () => {
 		 * Selects the insight, and runs the timers until its resolution has
 		 * finished.
 		 *
-		 * @since n.e.x.t
+		 * @since 1.194.0
 		 *
 		 * @param {Object} [targetRegistry] Optional. The registry that resolves the insight. Default is the test's registry.
 		 * @return {Promise<(Object|null)>} The insight, or null.
@@ -1889,7 +1889,7 @@ describe( 'modules/analytics-4 benchmarking', () => {
 		/**
 		 * Gets the error the resolution of the insight stopped with.
 		 *
-		 * @since n.e.x.t
+		 * @since 1.194.0
 		 *
 		 * @param {Object} [targetRegistry] Optional. The registry that resolved the insight. Default is the test's registry.
 		 * @return {(Object|undefined)} The error, if there is one.
@@ -1906,7 +1906,7 @@ describe( 'modules/analytics-4 benchmarking', () => {
 		/**
 		 * Builds the error response of a failed request.
 		 *
-		 * @since n.e.x.t
+		 * @since 1.194.0
 		 *
 		 * @param {number} status The status of the response.
 		 * @param {Object} [data] Optional. More data of the error, such as `reason` and `retryAfter`.

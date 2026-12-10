@@ -14,7 +14,7 @@ namespace Google\Site_Kit\Tests;
  * Fakes a WooCommerce `WC_Order` in US dollars, with `5.00` shipping, for a
  * test that formats an order with the WooCommerce plugin inactive.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @access private
  * @ignore
  */
@@ -23,7 +23,7 @@ class WC_Order_Fake {
 	/**
 	 * The order's product lines.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var WC_Order_Item_Product_Fake[]
 	 */
 	private $items;
@@ -31,7 +31,7 @@ class WC_Order_Fake {
 	/**
 	 * The codes of the coupons the order used.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var string[]
 	 */
 	private $coupon_codes;
@@ -39,7 +39,7 @@ class WC_Order_Fake {
 	/**
 	 * Whether the store entered its prices with tax when the order was placed.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var bool
 	 */
 	private $prices_include_tax;
@@ -47,7 +47,7 @@ class WC_Order_Fake {
 	/**
 	 * Constructor.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param WC_Order_Item_Product_Fake[] $items              The order's product lines.
 	 * @param string[]                     $coupon_codes       The codes of the coupons the order used.
@@ -62,7 +62,7 @@ class WC_Order_Fake {
 	/**
 	 * Gets the order ID.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return int The order ID.
 	 */
@@ -73,7 +73,7 @@ class WC_Order_Fake {
 	/**
 	 * Gets the order's currency.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return string The currency code.
 	 */
@@ -84,7 +84,7 @@ class WC_Order_Fake {
 	/**
 	 * Gets the order's tax, the sum of the tax on every line after coupons.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return float The tax.
 	 */
@@ -95,7 +95,7 @@ class WC_Order_Fake {
 	/**
 	 * Gets the order's shipping cost.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return string The shipping cost.
 	 */
@@ -107,7 +107,7 @@ class WC_Order_Fake {
 	 * Gets the amount the shopper paid: every line after coupons, with its tax,
 	 * plus shipping.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return float The order total.
 	 */
@@ -120,7 +120,7 @@ class WC_Order_Fake {
 	/**
 	 * Gets the order's product lines.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return WC_Order_Item_Product_Fake[] The product lines.
 	 */
@@ -131,7 +131,7 @@ class WC_Order_Fake {
 	/**
 	 * Gets the codes of the coupons the order used.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return string[] The coupon codes.
 	 */
@@ -142,7 +142,7 @@ class WC_Order_Fake {
 	/**
 	 * Gets whether the store entered its prices with tax when the order was placed.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return bool Whether prices include tax.
 	 */
@@ -154,7 +154,7 @@ class WC_Order_Fake {
 	 * Gets the price of one unit of a line before coupons, as WooCommerce
 	 * computes it when told not to round.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param WC_Order_Item_Product_Fake $item    The product line.
 	 * @param bool                       $inc_tax Whether to add the tax.
@@ -170,7 +170,7 @@ class WC_Order_Fake {
 	 * Gets the price of one unit of a line after coupons, as WooCommerce
 	 * computes it when told not to round.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param WC_Order_Item_Product_Fake $item    The product line.
 	 * @param bool                       $inc_tax Whether to add the tax.

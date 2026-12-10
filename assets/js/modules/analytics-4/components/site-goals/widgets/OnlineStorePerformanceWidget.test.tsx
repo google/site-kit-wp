@@ -125,7 +125,7 @@ describe( 'OnlineStorePerformanceWidget', () => {
 	 * Adds the Key action sessions report for every ecommerce event with no
 	 * breakdown filter, so no test leaves the Key action in its loading state.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return {void}
 	 */

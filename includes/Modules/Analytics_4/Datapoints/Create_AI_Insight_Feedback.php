@@ -32,7 +32,7 @@ use Google\Site_Kit\Core\REST_API\Exception\Missing_Required_Param_Exception;
  * The datapoint is not shareable, so a vote always runs with the current
  * user's own Google account, never with the module owner's.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @access private
  * @ignore
  */
@@ -43,21 +43,21 @@ class Create_AI_Insight_Feedback extends AI_Insight_Datapoint implements Schema_
 	 * service refuses a vote with a 400 or a 403. The datapoint answers any
 	 * other failure, such as a 429, with a 500.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const PASSED_ERROR_STATUSES = array( 400, 403 );
 
 	/**
 	 * The most reasons a vote can have.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MAX_REASONS = 5;
 
 	/**
 	 * The insight's name for the service, such as `conversion`.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var string
 	 */
 	private $feature;
@@ -66,7 +66,7 @@ class Create_AI_Insight_Feedback extends AI_Insight_Datapoint implements Schema_
 	 * The parts of the insight a vote can be about, or an empty list for an
 	 * insight without parts.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var string[]
 	 */
 	private $insight_parts;
@@ -74,7 +74,7 @@ class Create_AI_Insight_Feedback extends AI_Insight_Datapoint implements Schema_
 	/**
 	 * Constructor.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $definition Definition fields, with the `feature` that names the insight for the service and, for an insight with parts, its `insight_parts`.
 	 */
@@ -92,7 +92,7 @@ class Create_AI_Insight_Feedback extends AI_Insight_Datapoint implements Schema_
 	 * view-only user, and an administrator who hasn't connected Site Kit, are
 	 * refused before anything is sent.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return bool True if the current user has connected their own Google account, false otherwise.
 	 */
@@ -107,7 +107,7 @@ class Create_AI_Insight_Feedback extends AI_Insight_Datapoint implements Schema_
 	 * `scenario`, and no `maxItems` for `reasons`, because WordPress checks
 	 * those only from version 5.5. `create_request()` checks them instead.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return array Map of parameter names to their schemas.
 	 */
@@ -149,7 +149,7 @@ class Create_AI_Insight_Feedback extends AI_Insight_Datapoint implements Schema_
 	/**
 	 * Creates a request object.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param Data_Request $data_request Data request object.
 	 * @return callable Closure that sends the vote. It returns `success` as true, or an error.

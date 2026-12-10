@@ -23,7 +23,7 @@ namespace Google\Site_Kit\Modules\Analytics_4\Benchmarking;
  * A source or a campaign name that `Content_Screen` hides is left out, the
  * way the service leaves it out of the insight.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @access private
  * @ignore
  */
@@ -32,21 +32,21 @@ final class Source_Classifier {
 	/**
 	 * The kind of a source that names a site.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const REFERRING_SITE = 'REFERRING_SITE';
 
 	/**
 	 * The kind of a source shaped like a campaign name.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const CAMPAIGN = 'CAMPAIGN';
 
 	/**
 	 * The most characters a campaign name keeps.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MAX_CAMPAIGN_LENGTH = 100;
 
@@ -109,7 +109,7 @@ final class Source_Classifier {
 	/**
 	 * The search engines, by the names Analytics reports them as.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const SEARCH_ENGINE_NAMES = array( 'google', 'bing', 'yahoo', 'baidu', 'duckduckgo', 'ecosia', 'yandex', 'naver', 'seznam', 'qwant', 'startpage', 'ask', 'aol' );
 
@@ -117,7 +117,7 @@ final class Source_Classifier {
 	 * The search engines' own hosts, without `www.`. Their regional and
 	 * mobile hosts are matched by pattern in `is_search_engine()`.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const SEARCH_ENGINE_HOSTS = array( 'google.com', 'bing.com', 'yahoo.com', 'search.yahoo.com', 'baidu.com', 'm.baidu.com', 'duckduckgo.com', 'ecosia.org', 'naver.com', 'search.naver.com', 'm.search.naver.com', 'seznam.cz', 'search.seznam.cz', 'qwant.com', 'startpage.com', 'ask.com', 'aol.com' );
 
@@ -240,7 +240,7 @@ final class Source_Classifier {
 	 * sources it covers, matched on the source in lower case without `www.`.
 	 * The first family that matches names the source.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const CANONICAL_SOURCES = array(
 		'Google Search Console' => '/^wmx$/',
@@ -262,7 +262,8 @@ final class Source_Classifier {
 	/**
 	 * Classifies a session source.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
+	 * @since n.e.x.t Leaves out more placeholders and hosts, as the service does.
 	 *
 	 * @param string $source The value of `sessionSource`.
 	 * @return array|null The source, with `kind`, `REFERRING_SITE` or `CAMPAIGN`, and `title`, the name to show. Null when no card may name it.
@@ -318,7 +319,8 @@ final class Source_Classifier {
 	 * after it is named for readers, is left out too. A name of one word is
 	 * named for readers, and a name with spaces is kept as typed.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
+	 * @since n.e.x.t Leaves out more placeholders, such as `undefined`, and names campaigns as the service does.
 	 *
 	 * @param string $campaign The value of `sessionCampaignName`.
 	 * @return string The name to show, or an empty string.
@@ -342,7 +344,8 @@ final class Source_Classifier {
 	 * hyphens replaced with spaces, and a newsletter with a month and a year
 	 * among its words is named by them.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
+	 * @since n.e.x.t Names a newsletter by the month and the year among its words, as the service does.
 	 *
 	 * @param string $campaign The campaign name.
 	 * @return string The name for readers.
@@ -409,7 +412,7 @@ final class Source_Classifier {
 	/**
 	 * Tells whether a source is a search engine, whose visits belong to search.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $host The source in lower case, without `www.`.
 	 * @return bool True when it is.
@@ -442,7 +445,8 @@ final class Source_Classifier {
 	 * names one out of the cards the insight describes, so no card names one
 	 * here either.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
+	 * @since n.e.x.t Matches the hosts as the service does, on the source with its `www.`.
 	 *
 	 * @param string $name The source in lower case.
 	 * @return bool True when it is.
@@ -482,7 +486,7 @@ final class Source_Classifier {
 	 * name suffix, and has an underscore or a year between hyphens, such as
 	 * `spring_sale` or `sale-2025`.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $source The source.
 	 * @return bool True when it is.
@@ -508,7 +512,7 @@ final class Source_Classifier {
 	/**
 	 * Truncates a name to `MAX_CAMPAIGN_LENGTH` characters.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $name The name.
 	 * @return string The name, at most `MAX_CAMPAIGN_LENGTH` characters long.

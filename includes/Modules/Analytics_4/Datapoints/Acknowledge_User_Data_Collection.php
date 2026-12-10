@@ -26,7 +26,7 @@ use Google\Site_Kit_Dependencies\Google\Service\GoogleAnalyticsAdmin\GoogleAnaly
 /**
  * Class for the datapoint that records the user data collection acknowledgement of a property.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @access private
  * @ignore
  */
@@ -36,14 +36,14 @@ class Acknowledge_User_Data_Collection extends Datapoint implements Executable_D
 	 * Acknowledgement text that the Google Analytics Admin API requires word for word.
 	 * It is an API value that users never see, so it is not translated.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const ACKNOWLEDGEMENT = 'I acknowledge that I have the necessary privacy disclosures and rights from my end users for the collection and processing of their data, including the association of such data with the visitation information Google Analytics collects from my site and/or app property.';
 
 	/**
 	 * Analytics 4 settings instance.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var Settings
 	 */
 	private $settings;
@@ -51,7 +51,7 @@ class Acknowledge_User_Data_Collection extends Datapoint implements Executable_D
 	/**
 	 * Constructor.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $definition Definition fields.
 	 */
@@ -64,7 +64,7 @@ class Acknowledge_User_Data_Collection extends Datapoint implements Executable_D
 	/**
 	 * Creates a request object.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param Data_Request $data_request Data request object.
 	 * @return callable Closure that records the acknowledgement, and returns a WP_Error when Google refuses the request.
@@ -108,7 +108,7 @@ class Acknowledge_User_Data_Collection extends Datapoint implements Executable_D
 	/**
 	 * Parses a response.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param mixed        $response Request response.
 	 * @param Data_Request $data     Data request object.

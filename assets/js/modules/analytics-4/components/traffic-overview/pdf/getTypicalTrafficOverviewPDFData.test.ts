@@ -129,7 +129,7 @@ function setGoogle( value: unknown ) {
 /**
  * Builds the arguments of the five reports `getTypicalTrafficOverviewPDFData` reads.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} [dates] Optional. The date range. Default `DATES`.
  * @param {string} [url]   Optional. The current entity URL.
@@ -180,7 +180,7 @@ interface SeedReportsOptions
  * without a request. A report the options leave out has no rows, and one they
  * set to `null` stays out of the store.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} testRegistry    The registry to put the reports in.
  * @param {Object} [options]       Optional. The date range, the entity URL, and the reports to put in the store, keyed by report.
@@ -220,7 +220,7 @@ function seedReports(
  * have the shape of a breakdown report's: one dimension value and one metric
  * value.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Array<Array>} pairs `[ YYYYMMDD, visits ]` pairs.
  * @return {Object} The daily visits report.
@@ -234,7 +234,7 @@ function createDailyVisitsReport( pairs: Array< [ string, number ] > ) {
  * response, as the dashboard leaves it when the request fails, so the loader
  * reads the daily visits report without a request for the response.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} testRegistry      The registry to mark the request in.
  * @param {Object} [dates]           Optional. The date range. Default `DATES`.
@@ -767,7 +767,7 @@ describe( 'Typical Traffic Overview getTypicalTrafficOverviewPDFData', () => {
 		 * Stores a benchmarking response for `DATES`, built by
 		 * `createBenchmarkingResponse()` with the given changes.
 		 *
-		 * @since n.e.x.t
+		 * @since 1.194.0
 		 *
 		 * @param {Object} [changes] Optional. The members to change.
 		 * @return {Object} The stored response.

@@ -83,7 +83,8 @@ class Get_Benchmarking_Data extends Shareable_Datapoint implements Executable_Da
 	 *
 	 * @since 1.190.0
 	 * @since 1.192.0 The longest period it accepts changed from 197 days to 90.
-	 * @since n.e.x.t Accepts any period the date picker allows rather than up to 90 days, refuses an `endDate` in the future, and returns the generated insight's request with the `trafficInsights` feature.
+	 * @since 1.194.0 Accepts a period of any length, and returns the generated insight's request with the `trafficInsights` feature.
+	 * @since n.e.x.t Refuses an `endDate` in the future, and a `startDate` earlier than the date picker allows.
 	 *
 	 * @param Data_Request $data_request Data request object.
 	 * @return callable|WP_Error Closure returning the encoded response, or an error for an invalid date, for a `startDate` later than `endDate`, for an `endDate` in the future, or for a `startDate` earlier than the date picker allows.
@@ -164,7 +165,7 @@ class Get_Benchmarking_Data extends Shareable_Datapoint implements Executable_Da
 	 * insight it receives under the locale, so a change of language asks for
 	 * a new insight.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $response The assembled response.
 	 * @return array The response, with `insightLocale` and `insightPayload` in place of `insightRequest` when it has one.

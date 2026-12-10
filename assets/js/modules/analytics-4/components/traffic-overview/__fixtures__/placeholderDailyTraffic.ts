@@ -70,7 +70,7 @@ const PLACEHOLDER_POSTS = [
  * line keeps the design's shape over a range of any length. No day has a
  * typical range.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string} startDate The range's first day, as `YYYY-MM-DD`.
  * @param {string} endDate   The range's last day, as `YYYY-MM-DD`.
@@ -120,7 +120,7 @@ export function getPlaceholderDailyTraffic(
  * Gets the groups of posts the design marks, for the stories and tests of the
  * Typical Traffic Overview chart.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Array.<Object>} [dailyTraffic] Optional. The visits on each day, oldest first.
  * @return {Array.<Object>} Three groups of days of the daily traffic with posts, or none when it has no days.

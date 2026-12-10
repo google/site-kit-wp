@@ -81,7 +81,7 @@ describe( 'TypicalTrafficChart', () => {
 	 * The time is midday, because a time zone can move midnight to the day
 	 * before or the day after.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {string} date The day the property was created, as `YYYY-MM-DD`.
 	 * @return {void}
@@ -117,7 +117,7 @@ describe( 'TypicalTrafficChart', () => {
 	/**
 	 * Waits for the chart to render, then reads the props it received.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return {Object} The props the chart last received.
 	 */
@@ -544,7 +544,7 @@ describe( 'TypicalTrafficChart', () => {
 		/**
 		 * Reads the text of each line the chart reads to a screen reader.
 		 *
-		 * @since n.e.x.t
+		 * @since 1.194.0
 		 *
 		 * @param {Element} container The element the chart rendered into.
 		 * @return {Array.<string>} The text of each line, in order.
@@ -938,7 +938,7 @@ describe( 'TypicalTrafficChart', () => {
 		/**
 		 * Finds the open tooltip.
 		 *
-		 * @since n.e.x.t
+		 * @since 1.194.0
 		 *
 		 * @param {Element} container The element the chart rendered into.
 		 * @return {Element|null} The tooltip, or `null` when it's closed.
@@ -952,7 +952,7 @@ describe( 'TypicalTrafficChart', () => {
 		/**
 		 * Reads the post count on each dot, with its position.
 		 *
-		 * @since n.e.x.t
+		 * @since 1.194.0
 		 *
 		 * @param {Element} container The element the chart rendered into.
 		 * @return {Array.<Object>} The text and the style of each count, in order.

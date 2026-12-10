@@ -21,7 +21,7 @@
  * the Typical Traffic Overview panel, which show it in place of a generated
  * insight.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 export const PLACEHOLDER_TRAFFIC_INSIGHT =
 	'Your traffic is 8% higher than your typical range';

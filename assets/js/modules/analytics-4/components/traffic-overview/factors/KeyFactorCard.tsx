@@ -96,7 +96,7 @@ export interface KeyFactorCardProps {
 /**
  * Gets the URL of the page that a landing page attribute names.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object}      attribute          The attribute.
  * @param {string}      attribute.kind     The attribute's kind, such as `LANDING_PAGE`.

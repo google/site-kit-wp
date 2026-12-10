@@ -114,7 +114,7 @@ const AVAILABILITY_WHILE_LOADING: TypicalTrafficAvailability = {
  * ports, and sends them with the benchmarking response, so the panel reads
  * them rather than working them out again.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} [benchmarkingResponse] Optional. The benchmarking response for the selected date range, or `undefined` while it loads.
  * @return {Object} Whether the range is too short for the key factors, whether it has the band and the key factors, the last day of the first range of its length with each, whether the panel asks for the generated insight, whether it shows the insight's analysis, and whether the site's history reaches the same time last year. Every part is `true`, with no days, and the range neither too short nor with last year's history, while the response loads.
@@ -134,7 +134,7 @@ export function getTypicalTrafficAvailability(
  * from the site's first day with recorded traffic, so the response has both
  * days or neither, and neither only without such a day.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} [benchmarkingResponse] Optional. The benchmarking response for the selected date range, or `undefined` while there is none.
  * @return {boolean} `true` when the response has arrived without a day for either part, otherwise `false`.
@@ -158,7 +158,7 @@ export function hasNoRecordedTraffic(
  * The report leaves out a day without visits, so that day reads zero. No day
  * has a typical range.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} [report]  Optional. The daily visits report, `undefined` until the request has finished.
  * @param {string} startDate The range's first day, as `YYYY-MM-DD`.
@@ -218,7 +218,7 @@ export function getDailyTrafficFromReport(
  * when every day of that range is in it, and the figures show no change
  * without them.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object}  options                        Options.
  * @param {Object}  [options.benchmarkingResponse] Optional. The benchmarking response, or `undefined` while there is none.
@@ -277,7 +277,7 @@ export function getTrafficOverviewVisits( {
  * chart draws its band, and the panel shows the analysis that compares the
  * visits with it, only when every day has one.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Array} [dailyTraffic] Optional. The visits on each day of the date range, each with the bounds of the day's typical range, or null bounds on a day without one.
  * @return {boolean} True when there is a day and every day has both bounds, false otherwise.
@@ -308,7 +308,7 @@ export function hasTypicalTrafficRange(
  * still ahead. A day that has passed always asks for another range, whatever
  * the selected range.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string} availableFrom              The part's day, as `YYYY-MM-DD`.
  * @param {Object} dates                      The days the notice compares it with.
@@ -333,7 +333,7 @@ function isCheckBackDay(
  * ranges end on the day before the reference date, the last full day, so a
  * range first ends on the part's day the day after it.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string} availableFrom The last day of the first date range of this length with the part, as `YYYY-MM-DD`.
  * @return {string} The first day the part shows, as `YYYY-MM-DD`.
@@ -346,7 +346,7 @@ function getCheckBackDay( availableFrom: string ): string {
  * Formats the day a notice asks the reader to check back on, as
  * `getCheckBackDay()` gives it.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string} availableFrom The last day of the first date range of this length with the part, as `YYYY-MM-DD`.
  * @return {string} The first day the part shows, such as "April 3, 2025".
@@ -368,7 +368,7 @@ function formatCheckBackDay( availableFrom: string ): string {
  * day, the site has no recorded traffic up to the end of the selected range,
  * and the notice says only that its history is too short.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string|null} availableFrom              The last day of the first date range of this length with the typical traffic range, as `YYYY-MM-DD`, or null when the site has no recorded traffic up to the end of the selected range.
  * @param {Object}      dates                      The days the notice compares it with.
@@ -425,7 +425,7 @@ export function getTypicalTrafficRangeWaitingText(
  * traffic up to the end of the selected range, and the notice says only that
  * there's nothing to compare to.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string|null} availableFrom              The last day of the first date range of this length with the key factors, as `YYYY-MM-DD`, or null when the site has no recorded traffic up to the end of the selected range.
  * @param {Object}      dates                      The days the notice compares it with.
@@ -476,7 +476,7 @@ export function getKeyFactorsWaitingText(
  * range that ends on each part's day or after it, the earlier first, or on
  * the day they share, whether the days have passed or not.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string} bandAvailableFrom       The last day of the first date range of this length with the typical traffic range, as `YYYY-MM-DD`.
  * @param {string} keyFactorsAvailableFrom The last day of the first date range of this length with the key factors, as `YYYY-MM-DD`.
@@ -547,7 +547,7 @@ function getTypicalTrafficSelectLaterText(
  *   selected range, so the notice says only that its history is too short
  *   for either part.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string|null} bandAvailableFrom          The last day of the first date range of this length with the typical traffic range, as `YYYY-MM-DD`, or null when the site has no recorded traffic up to the end of the selected range.
  * @param {string|null} keyFactorsAvailableFrom    The last day of the first date range of this length with the key factors, as `YYYY-MM-DD`, or null when the site has no recorded traffic up to the end of the selected range.
@@ -654,7 +654,7 @@ export function getTypicalTrafficWaitingText(
  * never says what a range lacks. The dashboard's panel and the PDF export
  * show the same notice.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object}      availability                         Which parts of the typical traffic view the selected date range has.
  * @param {boolean}     availability.rangeTooShort           Whether the range is too short for the key factors.

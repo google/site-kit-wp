@@ -29,7 +29,7 @@ import {
 /**
  * Builds the daily traffic with one row for each count, from `2025-01-10` on.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Array.<number>} visits The visits on each day, oldest first.
  * @return {Array.<Object>} The daily traffic.

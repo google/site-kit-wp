@@ -51,7 +51,7 @@ use DateTimeZone;
  *   the threshold is provisional until product decides it (D12 of the
  *   scenarios doc).
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @access private
  * @ignore
  */
@@ -61,7 +61,7 @@ class Typical_Traffic_Availability {
 	 * The visits a day under which every day of the period, and of the period
 	 * before it, must stay for the site to have low traffic.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const LOW_TRAFFIC_VISITS_PER_DAY = 3;
 
@@ -72,7 +72,8 @@ class Typical_Traffic_Availability {
 	 * The keys are those of the service's availability fixtures, so the rules
 	 * can be checked against them.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
+	 * @since n.e.x.t Traffic is low only when it was low in the period before the period too.
 	 *
 	 * @param Period_Baseline $period_baseline The model of the site's daily series, from its first day with visits on.
 	 * @param string          $end_date        The period's last day, as `YYYY-MM-DD`.
@@ -141,7 +142,8 @@ class Typical_Traffic_Availability {
 	 * shows, not low traffic. A site without history up to the period's last
 	 * day has no traffic to measure, so the parts it waits for say so instead.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
+	 * @since n.e.x.t Checks the period before the period too.
 	 *
 	 * @param Period_Baseline $period_baseline The model of the site's daily series, from its first day with visits on.
 	 * @param string          $end_date        The period's last day, as `YYYY-MM-DD`.
