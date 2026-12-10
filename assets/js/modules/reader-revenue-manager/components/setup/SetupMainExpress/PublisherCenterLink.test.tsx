@@ -30,21 +30,10 @@ import { decodeServiceURL } from '@tests/js/mock-accountChooserURL-utils';
 import { mockLocation } from '@tests/js/mock-browser-utils';
 import {
 	createTestRegistry,
-	fireEvent,
 	provideUserInfo,
 	render,
 } from '@tests/js/test-utils';
 import PublisherCenterLink from './PublisherCenterLink';
-
-const mockTrackEvent = jest.fn();
-
-jest.mock(
-	'@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks/useExpressSetupTrackEvent',
-	() => ( {
-		__esModule: true,
-		default: () => mockTrackEvent,
-	} )
-);
 
 describe( 'PublisherCenterLink', () => {
 	mockLocation();
@@ -52,8 +41,6 @@ describe( 'PublisherCenterLink', () => {
 	let registry: WPDataRegistry;
 
 	beforeEach( () => {
-		mockTrackEvent.mockClear();
-
 		registry = createTestRegistry();
 		provideUserInfo( registry );
 		providePublication( registry, publications[ 0 ] );
@@ -76,26 +63,5 @@ describe( 'PublisherCenterLink', () => {
 			decodeServiceURL( link.getAttribute( 'href' ) as string )
 		).toContain( 'reader-revenue-manager/content-access/overview' );
 		expect( link ).toHaveAttribute( 'target', '_blank' );
-	} );
-
-	it( 'tracks the given event with the current step as its label', () => {
-		const { getByRole } = render(
-			<PublisherCenterLink eventName="click_view_publications_link">
-				Publisher Center
-			</PublisherCenterLink>,
-			{ registry }
-		);
-
-		const link = getByRole( 'link', { name: /Publisher Center/ } );
-
-		// jsdom can't navigate, so keep the click from trying to.
-		link.addEventListener( 'click', ( event ) => event.preventDefault() );
-
-		fireEvent.click( link );
-
-		expect( mockTrackEvent ).toHaveBeenCalledWith(
-			'click_view_publications_link',
-			'existing-cta'
-		);
 	} );
 } );

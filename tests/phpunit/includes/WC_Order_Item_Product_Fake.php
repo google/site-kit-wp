@@ -17,7 +17,7 @@ namespace Google\Site_Kit\Tests;
  * Like WooCommerce, it holds the line's totals without tax, and the tax on
  * them separately.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @access private
  * @ignore
  */
@@ -26,7 +26,7 @@ class WC_Order_Item_Product_Fake {
 	/**
 	 * The product the line is for.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var WC_Product_Fake
 	 */
 	private $product;
@@ -34,7 +34,7 @@ class WC_Order_Item_Product_Fake {
 	/**
 	 * How many units of the product the line holds.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var int
 	 */
 	private $quantity;
@@ -43,7 +43,7 @@ class WC_Order_Item_Product_Fake {
 	 * The line's totals, with the keys `subtotal`, `subtotal_tax`, `total` and
 	 * `total_tax`.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var array
 	 */
 	private $totals;
@@ -51,7 +51,7 @@ class WC_Order_Item_Product_Fake {
 	/**
 	 * Constructor.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param WC_Product_Fake $product  The product the line is for.
 	 * @param int             $quantity How many units of the product the line holds.
@@ -66,7 +66,7 @@ class WC_Order_Item_Product_Fake {
 	/**
 	 * Gets the product the line is for.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return WC_Product_Fake The product.
 	 */
@@ -77,7 +77,7 @@ class WC_Order_Item_Product_Fake {
 	/**
 	 * Gets how many units of the product the line holds.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return int The quantity.
 	 */
@@ -88,7 +88,7 @@ class WC_Order_Item_Product_Fake {
 	/**
 	 * Gets the line total before coupons, without tax.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return string The subtotal, such as `'100.00'`.
 	 */
@@ -99,7 +99,7 @@ class WC_Order_Item_Product_Fake {
 	/**
 	 * Gets the tax on the line total before coupons.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return string The tax, such as `'10.00'`.
 	 */
@@ -110,7 +110,7 @@ class WC_Order_Item_Product_Fake {
 	/**
 	 * Gets the line total after coupons, without tax.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return string The total, such as `'80.00'`.
 	 */
@@ -121,7 +121,7 @@ class WC_Order_Item_Product_Fake {
 	/**
 	 * Gets the tax on the line total after coupons.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return string The tax, such as `'8.00'`.
 	 */

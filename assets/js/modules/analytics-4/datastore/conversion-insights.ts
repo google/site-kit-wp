@@ -69,6 +69,15 @@ const RESOLVE_CONVERSION_INSIGHT = 'RESOLVE_CONVERSION_INSIGHT';
 const RECEIVE_CONVERSION_INSIGHT = 'RECEIVE_CONVERSION_INSIGHT';
 const SET_SENT_CONVERSION_INSIGHT_VOTE = 'SET_SENT_CONVERSION_INSIGHT_VOTE';
 
+/**
+ * The code of the error the store records when the insight is still being
+ * generated as it stops waiting for it.
+ *
+ * @since n.e.x.t
+ */
+export const ERROR_CODE_CONVERSION_INSIGHT_TIMEOUT =
+	'conversion_insight_timeout';
+
 interface ConversionInsightParams {
 	/** The goal type of the widget: `lead` or `ecommerce`. */
 	goalType: GoalType;
@@ -158,7 +167,7 @@ function validateConversionInsightParams( {
 /**
  * Throws an error when an insight lacks a field that a vote on it sends.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} insight               The insight, or the fields of a vote on it.
  * @param {string} insight.interactionID The ID of the generation that wrote the insight.
@@ -225,7 +234,7 @@ function getInsightCacheKey( {
  * Gets the slug of the dismissed item that keeps the current user's vote on
  * a Site Goals insight.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string} interactionID The ID of the generation that wrote the insight.
  * @param {string} direction     The vote's direction: `up` or `down`.
@@ -362,7 +371,7 @@ const baseActions = {
 	 * write still have the other direction's item, such as one that another
 	 * browser tab kept, that item is removed.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {Object} insight   The insight, with its `interactionID` and `scenario`.
 	 * @param {string} direction The vote's direction: `up` or `down`.
@@ -503,7 +512,7 @@ const baseControls = {
 					cacheKey: getInsightCacheKey( payload ),
 					invalidResponseErrorCode:
 						'invalid_conversion_insight_response',
-					timeoutErrorCode: 'conversion_insight_timeout',
+					timeoutErrorCode: ERROR_CODE_CONVERSION_INSIGHT_TIMEOUT,
 					failedErrorCode: 'conversion_insight_failed',
 				} );
 			}
@@ -655,7 +664,7 @@ const baseSelectors = {
 	/**
 	 * Gets the vote this page load sent on a Site Goals insight.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {Object} state         The data store's state.
 	 * @param {string} interactionID The ID of the generation that wrote the insight.
@@ -675,7 +684,7 @@ const baseSelectors = {
 	 * `voteOnConversionInsight()` keeps for two days, once the Site Kit service
 	 * accepted it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {Object} state         The data store's state.
 	 * @param {string} interactionID The ID of the generation that wrote the insight.

@@ -48,6 +48,7 @@ import {
 	provideNotifications,
 	provideUserAuthentication,
 	subscribeUntil,
+	untilResolved,
 } from '@tests/js/utils';
 import {
 	accountBuilder,
@@ -359,6 +360,50 @@ describe( 'modules/tagmanager settings', () => {
 						.submitChanges();
 
 					expect( ( await getItem( cacheKey ) ).value ).toBeFalsy();
+				} );
+
+				it( 'should reset the Ads connection status when Tag Manager settings have successfully saved', async () => {
+					registry
+						.dispatch( MODULES_TAGMANAGER )
+						.setSettings( validSettings );
+
+					fetchMock.postOnce(
+						new RegExp(
+							'^/google-site-kit/v1/modules/tagmanager/data/settings'
+						),
+						{ body: validSettings, status: 200 }
+					);
+
+					registry
+						.dispatch( CORE_SITE )
+						.receiveGetAdsMeasurementStatus(
+							{ connected: true },
+							{ useCache: false }
+						);
+
+					expect(
+						registry.select( CORE_SITE ).isAdsConnectedUncached()
+					).toBe( true );
+
+					await registry
+						.dispatch( MODULES_TAGMANAGER )
+						.submitChanges();
+
+					// The refetch itself is covered in the test for `resetAdsConnected()`.
+					muteFetch(
+						new RegExp(
+							'^/google-site-kit/v1/core/site/data/ads-measurement-status'
+						)
+					);
+
+					expect(
+						registry.select( CORE_SITE ).isAdsConnectedUncached()
+					).toBeUndefined();
+
+					await untilResolved(
+						registry,
+						CORE_SITE
+					).isAdsConnectedUncached();
 				} );
 			} );
 

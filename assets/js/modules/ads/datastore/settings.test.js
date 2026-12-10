@@ -27,8 +27,10 @@ import { GTG_SETUP_CTA_BANNER_NOTIFICATION } from '@/js/googlesitekit/notificati
 import { surveyTriggerEndpoint } from '@tests/js/mock-survey-endpoints';
 import {
 	createTestRegistry,
+	muteFetch,
 	provideNotifications,
 	provideUserAuthentication,
+	untilResolved,
 } from '@tests/js/utils';
 import { MODULES_ADS } from './constants';
 import { validateCanSubmitChanges } from './settings';
@@ -92,6 +94,40 @@ describe( 'modules/ads settings', () => {
 					},
 				},
 			} );
+		} );
+
+		it( 'should reset the Ads connection status when Ads settings have successfully saved', async () => {
+			fetchMock.postOnce( settingsEndpoint, ( url, opts ) => ( {
+				body: JSON.parse( opts.body ).data,
+				status: 200,
+			} ) );
+
+			registry
+				.dispatch( CORE_SITE )
+				.receiveGetAdsMeasurementStatus(
+					{ connected: true },
+					{ useCache: false }
+				);
+
+			expect(
+				registry.select( CORE_SITE ).isAdsConnectedUncached()
+			).toBe( true );
+
+			registry.dispatch( MODULES_ADS ).setConversionID( '56789' );
+			await registry.dispatch( MODULES_ADS ).submitChanges();
+
+			// The refetch itself is covered in the test for `resetAdsConnected()`.
+			muteFetch(
+				new RegExp(
+					'^/google-site-kit/v1/core/site/data/ads-measurement-status'
+				)
+			);
+
+			expect(
+				registry.select( CORE_SITE ).isAdsConnectedUncached()
+			).toBeUndefined();
+
+			await untilResolved( registry, CORE_SITE ).isAdsConnectedUncached();
 		} );
 
 		it( 'should send a POST request to the GTG settings endpoint when the toggle state is changed', async () => {

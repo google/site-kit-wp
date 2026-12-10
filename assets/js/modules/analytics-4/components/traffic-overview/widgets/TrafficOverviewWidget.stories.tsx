@@ -198,7 +198,7 @@ function provideTrafficOverviewReports( registry: WPDataRegistry ) {
  * footer links to Search Console when the tab shows the key factors, and the
  * link needs the property.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} registry The registry to set up.
  * @return {void}
@@ -218,7 +218,7 @@ function typicalTrafficSetup( registry: WPDataRegistry ) {
  * The daily visits report has the design's figures. The panel reads them only
  * when the benchmarking request fails.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} registry The registry to put the reports in.
  * @return {void}
@@ -246,7 +246,7 @@ function provideTypicalTrafficOverviewReports( registry: WPDataRegistry ) {
  * dashboard in the store, for the current entity URL, so a story renders
  * without sending a report request.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} registry The registry to put the reports in.
  * @return {void}

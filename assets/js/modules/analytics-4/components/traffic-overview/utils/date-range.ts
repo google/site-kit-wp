@@ -45,7 +45,7 @@ export interface TypicalTrafficDateRange {
  * The reference date, today, still gathers visits, so the view ends its date
  * ranges on the day before it, the last full day, as the PDF export does.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string} referenceDate The reference date, as `YYYY-MM-DD`.
  * @return {string} The day before the reference date, as `YYYY-MM-DD`.
@@ -65,7 +65,7 @@ export function getTypicalTrafficLatestDate( referenceDate: string ): string {
  * keeps its length and ends a day earlier, and a calendar month or a custom
  * range that reaches today ends the day before.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Function} select The data store select function.
  * @return {Object} The range's first and last days, those of the range just before it, the number of its days, and the last day a range can end on.

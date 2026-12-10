@@ -50,7 +50,7 @@ const ALL_OF_THE_CHANGE_PERCENT = 99.5;
  * A paid or video card calls it a platform, an `AI Assistant` card an AI
  * assistant, and any other card a referring site.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 export const KEY_FACTOR_ATTRIBUTE_TITLES: Record<
 	BenchmarkingKeyFactorAttributeKind,
@@ -75,7 +75,7 @@ export const KEY_FACTOR_ATTRIBUTE_TITLES: Record<
  * The generated text comes from the insight service in the site's language,
  * so this placeholder is not a translated string.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 export const PLACEHOLDER_KEY_FACTORS_INSIGHT =
 	'Referral traffic from **substack.com** is up most. Visits to **“Ice cream is good for your health”** are also up, mainly from the Search query **“healthy ice cream types”**';
@@ -119,7 +119,7 @@ export interface KeyFactorRow {
  * Formats a change in visits with its sign and unit, such as "+65 visits" or
  * "-1 visit".
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {number} change The change in visits, negative for a drop.
  * @return {string} The change with its sign and unit.
@@ -143,7 +143,7 @@ export function formatVisitsChange( change: number ): string {
  * A search keyword's change counts its clicks in Search Console, which are not
  * visits, so it is never shown as visits.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {number} change The change in clicks, negative for a drop.
  * @return {string} The change with its sign and unit.
@@ -164,7 +164,7 @@ export function formatClicksChange( change: number ): string {
  * Formats a key factor's share of the site's visits, such as "45.2% of all
  * visits", which a card shows on a steady period.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {number} visitsSharePct The share of the site's visits, in percent, such as `45.2`.
  * @return {string} The share, with one decimal at most.
@@ -180,7 +180,7 @@ export function formatVisitsShare( visitsSharePct: number ): string {
 /**
  * Formats a share in percent with one decimal at most, such as "73.3%".
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {number} sharePct The share, in percent, such as `73.3`.
  * @return {string} The share.
@@ -204,7 +204,7 @@ function formatSharePercent( sharePct: number ): string {
  * names the service reads them by, show the same way, since a response cached
  * before the plugin renamed them can carry them.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string} label The channel's name in the response, such as `Cross-network ads`.
  * @return {string} The name to show.
@@ -230,7 +230,7 @@ export function getChannelName( label: string ): string {
  * URL, such as `/` for a site at the root of its domain, or `/blog/` for a site
  * that lives under a folder.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string} pagePath The landing page's path, such as `/blog/`.
  * @param {string} siteURL  The site's URL, such as `https://example.com/blog`.
@@ -265,7 +265,7 @@ function isHomepage( pagePath: string, siteURL: string ): boolean {
  * little, and any other page is named by its path. Without the site's URL, the
  * homepage is taken to be at `/`, where most sites have it.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string} pagePath  The landing page's path, such as `/hello-world/`.
  * @param {string} [siteURL] Optional. The site's URL, such as `https://example.com`.
@@ -285,7 +285,7 @@ export function getLandingPageLabel(
 /**
  * Gets the name of the driver behind a key factor card's change.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string} kind               The driver's kind, such as `CONTENT` for a landing page.
  * @param {string} label              The driver's name, such as `Referral`, or the landing page's path.
@@ -324,7 +324,7 @@ function getDriverName(
  *
  * The dashboard's card and the PDF export name a card the same way.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object}  keyFactor              The card.
  * @param {string}  keyFactor.kind         The driver's kind, such as `CONTENT` for a landing page.
@@ -363,7 +363,7 @@ export function getKeyFactorName(
  * `getChannelName()` gives it. Any other attribute shows its value as the
  * response has it.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} attribute          The attribute.
  * @param {string} attribute.kind     The attribute's kind, such as `LANDING_PAGE`.
@@ -397,7 +397,7 @@ export function getKeyFactorAttributeName(
  * English name that ends in "s" does: "Cross-network ads’ +300 visits", as
  * the Site Kit service writes it.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string} name The name, such as "Cross-network ads".
  * @return {boolean} Whether the name ends in "s".
@@ -413,7 +413,7 @@ function takesBareApostrophe( name: string ): boolean {
  * channel whose name ends in "s" takes a bare apostrophe: "All of
  * Cross-network ads’ +300 visits".
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {number} sharePct             The card's share of its channel's change, in percent, such as `73.3`.
  * @param {Object} parentChannel        The channel.
@@ -470,7 +470,7 @@ export function formatParentChannelShare(
  * change notably, so the line names the channel and its change without a
  * share. A channel whose name ends in "s" takes a bare apostrophe.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} parentChannel        The channel.
  * @param {string} parentChannel.label  The channel's name, such as "Referral".
@@ -514,7 +514,7 @@ export function formatParentChannelOverrun( {
  *
  * The dashboard's card and the PDF export show the same line.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object}  keyFactor               The card.
  * @param {number}  keyFactor.sharePct      The card's share, in percent.
@@ -556,7 +556,7 @@ export function getKeyFactorShareText(
  * parts of a visitor type are the other visitor type, and those of a referring
  * site, a platform or an AI assistant are the card's other sources.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string}      kind  The attribute's kind, such as `LANDING_PAGE`.
  * @param {string|null} label The attribute's value, such as `new` for a visitor type.
@@ -631,7 +631,7 @@ function getOversizedAttributeLines(
  * The other parts moved against the card, which the Site Kit service takes to
  * have risen when its visits didn't change.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string}      kind       The attribute's kind, such as `LANDING_PAGE`.
  * @param {string|null} label      The attribute's value, such as `new` for a visitor type.
@@ -665,7 +665,7 @@ function getOversizedAttributeText(
  * - Without the site's search clicks, there is no share to give, and nothing
  *   to say other queries did, so the keyword shows its change alone.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object}  attribute                The search keyword.
  * @param {number}  attribute.sharePct       Its change as a share of the site's search clicks, in percent, or `0`.
@@ -758,7 +758,7 @@ function getSearchKeywordShareText(
  * site that took the channel's card, shows its change alone. The two sides of
  * a net show as one row, whose line `formatNetPairOffset()` gives.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object}  card                     The attribute's card.
  * @param {string}  card.kind                The card's kind, such as `CHANNEL_GROUP`.
@@ -820,7 +820,7 @@ export function getKeyFactorAttributeShareText(
  * clicks, and a channel's share is of its card's movement, so neither is ever
  * a side of a net.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} first  The first attribute, with `kind`, `current`, `previous` and `sharePct`.
  * @param {Object} second The attribute after it, with the same fields.
@@ -854,7 +854,7 @@ export function isKeyFactorNetPair(
  * "Partly offset by -362 visits from mobile". The second side then isn't
  * listed on its own.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {number} change The second side's change in visits, negative for a drop.
  * @param {string} name   The name the second side shows, such as "mobile" or "Homepage".
@@ -875,7 +875,7 @@ export function formatNetPairOffset( change: number, name: string ): string {
  * one line: the first side, whose line names the second side and its change,
  * such as "Partly offset by -362 visits from mobile".
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} card               The card.
  * @param {string} card.kind          The card's kind, such as `CHANNEL`.
@@ -934,7 +934,7 @@ export function getKeyFactorRows(
  *
  * The dashboard's section and the PDF export print the same notice.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object}  options                     The state of the section.
  * @param {boolean} options.noChange            Whether no channel changed notably: traffic was steady, or there are neither cards nor a summary.
@@ -978,7 +978,7 @@ export function getKeyFactorsNoticeText( {
  *
  * The dashboard's section and the PDF export show the same cards.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Array} keyFactors The cards with a name, in the order to show them, each with `attributes` and an optional `spreadAcrossPages`.
  * @return {Array} The cards to show, in the same order.

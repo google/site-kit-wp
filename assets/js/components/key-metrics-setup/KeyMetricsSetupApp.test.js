@@ -37,6 +37,7 @@ import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import * as analyticsFixtures from '@/js/modules/analytics-4/datastore/__fixtures__';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
+import { MODULE_SLUG_SEARCH_CONSOLE } from '@/js/modules/search-console/constants';
 import * as searchConsoleFixtures from '@/js/modules/search-console/datastore/__fixtures__';
 import { MODULES_SEARCH_CONSOLE } from '@/js/modules/search-console/datastore/constants';
 import * as tracking from '@/js/util/tracking';
@@ -48,6 +49,7 @@ import {
 	fireEvent,
 	freezeFetch,
 	muteFetch,
+	provideGatheringDataState,
 	provideModules,
 	provideSiteInfo,
 	provideUserAuthentication,
@@ -453,14 +455,64 @@ describe( 'KeyMetricsSetupApp', () => {
 		expect( fetchMock ).not.toHaveFetched( syncCustomDimensionsEndpoint );
 	} );
 
-	it( 'should not sync audiences and custom dimensions on render when the Analytics module is not active', async () => {
-		provideModules( registry, [
-			{
-				slug: MODULE_SLUG_ANALYTICS_4,
-				active: false,
-				connected: false,
-			},
-		] );
+	it.each( [
+		[ 'not active', false ],
+		[ 'active but not connected', true ],
+	] )(
+		'should not sync audiences and custom dimensions on render when the Analytics module is %s',
+		async ( _, active ) => {
+			provideModules( registry, [
+				{
+					slug: MODULE_SLUG_ANALYTICS_4,
+					active,
+					connected: false,
+				},
+			] );
+
+			fetchMock.getOnce( analytics4SettingsEndpoint, {
+				body: analyticsFixtures.defaultSettings,
+			} );
+
+			registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.receiveGetAudienceSettings( {
+					availableAudiences: null,
+				} );
+
+			const { waitForRegistry } = render( <KeyMetricsSetupApp />, {
+				registry,
+				viewContext: VIEW_CONTEXT_KEY_METRICS_SETUP,
+			} );
+
+			await waitForRegistry();
+
+			expect( fetchMock ).not.toHaveFetched( syncAudiencesEndpoint );
+			expect( fetchMock ).not.toHaveFetched(
+				syncCustomDimensionsEndpoint
+			);
+		}
+	);
+
+	it( 'should sync audiences and custom dimensions once the module list has loaded when Analytics is connected', async () => {
+		// The `beforeEach()` registry already has the module list, so start from
+		// a fresh one.
+		registry = createTestRegistry();
+
+		provideUserAuthentication( registry );
+		provideSiteInfo( registry );
+
+		registry.dispatch( CORE_USER ).receiveGetUserInputSettings( {} );
+		registry.dispatch( CORE_USER ).receiveGetUserAudienceSettings( {
+			configuredAudiences: null,
+			isAudienceSegmentationWidgetHidden: false,
+			didSetAudiences: false,
+		} );
+
+		// Keep the module list request pending, so the sync can be checked before
+		// the module list arrives, as on the first render of the screen.
+		freezeFetch(
+			new RegExp( '^/google-site-kit/v1/core/modules/data/list' )
+		);
 
 		fetchMock.getOnce( analytics4SettingsEndpoint, {
 			body: analyticsFixtures.defaultSettings,
@@ -478,7 +530,18 @@ describe( 'KeyMetricsSetupApp', () => {
 		await waitForRegistry();
 
 		expect( fetchMock ).not.toHaveFetched( syncAudiencesEndpoint );
-		expect( fetchMock ).not.toHaveFetched( syncCustomDimensionsEndpoint );
+
+		provideModules(
+			registry,
+			withConnected( MODULE_SLUG_ANALYTICS_4, MODULE_SLUG_SEARCH_CONSOLE )
+		);
+
+		await waitFor( () =>
+			expect( fetchMock ).toHaveFetched( syncAudiencesEndpoint )
+		);
+		expect( fetchMock ).toHaveFetched( syncCustomDimensionsEndpoint );
+
+		await waitForRegistry();
 	} );
 
 	it( 'should not attempt to sync again while syncing is already in progress', async () => {
@@ -511,7 +574,7 @@ describe( 'KeyMetricsSetupApp', () => {
 		);
 	} );
 
-	it( 'should resolve data availability for both Analytics and Search Console on render', async () => {
+	it( 'should resolve data availability for both Analytics and Search Console on render when Analytics is connected', async () => {
 		expect(
 			registry
 				.select( MODULES_ANALYTICS_4 )
@@ -541,6 +604,160 @@ describe( 'KeyMetricsSetupApp', () => {
 				.select( MODULES_SEARCH_CONSOLE )
 				.hasFinishedResolution( 'isGatheringData', [] )
 		).toBe( true );
+	} );
+
+	it.each( [
+		[ 'not active', false ],
+		[ 'active but not connected', true ],
+	] )(
+		'should not request an Analytics report when Analytics is %s',
+		async ( _, active ) => {
+			provideModules( registry, [
+				{
+					slug: MODULE_SLUG_ANALYTICS_4,
+					active,
+					connected: false,
+				},
+			] );
+
+			provideGatheringDataState( registry, {
+				[ MODULE_SLUG_SEARCH_CONSOLE ]: true,
+			} );
+
+			const { waitForRegistry } = render( <KeyMetricsSetupApp />, {
+				registry,
+				viewContext: VIEW_CONTEXT_KEY_METRICS_SETUP,
+			} );
+
+			await waitForRegistry();
+
+			expect( fetchMock ).not.toHaveFetched( analytics4ReportRegexp );
+		}
+	);
+
+	it.each( [
+		[
+			'connected',
+			withConnected(
+				MODULE_SLUG_ANALYTICS_4,
+				MODULE_SLUG_SEARCH_CONSOLE
+			),
+		],
+		[ 'not connected', withConnected( MODULE_SLUG_SEARCH_CONSOLE ) ],
+	] )(
+		'should enable the "Complete setup" button only once the module list has loaded when Analytics is %s',
+		async ( _, modules ) => {
+			// The `beforeEach()` registry already has the module list, so start
+			// from a fresh one.
+			registry = createTestRegistry();
+
+			provideUserAuthentication( registry );
+			provideSiteInfo( registry );
+
+			registry.dispatch( CORE_USER ).receiveGetUserInputSettings( {} );
+
+			// Keep the module list request pending, so the button can be checked
+			// before the module list arrives, as on the first render of the screen.
+			freezeFetch(
+				new RegExp( '^/google-site-kit/v1/core/modules/data/list' )
+			);
+
+			provideGatheringDataState( registry, {
+				[ MODULE_SLUG_SEARCH_CONSOLE ]: true,
+			} );
+
+			const { getByRole, waitForRegistry } = render(
+				<KeyMetricsSetupApp />,
+				{
+					registry,
+					viewContext: VIEW_CONTEXT_KEY_METRICS_SETUP,
+				}
+			);
+
+			await waitForRegistry();
+
+			fireEvent.click( getByRole( 'radio', { name: 'Publish a blog' } ) );
+
+			// Search Console has answered, so only the module list keeps the
+			// button disabled.
+			expect(
+				registry
+					.select( MODULES_SEARCH_CONSOLE )
+					.hasFinishedResolution( 'isGatheringData', [] )
+			).toBe( true );
+			expect(
+				getByRole( 'button', { name: 'Complete setup' } )
+			).toBeDisabled();
+
+			provideModules( registry, modules );
+
+			await waitFor( () =>
+				expect(
+					getByRole( 'button', { name: 'Complete setup' } )
+				).toBeEnabled()
+			);
+		}
+	);
+
+	it( 'should keep the "Complete setup" button disabled when Analytics is connected and its data availability has not resolved', async () => {
+		// Replace the `beforeEach()` report route, so the Analytics data
+		// availability request stays pending.
+		fetchMock.getOnce( analytics4ReportRegexp, new Promise( () => {} ), {
+			overwriteRoutes: true,
+		} );
+
+		provideGatheringDataState( registry, {
+			[ MODULE_SLUG_SEARCH_CONSOLE ]: true,
+		} );
+
+		const { getByRole, waitForRegistry } = render( <KeyMetricsSetupApp />, {
+			registry,
+			viewContext: VIEW_CONTEXT_KEY_METRICS_SETUP,
+		} );
+
+		await waitForRegistry();
+
+		fireEvent.click( getByRole( 'radio', { name: 'Publish a blog' } ) );
+
+		expect( fetchMock ).toHaveFetched( analytics4ReportRegexp );
+		expect(
+			registry
+				.select( MODULES_SEARCH_CONSOLE )
+				.hasFinishedResolution( 'isGatheringData', [] )
+		).toBe( true );
+		expect(
+			getByRole( 'button', { name: 'Complete setup' } )
+		).toBeDisabled();
+	} );
+
+	it( 'should keep the "Complete setup" button disabled when Analytics is not connected and Search Console data availability has not resolved', async () => {
+		provideModules( registry, [
+			{
+				slug: MODULE_SLUG_ANALYTICS_4,
+				active: false,
+				connected: false,
+			},
+		] );
+
+		// Replace the `beforeEach()` report route, so the Search Console data
+		// availability request stays pending.
+		fetchMock.getOnce( searchAnalyticsRegexp, new Promise( () => {} ), {
+			overwriteRoutes: true,
+		} );
+
+		const { getByRole, waitForRegistry } = render( <KeyMetricsSetupApp />, {
+			registry,
+			viewContext: VIEW_CONTEXT_KEY_METRICS_SETUP,
+		} );
+
+		await waitForRegistry();
+
+		fireEvent.click( getByRole( 'radio', { name: 'Publish a blog' } ) );
+
+		expect( fetchMock ).toHaveFetched( searchAnalyticsRegexp );
+		expect(
+			getByRole( 'button', { name: 'Complete setup' } )
+		).toBeDisabled();
 	} );
 
 	it( 'should display the help menu in the header', async () => {

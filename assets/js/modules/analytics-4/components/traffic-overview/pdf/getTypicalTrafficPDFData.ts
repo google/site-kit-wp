@@ -94,7 +94,7 @@ export interface TypicalTrafficPDFDataOptions {
  * a range that has them. The insight prints only where the panel would ask for
  * it, so a leftover insight never describes figures the PDF doesn't print.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object}      options                      The response, the insight and the date range.
  * @param {Object}      options.benchmarkingResponse The benchmarking response for the date range.

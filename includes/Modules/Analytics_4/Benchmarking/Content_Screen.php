@@ -41,7 +41,7 @@ use Google\Site_Kit_Dependencies\Normalizer as Normalizer_Polyfill;
  * A host without the intl extension normalizes with Symfony's polyfill, and
  * one without mbstring puts only ASCII letters in lower case.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @access private
  * @ignore
  */
@@ -51,7 +51,7 @@ final class Content_Screen {
 	 * The characters Search Console and users put in place of the letters of
 	 * a masked word.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MASK_CHARACTERS = '*•#∗✱⁎';
 
@@ -59,7 +59,7 @@ final class Content_Screen {
 	 * The markers the service's output check rejects, in lower case. The
 	 * insight quotes names as they are, so a name with one would fail it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const BLOCKED_MARKERS = array(
 		'javascript:',
@@ -76,7 +76,7 @@ final class Content_Screen {
 	/**
 	 * Terms matched against a whole token.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const EXACT_TERMS = array(
 		// Latin. "chut" and "lund" have rules of their own.
@@ -131,7 +131,7 @@ final class Content_Screen {
 	/**
 	 * Terms matched against the start of a token.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const STEM_TERMS = array(
 		'fuck',
@@ -151,7 +151,7 @@ final class Content_Screen {
 	 * ordinary word holds, and the others are of scripts often written
 	 * without spaces.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const SUBSTRING_TERMS = array(
 		// Latin.
@@ -238,21 +238,21 @@ final class Content_Screen {
 	 * Terms matched against two adjacent tokens joined, so a site name or
 	 * "xx" written as two words is caught.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const PAIR_SITE_TERMS = array( 'xnx', 'xhamster', 'xhopen', 'एक्सएक्स', 'এক্সএক্স', 'एक्सएनएक्स' );
 
 	/**
 	 * The letter x written in other scripts.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const X_TERMS = array( 'एक्स', 'এক্স', 'எக்ஸ்', 'ఎక్స్' );
 
 	/**
 	 * Video words in scripts other than Latin.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const SCRIPT_VIDEO_TERMS = array(
 		'वीडियो',
@@ -273,7 +273,7 @@ final class Content_Screen {
 	 * The Hinglish and Hindi words skipped between two adjacent tokens, so
 	 * "bf wala video" is read as "bf video".
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const FILLER_TERMS = array( 'wala', 'wali', 'wale', 'vala', 'vali', 'vale', 'ka', 'ki', 'ke', 'वाला', 'वाली', 'वाले', 'का', 'की', 'के' );
 
@@ -281,7 +281,7 @@ final class Content_Screen {
 	 * The words that keep "lund" when a name is about the Swedish city or its
 	 * university.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const LUND_PLACE_TERMS = array( 'university', 'universitet', 'universitets', 'uni', 'sweden', 'sverige', 'skane', 'skåne', 'city', 'kommun', 'stad', 'malmo', 'malmö', 'lth', 'lu' );
 
@@ -289,21 +289,21 @@ final class Content_Screen {
 	 * The Arabic words for "sex", also "gender" and "kind", which are adult
 	 * only next to a word of `ARABIC_SEX_CONTEXT_TERMS`.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const ARABIC_SEX_TERMS = array( 'جنس', 'الجنس' );
 
 	/**
 	 * The Arabic film and picture words that make `ARABIC_SEX_TERMS` adult.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const ARABIC_SEX_CONTEXT_TERMS = array( 'فيديو', 'فيديوهات', 'افلام', 'فلم', 'فيلم', 'صور', 'مقاطع', 'مقطع' );
 
 	/**
 	 * Phrases matched against the tokens joined by single spaces.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const PHRASES = array( 'blue film', 'blue films', 'blue picture', 'ब्लू फिल्म', 'gand marne', 'gand mari', 'gand marna' );
 
@@ -311,7 +311,7 @@ final class Content_Screen {
 	 * The Cyrillic and Greek letters that look like Latin ones, and the
 	 * Turkish dotless i, with the Latin letter each stands for.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const LATIN_LOOKALIKES = array(
 		'а' => 'a',
@@ -344,7 +344,7 @@ final class Content_Screen {
 	/**
 	 * The digits and symbols that stand for Latin letters.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const LEETSPEAK = array(
 		'0' => 'o',
@@ -361,7 +361,7 @@ final class Content_Screen {
 	 * A Latin video word, after collapsing: video, vidio, vedio, videyo,
 	 * vidieo, videos, videoz, and the Turkish videolar. Not vids.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const LATIN_VIDEO_PATTERN = '/^v[ie]d[eiy]{0,2}o(s|z|lar|lari)?$/u';
 
@@ -370,7 +370,7 @@ final class Content_Screen {
 	 * "sexta" don't match, since the token must start with the stem and end
 	 * with one of the endings.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const LATIN_SEX_PATTERN = '/^(sex|seks|sxy|sxsi|sexsi)(y|i|o|e|s|vid.*|movie.*|film.*|tape.*|chat.*|cam.*)?$/u';
 
@@ -378,7 +378,7 @@ final class Content_Screen {
 	 * The x and video family run together, after collapsing: xvideo, xvideos,
 	 * xvidio, xvedio, xvideyo. Not the Xvid codec.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const X_VIDEO_PATTERN = '/^xv[ie]d[eiy]{0,2}o/u';
 
@@ -387,7 +387,7 @@ final class Content_Screen {
 	 * "dewasa" (Indonesian "adult", also "mature") an adult film rather than
 	 * adult clothing.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const FILM_CONTEXT_PATTERN = '/^(film.*|movie.*|picture|pic|dikh.*|dekh.*|situs)$/u';
 
@@ -395,7 +395,7 @@ final class Content_Screen {
 	 * A label that is only an ID: digits, possibly behind a short prefix, such
 	 * as `20103244` or `wnc_376106`.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const OPAQUE_ID_PATTERN = '/^[A-Za-z]{0,4}[_-]?[0-9]{5,}$/D';
 
@@ -405,7 +405,7 @@ final class Content_Screen {
 	 * as `Summer 2024`, is how seasonal campaigns are named, so a tag of four
 	 * digits or fewer, or any further words, keeps the label.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const LEADING_NAME_TAG_PATTERN = '/^\p{Lu}\p{Ll}+[\t\n\f\r _-]+[0-9]{5,}$/uD';
 
@@ -413,14 +413,14 @@ final class Content_Screen {
 	 * A segment that ends in a capitalized first name, such as
 	 * `Vinte e seis Elena`.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const TRAILING_NAME_PATTERN = '/(^|[\t\n\f\r ])\p{Lu}\p{Ll}+$/uD';
 
 	/**
 	 * The normalization forms, as `Normalizer` numbers them.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const FORM_D  = 4;
 	const FORM_C  = 16;
@@ -429,7 +429,7 @@ final class Content_Screen {
 	/**
 	 * The term lists, normalized the way a name's tokens are, by list.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var array|null
 	 */
 	private static $terms = null;
@@ -438,7 +438,7 @@ final class Content_Screen {
 	 * Tells whether a card may not show a name: it is sensitive, or carries a
 	 * marker the service's output check rejects.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $name The name, such as a search keyword or a post title.
 	 * @return bool True when no card may show it.
@@ -452,7 +452,7 @@ final class Content_Screen {
 	 *
 	 * A name that isn't valid UTF-8 can't be read, so it is sensitive.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $name The name.
 	 * @return bool True when it does.
@@ -496,7 +496,7 @@ final class Content_Screen {
 	 * rejects, such as `javascript:` or `you are now`, anywhere in it and in
 	 * any case.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $name The name.
 	 * @return bool True when it does.
@@ -524,7 +524,7 @@ final class Content_Screen {
 	 * names in general: a name in a label that says what the campaign is,
 	 * such as `Demand Gen (Becky test)`, is kept.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $label The label.
 	 * @return bool True when no card may show it.
@@ -558,7 +558,7 @@ final class Content_Screen {
 	 * term, the tokens hold a phrase, or two adjacent tokens, with filler
 	 * words skipped, form an adult query together.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $tokens The tokens, each with `plain` and `collapsed`.
 	 * @return bool True when it is.
@@ -594,7 +594,7 @@ final class Content_Screen {
 	/**
 	 * Tells whether a token is an adult term.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $token The token, with `plain` and `collapsed`.
 	 * @return bool True when it is.
@@ -629,7 +629,7 @@ final class Content_Screen {
 	 * adult site's name or "xx" in another script, an "x" in any script or
 	 * "bf" next to a video word, or جنس next to a film or picture word.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $first  The first token.
 	 * @param array $second The token after it.
@@ -650,7 +650,7 @@ final class Content_Screen {
 	/**
 	 * Tells whether a token is adult next to another.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $token The token.
 	 * @param array $other The token next to it.
@@ -677,7 +677,7 @@ final class Content_Screen {
 	/**
 	 * Tells whether a token is a video word.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $token The token.
 	 * @return bool True when it is.
@@ -690,7 +690,7 @@ final class Content_Screen {
 	 * Tells whether a name has the token "lund", Hindi slang, and doesn't name
 	 * the Swedish city or its university.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $tokens The tokens.
 	 * @return bool True when it does.
@@ -708,7 +708,7 @@ final class Content_Screen {
 	 * "chút" ("a little") the Hindi term, so this reads the name before they
 	 * are removed.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $name The name.
 	 * @return bool True when it does.
@@ -722,7 +722,7 @@ final class Content_Screen {
 	/**
 	 * Reads every token written wholly in look-alike letters as Latin.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $tokens The tokens.
 	 * @return array|null The tokens with those read as Latin, or null when no token is.
@@ -751,7 +751,7 @@ final class Content_Screen {
 	/**
 	 * Tells whether every letter of a token is a look-alike of a Latin one.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $token The token.
 	 * @return bool True when it has a letter and every letter is.
@@ -775,7 +775,7 @@ final class Content_Screen {
 	 * Latin diacritics, Arabic harakat, tatweel, zero-width characters or soft
 	 * hyphens, and with Arabic letter variants unified.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $name The name.
 	 * @return string The name as the screen reads it.
@@ -804,7 +804,7 @@ final class Content_Screen {
 	 * Mask characters stay in the word they mask, so "f*ck" is one token,
 	 * and are then removed from it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $form The name in the screen's form.
 	 * @return array List of tokens, each with `plain`, its form with look-alikes mapped, and `collapsed`, also with leetspeak mapped and repeated letters collapsed.
@@ -847,7 +847,7 @@ final class Content_Screen {
 	 * Tells whether a token is written as one character. "xx" collapses to
 	 * "x", but isn't.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $token The token.
 	 * @return bool True when it is.
@@ -860,7 +860,7 @@ final class Content_Screen {
 	 * Removes the mask characters of a token, and maps its look-alike letters
 	 * to Latin ones when it holds a Latin letter.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $token The token.
 	 * @return string The token.
@@ -875,7 +875,7 @@ final class Content_Screen {
 	 * Maps the leetspeak of a token that holds a Latin letter. A number on its
 	 * own, such as "2026", and a token in another script are kept.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $token The token.
 	 * @return string The token.
@@ -887,7 +887,7 @@ final class Content_Screen {
 	/**
 	 * Tells whether a text holds a Latin letter.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $text The text.
 	 * @return bool True when it does.
@@ -899,7 +899,7 @@ final class Content_Screen {
 	/**
 	 * Folds each run of a repeated character into one.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $text The text.
 	 * @return string The text.
@@ -913,7 +913,7 @@ final class Content_Screen {
 	 * characters or more, with at most one space between them, or a word of
 	 * one letter followed by two, such as "x**".
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return string The pattern.
 	 */
@@ -926,7 +926,7 @@ final class Content_Screen {
 	/**
 	 * Gets the term lists, normalized the way a name's tokens are.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return array The lists, by name.
 	 */
@@ -956,7 +956,7 @@ final class Content_Screen {
 	/**
 	 * Normalizes a term the way a name's token is.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $term The term.
 	 * @return string The term.
@@ -971,7 +971,7 @@ final class Content_Screen {
 	 * Without the intl extension, it uses the polyfill's `Normalizer`, which
 	 * also defines the global `Normalizer` its forms are read from.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $text The text.
 	 * @param int    $form The form, such as `FORM_KC`.
@@ -986,7 +986,7 @@ final class Content_Screen {
 	/**
 	 * Puts a text in lower case.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $text The text.
 	 * @return string The text in lower case, or with only its ASCII letters in lower case without mbstring.

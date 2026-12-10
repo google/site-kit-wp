@@ -37,7 +37,7 @@ import { SIZE_MEDIUM, TYPE_TITLE } from '@/js/components/Typography/constants';
  * view's summary, above its notices and its visitor figures, on every
  * dashboard and in every state of the view.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @return {Element} The heading.
  */

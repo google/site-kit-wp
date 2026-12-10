@@ -15,7 +15,7 @@ use Google\Site_Kit\Core\Util\Feature_Flags;
 /**
  * Registry of the supported CTA type handlers, shared by the CTA datapoints.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @access private
  * @ignore
  */
@@ -24,7 +24,7 @@ class CTA_Type_Handlers {
 	/**
 	 * Gets the supported CTA type handlers, keyed by CTA type.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return CTA_Type_Handler_Interface[] CTA type handlers.
 	 */

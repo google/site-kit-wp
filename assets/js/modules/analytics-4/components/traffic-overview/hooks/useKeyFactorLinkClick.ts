@@ -49,7 +49,7 @@ export type KeyFactorLinkClickHandler = (
  * and its `auxclick` events, since the browser reports a middle click as an
  * `auxclick`.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string} cardKind The kind of the card the links are on, such as `CONTENT`.
  * @return {Function} The click handler, which takes the click event and the link's URL.

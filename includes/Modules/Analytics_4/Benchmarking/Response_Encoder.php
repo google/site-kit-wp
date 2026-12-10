@@ -38,7 +38,7 @@ final class Response_Encoder {
 	 *
 	 * @since 1.189.0
 	 * @since 1.191.0 Encodes the key factor cards in place of the dimension rows, and reads `visits` in place of `visitors`.
-	 * @since n.e.x.t Encodes the members of the typical traffic view and the generated insight, and more key factor card fields.
+	 * @since 1.194.0 Encodes the members of the typical traffic view and the generated insight, and more key factor card fields.
 	 *
 	 * @param array $response Assembled response, with `visits`, `dailyTraffic`, `availability`, `bandReferenceDays`, `keyFactors`, `steadyTraffic` and `contentMarkers`. `bandReferenceDays` is the number of days of traffic the band of the period's last day is fitted on, or null without a band. `steadyTraffic` is whether no channel changed notably, when the key factor cards are the channels with the most visits. Each `dailyTraffic` row has `date`, `visits`, and the bounds of its expected range as `expectedMin` and `expectedMax`, which are null on a day without one. `availability` is which parts of the typical traffic view show, as `Typical_Traffic_Availability::get()` returns it. Each `contentMarkers` item has a `date`, the day its dot sits on, a `startDate` and an `endDate`, the first and the last day its posts were published on, all as `YYYY-MM-DD`, its `postCount`, the number of posts of its group, and its `posts`, each with `date`, `title` and `url`. With the `trafficInsights` feature, the response also has `insightLocale`, the locale the insight is written in, and `insightPayload`, the signed request the insight is generated from, or null when there is no insight to request.
 	 * @return array The encoded response.
@@ -137,7 +137,7 @@ final class Response_Encoder {
 	 * Encodes a string that travels as itself rather than through the string
 	 * table, since no other part of the response repeats it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param mixed $value The value to encode.
 	 * @return string|null The value as a string, or null when it is not a non-empty string.
@@ -149,7 +149,7 @@ final class Response_Encoder {
 	/**
 	 * Encodes a key factor card.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $card    Card to encode, with `kind`, `label`, `current`, `previous`, `sharePct` and `shareBasis`, a post's card with its path as `url`, a part of a channel that took the channel's card with `parentChannel` and `parentChannelChange`, a card whose change was spread across many pages with `spreadAcrossPages`, and a channel's card for its other pages, after a page that brought visits from several channels took a card, with `otherPages`.
 	 * @param array $strings String table, added to as strings are seen.
@@ -179,7 +179,7 @@ final class Response_Encoder {
 	/**
 	 * Encodes an attribute of a key factor card.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $attribute Attribute to encode, with `kind`, `label`, `current`, `previous`, `sharePct` and `oversized`, a landing page with the page's `title` when it is known, and a search keyword with `noSearchClicks` when the site's search clicks are unknown.
 	 * @param array $strings   String table, added to as strings are seen.
@@ -201,7 +201,7 @@ final class Response_Encoder {
 	 * Gets a field of a card or an attribute that is a string, when it is one
 	 * that isn't empty.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array  $row   The card or the attribute.
 	 * @param string $field The field's name, such as `url`.
@@ -215,7 +215,7 @@ final class Response_Encoder {
 	 * Encodes the fields a key factor card and its attributes share.
 	 *
 	 * @since 1.191.0
-	 * @since n.e.x.t Encodes the shared fields alone. The card's and the attribute's own fields are added by `encode_key_factor_card()` and `encode_key_factor_attribute()`.
+	 * @since 1.194.0 Encodes the shared fields alone. The card's and the attribute's own fields are added by `encode_key_factor_card()` and `encode_key_factor_attribute()`.
 	 *
 	 * @param int   $kind_index The position the card's or the attribute's kind travels as.
 	 * @param array $row        Card or attribute to encode, with `label`, `current`, `previous` and `sharePct`.
@@ -237,7 +237,7 @@ final class Response_Encoder {
 	 * no value, from the last one, so a row carries only the fields it uses.
 	 * The fields every row travels with are kept, null or not.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $encoded The encoded card or attribute.
 	 * @return array The encoded card or attribute, without its trailing nulls after `Wire_Format::KEY_FACTOR_ROW_FIELD_COUNT`.
@@ -263,7 +263,7 @@ final class Response_Encoder {
 	 * posts it names. A marker without the days its posts span, or a post
 	 * without its day, takes the marker's day.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string|null $first_date The first plotted day, as `YYYY-MM-DD`.
 	 * @param array       $markers    The markers, oldest first, each with `date`, the day its dot sits on, `startDate` and `endDate`, the first and the last day its posts were published on, all as `YYYY-MM-DD`, `postCount`, the number of posts of its group, and `posts`, the posts the marker names, each with `date`, `title` and `url`.
@@ -348,7 +348,7 @@ final class Response_Encoder {
 	 * for, as it does for the bounds of the expected range.
 	 *
 	 * @since 1.191.0
-	 * @since n.e.x.t Names the bounds of the expected range as the other numbers with decimals.
+	 * @since 1.194.0 Names the bounds of the expected range as the other numbers with decimals.
 	 *
 	 * @param mixed $value Value to encode.
 	 * @return float|null The rounded value, or null when there is no value.
@@ -360,7 +360,7 @@ final class Response_Encoder {
 	/**
 	 * Encodes the expected range of a day.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $row The `dailyTraffic` row, with `expectedMin` and `expectedMax`.
 	 * @return array|null The rounded bounds, as the list `[ expectedMin, expectedMax ]`, or null when the day has no expected range.
@@ -381,7 +381,7 @@ final class Response_Encoder {
 	 *
 	 * A part the availability doesn't name doesn't show.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string|null $first_date   The first plotted day, as `YYYY-MM-DD`.
 	 * @param array       $availability Which parts show, as `Typical_Traffic_Availability::get()` returns them.
@@ -407,7 +407,7 @@ final class Response_Encoder {
 	/**
 	 * Encodes a day as the number of days from the first plotted day.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string|null $first_date The first plotted day, as `YYYY-MM-DD`.
 	 * @param string|null $date       The day to encode, as `YYYY-MM-DD`.

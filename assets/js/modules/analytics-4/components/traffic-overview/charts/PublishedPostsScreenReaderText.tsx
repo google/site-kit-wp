@@ -43,7 +43,7 @@ export interface PublishedPostsScreenReaderTextProps {
  * Formats a day as the chart's screen-reader text names it, such as "January
  * 15, 2025".
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string} date The day, as `YYYY-MM-DD`.
  * @return {string} The formatted day.

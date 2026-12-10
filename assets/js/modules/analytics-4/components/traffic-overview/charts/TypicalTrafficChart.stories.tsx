@@ -59,7 +59,7 @@ const postsWithURLs = getPlaceholderPublishedPosts( dailyTraffic ).map(
  * Connects Analytics and sets one date range, so every story shows the same
  * days.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} registry The registry to set up.
  * @return {void}

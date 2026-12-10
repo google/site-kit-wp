@@ -46,7 +46,7 @@ type UpdateExpressSetupCTACallback = (
  * saved earlier in the flow can be out of date, and the saved `configuredCTAs`
  * still hold the CTA's previous details.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @return {Function} Callback that takes the `updateCTA()` params and resolves
  *                    to the `updateCTA()` result.

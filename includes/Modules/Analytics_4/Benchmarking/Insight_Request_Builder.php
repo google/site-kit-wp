@@ -40,7 +40,7 @@ use DateTimeZone;
  * request, since the service keys the insights it keeps for a day on the
  * request's values.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @access private
  * @ignore
  */
@@ -49,35 +49,35 @@ class Insight_Request_Builder {
 	/**
 	 * The shortest period the service writes an insight for: one whole week.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MIN_PERIOD_DAYS = 7;
 
 	/**
 	 * The longest period the service writes an insight for: 52 whole weeks.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MAX_PERIOD_DAYS = 364;
 
 	/**
 	 * The most referring sites the request lists.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MAX_REFERRERS = 10;
 
 	/**
 	 * The most search queries the request lists.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MAX_SEARCH_QUERIES = 10;
 
 	/**
 	 * The most recently published posts the request lists.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MAX_RECENT_CONTENT = 10;
 
@@ -85,21 +85,21 @@ class Insight_Request_Builder {
 	 * The most landing pages the request lists for each channel and direction:
 	 * the pages that rose most, and the pages that fell most.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MAX_CHANNEL_PAGES_PER_DIRECTION = 30;
 
 	/**
 	 * The most campaigns the request lists for each channel.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MAX_CHANNEL_CAMPAIGNS = 5;
 
 	/**
 	 * The most visited pages the request lists for each period.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MAX_TOP_PAGES = 20;
 
@@ -107,7 +107,7 @@ class Insight_Request_Builder {
 	 * The paths, in lower case and without a trailing slash, that the service
 	 * reads as the home page rather than as content.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const HOME_PAGE_PATHS = array( '', '/home', '/index.html', '/index.php' );
 
@@ -115,7 +115,7 @@ class Insight_Request_Builder {
 	 * The ID of the post at each path looked up so far, or `0` for a path that
 	 * isn't a post.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var array
 	 */
 	private $post_ids = array();
@@ -140,7 +140,7 @@ class Insight_Request_Builder {
 	 * one with no cards when the panel shows none, so the service doesn't name
 	 * a driver the panel doesn't show.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string          $start_date      The first day of the selected period, as `YYYY-MM-DD`.
 	 * @param string          $end_date        The last day of the selected period, as `YYYY-MM-DD`.
@@ -226,7 +226,7 @@ class Insight_Request_Builder {
 	/**
 	 * Gets the number of days from one date to another, both included.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $start_date The first day, as `YYYY-MM-DD`.
 	 * @param string $end_date   The last day, as `YYYY-MM-DD`.
@@ -242,7 +242,7 @@ class Insight_Request_Builder {
 	 * Builds the `contextual_data` of the request from the rows of the
 	 * benchmarking response.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array  $contextual_data The rows, keyed by `contextualData` key.
 	 * @param string $end_date        The last day of the selected period, as `YYYY-MM-DD`.
@@ -344,7 +344,7 @@ class Insight_Request_Builder {
 	/**
 	 * Gets the rows of one `contextualData` key.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array  $contextual_data     The rows, keyed by `contextualData` key.
 	 * @param string $contextual_data_key The key, such as `channels`.
@@ -363,7 +363,7 @@ class Insight_Request_Builder {
 	 * `usort()` isn't stable on PHP 7.4, so the labels order rows with the same
 	 * visits, for the request to come out the same on every run.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $rows         The rows, each with `current` and the label fields.
 	 * @param array $label_fields Optional. The fields that label a row, compared in order. Default `array( 'label' )`.
@@ -382,7 +382,7 @@ class Insight_Request_Builder {
 	 * Sorts rows by how far they moved from one period to the other, most
 	 * first, then by their larger period, and then by their labels.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $rows         The rows, each with `current`, `previous` and the label fields.
 	 * @param array $label_fields Optional. The fields that label a row, compared in order. Default `array( 'label' )`.
@@ -402,7 +402,7 @@ class Insight_Request_Builder {
 	/**
 	 * Compares the labels of two rows, field by field.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $first        The first row.
 	 * @param array $second       The second row.
@@ -428,7 +428,7 @@ class Insight_Request_Builder {
 	 * Analytics names the visits it has no source for with a placeholder in
 	 * parentheses, such as `(not set)`, which is no site.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $contextual_data The rows, keyed by `contextualData` key.
 	 * @return array The rows of the referring sites.
@@ -446,7 +446,7 @@ class Insight_Request_Builder {
 	 * Gets the search queries the request lists: the `MAX_SEARCH_QUERIES` whose
 	 * clicks moved most.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $contextual_data The rows, keyed by `contextualData` key.
 	 * @return array The rows of the search queries.
@@ -468,7 +468,7 @@ class Insight_Request_Builder {
 	 * The home page is no published post, even when Analytics reports a post
 	 * date for it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $contextual_data The rows, keyed by `contextualData` key.
 	 * @param int   $days_in_period  The number of days in the selected period.
@@ -500,7 +500,7 @@ class Insight_Request_Builder {
 	 * The service finds the page that carried each channel's change among
 	 * them, and a page that didn't move carried none of it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $contextual_data The rows, keyed by `contextualData` key.
 	 * @return array The rows of the pages, each with `channel`, `page`, `current` and `previous`.
@@ -535,7 +535,7 @@ class Insight_Request_Builder {
 	 * none takes a campaign's place. See
 	 * `Source_Classifier::get_campaign_title()`.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $contextual_data The rows, keyed by `contextualData` key.
 	 * @return array The rows of the campaigns, each with `channel`, `campaign`, `current` and `previous`.
@@ -561,7 +561,7 @@ class Insight_Request_Builder {
 	/**
 	 * Gets the site's search clicks in each period.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $contextual_data The rows, keyed by `contextualData` key.
 	 * @return array|null The clicks, as `current` and `previous`, or null without them, as when Search Console isn't connected or a report failed.
@@ -580,7 +580,7 @@ class Insight_Request_Builder {
 	 * home page is listed like any other page, since the service counts the
 	 * categories of the most visited pages among all of them.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array  $contextual_data The rows, keyed by `contextualData` key.
 	 * @param string $period          The period, `current` or `previous`.
@@ -630,7 +630,7 @@ class Insight_Request_Builder {
 	/**
 	 * Gets the names of the categories of the published post at a path.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $path      The path of the page on the site's host, such as `/plant-garlic/`.
 	 * @param string $last_date The last day the post may have been published on, as `YYYY-MM-DD` in UTC.
@@ -668,7 +668,7 @@ class Insight_Request_Builder {
 	 * A landing page's path already has the folder a site lives under, so the
 	 * site's own path is left out.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return string The scheme and host, with the port when the URL has one, such as `https://example.com`.
 	 */
@@ -682,7 +682,7 @@ class Insight_Request_Builder {
 	/**
 	 * Gets the visits, or clicks, of a row in each period.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $row The row, with `current` and `previous`.
 	 * @return array The pair, with `current` and `previous` as integers.
@@ -702,7 +702,7 @@ class Insight_Request_Builder {
 	 * it, which the service reads as `0`, the position of a query without
 	 * clicks.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param float|null $position The average position, or null.
 	 * @return float The rounded position.
@@ -715,7 +715,7 @@ class Insight_Request_Builder {
 	 * Checks whether a value is empty or one of the placeholders Analytics
 	 * reports in parentheses, such as `(not set)` or `(direct)`.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $value The value.
 	 * @return bool True when the value is a placeholder, false otherwise.
@@ -729,7 +729,7 @@ class Insight_Request_Builder {
 	/**
 	 * Checks whether a page is the site's home page.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $url The page's path or URL.
 	 * @return bool True when the page is the home page, false otherwise.

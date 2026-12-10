@@ -459,7 +459,10 @@ describe( 'FeatureDetailPanel', () => {
 
 		fireEvent.click( getByRole( 'button', { name: 'Set up now' } ) );
 
-		expect( setupFeature ).toHaveBeenCalledWith( 'background' );
+		// The setup starts once the survey trigger has been recorded.
+		await waitFor( () =>
+			expect( setupFeature ).toHaveBeenCalledWith( 'background' )
+		);
 		expect( getByRole( 'dialog' ) ).toBeInTheDocument();
 		expect( getByRole( 'button', { name: 'Set up now' } ) ).toBeDisabled();
 
@@ -539,7 +542,9 @@ describe( 'FeatureDetailPanel', () => {
 			expect( queryByRole( 'dialog' ) ).not.toBeInTheDocument()
 		);
 
-		expect( setupFeature ).toHaveBeenCalledWith( 'in-place' );
+		await waitFor( () =>
+			expect( setupFeature ).toHaveBeenCalledWith( 'in-place' )
+		);
 		expect( open ).toHaveBeenCalledTimes( 1 );
 
 		// The detail panel was already closed when the feature's panel opened.

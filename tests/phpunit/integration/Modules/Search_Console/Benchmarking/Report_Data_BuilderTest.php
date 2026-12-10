@@ -144,7 +144,7 @@ class Report_Data_BuilderTest extends TestCase {
 	/**
 	 * Builds the rows for the period of every test.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return array The rows, keyed by contextual data key.
 	 */
