@@ -32,7 +32,6 @@ import { Fragment } from '@wordpress/element';
 import { Select, useSelect } from 'googlesitekit-data';
 import ReportError from '@/js/components/ReportError';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
-import { useFeature } from '@/js/hooks/useFeature';
 import TypicalTrafficBreakdown from '@/js/modules/analytics-4/components/traffic-overview/breakdown/TypicalTrafficBreakdown';
 import TypicalTrafficChart from '@/js/modules/analytics-4/components/traffic-overview/charts/TypicalTrafficChart';
 import TrafficInsightNotice from '@/js/modules/analytics-4/components/traffic-overview/components/TrafficInsightNotice';
@@ -74,7 +73,6 @@ const TypicalTrafficOverviewPanel: FC = () => {
 
 	const { isShown: isKeyFactorsShown } =
 		useKeyFactorsVisibility( benchmarkingResponse );
-	const trafficInsightsEnabled = useFeature( 'trafficInsights' );
 
 	// A failed benchmarking request takes only the parts that the response
 	// alone has: the band, the published posts, the key factors and the
@@ -82,7 +80,6 @@ const TypicalTrafficOverviewPanel: FC = () => {
 	// report, and the breakdown, with the request's error in place of the key
 	// factors.
 	const showKeyFactors = isKeyFactorsShown && ! benchmarkingError;
-	const showInsights = showKeyFactors && trafficInsightsEnabled;
 
 	// The typical traffic view ends its ranges on the last full day.
 	const {
@@ -137,7 +134,7 @@ const TypicalTrafficOverviewPanel: FC = () => {
 		loading: insightLoading,
 		siteNotFound,
 	} = useBenchmarkingInsight( {
-		isEnabled: showInsights && insightRequestAllowed,
+		isEnabled: showKeyFactors && insightRequestAllowed,
 	} );
 
 	const isLoading = ! loaded || isGatheringData === undefined;
@@ -176,7 +173,7 @@ const TypicalTrafficOverviewPanel: FC = () => {
 							// and set up again.
 							siteNotFound={ siteNotFound }
 						/>
-						{ showInsights && performanceInsightAvailable && (
+						{ showKeyFactors && performanceInsightAvailable && (
 							// The analysis compares the site's traffic with
 							// its typical range, so it shows only where the
 							// chart draws the band. Without it, the service
@@ -196,7 +193,6 @@ const TypicalTrafficOverviewPanel: FC = () => {
 							// length the key factors or the insight need.
 							<TypicalTrafficAvailabilityNotice
 								availability={ availability }
-								insightsEnabled={ trafficInsightsEnabled }
 								loaded={ ! isLoading }
 							/>
 						) }

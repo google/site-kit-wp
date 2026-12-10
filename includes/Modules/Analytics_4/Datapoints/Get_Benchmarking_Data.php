@@ -68,7 +68,7 @@ class Get_Benchmarking_Data extends Shareable_Datapoint implements Executable_Da
 	 *
 	 * @since 1.190.0
 	 * @since 1.192.0 The longest period it accepts changed from 197 days to 90.
-	 * @since 1.194.0 Accepts a period of any length, and returns the generated insight's request with the `trafficInsights` feature.
+	 * @since 1.194.0 Accepts a period of any length, and returns the generated insight's request with the `typicalTraffic` feature.
 	 *
 	 * @param Data_Request $data_request Data request object.
 	 * @return callable|WP_Error Closure returning the encoded response, or an error for an invalid date or for a `startDate` later than `endDate`.

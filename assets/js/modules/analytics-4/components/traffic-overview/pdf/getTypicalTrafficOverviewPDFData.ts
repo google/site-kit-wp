@@ -34,7 +34,6 @@ import { PDF_COLORS } from '@/js/components/pdf-export/pdf-theme';
 import renderGoogleChartToDataURI, {
 	getVisualization,
 } from '@/js/components/pdf-export/render-google-chart-to-data-uri';
-import { isFeatureEnabled } from '@/js/features';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { TYPICAL_TRAFFIC_BREAKDOWN_COLUMNS } from '@/js/modules/analytics-4/components/traffic-overview/breakdown/typicalColumns';
@@ -332,7 +331,6 @@ function getLoadedInsight(
 		registry.select( MODULES_ANALYTICS_4 );
 
 	if (
-		! isFeatureEnabled( 'trafficInsights' ) ||
 		! hasFinishedResolution( 'getBenchmarkingInsight', [
 			startDate,
 			endDate,
@@ -392,7 +390,6 @@ function getTypicalTraffic(
 		referenceSiteURL:
 			registry.select( CORE_SITE ).getReferenceSiteURL() || undefined,
 		daysInRange: getDayCount( startDate, endDate ),
-		insightsEnabled: isFeatureEnabled( 'trafficInsights' ),
 	} );
 }
 

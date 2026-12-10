@@ -490,6 +490,10 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 			expect(
 				container.querySelector( '.googlesitekit-change-badge' )
 			).toBeNull();
+
+			// The new range's response asks for its insight, which settles
+			// before the test ends.
+			await waitForRegistry();
 		} );
 
 		it( 'should render the report error and its "Retry" button in place of the three sections when the report fails', async () => {
@@ -1538,6 +1542,10 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 			expect(
 				container.querySelector( placeholderCardSelector )
 			).not.toBeInTheDocument();
+
+			// The response asks for its insight, which settles before the
+			// test ends.
+			await waitForRegistry();
 		} );
 
 		it( 'should render the error of the benchmarking request and its "Retry" button in place of the key factors, between the chart and the breakdown, when the request fails', async () => {
@@ -1874,33 +1882,25 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 			).not.toBeInTheDocument();
 		} );
 
-		it.each( [
-			[ 'with', [ 'typicalTraffic', 'trafficInsights' ], true ],
-			[ 'without', [ 'typicalTraffic' ], false ],
-		] )(
-			'should render the summary above the key factor cards only %s the trafficInsights feature',
-			async ( _, features, hasInsight ) => {
-				provideBenchmarkingInsight(
-					registry,
-					getTypicalTrafficDateRange( registry )
-				);
+		it( 'should render the summary above the key factor cards', async () => {
+			provideBenchmarkingInsight(
+				registry,
+				getTypicalTrafficDateRange( registry )
+			);
 
-				const { container, waitForRegistry } = renderPanel( {
-					features,
-				} );
+			const { container, waitForRegistry } = renderPanel();
 
-				await waitForRegistry();
+			await waitForRegistry();
 
-				expect(
-					container.querySelector( keyFactorsSelector )
-				).toBeInTheDocument();
-				expect(
-					container.querySelector(
-						'.googlesitekit-traffic-overview__key-factors-insight'
-					) !== null
-				).toBe( hasInsight );
-			}
-		);
+			expect(
+				container.querySelector( keyFactorsSelector )
+			).toBeInTheDocument();
+			expect(
+				container.querySelector(
+					'.googlesitekit-traffic-overview__key-factors-insight'
+				)
+			).toBeInTheDocument();
+		} );
 
 		it( 'should leave out the key factors while the property is gathering data', async () => {
 			registry
@@ -2243,9 +2243,7 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 				getTypicalTrafficDateRange( registry )
 			);
 
-			const { container, waitForRegistry } = renderPanel( {
-				features: [ 'typicalTraffic', 'trafficInsights' ],
-			} );
+			const { container, waitForRegistry } = renderPanel();
 
 			await waitForRegistry();
 
@@ -2278,9 +2276,7 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 				getTypicalTrafficDateRange( registry )
 			);
 
-			const { container, waitForRegistry } = renderPanel( {
-				features: [ 'typicalTraffic', 'trafficInsights' ],
-			} );
+			const { container, waitForRegistry } = renderPanel();
 
 			await waitForRegistry();
 
@@ -2303,9 +2299,7 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 				getTypicalTrafficDateRange( registry )
 			);
 
-			const { container, waitForRegistry } = renderPanel( {
-				features: [ 'typicalTraffic', 'trafficInsights' ],
-			} );
+			const { container, waitForRegistry } = renderPanel();
 
 			await waitForRegistry();
 
@@ -2382,9 +2376,7 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 				insightPayload: 'signed-payload',
 			} );
 
-			const { container, waitForRegistry } = renderPanel( {
-				features: [ 'typicalTraffic', 'trafficInsights' ],
-			} );
+			const { container, waitForRegistry } = renderPanel();
 
 			await waitForRegistry();
 
@@ -2421,9 +2413,7 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 				insightLocale: 'en_US',
 			} );
 
-			const { container, waitForRegistry } = renderPanel( {
-				features: [ 'typicalTraffic', 'trafficInsights' ],
-			} );
+			const { container, waitForRegistry } = renderPanel();
 
 			await waitForRegistry();
 
@@ -2492,9 +2482,7 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 			// The warning waits for the dismissed items.
 			registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 
-			const { container, getByRole, waitForRegistry } = renderPanel( {
-				features: [ 'typicalTraffic', 'trafficInsights' ],
-			} );
+			const { container, getByRole, waitForRegistry } = renderPanel();
 
 			await waitForRegistry();
 
@@ -2554,63 +2542,42 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 			).toBeInTheDocument();
 		} );
 
-		it.each( [
-			[
-				'without the trafficInsights feature',
-				[ 'typicalTraffic' ],
-				true,
-			],
-			[
-				'while the key factors wait for the period before the range',
-				[ 'typicalTraffic', 'trafficInsights' ],
-				false,
-			],
-		] )(
-			'should not say what range the insight needs for a range too long for it %s',
-			async ( _label, features, keyFactorsAvailable ) => {
-				const { startDate, endDate } =
-					getTypicalTrafficDateRange( registry );
-				const response = createBenchmarkingResponse(
-					startDate,
-					endDate
-				);
+		it( 'should not say what range the insight needs for a range too long for it while the key factors wait for the period before the range', async () => {
+			const { startDate, endDate } =
+				getTypicalTrafficDateRange( registry );
+			const response = createBenchmarkingResponse( startDate, endDate );
 
-				provideBenchmarkingResponse( registry, {
-					...response,
-					availability: {
-						...response.availability,
-						keyFactorsAvailable,
-						keyFactorsAvailableFrom: '2026-02-06',
-						insightRequestAllowed: false,
-						performanceInsightAvailable: false,
-						rangeTooLong: true,
-					},
-					keyFactors: keyFactorsAvailable ? response.keyFactors : [],
-				} );
+			provideBenchmarkingResponse( registry, {
+				...response,
+				availability: {
+					...response.availability,
+					keyFactorsAvailable: false,
+					keyFactorsAvailableFrom: '2026-02-06',
+					insightRequestAllowed: false,
+					performanceInsightAvailable: false,
+					rangeTooLong: true,
+				},
+				keyFactors: [],
+			} );
 
-				const { container, queryByText, waitForRegistry } = renderPanel(
-					{
-						features,
-					}
-				);
+			const { container, queryByText, waitForRegistry } = renderPanel();
 
-				await waitForRegistry();
+			await waitForRegistry();
 
-				// While the key factors wait, the panel's notice says when
-				// they will show instead, since there is no insight either
-				// way until they do.
-				expect(
-					container.querySelector(
-						'.googlesitekit-traffic-overview__total-visitors'
-					)
-				).toBeInTheDocument();
-				expect(
-					queryByText(
-						'Select a date range of up to 364 days to see insights about your traffic.'
-					)
-				).not.toBeInTheDocument();
-			}
-		);
+			// While the key factors wait, the panel's notice says when
+			// they will show instead, since there is no insight either
+			// way until they do.
+			expect(
+				container.querySelector(
+					'.googlesitekit-traffic-overview__total-visitors'
+				)
+			).toBeInTheDocument();
+			expect(
+				queryByText(
+					'Select a date range of up to 364 days to see insights about your traffic.'
+				)
+			).not.toBeInTheDocument();
+		} );
 
 		it( 'should ask for the insight, and render its driver but leave out its analysis, when the days of the selected range have no typical range', async () => {
 			const { startDate, endDate } =
@@ -2643,9 +2610,7 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 				body: { insight: benchmarkingInsight },
 			} );
 
-			const { container, waitForRegistry } = renderPanel( {
-				features: [ 'typicalTraffic', 'trafficInsights' ],
-			} );
+			const { container, waitForRegistry } = renderPanel();
 
 			await waitForRegistry();
 
@@ -2671,9 +2636,7 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 					endDate,
 				] );
 
-			const { container, waitForRegistry } = renderPanel( {
-				features: [ 'typicalTraffic', 'trafficInsights' ],
-			} );
+			const { container, waitForRegistry } = renderPanel();
 
 			await waitForRegistry();
 
@@ -2700,9 +2663,7 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 				body: { insight: benchmarkingInsight },
 			} );
 
-			const { container, waitForRegistry } = renderPanel( {
-				features: [ 'typicalTraffic', 'trafficInsights' ],
-			} );
+			const { container, waitForRegistry } = renderPanel();
 
 			await waitForRegistry();
 
@@ -2729,9 +2690,7 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 				status: 500,
 			} );
 
-			const { container, waitForRegistry } = renderPanel( {
-				features: [ 'typicalTraffic', 'trafficInsights' ],
-			} );
+			const { container, waitForRegistry } = renderPanel();
 
 			await waitForRegistry();
 
@@ -2772,11 +2731,8 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 					status: 400,
 				} );
 
-				const { container, queryByRole, waitForRegistry } = renderPanel(
-					{
-						features: [ 'typicalTraffic', 'trafficInsights' ],
-					}
-				);
+				const { container, queryByRole, waitForRegistry } =
+					renderPanel();
 
 				await waitForRegistry();
 
@@ -2828,9 +2784,7 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 				status: 429,
 			} );
 
-			const { container, waitForRegistry } = renderPanel( {
-				features: [ 'typicalTraffic', 'trafficInsights' ],
-			} );
+			const { container, waitForRegistry } = renderPanel();
 
 			await waitForRegistry();
 
@@ -2842,21 +2796,6 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 			).not.toBeInTheDocument();
 		} );
 
-		it( 'should leave out the traffic insight without the trafficInsights feature', async () => {
-			const { container, waitForRegistry } = renderPanel();
-
-			await waitForRegistry();
-
-			expect(
-				container.querySelector(
-					'.googlesitekit-traffic-overview__total-visitors'
-				)
-			).toBeInTheDocument();
-			expect(
-				container.querySelector( trafficInsightSelector )
-			).not.toBeInTheDocument();
-		} );
-
 		it( 'should leave out the traffic insight while the property is gathering data', async () => {
 			registry
 				.dispatch( MODULES_ANALYTICS_4 )
@@ -2864,9 +2803,7 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 
 			provideAnalytics4MockReport( registry, getTotalsArgs() );
 
-			const { container, getByText, waitForRegistry } = renderPanel( {
-				features: [ 'typicalTraffic', 'trafficInsights' ],
-			} );
+			const { container, getByText, waitForRegistry } = renderPanel();
 
 			await waitForRegistry();
 
