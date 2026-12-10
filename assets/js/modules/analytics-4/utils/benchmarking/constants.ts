@@ -43,7 +43,7 @@ export const MEMBER_STEADY_TRAFFIC = 10;
 export const MEMBER_BAND_REFERENCE_DAYS = 11;
 
 /**
- * The members only a response of the `trafficInsights` feature carries: the
+ * The members only a response of the `typicalTraffic` feature carries: the
  * locale the generated insight is written in, and the signed request it is
  * written from, which the browser sends back unread.
  */

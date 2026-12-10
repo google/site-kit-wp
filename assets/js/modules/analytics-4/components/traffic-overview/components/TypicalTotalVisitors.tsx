@@ -31,11 +31,11 @@ import { __, _n, sprintf } from '@wordpress/i18n';
  * Internal dependencies
  */
 import ChangeBadge from '@/js/components/ChangeBadge';
+import DocumentationLink from '@/js/components/DocumentationLink';
 import GatheringDataNotice, {
 	NOTICE_STYLE,
 } from '@/js/components/GatheringDataNotice';
 import InfoTooltip from '@/js/components/InfoTooltip';
-import Link from '@/js/components/Link';
 import PreviewBlock from '@/js/components/PreviewBlock';
 import Typography from '@/js/components/Typography';
 import {
@@ -166,10 +166,7 @@ const TypicalTotalVisitors: FC< TypicalTotalVisitorsProps > = ( {
 									),
 									{
 										a: (
-											// TODO: Replace the `href` value with
-											// the documentation URL once the page
-											// exists. `#` is a placeholder.
-											<Link href="#" />
+											<DocumentationLink slug="typical-traffic-unique-visitors" />
 										),
 									}
 								) }

@@ -42,7 +42,7 @@ class Create_Benchmarking_InsightTest extends TestCase {
 	/**
 	 * The feature flags that define the benchmarking insight datapoints.
 	 */
-	const FEATURE_FLAGS = array( 'trafficInsights' );
+	const FEATURE_FLAGS = array( 'typicalTraffic' );
 
 	public function set_up() {
 		parent::set_up();

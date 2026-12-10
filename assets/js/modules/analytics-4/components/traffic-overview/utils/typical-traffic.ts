@@ -646,9 +646,9 @@ export function getTypicalTrafficWaitingText(
  *    ends on the last day a range can end on. A range that ends earlier never
  *    gains the history it lacks, so the notice asks for a range that ends on
  *    the part's day or after it.
- * 5. A range too long for the generated insight, with the `trafficInsights`
- *    feature, says what range the insight needs. A range whose key factors
- *    wait has no insight either way, and says what they wait for instead.
+ * 5. A range too long for the generated insight says what range the insight
+ *    needs. A range whose key factors wait has no insight either way, and says
+ *    what they wait for instead.
  *
  * The key factors' section shows only for a range with key factors, so it
  * never says what a range lacks. The dashboard's panel and the PDF export
@@ -664,10 +664,9 @@ export function getTypicalTrafficWaitingText(
  * @param {string|null} availability.keyFactorsAvailableFrom The last day of the first date range of this length with the key factors, or null.
  * @param {boolean}     availability.rangeTooLong            Whether the range is too long for the generated insight.
  * @param {boolean}     availability.lowTraffic              Whether the site has too little traffic for the typical traffic range, the key factors and the generated insight.
- * @param {Object}      options                              Options.
- * @param {string}      options.endDate                      The last day of the selected date range, as `YYYY-MM-DD`.
- * @param {string}      options.latestSelectableDate         The last day a date range can end on, as `YYYY-MM-DD`: the day before the reference date, on the dashboard and in the PDF export.
- * @param {boolean}     options.insightsEnabled              Whether the panel shows the generated insights, with the `trafficInsights` feature.
+ * @param {Object}      dates                                The days the notice compares the waiting parts with.
+ * @param {string}      dates.endDate                        The last day of the selected date range, as `YYYY-MM-DD`.
+ * @param {string}      dates.latestSelectableDate           The last day a date range can end on, as `YYYY-MM-DD`: the day before the reference date, on the dashboard and in the PDF export.
  * @return {string|null} The notice's text, or null when the range lacks nothing.
  */
 export function getTypicalTrafficAvailabilityText(
@@ -689,10 +688,7 @@ export function getTypicalTrafficAvailabilityText(
 		| 'rangeTooLong'
 		| 'lowTraffic'
 	>,
-	{
-		insightsEnabled,
-		...dates
-	}: TypicalTrafficNoticeDates & { insightsEnabled: boolean }
+	dates: TypicalTrafficNoticeDates
 ): string | null {
 	if ( lowTraffic ) {
 		return __(
@@ -722,7 +718,7 @@ export function getTypicalTrafficAvailabilityText(
 		return getTypicalTrafficRangeWaitingText( bandAvailableFrom, dates );
 	}
 
-	if ( rangeTooLong && insightsEnabled ) {
+	if ( rangeTooLong ) {
 		return __(
 			'Select a date range of up to 364 days to see insights about your traffic.',
 			'google-site-kit'
