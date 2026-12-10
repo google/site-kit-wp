@@ -33,6 +33,7 @@ import {
 	provideTrafficFeedback,
 } from '@/js/modules/analytics-4/components/traffic-overview/test-utils';
 import { benchmarkingInsight } from '@/js/modules/analytics-4/datastore/__factories__/benchmarking';
+import * as tracking from '@/js/util/tracking';
 import { feedbackEndpoint } from '@tests/js/mock-feedback-endpoint';
 import {
 	act,
@@ -44,6 +45,9 @@ import {
 } from '@tests/js/test-utils';
 import TrafficInsightFeedback from './TrafficInsightFeedback';
 
+const mockTrackEvent = jest.spyOn( tracking, 'trackEvent' );
+mockTrackEvent.mockImplementation( () => Promise.resolve() );
+
 describe( 'TrafficInsightFeedback', () => {
 	let registry: WPDataRegistry;
 
@@ -51,6 +55,44 @@ describe( 'TrafficInsightFeedback', () => {
 		registry = createTestRegistry();
 		provideTrafficFeedback( registry );
 	} );
+
+	afterEach( () => {
+		mockTrackEvent.mockClear();
+	} );
+
+	it.each( [
+		[ 'analysis', 'Yes, this was helpful', 'vote_up' ],
+		[ 'analysis', 'No, this was not helpful', 'vote_down' ],
+		[ 'driver', 'Yes, this was helpful', 'vote_up' ],
+		[ 'driver', 'No, this was not helpful', 'vote_down' ],
+	] as const )(
+		'should track a vote on the %s, after "%s", as `%s` with the part as the label',
+		async ( part, buttonName, action ) => {
+			const { getByRole } = render(
+				<TrafficInsightFeedback
+					insight={ benchmarkingInsight }
+					part={ part }
+				/>,
+				{ registry, viewContext: VIEW_CONTEXT_MAIN_DASHBOARD }
+			);
+
+			fireEvent.click( getByRole( 'button', { name: buttonName } ) );
+
+			expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+			expect( mockTrackEvent ).toHaveBeenCalledWith(
+				'mainDashboard_traffic-insights-survey',
+				action,
+				part
+			);
+
+			await waitFor( () =>
+				expect( fetchMock ).toHaveFetchedTimes(
+					1,
+					benchmarkingInsightFeedbackEndpoint
+				)
+			);
+		}
+	);
 
 	it( 'should send one `POSITIVE` vote on the part, with no reasons, and open no menu, after a thumbs up', async () => {
 		const { getByRole, findByText, queryByRole } = render(
