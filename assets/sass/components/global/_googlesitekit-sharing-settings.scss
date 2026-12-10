@@ -332,6 +332,10 @@
 	}
 
 	.googlesitekit-dashboard-sharing-settings__footer-notice {
+		// The error notice's `inline-size` container takes no width from its
+		// text. The box starts at full width and shrinks beside the buttons.
+		// `flex: 1` would split the footer in half with `__footer-actions`.
+		flex-basis: 100%;
 		margin: -0.625rem 0;
 
 		@media (max-width: $bp-mobileOnly) {
