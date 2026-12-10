@@ -80,7 +80,6 @@ const ExpressSetupStepActions: FC< ExpressSetupStepActionsProps > = ( {
 						<ActionLink
 							disabled={ isBusy || ! canSaveDraft }
 							onClick={ onSaveDraft }
-							type="button"
 						>
 							{ __( 'Save draft', 'google-site-kit' ) }
 						</ActionLink>

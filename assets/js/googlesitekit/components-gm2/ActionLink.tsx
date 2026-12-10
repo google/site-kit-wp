@@ -21,6 +21,7 @@
  */
 import classnames from 'classnames';
 import {
+	AnchorHTMLAttributes,
 	ButtonHTMLAttributes,
 	ElementType,
 	FC,
@@ -49,15 +50,20 @@ export type ActionLinkSize = 'small' | 'medium';
 
 export type ActionLinkIconPosition = 'start' | 'end';
 
-export interface ActionLinkProps
-	extends ButtonHTMLAttributes< HTMLButtonElement > {
-	href?: string;
-	target?: string;
+interface ActionLinkOwnProps {
 	icon?: ReactNode;
 	iconPosition?: ActionLinkIconPosition;
 	size?: ActionLinkSize;
 	variant?: ActionLinkVariant;
 }
+
+export type ActionLinkAnchorProps = ActionLinkOwnProps &
+	AnchorHTMLAttributes< HTMLAnchorElement > & { href: string };
+
+export type ActionLinkButtonProps = ActionLinkOwnProps &
+	ButtonHTMLAttributes< HTMLButtonElement > & { href?: never };
+
+export type ActionLinkProps = ActionLinkButtonProps | ActionLinkAnchorProps;
 
 type ActionLinkElement = HTMLButtonElement | HTMLAnchorElement;
 
@@ -67,40 +73,31 @@ const ActionLink: FC< ActionLinkProps & RefAttributes< ActionLinkElement > > =
 			{
 				children,
 				className,
-				disabled = false,
-				href,
 				icon,
 				iconPosition = 'start',
 				size,
-				target,
 				variant,
 				...props
 			},
 			ref
 		) => {
-			// Use a button if disabled, even if a href is provided, so it can't be followed.
-			const Tag = ( href && ! disabled ? 'a' : 'button' ) as ElementType;
+			const isLink = !! props.href;
 
-			const labelSize = size === 'small' ? SIZE_SMALL : SIZE_MEDIUM;
-
-			const classNames = classnames(
-				'mdc-button',
-				'mdc-button--action-link',
-				className,
-				{
-					[ `mdc-button--${ variant }-link` ]: variant,
-					[ `mdc-button--${ size }-link` ]: size,
-				}
-			);
+			const Tag = ( isLink ? 'a' : 'button' ) as ElementType;
 
 			return (
 				<Tag
-					className={ classNames }
-					disabled={ disabled }
-					href={ disabled ? undefined : href }
+					className={ classnames(
+						'mdc-button',
+						'mdc-button--action-link',
+						className,
+						{
+							[ `mdc-button--${ variant }-link` ]: variant,
+							[ `mdc-button--${ size }-link` ]: size,
+						}
+					) }
 					ref={ ref }
-					role={ 'a' === Tag ? 'button' : undefined }
-					target={ href ? target || '_self' : undefined }
+					type={ isLink ? undefined : 'button' }
 					{ ...props }
 				>
 					{ iconPosition === 'start' && icon }
@@ -108,7 +105,7 @@ const ActionLink: FC< ActionLinkProps & RefAttributes< ActionLinkElement > > =
 						<Typography
 							className="mdc-button__label"
 							type={ TYPE_LABEL }
-							size={ labelSize }
+							size={ size === 'small' ? SIZE_SMALL : SIZE_MEDIUM }
 						>
 							{ children }
 						</Typography>

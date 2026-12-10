@@ -32,46 +32,58 @@ describe( 'ActionLink', () => {
 		expect( button ).toHaveClass( 'mdc-button', 'mdc-button--action-link' );
 		expect( button ).not.toHaveAttribute( 'role' );
 		expect( button ).not.toHaveAttribute( 'target' );
+		expect( button ).toHaveAttribute( 'type', 'button' );
 	} );
 
-	it( 'should render as an anchor when href is provided', () => {
+	it( 'should let a button set its own type', () => {
+		const { getByRole } = render(
+			<ActionLink type="submit">Save draft</ActionLink>
+		);
+
+		expect( getByRole( 'button', { name: 'Save draft' } ) ).toHaveAttribute(
+			'type',
+			'submit'
+		);
+	} );
+
+	it( 'should render as a link when href is provided', () => {
 		const { getByRole } = render(
 			<ActionLink href="https://example.com">Learn more</ActionLink>
 		);
 
-		const link = getByRole( 'button', { name: 'Learn more' } );
+		const link = getByRole( 'link', { name: 'Learn more' } );
 
 		expect( link.tagName ).toBe( 'A' );
 		expect( link ).toHaveAttribute( 'href', 'https://example.com' );
-		expect( link ).toHaveAttribute( 'target', '_self' );
-		expect( link ).toHaveAttribute( 'role', 'button' );
+		expect( link ).toHaveClass( 'mdc-button', 'mdc-button--action-link' );
+		expect( link ).not.toHaveAttribute( 'role' );
+		expect( link ).not.toHaveAttribute( 'target' );
+		expect( link ).not.toHaveAttribute( 'type' );
 	} );
 
-	it( 'should pass the target through for an anchor', () => {
+	it( 'should pass link attributes through', () => {
 		const { getByRole } = render(
-			<ActionLink href="https://example.com" target="_blank">
+			<ActionLink
+				href="https://example.com"
+				target="_blank"
+				rel="noopener noreferrer"
+			>
 				Learn more
 			</ActionLink>
 		);
 
-		expect( getByRole( 'button', { name: 'Learn more' } ) ).toHaveAttribute(
-			'target',
-			'_blank'
-		);
+		const link = getByRole( 'link', { name: 'Learn more' } );
+
+		expect( link ).toHaveAttribute( 'target', '_blank' );
+		expect( link ).toHaveAttribute( 'rel', 'noopener noreferrer' );
 	} );
 
-	it( 'should render as a disabled button when disabled, even with href', () => {
+	it( 'should render as a disabled button when disabled', () => {
 		const { getByRole } = render(
-			<ActionLink href="https://example.com" disabled>
-				Learn more
-			</ActionLink>
+			<ActionLink disabled>Save draft</ActionLink>
 		);
 
-		const button = getByRole( 'button', { name: 'Learn more' } );
-
-		expect( button.tagName ).toBe( 'BUTTON' );
-		expect( button ).toBeDisabled();
-		expect( button ).not.toHaveAttribute( 'href' );
+		expect( getByRole( 'button', { name: 'Save draft' } ) ).toBeDisabled();
 	} );
 
 	describe( 'label', () => {

@@ -24,7 +24,9 @@ import { ComponentProps } from 'react';
 /**
  * Internal dependencies
  */
-import ActionLink from '@/js/googlesitekit/components-gm2/ActionLink';
+import ActionLink, {
+	ActionLinkButtonProps,
+} from '@/js/googlesitekit/components-gm2/ActionLink';
 import { Story } from '@/js/types/Story';
 import ExternalIcon from '@/svg/icons/external.svg';
 import PlusIcon from '@/svg/icons/plus.svg';
@@ -103,7 +105,8 @@ Disabled.args = {
 	disabled: true,
 };
 
-const VRT_ROWS: [ string, Partial< Props > ][] = [
+// The grid uses buttons, as only a button can be disabled.
+const VRT_ROWS: [ string, Partial< ActionLinkButtonProps > ][] = [
 	[ 'Default', {} ],
 	[ 'With icon', { icon: plusIcon } ],
 	[ 'With trailing icon', { icon: plusIcon, iconPosition: 'end' } ],
@@ -121,7 +124,7 @@ const VRT_ROWS: [ string, Partial< Props > ][] = [
 	[ 'Small', { size: 'small' } ],
 ];
 
-const VRT_STATES: [ string, Partial< Props > ][] = [
+const VRT_STATES: [ string, Partial< ActionLinkButtonProps > ][] = [
 	[ 'Enabled', {} ],
 	[ 'Hovered', { className: 'googlesitekit-vrt-action-link-hover' } ],
 	[ 'Focused', { className: 'googlesitekit-vrt-action-link-focus' } ],
