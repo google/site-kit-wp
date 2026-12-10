@@ -30,7 +30,7 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
-import { useDispatch } from 'googlesitekit-data';
+import { Select, useDispatch, useSelect } from 'googlesitekit-data';
 import {
 	VOTE_DIRECTION_DOWN,
 	VOTE_DIRECTION_UP,
@@ -39,6 +39,7 @@ import {
 import ThumbsFeedback, {
 	ThumbsFeedbackProps,
 } from '@/js/components/feedback/ThumbsFeedback';
+import useViewContext from '@/js/hooks/useViewContext';
 import useViewOnly from '@/js/hooks/useViewOnly';
 import { TRAFFIC_INSIGHT_DOWNVOTE_REASONS } from '@/js/modules/analytics-4/components/traffic-overview/constants';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
@@ -46,6 +47,7 @@ import {
 	BenchmarkingInsight,
 	BenchmarkingInsightPart,
 } from '@/js/modules/analytics-4/utils/benchmarking/types';
+import { trackEvent } from '@/js/util';
 
 // The "What seems off?" reasons offered after a thumbs down on each part of
 // the insight. A thumbs up asks for no reason.
@@ -110,52 +112,69 @@ const TrafficInsightFeedback: FC< TrafficInsightFeedbackProps > = ( {
 	insight,
 	part,
 } ) => {
+	const viewContext = useViewContext();
 	const isViewOnly = useViewOnly();
 	const { interactionID, scenario } = insight;
 
-	const { submitBenchmarkingInsightFeedback } =
-		useDispatch( MODULES_ANALYTICS_4 );
+	const vote = useSelect(
+		( select: Select ) =>
+			interactionID
+				? select( MODULES_ANALYTICS_4 ).getBenchmarkingInsightVote(
+						interactionID,
+						part
+				  )
+				: null,
+		[ interactionID, part ]
+	);
+
+	const { voteOnBenchmarkingInsight } = useDispatch( MODULES_ANALYTICS_4 );
 
 	// `Menu` builds its MDC menu again whenever its `onSelected` callback
 	// changes, which opens the menu again and moves the focus to its list,
 	// so this callback stays the same across renders.
 	const handleSelectFeedback = useCallback(
-		( value: string | undefined ) => {
-			if ( ! value ) {
+		( value: string | undefined, direction: VoteDirection | null ) => {
+			if ( ! value || ! direction ) {
 				return;
 			}
 
-			submitBenchmarkingInsightFeedback( {
-				interactionID,
-				scenario,
+			// The Site Kit service accepts only its own code for the reason,
+			// which is the option's value in capitals, such as `TOO_OBVIOUS`
+			// for `too_obvious`. The store sends one reason for the vote, so
+			// picking a reason again sends nothing.
+			voteOnBenchmarkingInsight(
+				insight,
 				part,
-				sentiment: 'NEGATIVE',
-				// The Site Kit service accepts only its own code for the
-				// reason, which is the option's value in capitals, such as
-				// `TOO_OBVIOUS` for `too_obvious`.
-				reasons: [ value.toUpperCase() ],
-			} );
+				direction,
+				value.toUpperCase()
+			);
 		},
-		[ interactionID, part, scenario, submitBenchmarkingInsightFeedback ]
+		[ insight, part, voteOnBenchmarkingInsight ]
 	);
 
 	// The `benchmarking-insight-feedback` datapoint sends the vote with the
 	// user's own Google account, so it refuses a user of the view-only
 	// dashboard, who hasn't connected one. The service links a vote to the
 	// generation that wrote the text by the insight's `interactionID` and
-	// `scenario`, and refuses a vote without them.
-	if ( isViewOnly || ! interactionID || ! scenario ) {
+	// `scenario`, and refuses a vote without them. The thumbs wait for the
+	// dismissed items, which keep the user's vote, so they never show no
+	// vote first and the kept one a moment later.
+	if ( isViewOnly || ! interactionID || ! scenario || vote === undefined ) {
 		return null;
 	}
 
 	function handleVote( direction: VoteDirection ) {
-		submitBenchmarkingInsightFeedback( {
-			interactionID,
-			scenario,
-			part,
-			sentiment:
-				direction === VOTE_DIRECTION_UP ? 'POSITIVE' : 'NEGATIVE',
-		} );
+		// `ThumbsFeedback` tracks no event of its own, so the vote is tracked
+		// here, with the part of the insight it is on as the label.
+		trackEvent(
+			`${ viewContext }_traffic-insights-survey`,
+			direction === VOTE_DIRECTION_UP ? 'vote_up' : 'vote_down',
+			part
+		);
+
+		// The store sends one vote on each part of the insight, so voting
+		// again sends nothing to the Site Kit service.
+		voteOnBenchmarkingInsight( insight, part, direction );
 	}
 
 	return (
@@ -190,6 +209,7 @@ const TrafficInsightFeedback: FC< TrafficInsightFeedbackProps > = ( {
 				popperPlacement="bottom-end"
 				onSelectFeedback={ handleSelectFeedback }
 				onVote={ handleVote }
+				voteDirection={ vote }
 			/>
 		</div>
 	);

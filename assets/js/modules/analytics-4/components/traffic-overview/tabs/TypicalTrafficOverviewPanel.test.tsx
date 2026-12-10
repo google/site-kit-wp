@@ -1779,6 +1779,9 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 		beforeEach( () => {
 			// The panel reads the key factors from the benchmarking response.
 			provideBenchmarkingResponse( registry );
+			// The thumbs of the insight show once the dismissed items, which
+			// keep the user's vote, have loaded.
+			registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 		} );
 
 		it( 'should render the key factors between the traffic chart and the traffic breakdown on the main dashboard', async () => {
@@ -2210,6 +2213,9 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 			// With the typicalTraffic feature, the panel waits for the
 			// benchmarking response before it renders the insight.
 			provideBenchmarkingResponse( registry );
+			// The thumbs of the insight show once the dismissed items, which
+			// keep the user's vote, have loaded.
+			registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 		} );
 
 		/**
