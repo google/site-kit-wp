@@ -33,6 +33,7 @@ import { __ } from '@wordpress/i18n';
 import { Select, useDispatch, useSelect } from 'googlesitekit-data';
 import {
 	VOTE_DIRECTION_DOWN,
+	VOTE_DIRECTION_UP,
 	VoteDirection,
 } from '@/js/components/feedback/constants';
 import ThumbsFeedback, {
@@ -176,7 +177,7 @@ const TrafficInsightFeedback: FC< TrafficInsightFeedbackProps > = ( {
 			part
 		);
 
-		submitBenchmarkingInsightFeedback( {
+		voteOnBenchmarkingInsight( {
 			interactionID,
 			scenario,
 			part,
@@ -184,7 +185,7 @@ const TrafficInsightFeedback: FC< TrafficInsightFeedbackProps > = ( {
 				direction === VOTE_DIRECTION_UP ? 'POSITIVE' : 'NEGATIVE',
 		} );
 
-    // The store sends one vote on each part of the insight, so voting
+		// The store sends one vote on each part of the insight, so voting
 		// again sends nothing to the Site Kit service.
 		voteOnBenchmarkingInsight( insight, part, direction );
 	}
