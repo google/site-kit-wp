@@ -1178,6 +1178,57 @@ describe( 'TypicalTrafficChart', () => {
 			expect( dot ).toHaveFocus();
 		} );
 
+		it( 'should leave the tooltip the keyboard opened, and the focus in it, as they are while the pointer moves over the chart', async () => {
+			jest.useFakeTimers();
+
+			const { container, getByRole } = render(
+				<TypicalTrafficChart
+					dailyTraffic={ dailyTraffic }
+					publishedPosts={ publishedPosts }
+				/>,
+				{ registry }
+			);
+
+			const { onReady, onMouseOver, onMouseOut } =
+				await getLastChartProps();
+
+			act( () => onReady( { chartWrapper } ) );
+
+			const dot = getByRole( 'button', {
+				name: '4 posts published from January 15, 2025 to January 16, 2025',
+			} );
+
+			act( () => dot.focus() );
+			fireEvent.click( dot );
+
+			const post = getByRole( 'link', {
+				name: 'Ice cream is good for your health',
+			} );
+
+			// The pointer moves onto the group's dot, then onto a day without
+			// a group's dot, then off the chart.
+			act( () =>
+				onMouseOver( { row: 1, column: null }, { chartWrapper } )
+			);
+			act( () =>
+				onMouseOver( { row: 2, column: null }, { chartWrapper } )
+			);
+			act( () =>
+				onMouseOut( { row: 2, column: null }, { chartWrapper } )
+			);
+			act( () => {
+				jest.advanceTimersByTime( PUBLISHED_POST_TOOLTIP_HIDE_DELAY );
+			} );
+
+			expect( getTooltip( container ) ).toBeInTheDocument();
+			expect( post ).toHaveFocus();
+
+			fireEvent.keyDown( post, { key: 'Escape' } );
+
+			expect( getTooltip( container ) ).toBeNull();
+			expect( dot ).toHaveFocus();
+		} );
+
 		it( 'should close the tooltip after a moment when the pointer leaves the chart', async () => {
 			const { container } = render(
 				<TypicalTrafficChart

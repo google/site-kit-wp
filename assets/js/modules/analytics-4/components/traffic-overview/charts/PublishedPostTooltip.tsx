@@ -80,12 +80,12 @@ export interface PublishedPostTooltipShowOptions {
 }
 
 export interface PublishedPostTooltipHandle {
-	/** Opens the tooltip over the dot of a group of days with published posts. */
+	/** Opens the tooltip over the dot of a group of days with published posts. Without `returnFocusTo`, as from the pointer, it leaves a tooltip the keyboard opened as it is while the focus is in it. */
 	show: (
 		group: PublishedPostTooltipGroup,
 		options?: PublishedPostTooltipShowOptions
 	) => void;
-	/** Closes the tooltip after a short delay, unless the pointer or the focus moves onto it first. */
+	/** Closes the tooltip after a short delay, unless the pointer or the focus moves onto it first. A tooltip the keyboard opened stays open while the focus is in it. */
 	hide: () => void;
 }
 
@@ -117,22 +117,43 @@ const PublishedPostTooltip = forwardRef< PublishedPostTooltipHandle >(
 		// Whether the tooltip moves the focus into itself once it renders.
 		const shouldFocusRef = useRef( false );
 
+		// Whether the keyboard opened the tooltip and the focus is still in it.
+		// The pointer that moves over the chart then leaves the tooltip as it
+		// is: showing another group in it, or closing it, would take the focus
+		// away from its posts, and from the dot that Escape gives it back to.
+		// A tooltip the pointer opened doesn't stay so, even when one of its
+		// posts has the focus, as after a click that opens the post in another
+		// tab.
+		const hasKeyboardFocus = useCallback(
+			() =>
+				!! returnFocusToRef.current &&
+				!! tooltipRef.current?.contains(
+					global.document.activeElement
+				),
+			[]
+		);
+
 		const cancelHide = useCallback( () => {
 			clearTimeout( hideTimeoutRef.current );
 		}, [] );
 
 		const hide = useCallback( () => {
 			clearTimeout( hideTimeoutRef.current );
-			hideTimeoutRef.current = setTimeout(
-				() => setGroup( null ),
-				PUBLISHED_POST_TOOLTIP_HIDE_DELAY
-			);
-		}, [] );
+			hideTimeoutRef.current = setTimeout( () => {
+				if ( ! hasKeyboardFocus() ) {
+					setGroup( null );
+				}
+			}, PUBLISHED_POST_TOOLTIP_HIDE_DELAY );
+		}, [ hasKeyboardFocus ] );
 
 		useImperativeHandle(
 			ref,
 			() => ( {
 				show( nextGroup, { returnFocusTo } = {} ) {
+					if ( ! returnFocusTo && hasKeyboardFocus() ) {
+						return;
+					}
+
 					cancelHide();
 					returnFocusToRef.current = returnFocusTo;
 					shouldFocusRef.current = !! returnFocusTo;
@@ -140,7 +161,7 @@ const PublishedPostTooltip = forwardRef< PublishedPostTooltipHandle >(
 				},
 				hide,
 			} ),
-			[ cancelHide, hide ]
+			[ cancelHide, hasKeyboardFocus, hide ]
 		);
 
 		// A tooltip the keyboard opened gets the focus once it renders: its

@@ -425,6 +425,93 @@ describe( 'PublishedPostTooltip', () => {
 			expect( getTooltip( container ) ).toBeNull();
 		} );
 
+		it( 'should leave its group and the focus as they are when the pointer shows another group or hides it, after the keyboard opened it', () => {
+			jest.useFakeTimers();
+
+			const { container, getByRole, queryByText, tooltip } =
+				renderTooltip();
+
+			act( () => dot.focus() );
+			act( () => tooltip.current?.show( group, { returnFocusTo: dot } ) );
+
+			const post = getByRole( 'link', {
+				name: 'Ice cream is good for your health',
+			} );
+
+			// The pointer moves onto the dot of another group, then off the
+			// chart.
+			act( () =>
+				tooltip.current?.show( {
+					posts: [
+						{
+							date: '2025-01-16',
+							title: 'Eat ice cream every day',
+						},
+					],
+					postCount: 1,
+					x: 160,
+					y: 60,
+				} )
+			);
+			act( () => tooltip.current?.hide() );
+			act( () => {
+				jest.advanceTimersByTime( PUBLISHED_POST_TOOLTIP_HIDE_DELAY );
+			} );
+
+			expect( getTooltip( container ) ).toBeInTheDocument();
+			expect(
+				queryByText( 'Eat ice cream every day' )
+			).not.toBeInTheDocument();
+			expect( post ).toHaveFocus();
+
+			// Escape still gives the focus back to the dot it opened from.
+			fireEvent.keyDown( post, { key: 'Escape' } );
+
+			expect( getTooltip( container ) ).toBeNull();
+			expect( dot ).toHaveFocus();
+		} );
+
+		it( 'should follow the pointer after the pointer opened it, even when one of its posts has the focus', () => {
+			jest.useFakeTimers();
+
+			const { container, getByRole, tooltip } = renderTooltip();
+
+			// A click that opens a post in another tab gives its link the
+			// focus, and leaves the tooltip open.
+			act( () => tooltip.current?.show( group ) );
+			act( () =>
+				getByRole( 'link', {
+					name: 'Ice cream is good for your health',
+				} ).focus()
+			);
+			act( () =>
+				tooltip.current?.show( {
+					posts: [
+						{
+							date: '2025-01-16',
+							title: 'Eat ice cream every day',
+							url: 'http://example.com/eat-ice-cream/',
+						},
+					],
+					postCount: 1,
+					x: 160,
+					y: 60,
+				} )
+			);
+
+			const post = getByRole( 'link', {
+				name: 'Eat ice cream every day',
+			} );
+
+			act( () => post.focus() );
+			act( () => tooltip.current?.hide() );
+			act( () => {
+				jest.advanceTimersByTime( PUBLISHED_POST_TOOLTIP_HIDE_DELAY );
+			} );
+
+			expect( getTooltip( container ) ).toBeNull();
+		} );
+
 		it( 'should be a dialog named by its count of posts', () => {
 			const { getByRole, tooltip } = renderTooltip();
 
