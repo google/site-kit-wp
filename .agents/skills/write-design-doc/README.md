@@ -5,7 +5,7 @@ for structure, screenshots, Mermaid diagrams, tables, work estimates and style, 
 finished doc ready to paste into Google Docs for review.
 
 This README is for people. The agent reads [SKILL.md](SKILL.md), which links to
-[workflow.md](workflow.md) and [reference.md](reference.md) when it needs them.
+[reference.md](reference.md) when it needs it.
 
 ## Using it
 

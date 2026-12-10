@@ -79,7 +79,7 @@ user asks.
 
 A feature's PRD, review documents and other written resources are kept as local copies in
 `design-doc/<feature>/sources/`, so every stage reads the same version without a round trip to
-Drive. When the [feature introduction](workflow.md#feature-introduction) lists a document with
+Drive. When the [feature introduction](SKILL.md#feature-introduction) lists a document with
 no local copy:
 
 1. Export it as Markdown with the Google Drive connector (read or download its file ID as
