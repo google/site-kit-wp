@@ -794,6 +794,9 @@ describe( 'TrafficOverviewWidget', () => {
 			registry,
 			getTypicalTrafficDateRange( registry )
 		);
+		// The thumbs of the insight show once the dismissed items, which keep
+		// the user's vote, have loaded.
+		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 
 		const { container, waitForRegistry } = render(
 			<TrafficOverviewWidget { ...widgetComponentProps } />,
