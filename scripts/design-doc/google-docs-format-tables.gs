@@ -12,7 +12,7 @@
  */
 
 /** The tabs to format, by title. Leave empty to format every tab. */
-const TAB_TITLES = [ 'Phase 1', 'Phase 1 Reference' ];
+const TAB_TITLES = [ 'Design doc', 'Reference' ];
 
 /**
  * The widest a table can be, in points. Leave it null to use the page's text width.

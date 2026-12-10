@@ -26,28 +26,27 @@
  */
 const LINKS = [
 	{
-		inTab: 'Phase 1',
+		inTab: 'Design doc',
 		text: 'Reference tab',
-		toTab: 'Phase 1 Reference',
+		toTab: 'Reference',
 		sections: true,
 	},
-	{ inTab: 'Phase 1 Reference', text: 'design doc', toTab: 'Phase 1' },
+	{ inTab: 'Reference', text: 'design doc', toTab: 'Design doc' },
 ];
 
 /**
  * Anchors whose heading's name doesn't turn into them, by tab title. Other
  * `#anchor` links resolve by turning each heading's name into an anchor, as
- * "Chart lines" becomes `chart-lines`.
+ * "Open questions" becomes `open-questions`.
  */
 const ANCHOR_HEADINGS = {
-	'Phase 1': {
-		'setup-notices': 'Setup',
-		'open-question-scope': '❓ What is in scope',
+	'Design doc': {
+		'example-anchor': 'Example heading',
 	},
 };
 
 /** The tabs whose `#anchor` links to repair, by title. */
-const ANCHOR_TABS = [ 'Phase 1', 'Phase 1 Reference' ];
+const ANCHOR_TABS = [ 'Design doc', 'Reference' ];
 
 /** Links every mention LINKS lists. */
 function linkTabs() {
@@ -158,7 +157,7 @@ function fixAnchorLinks() {
 /**
  * Finds the heading an anchor points to, or returns null: the heading named in
  * ANCHOR_HEADINGS if there is one, and otherwise the heading whose name turns
- * into the anchor, as "Chart lines" becomes `chart-lines`.
+ * into the anchor, as "Open questions" becomes `open-questions`.
  */
 function matchHeading( anchor, headings, name ) {
 	if ( name ) {
@@ -181,7 +180,7 @@ function forEachText( element, callback ) {
 	}
 }
 
-/** Turns a heading's name into an anchor, as "A 16-month window" becomes `a-16-month-window`. */
+/** Turns a heading's name into an anchor, as "Step 2: Set-up" becomes `step-2-set-up`. */
 function toAnchor( text ) {
 	return text
 		.toLowerCase()
