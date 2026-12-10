@@ -31,6 +31,7 @@ import {
 	AREA_MAIN_DASHBOARD_TRAFFIC_AUDIENCE_SEGMENTATION,
 	AREA_MAIN_DASHBOARD_TRAFFIC_PRIMARY,
 } from '@/js/googlesitekit/widgets/default-areas';
+import { AI_INSIGHT_PREVIEW_CLASS } from '@/js/modules/analytics-4/components/ai-insight/constants';
 
 export const SITE_GOALS_TOUR = 'site-goals-feature-tour';
 
@@ -39,6 +40,21 @@ export const SITE_GOALS_TOUR = 'site-goals-feature-tour';
  * shows. The tour waits for it before it starts.
  */
 const FIRST_STEP_TARGET = '.googlesitekit-site-goals-primary-action';
+
+/**
+ * The insight notice a Site Goals widget shows above its Key action section,
+ * rendered by `InsightNotice`. The tour's insight step points at it. Both
+ * widgets render the notice under this class, so the step lands on the first
+ * match on the page, the Online store widget's notice when it shows one.
+ */
+export const SITE_GOALS_INSIGHT_NOTICE_SELECTOR =
+	'.googlesitekit-site-goals-insight-notice';
+
+/**
+ * The placeholder a Site Goals widget shows in place of its insight notice
+ * while the insight loads, rendered by `InsightNotice`.
+ */
+const SITE_GOALS_INSIGHT_PREVIEW_SELECTOR = `.googlesitekit-site-goals-insight .${ AI_INSIGHT_PREVIEW_CLASS }`;
 
 /**
  * The widget areas at and above the Site Goals section, in the order they
@@ -79,6 +95,13 @@ const SECTION_READY_CHECK_INTERVAL_MS = 250;
 const SECTION_READY_CHECK_MAX_TOTAL_WAIT_MS = 30000;
 
 /**
+ * The longest the "Show me" button waits for a Site Goals insight that is still
+ * loading (5 seconds). A generation can take longer, and the tour shouldn't
+ * keep the user waiting for it.
+ */
+const INSIGHT_CHECK_MAX_TOTAL_WAIT_MS = 5000;
+
+/**
  * Waits until the Site Goals section has loaded and its layout has settled.
  *
  * The tour draws a spotlight around its target and redraws it on every
@@ -90,6 +113,7 @@ const SECTION_READY_CHECK_MAX_TOTAL_WAIT_MS = 30000;
  *
  * @since 1.181.0
  * @since 1.182.0 Renamed from `checkSiteGoalsTourRequirements`, exported it, and made it wait for the widget areas above Site Goals to load and the layout to settle before the tour starts.
+ * @since n.e.x.t Leave the placeholder of an AI insight out of the wait.
  *
  * @param signal Optional `AbortSignal` to stop the wait. The hook passes one so it can cancel on unmount. The tour passes the data registry through `checkRequirements`, which is not a signal, so the wait ignores it.
  * @return Promise that resolves to `true` when the section is ready or the wait gives up, or `false` when the signal aborts.
@@ -113,11 +137,13 @@ export function waitForSiteGoalsSectionReady(
 
 			// Check whether any widget area the tour loads still shows a
 			// placeholder. A placeholder means the data has not arrived, so the
-			// layout can still shift.
+			// layout can still shift. Leave out the placeholder of an AI
+			// insight: a generation can take several seconds, and the modal and
+			// the tour shouldn't wait for it.
 			const isPreloadAreaLoading =
 				SITE_GOALS_TOUR_PRELOAD_WIDGET_AREAS.some( ( slug ) =>
 					global.document.querySelector(
-						`.${ WIDGET_AREA_CLASS }--${ slug } .${ LOADING_PLACEHOLDER_CLASS }`
+						`.${ WIDGET_AREA_CLASS }--${ slug } .${ LOADING_PLACEHOLDER_CLASS }:not(.${ AI_INSIGHT_PREVIEW_CLASS })`
 					)
 				);
 
@@ -158,6 +184,50 @@ export function waitForSiteGoalsSectionReady(
 	} );
 }
 
+/**
+ * Checks whether a Site Goals widget still shows the placeholder of an insight
+ * that is loading.
+ *
+ * @since n.e.x.t
+ *
+ * @return `true` when an insight placeholder is on the page.
+ */
+export function isSiteGoalsInsightLoading(): boolean {
+	return !! global.document.querySelector(
+		SITE_GOALS_INSIGHT_PREVIEW_SELECTOR
+	);
+}
+
+/**
+ * Waits until no Site Goals widget shows the placeholder of an insight that is
+ * loading, or for 5 seconds at most.
+ *
+ * The "Show me" button waits for it before it starts the tour, so the tour
+ * can start at the insight step once the insight shows. A generation can take
+ * longer than the limit. Then the tour starts without the insight step.
+ *
+ * @since n.e.x.t
+ *
+ * @return Promise that resolves once no insight is loading or the wait gives up.
+ */
+export function waitForSiteGoalsInsight(): Promise< void > {
+	return new Promise( ( resolve ) => {
+		let remainingWaitMs = INSIGHT_CHECK_MAX_TOTAL_WAIT_MS;
+
+		function checkInsight() {
+			if ( ! isSiteGoalsInsightLoading() || remainingWaitMs <= 0 ) {
+				resolve();
+				return;
+			}
+
+			remainingWaitMs -= SECTION_READY_CHECK_INTERVAL_MS;
+			global.setTimeout( checkInsight, SECTION_READY_CHECK_INTERVAL_MS );
+		}
+
+		checkInsight();
+	} );
+}
+
 const defaultStepOptions = {
 	offset: -2,
 	spotlightPadding: 0,
@@ -173,6 +243,19 @@ const defaultStepOptions = {
 	},
 	placement: 'top' as const,
 	isResponsive: true,
+};
+
+/**
+ * The spotlight of a step whose target spans the widget's width, such as a
+ * notice. It adds the padding on the start side too, so the spotlight covers
+ * the widget's full width.
+ */
+const fullWidthSpotlightStyles = {
+	spotlight: {
+		...defaultStepOptions.styles.spotlight,
+		paddingInlineStart: '24px',
+		marginInlineStart: '-24px',
+	},
 };
 
 /**
@@ -196,6 +279,10 @@ function gaEventCategory( viewContext: string ) {
  * Goals and waits for the layout to settle before it starts, through
  * `preloadWidgetAreas` and `checkRequirements`.
  *
+ * The insight step appears first, only when a widget shows its insight notice
+ * when the tour starts. It points at the first notice on the page, the same
+ * way the breakdown step does.
+ *
  * The breakdown step appears only when a widget shows its notice. Both widgets
  * render that notice under one class, so the step targets the first match on
  * the page. That match is the Online store widget's notice when that widget
@@ -204,19 +291,35 @@ function gaEventCategory( viewContext: string ) {
  * @since 1.181.0
  * @since 1.182.0 Load every widget area above and including the Site Goals section before the tour starts, and wait for them to load and the layout to settle.
  * @since 1.184.0 Pick the breakdown step copy from the widget the step points at, in place of the detected event types.
+ * @since n.e.x.t Add the insight step, first, when a widget shows its insight notice.
  *
  * @param params                             The tour params.
  * @param params.hasEcommerceBreakdownNotice Whether the Online store widget shows the breakdown notice.
  * @param params.hasLeadBreakdownNotice      Whether the Lead generation widget shows the breakdown notice.
+ * @param params.hasInsightNotice            Whether a widget shows its insight notice when the tour starts. Defaults to `false`.
  * @return The Site Goals tour config.
  */
 export function getSiteGoalsTour( {
 	hasEcommerceBreakdownNotice,
 	hasLeadBreakdownNotice,
+	hasInsightNotice = false,
 }: {
 	hasEcommerceBreakdownNotice: boolean;
 	hasLeadBreakdownNotice: boolean;
+	hasInsightNotice?: boolean;
 } ) {
+	const insightStep = {
+		...defaultStepOptions,
+		target: SITE_GOALS_INSIGHT_NOTICE_SELECTOR,
+		title: __( 'Your progress, in simple terms', 'google-site-kit' ),
+		content: __(
+			'Understand your site’s performance at a glance, without having to dig into the numbers',
+			'google-site-kit'
+		),
+		// The notice spans the widget's width, like the breakdown notice.
+		styles: fullWidthSpotlightStyles,
+	};
+
 	const breakdownStep = {
 		...defaultStepOptions,
 		target: '.googlesitekit-site-goals-breakdown-notice',
@@ -230,13 +333,7 @@ export function getSiteGoalsTour( {
 					'Want to know which specific form is bringing in the most interest? You can break these numbers down to see the performance of each individual form on your site.',
 					'google-site-kit'
 			  ),
-		styles: {
-			spotlight: {
-				...defaultStepOptions.styles.spotlight,
-				paddingInlineStart: '24px',
-				marginInlineStart: '-24px',
-			},
-		},
+		styles: fullWidthSpotlightStyles,
 	};
 
 	return {
@@ -247,8 +344,11 @@ export function getSiteGoalsTour( {
 		preloadWidgetAreas: SITE_GOALS_TOUR_PRELOAD_WIDGET_AREAS,
 		checkRequirements: waitForSiteGoalsSectionReady,
 		steps: [
+			...( hasInsightNotice ? [ insightStep ] : [] ),
 			{
 				...defaultStepOptions,
+				// The modal and the tour wait for the Key action section, not
+				// for the insight notice, which can show later or not at all.
 				target: FIRST_STEP_TARGET,
 				title: __(
 					'Your main goal is front and center',

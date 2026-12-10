@@ -21,4 +21,6 @@ export interface IntroModalVariantProps {
 	onClickLearnMore: () => void;
 	onDismiss: () => void;
 	onView: () => void;
+	/** Whether "Show me" is waiting before it starts the tour. While it waits, the button shows a spinner and the modal can't be closed. */
+	isConfirmInProgress?: boolean;
 }

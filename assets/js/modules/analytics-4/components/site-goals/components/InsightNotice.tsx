@@ -33,6 +33,7 @@ import PreviewBlock from '@/js/components/PreviewBlock';
 import { SIZE_MEDIUM } from '@/js/components/Typography/constants';
 import P from '@/js/components/Typography/P';
 import { AIIcon, AIText } from '@/js/modules/analytics-4/components/ai-insight';
+import { AI_INSIGHT_PREVIEW_CLASS } from '@/js/modules/analytics-4/components/ai-insight/constants';
 import { GoalType } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
 import { useSiteGoalsInsight } from '@/js/modules/analytics-4/components/site-goals/hooks/useSiteGoalsInsight';
 import InsightFeedback from './InsightFeedback';
@@ -63,7 +64,7 @@ const InsightNotice: FC< InsightNoticeProps > = ( { goalType, tabID } ) => {
 		>
 			{ insight === undefined && (
 				<PreviewBlock
-					className="googlesitekit-ai-insight-preview"
+					className={ AI_INSIGHT_PREVIEW_CLASS }
 					width="100%"
 					height="72px"
 					// On phones the icon sits above the text, so the notice of
