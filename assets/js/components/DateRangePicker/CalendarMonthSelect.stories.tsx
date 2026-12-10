@@ -63,30 +63,12 @@ function Template( { selection }: StoryArgs ) {
 	);
 }
 
-export const Preset = Template.bind( {} );
-Preset.storyName = 'Preset';
-Preset.args = {
+export const Default = Template.bind( {} );
+Default.storyName = 'Default';
+Default.args = {
 	selection: { type: 'preset', slug: 'last-28-days' },
 };
-Preset.scenario = {};
-
-export const CalendarMonth = Template.bind( {} );
-CalendarMonth.storyName = 'Calendar month';
-CalendarMonth.args = {
-	selection: { type: 'calendarMonth', month: '2026-06' },
-};
-CalendarMonth.scenario = {};
-
-export const Custom = Template.bind( {} );
-Custom.storyName = 'Custom range';
-Custom.args = {
-	selection: {
-		type: 'custom',
-		startDate: '2026-07-03',
-		endDate: '2026-07-19',
-	},
-};
-Custom.scenario = {};
+Default.scenario = {};
 
 export default {
 	title: 'Components/DateRangePicker/CalendarMonthSelect',

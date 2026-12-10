@@ -63,33 +63,37 @@ function Template( { selection }: StoryArgs ) {
 	);
 }
 
-export const Preset = Template.bind( {} );
-Preset.storyName = 'Preset';
-Preset.args = {
-	selection: { type: 'preset', slug: 'last-28-days' },
-};
-Preset.scenario = {};
+// Focuses the field in Storybook; the VRT scenario clicks it instead.
+function focusStartDate() {
+	document
+		.querySelector< HTMLInputElement >(
+			'.googlesitekit-date-range-picker__date-field input'
+		)
+		?.focus();
+	return Promise.resolve();
+}
 
-export const CalendarMonth = Template.bind( {} );
-CalendarMonth.storyName = 'Calendar month';
-CalendarMonth.args = {
-	selection: { type: 'calendarMonth', month: '2026-06' },
-};
-CalendarMonth.scenario = {};
-
-export const Custom = Template.bind( {} );
-Custom.storyName = 'Custom range';
-Custom.args = {
+export const Default = Template.bind( {} );
+Default.storyName = 'Default';
+Default.args = {
 	selection: {
 		type: 'custom',
 		startDate: '2026-07-03',
 		endDate: '2026-07-19',
 	},
 };
-Custom.scenario = {};
+Default.scenario = {};
+
+export const StartDateFocused = Template.bind( {} );
+StartDateFocused.storyName = 'Start date, focused';
+StartDateFocused.args = Default.args;
+StartDateFocused.play = focusStartDate;
+StartDateFocused.scenario = {
+	clickSelector: '.googlesitekit-date-range-picker__date-field input',
+};
 
 export const EmptyStartDate = Template.bind( {} );
-EmptyStartDate.storyName = 'Empty start date, focused';
+EmptyStartDate.storyName = 'Empty start date';
 EmptyStartDate.args = {
 	selection: {
 		type: 'custom',
@@ -97,9 +101,7 @@ EmptyStartDate.args = {
 		endDate: '2026-07-19',
 	},
 };
-EmptyStartDate.scenario = {
-	clickSelector: '.googlesitekit-date-range-picker__date-field input',
-};
+EmptyStartDate.scenario = {};
 
 export default {
 	title: 'Components/DateRangePicker/DateFields',
