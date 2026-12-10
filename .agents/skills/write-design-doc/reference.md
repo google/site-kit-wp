@@ -171,9 +171,11 @@ Run both from the plugin root.
 
 1. **Render diagrams to PNG**: `node scripts/design-doc/markdown-mermaid-to-png.ts <doc>.md`
    replaces each inline ```mermaid fence with a rendered PNG (on a white background) at
-   `diagrams/<doc>-NN.png`, writing `<doc>-rendered.md`. The doc's old PNGs are deleted first,
-   so they always match it. The script uses `mmdc` if it is installed, and otherwise runs the
-   version pinned in the script with `npx`, which downloads it on first use.
+   `diagrams/<doc>-NN.png`, writing `<doc>-rendered.md`. The doc's old PNGs are replaced, so
+   they always match it. If any diagram fails to render, the script writes nothing, leaving
+   the previous PNGs and `<doc>-rendered.md` as they were. The script uses `mmdc` if it is
+   installed, and otherwise runs the version pinned in the script with `npx`, which downloads
+   it on first use.
 
    On Linux, if every diagram fails with Chrome's "No usable sandbox" error, stop and tell
    the user. The fix is theirs to make: a git-ignored `design-doc/puppeteer-config.json`,

@@ -9,8 +9,10 @@
  * Replaces each ```mermaid fence with an image linking to the rendered PNG
  * at `diagrams/<input>-NN.png`, writing `<input>-rendered.md`. PNGs are
  * prefixed with the input's name so documents sharing a directory don't
- * overwrite each other's diagrams. With `--check`, renders to a temporary
- * directory to validate the diagrams, and writes nothing next to the input.
+ * overwrite each other's diagrams. Diagrams render to a temporary directory
+ * first, and replace the input's PNGs only if every one renders, so a failure
+ * leaves the previous PNGs and `<input>-rendered.md` untouched. With `--check`,
+ * the diagrams are only validated, and nothing is written next to the input.
  *
  * A Puppeteer config is passed to mmdc as `--puppeteerConfigFile`: the file
  * given by `--puppeteer-config`, or else `design-doc/puppeteer-config.json` if
@@ -85,6 +87,39 @@ function isOwnDiagram( file: string, inputBase: string ): boolean {
 		file.startsWith( `${ inputBase }-` ) &&
 		/^\d+\.png$/.test( file.slice( inputBase.length + 1 ) )
 	);
+}
+
+/**
+ * Replaces the document's diagrams in the diagrams directory with the ones just
+ * rendered, removing any it no longer has. Other documents' diagrams in the
+ * same directory are left alone.
+ *
+ * @since n.e.x.t
+ *
+ * @param  renderDir  Directory the diagrams were rendered to.
+ * @param  diagramDir The document's diagrams directory.
+ * @param  inputBase  Base name of the input document, without `.md`.
+ * @return {void}
+ */
+function replaceDiagrams(
+	renderDir: string,
+	diagramDir: string,
+	inputBase: string
+): void {
+	ensureDir( diagramDir );
+	for ( const file of fs.readdirSync( diagramDir ) ) {
+		if ( isOwnDiagram( file, inputBase ) ) {
+			fs.unlinkSync( path.join( diagramDir, file ) );
+		}
+	}
+	// Copied rather than moved, since the temporary directory may be on another
+	// file system.
+	for ( const file of fs.readdirSync( renderDir ) ) {
+		fs.copyFileSync(
+			path.join( renderDir, file ),
+			path.join( diagramDir, file )
+		);
+	}
 }
 
 function renderDiagram(
@@ -213,21 +248,9 @@ function main(): void {
 
 	const inputDir = path.dirname( inputPath );
 	const inputBase = path.basename( inputPath, '.md' );
-	const diagramDir = check
-		? fs.mkdtempSync( path.join( os.tmpdir(), 'mmd-check-' ) )
-		: path.join( inputDir, 'diagrams' );
+	const diagramDir = path.join( inputDir, 'diagrams' );
 	const outputPath = path.join( inputDir, `${ inputBase }-rendered.md` );
-
-	ensureDir( diagramDir );
-
-	// Remove this document's previously rendered diagrams, so a diagram deleted
-	// from the doc doesn't leave a stale PNG behind. Other documents' diagrams in
-	// the same directory are left alone.
-	for ( const file of fs.readdirSync( diagramDir ) ) {
-		if ( isOwnDiagram( file, inputBase ) ) {
-			fs.unlinkSync( path.join( diagramDir, file ) );
-		}
-	}
+	const renderDir = fs.mkdtempSync( path.join( os.tmpdir(), 'mmd-' ) );
 
 	const src = fs.readFileSync( inputPath, 'utf8' );
 
@@ -248,7 +271,7 @@ function main(): void {
 					mmdc,
 					body,
 					diagramIndex,
-					diagramDir,
+					renderDir,
 					inputBase
 				);
 				return `![Diagram ${ diagramIndex }](diagrams/${ outFilename })`;
@@ -266,12 +289,19 @@ function main(): void {
 		}/${ diagramIndex } diagrams rendered.`
 	);
 
-	if ( check ) {
-		fs.rmSync( diagramDir, { recursive: true, force: true } );
-	} else {
-		fs.writeFileSync( outputPath, rendered, 'utf8' );
-		console.log( `Output: ${ outputPath }` );
+	if ( ! check ) {
+		if ( errors.length === 0 ) {
+			replaceDiagrams( renderDir, diagramDir, inputBase );
+			fs.writeFileSync( outputPath, rendered, 'utf8' );
+			console.log( `Output: ${ outputPath }` );
+		} else {
+			console.error(
+				'Nothing was written: the previous diagrams and rendered copy are unchanged.'
+			);
+		}
 	}
+
+	fs.rmSync( renderDir, { recursive: true, force: true } );
 
 	if ( errors.length > 0 ) {
 		process.exit( 1 );
