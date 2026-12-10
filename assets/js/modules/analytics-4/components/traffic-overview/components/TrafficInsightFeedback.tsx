@@ -40,11 +40,7 @@ import ThumbsFeedback, {
 	ThumbsFeedbackProps,
 } from '@/js/components/feedback/ThumbsFeedback';
 import useViewOnly from '@/js/hooks/useViewOnly';
-import {
-	TRAFFIC_INSIGHT_DOWNVOTE_REASONS,
-	TRAFFIC_INSIGHT_FEEDBACK_GROUPS_BY_PART,
-	TYPICAL_TRAFFIC_FEEDBACK_NAMESPACE,
-} from '@/js/modules/analytics-4/components/traffic-overview/constants';
+import { TRAFFIC_INSIGHT_DOWNVOTE_REASONS } from '@/js/modules/analytics-4/components/traffic-overview/constants';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import {
 	BenchmarkingInsight,
@@ -134,10 +130,9 @@ const TrafficInsightFeedback: FC< TrafficInsightFeedbackProps > = ( {
 				scenario,
 				part,
 				sentiment: 'NEGATIVE',
-				// `ThumbsFeedback` sends the option's value, such as
-				// `too_obvious`, to the general feedback endpoint, and the Site
-				// Kit service accepts only its own code for the reason, which
-				// is the same value in capitals, such as `TOO_OBVIOUS`.
+				// The Site Kit service accepts only its own code for the
+				// reason, which is the option's value in capitals, such as
+				// `TOO_OBVIOUS` for `too_obvious`.
 				reasons: [ value.toUpperCase() ],
 			} );
 		},
@@ -171,10 +166,10 @@ const TrafficInsightFeedback: FC< TrafficInsightFeedbackProps > = ( {
 				// placeholder in between. Each generation gets its own thumbs,
 				// so a vote never shows on text the user didn't vote on.
 				key={ interactionID }
-				feedbackNamespace={ TYPICAL_TRAFFIC_FEEDBACK_NAMESPACE }
-				feedbackGroup={
-					TRAFFIC_INSIGHT_FEEDBACK_GROUPS_BY_PART[ part ]
-				}
+				// The thumbs get no feedback namespace or group: a vote and its
+				// reason go only to the `benchmarking-insight-feedback`
+				// datapoint, and nothing is sent to the general feedback
+				// endpoint.
 				feedbackOptions={ FEEDBACK_OPTIONS_BY_PART[ part ] }
 				feedbackMenuHeading={ __(
 					'What seems off?',

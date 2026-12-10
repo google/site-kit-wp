@@ -52,7 +52,7 @@ describe( 'TrafficInsightFeedback', () => {
 		provideTrafficFeedback( registry );
 	} );
 
-	it( 'should send one `POSITIVE` vote on the part, with no reasons, and open no menu, after a thumbs up', async () => {
+	it( 'should send one `POSITIVE` vote on the part, with no reasons, nothing to the general feedback endpoint, and open no menu, after a thumbs up', async () => {
 		const { getByRole, findByText, queryByRole } = render(
 			<TrafficInsightFeedback
 				insight={ benchmarkingInsight }
@@ -92,16 +92,7 @@ describe( 'TrafficInsightFeedback', () => {
 				},
 			}
 		);
-		expect( fetchMock ).toHaveFetched( feedbackEndpoint, {
-			body: {
-				data: {
-					namespace: 'typical_traffic',
-					group: 'traffic_insight_analysis',
-					key: 'vote',
-					value: 'up',
-				},
-			},
-		} );
+		expect( fetchMock ).not.toHaveFetched( feedbackEndpoint );
 	} );
 
 	it.each( [
@@ -205,7 +196,7 @@ describe( 'TrafficInsightFeedback', () => {
 		[ 'driver', 'Too obvious to be useful', 'TOO_OBVIOUS' ],
 		[ 'driver', 'Too hard to understand', 'HARD_TO_UNDERSTAND' ],
 	] as const )(
-		'should send a second `NEGATIVE` vote on the %s with the code of the chosen reason, "%s"',
+		'should send a second `NEGATIVE` vote on the %s with the code of the chosen reason, "%s", and nothing to the general feedback endpoint',
 		async ( part, reason, code ) => {
 			const { getByRole, findByText } = render(
 				<TrafficInsightFeedback
@@ -244,6 +235,7 @@ describe( 'TrafficInsightFeedback', () => {
 					},
 				}
 			);
+			expect( fetchMock ).not.toHaveFetched( feedbackEndpoint );
 		}
 	);
 
