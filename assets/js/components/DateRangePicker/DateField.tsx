@@ -64,6 +64,8 @@ const DateField: FC< DateFieldProps > = ( { label, value, endpoint } ) => {
 		[]
 	);
 
+	const showClearButton = isFocused && !! value;
+
 	const onFocus = useCallback( () => {
 		setFocusTarget( endpoint );
 		setIsFocused( true );
@@ -115,7 +117,7 @@ const DateField: FC< DateFieldProps > = ( { label, value, endpoint } ) => {
 				onChange={ () => {} }
 				onFocus={ onFocus }
 				trailingIcon={
-					isFocused ? (
+					showClearButton ? (
 						<button
 							type="button"
 							className="googlesitekit-date-range-picker__date-field-clear"
@@ -130,7 +132,7 @@ const DateField: FC< DateFieldProps > = ( { label, value, endpoint } ) => {
 						</button>
 					) : undefined
 				}
-				onTrailingIconSelect={ isFocused ? onClear : undefined }
+				onTrailingIconSelect={ showClearButton ? onClear : undefined }
 				outlined
 			/>
 		</div>

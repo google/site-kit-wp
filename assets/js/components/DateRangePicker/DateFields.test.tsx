@@ -182,6 +182,28 @@ describe( 'DateFields', () => {
 		expect( getField( 'Start date' ).value ).toBe( 'Aug 4, 2026' );
 		expect( getField( 'End date' ).value ).toBe( '' );
 		expect( getField( 'End date' ) ).toHaveFocus();
+		expect(
+			screen.queryByRole( 'button', { name: 'Clear End date' } )
+		).not.toBeInTheDocument();
+	} );
+
+	it( 'should not show the clear button for a focused empty field', () => {
+		setDraftSelection( {
+			type: 'custom',
+			startDate: '',
+			endDate: '2026-08-20',
+		} );
+
+		render( <DateFields />, { registry } );
+
+		act( () => {
+			getField( 'Start date' ).focus();
+		} );
+
+		expect( getDraftValue( FORM_KEY_FOCUS_TARGET ) ).toBe( 'startDate' );
+		expect(
+			screen.queryByRole( 'button', { name: /^Clear/ } )
+		).not.toBeInTheDocument();
 	} );
 
 	it( 'should keep focus in the field when the clear button is pressed with a pointer', () => {
