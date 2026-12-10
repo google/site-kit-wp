@@ -1,0 +1,6 @@
+{
+	"name": "site-kit-design-doc-scripts",
+	"private": true,
+	"description": "Makes Node run the design doc scripts here as ES modules, which the plugin's own package.json doesn't declare. They use only Node built-ins, so there is nothing to install.",
+	"type": "module"
+}

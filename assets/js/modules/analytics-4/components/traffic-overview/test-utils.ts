@@ -99,6 +99,7 @@ import { getPageTitlesReportOptions } from '@/js/modules/analytics-4/utils/page-
 import { MODULES_SEARCH_CONSOLE } from '@/js/modules/search-console/datastore/constants';
 import { addDays } from '@/js/util';
 import { ErrorObject } from '@/js/util/errors';
+import { dismissItemEndpoint } from '@tests/js/mock-dismiss-item-endpoints';
 import { feedbackEndpoint } from '@tests/js/mock-feedback-endpoint';
 import { provideUserCapabilities } from '@tests/js/utils';
 
@@ -1176,16 +1177,25 @@ export const benchmarkingInsightFeedbackEndpoint = new RegExp(
 /**
  * Lets the thumbs of the Traffic overview send a vote: puts in the store the
  * capabilities `sendFeedback()` checks before it sends the general feedback,
- * and answers the general feedback endpoint and the endpoint of a vote on the
- * traffic insight with success.
+ * and the dismissed items, with no kept vote, and answers the general
+ * feedback endpoint and the endpoint of a vote on the traffic insight with
+ * success. The endpoint that dismisses an item answers with the item it
+ * dismissed, which is how a vote on the traffic insight is kept.
  *
  * @since 1.194.0
+ * @since n.e.x.t Puts in the dismissed items, and answers the endpoint that dismisses an item.
  *
  * @param {Object} registry The registry to set up.
  * @return {void}
  */
 export function provideTrafficFeedback( registry: WPDataRegistry ) {
 	provideUserCapabilities( registry );
+	registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
+	fetchMock.post(
+		dismissItemEndpoint,
+		( _url, { body } ) => [ JSON.parse( body as string ).data.slug ],
+		{ overwriteRoutes: true }
+	);
 	fetchMock.post(
 		feedbackEndpoint,
 		{ body: { success: true } },

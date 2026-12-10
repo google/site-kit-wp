@@ -681,15 +681,10 @@ const AVAILABILITY: TypicalTrafficAvailability = {
 	lowTraffic: false,
 };
 
-const NOTICE_OPTIONS = {
-	...ENDS_YESTERDAY,
-	insightsEnabled: true,
-};
-
 describe( 'getTypicalTrafficAvailabilityText', () => {
 	it( 'should have no text when the range has every part', () => {
 		expect(
-			getTypicalTrafficAvailabilityText( AVAILABILITY, NOTICE_OPTIONS )
+			getTypicalTrafficAvailabilityText( AVAILABILITY, ENDS_YESTERDAY )
 		).toBeNull();
 	} );
 
@@ -706,7 +701,7 @@ describe( 'getTypicalTrafficAvailabilityText', () => {
 					keyFactorsAvailable: false,
 					keyFactorsAvailableFrom: null,
 				},
-				NOTICE_OPTIONS
+				ENDS_YESTERDAY
 			)
 		).toBe(
 			'Select a date range of at least 7 days to see your biggest traffic shifts.'
@@ -723,7 +718,7 @@ describe( 'getTypicalTrafficAvailabilityText', () => {
 					keyFactorsAvailable: false,
 					keyFactorsAvailableFrom: '2025-02-06',
 				},
-				NOTICE_OPTIONS
+				ENDS_YESTERDAY
 			)
 		).toBe(
 			'We’re still learning what’s usual for your site. Check back on February 7, 2025 to see your biggest traffic shifts, and on April 3, 2025 to see your typical traffic range.'
@@ -747,7 +742,7 @@ describe( 'getTypicalTrafficAvailabilityText', () => {
 						keyFactorsAvailableFrom: '2025-02-06',
 						rangeTooLong,
 					},
-					NOTICE_OPTIONS
+					ENDS_YESTERDAY
 				)
 			).toBe(
 				'There’s no previous period to compare to yet. Check back on February 7, 2025 to see your biggest traffic shifts.'
@@ -763,7 +758,7 @@ describe( 'getTypicalTrafficAvailabilityText', () => {
 					bandAvailable: false,
 					bandAvailableFrom: '2025-04-02',
 				},
-				NOTICE_OPTIONS
+				ENDS_YESTERDAY
 			)
 		).toBe(
 			'We’re still learning what’s usual for your site. Check back on April 3, 2025 to see your typical traffic range.'
@@ -800,7 +795,7 @@ describe( 'getTypicalTrafficAvailabilityText', () => {
 			expect(
 				getTypicalTrafficAvailabilityText(
 					{ ...AVAILABILITY, ...changes },
-					{ ...NOTICE_OPTIONS, ...ENDS_IN_THE_PAST }
+					ENDS_IN_THE_PAST
 				)
 			).toBe( text );
 		}
@@ -810,7 +805,7 @@ describe( 'getTypicalTrafficAvailabilityText', () => {
 		expect(
 			getTypicalTrafficAvailabilityText(
 				{ ...AVAILABILITY, rangeTooLong: true },
-				NOTICE_OPTIONS
+				ENDS_YESTERDAY
 			)
 		).toBe(
 			'Select a date range of up to 364 days to see insights about your traffic.'
@@ -834,7 +829,7 @@ describe( 'getTypicalTrafficAvailabilityText', () => {
 
 	it( 'should say that the site has too little traffic, rather than when a part will show, for a site with low traffic', () => {
 		expect(
-			getTypicalTrafficAvailabilityText( LOW_TRAFFIC, NOTICE_OPTIONS )
+			getTypicalTrafficAvailabilityText( LOW_TRAFFIC, ENDS_YESTERDAY )
 		).toBe( LOW_TRAFFIC_TEXT );
 	} );
 
@@ -854,27 +849,9 @@ describe( 'getTypicalTrafficAvailabilityText', () => {
 			expect(
 				getTypicalTrafficAvailabilityText(
 					{ ...LOW_TRAFFIC, ...changes },
-					NOTICE_OPTIONS
+					ENDS_YESTERDAY
 				)
 			).toBe( LOW_TRAFFIC_TEXT );
 		}
 	);
-
-	it( 'should say that the site has too little traffic without the trafficInsights feature', () => {
-		expect(
-			getTypicalTrafficAvailabilityText( LOW_TRAFFIC, {
-				...NOTICE_OPTIONS,
-				insightsEnabled: false,
-			} )
-		).toBe( LOW_TRAFFIC_TEXT );
-	} );
-
-	it( 'should have no text for a range too long for the insight without the trafficInsights feature', () => {
-		expect(
-			getTypicalTrafficAvailabilityText(
-				{ ...AVAILABILITY, rangeTooLong: true },
-				{ ...NOTICE_OPTIONS, insightsEnabled: false }
-			)
-		).toBeNull();
-	} );
 } );

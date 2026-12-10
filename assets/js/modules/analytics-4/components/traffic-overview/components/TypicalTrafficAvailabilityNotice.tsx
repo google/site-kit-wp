@@ -46,15 +46,13 @@ import { MONTH_IN_SECONDS } from '@/js/util/dates';
 export interface TypicalTrafficAvailabilityNoticeProps {
 	/** Which parts of the typical traffic view the selected date range has, as `getTypicalTrafficAvailability()` reads them. */
 	availability: TypicalTrafficAvailability;
-	/** Whether the panel shows the generated insights, with the `trafficInsights` feature. Without them, a range too long for the insight has nothing to explain. */
-	insightsEnabled?: boolean;
 	/** Whether the panel's figures have arrived. The notice waits for them, so it doesn't show before the sections around it. */
 	loaded?: boolean;
 }
 
 const TypicalTrafficAvailabilityNotice: FC<
 	TypicalTrafficAvailabilityNoticeProps
-> = ( { availability, insightsEnabled = false, loaded = true } ) => {
+> = ( { availability, loaded = true } ) => {
 	// A waiting part's notice says when to check back only for a range that
 	// ends on the last day a range can end on, the last full day. An earlier
 	// range never gains the history it lacks, so the notice asks for one that
@@ -87,7 +85,6 @@ const TypicalTrafficAvailabilityNotice: FC<
 	const text = getTypicalTrafficAvailabilityText( availability, {
 		endDate,
 		latestSelectableDate,
-		insightsEnabled,
 	} );
 
 	if ( ! text ) {

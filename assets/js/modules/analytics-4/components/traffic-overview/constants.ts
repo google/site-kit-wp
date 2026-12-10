@@ -19,10 +19,7 @@
 /**
  * Internal dependencies
  */
-import {
-	BenchmarkingInsightPart,
-	BenchmarkingKeyFactorKind,
-} from '@/js/modules/analytics-4/utils/benchmarking/types';
+import { BenchmarkingKeyFactorKind } from '@/js/modules/analytics-4/utils/benchmarking/types';
 import { WEEK_IN_SECONDS } from '@/js/util/dates';
 
 /**
@@ -101,23 +98,9 @@ export const KEY_FACTOR_CARD_DOWNVOTE_REASONS = {
 } as const;
 
 /**
- * The feedback group of the thumbs on each part of the generated traffic
- * insight.
- *
- * @since 1.194.0
- */
-export const TRAFFIC_INSIGHT_FEEDBACK_GROUPS_BY_PART: Record<
-	BenchmarkingInsightPart,
-	string
-> = {
-	analysis: 'traffic_insight_analysis',
-	driver: 'traffic_insight_driver',
-};
-
-/**
  * The reasons a user can give after a thumbs down on a part of the generated
- * traffic insight, sent as the `vote_reason` feedback value. The Site Kit
- * service's code of a reason is its value in capitals.
+ * traffic insight. The Site Kit service's code of a reason, sent to the
+ * `benchmarking-insight-feedback` datapoint, is its value in capitals.
  *
  * @since 1.194.0
  */

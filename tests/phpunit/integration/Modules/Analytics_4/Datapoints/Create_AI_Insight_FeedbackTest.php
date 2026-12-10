@@ -105,7 +105,7 @@ class Create_AI_Insight_FeedbackTest extends TestCase {
 	}
 
 	public function test_rest_endpoint__should_send_a_vote_on_a_part_of_the_traffic_insight() {
-		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
+		$this->enable_insight_datapoints( array( 'typicalTraffic' ) );
 		$this->answer_service_with( 200, array() );
 
 		$response = $this->send_vote(
@@ -153,7 +153,7 @@ class Create_AI_Insight_FeedbackTest extends TestCase {
 	 * @param string $expected_code The code of the error the vote should answer with.
 	 */
 	public function test_rest_endpoint__should_answer_400_without_a_request_for_a_traffic_insight_vote_without_a_known_part( array $data, $expected_code ) {
-		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
+		$this->enable_insight_datapoints( array( 'typicalTraffic' ) );
 
 		$response = $this->send_vote( $data, 'benchmarking-insight-feedback' );
 
@@ -354,7 +354,7 @@ class Create_AI_Insight_FeedbackTest extends TestCase {
 
 		$response = $this->send_vote( array( 'part' => 'analysis' ), 'benchmarking-insight-feedback' );
 
-		$this->assertSame( 400, $response->get_status(), 'A vote on the traffic insight should answer 400 without the `trafficInsights` feature flag.' );
-		$this->assertSame( 'invalid_datapoint', $response->get_data()['code'], 'A vote on the traffic insight should get the `invalid_datapoint` code without the `trafficInsights` feature flag.' );
+		$this->assertSame( 400, $response->get_status(), 'A vote on the traffic insight should answer 400 without the `typicalTraffic` feature flag.' );
+		$this->assertSame( 'invalid_datapoint', $response->get_data()['code'], 'A vote on the traffic insight should get the `invalid_datapoint` code without the `typicalTraffic` feature flag.' );
 	}
 }

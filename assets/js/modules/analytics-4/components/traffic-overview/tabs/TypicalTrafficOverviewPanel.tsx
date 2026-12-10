@@ -29,10 +29,10 @@ import { Fragment } from '@wordpress/element';
 /**
  * Internal dependencies
  */
-import { Select, useSelect } from 'googlesitekit-data';
+import { Select, useInViewSelect, useSelect } from 'googlesitekit-data';
 import ReportError from '@/js/components/ReportError';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
-import { useFeature } from '@/js/hooks/useFeature';
+import useCanViewSharedModule from '@/js/hooks/useCanViewSharedModule';
 import TypicalTrafficBreakdown from '@/js/modules/analytics-4/components/traffic-overview/breakdown/TypicalTrafficBreakdown';
 import TypicalTrafficChart from '@/js/modules/analytics-4/components/traffic-overview/charts/TypicalTrafficChart';
 import TrafficInsightNotice from '@/js/modules/analytics-4/components/traffic-overview/components/TrafficInsightNotice';
@@ -45,7 +45,6 @@ import KeyFactors from '@/js/modules/analytics-4/components/traffic-overview/fac
 import { useBenchmarkingInsight } from '@/js/modules/analytics-4/components/traffic-overview/hooks/useBenchmarkingInsight';
 import { useKeyFactorsVisibility } from '@/js/modules/analytics-4/components/traffic-overview/hooks/useKeyFactorsVisibility';
 import { useTypicalTrafficDateRange } from '@/js/modules/analytics-4/components/traffic-overview/hooks/useTypicalTrafficDateRange';
-import { useTypicalTrafficGatheringData } from '@/js/modules/analytics-4/components/traffic-overview/hooks/useTypicalTrafficGatheringData';
 import { useTypicalTrafficOverviewReports } from '@/js/modules/analytics-4/components/traffic-overview/hooks/useTypicalTrafficOverviewReports';
 import {
 	getPublishedPosts,
@@ -53,6 +52,7 @@ import {
 	getTypicalTrafficAvailability,
 } from '@/js/modules/analytics-4/components/traffic-overview/utils';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
+import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 
 const TypicalTrafficOverviewPanel: FC = () => {
 	const {
@@ -67,14 +67,26 @@ const TypicalTrafficOverviewPanel: FC = () => {
 	} = useTypicalTrafficOverviewReports();
 
 	// The panel shows its gathering-data state while the property is gathering
-	// data, and also while Analytics has no data for it yet, as the
-	// benchmarking response says.
-	const isGatheringData =
-		useTypicalTrafficGatheringData( benchmarkingResponse );
+	// data, as the other widgets do. Once it has finished, a site without
+	// recorded traffic shows the panel's zero-data state, as the other widgets
+	// show theirs: no visits in the figures and the chart, and no data in the
+	// breakdown.
+	const canViewSharedAnalytics4 = useCanViewSharedModule(
+		MODULE_SLUG_ANALYTICS_4
+	);
+	const isGatheringData = useInViewSelect< boolean | undefined >(
+		( select: Select ) =>
+			canViewSharedAnalytics4
+				? select( MODULES_ANALYTICS_4 ).isGatheringData()
+				: undefined,
+		[ canViewSharedAnalytics4 ]
+	);
 
+	// Without recorded traffic, the panel also leaves out the key factors, the
+	// notice, the published posts and the insight, since the response has
+	// none of them and no day when they will show.
 	const { isShown: isKeyFactorsShown } =
 		useKeyFactorsVisibility( benchmarkingResponse );
-	const trafficInsightsEnabled = useFeature( 'trafficInsights' );
 
 	// A failed benchmarking request takes only the parts that the response
 	// alone has: the band, the published posts, the key factors and the
@@ -82,7 +94,6 @@ const TypicalTrafficOverviewPanel: FC = () => {
 	// report, and the breakdown, with the request's error in place of the key
 	// factors.
 	const showKeyFactors = isKeyFactorsShown && ! benchmarkingError;
-	const showInsights = showKeyFactors && trafficInsightsEnabled;
 
 	// The typical traffic view ends its ranges on the last full day.
 	const {
@@ -137,7 +148,7 @@ const TypicalTrafficOverviewPanel: FC = () => {
 		loading: insightLoading,
 		siteNotFound,
 	} = useBenchmarkingInsight( {
-		isEnabled: showInsights && insightRequestAllowed,
+		isEnabled: showKeyFactors && insightRequestAllowed,
 	} );
 
 	const isLoading = ! loaded || isGatheringData === undefined;
@@ -176,7 +187,7 @@ const TypicalTrafficOverviewPanel: FC = () => {
 							// and set up again.
 							siteNotFound={ siteNotFound }
 						/>
-						{ showInsights && performanceInsightAvailable && (
+						{ showKeyFactors && performanceInsightAvailable && (
 							// The analysis compares the site's traffic with
 							// its typical range, so it shows only where the
 							// chart draws the band. Without it, the service
@@ -196,7 +207,6 @@ const TypicalTrafficOverviewPanel: FC = () => {
 							// length the key factors or the insight need.
 							<TypicalTrafficAvailabilityNotice
 								availability={ availability }
-								insightsEnabled={ trafficInsightsEnabled }
 								loaded={ ! isLoading }
 							/>
 						) }

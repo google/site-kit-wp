@@ -1087,7 +1087,7 @@ class Response_BuilderTest extends TestCase {
 		);
 	}
 
-	public function test_build__returns_no_insight_request_without_the_traffic_insights_feature() {
+	public function test_build__returns_no_insight_request_without_the_typical_traffic_feature() {
 		$this->provide_reports_for_every_dimension();
 
 		$response = $this->builder->build( '2026-08-19', '2026-09-15' );
@@ -1095,12 +1095,12 @@ class Response_BuilderTest extends TestCase {
 		$this->assertSame(
 			array( 'visits', 'dailyTraffic', 'availability', 'bandReferenceDays', 'keyFactors', 'steadyTraffic', 'contentMarkers' ),
 			array_keys( $response ),
-			'Without the `trafficInsights` feature, the response should have no `insightRequest`.'
+			'Without the `typicalTraffic` feature, the response should have no `insightRequest`.'
 		);
 	}
 
-	public function test_build__returns_the_insight_request_built_from_the_sums_of_the_breakdowns_with_the_traffic_insights_feature() {
-		$this->enable_feature( 'trafficInsights' );
+	public function test_build__returns_the_insight_request_built_from_the_sums_of_the_breakdowns_with_the_typical_traffic_feature() {
+		$this->enable_feature( 'typicalTraffic' );
 		$this->provide_reports_for_every_dimension();
 
 		// The site recorded its first visits on `2026-07-22`, the first day of
@@ -1246,12 +1246,12 @@ class Response_BuilderTest extends TestCase {
 				),
 			),
 			array_diff_key( $response['insightRequest'], array( 'decomposition' => true ) ),
-			'With the `trafficInsights` feature, the response should carry the insight request, built from the daily series, from the sums of the breakdowns, and from the breakdowns themselves.'
+			'With the `typicalTraffic` feature, the response should carry the insight request, built from the daily series, from the sums of the breakdowns, and from the breakdowns themselves.'
 		);
 	}
 
 	public function test_build__sends_the_key_factor_cards_as_the_decomposition_of_the_insight_request() {
-		$this->enable_feature( 'trafficInsights' );
+		$this->enable_feature( 'typicalTraffic' );
 		$this->provide_reports_for_every_dimension();
 
 		$this->report_rows['date'] = array(
@@ -1289,7 +1289,7 @@ class Response_BuilderTest extends TestCase {
 	}
 
 	public function test_build__builds_the_insight_request_from_the_rows_a_contextual_data_callback_adds() {
-		$this->enable_feature( 'trafficInsights' );
+		$this->enable_feature( 'typicalTraffic' );
 		$this->report_rows = array(
 			'date' => array(
 				array( '20260722', 388 ),
@@ -1333,7 +1333,7 @@ class Response_BuilderTest extends TestCase {
 	}
 
 	public function test_build__sends_the_brief_spike_of_the_period_in_the_insight_request() {
-		$this->enable_feature( 'trafficInsights' );
+		$this->enable_feature( 'typicalTraffic' );
 		// A year of 100 visits a day, but 1,000 on `2026-09-01` and
 		// `2026-09-02`, days 406 and 407 of the daily report.
 		$this->report_rows = array(
@@ -1360,7 +1360,7 @@ class Response_BuilderTest extends TestCase {
 	}
 
 	public function test_build__returns_a_null_insight_request_while_the_compare_period_has_a_day_before_the_first_day_with_traffic() {
-		$this->enable_feature( 'trafficInsights' );
+		$this->enable_feature( 'typicalTraffic' );
 		// The site recorded its first visits on `2026-08-18`, the last day of
 		// the compare period.
 		$this->provide_reports_for_every_dimension();
@@ -1368,7 +1368,7 @@ class Response_BuilderTest extends TestCase {
 		$response = $this->builder->build( '2026-08-19', '2026-09-15' );
 
 		$this->assertSame( array(), $response['keyFactors'], 'There should be no key factor cards while the compare period has a day before the site was measured.' );
-		$this->assertArrayHasKey( 'insightRequest', $response, 'With the `trafficInsights` feature, the response should always have `insightRequest`.' );
+		$this->assertArrayHasKey( 'insightRequest', $response, 'With the `typicalTraffic` feature, the response should always have `insightRequest`.' );
 		$this->assertNull( $response['insightRequest'], 'The insight, whose driver describes the change the key factor cards show, should not be requested without them.' );
 	}
 
@@ -1379,7 +1379,7 @@ class Response_BuilderTest extends TestCase {
 	 * @param bool   $has_the_request Whether the response should carry an insight request.
 	 */
 	public function test_build__requests_the_insight_once_every_day_of_the_compare_period_has_traffic( $first_date, $has_the_request ) {
-		$this->enable_feature( 'trafficInsights' );
+		$this->enable_feature( 'typicalTraffic' );
 		$this->report_rows = array(
 			'date' => $this->get_daily_report_rows( $first_date, '2026-09-15', fn() => 100 ),
 		);
@@ -1403,18 +1403,18 @@ class Response_BuilderTest extends TestCase {
 	}
 
 	public function test_build__returns_a_null_insight_request_for_a_period_shorter_than_7_days() {
-		$this->enable_feature( 'trafficInsights' );
+		$this->enable_feature( 'typicalTraffic' );
 		$this->provide_reports_for_every_dimension();
 
 		$response = $this->builder->build( '2026-09-15', '2026-09-15' );
 
-		$this->assertArrayHasKey( 'insightRequest', $response, 'With the `trafficInsights` feature, the response should always have `insightRequest`.' );
+		$this->assertArrayHasKey( 'insightRequest', $response, 'With the `typicalTraffic` feature, the response should always have `insightRequest`.' );
 		$this->assertNull( $response['insightRequest'], 'A one-day period should have no insight request.' );
 		$this->assertSame( array(), $response['keyFactors'], 'A one-day period should have no key factor cards.' );
 	}
 
 	public function test_build__returns_a_null_insight_request_when_neither_period_has_a_visit() {
-		$this->enable_feature( 'trafficInsights' );
+		$this->enable_feature( 'typicalTraffic' );
 
 		$response = $this->builder->build( '2026-08-19', '2026-09-15' );
 
@@ -1448,7 +1448,7 @@ class Response_BuilderTest extends TestCase {
 	}
 
 	public function test_build__gives_every_day_of_a_period_longer_than_a_year_a_band_and_requests_no_insight() {
-		$this->enable_feature( 'trafficInsights' );
+		$this->enable_feature( 'typicalTraffic' );
 		// The 426 days from `2025-07-17` to `2026-09-15`, the longest custom
 		// range the date picker allows, after more than three years of 100
 		// visits a day: the band's 509 days, and the 852 days of the period
@@ -1481,7 +1481,7 @@ class Response_BuilderTest extends TestCase {
 	}
 
 	public function test_build__gives_a_site_with_low_traffic_no_band_no_key_factor_cards_and_no_insight_request() {
-		$this->enable_feature( 'trafficInsights' );
+		$this->enable_feature( 'typicalTraffic' );
 		$this->provide_key_factor_reports();
 		// The 420 days from `2025-07-23` to `2026-09-15`: a year of 100 visits a
 		// day, then 2 a day over the last 56 days, so every day of the period
@@ -1532,7 +1532,7 @@ class Response_BuilderTest extends TestCase {
 	}
 
 	public function test_build__gives_the_selected_period_the_expected_range_of_its_insight_request() {
-		$this->enable_feature( 'trafficInsights' );
+		$this->enable_feature( 'typicalTraffic' );
 
 		$get_visits        = fn( $position ) => 150 + ( $position * 37 ) % 91 - ( 0 === $position % 7 ? 60 : 0 );
 		$this->report_rows = array(
@@ -2494,7 +2494,7 @@ class Response_BuilderTest extends TestCase {
 	}
 
 	public function test_build__sends_the_cards_of_a_steady_period_as_its_decomposition() {
-		$this->enable_feature( 'trafficInsights' );
+		$this->enable_feature( 'typicalTraffic' );
 		$this->provide_steady_reports();
 
 		$response      = $this->builder->build( '2026-08-19', '2026-09-15' );
