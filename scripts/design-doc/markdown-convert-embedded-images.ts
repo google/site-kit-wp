@@ -118,10 +118,11 @@ function extractImages( inputPath: string ): void {
 
 		try {
 			const buffer = Buffer.from( b64.replace( /\s/g, '' ), 'base64' );
-			labelToPath.set( label, relativePath );
-			definitionsToRemove.push( fullMatch );
 			ensureDir( imagesDir );
 			fs.writeFileSync( outPath, buffer );
+			// Only once the file is saved, so a failed write keeps the image embedded.
+			labelToPath.set( label, relativePath );
+			definitionsToRemove.push( fullMatch );
 			console.log( `  [${ label }] → ${ relativePath }` );
 			count++;
 		} catch ( err ) {
