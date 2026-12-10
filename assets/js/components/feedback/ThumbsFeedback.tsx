@@ -59,8 +59,10 @@ import FeedbackMenu, {
 const BOTTOM_POPPER_OFFSET = 4;
 
 export interface ThumbsFeedbackProps {
-	feedbackNamespace: string;
-	feedbackGroup: string;
+	/** The product area the feedback is about. Omit, with `feedbackGroup`, to send nothing to the feedback endpoint. */
+	feedbackNamespace?: string;
+	/** The item within the namespace the feedback is about. Omit, with `feedbackNamespace`, to send nothing to the feedback endpoint. */
+	feedbackGroup?: string;
 	onVote?: ( direction: VoteDirection ) => void;
 	ariaLabel?: string;
 	popperPlacement?: PopperPlacement;
@@ -86,8 +88,8 @@ export interface ThumbsFeedbackProps {
  * @since 1.194.0 Sent the selected feedback option's value to the feedback endpoint, added the `feedbackMenuPlacement`, `feedbackMenuHeading`, and `feedbackMenuNotice` props, passed `onSelectFeedback` the direction of the menu, and closed an open feedback menu when its thumb is clicked again.
  *
  * @param props                       Component props.
- * @param props.feedbackNamespace     The product area the feedback is about.
- * @param props.feedbackGroup         The item within the namespace the feedback is about.
+ * @param props.feedbackNamespace     Optional product area the feedback is about. Without it and `feedbackGroup`, nothing is sent to the feedback endpoint, and only `onVote` and `onSelectFeedback` get the feedback.
+ * @param props.feedbackGroup         Optional item within the namespace the feedback is about.
  * @param props.onVote                Optional callback run after the user votes.
  * @param props.ariaLabel             Accessible label for the button group.
  * @param props.popperPlacement       Popper position, defaults to `top-end`.
@@ -96,7 +98,7 @@ export interface ThumbsFeedbackProps {
  * @param props.feedbackMenuNotice    Optional line below the feedback menu's options.
  * @param props.voteDirection         Controlled vote; null selects neither thumb. Omit to manage selection internally.
  * @param props.feedbackOptions       Feedback options for each vote direction.
- * @param props.onSelectFeedback      Callback run with the chosen option's value, or `undefined` for an option without one, and the direction of its menu. The value is already sent as `vote_reason` feedback.
+ * @param props.onSelectFeedback      Callback run with the chosen option's value, or `undefined` for an option without one, and the direction of its menu. With a namespace and a group, the value is already sent as `vote_reason` feedback.
  * @return React element.
  */
 const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
@@ -113,6 +115,8 @@ const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
 	onSelectFeedback,
 } ) => {
 	const { sendFeedback } = useDispatch( CORE_USER );
+
+	const sendsFeedback = !! feedbackNamespace && !! feedbackGroup;
 
 	const [ feedbackDirection, setFeedbackDirection ] =
 		useState< VoteDirection | null >( null );
@@ -151,7 +155,7 @@ const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
 		( value: string | undefined ) => {
 			closeFeedbackMenu();
 
-			if ( value ) {
+			if ( value && sendsFeedback ) {
 				sendFeedback( {
 					namespace: feedbackNamespace,
 					group: feedbackGroup,
@@ -172,6 +176,7 @@ const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
 			feedbackNamespace,
 			onSelectFeedback,
 			sendFeedback,
+			sendsFeedback,
 		]
 	);
 
@@ -187,12 +192,14 @@ const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
 				return;
 			}
 
-			sendFeedback( {
-				namespace: feedbackNamespace,
-				group: feedbackGroup,
-				key: FEEDBACK_KEY_VOTE,
-				value: direction,
-			} );
+			if ( sendsFeedback ) {
+				sendFeedback( {
+					namespace: feedbackNamespace,
+					group: feedbackGroup,
+					key: FEEDBACK_KEY_VOTE,
+					value: direction,
+				} );
+			}
 
 			if ( voteDirection === undefined ) {
 				setInternalDirection( direction );

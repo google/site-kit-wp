@@ -101,7 +101,7 @@ describe( 'TrafficInsightFeedback', () => {
 		}
 	);
 
-	it( 'should send one `POSITIVE` vote on the part, with no reasons, and open no menu, after a thumbs up', async () => {
+	it( 'should send one `POSITIVE` vote on the part, with no reasons, nothing to the general feedback endpoint, and open no menu, after a thumbs up', async () => {
 		const { getByRole, findByText, queryByRole } = render(
 			<TrafficInsightFeedback
 				insight={ benchmarkingInsight }
@@ -141,16 +141,7 @@ describe( 'TrafficInsightFeedback', () => {
 				},
 			}
 		);
-		expect( fetchMock ).toHaveFetched( feedbackEndpoint, {
-			body: {
-				data: {
-					namespace: 'typical_traffic',
-					group: 'traffic_insight_analysis',
-					key: 'vote',
-					value: 'up',
-				},
-			},
-		} );
+		expect( fetchMock ).not.toHaveFetched( feedbackEndpoint );
 	} );
 
 	it.each( [
@@ -254,7 +245,7 @@ describe( 'TrafficInsightFeedback', () => {
 		[ 'driver', 'Too obvious to be useful', 'TOO_OBVIOUS' ],
 		[ 'driver', 'Too hard to understand', 'HARD_TO_UNDERSTAND' ],
 	] as const )(
-		'should send a second `NEGATIVE` vote on the %s with the code of the chosen reason, "%s"',
+		'should send a second `NEGATIVE` vote on the %s with the code of the chosen reason, "%s", and nothing to the general feedback endpoint',
 		async ( part, reason, code ) => {
 			const { getByRole, findByText } = render(
 				<TrafficInsightFeedback
@@ -293,6 +284,7 @@ describe( 'TrafficInsightFeedback', () => {
 					},
 				}
 			);
+			expect( fetchMock ).not.toHaveFetched( feedbackEndpoint );
 		}
 	);
 
@@ -421,10 +413,9 @@ describe( 'TrafficInsightFeedback', () => {
 			getByRole( 'menuitem', { name: 'Too obvious to be useful' } )
 		);
 
-		await waitFor( () =>
-			expect( fetchMock ).toHaveFetchedTimes( 6, feedbackEndpoint )
-		);
 		await waitForRegistry();
+
+		expect( fetchMock ).not.toHaveFetched( feedbackEndpoint );
 
 		expect( fetchMock ).toHaveFetchedTimes(
 			2,
@@ -463,12 +454,6 @@ describe( 'TrafficInsightFeedback', () => {
 			getByRole( 'menuitem', { name: 'Hard to understand' } )
 		);
 
-		await waitFor( () =>
-			expect( fetchMock ).toHaveFetched( feedbackEndpoint, {
-				body: { data: { key: 'vote_reason' } },
-				matchPartialBody: true,
-			} )
-		);
 		await waitForRegistry();
 
 		expect( fetchMock ).toHaveFetchedTimes(
@@ -538,12 +523,6 @@ describe( 'TrafficInsightFeedback', () => {
 			getByRole( 'menuitem', { name: 'Too obvious to be useful' } )
 		);
 
-		await waitFor( () =>
-			expect( fetchMock ).toHaveFetched( feedbackEndpoint, {
-				body: { data: { key: 'vote_reason', value: 'too_obvious' } },
-				matchPartialBody: true,
-			} )
-		);
 		await waitForRegistry();
 
 		expect( fetchMock ).not.toHaveFetched(

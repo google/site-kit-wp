@@ -41,11 +41,7 @@ import ThumbsFeedback, {
 } from '@/js/components/feedback/ThumbsFeedback';
 import useViewContext from '@/js/hooks/useViewContext';
 import useViewOnly from '@/js/hooks/useViewOnly';
-import {
-	TRAFFIC_INSIGHT_DOWNVOTE_REASONS,
-	TRAFFIC_INSIGHT_FEEDBACK_GROUPS_BY_PART,
-	TYPICAL_TRAFFIC_FEEDBACK_NAMESPACE,
-} from '@/js/modules/analytics-4/components/traffic-overview/constants';
+import { TRAFFIC_INSIGHT_DOWNVOTE_REASONS } from '@/js/modules/analytics-4/components/traffic-overview/constants';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import {
 	BenchmarkingInsight,
@@ -142,11 +138,10 @@ const TrafficInsightFeedback: FC< TrafficInsightFeedbackProps > = ( {
 				return;
 			}
 
-			// `ThumbsFeedback` sends the option's value, such as `too_obvious`,
-			// to the general feedback endpoint, and the Site Kit service
-			// accepts only its own code for the reason, which is the same
-			// value in capitals, such as `TOO_OBVIOUS`. The store sends one
-			// reason for the vote, so picking a reason again sends nothing.
+			// The Site Kit service accepts only its own code for the reason,
+			// which is the option's value in capitals, such as `TOO_OBVIOUS`
+			// for `too_obvious`. The store sends one reason for the vote, so
+			// picking a reason again sends nothing.
 			voteOnBenchmarkingInsight(
 				insight,
 				part,
@@ -177,14 +172,6 @@ const TrafficInsightFeedback: FC< TrafficInsightFeedbackProps > = ( {
 			part
 		);
 
-		voteOnBenchmarkingInsight( {
-			interactionID,
-			scenario,
-			part,
-			sentiment:
-				direction === VOTE_DIRECTION_UP ? 'POSITIVE' : 'NEGATIVE',
-		} );
-
 		// The store sends one vote on each part of the insight, so voting
 		// again sends nothing to the Site Kit service.
 		voteOnBenchmarkingInsight( insight, part, direction );
@@ -198,10 +185,10 @@ const TrafficInsightFeedback: FC< TrafficInsightFeedbackProps > = ( {
 				// placeholder in between. Each generation gets its own thumbs,
 				// so a vote never shows on text the user didn't vote on.
 				key={ interactionID }
-				feedbackNamespace={ TYPICAL_TRAFFIC_FEEDBACK_NAMESPACE }
-				feedbackGroup={
-					TRAFFIC_INSIGHT_FEEDBACK_GROUPS_BY_PART[ part ]
-				}
+				// The thumbs get no feedback namespace or group: a vote and its
+				// reason go only to the `benchmarking-insight-feedback`
+				// datapoint, and nothing is sent to the general feedback
+				// endpoint.
 				feedbackOptions={ FEEDBACK_OPTIONS_BY_PART[ part ] }
 				feedbackMenuHeading={ __(
 					'What seems off?',
