@@ -1180,8 +1180,7 @@ export const benchmarkingInsightFeedbackEndpoint = new RegExp(
  * success. The endpoint that dismisses an item answers with the item it
  * dismissed, which is how a vote on the traffic insight is kept.
  *
- * @since 1.194.0
- * @since n.e.x.t Puts in the dismissed items, and answers the endpoint that dismisses an item.
+ * @since 1.194.0 Puts in the dismissed items, and answers the endpoint that dismisses an item.
  *
  * @param {Object} registry The registry to set up.
  * @return {void}

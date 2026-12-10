@@ -174,7 +174,7 @@ class Response_BuilderTest extends TestCase {
 	 * so the Google client doesn't retry it, and neither a `403` nor a `504`
 	 * is a status the client retries.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param int $status The HTTP status, one of `400`, `403`, `429` and `504`.
 	 * @return Response The response.
@@ -218,7 +218,7 @@ class Response_BuilderTest extends TestCase {
 	 *
 	 * @since 1.190.0
 	 * @since 1.194.0 Keys the rows by every dimension of the report.
-	 * @since n.e.x.t Keeps only the rows of the page paths a report is filtered on.
+	 * @since 1.194.0 Keeps only the rows of the page paths a report is filtered on.
 	 *
 	 * @param array $report_request The report request, as the batch call sent it.
 	 * @return array The report, in the shape Analytics returns it.
@@ -282,7 +282,7 @@ class Response_BuilderTest extends TestCase {
 	/**
 	 * Gets the page paths a report request is filtered on.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $report_request The report request, as the batch call sent it.
 	 * @return string[]|null The paths of the report's `inListFilter` on `pagePath`, or null when it has none.
@@ -294,7 +294,7 @@ class Response_BuilderTest extends TestCase {
 	/**
 	 * Gets the dimension filters of a report request.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $report_request The report request, as the batch call sent it.
 	 * @return array The filters, keyed by the dimension each is on.
@@ -309,7 +309,7 @@ class Response_BuilderTest extends TestCase {
 	 * Gets the reports of the posts' visits, the reports filtered on a list of
 	 * page paths, of each batch call.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return array List of batch calls, each a list of its reports of the posts' visits, each with the `paths` it asks for and its row `limit`.
 	 */
@@ -338,7 +338,7 @@ class Response_BuilderTest extends TestCase {
 	 * the time they were published at, so they are listed in the order of
 	 * their IDs.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param int    $count       The number of posts.
 	 * @param string $slug_prefix The start of each post's slug, such as `post`.
