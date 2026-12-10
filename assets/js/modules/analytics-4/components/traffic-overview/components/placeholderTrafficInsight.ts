@@ -20,7 +20,7 @@
  * The sentence the Traffic Overview panel shows above the visitor figures
  * until it reads the generated insight. It is the sentence of the design.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 export const PLACEHOLDER_TRAFFIC_INSIGHT =
 	'Your traffic is 8% higher than your typical range';

@@ -460,6 +460,7 @@ class Server_Events_GuardTest extends TestCase {
 				'propertyID'      => $settings['propertyID'],
 				'webDataStreamID' => $settings['webDataStreamID'],
 				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
 			)
 		);
 	}

@@ -69,7 +69,7 @@ namespace Google\Site_Kit\Modules\Analytics_4\Benchmarking;
  * and the next part can take its place. A search keyword that is the site's
  * own name or domain is named like any other.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @access private
  * @ignore
  */
@@ -78,21 +78,21 @@ final class Key_Factors {
 	/**
 	 * The most cards there are.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MAX_CARDS = 3;
 
 	/**
 	 * The most rows a card has.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MAX_ROWS = 2;
 
 	/**
 	 * The most rows, one per member channel, the paid group's card has.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MAX_GROUP_ROWS = 3;
 
@@ -100,7 +100,7 @@ final class Key_Factors {
 	 * The change in visits, in percent of the previous period, beyond which the
 	 * period is a rise or a drop rather than flat.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const NOTABLE_CHANGE_PERCENT = 5.0;
 
@@ -109,7 +109,7 @@ final class Key_Factors {
 	 * of a flat period needs for its channels to offset each other. Below it,
 	 * nothing moved materially, and the period is steady.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const OFFSETTING_EXCESS_PERCENT = 1.0;
 
@@ -117,7 +117,7 @@ final class Key_Factors {
 	 * The share of the movement in the period's direction that the largest
 	 * card moving that way needs for the change to be concentrated in it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const CONCENTRATED_SHARE = 0.5;
 
@@ -125,21 +125,21 @@ final class Key_Factors {
 	 * The change, in visits over 28 days, a card or a row needs. It scales with
 	 * the length of the period, as `round( 10 × d / 28 )`, at least 1.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MINIMUM_DELTA_PER_28_DAYS = 10;
 
 	/**
 	 * The share of the larger period total a card's change needs.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MINIMUM_TRAFFIC_SHARE = 0.005;
 
 	/**
 	 * The share of the site's gross movement a card's change needs.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MINIMUM_GROSS_SHARE = 0.05;
 
@@ -147,7 +147,7 @@ final class Key_Factors {
 	 * The share of its channel's change a part needs to take its channel's
 	 * card.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const ELEVATION_SHARE = 0.5;
 
@@ -156,7 +156,7 @@ final class Key_Factors {
 	 * taking its channel's card, and which a paid channel's campaign needs to
 	 * be named on its row.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const SIBLING_SHARE = 0.25;
 
@@ -165,7 +165,7 @@ final class Key_Factors {
 	 * before the channel counts as the net of parts that moved both ways. Two
 	 * reports of the same visits can disagree by this much.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const NET_SLACK = 1.10;
 
@@ -174,7 +174,7 @@ final class Key_Factors {
 	 * channel's change the channel's landing page, device or visitor type
 	 * needs to be one of its rows at all.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const ROW_SHARE = 0.10;
 
@@ -182,7 +182,7 @@ final class Key_Factors {
 	 * The share of its card's change from which a row is a part of the card
 	 * rather than context.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const DECOMPOSITION_ROW_SHARE = 0.25;
 
@@ -192,7 +192,7 @@ final class Key_Factors {
 	 * than the channel's change. Neither then has a share, so the card's
 	 * shares never add up past 100%.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const SECOND_PART_SHARE = 0.30;
 
@@ -200,7 +200,7 @@ final class Key_Factors {
 	 * The share of the site's search clicks a search keyword's change needs to
 	 * be a row.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const KEYWORD_SEARCH_CLICKS_SHARE = 0.005;
 
@@ -209,7 +209,7 @@ final class Key_Factors {
 	 * differ from its share of the channel's visits to be a row. A 95% mobile
 	 * site sees about 95% of any change on mobile.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const DEVICE_MARGIN_PERCENT = 10;
 
@@ -217,7 +217,7 @@ final class Key_Factors {
 	 * The share of the paid channels' gross movement a paid channel needs to
 	 * count towards the paid group, and to be one of its rows.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const PAID_MEMBER_SHARE = 0.10;
 
@@ -225,7 +225,7 @@ final class Key_Factors {
 	 * The share of the site's gross movement a card needs for its change to be
 	 * described as large.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const LARGE_SHARE = 0.25;
 
@@ -233,7 +233,7 @@ final class Key_Factors {
 	 * The share of the site's net change, in percent, from which an offsetting
 	 * card's share is left out, since it would read as all of the change.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const NET_CHANGE_SHARE_LIMIT_PERCENT = 99.5;
 
@@ -241,7 +241,7 @@ final class Key_Factors {
 	 * The share of the site's net change, in proportion, below which the pool of
 	 * movement in the site's own direction is too small to be a card's share.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MINIMUM_POOL_SHARE = 0.25;
 
@@ -249,14 +249,14 @@ final class Key_Factors {
 	 * The excess change, in percent of the larger period total, a card needs to
 	 * be outsized.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const OUTSIZED_EXCESS_PERCENT = 1.0;
 
 	/**
 	 * The share of its own change a card's excess change needs to be outsized.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const OUTSIZED_EXCESS_SHARE = 0.5;
 
@@ -265,7 +265,7 @@ final class Key_Factors {
 	 * that took its channel's card must surely share with it, for the page to
 	 * be a row of the card.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const PAGE_OVERLAP_SHARE = 0.5;
 
@@ -274,7 +274,7 @@ final class Key_Factors {
 	 * several channels needs to take the first card. It scales with the length
 	 * of the period, as `round( 20 × d / 28 )`, at least 1.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const CROSS_CHANNEL_PAGE_DELTA_PER_28_DAYS = 20;
 
@@ -282,7 +282,7 @@ final class Key_Factors {
 	 * The share of the movement in the period's direction a page that brought
 	 * visits through several channels needs to take the first card.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const CROSS_CHANNEL_PAGE_POOL_SHARE = 0.40;
 
@@ -291,7 +291,7 @@ final class Key_Factors {
 	 * page to have brought visits through several channels, and to be one of
 	 * the page's rows.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const CROSS_CHANNEL_PAGE_CHANNEL_SHARE = 0.10;
 
@@ -300,7 +300,7 @@ final class Key_Factors {
 	 * visits through a channel need to be taken out of the channel when the
 	 * page takes the first card.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const CROSS_CHANNEL_SUBTRACTION_SHARE = 0.10;
 
@@ -308,14 +308,14 @@ final class Key_Factors {
 	 * The most pages that brought visits through several channels are looked
 	 * for among, those that moved most.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MAX_CROSS_CHANNEL_PAGES = 10;
 
 	/**
 	 * The most characters a page's title keeps.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MAX_TITLE_LENGTH = 100;
 
@@ -324,14 +324,14 @@ final class Key_Factors {
 	 * with, after a page that brought visits through several channels took
 	 * the first card.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const OTHER_PAGES_SUFFIX = ' (other pages)';
 
 	/**
 	 * How far apart two shares or excess changes may be and still tie.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const TIE_TOLERANCE = 0.0001;
 
@@ -339,14 +339,14 @@ final class Key_Factors {
 	 * The paid channels of the default channel grouping, in lower case. `paid
 	 * traffic` is a plain total of them, which some reports carry.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const PAID_CHANNELS = array( 'paid search', 'cross-network', 'paid social', 'paid other', 'paid shopping', 'paid video', 'display', 'paid audio', 'paid traffic' );
 
 	/**
 	 * The plain total of the paid channels, in lower case.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const PAID_TOTAL_CHANNEL = 'paid traffic';
 
@@ -354,7 +354,7 @@ final class Key_Factors {
 	 * The title of the card of the paid channels as one group, which the
 	 * service reads in English.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const PAID_GROUP_TITLE = 'Paid traffic';
 
@@ -362,7 +362,7 @@ final class Key_Factors {
 	 * The channels, in lower case, whose campaigns are parts of them, besides
 	 * the paid channels.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const CAMPAIGN_CHANNELS = array( 'email', 'organic social', 'paid social' );
 
@@ -370,14 +370,14 @@ final class Key_Factors {
 	 * The channels, in lower case, whose sources are platforms rather than
 	 * referring sites, besides the paid channels.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const PLATFORM_CHANNELS = array( 'organic video' );
 
 	/**
 	 * The `Direct` channel, in lower case.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const DIRECT_CHANNEL = 'direct';
 
@@ -385,14 +385,14 @@ final class Key_Factors {
 	 * The `Organic Search` channel, in lower case, whose search keywords are
 	 * rows of its card.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const SEARCH_CHANNEL = 'organic search';
 
 	/**
 	 * The `AI Assistant` channel, in lower case, whose sources are assistants.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const ASSISTANT_CHANNEL = 'ai assistant';
 
@@ -400,7 +400,7 @@ final class Key_Factors {
 	 * The title the service gives a channel, keyed by the channel's name, or
 	 * another name of it, in lower case. Any other channel keeps its name.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const CHANNEL_TITLES = array(
 		'organic search'        => 'Organic Search',
@@ -430,7 +430,7 @@ final class Key_Factors {
 	 * The name in Analytics, in lower case, of each channel known by another
 	 * name, keyed by that name in lower case.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const CHANNEL_ALIASES = array(
 		'search engine traffic' => 'organic search',
@@ -452,7 +452,7 @@ final class Key_Factors {
 	/**
 	 * The service's `dimension` and `entity_kind` of each card kind.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const CARD_KINDS = array(
 		'CHANNEL'        => array( 'TRAFFIC_CHANNELS', 'CHANNEL' ),
@@ -467,7 +467,7 @@ final class Key_Factors {
 	 * of two cuts overlap by an unknown amount, so a card's rows come from one
 	 * cut.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const ROW_CUTS = array(
 		'HOMEPAGE'      => 'page',
@@ -481,7 +481,7 @@ final class Key_Factors {
 	/**
 	 * The rows, keyed by contextual data key.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var array
 	 */
 	private $contextual_data;
@@ -490,7 +490,7 @@ final class Key_Factors {
 	 * The site's visits in the selected period and in the period before it, as
 	 * `current` and `previous`.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var array
 	 */
 	private $visits;
@@ -498,7 +498,7 @@ final class Key_Factors {
 	/**
 	 * The path of the site's homepage, which a homepage row names.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var string
 	 */
 	private $home_path;
@@ -507,7 +507,7 @@ final class Key_Factors {
 	 * The function that gets the title of the page at a path, or null without
 	 * one.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var callable|null
 	 */
 	private $page_title_lookup;
@@ -516,7 +516,7 @@ final class Key_Factors {
 	 * The screened titles of the pages looked up, keyed by path, each a title
 	 * or null.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var array
 	 */
 	private $page_titles = array();
@@ -524,7 +524,7 @@ final class Key_Factors {
 	/**
 	 * The number of days in the selected period.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var int
 	 */
 	private $days_in_period;
@@ -532,7 +532,7 @@ final class Key_Factors {
 	/**
 	 * The smallest change a card or a row needs, scaled to the period's length.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var int
 	 */
 	private $minimum_delta;
@@ -540,7 +540,7 @@ final class Key_Factors {
 	/**
 	 * The reduction of each channel, keyed by the channel's name, once built.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var array
 	 */
 	private $reductions = array();
@@ -548,7 +548,7 @@ final class Key_Factors {
 	/**
 	 * The posts the insight request lists as recent content, once found.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var array|null
 	 */
 	private $recent_posts;
@@ -556,7 +556,7 @@ final class Key_Factors {
 	/**
 	 * The screened titles of the recent posts, keyed by page key, once found.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var array|null
 	 */
 	private $recent_post_titles;
@@ -564,7 +564,7 @@ final class Key_Factors {
 	/**
 	 * The pages that moved most across every channel, once found.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var array|null
 	 */
 	private $cross_channel_pages;
@@ -573,7 +573,7 @@ final class Key_Factors {
 	 * Page_Classifier instance, which tells which landing pages a card may
 	 * name.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var Page_Classifier
 	 */
 	private $page_classifier;
@@ -585,7 +585,7 @@ final class Key_Factors {
 	 * lower case, `current`, `previous`, `delta`, `reported_delta`, the same
 	 * change, `excess`, and `other_pages`, null.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var array
 	 */
 	private $channels = array();
@@ -595,7 +595,7 @@ final class Key_Factors {
 	 * as one group when at least two of them moved materially, and without
 	 * the channels named by a placeholder.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var array
 	 */
 	private $nodes = array();
@@ -603,7 +603,7 @@ final class Key_Factors {
 	/**
 	 * The visits of the previous period that the cards' changes add up from.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var int
 	 */
 	private $opening = 0;
@@ -611,7 +611,7 @@ final class Key_Factors {
 	/**
 	 * The visits of the selected period that the cards' changes add up to.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var int
 	 */
 	private $closing = 0;
@@ -619,7 +619,7 @@ final class Key_Factors {
 	/**
 	 * The rate the site's visits changed at, from `$opening` to `$closing`.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var float
 	 */
 	private $site_rate = 0.0;
@@ -628,7 +628,7 @@ final class Key_Factors {
 	 * The larger of `$opening` and `$closing`, or `1` when neither is positive,
 	 * which the excess changes are measured against.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var int
 	 */
 	private $denominator = 1;
@@ -637,7 +637,7 @@ final class Key_Factors {
 	 * The movement the site gained: the sum of the rises of the channels, with
 	 * the paid group counted once, as its net change.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var int
 	 */
 	private $gain = 0;
@@ -646,7 +646,7 @@ final class Key_Factors {
 	 * The movement the site lost, as a positive number: the sum of the falls of
 	 * the channels, with the paid group counted once, as its net change.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var int
 	 */
 	private $loss = 0;
@@ -654,7 +654,7 @@ final class Key_Factors {
 	/**
 	 * The site's change in search clicks, or `0` without them.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var int
 	 */
 	private $search_clicks_delta = 0;
@@ -663,7 +663,7 @@ final class Key_Factors {
 	 * The larger of the site's search clicks in the two periods, or `0`
 	 * without them.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var int
 	 */
 	private $search_clicks_total = 0;
@@ -671,7 +671,7 @@ final class Key_Factors {
 	/**
 	 * The cards and the shape, once built.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var array|null
 	 */
 	private $result;
@@ -686,7 +686,7 @@ final class Key_Factors {
 	 * cut some of them off, the site's totals are used, and the visits no
 	 * channel counts are part of the residual.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array         $contextual_data   The rows, keyed by contextual data key, as `Contextual_Data_Validator::validate()` returns them.
 	 * @param array         $visits            The site's visits in the selected period and in the period before it, as `current` and `previous`.
@@ -717,7 +717,7 @@ final class Key_Factors {
 	/**
 	 * Gets the key factor cards the panel shows.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return array List of cards, in the order to show them. Each has `kind`, `CHANNEL`, `CHANNEL_GROUP`, `CONTENT`, `REFERRING_SITE` or `CAMPAIGN`, `label`, the service's title of the card, `current`, `previous`, which `current` is the card's change above, `sharePct`, the card's share as the decomposition carries it, of the site's visits on a steady period, `shareBasis`, what that share is of, as the decomposition's `share_basis`, or null for a card of a flat period, which has none, and `attributes`, its rows. A part that took its channel's card also has `parentChannel`, the channel's title, and `parentChannelChange`, the channel's change. A post's card, and the card of a page that brought visits through several channels, also has `url`, the page's path. A channel's card without attributes has `spreadAcrossPages`, true, when its change was spread across many pages. A channel's or the paid group's card for its other pages, after such a page took the first card, has `otherPages`, true. Each attribute has `kind`, `label`, `current`, `previous`, `sharePct`, the row's share as the decomposition carries it, or `0` without one, and `oversized`, whether the row moved further than its card the same way, so it has no share and is more than the card's change. A search keyword's attribute counts clicks, and its `oversized` tells whether it moved against or further than the site's search clicks, and it has `noSearchClicks`, true, when the site's search clicks are unknown. A landing page's attribute has `title`, the page's title, when it is known.
 	 */
@@ -733,7 +733,7 @@ final class Key_Factors {
 	 * A steady period's cards are the channels with the most visits, each with
 	 * its share of the site's visits.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return bool True when the period is steady, false otherwise, which includes a period without channels.
 	 */
@@ -745,7 +745,7 @@ final class Key_Factors {
 	 * Gets the `decomposition` the insight request carries the cards as, in
 	 * the wire format of service §5.10.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return array|null The decomposition, with `opening_sessions`, `closing_sessions`, `residual_delta`, `shape` and `key_factors`, the cards in the panel's order. Null without channels, since the cards' changes then add up to nothing.
 	 */
@@ -770,7 +770,7 @@ final class Key_Factors {
 	/**
 	 * Adds up the visits of the rows with the same value of a field.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array  $rows  The rows, each with the field, `current` and `previous`.
 	 * @param string $field The field to add the rows up by, such as `channel`.
@@ -803,7 +803,7 @@ final class Key_Factors {
 	 * A plain total of the paid channels is left out when the paid channels
 	 * themselves are there, so their visits count once.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	private function set_up_channels() {
 		$channels = array_map(
@@ -869,7 +869,7 @@ final class Key_Factors {
 	 * that brought visits through several channels took the first card, its
 	 * change counts as one more node of the channels it was taken out of.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $channels   The channels, with the page's visits taken out of those it was.
 	 * @param int   $page_delta Optional. The change of the page that took the first card. Default 0, for none.
@@ -924,7 +924,7 @@ final class Key_Factors {
 	 * Sets up the site's change in search clicks, and the larger of its clicks
 	 * in the two periods.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	private function set_up_search_clicks() {
 		$rows = $this->get_rows( 'searchClicks' );
@@ -940,7 +940,7 @@ final class Key_Factors {
 	/**
 	 * Builds the cards and the shape once.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return array The result, with `shape`, null without channels, and `cards`, each with `key_factor`, the panel's card, and `wire`, the decomposition's card.
 	 */
@@ -1017,7 +1017,7 @@ final class Key_Factors {
 	 * Gets the direction of the site's visits: `UP` or `DOWN` when they changed
 	 * by more than `NOTABLE_CHANGE_PERCENT`, `STABLE` otherwise.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return string The direction.
 	 */
@@ -1045,7 +1045,7 @@ final class Key_Factors {
 	 * change, while a steady period's cards still show the channels with the
 	 * most visits. Service §5.10 counts every channel here.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return bool True when a channel's excess change reaches it, false otherwise.
 	 */
@@ -1074,7 +1074,7 @@ final class Key_Factors {
 	 * them when a page that brought visits through several channels was taken
 	 * out of them.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $paid_channels The paid channels.
 	 * @return array|null The node, or null when the paid channels stay channels.
@@ -1112,7 +1112,7 @@ final class Key_Factors {
 	 * Checks whether a paid channel moved enough to count towards the paid
 	 * group, and to be one of its rows.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $channel The paid channel.
 	 * @param int   $gross   The paid channels' gross movement.
@@ -1131,7 +1131,7 @@ final class Key_Factors {
 	 * node is primary. Nodes that moved as much in both directions take the
 	 * direction the site moved more in, and a rise when that is a tie too.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $period_direction The period's direction.
 	 * @return string `UP` or `DOWN`.
@@ -1168,7 +1168,7 @@ final class Key_Factors {
 	 * The paid group counts once, as its net change. A page that took the
 	 * first card counts as one more node.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $primary_direction The direction of a primary card.
 	 * @param int    $page_change       Optional. The size of the change of the page that took the first card. Default 0, for none.
@@ -1198,7 +1198,7 @@ final class Key_Factors {
 	 * that way, through at least two channels that each carried
 	 * `CROSS_CHANNEL_PAGE_CHANNEL_SHARE` of its change.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $primary_direction The direction of a primary card, the period's own.
 	 * @return array|null The page, as `get_cross_channel_pages()` returns it, or null.
@@ -1228,7 +1228,7 @@ final class Key_Factors {
 	 * Gets the channels a page brought visits through, each of which carried
 	 * `CROSS_CHANNEL_PAGE_CHANNEL_SHARE` of the page's change the same way.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $page The page, as `get_cross_channel_pages()` returns it.
 	 * @return array List of the channels, most moved first.
@@ -1251,7 +1251,7 @@ final class Key_Factors {
 	 * `CROSS_CHANNEL_SUBTRACTION_SHARE` of its change or of the page's. Its
 	 * card then shows its other pages.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $page The page, as `get_cross_channel_pages()` returns it.
 	 */
@@ -1287,7 +1287,7 @@ final class Key_Factors {
 	 * the page's change. When the two carried more than the page's change,
 	 * since a third channel moved the other way, neither has a share.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array  $page             The page, as `get_cross_channel_pages()` returns it.
 	 * @param string $period_direction The period's direction.
@@ -1324,7 +1324,7 @@ final class Key_Factors {
 	 * period's only card. With fewer, a page that brought visits through
 	 * several channels took the first card.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $primary_direction The direction of a primary card.
 	 * @param string $period_direction  The period's direction.
@@ -1359,7 +1359,7 @@ final class Key_Factors {
 	 * side it leaned towards and one from the other, with any slot left filled
 	 * by the next nodes of either side.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $primary_direction The direction of a primary card.
 	 * @param string $period_direction  The period's direction.
@@ -1453,7 +1453,7 @@ final class Key_Factors {
 	 * none was picked, adds the node that moved most that way, in place of the
 	 * last node picked when there are `MAX_CARDS`.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array  $selected          The nodes picked.
 	 * @param string $primary_direction The direction of a primary card, the period's own.
@@ -1513,7 +1513,7 @@ final class Key_Factors {
 	 * were taken out of it shows its other pages, as `build_residual_card()`
 	 * builds it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array  $node              The channel's node.
 	 * @param string $primary_direction The direction of a primary card.
@@ -1598,7 +1598,7 @@ final class Key_Factors {
 	 * what is left, the page of those that moved most across every channel
 	 * that moved most with what is left.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array  $node             The channel's node.
 	 * @param string $role             The card's role.
@@ -1657,7 +1657,7 @@ final class Key_Factors {
 	 * that took the first card through which the channel moved most with what
 	 * is left of its change, the first by path on a tie.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $channel_key The channel's key.
 	 * @param string $page_key    The key of the page that took the first card.
@@ -1702,7 +1702,7 @@ final class Key_Factors {
 	 * out of it has no campaign, since a campaign's visits can't be split by
 	 * page, and the card shows the paid channels' other pages.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array  $node              The group's node.
 	 * @param string $primary_direction The direction of a primary card.
@@ -1762,7 +1762,7 @@ final class Key_Factors {
 	 * campaign that moved further than its channel is passed over, since the
 	 * group's card has no room to say what moved the other way.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $member The paid channel.
 	 * @return array|null The campaign, with `title` and `delta`, or null.
@@ -1794,7 +1794,7 @@ final class Key_Factors {
 	 * that moved with it, measured against its own change, and never its
 	 * parts from other breakdowns.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return array List of cards, with `key_factor` and `wire`.
 	 */
@@ -1877,7 +1877,7 @@ final class Key_Factors {
 	/**
 	 * Gets a channel's share of the site's visits in the selected period.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $channel The channel.
 	 * @return float The share, in percent.
@@ -1905,7 +1905,7 @@ final class Key_Factors {
 	 * didn't move is left out, and so is a campaign named as one of the
 	 * channel's other parts already.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $channel The channel.
 	 * @return array List of parts, most moved first, then by key. Each has `key`, `slicing`, `kind`, the card kind it takes, `row_kind`, `row_label`, `attribute_kind`, `title`, the name its card shows, `text`, the name its row shows, `current`, `previous` and `delta`.
@@ -1992,7 +1992,7 @@ final class Key_Factors {
 	 * other source is a referring site, though the service reads both as a
 	 * referring site.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $channel The channel.
 	 * @param array $source  The source, as `Source_Classifier::classify_source()` returns it.
@@ -2028,7 +2028,7 @@ final class Key_Factors {
 	 * Gets the campaigns of a channel that are parts of it, for the channels
 	 * whose campaigns are: `Email`, `Organic Social` and the paid channels.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $channel  The channel.
 	 * @param array $children The channel's other parts, whose titles a campaign may not repeat.
@@ -2078,7 +2078,7 @@ final class Key_Factors {
 	/**
 	 * Adds a row's visits to a part, adding the part when it has none yet.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $children The parts, keyed by key.
 	 * @param array $child    The part, without its visits.
@@ -2112,7 +2112,7 @@ final class Key_Factors {
 	 * more than the channel, and either such a part moved against it, or the
 	 * largest part moved more than `NET_SLACK` times the channel.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $children The channel's parts, most moved first.
 	 * @param int   $delta    The channel's change.
@@ -2152,7 +2152,7 @@ final class Key_Factors {
 	 * Checks whether the largest part of a channel moving with it takes the
 	 * channel's card.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $split         The split of the channel's parts, as `split_children()` returns it.
 	 * @param array $children      The channel's parts.
@@ -2189,7 +2189,7 @@ final class Key_Factors {
 	 * row has its own change and no share, since it is no part of the card's
 	 * change.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $channel The channel.
 	 * @param array $child   The part that took the channel's card.
@@ -2242,7 +2242,7 @@ final class Key_Factors {
 	 * A card left without rows lists the visitor type or the device that moved
 	 * further than it, the same way, when one did, as its only row.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $channel       The channel.
 	 * @param array $children      The channel's parts.
@@ -2310,7 +2310,7 @@ final class Key_Factors {
 	 * Puts `Direct`'s landing page before its homepage when the page moved
 	 * further, the homepage first on a tie.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $channel The channel.
 	 * @param array $rows    The candidate rows, in priority order.
@@ -2331,7 +2331,7 @@ final class Key_Factors {
 	 * share, since what the card's other values moved the other way left the
 	 * card smaller than it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $slot_kinds The kinds of the card's slots and fillers, in priority order.
 	 * @param array $reduction  The channel's reduction, as `get_reduction()` returns it.
@@ -2370,7 +2370,7 @@ final class Key_Factors {
 	 * site's search clicks, further than them, or while they didn't move, is
 	 * marked `oversized_query`, since other queries moved the other way.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $children The channel's parts, most moved first.
 	 * @param int   $delta    The channel's change.
@@ -2444,7 +2444,7 @@ final class Key_Factors {
 	 * breakdown of the largest of them. A part that moved further than the
 	 * channel is listed with its own change and no share.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $children      The channel's parts, most moved first.
 	 * @param int   $delta         The channel's change.
@@ -2478,7 +2478,7 @@ final class Key_Factors {
 	 * Builds the row of a part of a channel. A landing page's row names it by
 	 * its address, rather than by its title.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $child      The part.
 	 * @param int   $card_delta The card's change.
@@ -2498,7 +2498,7 @@ final class Key_Factors {
 	 * card is no row: it is a cut of the same visits as every other row, and
 	 * says nothing a share could.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $kind      The row kind, such as `TARGET_PAGE`.
 	 * @param array  $reduction The channel's reduction, as `get_reduction()` returns it.
@@ -2535,7 +2535,7 @@ final class Key_Factors {
 	 * by `minimum_delta` and by `ROW_SHARE` of the card's change. A page that
 	 * moved further than the card is listed with its own change and no share.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array|null $page  The page, with `title`, its path, `current`, `previous` and `delta`, or null.
 	 * @param int        $delta The card's change.
@@ -2552,7 +2552,7 @@ final class Key_Factors {
 	/**
 	 * Gets the row label and the attribute kind of a device or a visitor type.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $kind The row kind, `VISITOR_TYPE` or `READER_DEVICE`.
 	 * @return array The label and the attribute kind.
@@ -2578,7 +2578,7 @@ final class Key_Factors {
 	 * other way rather than show a bare larger number. A landing page's row
 	 * carries the page's title, when it is known.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string      $kind           The row kind, such as `TARGET_PAGE`.
 	 * @param string      $label          The row label, such as `Target page`.
@@ -2668,7 +2668,7 @@ final class Key_Factors {
 	 *   kept as context without a share, so the shares of two cuts never read
 	 *   as adding up.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $candidates The candidate rows, in priority order.
 	 * @param int   $card_delta The card's change.
@@ -2735,7 +2735,7 @@ final class Key_Factors {
 	 * Checks whether two rows of parts each carried `SECOND_PART_SHARE` of
 	 * their card's change, and no more than it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $first      The first row.
 	 * @param array $second     The second row.
@@ -2755,7 +2755,7 @@ final class Key_Factors {
 	/**
 	 * Takes the share out of a row, which is then context.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $row The row.
 	 * @return array The row.
@@ -2774,7 +2774,7 @@ final class Key_Factors {
 	 * Checks whether two rows are the two sides of a net: neither has a share,
 	 * and they moved in opposite directions.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $first  The first row.
 	 * @param array $second The second row.
@@ -2801,7 +2801,7 @@ final class Key_Factors {
 	 * They are found from the channel's change as the reports count it, also
 	 * for a channel's card for its other pages.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $channel The channel.
 	 * @return array The values, keyed by `page`, `homepage`, `device` and `visitor_type`, each with `title`, `current`, `previous` and `delta`, or null. The page also has `key`, and its `title` is its path.
@@ -2881,7 +2881,7 @@ final class Key_Factors {
 	 * Gets the value that moved most with a channel, when it carried
 	 * `ROW_SHARE` of the channel's change.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $values The values, each with `title`, `current`, `previous` and `delta`.
 	 * @param int   $delta  The channel's change.
@@ -2897,7 +2897,7 @@ final class Key_Factors {
 	 * Checks whether a device's share of its channel's change is within
 	 * `DEVICE_MARGIN_PERCENT` points of its share of the channel's visits.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $device The device, with `current` and `delta`.
 	 * @param int   $delta  The channel's change.
@@ -2933,7 +2933,7 @@ final class Key_Factors {
 	 * A channel's card for its other pages is measured against what is left
 	 * of its change, without the page that took the first card.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $channel The channel.
 	 * @return bool True when the change was spread across many pages.
@@ -2985,7 +2985,7 @@ final class Key_Factors {
 	 * `Insight_Request_Builder::MAX_RECENT_CONTENT` published in the period
 	 * with the most visits in it, other than the homepage.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return array List of `content` rows, each with `url`, `title` and `current`, its visits in the period.
 	 */
@@ -3017,7 +3017,7 @@ final class Key_Factors {
 	 * out, though it keeps its place among them, as in the service, which
 	 * screens the request's list.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $path The landing page's path.
 	 * @return array|null The post, as a `content` row with `url`, `title`, as plain text, which can be empty, and `current`, its visits in the period, or null.
@@ -3050,7 +3050,7 @@ final class Key_Factors {
 	 * A page is named by its title, when its page title is known, or as a
 	 * recent post, by the post's title, and by its path otherwise.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return array List of pages, most moved first, then by path. Each has `key`, `path`, `title`, `current`, `previous`, `delta`, and `channels`, the channels whose visits to it moved, most moved first, then by title, each with `key`, `title`, `current`, `previous` and `delta`.
 	 */
@@ -3138,7 +3138,7 @@ final class Key_Factors {
 	 * Gets the screened titles of the recent posts, keyed by page key. A post
 	 * whose title is empty or hidden is left out.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return array The titles, keyed by page key.
 	 */
@@ -3164,7 +3164,7 @@ final class Key_Factors {
 	 * Gets the title of the page at a path, as the page title lookup gets it,
 	 * as plain text, when `Content_Screen` doesn't hide it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $path The page's path.
 	 * @return string|null The title, or null without one.
@@ -3186,7 +3186,7 @@ final class Key_Factors {
 	/**
 	 * Gets a title as plain text, when `Content_Screen` doesn't hide it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $title The title.
 	 * @return string|null The title, or null when it is empty or hidden.
@@ -3202,7 +3202,7 @@ final class Key_Factors {
 	 * tags, with its HTML characters decoded and its runs of white space as
 	 * one space, at most `MAX_TITLE_LENGTH` characters long, and trimmed.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $text The title.
 	 * @return string The title as plain text, or the title as it is when it isn't valid UTF-8, which `Content_Screen` hides.
@@ -3234,7 +3234,7 @@ final class Key_Factors {
 	 * Gets the value that moved most in a direction, the first by title on a
 	 * tie.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $values    The values, each with `title` and `delta`.
 	 * @param int   $direction A change in the direction, whose sign alone counts.
@@ -3260,7 +3260,7 @@ final class Key_Factors {
 	 * Gets the homepage of `Direct`: the change of its landing pages that are
 	 * the homepage.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $homepage_rows The rows of `Direct`'s landing pages that are the homepage.
 	 * @return array|null The homepage, with `current`, `previous` and `delta`, or null when `Direct` has no homepage row.
@@ -3283,7 +3283,7 @@ final class Key_Factors {
 	/**
 	 * Builds a card that moved.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $kind    The card kind, such as `CHANNEL`.
 	 * @param string $title   The card's title.
@@ -3397,7 +3397,7 @@ final class Key_Factors {
 	 * `MINIMUM_POOL_SHARE` of the site's net change, which happens when the
 	 * channels count fewer visits than the site.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param int    $delta            The card's change.
 	 * @param string $role             The card's role.
@@ -3452,7 +3452,7 @@ final class Key_Factors {
 	 * card, the largest primary card, so the side the period leaned towards
 	 * reads as the smaller story.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $cards The cards, as `sort_cards()` sorts them.
 	 * @return bool True when one does.
@@ -3477,7 +3477,7 @@ final class Key_Factors {
 	 * Sorts the cards for display: the primary cards first, then by the change
 	 * each card shows, largest first.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $cards The cards, in the order their nodes were picked in.
 	 * @return array The sorted cards.
@@ -3503,7 +3503,7 @@ final class Key_Factors {
 	 * Checks whether a value's change clears the floors of a row: it moved by
 	 * `minimum_delta` and by `ROW_SHARE` of its card's change.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param int $delta      The value's change.
 	 * @param int $card_delta The card's change.
@@ -3516,7 +3516,7 @@ final class Key_Factors {
 	/**
 	 * Gets a change beyond the one the site's own rate gives.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param int $delta    The change.
 	 * @param int $previous The visits of the previous period.
@@ -3529,7 +3529,7 @@ final class Key_Factors {
 	/**
 	 * Checks whether a card's change is far beyond the site's own rate.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param int   $delta  The card's change.
 	 * @param float $excess The card's excess change.
@@ -3545,7 +3545,7 @@ final class Key_Factors {
 	/**
 	 * Gets the rows of a contextual data key.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $contextual_data_key The key, such as `channelPages`.
 	 * @return array List of rows.
@@ -3563,7 +3563,7 @@ final class Key_Factors {
 	 * the channel's key, so also under another name of it, and any other row
 	 * by the channel's name in Analytics, in any case.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $contextual_data_key The key of the breakdown, such as `channelPages`.
 	 * @param array  $channel             The channel.
@@ -3585,7 +3585,7 @@ final class Key_Factors {
 	/**
 	 * Gets the key and the title of a device or a visitor type.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $value The device or the visitor type.
 	 * @return array The value, with `key` and `title`.
@@ -3600,7 +3600,7 @@ final class Key_Factors {
 	/**
 	 * Gets an attribute of a card the panel shows.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $kind      The attribute kind, such as `LANDING_PAGE`.
 	 * @param string $label     The attribute's name.
@@ -3629,7 +3629,7 @@ final class Key_Factors {
 	 * Gets the key a source or a campaign is matched by: its name in lower
 	 * case, trimmed.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $name The name.
 	 * @return string The key.
@@ -3643,7 +3643,7 @@ final class Key_Factors {
 	 * case, also when it is known by another name, such as `Uncategorized
 	 * traffic` for `Unassigned`.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $name The channel's name.
 	 * @return string The key.
@@ -3664,7 +3664,7 @@ final class Key_Factors {
 	 * for Analytics' `Cross-network`, which is its name for any channel it
 	 * doesn't rename.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $name The channel's name.
 	 * @return string The title.
@@ -3679,7 +3679,7 @@ final class Key_Factors {
 	 * Scales a count tuned on 28 days to the length of the period, as
 	 * `round( count × d / 28 )`, at least 1.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param int $count          The count over 28 days.
 	 * @param int $days_in_period The number of days in the period.
@@ -3692,7 +3692,7 @@ final class Key_Factors {
 	/**
 	 * Checks whether a channel is a paid channel.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $key The channel's key.
 	 * @return bool True when it is.
@@ -3704,7 +3704,7 @@ final class Key_Factors {
 	/**
 	 * Checks whether a change moves against the primary direction.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param int    $delta             The change.
 	 * @param string $primary_direction The direction of a primary card.
@@ -3717,7 +3717,7 @@ final class Key_Factors {
 	/**
 	 * Gets the direction of a change.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param int $delta The change.
 	 * @return string `UP`, `DOWN`, or `STABLE` for no change.
@@ -3733,7 +3733,7 @@ final class Key_Factors {
 	/**
 	 * Checks whether a row's figure didn't change.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $row The row, with `current` and `previous`.
 	 * @return bool True when it didn't.
@@ -3746,7 +3746,7 @@ final class Key_Factors {
 	 * Rounds a number to one decimal place, half away from zero, without a
 	 * negative zero, as the service rounds.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param float $value The number.
 	 * @return float The rounded number.
@@ -3763,7 +3763,7 @@ final class Key_Factors {
 	 * share 51 of 80 visits comes out as, is 637. PHP's `round()` would first
 	 * round it to 15 significant digits, 637.5, and then to 638.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param float $value The number.
 	 * @return float The rounded number.

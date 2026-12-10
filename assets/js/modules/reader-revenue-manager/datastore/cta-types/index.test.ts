@@ -67,6 +67,7 @@ describe( 'modules/reader-revenue-manager CTA types', () => {
 			const handler = getCTATypeHandler( CTA_TYPES.NEWSLETTER_SIGNUP );
 
 			expect( handler.type ).toBe( CTA_TYPES.NEWSLETTER_SIGNUP );
+			expect( handler.editPathSegment ).toBe( 'newsletter' );
 			expect( typeof handler.validateConfig ).toBe( 'function' );
 		} );
 
@@ -76,6 +77,7 @@ describe( 'modules/reader-revenue-manager CTA types', () => {
 			const handler = getCTATypeHandler( CTA_TYPES.SURVEY );
 
 			expect( handler.type ).toBe( CTA_TYPES.SURVEY );
+			expect( handler.editPathSegment ).toBe( 'survey' );
 			expect( typeof handler.validateConfig ).toBe( 'function' );
 		} );
 

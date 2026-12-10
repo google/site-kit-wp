@@ -30,7 +30,7 @@ use Google\Site_Kit\Modules\Analytics_4\Benchmarking\Insight_Payload;
  * Analytics is shared with, the request runs with the module owner's Google
  * account, as the reports the insight describes do.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @access private
  * @ignore
  */
@@ -39,7 +39,7 @@ class Create_Benchmarking_Insight extends AI_Insight_Datapoint {
 	/**
 	 * Checks if the datapoint is shareable.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return bool True, so a view-only user's request runs with the module owner's Google account.
 	 */
@@ -55,7 +55,7 @@ class Create_Benchmarking_Insight extends AI_Insight_Datapoint {
 	 * `POST` datapoint in particular: without it, the module data route lets
 	 * only users who can manage options write.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return bool True if the current user can view the dashboard, false otherwise.
 	 */
@@ -66,7 +66,7 @@ class Create_Benchmarking_Insight extends AI_Insight_Datapoint {
 	/**
 	 * Creates a request object.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param Data_Request $data_request Data request object.
 	 * @return callable Closure that asks the service for the insight. It returns the insight as `insight` when the service had one in its cache, the ID of the operation that generates it as `operationID` otherwise, with the seconds to wait before its first read as `retryAfter` when the service sent them, or an error.

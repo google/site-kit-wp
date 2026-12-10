@@ -35,7 +35,7 @@ import { DecodedBenchmarkingResponse } from '@/js/modules/analytics-4/utils/benc
  * comes from the benchmarking response, which says when the site has no
  * recorded traffic up to the end of the selected range.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} [benchmarkingResponse] Optional. The benchmarking response for the selected range, or `undefined` while there is none, as on the entity dashboard, which requests none.
  * @return {(boolean|undefined)} Whether the view shows its gathering-data state, or `undefined` until it is known whether the property is gathering data.

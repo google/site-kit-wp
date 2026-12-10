@@ -71,7 +71,7 @@ interface FeedbackPromptProps {
  * @since 1.190.0 Replaced the `goalType` prop with `gaTrackingEventArgs`.
  * @since 1.191.0 Added the `hideQuestion` prop to show only the thumbs.
  * @since 1.192.0 Added the `onVote` prop. Replaced the `voteID` prop with `feedbackNamespace` and `feedbackGroup`, and send votes to the feedback endpoint instead of triggering a survey.
- * @since n.e.x.t Added the `feedbackOptions` and `feedbackMenuPlacement` props, and moved to the shared feedback components.
+ * @since 1.194.0 Added the `feedbackOptions` and `feedbackMenuPlacement` props, and moved to the shared feedback components.
  *
  * @param props                         Component props.
  * @param props.feedbackNamespace       The product area the feedback is about.

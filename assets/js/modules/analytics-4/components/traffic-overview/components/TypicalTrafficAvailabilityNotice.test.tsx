@@ -61,7 +61,7 @@ const dismissItemEndpoint = new RegExp(
  * Renders the notice with `2025-02-05` as today, and the last 28 days, or the
  * given custom date range, selected.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object}   props                         The notice's props.
  * @param {Object}   [options]                     Optional. The state to render the notice in.

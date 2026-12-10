@@ -30,8 +30,6 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
-import { SIZE_MEDIUM } from '@/js/components/Typography/constants';
-import P from '@/js/components/Typography/P';
 import {
 	existingCTAStep,
 	publicationPoliciesStep,
@@ -46,6 +44,7 @@ import {
 	useEditedCTA,
 	useExpressSetupFlowEvents,
 	useExpressSetupScopes,
+	useRecordExpressSetupProgress,
 	useSetupFlow,
 } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks';
 import ObservedStep from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ObservedStep';
@@ -57,6 +56,7 @@ import useSurveyAdditionalScopes from './hooks/useSurveyAdditionalScopes';
 import useSurveyAnalyticsGate from './hooks/useSurveyAnalyticsGate';
 import useSurveyCTAForm from './hooks/useSurveyCTAForm';
 import useSurveyCustomDimensions from './hooks/useSurveyCustomDimensions';
+import StepSetupCompleteSurvey from './StepSetupCompleteSurvey';
 import { surveyCTAStep } from './StepSurveyCTA';
 import { surveyQuestionsStep } from './StepSurveyQuestions';
 import SurveyAnalyticsRequiredNotice from './SurveyAnalyticsRequiredNotice';
@@ -121,6 +121,11 @@ const SetupCTASurvey: FC = () => {
 		return tracking;
 	}, [ goForward, trackStepComplete ] );
 
+	useRecordExpressSetupProgress(
+		EXPRESS_SETUP_CTAS.SURVEY,
+		currentStep?.slug
+	);
+
 	// Copy this flow overrides on the shared steps, keyed by step slug.
 	const stepProps: Record< string, object > = {
 		[ publicationSetupStep.slug ]: {
@@ -176,11 +181,7 @@ const SetupCTASurvey: FC = () => {
 		[ setupCompleteStep.slug ]: {
 			title: __( 'Your survey is published!', 'google-site-kit' ),
 			secondaryCTA: <ViewOnSiteCTA />,
-			children: (
-				<P size={ SIZE_MEDIUM }>
-					{ __( 'Survey details placeholder', 'google-site-kit' ) }
-				</P>
-			),
+			children: <StepSetupCompleteSurvey />,
 		},
 	};
 

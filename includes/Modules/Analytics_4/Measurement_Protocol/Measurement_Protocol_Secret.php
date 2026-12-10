@@ -94,7 +94,7 @@ class Measurement_Protocol_Secret {
 	/**
 	 * Gets the ID of the stored secret when it belongs to the connected property and web data stream.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return string The secret ID, or an empty string when no secret is stored for the connected web data stream.
 	 */
@@ -107,14 +107,54 @@ class Measurement_Protocol_Secret {
 	}
 
 	/**
+	 * Gets how Site Kit got the stored secret when it belongs to the connected property and web data stream.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return string `adopted` for a "Site Kit by Google" secret that Site Kit found, `created` for one it created,
+	 *                or an empty string when no secret is stored for the connected web data stream.
+	 */
+	public function get_source() {
+		if ( empty( $this->get_api_secret() ) ) {
+			return '';
+		}
+
+		return $this->measurement_protocol_settings->get()['source'];
+	}
+
+	/**
+	 * Gets the status of the stored secret.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return string `set` for a secret of the connected property and web data stream, `other-stream` for another
+	 *                property or stream, or `not-set` when none is stored.
+	 */
+	public function get_status() {
+		if ( ! empty( $this->get_api_secret() ) ) {
+			return 'set';
+		}
+
+		// With a value stored, `get_api_secret()` is empty only for another property or web data stream.
+		if ( ! empty( $this->measurement_protocol_settings->get()['secretValue'] ) ) {
+			return 'other-stream';
+		}
+
+		return 'not-set';
+	}
+
+	/**
 	 * Stores the given secret when it belongs to the connected property and web data stream.
 	 *
 	 * @since 1.193.0
+	 * @since n.e.x.t Saves how Site Kit got the secret.
 	 *
 	 * @param GoogleAnalyticsAdminV1betaMeasurementProtocolSecret $secret Secret returned by the Google Analytics Admin API.
+	 * @param string                                              $source How Site Kit got the secret: `adopted` for a "Site Kit by Google" secret
+	 *                                                                    it found, or `created` for one it created.
 	 * @return bool True if the secret was stored, otherwise false.
 	 */
-	public function store( GoogleAnalyticsAdminV1betaMeasurementProtocolSecret $secret ) {
+	public function store( GoogleAnalyticsAdminV1betaMeasurementProtocolSecret $secret, $source ) {
 		$secret_value = $secret->getSecretValue();
 
 		if ( empty( $secret_value ) || ! preg_match( '#^properties/([^/]+)/dataStreams/([^/]+)/measurementProtocolSecrets/([^/]+)$#', $secret->getName(), $matches ) ) {
@@ -135,6 +175,7 @@ class Measurement_Protocol_Secret {
 				'propertyID'      => $property_id,
 				'webDataStreamID' => $web_data_stream_id,
 				'secretID'        => $secret_id,
+				'source'          => $source,
 			)
 		);
 
@@ -151,6 +192,7 @@ class Measurement_Protocol_Secret {
 	 * Finds the "Site Kit by Google" secret on the connected web data stream and stores it.
 	 *
 	 * @since 1.193.0
+	 * @since n.e.x.t Stores the secret it finds with the source `adopted`.
 	 *
 	 * @return bool|WP_Error True if a "Site Kit by Google" secret was found, false if there is none,
 	 *                       or a WP_Error when no web data stream is connected or the request fails.
@@ -186,7 +228,7 @@ class Measurement_Protocol_Secret {
 					if ( self::DISPLAY_NAME === $secret->getDisplayName() ) {
 						// The secret counts as found even when it is not stored, so that no second "Site Kit by Google"
 						// secret is created; `get_api_secret()` tells whether it was stored.
-						$this->store( $secret );
+						$this->store( $secret, 'adopted' );
 
 						return true;
 					}
@@ -206,7 +248,7 @@ class Measurement_Protocol_Secret {
 	/**
 	 * Stores the "Site Kit by Google" secret of the connected web data stream, and creates it when there is none.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return true|WP_Error True if the secret is stored, otherwise a WP_Error.
 	 */
@@ -237,7 +279,7 @@ class Measurement_Protocol_Secret {
 				return self::exception_to_error( $error );
 			}
 
-			$this->store( $created_secret );
+			$this->store( $created_secret, 'created' );
 		}
 
 		// `store()` skips a secret that has no value or whose property or web data stream is no longer the connected one,
@@ -254,11 +296,11 @@ class Measurement_Protocol_Secret {
 	}
 
 	/**
-	 * Checks that Google Analytics still has the stored secret, and stores its current value.
+	 * Checks that Google Analytics still has the stored secret, and stores its current value with the same source.
 	 *
 	 * Call it only while a secret is stored: with none, the request goes out with no secret ID.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return bool|WP_Error True if Google Analytics still has the secret. False when Google Analytics answers that the secret
 	 *                       is not found, after clearing the stored secret. A WP_Error when the request fails for another
@@ -291,7 +333,7 @@ class Measurement_Protocol_Secret {
 			return new WP_Error( 'analytics_admin_request_failed', $error->getMessage() );
 		}
 
-		$this->store( $secret );
+		$this->store( $secret, $this->get_source() );
 
 		return true;
 	}
@@ -299,7 +341,7 @@ class Measurement_Protocol_Secret {
 	/**
 	 * Converts an error response of the Google Analytics Admin API to a WP_Error.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param Google_Service_Exception $exception Exception thrown for the error response. Its message is the response body.
 	 * @return WP_Error The Editor access error for a 403 `PERMISSION_DENIED` response. Otherwise an error with the `error.message` of the response,

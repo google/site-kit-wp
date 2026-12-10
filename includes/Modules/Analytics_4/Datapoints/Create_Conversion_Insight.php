@@ -33,7 +33,7 @@ use WP_Error;
  * account, as the reports the insight describes do.
  *
  * @since 1.193.0
- * @since n.e.x.t Declares itself shareable and checks its permission, both moved from `AI_Insight_Datapoint`.
+ * @since 1.194.0 Declares itself shareable and checks its permission, both moved from `AI_Insight_Datapoint`.
  * @access private
  * @ignore
  */
@@ -68,7 +68,7 @@ class Create_Conversion_Insight extends AI_Insight_Datapoint implements Schema_A
 	/**
 	 * Plugin context.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var Context
 	 */
 	private $context;
@@ -77,7 +77,7 @@ class Create_Conversion_Insight extends AI_Insight_Datapoint implements Schema_A
 	 * Constructor.
 	 *
 	 * @since 1.193.0
-	 * @since n.e.x.t Takes the plugin `context`, to get the language of the user from.
+	 * @since 1.194.0 Takes the plugin `context`, to get the language of the user from.
 	 *
 	 * @param array $definition Definition fields, with the `google_proxy` and the `credentials` to reach the service with, the `insight_reader` of the insight, the Analytics `module` that runs the reports, and the plugin `context`.
 	 */
@@ -91,7 +91,7 @@ class Create_Conversion_Insight extends AI_Insight_Datapoint implements Schema_A
 	/**
 	 * Checks if the datapoint is shareable.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return bool True, so a view-only user's request runs with the module owner's Google account.
 	 */
@@ -108,7 +108,7 @@ class Create_Conversion_Insight extends AI_Insight_Datapoint implements Schema_A
 	 * only users who can manage options write.
 	 *
 	 * @since 1.193.0
-	 * @since n.e.x.t Moved from `AI_Insight_Datapoint`.
+	 * @since 1.194.0 Moved from `AI_Insight_Datapoint`.
 	 *
 	 * @return bool True if the current user can view the dashboard, false otherwise.
 	 */

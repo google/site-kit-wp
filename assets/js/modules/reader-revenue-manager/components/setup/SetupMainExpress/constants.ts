@@ -35,6 +35,10 @@ export const EXPRESS_SETUP_STEP_UI_KEY = 'express-setup-step';
 
 export const EXPRESS_SETUP_CTA_ID_UI_KEY = 'express-setup-cta-id';
 
+// The Site Kit support forum, linked from the setup complete step.
+export const SUPPORT_URL =
+	'https://wordpress.org/support/plugin/google-site-kit/';
+
 // Used by the publication setup step while its create form is shown.
 export const CREATE_PUBLICATION_EVENT_LABEL = 'create-publication';
 
@@ -49,4 +53,5 @@ export const EXPRESS_SETUP_CTA_TO_CTA_TYPE: Partial<
 	Record< string, CallToActionType >
 > = {
 	[ EXPRESS_SETUP_CTAS.NEWSLETTER_SIGNUP ]: CTA_TYPES.NEWSLETTER_SIGNUP,
+	[ EXPRESS_SETUP_CTAS.SURVEY ]: CTA_TYPES.SURVEY,
 };

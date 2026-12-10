@@ -83,7 +83,7 @@ export const PUBLISHED_POSTS_POINT_STYLE = `point { visible: true; size: 11.5; f
 /**
  * Gets the style of the point that marks a group of days with published posts.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {number} postCount The number of posts of the group.
  * @return {string} The point's style: a bigger dot for a group with more than one post.
@@ -98,7 +98,7 @@ export function getPublishedPostsPointStyle( postCount: number ): string {
  * Gets how far the outside of the white edge of a group's dot is from the
  * middle of the dot, in pixels: half its fill and its 3px edge.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {number} postCount The number of posts of the group.
  * @return {number} The radius of the dot.
@@ -621,7 +621,7 @@ export function getTrafficChartData( {
  * The band covers the whole range or none of it, so the chart draws it only
  * when every day has bounds.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object}         options                  Options.
  * @param {Array.<Object>} [options.dailyTraffic]   Optional. The visits on each day of the range, oldest first, each with the bounds of the day's typical range, or null bounds on a day without one.
@@ -735,7 +735,7 @@ export function getTypicalTrafficChartData( {
  * The response names each post by its path, so each post's URL is its path on
  * the site.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Array}  contentMarkers The content markers of the benchmarking response, oldest first.
  * @param {string} siteURL        The site's URL.
@@ -836,7 +836,7 @@ export function getTrafficLegendItem(
  * Gets the text of the band's tooltip: what the typical range is, and how
  * much of the site's traffic it is based on.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {number}  weeks                     The whole weeks of traffic the band is fitted on.
  * @param {Object}  options                   The rest of the band's history.
@@ -883,7 +883,7 @@ function getTypicalTrafficRangeInfo(
  * claims more history than the band read. It mentions last year only once the
  * site's history reaches the same time last year.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object}      history                     The history the band is fitted on.
  * @param {number|null} [history.referenceDays]     Optional. The number of days of traffic the band of the range's last day is fitted on. Without it, the item has no tooltip.
@@ -926,7 +926,7 @@ export function getTypicalTrafficLegendItem( {
  * line keeps the design's shape over a range of any length. No day has a
  * typical range.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string} startDate The range's first day, as `YYYY-MM-DD`.
  * @param {string} endDate   The range's last day, as `YYYY-MM-DD`.
@@ -976,7 +976,7 @@ export function getPlaceholderDailyTraffic(
  * Gets the groups of posts the design marks, for the stories and tests of the
  * Typical Traffic Overview chart.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Array.<Object>} [dailyTraffic] Optional. The visits on each day, oldest first.
  * @return {Array.<Object>} Three groups of days of the daily traffic with posts, or none when it has no days.

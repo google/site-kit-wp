@@ -110,7 +110,7 @@ const baseSelectors = {
 	/**
 	 * Gets the survey question catalog of the publication in the module settings.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return {(Array.<Object>|undefined)} The catalog questions; `undefined` if not loaded yet.
 	 */
@@ -143,7 +143,7 @@ const baseSelectors = {
 	 * The organization only addresses the request, so the catalogs are not
 	 * stored under it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @private
 	 *
 	 * @param  state           Data store's state.

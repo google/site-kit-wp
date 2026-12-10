@@ -132,7 +132,7 @@ class Report_Options {
 	 * A session counts once, however many key action events it holds, so the share of the
 	 * site's sessions it gives never goes above 100%.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $goal_type        Goal type, `lead` or `ecommerce`.
 	 * @param string $custom_dimension Optional. Custom dimension slug to split the sessions by, such as
@@ -159,7 +159,7 @@ class Report_Options {
 	 * The report covers the whole site, because every key action rate is a share of the site's sessions.
 	 *
 	 * @since 1.192.0
-	 * @since n.e.x.t Removed the `$custom_dimension` parameter.
+	 * @since 1.194.0 Removed the `$custom_dimension` parameter.
 	 *
 	 * @return array Report request options array for the current and the compare period.
 	 */
@@ -209,7 +209,7 @@ class Report_Options {
 	/**
 	 * Gets the `eventName` filter that selects a Site Goals widget's key actions.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $goal_type Goal type, `lead` or `ecommerce`.
 	 * @return string|array Every lead event Analytics has found on the site for `lead`, and the

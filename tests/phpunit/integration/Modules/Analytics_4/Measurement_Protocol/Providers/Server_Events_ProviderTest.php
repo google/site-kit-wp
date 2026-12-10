@@ -35,7 +35,7 @@ class Server_Events_ProviderTest extends TestCase {
 	}
 
 	public function tear_down() {
-		unset( $_SERVER['HTTP_REFERER'] );
+		unset( $_SERVER['HTTP_REFERER'], $_SERVER['HTTP_RANGE'] );
 		// The test framework resets the permalink structure only for core tests.
 		$this->set_permalink_structure( '' );
 
@@ -213,6 +213,44 @@ class Server_Events_ProviderTest extends TestCase {
 		$_SERVER['HTTP_REFERER'] = 'http://example.org/travel-tips/';
 
 		$this->assertSame( array(), $this->provider->call_get_referer_params(), 'An address on no site of the network should give no params.' );
+	}
+
+	/**
+	 * @dataProvider data_ranges_from_first_byte
+	 *
+	 * @param string|null $range `Range` header of the request, or null if the request has none.
+	 */
+	public function test_is_request_for_later_part__returns_false_for_request_from_first_byte( $range ) {
+		$_SERVER['HTTP_RANGE'] = $range;
+
+		$this->assertFalse( $this->provider->call_is_request_for_later_part(), 'A request with no `Range` header, or one from the first byte, should not ask for a later part of the file.' );
+	}
+
+	public function data_ranges_from_first_byte() {
+		return array(
+			'no Range header'             => array( null ),
+			'whole file'                  => array( 'bytes=0-' ),
+			'first part'                  => array( 'bytes=0-1023' ),
+			'case-insensitive whole file' => array( 'Bytes=0-' ),
+		);
+	}
+
+	/**
+	 * @dataProvider data_ranges_after_first_byte
+	 *
+	 * @param string $range `Range` header of the request.
+	 */
+	public function test_is_request_for_later_part__returns_true_for_later_part( $range ) {
+		$_SERVER['HTTP_RANGE'] = $range;
+
+		$this->assertTrue( $this->provider->call_is_request_for_later_part(), 'A request that does not start at the first byte should ask for a later part of the file.' );
+	}
+
+	public function data_ranges_after_first_byte() {
+		return array(
+			'later part' => array( 'bytes=1024-' ),
+			'last bytes' => array( 'bytes=-500' ),
+		);
 	}
 
 	public function test_run_safely__runs_callback_and_stops_its_error() {

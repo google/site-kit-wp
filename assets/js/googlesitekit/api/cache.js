@@ -52,7 +52,7 @@ export const STORAGE_KEY_PREFIX = `${ STORAGE_KEY_PREFIX_ROOT }${ global.GOOGLES
  * `googlesitekit_notification_seen`, which don't match, so clearing the cache
  * never deletes them.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @private
  */
 const SHARED_ITEM_KEY_PATTERN = new RegExp(
@@ -70,7 +70,7 @@ let storageOrder = [ ...defaultOrder ];
  * Largely used for tests. Should not be used directly.
  *
  * @since 1.5.0
- * @since n.e.x.t Also resets the shared storage backend, which depends on it.
+ * @since 1.194.0 Also resets the shared storage backend, which depends on it.
  * @private
  *
  * @param {*} backend Backend to set for the cache.
@@ -196,7 +196,7 @@ export async function getStorage() {
  * Without `localStorage`, a shared item goes where the rest of the cache does,
  * and without any storage, the cache keeps nothing.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @private
  *
  * @return {Promise<Storage|null>} The storage of the shared items, or null when none is available.
@@ -225,7 +225,7 @@ export async function getSharedStorage() {
  * deletes the expired shared items each time it writes one. An item that
  * isn't valid JSON can't be read either, so it goes too.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @private
  *
  * @param {Storage} storage The storage of the shared items.
@@ -265,7 +265,7 @@ function deleteExpiredSharedItems( storage ) {
  * Get cached data from the persistent storage cache.
  *
  * @since 1.5.0
- * @since n.e.x.t Added the `shared` option.
+ * @since 1.194.0 Added the `shared` option.
  *
  * @param {string}  key              Name of cache key.
  * @param {Object}  [options]        Optional. Options for the read.
@@ -316,7 +316,7 @@ export async function getItem( key, { shared = false } = {} ) {
  * By default, data is saved with a one hour (60 minute) TTL.
  *
  * @since 1.5.0
- * @since n.e.x.t Added the `shared` option.
+ * @since 1.194.0 Added the `shared` option.
  *
  * @param {string}  key              Name of cache key.
  * @param {*}       value            Value to store in the cache.
@@ -379,7 +379,7 @@ export async function setItem(
  * from another storage.
  *
  * @since 1.5.0
- * @since n.e.x.t Also deletes the shared item with the key.
+ * @since 1.194.0 Also deletes the shared item with the key.
  *
  * @param {string} key Name of cache key.
  * @return {Promise} A promise: resolves to `true` if the value was deleted; `false` if not (usually because no storage method was available).
@@ -424,7 +424,7 @@ export async function deleteItem( key ) {
  * `invalidateCache()` delete them as well.
  *
  * @since 1.5.0
- * @since n.e.x.t Includes the keys of the shared items.
+ * @since 1.194.0 Includes the keys of the shared items.
  *
  * @return {Promise} A promise: resolves to an array of all keys.
  */

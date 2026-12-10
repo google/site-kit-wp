@@ -80,7 +80,7 @@ describe( 'PublishedPostTooltip', () => {
 	/**
 	 * Renders the tooltip, closed, and returns its handle.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return {Object} The render result, and the tooltip's handle.
 	 */
@@ -96,7 +96,7 @@ describe( 'PublishedPostTooltip', () => {
 	/**
 	 * Finds the open tooltip.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {Element} container The element the tooltip rendered into.
 	 * @return {Element|null} The tooltip, or `null` when it's closed.

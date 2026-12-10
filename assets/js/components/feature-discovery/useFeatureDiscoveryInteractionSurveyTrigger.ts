@@ -39,7 +39,7 @@ import {
  * user however often the callback is called. The callback does not wait for
  * the request, so a failed trigger never blocks the interaction.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @return {Function} Callback that sends the survey trigger.
  */

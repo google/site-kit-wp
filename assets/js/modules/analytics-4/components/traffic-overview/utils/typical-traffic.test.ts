@@ -95,7 +95,7 @@ describe( 'getTypicalTrafficAvailability', () => {
 /**
  * Builds a daily visits report with a row for each day given.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Array.<Array>} days Each day as `[ YYYYMMDD, visits ]`.
  * @return {Object} The report.

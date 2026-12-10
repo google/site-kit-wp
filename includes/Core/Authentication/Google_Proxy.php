@@ -62,7 +62,7 @@ class Google_Proxy {
 	/**
 	 * Endpoint of a vote on an AI insight.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const AI_FEEDBACK_URI = '/v1/ai/feedback';
 
@@ -305,7 +305,7 @@ class Google_Proxy {
 	 * @since 1.27.0
 	 * @since 1.192.0 Added the `method` argument.
 	 * @since 1.193.0 The error of a failed response carries the response's `code` as `reason`, and its `Retry-After` header as `retryAfter`, when it has them.
-	 * @since n.e.x.t Added the `return_retry_after` argument, which adds the `Retry-After` header of a successful response to the response as `retryAfter`.
+	 * @since 1.194.0 Added the `return_retry_after` argument, which adds the `Retry-After` header of a successful response to the response as `retryAfter`.
 	 *
 	 * @param string      $uri Endpoint to send the request to.
 	 * @param Credentials $credentials Credentials instance.
@@ -446,7 +446,7 @@ class Google_Proxy {
 	 * Only a number of seconds is read, which is what the service sends. An
 	 * HTTP date, which the header can also hold, is ignored.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $response The response.
 	 * @return int|null The seconds, or null when the response has no numeric `Retry-After` header.
@@ -877,7 +877,7 @@ class Google_Proxy {
 	 * operation, which the answer carries as `retryAfter`.
 	 *
 	 * @since 1.192.0
-	 * @since n.e.x.t Sends the application name as the `User-Agent` header, and returns the `Retry-After` header of the response as `retryAfter`.
+	 * @since 1.194.0 Sends the application name as the `User-Agent` header, and returns the `Retry-After` header of the response as `retryAfter`.
 	 *
 	 * @param Credentials $credentials  Credentials instance.
 	 * @param string      $access_token Access token.
@@ -911,7 +911,7 @@ class Google_Proxy {
 	 * operation, which the answer carries as `retryAfter`.
 	 *
 	 * @since 1.193.0
-	 * @since n.e.x.t Returns the `Retry-After` header of the response as `retryAfter`.
+	 * @since 1.194.0 Returns the `Retry-After` header of the response as `retryAfter`.
 	 *
 	 * @param Credentials $credentials  Credentials instance.
 	 * @param string      $access_token Access token.
@@ -944,7 +944,7 @@ class Google_Proxy {
 	 *
 	 * @since 1.192.0
 	 * @since 1.193.0 Renamed from `get_benchmarking_insight_operation()`.
-	 * @since n.e.x.t Returns the `Retry-After` header of the response as `retryAfter`.
+	 * @since 1.194.0 Returns the `Retry-After` header of the response as `retryAfter`.
 	 *
 	 * @param Credentials $credentials  Credentials instance.
 	 * @param string      $access_token Access token.
@@ -971,7 +971,7 @@ class Google_Proxy {
 	 * same value the insight request sends as `hl`, and the time it is sent,
 	 * in UTC, as `client_timestamp`.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param Credentials $credentials  Credentials instance.
 	 * @param string      $access_token Access token.

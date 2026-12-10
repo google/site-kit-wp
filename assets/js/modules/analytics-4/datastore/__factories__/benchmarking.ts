@@ -49,7 +49,7 @@ export const decodedBenchmarkingResponse = decodeBenchmarkingResponse(
  * `getBenchmarkingData()` returns it: no part of the typical traffic view, and
  * no day it waits for.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 export const availabilityWithoutTraffic: BenchmarkingAvailability = {
 	rangeTooShort: false,
@@ -95,7 +95,7 @@ export function provideBenchmarkingData(
  * A generated insight, as `getBenchmarkingInsight()` returns it, for a site
  * whose visits rose above their typical range.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 export const benchmarkingInsight: BenchmarkingInsight = {
 	scenario: 'ABOVE_EXPECTED.UP',
@@ -110,7 +110,7 @@ export const benchmarkingInsight: BenchmarkingInsight = {
  * Stores a generated insight for a date range, so `getBenchmarkingInsight()`
  * returns it without a request.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object}        registry        The registry to dispatch to.
  * @param {Object}        dates           The date range.

@@ -20,7 +20,7 @@ use WP_Query;
  * selected period, in groups of days, with the posts of each group that brought
  * it the most visits named first.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @access private
  * @ignore
  */
@@ -31,7 +31,7 @@ final class Content_Markers {
 	 * group, so the tooltip of a busy group names the posts with the most
 	 * visits and says how many more there are.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MAX_POSTS_PER_MARKER = 3;
 
@@ -40,7 +40,7 @@ final class Content_Markers {
 	 * most this many dots. A group of a 7-day period is 1 day long, of a 14-day
 	 * period 2 days, of a 28-day period 3 days, and of a 90-day period 9 days.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MAX_GROUPS = 10;
 
@@ -49,7 +49,7 @@ final class Content_Markers {
 	 * is loaded, and its path is sent in the report of the posts' visits, so a
 	 * site that publishes more in the period has its earliest posts left out.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MAX_POSTS = 5000;
 
@@ -61,7 +61,7 @@ final class Content_Markers {
 	 * posts of 10 KB, this takes about 24 MB of memory at most, against about
 	 * 150 MB for one query.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const BATCH_SIZE = 500;
 
@@ -71,7 +71,7 @@ final class Content_Markers {
 	 * A post's day is the day WordPress shows it was published on, in the
 	 * site's time zone.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $start_date The first day of the selected period, as `YYYY-MM-DD`.
 	 * @param string $end_date   The last day of the selected period, as `YYYY-MM-DD`.
@@ -134,7 +134,7 @@ final class Content_Markers {
 	/**
 	 * Gets a post as `get_published_posts()` lists it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param WP_Post $post The post.
 	 * @return array The post's `date`, `title`, `url` and `pagePath`.
@@ -158,7 +158,7 @@ final class Content_Markers {
 	/**
 	 * Gets the page paths the report of the posts' visits asks for.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $posts The posts, as `get_published_posts()` returns them.
 	 * @return string[] The page path of each post that has one, each once.
@@ -170,7 +170,7 @@ final class Content_Markers {
 	/**
 	 * Gets the number of days of a group, for a period of a number of days.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param int $period_days The number of days in the period.
 	 * @return int The number of days of a group, at least 1, so the period has at most `MAX_GROUPS` groups.
@@ -195,7 +195,7 @@ final class Content_Markers {
 	 * earliest of them on a tie, so the dot of a group with one post sits on
 	 * that post's day.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array  $posts          The posts, as `get_published_posts()` returns them.
 	 * @param array  $visits_by_path The visits of each page in the selected period, keyed by page path.
@@ -265,7 +265,7 @@ final class Content_Markers {
 	/**
 	 * Gets how many days after the first day of the period a day is.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param DateTimeImmutable $period_start The first day of the period, at midnight UTC.
 	 * @param string            $date         The day, as `YYYY-MM-DD`.
@@ -280,7 +280,7 @@ final class Content_Markers {
 	/**
 	 * Creates a date at midnight UTC, where every day is 24 hours long.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $date The date, as `YYYY-MM-DD`.
 	 * @return DateTimeImmutable The date.
@@ -296,7 +296,7 @@ final class Content_Markers {
 	 * `get_the_title()` adds that prefix to a post with a password, so the
 	 * `the_title` filters run here.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param WP_Post $post The post.
 	 * @return string The title, or an empty string for a post without one.

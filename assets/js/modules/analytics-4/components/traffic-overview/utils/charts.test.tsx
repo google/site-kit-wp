@@ -239,7 +239,7 @@ describe( 'getTypicalTrafficChartData', () => {
 	/**
 	 * Gives the days of `dailyTraffic` the bounds of their typical range.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {Array.<Array>} bounds The bounds of each day, as `[ expectedMin, expectedMax ]`, or `null` for a day without a typical range.
 	 * @return {Array.<Object>} The days, each with its bounds.
@@ -799,7 +799,7 @@ describe( 'getTrafficLegendItem', () => {
  * Renders the tooltip of a legend item, with the site's info, which its
  * "Learn more" link reads the support URL from.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} item The legend item.
  * @return {Object} The render result.
@@ -814,7 +814,7 @@ function renderInfo( item: ReturnType< typeof getTypicalTrafficLegendItem > ) {
 /**
  * Renders the tooltip text of a legend item.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} item The legend item.
  * @return {string|null} The text of its tooltip.
@@ -910,7 +910,7 @@ describe( 'getTypicalTrafficLegendItem', () => {
 /**
  * Builds the daily traffic with one row for each count, from `2025-01-10` on.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Array.<number>} visits The visits on each day, oldest first.
  * @return {Array.<Object>} The daily traffic.

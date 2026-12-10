@@ -63,7 +63,7 @@ export interface BenchmarkingInsightResult {
  * On a view-only dashboard, the hook sends no request until the user's role
  * can view Analytics.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object}  [options]           Optional. The hook's options.
  * @param {boolean} [options.isEnabled] Optional. Whether the hook requests the insight. Default is `true`.

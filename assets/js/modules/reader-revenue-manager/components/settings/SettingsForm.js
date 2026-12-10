@@ -43,6 +43,7 @@ import {
 	PublicationSelect,
 	SnippetModeSelect,
 } from '@/js/modules/reader-revenue-manager/components/common';
+import { EXPRESS_SETUP_CTA_TO_CTA_TYPE } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/constants';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
 import { MODULES_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/datastore/constants';
 import {
@@ -73,7 +74,10 @@ export default function SettingsForm( { hasModuleAccess } ) {
 
 		return ctas.map( ( cta ) => ( {
 			...cta,
-			editLinkURL: getCTAEditLinkURL( cta.ctaID ),
+			editLinkURL: getCTAEditLinkURL(
+				cta.ctaID,
+				EXPRESS_SETUP_CTA_TO_CTA_TYPE[ cta.ctaType ]
+			),
 		} ) );
 	} );
 
