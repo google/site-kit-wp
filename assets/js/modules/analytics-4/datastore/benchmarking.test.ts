@@ -98,6 +98,7 @@ describe( 'modules/analytics-4 benchmarking', () => {
 	);
 
 	let registry: WPDataRegistry;
+	let userLocale: string | undefined;
 
 	beforeAll( () => {
 		// The cache keeps the items of one tab in `sessionStorage`, and the
@@ -111,6 +112,15 @@ describe( 'modules/analytics-4 benchmarking', () => {
 
 	beforeEach( () => {
 		registry = createTestRegistry();
+
+		// A page of Site Kit has the user's locale, which the API cache keeps
+		// the benchmarking response under.
+		userLocale = global._googlesitekitLegacyData.locale;
+		global._googlesitekitLegacyData.locale = 'en_US';
+	} );
+
+	afterEach( () => {
+		global._googlesitekitLegacyData.locale = userLocale;
 	} );
 
 	describe( 'getBenchmarkingData', () => {
@@ -655,8 +665,6 @@ describe( 'modules/analytics-4 benchmarking', () => {
 		} );
 
 		describe( 'with the language of the generated insight', () => {
-			let userLocale: string | undefined;
-
 			/**
 			 * Gets the encoded response of a request built for a locale.
 			 *
@@ -717,17 +725,12 @@ describe( 'modules/analytics-4 benchmarking', () => {
 			}
 
 			beforeEach( () => {
-				userLocale = global._googlesitekitLegacyData.locale;
 				dateNowSpy.mockReturnValue(
 					Date.parse( '2026-09-16T09:00:00Z' )
 				);
 			} );
 
-			afterEach( () => {
-				global._googlesitekitLegacyData.locale = userLocale;
-			} );
-
-			it( "should send a new request when the API cache keeps the response for another language than the user's", async () => {
+			it( "should keep the response in the API cache under the user's language, so another language sends a new request", async () => {
 				fetchMock.getOnce(
 					benchmarkingDataEndpoint,
 					getResponseInLocale( 'en_US' )
@@ -755,10 +758,21 @@ describe( 'modules/analytics-4 benchmarking', () => {
 					insightPayload: 'payload-de_DE',
 				} );
 
-				// The new response replaces the old one in the API cache.
+				// Each language reads its own response from the API cache.
 				await loadResponse( createTestRegistry() );
+				global._googlesitekitLegacyData.locale = 'en_US';
+				const lastPageRegistry = createTestRegistry();
+				await loadResponse( lastPageRegistry );
 
 				expect( fetchMock ).toHaveFetchedTimes( 2 );
+				expect(
+					lastPageRegistry
+						.select( MODULES_ANALYTICS_4 )
+						.getBenchmarkingData( '2026-08-19', '2026-09-15' )
+				).toMatchObject( {
+					insightLocale: 'en_US',
+					insightPayload: 'payload-en_US',
+				} );
 			} );
 
 			it( "should read the response from the API cache when it is for the user's language", async () => {

@@ -270,30 +270,30 @@ function getInsightFailureLifetime( error: ErrorObject ): number | undefined {
 }
 
 /**
- * Checks whether a benchmarking response carries the request of a generated
- * insight in another language than the current user's.
+ * Gets the query of the `benchmarking-data` request of a date range, which
+ * the API cache also keeps the response under.
  *
- * The API cache keeps the response by its dates alone, while the response
- * carries the request of the insight in the user's language, as the user's
- * locale was when the response was built. After the user changes their
- * language, a response the cache still keeps would ask for an insight in the
- * old one.
+ * The response carries the request of the insight in the user's language, so
+ * the query has the user's locale, which the datapoint doesn't read: after the
+ * user changes their language, the request misses the response the cache
+ * keeps for the old one, and a response is built for the new one.
  *
  * @since n.e.x.t
  *
- * @param {Object} response The decoded response.
- * @return {boolean} Whether the response has an insight locale that isn't the user's locale. `false` when either is unknown.
+ * @param {Object} params           The parameters of the request.
+ * @param {string} params.startDate The first day of the date range, as `YYYY-MM-DD`.
+ * @param {string} params.endDate   The last day of the date range, as `YYYY-MM-DD`.
+ * @return {Object} The query, with `startDate`, `endDate` and `locale`.
  */
-function isInsightInAnotherLocale(
-	response: DecodedBenchmarkingResponse
-): boolean {
-	const userLocale = global._googlesitekitLegacyData?.locale;
-
-	return (
-		!! response.insightLocale &&
-		!! userLocale &&
-		response.insightLocale !== userLocale
-	);
+function getBenchmarkingDataQuery( {
+	startDate,
+	endDate,
+}: BenchmarkingDataParams ) {
+	return {
+		startDate,
+		endDate,
+		locale: global._googlesitekitLegacyData?.locale,
+	};
 }
 
 const fetchGetBenchmarkingDataStore = createFetchStore( {
@@ -302,42 +302,30 @@ const fetchGetBenchmarkingDataStore = createFetchStore( {
 		params: BenchmarkingDataParams,
 		{ cacheTTL = HOUR_IN_SECONDS }: { cacheTTL?: number } = {}
 	) => {
-		const cacheKey = createCacheKey(
-			'modules',
-			MODULE_SLUG_ANALYTICS_4,
-			'benchmarking-data',
-			params
-		);
+		const query = getBenchmarkingDataQuery( params );
 
 		// Every tab of the login session shares the response, so a new tab
 		// doesn't build it again from the reports while it is valid.
-		async function getDecodedResponse() {
-			return decodeBenchmarkingResponse(
-				await get(
-					'modules',
-					MODULE_SLUG_ANALYTICS_4,
-					'benchmarking-data',
-					params,
-					{ cacheTTL, shared: true }
-				)
-			);
-		}
-
-		let decodedResponse = await getDecodedResponse();
-
-		// A response built for another language than the user's comes from
-		// the API cache, since a new one is built for the user's language.
-		// It is deleted, so the request is sent again, and its response
-		// replaces it in the cache.
-		if ( decodedResponse && isInsightInAnotherLocale( decodedResponse ) ) {
-			await deleteItem( cacheKey );
-			decodedResponse = await getDecodedResponse();
-		}
+		const encodedResponse = await get(
+			'modules',
+			MODULE_SLUG_ANALYTICS_4,
+			'benchmarking-data',
+			query,
+			{ cacheTTL, shared: true }
+		);
+		const decodedResponse = decodeBenchmarkingResponse( encodedResponse );
 
 		if ( ! decodedResponse ) {
 			// `get()` has already stored the encoded response in the API cache.
 			// Delete it from the cache, so a reload sends a new request.
-			await deleteItem( cacheKey );
+			await deleteItem(
+				createCacheKey(
+					'modules',
+					MODULE_SLUG_ANALYTICS_4,
+					'benchmarking-data',
+					query
+				)
+			);
 
 			throw {
 				code: 'benchmarking_decode_failed',
@@ -523,7 +511,7 @@ const baseActions = {
 						'modules',
 						MODULE_SLUG_ANALYTICS_4,
 						'benchmarking-data',
-						{ startDate, endDate }
+						getBenchmarkingDataQuery( { startDate, endDate } )
 					)
 				)
 			);
