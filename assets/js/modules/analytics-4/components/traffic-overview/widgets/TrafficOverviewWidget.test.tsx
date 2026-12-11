@@ -55,11 +55,7 @@ import { MODULES_SEARCH_CONSOLE } from '@/js/modules/search-console/datastore/co
 import { DAY_IN_SECONDS } from '@/js/util/dates';
 import * as tracking from '@/js/util/tracking';
 import { mockIntersectionObserver } from '@tests/js/mock-browser-utils';
-import {
-	dismissPromptEndpoint,
-	dismissedPromptsEndpoint,
-} from '@tests/js/mock-dismiss-prompt-endpoints';
-import { surveyTriggerEndpoint } from '@tests/js/mock-survey-endpoints';
+import { dismissPromptEndpoint } from '@tests/js/mock-dismiss-prompt-endpoints';
 import {
 	act,
 	createTestRegistry,
@@ -74,7 +70,6 @@ import {
 	provideModuleRegistrations,
 	provideModules,
 	provideSiteInfo,
-	provideUserAuthentication,
 	provideUserCapabilities,
 	provideUserInfo,
 } from '@tests/js/utils';
@@ -97,16 +92,11 @@ describe( 'TrafficOverviewWidget', () => {
 
 	const postsEndpoint = new RegExp( '^/wp/v2/posts' );
 
-	const expirableItemsEndpoint = new RegExp(
-		'^/google-site-kit/v1/core/user/data/expirable-items'
-	);
-
 	const searchAnalyticsEndpoint = new RegExp(
 		'^/google-site-kit/v1/modules/search-console/data/searchanalytics'
 	);
 
-	// The widget, and the `ActivateAnalyticsCTA` it renders when Analytics is
-	// not connected, need an `IntersectionObserver` that jsdom doesn't have.
+	// The widget needs an `IntersectionObserver` that jsdom doesn't have.
 	const { simulateIntersection } = mockIntersectionObserver();
 
 	const mockTrackEvent = jest.spyOn( tracking, 'trackEvent' );
@@ -395,19 +385,14 @@ describe( 'TrafficOverviewWidget', () => {
 		).toHaveTextContent( 'Sources: Analytics Search Console' );
 	} );
 
-	it( 'should show the "Recent activity" tab alone, with a "Set up Analytics" button and no footer, when Analytics is not connected', async () => {
-		provideModules( registry, [
-			{
-				slug: MODULE_SLUG_ANALYTICS_4,
-				active: false,
-				connected: false,
-			},
-		] );
-		provideUserAuthentication( registry );
-		provideUserCapabilities( registry );
-		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
+	it( 'should show the "Traffic overview" and "Recent activity" tabs, with "Traffic overview" selected, when the user has dismissed the earlier "Recent activity" Analytics setup CTA', async () => {
+		registry
+			.dispatch( CORE_USER )
+			.receiveGetDismissedItems( [
+				'analytics-setup-cta-recent-activity',
+			] );
 
-		const { container, waitForRegistry } = render(
+		const { waitForRegistry } = render(
 			<TrafficOverviewWidget { ...widgetComponentProps } />,
 			{
 				registry,
@@ -419,44 +404,46 @@ describe( 'TrafficOverviewWidget', () => {
 
 		const tabs = screen.getAllByRole( 'tab' );
 
-		expect( tabs ).toHaveLength( 1 );
-		expect( tabs[ 0 ] ).toHaveTextContent( 'Recent activity' );
+		expect( tabs ).toHaveLength( 2 );
+		expect( tabs[ 0 ] ).toHaveTextContent( 'Traffic overview' );
+		expect( tabs[ 1 ] ).toHaveTextContent( 'Recent activity' );
 		expect(
-			screen.getByRole( 'button', { name: 'Set up Analytics' } )
-		).toBeInTheDocument();
-		expect(
-			container.querySelector( '.googlesitekit-widget__footer' )
-		).toBeNull();
+			screen.getByRole( 'tab', { selected: true } )
+		).toHaveAccessibleName( 'Traffic overview' );
 	} );
 
-	it( 'should render nothing when Analytics is not connected and the user has dismissed the Analytics setup CTA', async () => {
-		provideModules( registry, [
-			{
-				slug: MODULE_SLUG_ANALYTICS_4,
-				active: false,
-				connected: false,
-			},
-		] );
-		provideUserAuthentication( registry );
-		provideUserCapabilities( registry );
-		registry
-			.dispatch( CORE_USER )
-			.receiveGetDismissedItems( [
-				'analytics-setup-cta-recent-activity',
+	it.each( [
+		[ 'an admin', VIEW_CONTEXT_MAIN_DASHBOARD ],
+		[ 'a view-only user', VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY ],
+	] )(
+		'should render nothing, and should mark the widget as inactive, on the main dashboard when Analytics is not connected, for %s',
+		async ( _, viewContext ) => {
+			provideModules( registry, [
+				{
+					slug: MODULE_SLUG_ANALYTICS_4,
+					active: true,
+					connected: false,
+				},
 			] );
 
-		const { container, waitForRegistry } = render(
-			<TrafficOverviewWidget { ...widgetComponentProps } />,
-			{
-				registry,
-				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
-			}
-		);
+			const { container, waitForRegistry } = render(
+				<TrafficOverviewWidget { ...widgetComponentProps } />,
+				{
+					registry,
+					viewContext,
+				}
+			);
 
-		await waitForRegistry();
+			await waitForRegistry();
 
-		expect( container ).toBeEmptyDOMElement();
-	} );
+			expect( container ).toBeEmptyDOMElement();
+			expect(
+				registry
+					.select( CORE_WIDGETS )
+					.isWidgetActive( TRAFFIC_OVERVIEW_WIDGET_SLUG )
+			).toBe( false );
+		}
+	);
 
 	it( 'should show the "Traffic overview" tab alone when the widget is on the entity dashboard', async () => {
 		const { waitForRegistry } = render(
@@ -553,9 +540,6 @@ describe( 'TrafficOverviewWidget', () => {
 				connected: false,
 			},
 		] );
-		provideUserAuthentication( registry );
-		provideUserCapabilities( registry );
-		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 
 		const { container, waitForRegistry } = render(
 			<TrafficOverviewWidget { ...widgetComponentProps } />,
@@ -570,154 +554,12 @@ describe( 'TrafficOverviewWidget', () => {
 		expect( container ).toBeEmptyDOMElement();
 	} );
 
-	it( 'should render nothing, and should keep the widget active, when Analytics is not connected and the dismissed items have not loaded', async () => {
-		const dismissedItemsEndpoint = new RegExp(
-			'^/google-site-kit/v1/core/user/data/dismissed-items'
-		);
-
-		provideModules( registry, [
-			{
-				slug: MODULE_SLUG_ANALYTICS_4,
-				active: false,
-				connected: false,
-			},
-		] );
-		provideUserAuthentication( registry );
-		provideUserCapabilities( registry );
-		// `isItemDismissed()` and `getDismissedItems()` each have a resolver,
-		// and each resolver requests the dismissed items.
-		freezeFetch( dismissedItemsEndpoint, { repeat: 2 } );
-
-		const { container } = render(
-			<TrafficOverviewWidget { ...widgetComponentProps } />,
-			{
-				registry,
-				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
-			}
-		);
-
-		await waitFor( () =>
-			expect( fetchMock ).toHaveFetched( dismissedItemsEndpoint )
-		);
-
-		expect( container ).toBeEmptyDOMElement();
-		expect(
-			registry
-				.select( CORE_WIDGETS )
-				.isWidgetActive( TRAFFIC_OVERVIEW_WIDGET_SLUG )
-		).toBe( true );
-	} );
-
-	it( 'should render nothing, and should mark the widget as inactive, when Analytics is not connected and the dismissed items fail to load', async () => {
-		const dismissedItemsEndpoint = new RegExp(
-			'^/google-site-kit/v1/core/user/data/dismissed-items'
-		);
-
-		provideModules( registry, [
-			{
-				slug: MODULE_SLUG_ANALYTICS_4,
-				active: false,
-				connected: false,
-			},
-		] );
-		provideUserAuthentication( registry );
-		provideUserCapabilities( registry );
-		fetchMock.get( dismissedItemsEndpoint, {
-			body: {
-				code: 'internal_server_error',
-				message: 'Internal server error',
-				data: { status: 500 },
-			},
-			status: 500,
-		} );
-
-		const { container, waitForRegistry } = render(
-			<TrafficOverviewWidget { ...widgetComponentProps } />,
-			{
-				registry,
-				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
-			}
-		);
-
-		await waitForRegistry();
-
-		expect( console ).toHaveErrored();
-		expect( container ).toBeEmptyDOMElement();
-		expect(
-			registry
-				.select( CORE_WIDGETS )
-				.isWidgetActive( TRAFFIC_OVERVIEW_WIDGET_SLUG )
-		).toBe( false );
-	} );
-
-	it( 'should show the "Recent activity" tab with a "Set up Analytics" button when Analytics is not connected, the dismissed items fail to load, and the user then dismisses another item', async () => {
-		const dismissedItemsEndpoint = new RegExp(
-			'^/google-site-kit/v1/core/user/data/dismissed-items'
-		);
-		const dismissItemEndpoint = new RegExp(
-			'^/google-site-kit/v1/core/user/data/dismiss-item'
-		);
-
-		provideModules( registry, [
-			{
-				slug: MODULE_SLUG_ANALYTICS_4,
-				active: false,
-				connected: false,
-			},
-		] );
-		provideUserAuthentication( registry );
-		provideUserCapabilities( registry );
-		fetchMock.get( dismissedItemsEndpoint, {
-			body: {
-				code: 'internal_server_error',
-				message: 'Internal server error',
-				data: { status: 500 },
-			},
-			status: 500,
-		} );
-		// The response to `dismissItem()` lists every dismissed item, and
-		// `CORE_USER` stores that list, so the widget knows the user hasn't
-		// dismissed the Analytics setup CTA.
-		fetchMock.post( dismissItemEndpoint, {
-			body: [ 'another-item' ],
-			status: 200,
-		} );
-
-		const { container, waitForRegistry } = render(
-			<TrafficOverviewWidget { ...widgetComponentProps } />,
-			{
-				registry,
-				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
-			}
-		);
-
-		await waitForRegistry();
-
-		expect( console ).toHaveErrored();
-		expect( container ).toBeEmptyDOMElement();
-
-		await act( () =>
-			registry.dispatch( CORE_USER ).dismissItem( 'another-item' )
-		);
-
-		const tabs = screen.getAllByRole( 'tab' );
-
-		expect( tabs ).toHaveLength( 1 );
-		expect( tabs[ 0 ] ).toHaveTextContent( 'Recent activity' );
-		expect(
-			screen.getByRole( 'button', { name: 'Set up Analytics' } )
-		).toBeInTheDocument();
-	} );
-
-	it( 'should render nothing when the list of modules has not loaded', async () => {
+	it( 'should render nothing, and should keep the widget active, when the list of modules has not loaded', async () => {
 		const modulesEndpoint = new RegExp(
 			'^/google-site-kit/v1/core/modules/data/list'
 		);
 
 		registry = createTestRegistry();
-		provideUserInfo( registry );
-		provideSiteInfo( registry );
-		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 		freezeFetch( modulesEndpoint );
 
 		const { container } = render(
@@ -733,6 +575,12 @@ describe( 'TrafficOverviewWidget', () => {
 		);
 
 		expect( container ).toBeEmptyDOMElement();
+		// `WidgetNull` would mark the widget as inactive until the modules load.
+		expect(
+			registry
+				.select( CORE_WIDGETS )
+				.isWidgetActive( TRAFFIC_OVERVIEW_WIDGET_SLUG )
+		).toBe( true );
 	} );
 
 	it( 'should render the visitor figures, the chart, and the breakdown of the Analytics reports in the "Traffic overview" panel, and send no benchmarking request, when the `typicalTraffic` feature flag is disabled', async () => {
@@ -948,44 +796,6 @@ describe( 'TrafficOverviewWidget', () => {
 		await waitForRegistry();
 
 		expect( mockTrackEvent ).not.toHaveBeenCalled();
-	} );
-
-	it( 'should track `view_widget` labeled `googlesitekit-recent-activity-tab` when Analytics is not connected', async () => {
-		provideModules( registry, [
-			{
-				slug: MODULE_SLUG_ANALYTICS_4,
-				active: false,
-				connected: false,
-			},
-		] );
-		provideUserAuthentication( registry );
-		provideUserCapabilities( registry );
-		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
-
-		const { container, waitForRegistry } = render(
-			<TrafficOverviewWidget { ...widgetComponentProps } />,
-			{
-				registry,
-				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
-			}
-		);
-
-		await waitForRegistry();
-
-		act( () => {
-			simulateIntersection(
-				container.querySelector(
-					'.googlesitekit-widget--analyticsTrafficOverview'
-				) as Element,
-				true
-			);
-		} );
-
-		expect( mockTrackEvent ).toHaveBeenCalledWith(
-			'mainDashboard_traffic-insights',
-			'view_widget',
-			'googlesitekit-recent-activity-tab'
-		);
 	} );
 
 	it( 'should track `change_tab` labeled `googlesitekit-recent-activity-tab` when the user selects the Recent activity tab', async () => {
@@ -1232,61 +1042,6 @@ describe( 'TrafficOverviewWidget', () => {
 			await waitForRegistry();
 
 			expect( fetchMock ).toHaveFetchedTimes( 1, dismissPromptEndpoint );
-		} );
-
-		it( 'should not count the visit or trigger a survey when Analytics is not connected', async () => {
-			// A new registry, without the expirable items and the dismissed
-			// prompts that the outer `beforeEach()` stores, so the survey
-			// triggers would have to request them.
-			registry = createTestRegistry();
-			registry.dispatch( CORE_USER ).setReferenceDate( '2025-02-05' );
-			provideUserInfo( registry );
-			provideSiteInfo( registry );
-			provideModules( registry, [
-				{
-					slug: MODULE_SLUG_ANALYTICS_4,
-					active: false,
-					connected: false,
-				},
-			] );
-			provideModuleRegistrations( registry );
-			provideUserAuthentication( registry );
-			provideUserCapabilities( registry );
-			registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
-
-			fetchMock.get( expirableItemsEndpoint, { body: {}, status: 200 } );
-			fetchMock.get( dismissedPromptsEndpoint, {
-				body: {},
-				status: 200,
-			} );
-			fetchMock.post( surveyTriggerEndpoint, { body: {}, status: 200 } );
-
-			const { container, waitForRegistry } = renderWidget();
-
-			await waitForRegistry();
-
-			act( () => {
-				simulateIntersection(
-					container.querySelector(
-						'.googlesitekit-widget--analyticsTrafficOverview'
-					) as Element,
-					true
-				);
-			} );
-
-			await waitForRegistry();
-
-			// The Recent activity tab still shows, with its Analytics setup CTA.
-			expect(
-				screen.getByRole( 'tab', { name: 'Recent activity Beta' } )
-			).toBeInTheDocument();
-			expect(
-				screen.getByRole( 'button', { name: 'Set up Analytics' } )
-			).toBeInTheDocument();
-
-			expect( fetchMock ).not.toHaveFetched( expirableItemsEndpoint );
-			expect( fetchMock ).not.toHaveFetched( dismissPromptEndpoint );
-			expect( fetchMock ).not.toHaveFetched( surveyTriggerEndpoint );
 		} );
 
 		it( 'should not count the visit or request the latest post for a view-only user', async () => {
