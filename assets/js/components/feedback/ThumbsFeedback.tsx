@@ -77,6 +77,8 @@ export interface ThumbsFeedbackProps {
 		value: string | undefined,
 		direction: VoteDirection | null
 	) => void;
+	/** Callback run when the thank-you message closes, on its own or by the user. */
+	onFeedbackMessageClose?: () => void;
 }
 
 /**
@@ -86,19 +88,21 @@ export interface ThumbsFeedbackProps {
  * @since 1.182.0
  * @since 1.192.0 Replaced the `voteID` prop with `feedbackNamespace` and `feedbackGroup`, and send votes to the feedback endpoint instead of triggering a survey.
  * @since 1.194.0 Sent the selected feedback option's value to the feedback endpoint, added the `feedbackMenuPlacement`, `feedbackMenuHeading`, and `feedbackMenuNotice` props, passed `onSelectFeedback` the direction of the menu, and closed an open feedback menu when its thumb is clicked again.
+ * @since n.e.x.t Added the `onFeedbackMessageClose` prop.
  *
- * @param props                       Component props.
- * @param props.feedbackNamespace     Optional product area the feedback is about. Without it and `feedbackGroup`, nothing is sent to the feedback endpoint, and only `onVote` and `onSelectFeedback` get the feedback.
- * @param props.feedbackGroup         Optional item within the namespace the feedback is about.
- * @param props.onVote                Optional callback run after the user votes.
- * @param props.ariaLabel             Accessible label for the button group.
- * @param props.popperPlacement       Popper position, defaults to `top-end`.
- * @param props.feedbackMenuPlacement Feedback menu position, defaults to `top-start`.
- * @param props.feedbackMenuHeading   Feedback menu heading, defaults to `Help us improve`.
- * @param props.feedbackMenuNotice    Optional line below the feedback menu's options.
- * @param props.voteDirection         Controlled vote; null selects neither thumb. Omit to manage selection internally.
- * @param props.feedbackOptions       Feedback options for each vote direction.
- * @param props.onSelectFeedback      Callback run with the chosen option's value, or `undefined` for an option without one, and the direction of its menu. With a namespace and a group, the value is already sent as `vote_reason` feedback.
+ * @param props                        Component props.
+ * @param props.feedbackNamespace      Optional product area the feedback is about. Without it and `feedbackGroup`, nothing is sent to the feedback endpoint, and only `onVote` and `onSelectFeedback` get the feedback.
+ * @param props.feedbackGroup          Optional item within the namespace the feedback is about.
+ * @param props.onVote                 Optional callback run after the user votes.
+ * @param props.ariaLabel              Accessible label for the button group.
+ * @param props.popperPlacement        Popper position, defaults to `top-end`.
+ * @param props.feedbackMenuPlacement  Feedback menu position, defaults to `top-start`.
+ * @param props.feedbackMenuHeading    Feedback menu heading, defaults to `Help us improve`.
+ * @param props.feedbackMenuNotice     Optional line below the feedback menu's options.
+ * @param props.voteDirection          Controlled vote; null selects neither thumb. Omit to manage selection internally.
+ * @param props.feedbackOptions        Feedback options for each vote direction.
+ * @param props.onSelectFeedback       Callback run with the chosen option's value, or `undefined` for an option without one, and the direction of its menu. With a namespace and a group, the value is already sent as `vote_reason` feedback.
+ * @param props.onFeedbackMessageClose Optional callback run when the thank-you message closes, on its own or by the user.
  * @return React element.
  */
 const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
@@ -113,6 +117,7 @@ const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
 	voteDirection,
 	feedbackOptions,
 	onSelectFeedback,
+	onFeedbackMessageClose,
 } ) => {
 	const { sendFeedback } = useDispatch( CORE_USER );
 
@@ -220,6 +225,7 @@ const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
 
 	function handleClose() {
 		setAnchorElement( null );
+		onFeedbackMessageClose?.();
 	}
 
 	function handleEscape( event: KeyboardEvent ) {

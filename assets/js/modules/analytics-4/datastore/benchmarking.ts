@@ -638,10 +638,11 @@ const baseActions = {
 	 * `getBenchmarkingInsightVote()` returns it from the start of the request.
 	 *
 	 * Once the service accepts a vote, the vote is kept for two days as a
-	 * dismissed item, which `getBenchmarkingInsightVote()` reads. Until it
-	 * expires, the thumbs on the part stay hidden in later page loads, so
-	 * the user can vote again only after two days. A vote with a reason writes the item only when none is
-	 * stored yet, such as after a failed vote. Where the dismissed items after
+	 * dismissed item, which `getBenchmarkingInsightVote()` reads. The thumbs
+	 * on a part with a vote stay hidden, except while the user finishes the
+	 * vote, so the user can vote again only once the item expires. A vote
+	 * with a reason writes the item only when none is stored yet, such as
+	 * after a failed vote. Where the dismissed items after
 	 * the write still have the other direction's item, such as one that
 	 * another browser tab kept, that item is removed.
 	 *

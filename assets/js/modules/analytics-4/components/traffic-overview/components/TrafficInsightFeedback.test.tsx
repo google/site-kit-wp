@@ -541,6 +541,70 @@ describe( 'TrafficInsightFeedback', () => {
 		).toBeInTheDocument();
 	} );
 
+	it( 'should hide the thumbs once the thank-you message of a thumbs up closes', async () => {
+		const { getByRole, findByRole, container, waitForRegistry } = render(
+			<TrafficInsightFeedback
+				insight={ benchmarkingInsight }
+				part="analysis"
+			/>,
+			{ registry, viewContext: VIEW_CONTEXT_MAIN_DASHBOARD }
+		);
+
+		fireEvent.click(
+			getByRole( 'button', { name: 'Yes, this was helpful' } )
+		);
+
+		await waitFor( () =>
+			expect( fetchMock ).toHaveFetched( dismissItemEndpoint )
+		);
+		await waitForRegistry();
+
+		fireEvent.click(
+			await findByRole( 'button', { name: 'Close feedback message' } )
+		);
+
+		expect( container ).toBeEmptyDOMElement();
+	} );
+
+	it( 'should keep the thumbs for the reason menu after a thumbs down, and hide them once the thank-you message closes', async () => {
+		const { getByRole, findByRole, container, waitForRegistry } = render(
+			<TrafficInsightFeedback
+				insight={ benchmarkingInsight }
+				part="driver"
+			/>,
+			{ registry, viewContext: VIEW_CONTEXT_MAIN_DASHBOARD }
+		);
+
+		fireEvent.click(
+			getByRole( 'button', { name: 'No, this was not helpful' } )
+		);
+
+		await waitFor( () =>
+			expect( fetchMock ).toHaveFetched( dismissItemEndpoint )
+		);
+		await waitForRegistry();
+
+		fireEvent.click(
+			getByRole( 'menuitem', { name: 'Too obvious to be useful' } )
+		);
+
+		await waitFor( () =>
+			expect( fetchMock ).toHaveFetchedTimes(
+				2,
+				benchmarkingInsightFeedbackEndpoint
+			)
+		);
+		await waitForRegistry();
+
+		expect( container ).not.toBeEmptyDOMElement();
+
+		fireEvent.click(
+			await findByRole( 'button', { name: 'Close feedback message' } )
+		);
+
+		expect( container ).toBeEmptyDOMElement();
+	} );
+
 	it( 'should keep the votes on the analysis and the driver apart', async () => {
 		registry
 			.dispatch( CORE_USER )

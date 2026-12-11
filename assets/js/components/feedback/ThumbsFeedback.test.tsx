@@ -22,6 +22,7 @@
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { feedbackEndpoint } from '@tests/js/mock-feedback-endpoint';
 import {
+	act,
 	createTestRegistry,
 	fireEvent,
 	provideSiteInfo,
@@ -719,6 +720,64 @@ describe( 'ThumbsFeedback', () => {
 		expect(
 			await findByText( /Thanks for the feedback!/ )
 		).toBeInTheDocument();
+	} );
+
+	it( 'should call `onFeedbackMessageClose` when the thank-you message is closed with its button', async () => {
+		const onFeedbackMessageClose = jest.fn();
+
+		const { getByRole, findByRole } = render(
+			<ThumbsFeedback
+				onFeedbackMessageClose={ onFeedbackMessageClose }
+			/>,
+			{ registry }
+		);
+
+		fireEvent.click(
+			getByRole( 'button', { name: 'Yes, this was helpful' } )
+		);
+
+		expect( onFeedbackMessageClose ).not.toHaveBeenCalled();
+
+		fireEvent.click(
+			await findByRole( 'button', { name: 'Close feedback message' } )
+		);
+
+		expect( onFeedbackMessageClose ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	it( 'should call `onFeedbackMessageClose` when the thank-you message closes on its own', () => {
+		jest.useFakeTimers();
+
+		try {
+			const onFeedbackMessageClose = jest.fn();
+
+			const { getByRole, queryByText } = render(
+				<ThumbsFeedback
+					onFeedbackMessageClose={ onFeedbackMessageClose }
+				/>,
+				{ registry }
+			);
+
+			fireEvent.click(
+				getByRole( 'button', { name: 'Yes, this was helpful' } )
+			);
+
+			expect(
+				queryByText( 'Thanks for the feedback!' )
+			).toBeInTheDocument();
+			expect( onFeedbackMessageClose ).not.toHaveBeenCalled();
+
+			act( () => {
+				jest.advanceTimersByTime( 4000 );
+			} );
+
+			expect( onFeedbackMessageClose ).toHaveBeenCalledTimes( 1 );
+			expect(
+				queryByText( 'Thanks for the feedback!' )
+			).not.toBeInTheDocument();
+		} finally {
+			jest.useRealTimers();
+		}
 	} );
 
 	it( 'calls the optional onVote callback with the clicked direction', () => {
