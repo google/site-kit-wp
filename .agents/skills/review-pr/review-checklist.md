@@ -67,8 +67,8 @@ the file + section when flagging a violation.
 
 - Lint passes over the changed files: `npm run lint:js:files -- <path...>` /
   `composer lint -- <path...>`.
-- The type check, the style lint and PHPStan pass over the changed files:
-  `npm run typecheck-staged -- <.ts and .tsx files>`, `npx stylelint <.scss files>` and
+- The type check, and the style lint and PHPStan pass over the changed files:
+  `npm run typecheck`, `npx stylelint <.scss files>` and
   `composer analyze -- <PHP files under includes/>`.
 - Relevant tests were **actually executed** and pass.
 - Build succeeds for non-trivial asset changes (`npm run build:dev`).

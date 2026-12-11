@@ -6,7 +6,18 @@ description: >
   request by number (e.g. "review PR #12345", "review pull request 12345", "/review-pr 12345")
   in the google/site-kit-wp repo.
 argument-hint: "[pr-number]"
-allowed-tools: Read Grep Glob Bash(gh pr view *) Bash(gh pr diff *) Bash(gh pr checks *) Bash(gh issue view *) Bash(git fetch *) Bash(git show *) Bash(git grep *)
+allowed-tools:
+  - Read
+  - Grep
+  - Glob
+  - Bash(gh pr view *)
+  - Bash(gh pr diff *)
+  - Bash(gh pr checks *)
+  - Bash(gh issue view *)
+  - Bash(git fetch *)
+  - Bash(git rev-parse *)
+  - Bash(git show *)
+  - Bash(git grep *)
 ---
 
 # Review a pull request
@@ -64,8 +75,9 @@ The convention checklist in `review-checklist.md` (§2) maps each area to its au
 ## Step 4 — Inspect the changed files
 
 For any non-trivial changed file (not auto-generated, not lock files), read the full file for
-context around the changed lines, as the PR has it. Your checkout has your own branch. Fetch the
-PR with `git fetch origin pull/<number>/head`, and read each file with
+context around the changed lines, as the PR has it. Where the checkout is on the PR's branch at
+`headRefOid`, read each file in place. Otherwise fetch the PR with
+`git fetch origin pull/<number>/head`, and read each file with
 `git show <headRefOid>:<path>`. Focus on files where the diff alone is insufficient to judge
 correctness.
 
@@ -151,7 +163,6 @@ Changed logic lacking test coverage, or existing tests not updated for new behav
 
 #### Minor / Nits
 Optional: style, naming, or documentation improvements that don't affect correctness.
-Give at most five, and the rest as a count.
 
 ---
 
