@@ -305,16 +305,27 @@ describe( 'getSiteGoalsTour', () => {
 			);
 		} );
 
-		it( 'should cover the widget’s width, like the breakdown step', () => {
+		it( 'should have the `insight` slug, for the Site Goals tour styles', () => {
 			const tour = getSiteGoalsTour( {
-				...ECOMMERCE_AND_LEAD_BREAKDOWN_NOTICES,
+				...NO_BREAKDOWN_NOTICES,
 				hasInsightNotice: true,
 			} );
 
-			expect( tour.steps[ 0 ].styles ).toEqual( tour.steps[ 2 ].styles );
+			expect( tour.steps[ 0 ] ).toMatchObject( { slug: 'insight' } );
+		} );
+
+		it( 'should cover the widget’s width, with the design’s spacing above and below the notice', () => {
+			const tour = getSiteGoalsTour( {
+				...NO_BREAKDOWN_NOTICES,
+				hasInsightNotice: true,
+			} );
+
 			expect( tour.steps[ 0 ].styles.spotlight ).toMatchObject( {
 				paddingInlineStart: '24px',
 				marginInlineStart: '-24px',
+				paddingTop: '23px',
+				marginTop: '-23px',
+				paddingBottom: '30px',
 			} );
 		} );
 

@@ -259,6 +259,21 @@ const fullWidthSpotlightStyles = {
 };
 
 /**
+ * Spotlight styles for the insight step. The design leaves 23px above the
+ * insight notice and 30px below it, instead of the 24px every other step has.
+ * On phones the "Key action" heading is only 14px below the notice, so the
+ * Site Goals tour styles cut the spotlight to 14px below the notice there.
+ */
+const insightStepStyles = {
+	spotlight: {
+		...fullWidthSpotlightStyles.spotlight,
+		paddingTop: '23px',
+		marginTop: '-23px',
+		paddingBottom: '30px',
+	},
+};
+
+/**
  * Returns the Google Analytics event category for the Site Goals tour,
  * prefixed with the current view context.
  *
@@ -310,14 +325,15 @@ export function getSiteGoalsTour( {
 } ) {
 	const insightStep = {
 		...defaultStepOptions,
+		// The Site Goals tour styles use this slug to shorten the spotlight on phones.
+		slug: 'insight',
 		target: SITE_GOALS_INSIGHT_NOTICE_SELECTOR,
 		title: __( 'Your progress, in simple terms', 'google-site-kit' ),
 		content: __(
 			'Understand your site’s performance at a glance, without having to dig into the numbers',
 			'google-site-kit'
 		),
-		// The notice spans the widget's width, like the breakdown notice.
-		styles: fullWidthSpotlightStyles,
+		styles: insightStepStyles,
 	};
 
 	const breakdownStep = {
