@@ -127,10 +127,10 @@ describe( 'ThumbsFeedback', () => {
 		);
 	} );
 
-	it( 'dispatches sendFeedback on every click', async () => {
+	it( 'should send a vote only when its direction differs from the last one sent', async () => {
 		mockSendFeedback();
 
-		const { getByRole } = render(
+		const { getByRole, waitForRegistry } = render(
 			<ThumbsFeedback
 				feedbackNamespace="feature_hub"
 				feedbackGroup="repeat_vote"
@@ -151,11 +151,25 @@ describe( 'ThumbsFeedback', () => {
 		);
 
 		fireEvent.click( upButton );
+		await waitForRegistry();
+		expect( fetchMock ).toHaveFetchedTimes( 1, feedbackEndpoint );
+
+		fireEvent.click( downButton );
 		await waitFor( () =>
 			expect( fetchMock ).toHaveFetchedTimes( 2, feedbackEndpoint )
 		);
+		expect( fetchMock ).toHaveLastFetched( feedbackEndpoint, {
+			body: {
+				data: {
+					namespace: 'feature_hub',
+					group: 'repeat_vote',
+					key: 'vote',
+					value: 'down',
+				},
+			},
+		} );
 
-		fireEvent.click( downButton );
+		fireEvent.click( upButton );
 		await waitFor( () =>
 			expect( fetchMock ).toHaveFetchedTimes( 3, feedbackEndpoint )
 		);
@@ -522,10 +536,10 @@ describe( 'ThumbsFeedback', () => {
 		).toBeInTheDocument();
 	} );
 
-	it( 'should close the open feedback menu without another vote when its thumb is clicked again, and open it again on the next click', async () => {
+	it( 'should close the open feedback menu without another vote when its thumb is clicked again, and open it again on the next click without another vote', async () => {
 		mockSendFeedback();
 
-		const { getByRole, queryByRole } = render(
+		const { getByRole, queryByRole, waitForRegistry } = render(
 			<ThumbsFeedback
 				feedbackNamespace="analytics"
 				feedbackGroup="site_goals_widget_online_store"
@@ -558,9 +572,8 @@ describe( 'ThumbsFeedback', () => {
 
 		expect( getByRole( 'menu' ) ).toBeInTheDocument();
 
-		await waitFor( () =>
-			expect( fetchMock ).toHaveFetchedTimes( 2, feedbackEndpoint )
-		);
+		await waitForRegistry();
+		expect( fetchMock ).toHaveFetchedTimes( 1, feedbackEndpoint );
 	} );
 
 	describe( 'feedback reasons', () => {
@@ -662,6 +675,44 @@ describe( 'ThumbsFeedback', () => {
 			await waitForRegistry();
 
 			expect( fetchMock ).toHaveFetchedTimes( 1, feedbackEndpoint );
+		} );
+
+		it( 'should open the menu again without another vote when the same thumb is clicked after the menu is closed without a reason, and send the reason picked then', async () => {
+			mockSendFeedback();
+
+			const { getByRole, queryByRole, waitForRegistry } =
+				renderAndDownvote();
+
+			fireEvent.keyDown( getByRole( 'menu' ), { key: 'Escape' } );
+
+			expect( queryByRole( 'menu' ) ).not.toBeInTheDocument();
+
+			fireEvent.click(
+				getByRole( 'button', { name: 'No, this was not helpful' } )
+			);
+
+			expect( getByRole( 'menu' ) ).toBeInTheDocument();
+
+			await waitForRegistry();
+
+			expect( fetchMock ).toHaveFetchedTimes( 1, feedbackEndpoint );
+
+			fireEvent.click( getByRole( 'menuitem', { name: 'With value' } ) );
+
+			await waitFor( () =>
+				expect( fetchMock ).toHaveFetchedTimes( 2, feedbackEndpoint )
+			);
+
+			expect( fetchMock ).toHaveLastFetched( feedbackEndpoint, {
+				body: {
+					data: {
+						namespace: 'analytics',
+						group: 'site_goals_widget_online_store',
+						key: 'vote_reason',
+						value: 'a_reason',
+					},
+				},
+			} );
 		} );
 	} );
 
