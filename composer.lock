@@ -1837,9 +1837,10 @@
             "dist": {
                 "type": "path",
                 "url": "packages/phpcs-standards",
-                "reference": "d3e4e3b3be9354261e7373581ea3aa6a568dd0e3"
+                "reference": "ebeb2c4951a8d3d9c3ac717de83d833264ce3b8d"
             },
             "require": {
+                "phpcsstandards/phpcsutils": "^1.0",
                 "squizlabs/php_codesniffer": "^3.7"
             },
             "type": "phpcodesniffer-standard",

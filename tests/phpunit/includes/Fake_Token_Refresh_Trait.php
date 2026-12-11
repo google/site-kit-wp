@@ -20,7 +20,7 @@ use Google\Site_Kit_Dependencies\Psr\Http\Message\RequestInterface;
 /**
  * Trait for signing in a user with a refresh token and answering the refresh with a fake response.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @access private
  * @ignore
  */
@@ -29,7 +29,7 @@ trait Fake_Token_Refresh_Trait {
 	/**
 	 * Creates the authentication of the current user, signed in with an access token and a refresh token.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param Context $context Plugin context.
 	 * @return Authentication Authentication of the current user.
@@ -51,7 +51,7 @@ trait Fake_Token_Refresh_Trait {
 	 *
 	 * Any other request, such as revoking the token, gets an empty `200` response.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param Authentication $authentication Authentication of the current user.
 	 * @param int            $status         HTTP status of the token response.

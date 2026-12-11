@@ -218,8 +218,8 @@ class Context {
 	 */
 	public function get_reference_entity() {
 		// Support specific URL stats being checked in Site Kit dashboard details view.
-		if ( is_admin() && 'googlesitekit-dashboard' === $this->input()->filter( INPUT_GET, 'page' ) ) {
-			$entity_url_query_param = $this->input()->filter( INPUT_GET, 'permaLink' );
+		if ( is_admin() && 'googlesitekit-dashboard' === $this->input()->filter( INPUT_GET, 'page' ) ) { // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
+			$entity_url_query_param = $this->input()->filter( INPUT_GET, 'permaLink' ); // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
 			if ( ! empty( $entity_url_query_param ) ) {
 				return $this->get_reference_entity_from_url( $entity_url_query_param );
 			}
@@ -501,7 +501,7 @@ class Context {
 	 * Calls the WordPress core functions to get the locale and return it in the required format.
 	 *
 	 * @since 1.32.0
-	 * @since n.e.x.t The `language-variant` format keeps the second part of the locale only when it is a region, such as `DE`.
+	 * @since 1.194.0 The `language-variant` format keeps the second part of the locale only when it is a region, such as `DE`.
 	 *
 	 * @param string $context Optional. Defines which WordPress core locale function to call.
 	 * @param string $format Optional. Defines the format the locale is returned in.

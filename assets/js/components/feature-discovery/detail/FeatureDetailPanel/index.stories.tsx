@@ -30,6 +30,8 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
  * Internal dependencies
  */
 import { FEATURE_DETAIL_PANEL_FEATURE_SLUG_KEY } from '@/js/components/feature-discovery/constants';
+import { FEATURE_SETUP_TYPES } from '@/js/googlesitekit/datastore/feature-discovery/constants';
+import { provideFeatures } from '@/js/googlesitekit/datastore/feature-discovery/test-utils';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { createFeatureDiscovery } from '@/js/googlesitekit/feature-discovery';
@@ -106,6 +108,43 @@ RequirementsNotMet.parameters = {
 	},
 };
 RequirementsNotMet.scenario = {};
+
+export const SetupInProgress = Template.bind(
+	{}
+) as Story< FeatureDetailPanelProps >;
+SetupInProgress.storyName = 'Setup In Progress';
+SetupInProgress.parameters = {
+	setupRegistry: ( registry: WPDataRegistry ) => {
+		provideFeatures( registry, [
+			{
+				slug: 'in-progress-feature',
+				title: 'Newsletter sign-up form',
+				detail: {
+					description: {
+						whatIs: 'Add a sign-up form to collect reader emails.',
+					},
+				},
+				setup: {
+					type: FEATURE_SETUP_TYPES.SETUP_FLOW,
+					ctaLabel: 'Set up a sign-up form',
+					resumeCTALabel: 'Complete sign-up form setup',
+					getSetupURL: () => 'http://example.com/setup',
+					getResumeURL: () => 'http://example.com/resume',
+					isEnabled: () => false,
+					isInProgress: () => true,
+				},
+			},
+		] );
+
+		registry
+			.dispatch( CORE_UI )
+			.setValue(
+				FEATURE_DETAIL_PANEL_FEATURE_SLUG_KEY,
+				'in-progress-feature'
+			);
+	},
+};
+SetupInProgress.scenario = {};
 
 export default {
 	title: 'Components/Feature Discovery/FeatureDetailPanel',

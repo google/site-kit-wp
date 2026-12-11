@@ -140,6 +140,66 @@ describe( 'core/site consent mode', () => {
 				).toBe( true );
 			} );
 		} );
+
+		describe( 'resetAdsConnected', () => {
+			const adsMeasurementStatusEndpointRegExp = new RegExp(
+				'^/google-site-kit/v1/core/site/data/ads-measurement-status'
+			);
+
+			it( 'fetches the Ads connection status again on the next read', async () => {
+				fetchMock.get( adsMeasurementStatusEndpointRegExp, {
+					body: { connected: true },
+					status: 200,
+				} );
+
+				await registry.resolveSelect( CORE_SITE ).isAdsConnected();
+				await registry
+					.resolveSelect( CORE_SITE )
+					.isAdsConnectedUncached();
+
+				expect( registry.select( CORE_SITE ).isAdsConnected() ).toBe(
+					true
+				);
+				expect(
+					registry.select( CORE_SITE ).isAdsConnectedUncached()
+				).toBe( true );
+				expect( fetchMock ).toHaveFetchedTimes(
+					2,
+					adsMeasurementStatusEndpointRegExp
+				);
+
+				await registry.dispatch( CORE_SITE ).resetAdsConnected();
+
+				expect(
+					registry.select( CORE_SITE ).isAdsConnected()
+				).toBeUndefined();
+				expect(
+					registry.select( CORE_SITE ).isAdsConnectedUncached()
+				).toBeUndefined();
+
+				fetchMock.get(
+					adsMeasurementStatusEndpointRegExp,
+					{ body: { connected: false }, status: 200 },
+					{ overwriteRoutes: true }
+				);
+
+				await registry.resolveSelect( CORE_SITE ).isAdsConnected();
+				await registry
+					.resolveSelect( CORE_SITE )
+					.isAdsConnectedUncached();
+
+				expect( registry.select( CORE_SITE ).isAdsConnected() ).toBe(
+					false
+				);
+				expect(
+					registry.select( CORE_SITE ).isAdsConnectedUncached()
+				).toBe( false );
+				expect( fetchMock ).toHaveFetchedTimes(
+					4,
+					adsMeasurementStatusEndpointRegExp
+				);
+			} );
+		} );
 	} );
 
 	describe( 'selectors', () => {

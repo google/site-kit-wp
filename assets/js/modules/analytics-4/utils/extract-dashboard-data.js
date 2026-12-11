@@ -89,7 +89,7 @@ export function extractAnalytics4DashboardData(
 		__( 'Users', 'google-site-kit' ),
 		__( 'Sessions', 'google-site-kit' ),
 		__( 'Engagement Rate', 'google-site-kit' ),
-		__( 'Session Duration', 'google-site-kit' ),
+		__( 'Session duration', 'google-site-kit' ),
 	],
 	tooltipDataFormats = [
 		( x ) => parseFloat( x ).toLocaleString(),
@@ -177,7 +177,7 @@ export function extractAnalytics4DashboardData(
 
 	const isSessionDuration =
 		dataLabels[ selectedStats ] ===
-		__( 'Session Duration', 'google-site-kit' );
+		__( 'Session duration', 'google-site-kit' );
 	const dataType = isSessionDuration ? 'timeofday' : 'number';
 
 	const dataMap = [

@@ -37,7 +37,7 @@ import tagManagerSetupFlowScreenshotURL from '@/svg/screenshots/tagmanager-setup
 /**
  * Registers Tag Manager module features in the Feature Discovery catalog.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {FeatureDiscoveryAPI} featureDiscoveryAPI Feature Discovery API instance.
  * @return {void}
@@ -135,8 +135,12 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 				getURL: ( select ) => {
 					const accountID =
 						select( MODULES_TAGMANAGER ).getAccountID();
+					// A site in AMP Standard mode only has an AMP container.
 					const internalContainerID =
-						select( MODULES_TAGMANAGER ).getInternalContainerID();
+						select( MODULES_TAGMANAGER ).getInternalContainerID() ||
+						select(
+							MODULES_TAGMANAGER
+						).getInternalAMPContainerID();
 
 					if ( ! accountID || ! internalContainerID ) {
 						return undefined;

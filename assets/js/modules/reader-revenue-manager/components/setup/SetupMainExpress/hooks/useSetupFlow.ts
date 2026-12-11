@@ -94,18 +94,25 @@ export function findBlockingStep(
  * flow opens the existing CTA step in place of any step between the first and
  * the last, as only one CTA of each type can be created.
  *
+ * While `waitForStep` is `true`, the flow sets no step and has no current
+ * step, so another hook can set the step it opens on first.
+ *
  * @since 1.190.0
  * @since 1.191.0 Returns no current step until the initial step resolves.
  * @since 1.192.0 Added the `ctaType` parameter and the existing CTA step.
  * @since 1.193.0 Added the `goBack` callback.
+ * @since n.e.x.t Added the `waitForStep` option.
  *
- * @param {Array.<Object>} steps     Ordered step definitions. Must be referentially stable.
- * @param {string}         [ctaType] Optional. The express setup CTA type, one of `EXPRESS_SETUP_CTAS`.
+ * @param {Array.<Object>} steps                 Ordered step definitions. Must be referentially stable.
+ * @param {string}         [ctaType]             Optional. The express setup CTA type, one of `EXPRESS_SETUP_CTAS`.
+ * @param {Object}         [options]             Optional. Flow options.
+ * @param {boolean}        [options.waitForStep] Optional. Whether to wait before resolving the step. Default `false`.
  * @return {Object} The current step definition, a callback that advances to the next step that is not yet complete, and a callback that opens the previous step.
  */
 export default function useSetupFlow(
 	steps: SetupStep[],
-	ctaType?: ExpressSetupCTAType
+	ctaType?: ExpressSetupCTAType,
+	{ waitForStep = false }: { waitForStep?: boolean } = {}
 ): {
 	currentStep: SetupStep | undefined;
 	goBack: () => void;
@@ -166,7 +173,7 @@ export default function useSetupFlow(
 	);
 
 	useEffect( () => {
-		if ( isExistingCTAsStep ) {
+		if ( waitForStep || isExistingCTAsStep ) {
 			return;
 		}
 
@@ -230,6 +237,7 @@ export default function useSetupFlow(
 		resolvedSlug,
 		setStep,
 		steps,
+		waitForStep,
 	] );
 
 	const goTo = useCallback(
@@ -277,7 +285,9 @@ export default function useSetupFlow(
 
 	// A step that opens with an existing CTA already found shows the existing
 	// CTA step straight away, before the effect sets it as the current step.
-	if (
+	if ( waitForStep ) {
+		currentStep = undefined;
+	} else if (
 		isExistingCTAsStep ||
 		( checkExistingCTAs && hasExistingCTAs && publication !== undefined )
 	) {

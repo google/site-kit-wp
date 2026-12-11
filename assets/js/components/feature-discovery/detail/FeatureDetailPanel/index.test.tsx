@@ -42,7 +42,10 @@ import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { MODULE_SLUG_SIGN_IN_WITH_GOOGLE } from '@/js/modules/sign-in-with-google/constants';
 import * as tracking from '@/js/util/tracking';
 import AnalyticsIcon from '@/svg/graphics/analytics.svg';
-import { mockBrowserScrolling } from '@tests/js/mock-browser-utils';
+import {
+	mockBrowserScrolling,
+	mockLocation,
+} from '@tests/js/mock-browser-utils';
 import {
 	surveyTriggerEndpoint,
 	waitForSurveyTrigger,
@@ -69,8 +72,12 @@ describe( 'FeatureDetailPanel', () => {
 	let registry: Registry;
 
 	mockBrowserScrolling();
+	mockLocation();
 
 	beforeEach( () => {
+		// The mocked location has no hash, which the hub's current tab is read from.
+		global.location.hash = '';
+
 		registry = createTestRegistry() as Registry;
 		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 
@@ -205,6 +212,43 @@ describe( 'FeatureDetailPanel', () => {
 		expect(
 			dialog.queryByRole( 'button', { name: 'Set up now' } )
 		).not.toBeInTheDocument();
+	} );
+
+	it( 'should show the in-progress badge and the resume label for a feature in progress', () => {
+		provideFeatures( registry, [
+			{
+				slug: 'in-progress-feature',
+				title: 'In progress feature',
+				setup: {
+					type: FEATURE_SETUP_TYPES.SETUP_FLOW,
+					ctaLabel: 'Set up the feature',
+					resumeCTALabel: 'Finish the feature',
+					getSetupURL: () => 'http://example.com/setup',
+					isEnabled: () => false,
+					isInProgress: () => true,
+					getResumeURL: () => 'http://example.com/resume',
+				},
+			},
+		] );
+
+		setFeature( 'in-progress-feature' );
+
+		const { getByRole } = render( <FeatureDetailPanel />, { registry } );
+
+		const dialog = within( getByRole( 'dialog' ) );
+
+		expect( dialog.getByText( 'Setup in progress' ) ).toBeInTheDocument();
+		expect(
+			dialog.getByRole( 'button', { name: 'Finish the feature' } )
+		).toBeInTheDocument();
+	} );
+
+	it( 'should not show the in-progress badge for a feature that is not in progress', () => {
+		setFeature( 'first' );
+
+		const { queryByText } = render( <FeatureDetailPanel />, { registry } );
+
+		expect( queryByText( 'Setup in progress' ) ).not.toBeInTheDocument();
 	} );
 
 	it( 'should clear the feature slug when the sheet closes', () => {
@@ -415,7 +459,10 @@ describe( 'FeatureDetailPanel', () => {
 
 		fireEvent.click( getByRole( 'button', { name: 'Set up now' } ) );
 
-		expect( setupFeature ).toHaveBeenCalledWith( 'background' );
+		// The setup starts once the survey trigger has been recorded.
+		await waitFor( () =>
+			expect( setupFeature ).toHaveBeenCalledWith( 'background' )
+		);
 		expect( getByRole( 'dialog' ) ).toBeInTheDocument();
 		expect( getByRole( 'button', { name: 'Set up now' } ) ).toBeDisabled();
 
@@ -495,7 +542,9 @@ describe( 'FeatureDetailPanel', () => {
 			expect( queryByRole( 'dialog' ) ).not.toBeInTheDocument()
 		);
 
-		expect( setupFeature ).toHaveBeenCalledWith( 'in-place' );
+		await waitFor( () =>
+			expect( setupFeature ).toHaveBeenCalledWith( 'in-place' )
+		);
 		expect( open ).toHaveBeenCalledTimes( 1 );
 
 		// The detail panel was already closed when the feature's panel opened.
@@ -650,6 +699,7 @@ describe( 'FeatureDetailPanel', () => {
 						activate: jest.fn().mockResolvedValue( {} ),
 						isEnabled: () => false,
 						isInProgress: () => true,
+						getResumeURL: () => 'http://example.com/resume',
 					},
 				},
 			] );
@@ -661,7 +711,9 @@ describe( 'FeatureDetailPanel', () => {
 				viewContext,
 			} );
 
-			fireEvent.click( getByRole( 'button', { name: 'Set up now' } ) );
+			fireEvent.click(
+				getByRole( 'button', { name: 'Complete setup' } )
+			);
 
 			await waitFor( () =>
 				expect( queryByRole( 'dialog' ) ).not.toBeInTheDocument()

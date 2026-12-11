@@ -32,7 +32,7 @@ import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
  *
  * The vote is kept as one dismissed item, whose slug says its direction.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Function} select  The registry's `select()`.
  * @param {Function} getSlug Function that returns the slug of the item of a direction, `up` or `down`.

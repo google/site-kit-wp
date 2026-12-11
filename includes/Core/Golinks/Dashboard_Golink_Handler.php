@@ -31,7 +31,7 @@ class Dashboard_Golink_Handler implements Golink_Handler_Interface {
 	 */
 	public function handle( Context $context ) {
 		$dashboard_url = $context->admin_url( 'dashboard' );
-		$permalink     = (string) $context->input()->filter( INPUT_GET, 'permaLink', FILTER_DEFAULT );
+		$permalink     = (string) $context->input()->filter( INPUT_GET, 'permaLink', FILTER_DEFAULT ); // @phpstan-ignore siteKit.nonceVerification (Golinks are external links, which cannot carry a nonce. Only builds the redirect URL.)
 
 		return add_query_arg(
 			array(

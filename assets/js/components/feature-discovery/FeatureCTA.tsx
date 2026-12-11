@@ -19,7 +19,8 @@
 /**
  * External dependencies
  */
-import { FC, useCallback } from 'react';
+import { FC, useCallback, useState } from 'react';
+import { useMountedState } from 'react-use';
 
 /**
  * WordPress dependencies
@@ -36,6 +37,7 @@ import useFeatureDiscoveryInteractionSurveyTrigger from '@/js/components/feature
 import { CORE_FEATURE_DISCOVERY } from '@/js/googlesitekit/datastore/feature-discovery/constants';
 import { Feature } from '@/js/googlesitekit/datastore/feature-discovery/types';
 import {
+	getFeatureResumeSurveyTriggerID,
 	getFeatureSetupModuleSlug,
 	getFeatureSetupSurveyTriggerID,
 } from '@/js/googlesitekit/datastore/feature-discovery/utils';
@@ -96,10 +98,25 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 		[ slug ]
 	);
 
+	// The resume URL is only needed while the feature is in progress.
+	const resumeURL = useSelect(
+		( select: Select ) =>
+			isFeatureInProgress === true
+				? select( CORE_FEATURE_DISCOVERY ).getFeatureResumeURL( slug )
+				: undefined,
+		[ isFeatureInProgress, slug ]
+	);
+
 	const { triggerSurvey } = useDispatch( CORE_USER );
-	const { setupFeature } = useDispatch( CORE_FEATURE_DISCOVERY );
+	const { setupFeature, resumeSetup } = useDispatch( CORE_FEATURE_DISCOVERY );
 	const triggerInteractionSurvey =
 		useFeatureDiscoveryInteractionSurveyTrigger();
+
+	// Covers the whole setup or resume, including the wait for the survey
+	// trigger before `setupFeature` or `resumeSetup` starts and sets its own
+	// busy state.
+	const [ isStartingSetup, setIsStartingSetup ] = useState( false );
+	const isMounted = useMountedState();
 
 	const onClick = useCallback( async () => {
 		trackEvent(
@@ -108,17 +125,34 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 			slug
 		);
 
-		// Not awaited: recording the setup must never block or fail it.
-		triggerSurvey( getFeatureSetupSurveyTriggerID( slug ) );
 		triggerInteractionSurvey();
 
-		await setupFeature( slug );
+		try {
+			setIsStartingSetup( true );
+
+			// The survey trigger is awaited, because a setup or a resume can navigate
+			// away at once, which would cancel a request that is still in flight.
+			if ( isFeatureInProgress ) {
+				await triggerSurvey( getFeatureResumeSurveyTriggerID( slug ) );
+				await resumeSetup( slug );
+			} else {
+				await triggerSurvey( getFeatureSetupSurveyTriggerID( slug ) );
+				await setupFeature( slug );
+			}
+		} finally {
+			// An in-place setup closes the panel that holds this CTA.
+			if ( isMounted() ) {
+				setIsStartingSetup( false );
+			}
+		}
 
 		onSetupComplete?.();
 	}, [
 		gaEventCategory,
 		isFeatureInProgress,
+		isMounted,
 		onSetupComplete,
+		resumeSetup,
 		setupFeature,
 		slug,
 		triggerInteractionSurvey,
@@ -126,6 +160,18 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 	] );
 
 	if ( ! feature?.setup?.ctaLabel ) {
+		return null;
+	}
+
+	// Whether the feature is in progress decides which setup the click
+	// starts, so the CTA stays hidden until it has resolved.
+	if ( isFeatureInProgress === undefined ) {
+		return null;
+	}
+
+	// A resume that has no URL yet is hidden, like the other checks that
+	// have not resolved.
+	if ( isFeatureInProgress === true && resumeURL === undefined ) {
 		return null;
 	}
 
@@ -149,11 +195,15 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 			isFeatureInProgress === true
 				? __( 'Complete setup', 'google-site-kit' )
 				: getFeatureCardCTALabel( feature );
+	} else if ( isFeatureInProgress === true ) {
+		label =
+			feature.setup.resumeCTALabel ||
+			__( 'Complete setup', 'google-site-kit' );
 	}
 
 	return (
 		<FeatureCTAButton
-			isBusy={ isSetupInProgress }
+			isBusy={ isSetupInProgress || isStartingSetup }
 			isDisabled={ canActivateModule === false }
 			isTertiary={ isFeatureCardCTA }
 			onClick={ onClick }

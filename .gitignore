@@ -88,3 +88,5 @@ tests/e2e/screenshots
 # Playwright
 tests/playwright/artifacts
 
+# Design doc work, kept in its own local git repository (see the write-design-doc skill)
+/design-doc/

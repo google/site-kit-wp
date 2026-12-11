@@ -659,7 +659,7 @@ const baseSelectors = {
 	 * and after it fails. This returns false once the report has loaded or
 	 * failed.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {Object}        state               Data store's state.
 	 * @param {string}        customDimensionSlug Custom dimension slug.

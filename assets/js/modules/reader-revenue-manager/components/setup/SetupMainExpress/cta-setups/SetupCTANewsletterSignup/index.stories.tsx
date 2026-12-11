@@ -44,7 +44,10 @@ import {
 	EXPRESS_SETUP_CTAS,
 	MODULES_READER_REVENUE_MANAGER,
 } from '@/js/modules/reader-revenue-manager/datastore/constants';
-import { CTA_TYPES } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
+import {
+	CTA_STATES,
+	CTA_TYPES,
+} from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 import { Publication } from '@/js/modules/reader-revenue-manager/datastore/publications';
 import { providePublications } from '@/js/modules/reader-revenue-manager/utils/test-utils';
 import { Story } from '@/js/types/Story';
@@ -71,11 +74,15 @@ const PUBLICATION_PARAMS = {
 const PRE_EXISTING_CTA = {
 	name: `organizations/${ ORGANIZATION_ID }/publications/${ PUBLICATION_ID }/ctas/1`,
 	type: CTA_TYPES.NEWSLETTER_SIGNUP,
+	state: CTA_STATES.ACTIVE,
 };
 
+const NEWSLETTER_CTA_ID = '5';
+
 const NEWSLETTER_CTA = {
-	name: `organizations/${ ORGANIZATION_ID }/publications/${ PUBLICATION_ID }/ctas/5`,
+	name: `organizations/${ ORGANIZATION_ID }/publications/${ PUBLICATION_ID }/ctas/${ NEWSLETTER_CTA_ID }`,
 	type: CTA_TYPES.NEWSLETTER_SIGNUP,
+	state: CTA_STATES.ACTIVE,
 };
 
 /* eslint-disable sitekit/acronym-case -- `Id` and `Url` are the identifiers used by the API. */
@@ -223,6 +230,7 @@ SetupComplete.parameters = {
 	query: {
 		...BASE_QUERY,
 		step: setupCompleteStep.slug,
+		ctaID: NEWSLETTER_CTA_ID,
 	},
 };
 SetupComplete.args = {
@@ -238,6 +246,7 @@ SetupCompleteWithPreExistingCTAs.parameters = {
 	query: {
 		...BASE_QUERY,
 		step: setupCompleteStep.slug,
+		ctaID: NEWSLETTER_CTA_ID,
 	},
 };
 SetupCompleteWithPreExistingCTAs.args = {

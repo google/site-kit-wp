@@ -564,7 +564,7 @@ class Report_Options extends Base_Report_Options {
 	 *
 	 * The key action rate divides these sessions by the site's session count.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $goal_type        Goal type, `lead` or `ecommerce`.
 	 * @param string $custom_dimension Optional. Custom dimension slug to split the sessions by, such as
@@ -583,7 +583,7 @@ class Report_Options extends Base_Report_Options {
 	 *
 	 * @since 1.187.0
 	 * @since 1.192.0 Builds the options with `Site_Goals\Report_Options::get_engagement_options()`.
-	 * @since n.e.x.t Removed the `$custom_dimension` parameter.
+	 * @since 1.194.0 Removed the `$custom_dimension` parameter.
 	 *
 	 * @return array Report request options array.
 	 */

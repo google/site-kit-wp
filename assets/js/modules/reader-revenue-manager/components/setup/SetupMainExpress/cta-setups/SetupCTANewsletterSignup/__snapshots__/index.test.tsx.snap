@@ -220,29 +220,20 @@ exports[`SetupCTANewsletterSignup setup complete step renders correctly with pre
                     <h3
                       class="googlesitekit-typography googlesitekit-rrm-express-setup-complete__detail-title googlesitekit-typography--label googlesitekit-typography--medium"
                     >
-                      Placement settings
+                      Placement
                     </h3>
                     <p
                       class="googlesitekit-typography googlesitekit-rrm-express-setup-complete__detail-description googlesitekit-typography--body googlesitekit-typography--medium"
                     >
                       To change where the form appears on your site, go to 
                       <a
-                        aria-label="Site Kit settings (opens in a new tab)"
                         class="googlesitekit-cta-link"
                         href="http://example.com/wp-admin/admin.php?page=googlesitekit-settings#connected-services/reader-revenue-manager/edit"
-                        rel="noopener noreferrer"
-                        target="_blank"
                       >
                         <span
                           class="googlesitekit-cta-link__contents"
                         >
                           Site Kit settings
-                        </span>
-                        <span
-                          class="googlesitekit-icon-wrapper"
-                          style="margin-left: 5px;"
-                        >
-                          <svg />
                         </span>
                       </a>
                       .
@@ -304,12 +295,6 @@ exports[`SetupCTANewsletterSignup setup complete step renders correctly with pre
                           class="googlesitekit-cta-link__contents"
                         >
                           contact support
-                        </span>
-                        <span
-                          class="googlesitekit-icon-wrapper"
-                          style="margin-left: 5px;"
-                        >
-                          <svg />
                         </span>
                       </a>
                     </p>
@@ -526,29 +511,20 @@ exports[`SetupCTANewsletterSignup setup complete step renders correctly without 
                     <h3
                       class="googlesitekit-typography googlesitekit-rrm-express-setup-complete__detail-title googlesitekit-typography--label googlesitekit-typography--medium"
                     >
-                      Placement settings
+                      Placement
                     </h3>
                     <p
                       class="googlesitekit-typography googlesitekit-rrm-express-setup-complete__detail-description googlesitekit-typography--body googlesitekit-typography--medium"
                     >
                       To change where the form appears on your site, go to 
                       <a
-                        aria-label="Site Kit settings (opens in a new tab)"
                         class="googlesitekit-cta-link"
                         href="http://example.com/wp-admin/admin.php?page=googlesitekit-settings#connected-services/reader-revenue-manager/edit"
-                        rel="noopener noreferrer"
-                        target="_blank"
                       >
                         <span
                           class="googlesitekit-cta-link__contents"
                         >
                           Site Kit settings
-                        </span>
-                        <span
-                          class="googlesitekit-icon-wrapper"
-                          style="margin-left: 5px;"
-                        >
-                          <svg />
                         </span>
                       </a>
                       .
@@ -610,12 +586,6 @@ exports[`SetupCTANewsletterSignup setup complete step renders correctly without 
                           class="googlesitekit-cta-link__contents"
                         >
                           contact support
-                        </span>
-                        <span
-                          class="googlesitekit-icon-wrapper"
-                          style="margin-left: 5px;"
-                        >
-                          <svg />
                         </span>
                       </a>
                     </p>

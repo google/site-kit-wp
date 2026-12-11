@@ -13,7 +13,7 @@ namespace Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol;
 use Google\Site_Kit\Core\Storage\Setting;
 
 /**
- * Class for the stored Measurement Protocol secret value, with its secret ID and the property and web data stream it belongs to.
+ * Class for the stored Measurement Protocol secret value, with its secret ID, its property and web data stream, and how Site Kit got it.
  *
  * @since 1.193.0
  * @access private
@@ -31,11 +31,12 @@ class Measurement_Protocol_Settings extends Setting {
 	 *
 	 * @since 1.193.0
 	 *
-	 * @return array Secret value with its property ID, web data stream ID and secret ID.
+	 * @return array Secret value with its property ID, web data stream ID, secret ID and source.
 	 */
 	public function get() {
 		$option = parent::get();
 
+		// Site Kit stores a secret only with the `serverSideEvents` feature flag on, so only test sites can have one with no `source`. It reads as not stored until Site Kit stores the secret again.
 		if ( ! $this->is_valid_value( $option ) ) {
 			return $this->get_default();
 		}
@@ -48,7 +49,7 @@ class Measurement_Protocol_Settings extends Setting {
 	 *
 	 * @since 1.193.0
 	 *
-	 * @param array $value Secret value with its property ID, web data stream ID and secret ID.
+	 * @param array $value Secret value with its property ID, web data stream ID, secret ID and source.
 	 * @return bool True on success, false on failure.
 	 */
 	public function set( $value ) {
@@ -74,6 +75,7 @@ class Measurement_Protocol_Settings extends Setting {
 	 * Gets the default value.
 	 *
 	 * @since 1.193.0
+	 * @since n.e.x.t Adds `source`.
 	 *
 	 * @return array Default value with every key set to an empty string.
 	 */
@@ -83,6 +85,7 @@ class Measurement_Protocol_Settings extends Setting {
 			'propertyID'      => '',
 			'webDataStreamID' => '',
 			'secretID'        => '',
+			'source'          => '',
 		);
 	}
 

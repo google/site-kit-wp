@@ -21,21 +21,30 @@
  */
 import { Select, useSelect } from 'googlesitekit-data';
 import { MODULES_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/datastore/constants';
+import {
+	CTA,
+	CTA_STATES,
+} from '@/js/modules/reader-revenue-manager/datastore/cta-types';
+import { getCTAID } from '@/js/modules/reader-revenue-manager/utils/ctas';
+import useCTAID from './useCTAID';
 
 /**
- * Determines whether the connected publication had CTAs before the one that
- * was just created in this setup flow.
+ * Determines whether the connected publication has active CTAs other than the
+ * one being set up in this setup flow.
  *
- * The CTA created during setup is itself part of the configured CTAs, so the
- * publication had pre-existing CTAs when more than one is configured.
+ * The CTA being set up is identified by the `ctaID` query argument, and CTAs
+ * that are not in the `ACTIVE` state, such as drafts, are not counted.
  *
  * @since 1.189.0
+ * @since n.e.x.t Counts only active CTAs other than the one identified by `ctaID`.
  *
- * @return {(boolean|undefined)} `true` when there are pre-existing CTAs, `false` when
+ * @return {(boolean|undefined)} `true` when there are other active CTAs, `false` when
  *                               there are none, `undefined` while the CTAs are loading.
  */
 export default function useHasPreExistingCTAs(): boolean | undefined {
-	const ctas = useSelect(
+	const [ ctaID ] = useCTAID();
+
+	const ctas: CTA[] | undefined = useSelect(
 		( select: Select ) =>
 			select( MODULES_READER_REVENUE_MANAGER ).getCTAs(),
 		[]
@@ -45,5 +54,8 @@ export default function useHasPreExistingCTAs(): boolean | undefined {
 		return undefined;
 	}
 
-	return ctas.length > 1;
+	return ctas.some(
+		( cta ) =>
+			cta.state === CTA_STATES.ACTIVE && getCTAID( cta.name ) !== ctaID
+	);
 }
