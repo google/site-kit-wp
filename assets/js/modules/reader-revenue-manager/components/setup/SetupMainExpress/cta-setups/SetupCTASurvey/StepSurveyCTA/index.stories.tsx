@@ -22,6 +22,7 @@
 /**
  * External dependencies
  */
+import fetchMock from 'fetch-mock';
 import { cloneDeep } from 'lodash';
 import { ElementType, ReactNode } from 'react';
 
@@ -31,17 +32,25 @@ import { ElementType, ReactNode } from 'react';
 import { Registry } from '@/js/googlesitekit-data';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
+import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { EXPRESS_SETUP_CTA_ID_UI_KEY } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/constants';
 import { SURVEY_FORM } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/constants';
 import { createPresetQuestionEntry } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/utils';
-import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
+import ExpressSetupLayout from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupLayout';
+import {
+	MODULE_SLUG_READER_REVENUE_MANAGER,
+	RRM_SURVEY_DRAFT_SAVED_NOTICE_DISMISSED_KEY,
+} from '@/js/modules/reader-revenue-manager/constants';
 import { surveyQuestionCatalog } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
 import {
 	EXPRESS_SETUP_CTA_FORMS,
 	MODULES_READER_REVENUE_MANAGER,
 } from '@/js/modules/reader-revenue-manager/datastore/constants';
 import { type IdentifiedSurveyQuestion } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
-import { providePublication } from '@/js/modules/reader-revenue-manager/utils/test-utils';
+import {
+	clickSaveDraft,
+	providePublication,
+} from '@/js/modules/reader-revenue-manager/utils/test-utils';
 import { Story } from '@/js/types/Story';
 import {
 	provideModuleRegistrations,
@@ -117,6 +126,39 @@ const filledFormValues = {
 	],
 };
 
+const updateCTAEndpoint = new RegExp(
+	'^/google-site-kit/v1/modules/reader-revenue-manager/data/cta(?:\\?|$)'
+);
+const ctasEndpoint = new RegExp(
+	'^/google-site-kit/v1/modules/reader-revenue-manager/data/ctas'
+);
+const dismissItemEndpoint = new RegExp(
+	'^/google-site-kit/v1/core/user/data/dismiss-item'
+);
+
+// The draft as "Save draft" saves it from the filled form values.
+const savedDraftCTA = {
+	name: `organizations/${ validSettings.organizationID }/publications/${ validSettings.publicationID }/ctas/123`,
+	type: 'SURVEY',
+	state: 'DRAFT',
+	displayName: filledFormValues[ SURVEY_FORM.DISPLAY_NAME ],
+	surveyConfig: {
+		customMessage: filledFormValues[ SURVEY_FORM.SURVEY_TEXT ],
+		questions: filledFormValues[ SURVEY_FORM.SELECTED_QUESTIONS ].map(
+			( { question } ) => question
+		),
+	},
+};
+
+function mockSaveDraftRequests() {
+	fetchMock.post( updateCTAEndpoint, { body: savedDraftCTA, status: 200 } );
+	fetchMock.get( ctasEndpoint, { body: [ savedDraftCTA ], status: 200 } );
+	fetchMock.post( dismissItemEndpoint, {
+		body: [ RRM_SURVEY_DRAFT_SAVED_NOTICE_DISMISSED_KEY ],
+		status: 200,
+	} );
+}
+
 function Template() {
 	return <StepSurveyCTA onComplete={ () => {} } onGoBack={ () => {} } />;
 }
@@ -152,6 +194,27 @@ Error.args = {
 	},
 };
 Error.scenario = {};
+
+export const DraftSaved = Template.bind( {} ) as StepSurveyCTAStory;
+DraftSaved.storyName = 'Draft Saved';
+DraftSaved.args = {
+	formValues: filledFormValues,
+	setupRegistry: ( registry ) => {
+		// A draft can only be saved for the first time on the survey questions
+		// step, so this step always shows the shorter confirmation.
+		registry
+			.dispatch( CORE_USER )
+			.receiveGetDismissedItems( [
+				RRM_SURVEY_DRAFT_SAVED_NOTICE_DISMISSED_KEY,
+			] );
+
+		mockSaveDraftRequests();
+	},
+};
+DraftSaved.play = clickSaveDraft;
+DraftSaved.scenario = {
+	readySelector: '.googlesitekit-notice',
+};
 
 export default {
 	title: 'Modules/ReaderRevenueManager/Setup/SetupMainExpress/SetupCTASurvey/StepSurveyCTA',
@@ -199,6 +262,25 @@ export default {
 					.dispatch( CORE_UI )
 					.setValue( EXPRESS_SETUP_CTA_ID_UI_KEY, '123' );
 
+				registry
+					.dispatch( MODULES_READER_REVENUE_MANAGER )
+					.receiveGetPublicationCTA(
+						{
+							name: `organizations/${ validSettings.organizationID }/publications/${ validSettings.publicationID }/ctas/123`,
+							type: 'SURVEY',
+							state: 'DRAFT',
+							displayName: 'Survey',
+							surveyConfig: { questions: [] },
+						},
+						{
+							organizationID: validSettings.organizationID,
+							publicationID: validSettings.publicationID,
+							ctaID: '123',
+						}
+					);
+
+				registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
+
 				// The store freezes the values it is given, so it gets a copy:
 				// Storybook writes to the args again when a story re-renders.
 				registry
@@ -211,9 +293,13 @@ export default {
 				args?.setupRegistry?.( registry );
 			}
 
+			// The step renders in the express setup content area, whose padding
+			// the sticky actions panel runs across.
 			return (
 				<WithRegistrySetup func={ setupRegistry }>
-					<StoryComponent />
+					<ExpressSetupLayout>
+						<StoryComponent />
+					</ExpressSetupLayout>
 				</WithRegistrySetup>
 			);
 		} ) as Decorator,

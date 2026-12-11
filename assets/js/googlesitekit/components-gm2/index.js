@@ -31,6 +31,7 @@ import TabBar from '@material/react-tab-bar';
 /**
  * Internal dependencies
  */
+import ActionLink from './ActionLink';
 import Button from './Button';
 import Checkbox from './Checkbox';
 import Chip from './Chip';
@@ -46,6 +47,7 @@ import TextField, { HelperText } from './TextField';
 import Tooltip from './Tooltip';
 
 const Components = {
+	ActionLink,
 	Button,
 	Checkbox,
 	Chip,

@@ -30,53 +30,85 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
-import { Button, SpinnerButton } from 'googlesitekit-components';
+import { ActionLink, Button, SpinnerButton } from 'googlesitekit-components';
+import ExpressSetupStepActionsNotice, {
+	ExpressSetupStepActionsNoticeProps,
+} from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupStepActionsNotice';
 
 interface ExpressSetupStepActionsProps {
 	canGoForward?: boolean;
-	isBusy: boolean;
+	canSaveDraft?: boolean;
+	isGoingForward?: boolean;
+	isSavingDraft?: boolean;
 	isSticky?: boolean;
 	label: string;
+	noticeProps?: ExpressSetupStepActionsNoticeProps;
 	onGoBack?: () => void;
+	onSaveDraft?: () => void;
 }
 
 const ExpressSetupStepActions: FC< ExpressSetupStepActionsProps > = ( {
 	canGoForward = true,
-	isBusy,
+	canSaveDraft = true,
+	isGoingForward = false,
+	isSavingDraft = false,
 	isSticky = false,
 	label,
+	noticeProps,
 	onGoBack,
-} ) => (
-	<div
-		className={ classnames(
-			'googlesitekit-rrm-express-setup-step-actions',
-			{
-				'googlesitekit-rrm-express-setup-step-actions--sticky':
-					isSticky,
-			}
-		) }
-	>
-		{ /* @ts-expect-error - The `SpinnerButton` component is not typed yet. */ }
-		<SpinnerButton
-			disabled={ isBusy || ! canGoForward }
-			isSaving={ isBusy }
-			type="submit"
-		>
-			{ label }
-		</SpinnerButton>
+	onSaveDraft,
+} ) => {
+	const isBusy = isGoingForward || isSavingDraft;
 
-		{ onGoBack ? (
-			/* @ts-expect-error - The `Button` component is not typed yet. */
-			<Button
-				disabled={ isBusy }
-				onClick={ onGoBack }
-				type="button"
-				tertiary
-			>
-				{ __( 'Back', 'google-site-kit' ) }
-			</Button>
-		) : null }
-	</div>
-);
+	return (
+		<div
+			className={ classnames(
+				'googlesitekit-rrm-express-setup-step-actions',
+				{
+					'googlesitekit-rrm-express-setup-step-actions--sticky':
+						isSticky,
+				}
+			) }
+		>
+			{ noticeProps ? (
+				<ExpressSetupStepActionsNotice { ...noticeProps } />
+			) : null }
+
+			<div className="googlesitekit-rrm-express-setup-step-actions__buttons">
+				{ onSaveDraft ? (
+					<div className="googlesitekit-rrm-express-setup-step-actions__save-draft">
+						<ActionLink
+							disabled={ isBusy || ! canSaveDraft }
+							onClick={ onSaveDraft }
+						>
+							{ __( 'Save draft', 'google-site-kit' ) }
+						</ActionLink>
+					</div>
+				) : null }
+
+				{ /* @ts-expect-error - The `SpinnerButton` component is not typed yet. */ }
+				<SpinnerButton
+					disabled={ isBusy || ! canGoForward }
+					isSaving={ isGoingForward }
+					type="submit"
+				>
+					{ label }
+				</SpinnerButton>
+
+				{ onGoBack ? (
+					/* @ts-expect-error - The `Button` component is not typed yet. */
+					<Button
+						disabled={ isBusy }
+						onClick={ onGoBack }
+						type="button"
+						tertiary
+					>
+						{ __( 'Back', 'google-site-kit' ) }
+					</Button>
+				) : null }
+			</div>
+		</div>
+	);
+};
 
 export default ExpressSetupStepActions;

@@ -24,7 +24,7 @@ import { FC, FormEvent } from 'react';
 /**
  * WordPress dependencies
  */
-import { Fragment, useState } from '@wordpress/element';
+import { Fragment, useMemo, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
 /**
@@ -42,10 +42,14 @@ import {
 	MAX_SELECTED_QUESTIONS,
 	SURVEY_FORM,
 } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/constants';
+import useSaveSurveyDraft from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/hooks/useSaveSurveyDraft';
 import useSaveSurveyQuestions from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/hooks/useSaveSurveyQuestions';
 import SelectedQuestionsPane from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/SelectedQuestionsPane';
 import { SelectedSurveyQuestion } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/SelectedQuestionsPane/types';
-import { getQuestionText } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/utils';
+import {
+	getQuestionText,
+	getSurveyConfig,
+} from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/utils';
 import ExpressSetupStepActions from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupStepActions';
 import {
 	SetupStep,
@@ -71,10 +75,25 @@ const StepSurveyQuestions: FC< SetupStepProps > = ( {
 		IdentifiedSurveyQuestion[]
 	>( EXPRESS_SETUP_CTA_FORMS.SURVEY, SURVEY_FORM.SELECTED_QUESTIONS );
 
+	const [ surveyText ] = useFormValue< string >(
+		EXPRESS_SETUP_CTA_FORMS.SURVEY,
+		SURVEY_FORM.SURVEY_TEXT
+	);
+
+	const draftValues = useMemo(
+		() => ( {
+			config: getSurveyConfig( selectedQuestions, surveyText ),
+		} ),
+		[ selectedQuestions, surveyText ]
+	);
+
 	// Only one question is expanded at a time. It is highlighted in the
 	// selected questions pane while it is selected.
 	const [ expandedID, setExpandedID ] = useState< string >();
 	const [ isSubmitting, setIsSubmitting ] = useState( false );
+
+	const { canSaveDraft, isSavingDraft, draftSavedNoticeProps, onSaveDraft } =
+		useSaveSurveyDraft( draftValues );
 
 	const saveSurveyQuestions = useSaveSurveyQuestions();
 
@@ -105,7 +124,10 @@ const StepSurveyQuestions: FC< SetupStepProps > = ( {
 
 	const hasCatalog = catalog !== undefined;
 	const canGoForward =
-		hasCatalog && selectedQuestions.length > 0 && ! isSubmitting;
+		hasCatalog &&
+		selectedQuestions.length > 0 &&
+		! isSubmitting &&
+		! isSavingDraft;
 
 	async function onSubmit( event: FormEvent< HTMLFormElement > ) {
 		event.preventDefault();
@@ -259,9 +281,13 @@ const StepSurveyQuestions: FC< SetupStepProps > = ( {
 
 				<ExpressSetupStepActions
 					canGoForward={ canGoForward }
-					isBusy={ isSubmitting }
+					canSaveDraft={ canSaveDraft }
+					isGoingForward={ isSubmitting }
+					isSavingDraft={ isSavingDraft }
 					label={ __( 'Next', 'google-site-kit' ) }
+					noticeProps={ draftSavedNoticeProps }
 					onGoBack={ onGoBack }
+					onSaveDraft={ onSaveDraft }
 					isSticky
 				/>
 			</form>

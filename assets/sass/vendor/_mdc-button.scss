@@ -223,4 +223,79 @@
 			}
 		}
 	}
+
+	.mdc-button--action-link {
+
+		@include mdc-button-shape-radius( $br-lg );
+		@include mdc-button-ink-color( $c-content-secondary );
+		@include mdc-states-base-color( transparent );
+
+		align-items: center;
+		block-size: auto;
+		display: inline-flex;
+		gap: 6px;
+		min-block-size: $mdc-button-action-link-min-height;
+		padding: 6px 12px;
+
+		.mdc-button__icon,
+		.mdc-button__trailing-icon {
+			margin: 0;
+		}
+
+		&:hover {
+			@include mdc-button-filled-accessible( $c-interactive-link-hover );
+			@include mdc-button-ink-color( $c-content-secondary );
+
+			text-decoration: none;
+		}
+
+		&:focus {
+			@include mdc-button-filled-accessible( $c-interactive-link-focus );
+			@include mdc-button-ink-color( $c-content-secondary );
+
+			outline: none;
+		}
+
+		&:active {
+			@include mdc-button-filled-accessible( $c-interactive-link-press );
+			@include mdc-button-ink-color( $c-content-secondary );
+		}
+
+		&.mdc-button--destructive-link {
+			@include mdc-button-ink-color( $c-utility-error );
+
+			&:hover {
+				@include mdc-button-filled-accessible( $c-interactive-destructive-hover );
+				@include mdc-button-ink-color( $c-utility-error );
+			}
+
+			&:focus {
+				@include mdc-button-filled-accessible( $c-interactive-destructive-focus );
+				@include mdc-button-ink-color( $c-utility-error );
+			}
+
+			&:active {
+				@include mdc-button-filled-accessible( $c-interactive-destructive-press );
+				@include mdc-button-ink-color( $c-utility-error );
+			}
+		}
+
+		&.mdc-button--medium-link {
+			min-block-size: $mdc-button-medium-link-min-height;
+			padding: 4px 10px;
+		}
+
+		&.mdc-button--small-link {
+			min-block-size: $mdc-button-small-link-min-height;
+			padding: 4px 8px;
+		}
+
+		&:disabled,
+		&:disabled:hover,
+		&:disabled:focus,
+		&:disabled:active {
+			background-color: transparent;
+			color: $c-interactive-on-disable-container;
+		}
+	}
 }

@@ -147,6 +147,13 @@
 		.googlesitekit-notice__action {
 			width: initial;
 		}
+
+		.googlesitekit-notice__dismiss--icon {
+			background-color: transparent;
+			min-block-size: 0;
+			min-inline-size: 0;
+			padding: 0;
+		}
 	}
 
 	&.googlesitekit-notice--compact,

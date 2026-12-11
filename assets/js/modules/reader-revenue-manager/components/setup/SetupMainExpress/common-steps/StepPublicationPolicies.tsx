@@ -310,7 +310,7 @@ const StepPublicationPolicies: FC< StepPublicationPoliciesProps > = ( {
 
 				<ExpressSetupStepActions
 					canGoForward={ canSubmit }
-					isBusy={ isSubmitting }
+					isGoingForward={ isSubmitting }
 					label={ __( 'Submit policies', 'google-site-kit' ) }
 					onGoBack={ onGoBack }
 				/>

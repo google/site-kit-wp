@@ -29,6 +29,7 @@ import fetchMock from 'fetch-mock';
  */
 import { Registry, Select } from '@/js/googlesitekit-data';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
+import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { SURVEY_FORM } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/constants';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
 import {
@@ -169,6 +170,9 @@ describe( 'StepSurveyQuestions', () => {
 
 	beforeEach( () => {
 		registry = createTestRegistry() as Registry;
+
+		// The survey steps read whether the first draft save notice was shown.
+		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 
 		const moduleData = [
 			{
@@ -849,6 +853,89 @@ describe( 'StepSurveyQuestions', () => {
 			renderStep();
 
 			expect( getPaneQuestions() ).toEqual( [ ageQuestion.label ] );
+		} );
+
+		describe( '"Save draft"', () => {
+			function getSaveDraftButton() {
+				return screen.getByRole( 'button', { name: 'Save draft' } );
+			}
+
+			it( 'is enabled with no question selected, and saves the draft without completing the step', async () => {
+				mockCreateCTARequests();
+				fetchMock.postOnce(
+					new RegExp(
+						'^/google-site-kit/v1/core/user/data/dismiss-item'
+					),
+					{ body: [], status: 200 }
+				);
+
+				const onComplete = jest.fn();
+
+				renderStep( { onComplete } );
+
+				expect( getSaveDraftButton() ).toBeEnabled();
+
+				fireEvent.click( getSaveDraftButton() );
+
+				expect(
+					await screen.findByText( 'Your draft was saved' )
+				).toBeInTheDocument();
+
+				const [ , options ] = fetchMock.lastCall(
+					createCTAEndpoint
+				) as [ string, { body: string } ];
+
+				expect( JSON.parse( options.body ).data.data ).toEqual( {
+					type: 'SURVEY',
+					state: 'DRAFT',
+					config: {
+						questions: [],
+						customMessage:
+							'Help us learn more about you by answering a few questions',
+					},
+				} );
+				expect( onComplete ).not.toHaveBeenCalled();
+			} );
+
+			it( 'disables Next and Back while saving', async () => {
+				freezeFetch( createCTAEndpoint );
+
+				renderStep();
+
+				fireEvent.click( getAddButton( ageQuestion.label ) );
+				fireEvent.click( getSaveDraftButton() );
+
+				await waitFor( () => {
+					expect( getSaveDraftButton() ).toBeDisabled();
+				} );
+
+				expect(
+					screen.getByRole( 'button', { name: 'Next' } )
+				).toBeDisabled();
+				expect(
+					screen.getByRole( 'button', { name: 'Back' } )
+				).toBeDisabled();
+				expect(
+					screen.getByRole( 'button', { name: 'Next' } )
+				).not.toHaveClass(
+					'googlesitekit-button-icon--spinner__running'
+				);
+			} );
+
+			it( 'is disabled while Next is in progress', async () => {
+				freezeFetch( createCTAEndpoint );
+
+				renderStep();
+
+				fireEvent.click( getAddButton( ageQuestion.label ) );
+				fireEvent.click(
+					screen.getByRole( 'button', { name: 'Next' } )
+				);
+
+				await waitFor( () => {
+					expect( getSaveDraftButton() ).toBeDisabled();
+				} );
+			} );
 		} );
 
 		it( 'renders a back action that calls the back callback', () => {

@@ -64,13 +64,13 @@ DisabledWithBack.args = {
 export const Busy = Template.bind( {} ) as Story< Props >;
 Busy.storyName = 'Busy';
 Busy.args = {
-	isBusy: true,
+	isGoingForward: true,
 };
 
 export const BusyWithBack = Template.bind( {} ) as Story< Props >;
 BusyWithBack.storyName = 'Busy With Back';
 BusyWithBack.args = {
-	isBusy: true,
+	isGoingForward: true,
 	onGoBack: () => {},
 };
 
@@ -90,11 +90,54 @@ Sticky.decorators = [
 ];
 Sticky.scenario = {};
 
+export const WithSaveDraftAndNotice = Template.bind( {} ) as Story< Props >;
+WithSaveDraftAndNotice.storyName = 'With Save Draft And Notice';
+WithSaveDraftAndNotice.args = {
+	isSticky: true,
+	onGoBack: () => {},
+	onSaveDraft: () => {},
+	noticeProps: {
+		title: __( 'Your draft was saved', 'google-site-kit' ),
+		description: __(
+			'You can continue the setup without publishing to your site and edit the question later from the “Add features” page.',
+			'google-site-kit'
+		),
+		dismissButton: {
+			onClick: () => {},
+		},
+	},
+};
+WithSaveDraftAndNotice.decorators = [
+	// The panel runs across the padding of the express setup content area.
+	( StoryComponent: ElementType ) => (
+		<ExpressSetupLayout>
+			<StoryComponent />
+		</ExpressSetupLayout>
+	),
+];
+WithSaveDraftAndNotice.scenario = {};
+
+export const SavingDraft = Template.bind( {} ) as Story< Props >;
+SavingDraft.storyName = 'Saving Draft';
+SavingDraft.args = {
+	isSavingDraft: true,
+	onGoBack: () => {},
+	onSaveDraft: () => {},
+};
+SavingDraft.decorators = [
+	// The panel runs across the padding of the express setup content area.
+	( StoryComponent: ElementType ) => (
+		<ExpressSetupLayout>
+			<StoryComponent />
+		</ExpressSetupLayout>
+	),
+];
+SavingDraft.scenario = {};
+
 export default {
 	title: 'Modules/ReaderRevenueManager/Setup/SetupMainExpress/ExpressSetupStepActions',
 	component: ExpressSetupStepActions,
 	args: {
-		isBusy: false,
 		label: __( 'Next', 'google-site-kit' ),
 	},
 };

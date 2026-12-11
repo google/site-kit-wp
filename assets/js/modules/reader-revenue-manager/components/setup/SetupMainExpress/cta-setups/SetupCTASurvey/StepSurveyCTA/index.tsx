@@ -43,6 +43,7 @@ import P from '@/js/components/Typography/P';
 import useFormValue from '@/js/hooks/useFormValue';
 import { ExpressSetupStepHeadline } from '@/js/modules/reader-revenue-manager/components/common';
 import { SURVEY_FORM } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/constants';
+import useSaveSurveyDraft from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/hooks/useSaveSurveyDraft';
 import Preview from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/Preview';
 import {
 	getQuestionAnswerLabels,
@@ -135,22 +136,21 @@ const StepSurveyCTA: FC< SetupStepProps > = ( { onComplete, onGoBack } ) => {
 		[]
 	);
 
-	const isFetchingUpdateCTA: boolean = useSelect(
-		( select: Select ) => {
-			const publicationParams = select(
-				MODULES_READER_REVENUE_MANAGER
-			).getPublicationParams();
-
-			if ( ! publicationParams || ! updateCTAParams ) {
-				return false;
-			}
-
-			return select( MODULES_READER_REVENUE_MANAGER ).isFetchingUpdateCTA(
-				{ ...publicationParams, ...updateCTAParams }
-			);
-		},
-		[ updateCTAParams ]
+	// The header is sent as entered, without the default survey text, so that
+	// "Save draft" is disabled while it is empty.
+	const draftValues = useMemo(
+		() => ( {
+			displayName: ( displayName || '' ).trim(),
+			config: {
+				...getSurveyConfig( selectedQuestions || [], surveyText ),
+				customMessage: ( surveyText || '' ).trim(),
+			},
+		} ),
+		[ displayName, selectedQuestions, surveyText ]
 	);
+
+	const { canSaveDraft, isSavingDraft, draftSavedNoticeProps, onSaveDraft } =
+		useSaveSurveyDraft( draftValues );
 
 	const publishChanges = useCallback( async () => {
 		if ( ! updateCTAParams ) {
@@ -207,12 +207,11 @@ const StepSurveyCTA: FC< SetupStepProps > = ( { onComplete, onGoBack } ) => {
 
 	const firstQuestion = selectedQuestions?.[ 0 ];
 
-	const canGoForward =
-		!! ( displayName || '' ).trim() &&
-		!! ( surveyText || '' ).trim() &&
-		!! ctaID;
+	const hasRequiredFields =
+		!! ( displayName || '' ).trim() && !! ( surveyText || '' ).trim();
 
-	const isBusy = isSubmitting || isDoingSubmitChanges || isFetchingUpdateCTA;
+	const canGoForward =
+		hasRequiredFields && !! ctaID && ! isSubmitting && ! isSavingDraft;
 
 	return (
 		<div className="googlesitekit-rrm-express-setup-step googlesitekit-rrm-express-setup-step--cta-setup googlesitekit-rrm-survey-cta-setup">
@@ -283,9 +282,13 @@ const StepSurveyCTA: FC< SetupStepProps > = ( { onComplete, onGoBack } ) => {
 
 				<ExpressSetupStepActions
 					canGoForward={ canGoForward }
-					isBusy={ isBusy }
+					canSaveDraft={ canSaveDraft }
+					isGoingForward={ isSubmitting || isDoingSubmitChanges }
+					isSavingDraft={ isSavingDraft }
 					label={ __( 'Publish to your site', 'google-site-kit' ) }
+					noticeProps={ draftSavedNoticeProps }
 					onGoBack={ onGoBack }
+					onSaveDraft={ onSaveDraft }
 					isSticky
 				/>
 			</form>

@@ -18,15 +18,32 @@
 
 .googlesitekit-plugin {
 
-	.googlesitekit-rrm-express-setup-step-actions {
+	.googlesitekit-rrm-express-setup-step-actions__buttons {
 		align-items: center;
 		display: flex;
 		flex-wrap: wrap;
-		gap: 10px;
+		gap: 16px 10px;
 		reading-flow: flex-visual;
 
 		@media (min-width: $bp-desktop) {
 			flex-direction: row-reverse;
+		}
+
+		.MuiCircularProgress-colorPrimary {
+			color: inherit;
+
+			svg circle {
+				stroke: currentColor;
+			}
+		}
+	}
+
+	.googlesitekit-rrm-express-setup-step-actions__save-draft {
+		flex: 2 1 100%;
+
+		@media (min-width: $bp-nonTablet) {
+			flex: 2 1 auto;
+			order: 2;
 		}
 	}
 
@@ -34,17 +51,20 @@
 	// It runs edge to edge across the content area, so it cancels the content
 	// area's padding and adds it back inside.
 	.googlesitekit-rrm-express-setup-step-actions--sticky {
+		justify-self: stretch;
 
 		@media (min-width: $bp-nonTablet) {
-			background-color: $c-surfaces-surface;
-			border-block-start: 1px solid $c-utility-divider;
 			inset-block-end: 0;
-			justify-self: stretch;
 			margin-block-end: -$grid-gap-desktop;
 			margin-inline: -($grid-gap-desktop * 2);
-			padding: 16px ($grid-gap-desktop * 2);
 			position: sticky;
 			z-index: 2;
+
+			.googlesitekit-rrm-express-setup-step-actions__buttons {
+				background-color: $c-surfaces-surface;
+				border-block-start: 1px solid $c-utility-divider;
+				padding: 16px ($grid-gap-desktop * 2);
+			}
 		}
 	}
 
