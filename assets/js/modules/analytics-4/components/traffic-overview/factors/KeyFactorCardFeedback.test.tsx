@@ -273,6 +273,83 @@ describe( 'KeyFactorCardFeedback', () => {
 		}
 	);
 
+	it( 'should hide the thumbs once the thank-you message of a thumbs up closes', async () => {
+		const { getByRole, findByRole, container } = render(
+			<KeyFactorCardFeedback kind="CHANNEL" />,
+			{ registry, viewContext: VIEW_CONTEXT_MAIN_DASHBOARD }
+		);
+
+		fireEvent.click(
+			getByRole( 'button', { name: 'Yes, this was helpful' } )
+		);
+
+		fireEvent.click(
+			await findByRole( 'button', { name: 'Close feedback message' } )
+		);
+
+		expect( container ).toBeEmptyDOMElement();
+
+		await waitFor( () =>
+			expect( fetchMock ).toHaveFetchedTimes( 1, feedbackEndpoint )
+		);
+	} );
+
+	it( 'should keep the thumbs for the reason menu after a thumbs down, and hide them once the thank-you message closes', async () => {
+		const { getByRole, findByRole, container } = render(
+			<KeyFactorCardFeedback kind="CHANNEL" />,
+			{ registry, viewContext: VIEW_CONTEXT_MAIN_DASHBOARD }
+		);
+
+		fireEvent.click(
+			getByRole( 'button', { name: 'No, this was not helpful' } )
+		);
+		fireEvent.click(
+			getByRole( 'menuitem', {
+				name: 'The numbers or percentages are confusing',
+			} )
+		);
+
+		expect( container ).not.toBeEmptyDOMElement();
+
+		fireEvent.click(
+			await findByRole( 'button', { name: 'Close feedback message' } )
+		);
+
+		expect( container ).toBeEmptyDOMElement();
+
+		await waitFor( () =>
+			expect( fetchMock ).toHaveFetchedTimes( 2, feedbackEndpoint )
+		);
+	} );
+
+	it( 'should show the thumbs again, with no thumb pressed, once the selected date range changes after they hid', async () => {
+		const { getByRole, findByRole, container } = render(
+			<KeyFactorCardFeedback kind="CHANNEL" />,
+			{ registry, viewContext: VIEW_CONTEXT_MAIN_DASHBOARD }
+		);
+
+		fireEvent.click(
+			getByRole( 'button', { name: 'Yes, this was helpful' } )
+		);
+		fireEvent.click(
+			await findByRole( 'button', { name: 'Close feedback message' } )
+		);
+
+		expect( container ).toBeEmptyDOMElement();
+
+		act( () => {
+			registry.dispatch( CORE_USER ).setDateRange( 'last-14-days' );
+		} );
+
+		expect(
+			getByRole( 'button', { name: 'Yes, this was helpful' } )
+		).toHaveAttribute( 'aria-pressed', 'false' );
+
+		await waitFor( () =>
+			expect( fetchMock ).toHaveFetchedTimes( 1, feedbackEndpoint )
+		);
+	} );
+
 	it( 'should show no thumb as pressed once the selected date range changes, and send a new vote after that', async () => {
 		const { getByRole } = render(
 			<KeyFactorCardFeedback kind="CHANNEL" />,

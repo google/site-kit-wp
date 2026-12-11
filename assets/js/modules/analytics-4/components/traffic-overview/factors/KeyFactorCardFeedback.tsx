@@ -24,6 +24,7 @@ import { FC } from 'react';
 /**
  * WordPress dependencies
  */
+import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
 /**
@@ -92,11 +93,20 @@ const KeyFactorCardFeedback: FC< KeyFactorCardFeedbackProps > = ( {
 	const viewContext = useViewContext();
 	const isViewOnly = useViewOnly();
 	const { startDate, endDate } = useTypicalTrafficDateRange();
+	const dateRangeKey = `${ startDate }:${ endDate }`;
+
+	// The date range whose card the user gave feedback on. The thumbs stay
+	// for the reason menu and the thank-you message, and hide when the
+	// message closes. Another date range shows another driver in the card,
+	// so the thumbs show again for it.
+	const [ votedDateRangeKey, setVotedDateRangeKey ] = useState<
+		string | null
+	>( null );
 
 	// The feedback endpoint takes votes only from users who connected Site
 	// Kit, so a vote on the view-only dashboard would never reach the Site
 	// Kit service.
-	if ( isViewOnly ) {
+	if ( isViewOnly || votedDateRangeKey === dateRangeKey ) {
 		return null;
 	}
 
@@ -108,13 +118,17 @@ const KeyFactorCardFeedback: FC< KeyFactorCardFeedbackProps > = ( {
 		);
 	}
 
+	function handleFeedbackMessageClose() {
+		setVotedDateRangeKey( dateRangeKey );
+	}
+
 	return (
 		<div className="googlesitekit-traffic-overview__key-factor-feedback">
 			<ThumbsFeedback
 				// Another date range shows other cards in the same places, so
 				// the thumbs start over, and a vote never shows on the card
 				// that takes the voted card's place.
-				key={ `${ startDate }:${ endDate }` }
+				key={ dateRangeKey }
 				feedbackNamespace={ TYPICAL_TRAFFIC_FEEDBACK_NAMESPACE }
 				feedbackGroup={
 					KEY_FACTOR_CARD_FEEDBACK_GROUPS_BY_KIND[ kind ]
@@ -127,6 +141,7 @@ const KeyFactorCardFeedback: FC< KeyFactorCardFeedbackProps > = ( {
 				feedbackMenuPlacement="auto-end"
 				popperPlacement="bottom-end"
 				onVote={ handleVote }
+				onFeedbackMessageClose={ handleFeedbackMessageClose }
 			/>
 		</div>
 	);
