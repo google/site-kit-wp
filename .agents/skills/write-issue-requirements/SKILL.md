@@ -9,7 +9,19 @@ description: >
   for the audience tile showing no data", "write the remaining issues from design-doc.md", "add
   acceptance criteria to #12345") in the google/site-kit-wp repo.
 argument-hint: "[design-doc-path, issue-number, bug report, or requirements]"
-allowed-tools: Read Grep Glob Edit Write Bash(gh issue view *) Bash(gh search issues *) Bash(gh pr list *) Bash(gh pr view *) Bash(git blame *) Bash(git log *) Bash(git show *)
+allowed-tools:
+  - Read
+  - Grep
+  - Glob
+  - Edit
+  - Write
+  - Bash(gh issue view *)
+  - Bash(gh search issues *)
+  - Bash(gh pr list *)
+  - Bash(gh pr view *)
+  - Bash(git blame *)
+  - Bash(git log *)
+  - Bash(git show *)
 ---
 
 # Write an issue's requirements
@@ -255,15 +267,12 @@ English as a first language, and none of them should have to read a sentence twi
   contact link, the listener emits `contact_link_click` and stops, so the same click is never
   also reported as an outbound click" can be read in only one.
 - **Cut the sentence that only sounds good.** If removing it loses no information, remove it.
-- **Keep each sentence to 30 words or fewer.** Put the condition first, before what it decides:
-  "When the flag is off, the tab renders nothing", not "The tab renders nothing when the flag is
-  off".
+- **Put the condition first**, before what it decides: "When the flag is off, the tab renders
+  nothing", not "The tab renders nothing when the flag is off".
 - **Write the verb, not a noun made from it.** "Decide", not "make a decision". "Check", not
   "perform a check". Cut the words that add length and no meaning, such as "very", "really",
   "basically", "actually", "genuinely" and "honestly". Write what a thing does in place of a word
   that rates it, such as "seamless", "powerful", "comprehensive" or "essential".
-- **Give each thing one name.** Call one thing by the same name in the whole description and the
-  criteria, and give no name two meanings. Take the name the code or the design doc already uses.
 - **State each fact as you checked it.** Write no "may", "should probably", "it is worth noting"
   or "could potentially" over a fact you checked in the code. Name the one thing you could not
   check, and flag a decision you had to make as a decision (Step 7).

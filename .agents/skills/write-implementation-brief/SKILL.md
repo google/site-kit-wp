@@ -6,7 +6,15 @@ description: >
   implementation brief and/or test coverage for an issue (e.g. "write the implementation brief
   for #12345", "fill in the brief and test coverage for this issue") in the google/site-kit-wp repo.
 argument-hint: "[issue-number-or-path]"
-allowed-tools: Read Grep Glob Edit Write Bash(gh issue view *) Bash(gh browse *) Bash(git rev-parse *)
+allowed-tools:
+  - Read
+  - Grep
+  - Glob
+  - Edit
+  - Write
+  - Bash(gh issue view *)
+  - Bash(gh browse *)
+  - Bash(git rev-parse *)
 ---
 
 # Write an implementation brief
@@ -188,9 +196,8 @@ first language. Every sentence must be clear on the first reading:
 - **List the members of any set you name.** If you write "an allowlist", "the excluded hosts",
   "the usual guards", write out what is in it, inline. A set the reader has to guess at is the
   same as no set at all.
-- **Keep each sentence to 30 words or fewer.** Put the condition first, before what it decides:
-  "When the flag is off, the tab renders nothing", not "The tab renders nothing when the flag is
-  off".
+- **Put the condition first**, before what it decides: "When the flag is off, the tab renders
+  nothing", not "The tab renders nothing when the flag is off".
 - **Write the verb, not a noun made from it.** "Decide", not "make a decision". "Check", not
   "perform a check". Cut the words that add length and no meaning, such as "very", "really",
   "basically", "actually", "genuinely" and "honestly". Write what a thing does in place of a word
