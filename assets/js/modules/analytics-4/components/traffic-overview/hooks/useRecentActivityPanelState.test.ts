@@ -368,20 +368,6 @@ describe( 'useRecentActivityPanelState', () => {
 		// it never finishes.
 		registry = createTestRegistry();
 		provideSiteInfo( registry );
-		provideModules( registry, [
-			{
-				slug: MODULE_SLUG_ANALYTICS_4,
-				active: true,
-				connected: true,
-				shareable: true,
-			},
-			{
-				slug: MODULE_SLUG_SEARCH_CONSOLE,
-				active: true,
-				connected: true,
-				shareable: true,
-			},
-		] );
 		registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSettings( {} );
 		registry.dispatch( CORE_USER ).setReferenceDate( '2025-02-05' );
 		provideSiteVisitorsReport( registry, 0 );

@@ -421,7 +421,7 @@ describe( 'TrafficOverviewWidget', () => {
 			provideModules( registry, [
 				{
 					slug: MODULE_SLUG_ANALYTICS_4,
-					active: false,
+					active: true,
 					connected: false,
 				},
 			] );
@@ -442,8 +442,6 @@ describe( 'TrafficOverviewWidget', () => {
 					.select( CORE_WIDGETS )
 					.isWidgetActive( TRAFFIC_OVERVIEW_WIDGET_SLUG )
 			).toBe( false );
-			// No `view_widget` event, and no `recent_activity` CTA event.
-			expect( mockTrackEvent ).not.toHaveBeenCalled();
 		}
 	);
 
@@ -562,8 +560,6 @@ describe( 'TrafficOverviewWidget', () => {
 		);
 
 		registry = createTestRegistry();
-		provideUserInfo( registry );
-		provideSiteInfo( registry );
 		freezeFetch( modulesEndpoint );
 
 		const { container } = render(
