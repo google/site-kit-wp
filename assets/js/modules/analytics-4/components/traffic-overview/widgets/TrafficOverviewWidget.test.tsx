@@ -70,7 +70,6 @@ import {
 	provideModuleRegistrations,
 	provideModules,
 	provideSiteInfo,
-	provideUserAuthentication,
 	provideUserCapabilities,
 	provideUserInfo,
 } from '@tests/js/utils';
@@ -426,8 +425,6 @@ describe( 'TrafficOverviewWidget', () => {
 					connected: false,
 				},
 			] );
-			provideUserAuthentication( registry );
-			provideUserCapabilities( registry );
 
 			const { container, waitForRegistry } = render(
 				<TrafficOverviewWidget { ...widgetComponentProps } />,
@@ -545,9 +542,6 @@ describe( 'TrafficOverviewWidget', () => {
 				connected: false,
 			},
 		] );
-		provideUserAuthentication( registry );
-		provideUserCapabilities( registry );
-		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 
 		const { container, waitForRegistry } = render(
 			<TrafficOverviewWidget { ...widgetComponentProps } />,
@@ -562,7 +556,7 @@ describe( 'TrafficOverviewWidget', () => {
 		expect( container ).toBeEmptyDOMElement();
 	} );
 
-	it( 'should render nothing when the list of modules has not loaded', async () => {
+	it( 'should render nothing, and should keep the widget active, when the list of modules has not loaded', async () => {
 		const modulesEndpoint = new RegExp(
 			'^/google-site-kit/v1/core/modules/data/list'
 		);
@@ -570,7 +564,6 @@ describe( 'TrafficOverviewWidget', () => {
 		registry = createTestRegistry();
 		provideUserInfo( registry );
 		provideSiteInfo( registry );
-		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 		freezeFetch( modulesEndpoint );
 
 		const { container } = render(
@@ -586,6 +579,12 @@ describe( 'TrafficOverviewWidget', () => {
 		);
 
 		expect( container ).toBeEmptyDOMElement();
+		// `WidgetNull` would mark the widget as inactive until the modules load.
+		expect(
+			registry
+				.select( CORE_WIDGETS )
+				.isWidgetActive( TRAFFIC_OVERVIEW_WIDGET_SLUG )
+		).toBe( true );
 	} );
 
 	it( 'should render the visitor figures, the chart, and the breakdown of the Analytics reports in the "Traffic overview" panel, and send no benchmarking request, when the `typicalTraffic` feature flag is disabled', async () => {

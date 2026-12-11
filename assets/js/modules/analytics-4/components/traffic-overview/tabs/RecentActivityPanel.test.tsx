@@ -145,9 +145,6 @@ describe( 'RecentActivityPanel', () => {
 		fetchMock.get( searchAnalyticsEndpoint, { body: [], status: 200 } );
 	}
 
-	const mockTrackEvent = jest.spyOn( tracking, 'trackEvent' );
-	mockTrackEvent.mockImplementation( () => Promise.resolve() );
-
 	beforeEach( () => {
 		// The clock starts at 09:30 UTC on February 5. So the reports each test
 		// puts in the store and the panel count the same last 24 hours.
@@ -191,7 +188,6 @@ describe( 'RecentActivityPanel', () => {
 	} );
 
 	afterEach( () => {
-		mockTrackEvent.mockClear();
 		dateNowSpy.mockRestore();
 	} );
 

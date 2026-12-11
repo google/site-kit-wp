@@ -30,9 +30,7 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
-import { Select, useSelect } from 'googlesitekit-data';
 import WidgetTabBar, { WidgetTab } from '@/js/components/WidgetTabBar';
-import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import { WidgetProps } from '@/js/googlesitekit/widgets/components/Widget';
 import { getWidgetComponentProps } from '@/js/googlesitekit/widgets/util';
 import useDashboardType, {
@@ -54,6 +52,7 @@ import TrafficOverviewPanel from '@/js/modules/analytics-4/components/traffic-ov
 import TypicalTrafficOverviewPanel from '@/js/modules/analytics-4/components/traffic-overview/tabs/TypicalTrafficOverviewPanel';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { trackEvent } from '@/js/util';
+import whenActive from '@/js/util/when-active';
 import withIntersectionObserver from '@/js/util/withIntersectionObserver';
 import TrafficOverviewSourceLink from './TrafficOverviewSourceLink';
 import TypicalTrafficOverviewFooter from './TypicalTrafficOverviewFooter';
@@ -75,7 +74,7 @@ interface TrafficOverviewTabDescriptor extends WidgetTab {
 const TrafficOverviewWidget = forwardRef<
 	HTMLDivElement,
 	TrafficOverviewWidgetProps
->( ( { Widget, WidgetNull, hasBeenInView }, ref ) => {
+>( ( { Widget, hasBeenInView }, ref ) => {
 	// `getWidgetComponentProps` lives in a JavaScript file, so TypeScript reads
 	// `Widget` as a component that takes no props. The cast leaves `widgetSlug`
 	// out, because `getWidgetComponentProps` already sets it, and adds the
@@ -88,17 +87,9 @@ const TrafficOverviewWidget = forwardRef<
 	const dashboardType = useDashboardType();
 	const typicalTrafficEnabled = useFeature( 'typicalTraffic' );
 
-	const isAnalyticsConnected = useSelect(
-		( select: Select ) =>
-			select( CORE_MODULES ).isModuleConnected( MODULE_SLUG_ANALYTICS_4 ),
-		[]
-	);
-
 	// The Recent activity tab shows data for the whole site, but the entity
-	// dashboard shows data for one page. Its reports need Analytics, so without
-	// Analytics the widget has no tabs and renders nothing.
-	const shouldShowRecentActivityTab =
-		dashboardType === DASHBOARD_TYPE_ENTITY ? false : isAnalyticsConnected;
+	// dashboard shows data for one page.
+	const shouldShowRecentActivityTab = dashboardType !== DASHBOARD_TYPE_ENTITY;
 
 	const [ activeTabID, setActiveTabID ] = useState( TRAFFIC_OVERVIEW_TAB_ID );
 	const [ hasTrackedView, setHasTrackedView ] = useState( false );
@@ -106,14 +97,12 @@ const TrafficOverviewWidget = forwardRef<
 
 	const isViewOnly = useViewOnly();
 
-	// The surveys ask about the Recent activity reports, which need Analytics.
-	// View-only users can't get surveys.
+	// The surveys ask about the Recent activity reports. View-only users can't
+	// get surveys.
 	useRecentActivitySurveyTriggers( {
-		isEnabled: ! isViewOnly && shouldShowRecentActivityTab === true,
+		isEnabled: ! isViewOnly && shouldShowRecentActivityTab,
 		hasBeenInView,
 	} );
-
-	const tabs: TrafficOverviewTabDescriptor[] = [];
 
 	// Without the `typicalTraffic` feature, the Traffic overview tab shows the
 	// same Analytics reports on every dashboard, and links to their source.
@@ -132,15 +121,14 @@ const TrafficOverviewWidget = forwardRef<
 		TrafficOverviewFooterComponent = TypicalTrafficOverviewFooter;
 	}
 
-	// The Traffic overview tab shows Analytics reports only.
-	if ( isAnalyticsConnected ) {
-		tabs.push( {
+	const tabs: TrafficOverviewTabDescriptor[] = [
+		{
 			id: TRAFFIC_OVERVIEW_TAB_ID,
 			label: __( 'Traffic overview', 'google-site-kit' ),
 			PanelComponent: TrafficOverviewPanelComponent,
 			FooterComponent: TrafficOverviewFooterComponent,
-		} );
-	}
+		},
+	];
 
 	if ( shouldShowRecentActivityTab ) {
 		tabs.push( {
@@ -152,9 +140,9 @@ const TrafficOverviewWidget = forwardRef<
 		} );
 	}
 
-	const shownTab: TrafficOverviewTabDescriptor | undefined =
+	const shownTab =
 		tabs.find( ( tab ) => tab.id === activeTabID ) ?? tabs[ 0 ];
-	const shownTabID = shownTab?.id;
+	const shownTabID = shownTab.id;
 
 	// `hasBeenInView` stays `true` once the card has been in view, so
 	// `hasTrackedView` keeps a change of the shown tab from sending
@@ -169,16 +157,6 @@ const TrafficOverviewWidget = forwardRef<
 			setHasTrackedView( true );
 		}
 	}, [ hasBeenInView, hasTrackedView, shownTabID, viewContext ] );
-
-	// While the modules load, the widget returns `null` rather than
-	// `WidgetNull`, which would mark the widget as inactive until they load.
-	if ( isAnalyticsConnected === undefined ) {
-		return null;
-	}
-
-	if ( ! shownTab ) {
-		return <WidgetNull />;
-	}
 
 	const { PanelComponent, FooterComponent } = shownTab;
 
@@ -216,7 +194,13 @@ const TrafficOverviewWidget = forwardRef<
 	);
 } );
 
-// The card counts as in view as soon as one pixel of it shows.
-export default withIntersectionObserver( TrafficOverviewWidget, {
-	threshold: 0,
-} );
+// `whenActive` renders nothing while the modules load, and `WidgetNull` when
+// Analytics is not active or not connected. It goes outside
+// `withIntersectionObserver`, because it does not pass on the ref that
+// `withIntersectionObserver` gives the card. The card counts as in view as
+// soon as one pixel of it shows.
+export default whenActive( { moduleName: MODULE_SLUG_ANALYTICS_4 } )(
+	withIntersectionObserver( TrafficOverviewWidget, {
+		threshold: 0,
+	} )
+);
