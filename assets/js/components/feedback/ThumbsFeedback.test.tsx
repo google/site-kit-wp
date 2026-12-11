@@ -127,13 +127,20 @@ describe( 'ThumbsFeedback', () => {
 		);
 	} );
 
-	it( 'should send a vote only when its direction differs from the last one sent', async () => {
+	it( 'should send a vote, and run `onVote`, only when its direction differs from the last vote', async () => {
 		mockSendFeedback();
+
+		const onVote = jest.fn();
 
 		const { getByRole, waitForRegistry } = render(
 			<ThumbsFeedback
 				feedbackNamespace="feature_hub"
 				feedbackGroup="repeat_vote"
+				onVote={ onVote }
+				feedbackOptions={ {
+					up: [ { id: 'up-reason', label: 'Up reason' } ],
+					down: [ { id: 'down-reason', label: 'Down reason' } ],
+				} }
 			/>,
 			{ registry }
 		);
@@ -145,16 +152,26 @@ describe( 'ThumbsFeedback', () => {
 			name: 'No, this was not helpful',
 		} );
 
+		function closeMenu() {
+			fireEvent.keyDown( getByRole( 'menu' ), { key: 'Escape' } );
+		}
+
 		fireEvent.click( upButton );
+		closeMenu();
 		await waitFor( () =>
 			expect( fetchMock ).toHaveFetchedTimes( 1, feedbackEndpoint )
 		);
 
+		// The same thumb again opens the menu again, but is no new vote.
 		fireEvent.click( upButton );
+		expect( getByRole( 'menu' ) ).toBeInTheDocument();
+		closeMenu();
 		await waitForRegistry();
 		expect( fetchMock ).toHaveFetchedTimes( 1, feedbackEndpoint );
+		expect( onVote ).toHaveBeenCalledTimes( 1 );
 
 		fireEvent.click( downButton );
+		closeMenu();
 		await waitFor( () =>
 			expect( fetchMock ).toHaveFetchedTimes( 2, feedbackEndpoint )
 		);
@@ -173,6 +190,11 @@ describe( 'ThumbsFeedback', () => {
 		await waitFor( () =>
 			expect( fetchMock ).toHaveFetchedTimes( 3, feedbackEndpoint )
 		);
+
+		expect( onVote ).toHaveBeenCalledTimes( 3 );
+		expect( onVote ).toHaveBeenNthCalledWith( 1, 'up' );
+		expect( onVote ).toHaveBeenNthCalledWith( 2, 'down' );
+		expect( onVote ).toHaveBeenNthCalledWith( 3, 'up' );
 	} );
 
 	it( 'should send no vote or reason to the feedback endpoint without a namespace and a group, and still pass them to its callbacks', async () => {
@@ -217,6 +239,9 @@ describe( 'ThumbsFeedback', () => {
 			<ThumbsFeedback
 				feedbackNamespace="feature_hub"
 				feedbackGroup="active_vote"
+				feedbackOptions={ {
+					up: [ { id: 'up-reason', label: 'Up reason' } ],
+				} }
 			/>,
 			{ registry }
 		);
@@ -464,19 +489,6 @@ describe( 'ThumbsFeedback', () => {
 				/>,
 				{ registry }
 			);
-
-			fireEvent.click(
-				getByRole( 'button', {
-					name:
-						direction === 'up'
-							? 'No, this was not helpful'
-							: 'Yes, this was helpful',
-				} )
-			);
-
-			expect(
-				await findByText( 'Thanks for the feedback!' )
-			).toBeInTheDocument();
 
 			const button = getByRole( 'button', {
 				name:
@@ -736,42 +748,101 @@ describe( 'ThumbsFeedback', () => {
 		).toBeInTheDocument();
 	} );
 
-	it( 'dismisses via the close button and reopens on the next vote', async () => {
-		mockSendFeedback();
+	it.each( [
+		[ 'a vote without options', 'Yes, this was helpful', undefined ],
+		[ 'a reason', 'No, this was not helpful', 'Down reason' ],
+	] )(
+		'should disable the thumbs once the thank-you message shows after %s, also after it closes',
+		async ( _, buttonName, reason ) => {
+			mockSendFeedback();
 
-		const { getByRole, findByRole, queryByText, findByText } = render(
-			<ThumbsFeedback
-				feedbackNamespace="feature_hub"
-				feedbackGroup="dismiss_vote"
-			/>,
-			{ registry }
-		);
+			const onVote = jest.fn();
 
-		fireEvent.click(
-			getByRole( 'button', { name: 'Yes, this was helpful' } )
-		);
+			const {
+				getByRole,
+				findByRole,
+				queryByRole,
+				queryByText,
+				findByText,
+				waitForRegistry,
+			} = render(
+				<ThumbsFeedback
+					feedbackNamespace="feature_hub"
+					feedbackGroup="complete_vote"
+					onVote={ onVote }
+					feedbackOptions={ {
+						down: [ { id: 'down-reason', label: 'Down reason' } ],
+					} }
+				/>,
+				{ registry }
+			);
 
-		await findByText( 'Thanks for the feedback!' );
+			const upButton = getByRole( 'button', {
+				name: 'Yes, this was helpful',
+			} );
+			const downButton = getByRole( 'button', {
+				name: 'No, this was not helpful',
+			} );
 
-		const close = await findByRole( 'button', {
-			name: 'Close feedback message',
-		} );
-		fireEvent.click( close );
+			expect( upButton ).toHaveAttribute( 'aria-disabled', 'false' );
+			expect( downButton ).toHaveAttribute( 'aria-disabled', 'false' );
 
-		await waitFor( () =>
+			const votedButton = getByRole( 'button', { name: buttonName } );
+
+			fireEvent.click( votedButton );
+
+			if ( reason ) {
+				fireEvent.click( getByRole( 'menuitem', { name: reason } ) );
+			}
+
+			await findByText( 'Thanks for the feedback!' );
+
+			expect( upButton ).toHaveAttribute( 'aria-disabled', 'true' );
+			expect( downButton ).toHaveAttribute( 'aria-disabled', 'true' );
+
+			await waitForRegistry();
+
+			const fetchCount = fetchMock.calls( feedbackEndpoint ).length;
+
+			// Neither thumb takes a click while the message shows.
+			fireEvent.click( upButton );
+			fireEvent.click( downButton );
+
+			expect( queryByRole( 'menu' ) ).not.toBeInTheDocument();
+			expect( votedButton ).toHaveAttribute( 'aria-pressed', 'true' );
+
+			fireEvent.click(
+				await findByRole( 'button', {
+					name: 'Close feedback message',
+				} )
+			);
+
+			await waitFor( () =>
+				expect(
+					queryByText( 'Thanks for the feedback!' )
+				).not.toBeInTheDocument()
+			);
+
+			// Nor once it closes.
+			fireEvent.click( upButton );
+			fireEvent.click( downButton );
+
+			expect( queryByRole( 'menu' ) ).not.toBeInTheDocument();
 			expect(
 				queryByText( 'Thanks for the feedback!' )
-			).not.toBeInTheDocument()
-		);
+			).not.toBeInTheDocument();
+			expect( upButton ).toHaveAttribute( 'aria-disabled', 'true' );
+			expect( downButton ).toHaveAttribute( 'aria-disabled', 'true' );
 
-		fireEvent.click(
-			getByRole( 'button', { name: 'No, this was not helpful' } )
-		);
+			await waitForRegistry();
 
-		expect(
-			await findByText( /Thanks for the feedback!/ )
-		).toBeInTheDocument();
-	} );
+			expect( fetchMock ).toHaveFetchedTimes(
+				fetchCount,
+				feedbackEndpoint
+			);
+			expect( onVote ).toHaveBeenCalledTimes( 1 );
+		}
+	);
 
 	it( 'should call `onFeedbackMessageClose` when the thank-you message is closed with its button', async () => {
 		const onFeedbackMessageClose = jest.fn();
@@ -840,6 +911,9 @@ describe( 'ThumbsFeedback', () => {
 				feedbackNamespace="feature_hub"
 				feedbackGroup="callback_vote"
 				onVote={ onVote }
+				feedbackOptions={ {
+					up: [ { id: 'up-reason', label: 'Up reason' } ],
+				} }
 			/>,
 			{ registry }
 		);

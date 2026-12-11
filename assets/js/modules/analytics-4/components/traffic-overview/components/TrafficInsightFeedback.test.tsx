@@ -379,8 +379,8 @@ describe( 'TrafficInsightFeedback', () => {
 		);
 	} );
 
-	it( 'should send one vote and one reason on the part at most, however often the user votes and picks a reason', async () => {
-		const { getByRole, waitForRegistry } = render(
+	it( 'should send one vote and one reason on the part at most, as the thumbs take no click once a reason is picked', async () => {
+		const { getByRole, queryByRole, waitForRegistry } = render(
 			<TrafficInsightFeedback
 				insight={ benchmarkingInsight }
 				part="driver"
@@ -403,20 +403,19 @@ describe( 'TrafficInsightFeedback', () => {
 		fireEvent.click(
 			getByRole( 'button', { name: 'No, this was not helpful' } )
 		);
+
+		expect( queryByRole( 'menu' ) ).not.toBeInTheDocument();
+
 		fireEvent.click(
-			getByRole( 'menuitem', { name: 'Too hard to understand' } )
-		);
-		fireEvent.click(
-			getByRole( 'button', { name: 'No, this was not helpful' } )
-		);
-		fireEvent.click(
-			getByRole( 'menuitem', { name: 'Too obvious to be useful' } )
+			getByRole( 'button', { name: 'Yes, this was helpful' } )
 		);
 
 		await waitForRegistry();
 
+		expect(
+			getByRole( 'button', { name: 'No, this was not helpful' } )
+		).toHaveAttribute( 'aria-pressed', 'true' );
 		expect( fetchMock ).not.toHaveFetched( feedbackEndpoint );
-
 		expect( fetchMock ).toHaveFetchedTimes(
 			2,
 			benchmarkingInsightFeedbackEndpoint
@@ -430,8 +429,8 @@ describe( 'TrafficInsightFeedback', () => {
 		);
 	} );
 
-	it( 'should send a vote of the other thumb after a vote, then its reason, and press the other thumb', async () => {
-		const { getByRole, findByText, waitForRegistry } = render(
+	it( 'should send a vote of the other thumb while the reason menu is open, and press the other thumb', async () => {
+		const { getByRole, findByText, queryByRole, waitForRegistry } = render(
 			<TrafficInsightFeedback
 				insight={ benchmarkingInsight }
 				part="analysis"
@@ -440,20 +439,20 @@ describe( 'TrafficInsightFeedback', () => {
 		);
 
 		fireEvent.click(
-			getByRole( 'button', { name: 'Yes, this was helpful' } )
+			getByRole( 'button', { name: 'No, this was not helpful' } )
 		);
+
+		expect( getByRole( 'menu' ) ).toBeInTheDocument();
 
 		await waitFor( () =>
 			expect( fetchMock ).toHaveFetched( dismissItemEndpoint )
 		);
 
 		fireEvent.click(
-			getByRole( 'button', { name: 'No, this was not helpful' } )
-		);
-		fireEvent.click(
-			getByRole( 'menuitem', { name: 'Hard to understand' } )
+			getByRole( 'button', { name: 'Yes, this was helpful' } )
 		);
 
+		expect( queryByRole( 'menu' ) ).not.toBeInTheDocument();
 		expect(
 			await findByText( 'Thanks for the feedback!' )
 		).toBeInTheDocument();
@@ -461,22 +460,15 @@ describe( 'TrafficInsightFeedback', () => {
 		await waitForRegistry();
 
 		expect(
-			getByRole( 'button', { name: 'No, this was not helpful' } )
+			getByRole( 'button', { name: 'Yes, this was helpful' } )
 		).toHaveAttribute( 'aria-pressed', 'true' );
 		expect(
-			getByRole( 'button', { name: 'Yes, this was helpful' } )
+			getByRole( 'button', { name: 'No, this was not helpful' } )
 		).toHaveAttribute( 'aria-pressed', 'false' );
 
 		expect( fetchMock ).toHaveFetchedTimes(
-			3,
+			2,
 			benchmarkingInsightFeedbackEndpoint
-		);
-		expect( fetchMock ).toHaveFetched(
-			benchmarkingInsightFeedbackEndpoint,
-			{
-				body: { data: { sentiment: 'POSITIVE' } },
-				matchPartialBody: true,
-			}
 		);
 		expect( fetchMock ).toHaveFetched(
 			benchmarkingInsightFeedbackEndpoint,
@@ -488,15 +480,43 @@ describe( 'TrafficInsightFeedback', () => {
 		expect( fetchMock ).toHaveFetched(
 			benchmarkingInsightFeedbackEndpoint,
 			{
-				body: {
-					data: {
-						sentiment: 'NEGATIVE',
-						reasons: [ 'HARD_TO_UNDERSTAND' ],
-					},
-				},
+				body: { data: { sentiment: 'POSITIVE' } },
 				matchPartialBody: true,
 			}
 		);
+	} );
+
+	it( 'should send no vote of the other thumb once the thank-you message shows', async () => {
+		const { getByRole, findByText, queryByRole, waitForRegistry } = render(
+			<TrafficInsightFeedback
+				insight={ benchmarkingInsight }
+				part="analysis"
+			/>,
+			{ registry, viewContext: VIEW_CONTEXT_MAIN_DASHBOARD }
+		);
+
+		fireEvent.click(
+			getByRole( 'button', { name: 'Yes, this was helpful' } )
+		);
+
+		await findByText( 'Thanks for the feedback!' );
+
+		fireEvent.click(
+			getByRole( 'button', { name: 'No, this was not helpful' } )
+		);
+
+		expect( queryByRole( 'menu' ) ).not.toBeInTheDocument();
+
+		await waitForRegistry();
+
+		expect(
+			getByRole( 'button', { name: 'Yes, this was helpful' } )
+		).toHaveAttribute( 'aria-pressed', 'true' );
+		expect( fetchMock ).toHaveFetchedTimes(
+			1,
+			benchmarkingInsightFeedbackEndpoint
+		);
+		expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
 	} );
 
 	it( 'should keep the vote for two days once the service accepts it', async () => {

@@ -88,12 +88,12 @@ export interface ThumbsFeedbackProps {
  * @since 1.182.0
  * @since 1.192.0 Replaced the `voteID` prop with `feedbackNamespace` and `feedbackGroup`, and send votes to the feedback endpoint instead of triggering a survey.
  * @since 1.194.0 Sent the selected feedback option's value to the feedback endpoint, added the `feedbackMenuPlacement`, `feedbackMenuHeading`, and `feedbackMenuNotice` props, passed `onSelectFeedback` the direction of the menu, and closed an open feedback menu when its thumb is clicked again.
- * @since n.e.x.t Added the `onFeedbackMessageClose` prop, and sent a vote to the feedback endpoint only when its direction differs from the last one sent.
+ * @since n.e.x.t Added the `onFeedbackMessageClose` prop, sent a vote and ran `onVote` only when its direction differs from the last vote, and disabled the thumbs once the thank-you message shows.
  *
  * @param props                        Component props.
  * @param props.feedbackNamespace      Optional product area the feedback is about. Without it and `feedbackGroup`, nothing is sent to the feedback endpoint, and only `onVote` and `onSelectFeedback` get the feedback.
  * @param props.feedbackGroup          Optional item within the namespace the feedback is about.
- * @param props.onVote                 Optional callback run after the user votes.
+ * @param props.onVote                 Optional callback run after the user votes in a direction other than the last vote's.
  * @param props.ariaLabel              Accessible label for the button group.
  * @param props.popperPlacement        Popper position, defaults to `top-end`.
  * @param props.feedbackMenuPlacement  Feedback menu position, defaults to `top-start`.
@@ -137,11 +137,14 @@ const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
 		null
 	);
 	const [ voteCount, setVoteCount ] = useState( 0 );
+	// Once the thank-you message shows, the feedback is complete, and the
+	// thumbs take no more clicks.
+	const [ isFeedbackComplete, setIsFeedbackComplete ] = useState( false );
 
 	const wrapperRef = useRef< HTMLDivElement >( null );
 	const sourceRef = useRef< HTMLButtonElement | null >( null );
-	// The direction of the last vote sent to the feedback endpoint.
-	const lastSentDirectionRef = useRef< VoteDirection | null >( null );
+	// The direction of the user's last vote.
+	const lastVoteDirectionRef = useRef< VoteDirection | null >( null );
 
 	const menuID = useInstanceId(
 		ThumbsFeedback,
@@ -173,6 +176,7 @@ const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
 
 			setAnchorElement( wrapperRef.current );
 			setVoteCount( ( count ) => count + 1 );
+			setIsFeedbackComplete( true );
 
 			onSelectFeedback?.( value, feedbackDirection );
 		},
@@ -189,6 +193,13 @@ const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
 
 	function handleVote( direction: VoteDirection ) {
 		return ( event: MouseEvent< HTMLButtonElement > ) => {
+			// The thumbs are only `aria-disabled`, so they keep the focus and
+			// the user can still close the thank-you message with Escape. A
+			// click from the keyboard still reaches them, and is ignored here.
+			if ( isFeedbackComplete ) {
+				return;
+			}
+
 			// MDC closes the open menu on any click outside it, the thumb that
 			// opened it included. Unless this component closes the menu as
 			// well, it still counts the menu as open, and the next click on the
@@ -200,22 +211,26 @@ const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
 			}
 
 			// Closing the feedback menu without picking a reason leaves the
-			// thumbs in place, so the user can click the same thumb again to
+			// thumbs enabled, so the user can click the same thumb again to
 			// pick the reason they skipped. That click opens the menu again,
-			// but sends no second vote in the same direction.
-			if ( sendsFeedback && lastSentDirectionRef.current !== direction ) {
-				lastSentDirectionRef.current = direction;
+			// but is no new vote: it sends nothing and doesn't run `onVote`.
+			const isNewVote = lastVoteDirectionRef.current !== direction;
 
-				sendFeedback( {
-					namespace: feedbackNamespace,
-					group: feedbackGroup,
-					key: FEEDBACK_KEY_VOTE,
-					value: direction,
-				} );
-			}
+			if ( isNewVote ) {
+				lastVoteDirectionRef.current = direction;
 
-			if ( voteDirection === undefined ) {
-				setInternalDirection( direction );
+				if ( sendsFeedback ) {
+					sendFeedback( {
+						namespace: feedbackNamespace,
+						group: feedbackGroup,
+						key: FEEDBACK_KEY_VOTE,
+						value: direction,
+					} );
+				}
+
+				if ( voteDirection === undefined ) {
+					setInternalDirection( direction );
+				}
 			}
 
 			const hasFeedbackOptions =
@@ -226,8 +241,11 @@ const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
 			setAnchorElement( hasFeedbackOptions ? null : wrapperRef.current );
 			setFeedbackDirection( hasFeedbackOptions ? direction : null );
 			setVoteCount( ( count ) => count + 1 );
+			setIsFeedbackComplete( ! hasFeedbackOptions );
 
-			onVote?.( direction );
+			if ( isNewVote ) {
+				onVote?.( direction );
+			}
 		};
 	}
 
@@ -268,6 +286,8 @@ const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
 					'mdc-menu-surface--anchor': !! feedbackOptions,
 					'googlesitekit-thumbs-feedback--voted':
 						selectedDirection !== null,
+					'googlesitekit-thumbs-feedback--complete':
+						isFeedbackComplete,
 				} ) }
 				role="group"
 				aria-label={
@@ -295,6 +315,7 @@ const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
 						hasUpvoteFeedbackOptions ? 'menu' : undefined
 					}
 					aria-pressed={ isUpvote }
+					aria-disabled={ isFeedbackComplete }
 					className={ classnames(
 						'googlesitekit-thumbs-feedback__button',
 						'googlesitekit-thumbs-feedback__button--up'
@@ -322,6 +343,7 @@ const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
 						hasDownvoteFeedbackOptions ? 'menu' : undefined
 					}
 					aria-pressed={ isDownvote }
+					aria-disabled={ isFeedbackComplete }
 					className={ classnames(
 						'googlesitekit-thumbs-feedback__button',
 						'googlesitekit-thumbs-feedback__button--down'
