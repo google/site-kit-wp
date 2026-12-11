@@ -12,12 +12,11 @@ namespace Google\Site_Kit\Tests\Core\Notifications;
 
 use Google\Site_Kit\Context;
 use Google\Site_Kit\Core\Authentication\Authentication;
-use Google\Site_Kit\Core\Authentication\Google_Proxy;
 use Google\Site_Kit\Core\Notifications\Notifications;
 use Google\Site_Kit\Core\REST_API\REST_Routes;
 use Google\Site_Kit\Core\REST_API\REST_Route;
 use Google\Site_Kit\Tests\Fake_Site_Connection_Trait;
-use Google\Site_Kit\Tests\MutableInput;
+use Google\Site_Kit\Tests\RestTestTrait;
 use Google\Site_Kit\Tests\TestCase;
 use WP_REST_Request;
 
@@ -26,6 +25,38 @@ use WP_REST_Request;
  */
 class NotificationsTest extends TestCase {
 	use Fake_Site_Connection_Trait;
+	use RestTestTrait;
+
+	/**
+	 * Notifications instance.
+	 *
+	 * @var Notifications
+	 */
+	private $notifications;
+
+	/**
+	 * Authentication instance.
+	 *
+	 * @var Authentication
+	 */
+	private $authentication;
+
+	public function set_up() {
+		parent::set_up();
+
+		$user = $this->factory()->user->create_and_get( array( 'role' => 'administrator' ) );
+		wp_set_current_user( $user->ID );
+
+		$context              = new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE );
+		$this->authentication = new Authentication( $context );
+		$this->notifications  = new Notifications( $context, null, $this->authentication );
+	}
+
+	public function tear_down() {
+		parent::tear_down();
+		// This ensures the REST server is initialized fresh for each test using it.
+		unset( $GLOBALS['wp_rest_server'] );
+	}
 
 	public function test_register() {
 		$notifications = new Notifications( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) );
@@ -51,42 +82,171 @@ class NotificationsTest extends TestCase {
 		);
 	}
 
-	public function test_non_proxy_request_does_not_request_proxy() {
-		$notifications                  = new Notifications( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) );
-		$context                        = new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE );
-		$google_proxy                   = new Google_Proxy( $context );
-		$google_proxy_notifications_url = $google_proxy->url( '/notifications/' );
+	/**
+	 * Data provider for the notifications routes.
+	 *
+	 * @return array Data sets with the route's method, path and body parameters.
+	 */
+	public function data_routes() {
+		return array(
+			'notifications'     => array( 'GET', 'core/site/data/notifications', array() ),
+			'mark-notification' => array(
+				'POST',
+				'core/site/data/mark-notification',
+				array(
+					'data' => array(
+						'notificationID'    => 'test-notification',
+						'notificationState' => 'dismissed',
+					),
+				),
+			),
+		);
+	}
 
-		// This ensures the REST server is initialized fresh for each test using it.
-		unset( $GLOBALS['wp_rest_server'] );
-		remove_all_filters( 'googlesitekit_rest_routes' );
+	/**
+	 * @dataProvider data_routes
+	 */
+	public function test_route__sends_the_access_token( $method, $path, $body ) {
+		$this->fake_proxy_site_connection();
+		$this->authentication->get_oauth_client()->set_token( array( 'access_token' => 'valid-auth-token' ) );
+		$http_requests = $this->capture_http_requests( 200, array() );
 
-		$notifications->register();
+		$this->dispatch_request( $method, $path, $body );
 
-		// Create a user with access to the WP REST API and log in.
-		$user = $this->factory()->user->create_and_get( array( 'role' => 'administrator' ) );
-		wp_set_current_user( $user->ID );
-		do_action( 'wp_login', $user->user_login, $user );
+		$this->assertCount( 1, $http_requests, 'The route should send one request to the Site Kit service.' );
+		$this->assertEquals( 'Bearer valid-auth-token', $http_requests[0]['args']['headers']['Authorization'], 'The request should include the access token of the administrator.' );
+	}
 
+	/**
+	 * @dataProvider data_routes
+	 */
+	public function test_route__without_access_token( $method, $path, $body ) {
+		$this->fake_proxy_site_connection();
+		$http_requests = $this->capture_http_requests( 200, array() );
+
+		$this->dispatch_request( $method, $path, $body );
+
+		$this->assertCount( 1, $http_requests, 'The route should still send its request to the Site Kit service without an access token.' );
+		$this->assertArrayNotHasKey( 'Authorization', $http_requests[0]['args']['headers'], 'The request should have no Authorization header without an access token.' );
+	}
+
+	public function test_notifications__returns_the_notifications() {
+		$this->fake_proxy_site_connection();
+		$this->authentication->get_oauth_client()->set_token( array( 'access_token' => 'valid-auth-token' ) );
+
+		$notification = array(
+			'id'             => 'test-notification',
+			'title'          => 'Test notification',
+			'content'        => 'Test notification content.',
+			'ctaURL'         => 'https://example.com/cta',
+			'ctaLabel'       => 'Do it',
+			'ctaTarget'      => '_blank',
+			'learnMoreURL'   => 'https://example.com/learn-more',
+			'learnMoreLabel' => 'Learn more',
+			'dismissible'    => true,
+			'dismissLabel'   => 'OK, Got it!',
+		);
+		$this->capture_http_requests( 200, array( $notification ) );
+
+		$response = $this->dispatch_request( 'GET', 'core/site/data/notifications' );
+
+		$this->assertEquals( 200, $response->get_status(), 'The notifications route should succeed.' );
+		$this->assertEquals( array( $notification ), $response->get_data(), 'The notifications route should return each notification of the service in the shape `Notification::prepare_for_js()` gives.' );
+	}
+
+	/**
+	 * Data provider for failed replies of the Site Kit service, for each route.
+	 *
+	 * @return array Data sets with the route's method, path and body parameters, and the reply's status and body.
+	 */
+	public function data_failed_replies() {
+		$data = array();
+
+		foreach ( $this->data_routes() as $route => $args ) {
+			$data[ "$route, 400 reply" ]            = array_merge( $args, array( 400, array( 'error' => 'Bad request.' ) ) );
+			$data[ "$route, 500 reply" ]            = array_merge( $args, array( 500, array() ) );
+			$data[ "$route, 200 reply with error" ] = array_merge( $args, array( 200, array( 'error' => 'Something went wrong.' ) ) );
+		}
+
+		return $data;
+	}
+
+	/**
+	 * @dataProvider data_failed_replies
+	 */
+	public function test_route__returns_an_error_for_a_failed_reply( $method, $path, $body, $reply_status, $reply_body ) {
+		$this->fake_proxy_site_connection();
+		$this->authentication->get_oauth_client()->set_token( array( 'access_token' => 'valid-auth-token' ) );
+		$this->capture_http_requests( $reply_status, $reply_body );
+
+		$response = $this->dispatch_request( $method, $path, $body );
+
+		$this->assertTrue( $response->is_error(), 'The route should return an error when the Site Kit service fails.' );
+	}
+
+	public function test_routes__non_proxy_site_sends_no_request() {
 		$this->fake_site_connection();
+		$this->authentication->get_oauth_client()->set_token( array( 'access_token' => 'valid-auth-token' ) );
+		$http_requests = $this->capture_http_requests( 200, array() );
 
-		add_filter(
-			'pre_http_request',
-			function ( $override, $args, $url ) use ( $google_proxy_notifications_url ) {
-				if ( strstr( $url, $google_proxy_notifications_url ) ) {
-					$this->fail( 'Expected no request to be made to Google proxy notifications endpoint' );
-				}
-				return $override;
+		list( $method, $path, $body ) = $this->data_routes()['notifications'];
+		$response                     = $this->dispatch_request( $method, $path, $body );
+
+		$this->assertEquals( 200, $response->get_status(), 'A site with its own OAuth client should get a successful notifications response.' );
+		$this->assertSame( array(), $response->get_data(), 'A site with its own OAuth client should get an empty list of notifications.' );
+
+		list( $method, $path, $body ) = $this->data_routes()['mark-notification'];
+		$response                     = $this->dispatch_request( $method, $path, $body );
+
+		$this->assertEquals( 200, $response->get_status(), 'A site with its own OAuth client should get a successful mark-notification response.' );
+		$this->assertSame( array( 'success' => false ), $response->get_data(), 'A site with its own OAuth client should get an unsuccessful mark-notification result.' );
+
+		$this->assertEmpty( $http_requests, 'A site with its own OAuth client should send no request to the Site Kit service.' );
+	}
+
+	/**
+	 * Dispatches a request to a notifications route.
+	 *
+	 * @param string $method HTTP method.
+	 * @param string $path   Route path, without the REST root.
+	 * @param array  $body   Optional. Body parameters. Default empty array.
+	 * @return \WP_REST_Response Response object.
+	 */
+	private function dispatch_request( $method, $path, array $body = array() ) {
+		remove_all_filters( 'googlesitekit_rest_routes' );
+		$this->notifications->register();
+		$this->register_rest_routes();
+
+		$request = new WP_REST_Request( $method, '/' . REST_Routes::REST_ROOT . '/' . $path );
+		$request->set_body_params( $body );
+
+		return rest_get_server()->dispatch( $request );
+	}
+
+	/**
+	 * Captures the HTTP requests and answers them with the given reply.
+	 *
+	 * @param int   $status Reply status.
+	 * @param array $body   Reply body, encoded as JSON.
+	 * @return \ArrayObject The captured requests, each with its `url` and `args`.
+	 */
+	private function capture_http_requests( $status, array $body ) {
+		$http_requests = new \ArrayObject();
+
+		$this->subscribe_to_wp_http_requests(
+			function ( $url, $args ) use ( $http_requests ) {
+				$http_requests[] = array(
+					'url'  => $url,
+					'args' => $args,
+				);
 			},
-			10,
-			3
+			array(
+				'response' => array( 'code' => $status ),
+				'headers'  => array(),
+				'body'     => wp_json_encode( $body ),
+			)
 		);
 
-		// Make the test request.
-		$request  = new WP_REST_Request( 'GET', '/' . REST_Routes::REST_ROOT . '/core/site/data/notifications' );
-		$response = rest_get_server()->dispatch( $request );
-
-		// Confirm the request returns 200 status code.
-		$this->assertEquals( 200, $response->get_status(), 'Non-proxy sites should receive a successful empty notifications response.' );
+		return $http_requests;
 	}
 }

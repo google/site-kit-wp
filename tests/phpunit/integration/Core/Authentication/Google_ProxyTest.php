@@ -774,6 +774,88 @@ class Google_ProxyTest extends TestCase {
 		$this->assertEqualSetsWithIndex( $expected_success_response, $response, 'Survey event should return expected response data.' );
 	}
 
+	public function test_get_notifications() {
+		list ( $credentials, $site_id ) = $this->get_credentials();
+		wp_set_current_user( $this->factory()->user->create( array( 'locale' => 'de_DE' ) ) );
+
+		$expected_url = $this->google_proxy->url( '/notifications/' ) . '?hl=de_DE&site_id=' . rawurlencode( $site_id );
+		$this->mock_http_request( $expected_url, array( array( 'id' => 'test-notification' ) ) );
+
+		$response = $this->google_proxy->get_notifications( $credentials, 'dcba' );
+
+		$this->assertEquals( $expected_url, $this->request_url, 'The notifications request should go to the notifications endpoint.' );
+		$this->assertEquals( 'GET', $this->request_args['method'], 'The notifications request should be a GET.' );
+		wp_parse_str( wp_parse_url( $this->request_url, PHP_URL_QUERY ), $query );
+		$this->assertEqualSetsWithIndex(
+			array(
+				'hl'      => 'de_DE',
+				'site_id' => $site_id,
+			),
+			$query,
+			'The notifications request URL should have the site ID and the user locale, and no site secret.'
+		);
+		$this->assertEquals( 'Bearer dcba', $this->request_args['headers']['Authorization'], 'The notifications request should include the access token.' );
+		$this->assertEquals(
+			array( array( 'id' => 'test-notification' ) ),
+			json_decode( wp_remote_retrieve_body( $response ), true ),
+			'`get_notifications()` should return the response of the service, with its body.'
+		);
+	}
+
+	public function test_get_notifications__without_access_token() {
+		list ( $credentials, $site_id ) = $this->get_credentials();
+		wp_set_current_user( $this->factory()->user->create( array( 'locale' => 'de_DE' ) ) );
+
+		$expected_url = $this->google_proxy->url( '/notifications/' ) . '?hl=de_DE&site_id=' . rawurlencode( $site_id );
+		$this->mock_http_request( $expected_url, array() );
+
+		$this->google_proxy->get_notifications( $credentials, '' );
+
+		$this->assertEquals( $expected_url, $this->request_url, 'The notifications request should still be sent without an access token.' );
+		$this->assertArrayNotHasKey( 'Authorization', $this->request_args['headers'], 'The notifications request should have no Authorization header without an access token.' );
+	}
+
+	public function test_mark_notification() {
+		list ( $credentials, $site_id, $site_secret ) = $this->get_credentials();
+
+		$expected_url = $this->google_proxy->url( '/notifications/mark/' );
+		$this->mock_http_request( $expected_url, array( 'success' => true ) );
+
+		$response = $this->google_proxy->mark_notification( $credentials, 'dcba', 'test-notification', 'dismissed' );
+
+		$this->assertEquals( $expected_url, $this->request_url, 'The mark request should go to the notifications mark endpoint.' );
+		$this->assertEquals( 'POST', $this->request_args['method'], 'The mark request should be a POST.' );
+		$this->assertEquals( 'Bearer dcba', $this->request_args['headers']['Authorization'], 'The mark request should include the access token.' );
+		$this->assertArrayNotHasKey( 'Content-Type', $this->request_args['headers'], 'The mark request should send form fields, not JSON.' );
+		$this->assertEqualSetsWithIndex(
+			array(
+				'site_id'            => $site_id,
+				'site_secret'        => $site_secret,
+				'notification_id'    => 'test-notification',
+				'notification_state' => 'dismissed',
+			),
+			$this->request_args['body'],
+			'The mark request should send the site credentials, the notification ID and the notification state as form fields.'
+		);
+		$this->assertEquals(
+			array( 'success' => true ),
+			json_decode( wp_remote_retrieve_body( $response ), true ),
+			'`mark_notification()` should return the response of the service, with its body.'
+		);
+	}
+
+	public function test_mark_notification__without_access_token() {
+		list ( $credentials ) = $this->get_credentials();
+
+		$expected_url = $this->google_proxy->url( '/notifications/mark/' );
+		$this->mock_http_request( $expected_url, array( 'success' => true ) );
+
+		$this->google_proxy->mark_notification( $credentials, '', 'test-notification', 'dismissed' );
+
+		$this->assertEquals( $expected_url, $this->request_url, 'The mark request should still be sent without an access token.' );
+		$this->assertArrayNotHasKey( 'Authorization', $this->request_args['headers'], 'The mark request should have no Authorization header without an access token.' );
+	}
+
 	public function test_send_feedback() {
 		list ( $credentials, $site_id, $site_secret ) = $this->get_credentials();
 
