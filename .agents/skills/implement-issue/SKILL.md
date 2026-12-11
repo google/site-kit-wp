@@ -6,7 +6,64 @@ description: >
   "implement issue #12345", "build the feature in issue 12345", "follow the implementation
   brief for #12345") in the google/site-kit-wp repo.
 argument-hint: "[issue-number]"
-allowed-tools: Read Grep Glob Edit Write Bash(gh issue view *) Bash(gh pr list *) Bash(gh pr view *) Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git show *) Bash(git blame *) Bash(git grep *) Bash(git switch -c *) Bash(git checkout -b *) Bash(git fetch *) Bash(npm run lint:js:files *) Bash(npm run typecheck-staged *) Bash(npx stylelint *) Bash(npm run build:dev *) Bash(npm -w tests/js run test:js *) Bash(npm run storybook *) Bash(npm run test:visualtest *) Bash(npm run test:visualapprove *) Bash(VRT_BUILD=1 npm run test:visualtest *) Bash(VRT_BUILD=1 npm run test:visualapprove *) Bash(VRT=1 npm run build:storybook *) Bash(tests/vrt/bin/vrt test *) Bash(tests/vrt/bin/vrt report *) Bash(tests/vrt/bin/vrt approve *) Bash(tests/vrt/bin/vrt ui *) Bash(./tests/vrt/bin/vrt test *) Bash(./tests/vrt/bin/vrt report *) Bash(./tests/vrt/bin/vrt approve *) Bash(./tests/vrt/bin/vrt ui *) Bash(VRT_* npm run test:visualtest) Bash(VRT_* npm run test:visualtest *) Bash(VRT_* npm run test:visualapprove) Bash(VRT_* npm run test:visualapprove *) Bash(VRT_* tests/vrt/bin/vrt test) Bash(VRT_* tests/vrt/bin/vrt test *) Bash(VRT_* tests/vrt/bin/vrt approve) Bash(VRT_* tests/vrt/bin/vrt approve *) Bash(VRT_* tests/vrt/bin/vrt ui) Bash(VRT_* tests/vrt/bin/vrt ui *) Bash(VRT_* ./tests/vrt/bin/vrt test) Bash(VRT_* ./tests/vrt/bin/vrt test *) Bash(VRT_* ./tests/vrt/bin/vrt approve) Bash(VRT_* ./tests/vrt/bin/vrt approve *) Bash(VRT_* ./tests/vrt/bin/vrt ui) Bash(VRT_* ./tests/vrt/bin/vrt ui *) Bash(node tests/vrt/bin/check-snapshots.js *) Bash(composer lint *) Bash(composer lint-fix *) Bash(composer analyze *) Bash(composer test *)
+allowed-tools:
+  - Read
+  - Grep
+  - Glob
+  - Edit
+  - Write
+  - Bash(gh issue view *)
+  - Bash(gh pr list *)
+  - Bash(gh pr view *)
+  - Bash(git status *)
+  - Bash(git diff *)
+  - Bash(git log *)
+  - Bash(git show *)
+  - Bash(git blame *)
+  - Bash(git grep *)
+  - Bash(git switch -c *)
+  - Bash(git checkout -b *)
+  - Bash(git fetch *)
+  - Bash(npm run lint:js:files *)
+  - Bash(npm run typecheck)
+  - Bash(npx stylelint *)
+  - Bash(npm run build:dev *)
+  - Bash(npm -w tests/js run test:js *)
+  - Bash(npm run storybook *)
+  - Bash(npm run test:visualtest *)
+  - Bash(npm run test:visualapprove *)
+  - Bash(VRT_BUILD=1 npm run test:visualtest *)
+  - Bash(VRT_BUILD=1 npm run test:visualapprove *)
+  - Bash(VRT=1 npm run build:storybook *)
+  - Bash(tests/vrt/bin/vrt test *)
+  - Bash(tests/vrt/bin/vrt report *)
+  - Bash(tests/vrt/bin/vrt approve *)
+  - Bash(tests/vrt/bin/vrt ui *)
+  - Bash(./tests/vrt/bin/vrt test *)
+  - Bash(./tests/vrt/bin/vrt report *)
+  - Bash(./tests/vrt/bin/vrt approve *)
+  - Bash(./tests/vrt/bin/vrt ui *)
+  - Bash(VRT_* npm run test:visualtest)
+  - Bash(VRT_* npm run test:visualtest *)
+  - Bash(VRT_* npm run test:visualapprove)
+  - Bash(VRT_* npm run test:visualapprove *)
+  - Bash(VRT_* tests/vrt/bin/vrt test)
+  - Bash(VRT_* tests/vrt/bin/vrt test *)
+  - Bash(VRT_* tests/vrt/bin/vrt approve)
+  - Bash(VRT_* tests/vrt/bin/vrt approve *)
+  - Bash(VRT_* tests/vrt/bin/vrt ui)
+  - Bash(VRT_* tests/vrt/bin/vrt ui *)
+  - Bash(VRT_* ./tests/vrt/bin/vrt test)
+  - Bash(VRT_* ./tests/vrt/bin/vrt test *)
+  - Bash(VRT_* ./tests/vrt/bin/vrt approve)
+  - Bash(VRT_* ./tests/vrt/bin/vrt approve *)
+  - Bash(VRT_* ./tests/vrt/bin/vrt ui)
+  - Bash(VRT_* ./tests/vrt/bin/vrt ui *)
+  - Bash(node tests/vrt/bin/check-snapshots.js *)
+  - Bash(composer lint *)
+  - Bash(composer lint-fix *)
+  - Bash(composer analyze *)
+  - Bash(composer test *)
 ---
 
 # Implement a GitHub issue
@@ -165,8 +222,7 @@ Run, and fix anything that fails:
     `npm run lint:js:files -- --fix <path/to/file.js>`).
   - PHP: `composer lint -- <path/to/File.php>` (auto-fix with
     `composer lint-fix -- <path/to/File.php>`).
-- **Type check**: `npm run typecheck-staged -- <path/to/file.ts>`, over each `.ts` and `.tsx`
-  file you touched.
+- **Type check**: `npm run typecheck`.
 - **Style lint**: `npx stylelint <path/to/file.scss>`, over each `.scss` file you touched.
 - **PHPStan**: `composer analyze -- <path/to/File.php>`, over each PHP file you touched under
   `includes/`.
@@ -174,9 +230,10 @@ Run, and fix anything that fails:
 - **Tests** — run the **specific** test files you touched, not the whole suite:
   - JS: `npm -w tests/js run test:js -- <path/to/file.test.js>`
   - PHP: `composer test -- --filter <TestClassName>`
-  - Callers: add the tests of each file that imports a file you changed. A data store's callers
-    reach it through the registry rather than by an import. Find them by name for each selector,
-    resolver, action and control you touched, with
+  - Callers: where a change can break a file that imports a changed file, such as a new
+    signature, add that file's tests too. A data store's callers reach it through the registry
+    rather than by an import. Find them by name for each selector, resolver, action and control
+    whose behavior changed, with
     `git grep -l -w -e '<name>' -- assets packages storybook tests/js`.
 - **Visual check (any change that affects rendering)** — for SCSS, layout, spacing,
   alignment, or responsive rules, **render the change and look at it** before declaring it
