@@ -1,1 +1,0 @@
-../../../.agents/skills/shared/qa-report/SKILL.md

@@ -1,0 +1,49 @@
+{
+  "name": "site-kit-agentic-qa",
+  "displayName": "Site Kit Agentic QA",
+  "version": "0.4.0",
+  "description": "Agentic QA for Site Kit by Google: Claude works through user journeys in a real Chrome window against a fresh InstaWP site, and writes an HTML report with video.",
+  "author": {
+    "name": "Site Kit QA"
+  },
+  "keywords": ["qa", "site-kit", "playwright", "wordpress"],
+  "mcpServers": {
+    "qa-browser": {
+      "command": "node",
+      "alwaysLoad": true,
+      "args": ["${CLAUDE_PLUGIN_ROOT}/qa-browser/server.js"]
+    },
+    "qa-run": {
+      "command": "node",
+      "alwaysLoad": true,
+      "args": ["${CLAUDE_PLUGIN_ROOT}/qa-run/server.js"],
+      "timeout": 1500000,
+      "env": {
+        "SITE_KIT_QA_SETTING_INSTAWP_TOKEN": "${user_config.instawp_token}",
+        "SITE_KIT_QA_SETTING_PLUGIN_ZIP_URL": "${user_config.plugin_zip_url}",
+        "SITE_KIT_QA_SETTING_TESTER_ZIP_URL": "${user_config.tester_zip_url}"
+      }
+    }
+  },
+  "userConfig": {
+    "instawp_token": {
+      "type": "string",
+      "title": "InstaWP API token",
+      "description": "An InstaWP API token with read and write access, from https://app.instawp.io/user/api-tokens. Used to create each run's test site. Leave empty to use the SITE_KIT_QA_INSTAWP_TOKEN environment variable.",
+      "sensitive": true,
+      "required": false
+    },
+    "plugin_zip_url": {
+      "type": "string",
+      "title": "Site Kit zip address",
+      "description": "An https:// link to the Site Kit build to test: a plugin zip with google-site-kit/google-site-kit.php. Leave empty to use SITE_KIT_QA_PLUGIN_ZIP_URL.",
+      "required": false
+    },
+    "tester_zip_url": {
+      "type": "string",
+      "title": "Site Kit Tester zip address",
+      "description": "An https:// link to the Site Kit by Google Tester plugin zip, which turns on feature flags. Leave empty to use SITE_KIT_QA_TESTER_ZIP_URL.",
+      "required": false
+    }
+  }
+}

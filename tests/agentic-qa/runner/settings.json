@@ -1,0 +1,44 @@
+{
+  "permissions": {
+    "defaultMode": "dontAsk",
+    "allow": [
+      "mcp__qa-browser",
+      "mcp__qa-run",
+      "Skill",
+      "AskUserQuestion",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "deny": [
+      "NotebookEdit",
+      "Write",
+      "Edit",
+      "Bash",
+      "mcp__qa-browser__browser_evaluate",
+      "mcp__qa-browser__browser_run_code_unsafe",
+      "mcp__qa-browser__browser_fill_form",
+      "mcp__qa-browser__browser_select_option",
+      "mcp__qa-browser__browser_annotate",
+      "mcp__qa-browser__browser_start_recording",
+      "mcp__qa-browser__browser_stop_recording",
+      "mcp__qa-browser__browser_resume",
+      "mcp__qa-browser__browser_take_screenshot",
+      "WebFetch",
+      "WebSearch"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|NotebookEdit|mcp__qa-browser__browser_snapshot|mcp__qa-browser__browser_find",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"$SITE_KIT_QA_RUNNER_DIR/hooks/guard.py\""
+          }
+        ]
+      }
+    ]
+  }
+}

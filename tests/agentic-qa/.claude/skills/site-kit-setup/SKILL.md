@@ -1,1 +1,0 @@
-../../../.agents/skills/steps/site-kit-setup/SKILL.md

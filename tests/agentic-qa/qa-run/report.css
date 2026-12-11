@@ -1,0 +1,296 @@
+/* Material 3 colour roles, which the material-web components read too. */
+:root {
+	--md-sys-color-primary: #0b57d0;
+	--md-sys-color-on-primary: #ffffff;
+	--md-sys-color-primary-container: #d3e3fd;
+	--md-sys-color-on-primary-container: #041e49;
+	--md-sys-color-secondary-container: #c2e7ff;
+	--md-sys-color-on-secondary-container: #001d35;
+	--md-sys-color-surface: #f8fafd;
+	--md-sys-color-surface-container-low: #ffffff;
+	--md-sys-color-surface-container: #f0f4f9;
+	--md-sys-color-surface-container-high: #e9eef6;
+	--md-sys-color-on-surface: #1f1f1f;
+	--md-sys-color-on-surface-variant: #444746;
+	--md-sys-color-outline-variant: #c4c7c5;
+	--md-sys-color-shadow: #000000;
+	--md-ref-typeface-brand: "Roboto", sans-serif;
+	--md-ref-typeface-plain: "Roboto", sans-serif;
+
+	/* Result and label colours, as container and on-container pairs. */
+	--qa-passed: #0d652d;
+	--qa-passed-container: #c4eed0;
+	--qa-findings: #6d4c00;
+	--qa-findings-container: #ffe08a;
+	--qa-failed: #8c1d18;
+	--qa-failed-container: #f9dedc;
+	--qa-blocked: #4a148c;
+	--qa-blocked-container: #eaddff;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--md-sys-color-primary: #a8c7fa;
+		--md-sys-color-on-primary: #062e6f;
+		--md-sys-color-primary-container: #0842a0;
+		--md-sys-color-on-primary-container: #d3e3fd;
+		--md-sys-color-secondary-container: #004a77;
+		--md-sys-color-on-secondary-container: #c2e7ff;
+		--md-sys-color-surface: #131314;
+		--md-sys-color-surface-container-low: #1b1b1b;
+		--md-sys-color-surface-container: #1e1f20;
+		--md-sys-color-surface-container-high: #282a2c;
+		--md-sys-color-on-surface: #e3e3e3;
+		--md-sys-color-on-surface-variant: #c4c7c5;
+		--md-sys-color-outline-variant: #444746;
+
+		--qa-passed: #6dd58c;
+		--qa-passed-container: #0f5223;
+		--qa-findings: #ffd969;
+		--qa-findings-container: #574000;
+		--qa-failed: #f2b8b5;
+		--qa-failed-container: #8c1d18;
+		--qa-blocked: #d0bcff;
+		--qa-blocked-container: #4f378b;
+	}
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	background: var(--md-sys-color-surface);
+	color: var(--md-sys-color-on-surface);
+	font-family: var(--md-ref-typeface-plain);
+	-webkit-font-smoothing: antialiased;
+}
+
+main {
+	max-width: 1024px;
+	margin: 0 auto;
+	padding: 32px 24px 64px;
+}
+
+a {
+	color: var(--md-sys-color-primary);
+}
+
+h1,
+h2,
+h3,
+p {
+	margin: 0;
+}
+
+section {
+	margin-top: 40px;
+}
+
+section > h2 {
+	margin: 0 0 16px;
+}
+
+.header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px 16px;
+	margin-bottom: 24px;
+}
+
+/* A card: a surface with a Material elevation shadow. */
+.card {
+	position: relative;
+	padding: 16px 20px;
+	border-radius: 16px;
+	background: var(--md-sys-color-surface-container-low);
+	--md-elevation-level: 1;
+}
+
+.summary p + p {
+	margin-top: 12px;
+}
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+th,
+td {
+	text-align: left;
+	vertical-align: middle;
+	padding: 12px 16px;
+	border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+
+tr:last-child th,
+tr:last-child td {
+	border-bottom: none;
+}
+
+th {
+	color: var(--md-sys-color-on-surface-variant);
+}
+
+.meta th {
+	width: 140px;
+}
+
+.table-card {
+	padding: 0;
+}
+
+.table-card thead th {
+	background: var(--md-sys-color-surface-container);
+}
+
+/* Round the header's corners to match the card, without clipping its shadow. */
+.table-card thead th:first-child {
+	border-top-left-radius: 16px;
+}
+
+.table-card thead th:last-child {
+	border-top-right-radius: 16px;
+}
+
+video,
+img {
+	max-width: 100%;
+	border-radius: 12px;
+	background: #000;
+}
+
+/* Reserve the space before the videos load (Playwright records 16:10). */
+video {
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 10;
+}
+
+img {
+	background: none;
+	border: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.videos {
+	display: grid;
+	gap: 24px;
+}
+
+.videos h3 {
+	margin-bottom: 8px;
+}
+
+/* Results and labels: small tonal tags. */
+.tag {
+	display: inline-flex;
+	align-items: center;
+	height: 28px;
+	padding: 0 12px;
+	border-radius: 8px;
+	white-space: nowrap;
+}
+
+.is-passed {
+	color: var(--qa-passed);
+	background: var(--qa-passed-container);
+}
+
+.is-passed-with-findings,
+.is-visual-ui,
+.is-language,
+.is-question,
+.is-enhancement {
+	color: var(--qa-findings);
+	background: var(--qa-findings-container);
+}
+
+.is-failed,
+.is-bug {
+	color: var(--qa-failed);
+	background: var(--qa-failed-container);
+}
+
+.is-blocked {
+	color: var(--qa-blocked);
+	background: var(--qa-blocked-container);
+}
+
+.is-skipped {
+	color: var(--md-sys-color-on-surface-variant);
+	background: var(--md-sys-color-surface-container-high);
+}
+
+.findings {
+	display: grid;
+	gap: 16px;
+}
+
+.finding header {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 12px;
+	align-items: center;
+	margin-bottom: 16px;
+}
+
+.finding dl {
+	display: grid;
+	grid-template-columns: 96px 1fr;
+	gap: 8px 16px;
+	margin: 0 0 16px;
+}
+
+.finding dt {
+	color: var(--md-sys-color-on-surface-variant);
+}
+
+.finding dd {
+	margin: 0;
+}
+
+.evidence {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+	gap: 16px;
+}
+
+.evidence figure {
+	margin: 0;
+}
+
+.evidence figcaption {
+	margin-top: 6px;
+	color: var(--md-sys-color-on-surface-variant);
+}
+
+.console {
+	margin: 0;
+	padding-left: 20px;
+}
+
+.console li + li {
+	margin-top: 8px;
+}
+
+.list-card {
+	padding: 0;
+}
+
+md-list {
+	border-radius: 16px;
+	--md-list-container-color: var(--md-sys-color-surface-container-low);
+}
+
+@media (max-width: 600px) {
+	.finding dl {
+		grid-template-columns: 1fr;
+	}
+
+	.meta th {
+		width: auto;
+	}
+}

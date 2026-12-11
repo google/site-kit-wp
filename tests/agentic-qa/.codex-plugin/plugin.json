@@ -1,0 +1,36 @@
+{
+  "name": "site-kit-agentic-qa",
+  "version": "0.4.0",
+  "description": "Agentic QA for Site Kit by Google: an agent works through user journeys in a real Chrome window against a fresh InstaWP site, and writes an HTML report with video.",
+  "skills": "./skills/",
+  "mcpServers": {
+    "mcpServers": {
+      "qa-browser": {
+        "command": "node",
+        "args": ["./qa-browser/server.js"],
+        "cwd": ".",
+        "startup_timeout_sec": 60,
+        "env_vars": ["SITE_KIT_QA_WORKSPACE"]
+      },
+      "qa-run": {
+        "command": "node",
+        "args": ["./qa-run/server.js"],
+        "cwd": ".",
+        "startup_timeout_sec": 30,
+        "tool_timeout_sec": 1200,
+        "env_vars": [
+          "SITE_KIT_QA_WORKSPACE",
+          "SITE_KIT_QA_INSTAWP_TOKEN",
+          "SITE_KIT_QA_PLUGIN_ZIP_URL",
+          "SITE_KIT_QA_TESTER_ZIP_URL",
+          "SITE_KIT_QA_CHROME_PATH",
+          "SITE_KIT_QA_SHOW_CHROME"
+        ]
+      }
+    }
+  },
+  "interface": {
+    "displayName": "Site Kit QA",
+    "category": "Developer Tools"
+  }
+}

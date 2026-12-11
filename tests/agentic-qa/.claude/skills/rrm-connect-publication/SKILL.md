@@ -1,1 +1,0 @@
-../../../.agents/skills/steps/rrm-connect-publication/SKILL.md

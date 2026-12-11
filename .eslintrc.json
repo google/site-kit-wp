@@ -319,6 +319,7 @@
 			"files": [
 				"webpack/*",
 				"tests/vrt/**/*.js",
+				"tests/agentic-qa/**/*.js",
 				"**/__factories__/*",
 				"*.stories.js",
 				"*.stories.tsx",

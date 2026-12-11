@@ -1,0 +1,14 @@
+{
+  "name": "site-kit-wp",
+  "description": "Agent plugins from the Site Kit by Google repository.",
+  "owner": {
+    "name": "Site Kit by Google"
+  },
+  "plugins": [
+    {
+      "name": "site-kit-agentic-qa",
+      "source": "./",
+      "description": "QA journeys for Site Kit by Google, run in a real Chrome window against fresh InstaWP sites."
+    }
+  ]
+}

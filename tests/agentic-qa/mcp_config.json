@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "qa-browser": {
+      "command": "node",
+      "args": ["${PLUGIN_ROOT}/qa-browser/server.js"],
+      "timeoutSeconds": 600
+    },
+    "qa-run": {
+      "command": "node",
+      "args": ["${PLUGIN_ROOT}/qa-run/server.js"],
+      "timeoutSeconds": 1500
+    }
+  }
+}

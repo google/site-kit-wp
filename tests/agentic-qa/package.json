@@ -1,0 +1,6 @@
+{
+	"name": "@google/site-kit-agentic-qa",
+	"private": true,
+	"description": "Agentic QA for Site Kit. Not a workspace: it has no dependencies, and this file only makes Node load its .js files as ES modules.",
+	"type": "module"
+}

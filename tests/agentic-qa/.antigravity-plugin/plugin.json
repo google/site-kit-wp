@@ -1,0 +1,7 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "site-kit-agentic-qa",
+  "displayName": "Site Kit QA",
+  "version": "0.4.0",
+  "description": "Agentic QA for Site Kit by Google: the agent works through user journeys in a real Chrome window against a fresh InstaWP site, and writes an HTML report with video."
+}

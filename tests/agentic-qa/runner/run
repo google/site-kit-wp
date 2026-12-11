@@ -1,0 +1,191 @@
+#!/usr/bin/env bash
+#
+# Run a Site Kit QA journey in a locked-down Claude Code session.
+#
+# Usage: runner/run [options] <journey> [journey arguments]
+#        runner/run [options] --file <file>
+#
+#   <journey>       The journey to run, for example
+#                   rrm-newsletter-express-setup (the journey- prefix is
+#                   optional).
+#   --file <file>   Run a journey described in a text or Markdown file
+#                   instead.
+#
+# Options:
+#   --print         Run without the chat (claude -p) and print the result.
+#                   Nobody can sign in to Google then, so only journeys that
+#                   need no Google account can run.
+#   --workspace <dir>
+#                   Where run folders go, in <dir>/runs (default:
+#                   SITE_KIT_QA_WORKSPACE, or site-kit-qa in the system's
+#                   temporary folder).
+#   --list          List the journeys and stop.
+#   --check         Check that everything a run needs is installed and stop.
+#
+# It loads the site-kit-agentic-qa plugin from this repository and nothing of yours (no
+# user settings, plugins or connectors), with this folder's settings.json: only
+# the plugin's browser and run tools, reading files and skills are allowed;
+# the shell, file writes and the browser tools that run JavaScript are refused,
+# and hooks/guard.py tells the agent what to use instead.
+
+set -euo pipefail
+
+RUNNER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PLUGIN_DIR="$(cd "$RUNNER_DIR/.." && pwd)"
+
+fail() {
+	echo "$*" >&2
+	exit 1
+}
+
+usage() {
+	# The header comment, from line 3 to the first line that is not a comment.
+	awk 'NR > 2 { if ( ! /^#/ ) exit; print }' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+	exit "${1:-0}"
+}
+
+journeys() {
+	for skill in "$PLUGIN_DIR"/skills/journey-*/; do
+		basename "$skill" | sed 's/^journey-//'
+	done
+}
+
+# Stop early, with every problem listed, if something a QA run needs is
+# missing.
+check_dependencies() {
+	local missing=()
+
+	case "$(uname -s)" in
+		Darwin)
+			[[ -n "${SITE_KIT_QA_CHROME_PATH:-}" || -d "/Applications/Google Chrome.app" || -d "$HOME/Applications/Google Chrome.app" ]] \
+				|| missing+=("Google Chrome (https://www.google.com/chrome/)")
+			;;
+		Linux)
+			[[ -n "${SITE_KIT_QA_CHROME_PATH:-}" ]] || command -v google-chrome > /dev/null || command -v google-chrome-stable > /dev/null \
+				|| command -v chromium > /dev/null || command -v chromium-browser > /dev/null || [[ -x /opt/google/chrome/chrome ]] \
+				|| missing+=("Google Chrome or Chromium (https://www.google.com/chrome/)")
+			[[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]] || missing+=("a display for the Chrome window (DISPLAY or WAYLAND_DISPLAY)")
+			;;
+		*) missing+=("macOS or Linux") ;;
+	esac
+	command -v ffmpeg > /dev/null && command -v ffprobe > /dev/null \
+		|| missing+=("ffmpeg, for the run video and clips (macOS: brew install ffmpeg; Linux: your package manager)")
+	command -v python3 > /dev/null || missing+=("Python 3, for the command guard")
+	command -v claude > /dev/null || missing+=("Claude Code (https://code.claude.com)")
+
+	if command -v node > /dev/null && command -v npx > /dev/null; then
+		local major
+		major=$(node -p 'process.versions.node.split(".")[0]')
+		(( major >= 22 )) || missing+=("Node.js 22 or later (you have $(node --version))")
+	else
+		missing+=("Node.js 22 or later, with npx")
+	fi
+
+	if (( ${#missing[@]} > 0 )); then
+		echo "Some things a QA run needs are missing:" >&2
+		printf '  - %s\n' "${missing[@]}" >&2
+		exit 1
+	fi
+}
+
+PRINT=0
+WORKSPACE="${SITE_KIT_QA_WORKSPACE:-}"
+JOURNEY=""
+JOURNEY_FILE=""
+
+while (( $# > 0 )); do
+	case "$1" in
+		--print) PRINT=1 ;;
+		--workspace) WORKSPACE="${2:?--workspace needs a folder}"; shift ;;
+		--file) JOURNEY_FILE="${2:?--file needs a file}"; shift ;;
+		--list) journeys; exit 0 ;;
+		--check) check_dependencies; echo "Everything a QA run needs is installed."; exit 0 ;;
+		-h|--help) usage ;;
+		-*) echo "Unknown option: $1" >&2; usage 1 ;;
+		*) JOURNEY="$1"; shift; break ;;
+	esac
+	shift
+done
+
+
+if [[ -n "$JOURNEY_FILE" ]]; then
+	[[ -z "$JOURNEY" ]] || fail "Give either a journey or --file, not both."
+	JOURNEY_TEXT="$(cat -- "$JOURNEY_FILE" 2> /dev/null)" || fail "Cannot read the journey file: $JOURNEY_FILE"
+	[[ -n "${JOURNEY_TEXT//[[:space:]]/}" ]] || fail "The journey file is empty: $JOURNEY_FILE"
+	PROMPT="Use the site-kit-agentic-qa:qa-journey skill to run, record and report the QA journey described below.
+
+$JOURNEY_TEXT"
+	LABEL="$JOURNEY_FILE"
+else
+	[[ -n "$JOURNEY" ]] || usage 1
+	JOURNEY="${JOURNEY#/}"
+	JOURNEY="${JOURNEY#site-kit-agentic-qa:}"
+	JOURNEY="${JOURNEY#journey-}"
+	[[ -f "$PLUGIN_DIR/skills/journey-$JOURNEY/SKILL.md" ]] \
+		|| fail "No journey called $JOURNEY. Journeys: $(journeys | tr '\n' ' ')"
+	PROMPT="/site-kit-agentic-qa:journey-$JOURNEY"
+	(( $# > 0 )) && PROMPT="$PROMPT $*"
+	LABEL="$PROMPT"
+fi
+
+check_dependencies
+# Plugin settings do not apply to a --plugin-dir run, so the run tools need the
+# exported variables.
+for name in SITE_KIT_QA_INSTAWP_TOKEN SITE_KIT_QA_PLUGIN_ZIP_URL SITE_KIT_QA_TESTER_ZIP_URL; do
+	[[ -n "${!name:-}" ]] || fail "$name is not set. Export it (for example in your shell profile) before running."
+done
+
+# The tools' folder in the system's temporary folder (see qa-run/lib/config.js).
+QA_HOME="$(node --input-type=module -e "const { QA_HOME } = await import( process.argv[ 1 ] ); console.log( QA_HOME );" "$PLUGIN_DIR/qa-run/lib/config.js")" \
+	|| fail "Could not run Node.js."
+WORKSPACE="${WORKSPACE:-$QA_HOME}"
+mkdir -p "$WORKSPACE"
+WORKSPACE="$(cd "$WORKSPACE" && pwd)"
+
+# Locked-down mode (--strict-mcp-config) skips the MCP servers a plugin
+# provides, so pass the plugin's own servers (from .claude-plugin/plugin.json),
+# with their variables filled in.
+SESSION_DIR="$QA_HOME/runner/$$"
+mkdir -p "$SESSION_DIR"
+chmod 700 "$QA_HOME"
+node -e '
+const [ source, target, pluginDir, workspace ] = process.argv.slice( 1 );
+const fs = require( "fs" );
+const servers = JSON.stringify( { mcpServers: JSON.parse( fs.readFileSync( source, "utf8" ) ).mcpServers } );
+const text = servers
+	.replaceAll( "${CLAUDE_PLUGIN_ROOT}", pluginDir )
+	// Plugin settings do not reach a --plugin-dir run; the run tools use the
+	// exported SITE_KIT_QA_* variables instead.
+	.replace( /\$\{user_config\.[a-z0-9_]+\}/g, "" );
+fs.writeFileSync( target, JSON.stringify( JSON.parse( text ), null, "\t" ) + "\n" );
+' "$PLUGIN_DIR/.claude-plugin/plugin.json" "$SESSION_DIR/mcp.json" "$PLUGIN_DIR" "$WORKSPACE"
+
+CLAUDE_ARGS=(
+	--plugin-dir "$PLUGIN_DIR"
+	--setting-sources project
+	--settings "$RUNNER_DIR/settings.json"
+	--permission-mode dontAsk
+	--strict-mcp-config
+	--mcp-config "$SESSION_DIR/mcp.json"
+	# The Chrome profiles (signed in to Google) and InstaWP logs are not for the
+	# agent. A leading // is an absolute path in Claude Code's permission rules.
+	--disallowedTools "Read(/$QA_HOME/chrome-profiles/**)" "Read(/$QA_HOME/logs/**)"
+)
+
+cd "$WORKSPACE"
+
+export SITE_KIT_QA_WORKSPACE="$WORKSPACE"
+export SITE_KIT_QA_RUNNER_DIR="$RUNNER_DIR"
+# Creating a site, and waiting for the person to sign in to Google
+# (prepare_profile), can each take several minutes, so give the run tools 20
+# minutes before Claude Code gives up.
+export MCP_TOOL_TIMEOUT="${MCP_TOOL_TIMEOUT:-1200000}"
+
+echo "Running $LABEL in $WORKSPACE."
+
+# The prompt goes before --mcp-config, which would otherwise take it as a file.
+if (( PRINT )); then
+	exec claude -p "$PROMPT" "${CLAUDE_ARGS[@]}" --append-system-prompt "Nobody is watching this run, so nobody can sign in to Google. If the journey needs a Google account, the run is Blocked: finish it straight away."
+else
+	exec claude "$PROMPT" "${CLAUDE_ARGS[@]}"
+fi

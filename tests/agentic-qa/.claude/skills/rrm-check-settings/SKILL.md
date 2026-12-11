@@ -1,1 +1,0 @@
-../../../.agents/skills/steps/rrm-check-settings/SKILL.md
