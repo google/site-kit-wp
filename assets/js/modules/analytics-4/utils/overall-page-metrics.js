@@ -86,11 +86,11 @@ export function calculateOverallPageMetricsData( report, startDate ) {
 		},
 		{
 			metric: 'averageSessionDuration',
-			title: __( 'Session Duration', 'google-site-kit' ),
+			title: __( 'Session duration', 'google-site-kit' ),
 			sparkLineData: [
 				[
 					{ type: 'date', label: 'Day' },
-					{ type: 'number', label: 'Session Duration' },
+					{ type: 'number', label: 'Session duration' },
 				],
 			],
 			datapointUnit: 's',

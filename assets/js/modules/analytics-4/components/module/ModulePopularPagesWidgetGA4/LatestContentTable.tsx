@@ -279,8 +279,8 @@ const LatestContentTable: FC< LatestContentTableProps > = ( {
 		},
 		{
 			columnHeaderClassName: COLUMN_HEADER_CLASS_NAME,
-			title: __( 'Engaged Sessions', 'google-site-kit' ),
-			description: __( 'Engaged Sessions', 'google-site-kit' ),
+			title: __( 'Engaged sessions', 'google-site-kit' ),
+			description: __( 'Engaged sessions', 'google-site-kit' ),
 			field: 'engagementRate',
 			className: 'googlesitekit-table__head-item--engaged-sessions',
 			Component( { fieldValue }: { fieldValue: number } ) {
@@ -289,8 +289,8 @@ const LatestContentTable: FC< LatestContentTableProps > = ( {
 		},
 		{
 			columnHeaderClassName: COLUMN_HEADER_CLASS_NAME,
-			title: __( 'Session Duration', 'google-site-kit' ),
-			description: __( 'Session Duration', 'google-site-kit' ),
+			title: __( 'Session duration', 'google-site-kit' ),
+			description: __( 'Session duration', 'google-site-kit' ),
 			field: 'averageSessionDuration',
 			Component( { fieldValue }: { fieldValue: number } ) {
 				return <span>{ numFmt( fieldValue, 's' ) }</span>;
