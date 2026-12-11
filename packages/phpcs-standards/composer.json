@@ -5,6 +5,7 @@
     "type": "phpcodesniffer-standard",
     "license": "Apache-2.0",
     "require": {
+        "phpcsstandards/phpcsutils": "^1.0",
         "squizlabs/php_codesniffer": "^3.7"
     },
     "autoload": {
