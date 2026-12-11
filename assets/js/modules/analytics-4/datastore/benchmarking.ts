@@ -40,6 +40,11 @@ import {
 	createRegistryControl,
 	createRegistrySelector,
 } from 'googlesitekit-data';
+import {
+	VOTE_DIRECTION_DOWN,
+	VOTE_DIRECTION_UP,
+	VoteDirection,
+} from '@/js/components/feedback/constants';
 // In the built plugin, `googlesitekit-api` is the `googlesitekit.api` global,
 // which has no `createCacheKey()`.
 import { createCacheKey } from '@/js/googlesitekit/api';
@@ -48,11 +53,13 @@ import { actions as errorStoreActions } from '@/js/googlesitekit/data/create-err
 import { createFetchStore } from '@/js/googlesitekit/data/create-fetch-store';
 import { createValidatedAction } from '@/js/googlesitekit/data/utils';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import { getVoteFromDismissedItems } from '@/js/googlesitekit/datastore/util/votes';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { decodeBenchmarkingResponse } from '@/js/modules/analytics-4/utils/benchmarking/decodeBenchmarkingResponse';
 import {
 	BenchmarkingInsight,
 	BenchmarkingInsightFeedback,
+	BenchmarkingInsightPart,
 	DecodedBenchmarkingResponse,
 } from '@/js/modules/analytics-4/utils/benchmarking/types';
 import {
@@ -87,6 +94,13 @@ export type BenchmarkingDataParams = Pick<
 	'startDate' | 'endDate'
 >;
 
+interface SentBenchmarkingInsightVote {
+	/** The direction of the vote: `up` or `down`. */
+	direction: VoteDirection;
+	/** Whether a reason went to the service after the vote. */
+	hasSentReason: boolean;
+}
+
 interface BenchmarkingState {
 	/** The decoded response for each date range, under a key such as `2026-08-19::2026-09-15`. */
 	benchmarkingData: Record<
@@ -98,6 +112,23 @@ interface BenchmarkingState {
 		`${ string }::${ string }`,
 		BenchmarkingInsight | null
 	>;
+	/** The vote this page load sent on each part of each insight, under a key such as `01M4B0KB2E2VWF72GMV1X4BE08::driver`. */
+	sentBenchmarkingInsightVotes: Record<
+		`${ string }::${ BenchmarkingInsightPart }`,
+		SentBenchmarkingInsightVote
+	>;
+}
+
+/**
+ * The fields of the insight that a vote on it sends.
+ *
+ * @since 1.194.0
+ */
+interface VotableBenchmarkingInsight {
+	/** The ID of the generation that wrote the insight. */
+	interactionID: string | null;
+	/** The service's label for the period, which the vote sends unchanged. */
+	scenario: string | null;
 }
 
 interface ResolveInsightPayload {
@@ -118,6 +149,7 @@ const CLEAR_BENCHMARKING_DATA = 'CLEAR_BENCHMARKING_DATA';
 const RESOLVE_BENCHMARKING_INSIGHT = 'RESOLVE_BENCHMARKING_INSIGHT';
 const RECEIVE_BENCHMARKING_INSIGHT = 'RECEIVE_BENCHMARKING_INSIGHT';
 const CLEAR_BENCHMARKING_INSIGHT = 'CLEAR_BENCHMARKING_INSIGHT';
+const SET_SENT_BENCHMARKING_INSIGHT_VOTE = 'SET_SENT_BENCHMARKING_INSIGHT_VOTE';
 
 /**
  * Throws an error when either date is missing or isn't a valid `YYYY-MM-DD` date.
@@ -356,10 +388,29 @@ const fetchGetBenchmarkingInsightOperationStore = createFetchStore( {
 } );
 
 interface BenchmarkingInsightFeedbackResult {
-	/** The datapoint's answer, or `undefined` when the vote fails. */
+	/** The datapoint's answer, or `undefined` when the vote fails or nothing is sent. */
 	response?: { success: true };
-	/** The error of the vote, or `undefined` when the vote succeeds. */
+	/** The error of the vote, or `undefined` when the vote succeeds or nothing is sent. */
 	error?: ErrorObject;
+}
+
+/**
+ * Gets the slug of the dismissed item that keeps the current user's vote on
+ * a part of the benchmarking insight.
+ *
+ * @since 1.194.0
+ *
+ * @param {string} interactionID The ID of the generation that wrote the insight.
+ * @param {string} part          The part of the insight: `analysis` or `driver`.
+ * @param {string} direction     The vote's direction: `up` or `down`.
+ * @return {string} The slug.
+ */
+function getBenchmarkingInsightVoteSlug(
+	interactionID: string,
+	part: BenchmarkingInsightPart,
+	direction: VoteDirection
+): string {
+	return `benchmarking-insight-vote-${ interactionID }-${ part }-${ direction }`;
 }
 
 /**
@@ -417,6 +468,7 @@ const fetchSubmitBenchmarkingInsightFeedbackStore = createFetchStore( {
 const baseInitialState: BenchmarkingState = {
 	benchmarkingData: {},
 	benchmarkingInsights: {},
+	sentBenchmarkingInsightVotes: {},
 };
 
 const baseActions = {
@@ -579,26 +631,139 @@ const baseActions = {
 	 * Sends the current user's vote on a part of the benchmarking insight to
 	 * the Site Kit service.
 	 *
-	 * Nothing is stored after the vote, so each page load starts with no vote.
+	 * It sends one vote on each part of an insight in each page load, then
+	 * one reason, in the vote's direction. It sends no vote where one is kept,
+	 * or while the dismissed items load. The sent vote stays in the store
+	 * until the next load, also when the vote fails, so
+	 * `getBenchmarkingInsightVote()` returns it from the start of the request.
 	 *
-	 * @since 1.194.0
+	 * Once the service accepts a vote, the vote is kept for two days as a
+	 * dismissed item, which `getBenchmarkingInsightVote()` reads. The item
+	 * hides nothing. A vote with a reason writes the item only when none is
+	 * stored yet, such as after a failed vote. Where the dismissed items after
+	 * the write still have the other direction's item, such as one that
+	 * another browser tab kept, that item is removed.
 	 *
-	 * @param {Object}   feedback               The vote.
-	 * @param {string}   feedback.interactionID The ID of the generation that wrote the insight.
-	 * @param {string}   feedback.scenario      The service's label for the period, as the insight had it.
-	 * @param {string}   feedback.part          The part of the insight the vote is about: `analysis` or `driver`.
-	 * @param {string}   feedback.sentiment     The vote: `POSITIVE` or `NEGATIVE`.
-	 * @param {string[]} [feedback.reasons]     Optional. The service's codes of the reasons chosen after the vote.
-	 * @return {Object} Object with `response` and `error`.
+	 * @since 1.194.0 Renamed from `submitBenchmarkingInsightFeedback()`. Takes the insight, the part, the direction, and a reason, sends one vote and one reason on each part, and keeps the vote for two days.
+	 *
+	 * @param {Object} insight   The insight, with its `interactionID` and `scenario`.
+	 * @param {string} part      The part of the insight the vote is about: `analysis` or `driver`.
+	 * @param {string} direction The vote's direction: `up` or `down`.
+	 * @param {string} [reason]  Optional. The service's code of the reason chosen after the vote, such as `MISSING_DRIVER`.
+	 * @return {Object} Object with `response` and `error`, or an empty object when it sends nothing.
 	 */
-	submitBenchmarkingInsightFeedback: createValidatedAction(
-		validateBenchmarkingInsightFeedback,
+	voteOnBenchmarkingInsight: createValidatedAction(
+		(
+			insight: VotableBenchmarkingInsight,
+			part: BenchmarkingInsightPart,
+			direction: VoteDirection
+		) => {
+			invariant( isPlainObject( insight ), 'insight must be an object.' );
+			invariant( insight.interactionID, 'interactionID is required.' );
+			invariant( insight.scenario, 'scenario is required.' );
+			invariant(
+				part === 'analysis' || part === 'driver',
+				'part must be analysis or driver.'
+			);
+			invariant(
+				direction === VOTE_DIRECTION_UP ||
+					direction === VOTE_DIRECTION_DOWN,
+				'direction must be up or down.'
+			);
+		},
 		function* (
-			feedback: BenchmarkingInsightFeedback
+			insight: VotableBenchmarkingInsight,
+			part: BenchmarkingInsightPart,
+			direction: VoteDirection,
+			reason?: string
 		): Generator< unknown, BenchmarkingInsightFeedbackResult, unknown > {
-			return ( yield fetchSubmitBenchmarkingInsightFeedbackStore.actions.fetchSubmitBenchmarkingInsightFeedback(
-				feedback
-			) ) as BenchmarkingInsightFeedbackResult;
+			// The validation above makes sure both are set.
+			const interactionID = insight.interactionID as string;
+			const scenario = insight.scenario as string;
+
+			const registry = ( yield commonActions.getRegistry() ) as Registry;
+			const {
+				getBenchmarkingInsightVote,
+				getSentBenchmarkingInsightVote,
+			} = registry.select( MODULES_ANALYTICS_4 );
+
+			if ( reason ) {
+				const sentVote = getSentBenchmarkingInsightVote(
+					interactionID,
+					part
+				);
+
+				if (
+					sentVote?.direction !== direction ||
+					sentVote.hasSentReason
+				) {
+					return {};
+				}
+			} else if (
+				getBenchmarkingInsightVote( interactionID, part ) !== null
+			) {
+				return {};
+			}
+
+			yield {
+				type: SET_SENT_BENCHMARKING_INSIGHT_VOTE,
+				payload: {
+					interactionID,
+					part,
+					vote: { direction, hasSentReason: !! reason },
+				},
+			};
+
+			const { response, error } =
+				( yield fetchSubmitBenchmarkingInsightFeedbackStore.actions.fetchSubmitBenchmarkingInsightFeedback(
+					{
+						interactionID,
+						scenario,
+						part,
+						sentiment:
+							direction === VOTE_DIRECTION_UP
+								? 'POSITIVE'
+								: 'NEGATIVE',
+						reasons: reason ? [ reason ] : undefined,
+					}
+				) ) as BenchmarkingInsightFeedbackResult;
+
+			const slug = getBenchmarkingInsightVoteSlug(
+				interactionID,
+				part,
+				direction
+			);
+
+			if (
+				! error &&
+				! registry.select( CORE_USER ).isItemDismissed( slug )
+			) {
+				yield commonActions.await(
+					registry.dispatch( CORE_USER ).dismissItem( slug, {
+						expiresInSeconds: 2 * DAY_IN_SECONDS,
+					} )
+				);
+
+				const otherSlug = getBenchmarkingInsightVoteSlug(
+					interactionID,
+					part,
+					direction === VOTE_DIRECTION_UP
+						? VOTE_DIRECTION_DOWN
+						: VOTE_DIRECTION_UP
+				);
+
+				if (
+					registry.select( CORE_USER ).isItemDismissed( otherSlug )
+				) {
+					yield commonActions.await(
+						registry
+							.dispatch( CORE_USER )
+							.removeDismissedItems( otherSlug )
+					);
+				}
+			}
+
+			return { response, error };
 		}
 	),
 };
@@ -668,6 +833,9 @@ const baseReducer = createReducer(
 			type: string;
 			payload: BenchmarkingDataParams & {
 				insight?: BenchmarkingInsight | null;
+				interactionID?: string;
+				part?: BenchmarkingInsightPart;
+				vote?: SentBenchmarkingInsightVote;
 			};
 		}
 	) => {
@@ -690,6 +858,16 @@ const baseReducer = createReducer(
 				delete state.benchmarkingInsights[
 					`${ startDate }::${ endDate }`
 				];
+				break;
+			}
+
+			case SET_SENT_BENCHMARKING_INSIGHT_VOTE: {
+				const { interactionID, part, vote } = payload;
+				if ( interactionID && part && vote ) {
+					state.sentBenchmarkingInsightVotes[
+						`${ interactionID }::${ part }`
+					] = vote;
+				}
 				break;
 			}
 
@@ -858,6 +1036,62 @@ const baseSelectors = {
 	): BenchmarkingInsight | null | undefined {
 		return state.benchmarkingInsights[ `${ startDate }::${ endDate }` ];
 	},
+
+	/**
+	 * Gets the vote this page load sent on a part of the benchmarking
+	 * insight.
+	 *
+	 * @since 1.194.0
+	 *
+	 * @param {Object} state         The data store's state.
+	 * @param {string} interactionID The ID of the generation that wrote the insight.
+	 * @param {string} part          The part of the insight: `analysis` or `driver`.
+	 * @return {(Object|null)} The vote, with its `direction` and `hasSentReason`, or null when this load sent none.
+	 */
+	getSentBenchmarkingInsightVote(
+		state: BenchmarkingState,
+		interactionID: string,
+		part: BenchmarkingInsightPart
+	): SentBenchmarkingInsightVote | null {
+		return (
+			state.sentBenchmarkingInsightVotes[
+				`${ interactionID }::${ part }`
+			] ?? null
+		);
+	},
+
+	/**
+	 * Gets the current user's vote on a part of the benchmarking insight.
+	 *
+	 * The vote is the one this page load sent, or the one
+	 * `voteOnBenchmarkingInsight()` keeps for two days, once the Site Kit
+	 * service accepted it.
+	 *
+	 * @since 1.194.0
+	 *
+	 * @param {Object} state         The data store's state.
+	 * @param {string} interactionID The ID of the generation that wrote the insight.
+	 * @param {string} part          The part of the insight: `analysis` or `driver`.
+	 * @return {(string|null|undefined)} The vote, `up` or `down`. It is null when the user has no vote on the part, and `undefined` while the dismissed items load.
+	 */
+	getBenchmarkingInsightVote: createRegistrySelector(
+		( select: Select ) =>
+			(
+				state: BenchmarkingState,
+				interactionID: string,
+				part: BenchmarkingInsightPart
+			): VoteDirection | null | undefined =>
+				state.sentBenchmarkingInsightVotes[
+					`${ interactionID }::${ part }`
+				]?.direction ??
+				getVoteFromDismissedItems( select, ( direction ) =>
+					getBenchmarkingInsightVoteSlug(
+						interactionID,
+						part,
+						direction
+					)
+				)
+	),
 };
 
 const store = combineStores(

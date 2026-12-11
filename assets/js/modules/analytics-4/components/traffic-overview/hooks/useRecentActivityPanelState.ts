@@ -25,7 +25,6 @@ import { useCallback, useMemo } from '@wordpress/element';
  * Internal dependencies
  */
 import { Select, useInViewSelect, useSelect } from 'googlesitekit-data';
-import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import useCanViewSharedModule from '@/js/hooks/useCanViewSharedModule';
 import {
 	FRESH_DATA_FETCH_OPTIONS,
@@ -75,23 +74,15 @@ export type RecentActivityPanelState = 'access-error' | 'zero-data' | 'default';
 export function useRecentActivityPanelState(
 	windowStart: number
 ): RecentActivityPanelState {
-	const isAnalyticsConnected = useSelect(
-		( select: Select ) =>
-			select( CORE_MODULES ).isModuleConnected( MODULE_SLUG_ANALYTICS_4 ),
-		[]
-	);
-
 	const canViewAnalytics = useCanViewSharedModule( MODULE_SLUG_ANALYTICS_4 );
 
 	const canViewSearchConsole = useCanViewSharedModule(
 		MODULE_SLUG_SEARCH_CONSOLE
 	);
 
-	// The tab shows the Analytics setup CTA while Analytics is not connected,
-	// and the access error while the user can't view it. Neither needs a
-	// report.
-	const canReadReports =
-		isAnalyticsConnected === true && canViewAnalytics === true;
+	// The tab shows the access error while the user can't view Analytics,
+	// which needs no report.
+	const canReadReports = canViewAnalytics === true;
 
 	const buildSiteVisitorsReportOptions = useCallback(
 		( dateRange: FreshDataDateRange ) =>

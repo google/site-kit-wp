@@ -19,9 +19,12 @@
 /**
  * Internal dependencies
  */
+import { AI_INSIGHT_PREVIEW_CLASS } from '@/js/modules/analytics-4/components/ai-insight/constants';
 import {
 	SITE_GOALS_TOUR_PRELOAD_WIDGET_AREAS,
 	getSiteGoalsTour,
+	isSiteGoalsInsightLoading,
+	waitForSiteGoalsInsight,
 	waitForSiteGoalsSectionReady,
 } from './site-goals';
 
@@ -70,6 +73,24 @@ function appendPlaceholder( parent: Element ) {
 	placeholder.className = 'googlesitekit-preview-block';
 	parent.appendChild( placeholder );
 	return placeholder;
+}
+
+/**
+ * Adds the placeholder a Site Goals widget shows while its insight loads, the
+ * way `InsightNotice` renders it.
+ *
+ * @since n.e.x.t
+ *
+ * @param parent The element to add the placeholder to.
+ * @return The added insight box, which holds the placeholder.
+ */
+function appendInsightPlaceholder( parent: Element ) {
+	const insight = document.createElement( 'div' );
+	insight.className = 'googlesitekit-site-goals-insight';
+	const placeholder = appendPlaceholder( insight );
+	placeholder.classList.add( AI_INSIGHT_PREVIEW_CLASS );
+	parent.appendChild( insight );
+	return insight;
 }
 
 const ECOMMERCE_AND_LEAD_BREAKDOWN_NOTICES = {
@@ -255,6 +276,96 @@ describe( 'getSiteGoalsTour', () => {
 		}
 	);
 
+	describe( 'the insight step', () => {
+		it( 'should come first, before the Key action step, when a widget shows its insight notice', () => {
+			const tour = getSiteGoalsTour( {
+				...ECOMMERCE_AND_LEAD_BREAKDOWN_NOTICES,
+				hasInsightNotice: true,
+			} );
+
+			expect( tour.steps.map( ( step ) => step.target ) ).toEqual( [
+				'.googlesitekit-site-goals-insight-notice',
+				'.googlesitekit-site-goals-primary-action',
+				'.googlesitekit-site-goals-breakdown-notice',
+				'.googlesitekit-site-goals-goal-drivers-group',
+			] );
+		} );
+
+		it( 'should have the insight step copy', () => {
+			const tour = getSiteGoalsTour( {
+				...NO_BREAKDOWN_NOTICES,
+				hasInsightNotice: true,
+			} );
+
+			expect( tour.steps[ 0 ].title ).toBe(
+				'Your progress, in simple terms'
+			);
+			expect( tour.steps[ 0 ].content ).toBe(
+				'Understand your site’s performance at a glance, without having to dig into the numbers'
+			);
+		} );
+
+		it( 'should have the `insight` slug, for the Site Goals tour styles', () => {
+			const tour = getSiteGoalsTour( {
+				...NO_BREAKDOWN_NOTICES,
+				hasInsightNotice: true,
+			} );
+
+			expect( tour.steps[ 0 ] ).toMatchObject( { slug: 'insight' } );
+		} );
+
+		it( 'should cover the widget’s width, with the design’s spacing above and below the notice', () => {
+			const tour = getSiteGoalsTour( {
+				...NO_BREAKDOWN_NOTICES,
+				hasInsightNotice: true,
+			} );
+
+			expect( tour.steps[ 0 ].styles.spotlight ).toMatchObject( {
+				paddingInlineStart: '24px',
+				marginInlineStart: '-24px',
+				paddingTop: '23px',
+				marginTop: '-23px',
+				paddingBottom: '30px',
+			} );
+		} );
+
+		it.each( [
+			{ description: 'false', params: { hasInsightNotice: false } },
+			{ description: 'left out', params: {} },
+		] )(
+			'should keep the steps as before when `hasInsightNotice` is $description',
+			( { params } ) => {
+				const tour = getSiteGoalsTour( {
+					...ECOMMERCE_AND_LEAD_BREAKDOWN_NOTICES,
+					...params,
+				} );
+
+				expect( tour ).toEqual(
+					getSiteGoalsTour( ECOMMERCE_AND_LEAD_BREAKDOWN_NOTICES )
+				);
+				expect( tour.steps.map( ( step ) => step.target ) ).toEqual( [
+					'.googlesitekit-site-goals-primary-action',
+					'.googlesitekit-site-goals-breakdown-notice',
+					'.googlesitekit-site-goals-goal-drivers-group',
+				] );
+			}
+		);
+
+		it( 'should keep the copy of the other steps', () => {
+			const withInsight = getSiteGoalsTour( {
+				...ECOMMERCE_AND_LEAD_BREAKDOWN_NOTICES,
+				hasInsightNotice: true,
+			} );
+			const withoutInsight = getSiteGoalsTour(
+				ECOMMERCE_AND_LEAD_BREAKDOWN_NOTICES
+			);
+
+			expect( withInsight.steps.slice( 1 ) ).toEqual(
+				withoutInsight.steps
+			);
+		} );
+	} );
+
 	it( 'should set the "Done" label only on the last step', () => {
 		const tour = getSiteGoalsTour( ECOMMERCE_AND_LEAD_BREAKDOWN_NOTICES );
 
@@ -396,6 +507,56 @@ describe( 'waitForSiteGoalsSectionReady', () => {
 		jest.useRealTimers();
 	} );
 
+	it( 'does not wait for the placeholder of an AI insight', async () => {
+		jest.useFakeTimers();
+		const target = appendTourTarget();
+		jest.spyOn( target, 'getBoundingClientRect' ).mockReturnValue( {
+			top: 100,
+		} as DOMRect );
+		const area = appendPreloadArea( 'mainDashboardSiteGoalsPrimary' );
+		appendInsightPlaceholder( area );
+
+		const isSiteGoalsReady = waitForSiteGoalsSectionReady();
+
+		// The insight placeholder stays, but the wait finishes once the
+		// target keeps its position, as if no placeholder were there.
+		jest.advanceTimersByTime( 250 );
+
+		await expect( isSiteGoalsReady ).resolves.toBe( true );
+
+		jest.useRealTimers();
+	} );
+
+	it( 'keeps waiting for other placeholders while an AI insight placeholder is on the page', async () => {
+		jest.useFakeTimers();
+		appendTourTarget();
+		const area = appendPreloadArea( 'mainDashboardSiteGoalsPrimary' );
+		appendInsightPlaceholder( area );
+		const placeholder = appendPlaceholder( area );
+
+		const isSiteGoalsReady = waitForSiteGoalsSectionReady();
+
+		let isResolved = false;
+		isSiteGoalsReady.then( () => {
+			isResolved = true;
+		} );
+
+		for ( let check = 0; check < 4; check++ ) {
+			jest.advanceTimersByTime( 250 );
+			await Promise.resolve();
+		}
+		expect( isResolved ).toBe( false );
+
+		// The other placeholder goes away, so the wait finishes while the
+		// insight placeholder is still on the page.
+		placeholder.remove();
+		jest.advanceTimersByTime( 250 );
+
+		await expect( isSiteGoalsReady ).resolves.toBe( true );
+
+		jest.useRealTimers();
+	} );
+
 	it( 'finishes after 30 seconds when the section never loads', async () => {
 		jest.useFakeTimers();
 		appendTourTarget();
@@ -415,5 +576,93 @@ describe( 'waitForSiteGoalsSectionReady', () => {
 		await expect( isSiteGoalsReady ).resolves.toBe( true );
 
 		jest.useRealTimers();
+	} );
+} );
+
+describe( 'isSiteGoalsInsightLoading', () => {
+	afterEach( () => {
+		document
+			.querySelectorAll( '.googlesitekit-site-goals-insight' )
+			.forEach( ( element ) => element.remove() );
+	} );
+
+	it( 'returns `false` when no insight placeholder is on the page', () => {
+		expect( isSiteGoalsInsightLoading() ).toBe( false );
+	} );
+
+	it( 'returns `true` while a Site Goals insight placeholder is on the page', () => {
+		appendInsightPlaceholder( document.body );
+
+		expect( isSiteGoalsInsightLoading() ).toBe( true );
+	} );
+
+	it( 'returns `false` for an AI insight placeholder outside Site Goals', () => {
+		const placeholder = appendPlaceholder( document.body );
+		placeholder.classList.add( AI_INSIGHT_PREVIEW_CLASS );
+
+		expect( isSiteGoalsInsightLoading() ).toBe( false );
+
+		placeholder.remove();
+	} );
+} );
+
+describe( 'waitForSiteGoalsInsight', () => {
+	beforeEach( () => {
+		jest.useFakeTimers();
+	} );
+
+	afterEach( () => {
+		document
+			.querySelectorAll( '.googlesitekit-site-goals-insight' )
+			.forEach( ( element ) => element.remove() );
+		jest.useRealTimers();
+	} );
+
+	it( 'finishes at once when no insight is loading', async () => {
+		await expect( waitForSiteGoalsInsight() ).resolves.toBeUndefined();
+	} );
+
+	it( 'finishes once the insight placeholder goes away', async () => {
+		const insight = appendInsightPlaceholder( document.body );
+
+		const isInsightReady = waitForSiteGoalsInsight();
+
+		let isResolved = false;
+		isInsightReady.then( () => {
+			isResolved = true;
+		} );
+
+		for ( let check = 0; check < 4; check++ ) {
+			jest.advanceTimersByTime( 250 );
+			await Promise.resolve();
+		}
+		expect( isResolved ).toBe( false );
+
+		insight.remove();
+		jest.advanceTimersByTime( 250 );
+
+		await expect( isInsightReady ).resolves.toBeUndefined();
+	} );
+
+	it( 'finishes after 5 seconds when the insight is still loading', async () => {
+		appendInsightPlaceholder( document.body );
+
+		const isInsightReady = waitForSiteGoalsInsight();
+
+		let isResolved = false;
+		isInsightReady.then( () => {
+			isResolved = true;
+		} );
+
+		// Just before the limit, the wait still holds.
+		for ( let check = 0; check < 19; check++ ) {
+			jest.advanceTimersByTime( 250 );
+			await Promise.resolve();
+		}
+		expect( isResolved ).toBe( false );
+
+		jest.advanceTimersByTime( 250 );
+
+		await expect( isInsightReady ).resolves.toBeUndefined();
 	} );
 } );

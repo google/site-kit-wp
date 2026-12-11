@@ -63,7 +63,7 @@ exports[`WelcomeModal should show the data available variant when Analytics is c
               </span>
             </button>
             <button
-              class="mdc-button mdc-button--raised"
+              class="mdc-button googlesitekit-button-icon--spinner googlesitekit-button-icon--spinner__after mdc-button--raised"
               target="_self"
             >
               <span
@@ -146,7 +146,7 @@ exports[`WelcomeModal should show the data available variant when Analytics is n
               </span>
             </button>
             <button
-              class="mdc-button mdc-button--raised"
+              class="mdc-button googlesitekit-button-icon--spinner googlesitekit-button-icon--spinner__after mdc-button--raised"
               target="_self"
             >
               <span
@@ -229,7 +229,7 @@ exports[`WelcomeModal should show the data gathering complete variant when Analy
               </span>
             </button>
             <button
-              class="mdc-button mdc-button--raised"
+              class="mdc-button googlesitekit-button-icon--spinner googlesitekit-button-icon--spinner__after mdc-button--raised"
               target="_self"
             >
               <span
@@ -312,7 +312,7 @@ exports[`WelcomeModal should show the data gathering complete variant when Analy
               </span>
             </button>
             <button
-              class="mdc-button mdc-button--raised"
+              class="mdc-button googlesitekit-button-icon--spinner googlesitekit-button-icon--spinner__after mdc-button--raised"
               target="_self"
             >
               <span
@@ -387,7 +387,7 @@ exports[`WelcomeModal should show the gathering data variant when Analytics is c
             class="googlesitekit-banner-modal__footer mdc-dialog__actions"
           >
             <button
-              class="mdc-button mdc-button--raised"
+              class="mdc-button googlesitekit-button-icon--spinner googlesitekit-button-icon--spinner__after mdc-button--raised"
               target="_self"
             >
               <span
@@ -462,7 +462,7 @@ exports[`WelcomeModal should show the gathering data variant when Analytics is n
             class="googlesitekit-banner-modal__footer mdc-dialog__actions"
           >
             <button
-              class="mdc-button mdc-button--raised"
+              class="mdc-button googlesitekit-button-icon--spinner googlesitekit-button-icon--spinner__after mdc-button--raised"
               target="_self"
             >
               <span

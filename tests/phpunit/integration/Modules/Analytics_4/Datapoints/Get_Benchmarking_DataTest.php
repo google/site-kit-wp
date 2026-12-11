@@ -424,7 +424,7 @@ class Get_Benchmarking_DataTest extends TestCase {
 		$this->assertSame( array( array() ), $data[ Wire_Format::MEMBER_KEY_FACTOR_ATTRIBUTES ], 'The response should carry one empty list of attributes for the card.' );
 		$this->assertSame( array( null, array( 31.4, 62.8 ) ), $data[ Wire_Format::MEMBER_DAILY_EXPECTED_RANGES ], 'The response should carry the expected range of each day, and null for the day without one.' );
 		$this->assertSame( array( false, false, 3, true, -26, true, false, false, false, false ), $data[ Wire_Format::MEMBER_AVAILABILITY ], 'The response should carry which parts of the typical traffic view show, with each day as its offset from the first plotted day.' );
-		$this->assertCount( 12, $data, 'Without the `trafficInsights` feature, the response should have its twelve members and no insight members.' );
+		$this->assertCount( 12, $data, 'Without an insight request, the response should have its twelve members and no insight members.' );
 	}
 
 	/**
@@ -446,7 +446,6 @@ class Get_Benchmarking_DataTest extends TestCase {
 
 	public function test_rest_endpoint__answers_with_the_locale_and_the_payload_of_the_insight_request() {
 		update_user_meta( $this->admin_id, 'locale', 'de_DE' );
-		$this->enable_feature( 'trafficInsights' );
 		$this->enable_datapoint(
 			array(
 				'visits'         => array(
@@ -479,7 +478,6 @@ class Get_Benchmarking_DataTest extends TestCase {
 	}
 
 	public function test_rest_endpoint__answers_with_a_null_payload_when_there_is_no_insight_to_request() {
-		$this->enable_feature( 'trafficInsights' );
 		$this->enable_datapoint(
 			array(
 				'visits'         => array(
@@ -494,7 +492,7 @@ class Get_Benchmarking_DataTest extends TestCase {
 
 		$data = $this->request()->get_data();
 
-		$this->assertCount( 14, $data, 'With the `trafficInsights` feature, the response should have fourteen members even without an insight request.' );
+		$this->assertCount( 14, $data, 'With the `typicalTraffic` feature, the response should have fourteen members even without an insight request.' );
 		$this->assertSame( get_user_locale(), $data[ Wire_Format::MEMBER_INSIGHT_LOCALE ], 'Member 12 should be the locale of the current user.' );
 		$this->assertNull( $data[ Wire_Format::MEMBER_INSIGHT_PAYLOAD ], 'Member 13 should be null when there is no insight to request.' );
 	}
@@ -502,7 +500,6 @@ class Get_Benchmarking_DataTest extends TestCase {
 	public function test_rest_endpoint__signs_the_insight_request_built_from_the_reports() {
 		update_user_meta( $this->admin_id, 'locale', 'de_DE_formal' );
 		$this->set_up_shared_dashboard( array() );
-		$this->enable_feature( 'trafficInsights' );
 		$this->switch_to_user( $this->admin_id );
 		$this->provide_traffic_from_the_first_day_of_the_compare_period();
 
@@ -628,7 +625,6 @@ class Get_Benchmarking_DataTest extends TestCase {
 
 	public function test_rest_endpoint__answers_with_a_null_payload_for_a_period_shorter_than_7_days() {
 		$this->set_up_shared_dashboard( array() );
-		$this->enable_feature( 'trafficInsights' );
 		$this->switch_to_user( $this->admin_id );
 
 		$data = $this->request(
@@ -638,13 +634,12 @@ class Get_Benchmarking_DataTest extends TestCase {
 			)
 		)->get_data();
 
-		$this->assertCount( 14, $data, 'With the `trafficInsights` feature, the response should have fourteen members.' );
+		$this->assertCount( 14, $data, 'With the `typicalTraffic` feature, the response should have fourteen members.' );
 		$this->assertNull( $data[ Wire_Format::MEMBER_INSIGHT_PAYLOAD ], 'A 6-day period should get no insight payload.' );
 	}
 
 	public function test_rest_endpoint__answers_with_a_null_payload_when_neither_period_has_a_visit() {
 		$this->set_up_shared_dashboard( array() );
-		$this->enable_feature( 'trafficInsights' );
 		$this->switch_to_user( $this->admin_id );
 
 		$this->report_rows['date'] = array();
@@ -928,7 +923,6 @@ class Get_Benchmarking_DataTest extends TestCase {
 
 	public function test_rest_endpoint__signs_the_insight_payload_of_a_view_only_reader_for_the_reader() {
 		$this->set_up_shared_dashboard( array( Analytics_4::MODULE_SLUG, Search_Console::MODULE_SLUG ) );
-		$this->enable_feature( 'trafficInsights' );
 
 		$reader_id = $this->create_view_only_reader();
 		update_user_meta( $reader_id, 'locale', 'fr_FR' );

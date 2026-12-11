@@ -21,8 +21,8 @@
  */
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { Report } from '@/js/modules/analytics-4/datastore/types';
-import { render } from '@tests/js/test-utils';
-import { createTestRegistry } from '@tests/js/utils';
+import { fireEvent, render, screen, waitFor } from '@tests/js/test-utils';
+import { createTestRegistry, provideSiteInfo } from '@tests/js/utils';
 import TypicalTotalVisitors from './TypicalTotalVisitors';
 
 /**
@@ -224,9 +224,45 @@ describe( 'TypicalTotalVisitors', () => {
 		expect( getByText( 'Unique visitors' ) ).toBeInTheDocument();
 		expect(
 			getByRole( 'button', {
-				name: 'The number of individual visitors to your site. Someone who returns is counted once, but each of their visits counts in total visits. Learn more',
+				name: 'The number of individual visitors to your site. Someone who returns is counted once, but each of their visits counts in total visits. Learn more (opens in a new tab)',
 			} )
 		).toBeInTheDocument();
+	} );
+
+	it( 'should link the unique visitors tooltip to its support page', async () => {
+		const registry = createTestRegistry();
+		provideSiteInfo( registry );
+
+		const { getByRole } = render(
+			<TypicalTotalVisitors
+				report={ createTotalsReport( 1234, 999 ) }
+				totalVisits={ { current: 5000, previous: 4000 } }
+			/>,
+			{ registry }
+		);
+
+		fireEvent.mouseOver(
+			getByRole( 'button', {
+				name: /The number of individual visitors to your site/,
+			} )
+		);
+
+		// The popup renders outside the component, at the end of the document.
+		await waitFor( () => {
+			expect(
+				document.querySelector( '.googlesitekit-info-tooltip__content' )
+			).toBeInTheDocument();
+		} );
+
+		const learnMoreLink = screen.getByRole( 'link', {
+			name: 'Learn more (opens in a new tab)',
+		} );
+
+		expect( learnMoreLink ).toHaveAttribute(
+			'href',
+			'https://sitekit.withgoogle.com/support/?doc=typical-traffic-unique-visitors'
+		);
+		expect( learnMoreLink ).toHaveAttribute( 'target', '_blank' );
 	} );
 
 	it( 'should compare the total visits with the range before, and not the unique visitors', () => {
