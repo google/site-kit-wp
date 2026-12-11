@@ -31,7 +31,7 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
-import { Button } from 'googlesitekit-components';
+import { Button, SpinnerButton } from 'googlesitekit-components';
 import NewBadge from '@/js/components/NewBadge';
 import Typography from '@/js/components/Typography';
 import { SIZE_MEDIUM } from '@/js/components/Typography/constants';
@@ -53,6 +53,8 @@ export interface BannerModalProps {
 		onClick?: (
 			event: MouseEvent< HTMLAnchorElement | HTMLButtonElement >
 		) => void;
+		/** Whether the CTA's action is running. While it runs, the CTA shows a spinner and nothing closes the modal. */
+		inProgress?: boolean;
 	};
 	dismissButton?: {
 		label?: string;
@@ -68,6 +70,7 @@ export interface BannerModalProps {
  * Mainly used for new feature or setup complete announcements, but can be used for other purposes as well.
  *
  * @since 1.179.0
+ * @since n.e.x.t Add `ctaButton.inProgress`, which shows a spinner on the CTA and keeps the modal open.
  *
  * @param props               Component props.
  * @param props.className     Additional CSS class name(s) to apply to the root Dialog element.
@@ -92,6 +95,8 @@ const BannerModal: FC< BannerModalProps > = ( {
 	ctaButton,
 	dismissButton,
 } ) => {
+	const isCTAInProgress = !! ctaButton?.inProgress;
+
 	return (
 		<Dialog
 			className={ classnames(
@@ -101,6 +106,10 @@ const BannerModal: FC< BannerModalProps > = ( {
 				className
 			) }
 			onClose={ onClose }
+			// While the CTA's action runs, the Escape key and a click outside
+			// the modal don't close it.
+			escapeKeyAction={ isCTAInProgress ? '' : 'close' }
+			scrimClickAction={ isCTAInProgress ? '' : 'close' }
 			open
 		>
 			<DialogContent className="googlesitekit-banner-modal__content">
@@ -119,6 +128,7 @@ const BannerModal: FC< BannerModalProps > = ( {
 						icon={ <CloseIcon width={ 10 } height={ 10 } /> }
 						onClick={ onClose }
 						aria-label={ __( 'Close', 'google-site-kit' ) }
+						disabled={ isCTAInProgress }
 						hideTooltipTitle
 					/>
 				</GraphicContainerWithIntersectionObserver>
@@ -147,17 +157,25 @@ const BannerModal: FC< BannerModalProps > = ( {
 				<Fragment>
 					{ dismissButton && (
 						// @ts-expect-error - The `Button` component is not typed yet.
-						<Button onClick={ dismissButton.onClick } tertiary>
+						<Button
+							onClick={ dismissButton.onClick }
+							disabled={ isCTAInProgress }
+							tertiary
+						>
 							{ dismissButton.label ||
 								__( 'Maybe later', 'google-site-kit' ) }
 						</Button>
 					) }
 
 					{ ctaButton && (
-						// @ts-expect-error - The `Button` component is not typed yet.
-						<Button onClick={ ctaButton.onClick }>
+						// @ts-expect-error - The `SpinnerButton` component is not typed yet.
+						<SpinnerButton
+							onClick={ ctaButton.onClick }
+							isSaving={ isCTAInProgress }
+							disabled={ isCTAInProgress }
+						>
 							{ ctaButton.label }
-						</Button>
+						</SpinnerButton>
 					) }
 				</Fragment>
 			</DialogFooter>

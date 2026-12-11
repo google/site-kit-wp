@@ -22,6 +22,11 @@
 import { ElementType, FC } from 'react';
 
 /**
+ * WordPress dependencies
+ */
+import { useState } from '@wordpress/element';
+
+/**
  * Internal dependencies
  */
 import { Select, useDispatch, useSelect } from 'googlesitekit-data';
@@ -36,7 +41,13 @@ import { CORE_NOTIFICATIONS } from '@/js/googlesitekit/notifications/datastore/c
 import { useHasBeenViewed } from '@/js/googlesitekit/notifications/hooks/useHasBeenViewed';
 import useNotificationEvents from '@/js/googlesitekit/notifications/hooks/useNotificationEvents';
 import { useBreakpoint } from '@/js/hooks/useBreakpoint';
-import { getSiteGoalsTour } from '@/js/modules/analytics-4/components/site-goals/feature-tours/site-goals';
+import { useFeature } from '@/js/hooks/useFeature';
+import {
+	SITE_GOALS_INSIGHT_NOTICE_SELECTOR,
+	getSiteGoalsTour,
+	isSiteGoalsInsightLoading,
+	waitForSiteGoalsInsight,
+} from '@/js/modules/analytics-4/components/site-goals/feature-tours/site-goals';
 import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
 import { isSiteGoalsWidgetShowingContent } from '@/js/modules/analytics-4/components/site-goals/utils/isSiteGoalsWidgetShowingContent';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
@@ -110,6 +121,12 @@ const IntroModal: FC< IntroModalProps > = ( { id, Notification } ) => {
 	const { setValue } = useDispatch( CORE_UI );
 
 	const breakpoint = useBreakpoint();
+
+	const isSiteGoalsInsightsEnabled = useFeature( 'siteGoalsInsights' );
+
+	// Whether "Show me" waits for an insight that is still loading, before it
+	// starts the tour.
+	const [ isWaitingForInsight, setIsWaitingForInsight ] = useState( false );
 
 	const trackEvent = useNotificationEvents(
 		SITE_GOALS_INTRO_MODAL_BANNER
@@ -194,6 +211,27 @@ const IntroModal: FC< IntroModalProps > = ( { id, Notification } ) => {
 	}
 
 	async function handleShowMe() {
+		if ( isWaitingForInsight ) {
+			return;
+		}
+
+		// While an insight is still loading, wait for it, or for 5 seconds at
+		// most, so the tour can start at the insight step once it shows. The
+		// button shows a spinner while it waits.
+		if ( isSiteGoalsInsightsEnabled && isSiteGoalsInsightLoading() ) {
+			setIsWaitingForInsight( true );
+			await waitForSiteGoalsInsight();
+		}
+
+		// The modal can't select each widget's insight from the store, because
+		// the open tab lives in the widget's own state. So check the page, the
+		// way the tour finds its targets.
+		const hasInsightNotice =
+			isSiteGoalsInsightsEnabled &&
+			!! global.document.querySelector(
+				SITE_GOALS_INSIGHT_NOTICE_SELECTOR
+			);
+
 		// Save the confirmed slug before the notification ID slug. Each save
 		// replaces the whole dismissed-items list with the server's copy, so
 		// two in parallel can overwrite each other and drop a slug. A dropped
@@ -205,6 +243,7 @@ const IntroModal: FC< IntroModalProps > = ( { id, Notification } ) => {
 			getSiteGoalsTour( {
 				hasEcommerceBreakdownNotice,
 				hasLeadBreakdownNotice,
+				hasInsightNotice,
 			} )
 		);
 
@@ -260,7 +299,10 @@ const IntroModal: FC< IntroModalProps > = ( { id, Notification } ) => {
 					label: INTRO_MODAL_VARIANTS.ECOMMERCE_AND_LEAD,
 				} }
 			>
-				<IntroModalEcommerceAndLead { ...ecommerceAndLeadHandlers } />
+				<IntroModalEcommerceAndLead
+					{ ...ecommerceAndLeadHandlers }
+					isConfirmInProgress={ isWaitingForInsight }
+				/>
 			</Notification>
 		);
 	}
@@ -272,7 +314,10 @@ const IntroModal: FC< IntroModalProps > = ( { id, Notification } ) => {
 					label: INTRO_MODAL_VARIANTS.ECOMMERCE,
 				} }
 			>
-				<IntroModalEcommerce { ...ecommerceHandlers } />
+				<IntroModalEcommerce
+					{ ...ecommerceHandlers }
+					isConfirmInProgress={ isWaitingForInsight }
+				/>
 			</Notification>
 		);
 	}
@@ -284,7 +329,10 @@ const IntroModal: FC< IntroModalProps > = ( { id, Notification } ) => {
 					label: INTRO_MODAL_VARIANTS.LEAD,
 				} }
 			>
-				<IntroModalLead { ...leadHandlers } />
+				<IntroModalLead
+					{ ...leadHandlers }
+					isConfirmInProgress={ isWaitingForInsight }
+				/>
 			</Notification>
 		);
 	}
