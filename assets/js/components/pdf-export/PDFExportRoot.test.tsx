@@ -50,9 +50,10 @@ describe( 'PDFExportRoot', () => {
 	let registry: ReturnType< typeof createTestRegistry >;
 
 	beforeEach( () => {
-		// Jest keeps the orchestrator's mock once its factory returns, so the
-		// module reset makes each test's `import()` call the factory again.
-		// The mock reset drops the calls and once-values a test leaves.
+		// Jest keeps the module the orchestrator's mock factory returns, so
+		// `jest.resetModules()` makes each test's `import()` call the factory again.
+		// `mockReset()` clears the recorded calls, and any `mockReturnValueOnce()` or
+		// `mockImplementationOnce()` value an earlier test didn't use.
 		jest.resetModules();
 		mockLoadPDFExportOrchestrator.mockReset();
 		registry = createTestRegistry();
@@ -182,7 +183,7 @@ describe( 'PDFExportRoot', () => {
 		).not.toBeInTheDocument();
 	} );
 
-	it( 'should leave the export as it is when the PDF report code fails to load after the root unmounts', async () => {
+	it( 'should not set the error status or finish the export when the PDF report code fails to load after the root unmounts', async () => {
 		setupSurveyTriggerTest( registry );
 		mockLoadPDFExportOrchestrator.mockImplementationOnce( () => {
 			throw new Error( 'Loading chunk 397 failed.' );

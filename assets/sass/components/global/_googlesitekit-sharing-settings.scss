@@ -335,9 +335,10 @@
 		margin: -0.625rem 0;
 
 		@media (min-width: $bp-tablet) {
-			// The error notice's `inline-size` container takes no width from its
-			// text. The box starts at full width and shrinks beside the buttons.
-			// `flex: 1` would split the footer in half with `__footer-actions`.
+			// The error notice is an `inline-size` container, so its text gives it
+			// no width. Starting this wrapper at full width lets it shrink to the
+			// space next to the buttons. `flex: 1` would give it only half of the
+			// footer, as `__footer-actions` has `flex: 1` too.
 			flex-basis: 100%;
 		}
 
