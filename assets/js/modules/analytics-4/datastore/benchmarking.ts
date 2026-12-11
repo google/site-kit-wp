@@ -631,10 +631,14 @@ const baseActions = {
 	 * Sends the current user's vote on a part of the benchmarking insight to
 	 * the Site Kit service.
 	 *
-	 * It sends one vote on each part of an insight in each page load, then
-	 * one reason, in the vote's direction. It sends no vote where one is kept,
-	 * or while the dismissed items load. The sent vote stays in the store
-	 * until the next load, also when the vote fails, so
+	 * It sends a vote on a part of an insight only when its direction differs
+	 * from the user's current vote on the part, the one this page load sent or
+	 * the kept one, and then one reason, in the direction of the vote sent
+	 * last. A vote in the same direction as the current one sends nothing, and
+	 * so does any vote while the dismissed items load. The Site Kit service
+	 * keeps the latest vote on each part, so a vote in the other direction
+	 * replaces the earlier one there. The sent vote stays in the store until
+	 * the next load, also when the vote fails, so
 	 * `getBenchmarkingInsightVote()` returns it from the start of the request.
 	 *
 	 * Once the service accepts a vote, the vote is kept for two days as a
@@ -642,9 +646,10 @@ const baseActions = {
 	 * on a part with a vote stay hidden, except while the user finishes the
 	 * vote, so the user can vote again only once the item expires. A vote
 	 * with a reason writes the item only when none is stored yet, such as
-	 * after a failed vote. Where the dismissed items after
-	 * the write still have the other direction's item, such as one that
-	 * another browser tab kept, that item is removed.
+	 * after a failed vote. Where the dismissed items after the write still
+	 * have the other direction's item, such as one that an earlier vote or
+	 * another browser tab kept, that item is removed. A response that arrives
+	 * after the user changed the vote writes no item.
 	 *
 	 * @since 1.194.0 Renamed from `submitBenchmarkingInsightFeedback()`. Takes the insight, the part, the direction, and a reason, sends one vote and one reason on each part, and keeps the vote for two days.
 	 *
@@ -701,10 +706,15 @@ const baseActions = {
 				) {
 					return {};
 				}
-			} else if (
-				getBenchmarkingInsightVote( interactionID, part ) !== null
-			) {
-				return {};
+			} else {
+				const currentVote = getBenchmarkingInsightVote(
+					interactionID,
+					part
+				);
+
+				if ( currentVote === undefined || currentVote === direction ) {
+					return {};
+				}
 			}
 
 			yield {
@@ -736,15 +746,21 @@ const baseActions = {
 				direction
 			);
 
-			if (
-				! error &&
-				! registry.select( CORE_USER ).isItemDismissed( slug )
-			) {
-				yield commonActions.await(
-					registry.dispatch( CORE_USER ).dismissItem( slug, {
-						expiresInSeconds: 2 * DAY_IN_SECONDS,
-					} )
-				);
+			// The user may have voted in the other direction while this
+			// request ran. That vote keeps its own item, so this response
+			// writes none.
+			const isLatestVote =
+				getSentBenchmarkingInsightVote( interactionID, part )
+					?.direction === direction;
+
+			if ( ! error && isLatestVote ) {
+				if ( ! registry.select( CORE_USER ).isItemDismissed( slug ) ) {
+					yield commonActions.await(
+						registry.dispatch( CORE_USER ).dismissItem( slug, {
+							expiresInSeconds: 2 * DAY_IN_SECONDS,
+						} )
+					);
+				}
 
 				const otherSlug = getBenchmarkingInsightVoteSlug(
 					interactionID,

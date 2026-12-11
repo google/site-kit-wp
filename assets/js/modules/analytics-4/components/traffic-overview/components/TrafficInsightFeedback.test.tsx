@@ -430,8 +430,8 @@ describe( 'TrafficInsightFeedback', () => {
 		);
 	} );
 
-	it( 'should send no vote of the other thumb after a vote', async () => {
-		const { getByRole, waitForRegistry } = render(
+	it( 'should send a vote of the other thumb after a vote, then its reason, and press the other thumb', async () => {
+		const { getByRole, findByText, waitForRegistry } = render(
 			<TrafficInsightFeedback
 				insight={ benchmarkingInsight }
 				part="analysis"
@@ -454,16 +454,46 @@ describe( 'TrafficInsightFeedback', () => {
 			getByRole( 'menuitem', { name: 'Hard to understand' } )
 		);
 
+		expect(
+			await findByText( 'Thanks for the feedback!' )
+		).toBeInTheDocument();
+
 		await waitForRegistry();
 
+		expect(
+			getByRole( 'button', { name: 'No, this was not helpful' } )
+		).toHaveAttribute( 'aria-pressed', 'true' );
+		expect(
+			getByRole( 'button', { name: 'Yes, this was helpful' } )
+		).toHaveAttribute( 'aria-pressed', 'false' );
+
 		expect( fetchMock ).toHaveFetchedTimes(
-			1,
+			3,
 			benchmarkingInsightFeedbackEndpoint
 		);
 		expect( fetchMock ).toHaveFetched(
 			benchmarkingInsightFeedbackEndpoint,
 			{
 				body: { data: { sentiment: 'POSITIVE' } },
+				matchPartialBody: true,
+			}
+		);
+		expect( fetchMock ).toHaveFetched(
+			benchmarkingInsightFeedbackEndpoint,
+			{
+				body: { data: { sentiment: 'NEGATIVE' } },
+				matchPartialBody: true,
+			}
+		);
+		expect( fetchMock ).toHaveFetched(
+			benchmarkingInsightFeedbackEndpoint,
+			{
+				body: {
+					data: {
+						sentiment: 'NEGATIVE',
+						reasons: [ 'HARD_TO_UNDERSTAND' ],
+					},
+				},
 				matchPartialBody: true,
 			}
 		);

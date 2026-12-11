@@ -147,8 +147,8 @@ const TrafficInsightFeedback: FC< TrafficInsightFeedbackProps > = ( {
 
 			// The Site Kit service accepts only its own code for the reason,
 			// which is the option's value in capitals, such as `TOO_OBVIOUS`
-			// for `too_obvious`. The store sends one reason for the vote, so
-			// picking a reason again sends nothing.
+			// for `too_obvious`. The store sends one reason for each vote it
+			// sends, so picking a reason again sends nothing.
 			voteOnBenchmarkingInsight(
 				insight,
 				part,
@@ -190,8 +190,9 @@ const TrafficInsightFeedback: FC< TrafficInsightFeedbackProps > = ( {
 
 		setVotingInteractionID( interactionID );
 
-		// The store sends one vote on each part of the insight, so voting
-		// again sends nothing to the Site Kit service.
+		// The store sends a vote only when its direction differs from the
+		// current one, so the same thumb again sends nothing to the Site Kit
+		// service, and the other thumb changes the vote.
 		voteOnBenchmarkingInsight( insight, part, direction );
 	}
 
