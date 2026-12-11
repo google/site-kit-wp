@@ -14,7 +14,9 @@ the file + section when flagging a violation.
 - Every **Acceptance criterion** is met.
 - Every **Implementation Brief** checkbox is implemented.
 - Every **Test Coverage** item exists as a real, passing test.
-- Every context doc the change makes out of date is updated in the same pull request, also where no issue names the doc or no issue is linked. Judge the docs by *Context docs the change makes out of date* in Step 3 of `.agents/skills/implement-issue/SKILL.md`.
+- Every context doc the change makes out of date is updated in the same pull request, also where no
+  issue names the doc or no issue is linked. Judge the docs by *Context docs the change makes out of
+  date* in Step 3 of `.agents/skills/implement-issue/SKILL.md`.
 - Edge cases named in the issue are handled. No required behavior is missing.
 
 ## 2. Convention adherence
