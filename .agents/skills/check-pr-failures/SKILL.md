@@ -21,6 +21,8 @@ allowed-tools:
   - Bash(gh api --method GET *)
   - Bash(gh issue list *)
   - Bash(git fetch *)
+  - Bash(git merge --no-commit *)
+  - Bash(git merge --abort)
   - Bash(sleep *)
   - Bash(npm run build:test *)
   - Bash(npm run test:e2e *)
