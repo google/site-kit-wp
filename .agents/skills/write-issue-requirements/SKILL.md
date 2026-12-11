@@ -9,7 +9,19 @@ description: >
   for the audience tile showing no data", "write the remaining issues from design-doc.md", "add
   acceptance criteria to #12345") in the google/site-kit-wp repo.
 argument-hint: "[design-doc-path, issue-number, bug report, or requirements]"
-allowed-tools: Bash, Read, Grep, Glob, Edit, Write
+allowed-tools:
+  - Read
+  - Grep
+  - Glob
+  - Edit
+  - Write
+  - Bash(gh issue view *)
+  - Bash(gh search issues *)
+  - Bash(gh pr list *)
+  - Bash(gh pr view *)
+  - Bash(git blame *)
+  - Bash(git log *)
+  - Bash(git show *)
 ---
 
 # Write an issue's requirements
@@ -93,6 +105,10 @@ breakdown: one issue per row, with its title and its point estimate. Do not re-s
 - **For a bug report, the whole report as the user gave it** — the plugin version, the module
   state, the browser, the exact values they saw. Read whatever the report names as evidence: a
   support thread, a linked issue, or the pull request the user says introduced the problem.
+- **An issue already filed on the same problem.** Search GitHub with two or three words of it:
+  `gh search issues --repo google/site-kit-wp '<words>' --json number,title,state`. Where an
+  open issue covers the whole problem, write no new issue, and name that issue in your reply.
+  Where one covers a part, write the rest, and name it in the description.
 
 ## Step 3 — Verify everything against the code
 
@@ -114,6 +130,11 @@ confirm, by reading them:
 
 Where the code contradicts the design doc, the code wins: write the criteria against reality and
 report the discrepancy (Step 7).
+
+On a bug report, find the pull request that brought the cause in. Run `git blame` or
+`git log -S '<code>'` on the lines behind the symptom, then
+`gh pr list --search <commit> --state merged` for each commit they show. List each pull request
+you find in your reply (Step 7), whether that is none, one or several.
 
 ## Step 4 — Lay out the issue
 
@@ -231,6 +252,8 @@ The **Steps to reproduce** are the numbered list a tester follows with nothing b
 
 - **Start from a state the tester can reach.** A fresh install, a connected module, a setting at a
   named value. Make the starting state step 1 when the bug needs one.
+- **Undo what an earlier visit changed.** Where a step changes what the screen shows next time,
+  such as a dismissed notice, add the step that undoes it, so the steps work a second time.
 - **One action per step**, with the real thing to click, type or paste — the page, the menu item,
   the URL, the value in the field. "Set the date range to `Last 28 days`", not "choose a date
   range".
@@ -258,6 +281,15 @@ English as a first language, and none of them should have to read a sentence twi
   contact link, the listener emits `contact_link_click` and stops, so the same click is never
   also reported as an outbound click" can be read in only one.
 - **Cut the sentence that only sounds good.** If removing it loses no information, remove it.
+- **Put the condition first**, before what it decides: "When the flag is off, the tab renders
+  nothing", not "The tab renders nothing when the flag is off".
+- **Write the verb, not a noun made from it.** "Decide", not "make a decision". "Check", not
+  "perform a check". Cut the words that add length and no meaning, such as "very", "really",
+  "basically", "actually", "genuinely" and "honestly". Write what a thing does in place of a word
+  that rates it, such as "seamless", "powerful", "comprehensive" or "essential".
+- **State each fact as you checked it.** Write no "may", "should probably", "it is worth noting"
+  or "could potentially" over a fact you checked in the code. Name the one thing you could not
+  check, and flag a decision you had to make as a decision (Step 7).
 
 Read the finished description once more and rewrite every sentence that needs a second reading.
 The same rules apply to the acceptance criteria (Step 6) and to your reply to the user (Step 7).
@@ -314,6 +346,9 @@ and the fix stay out of the criteria, in the same way technique does for a featu
 - **One outcome per bullet.** Nest a second level when a single outcome has an enumerable set of
   cases — the conditions under which a hook must not fire, the values a param may take, the
   forms excluded from a match rule.
+- **Say a shared condition once.** Where several outcomes share a condition, such as one user
+  role, one feature flag or one screen, open one criterion on that condition and put each outcome
+  under it. Say a shared outcome once the same way. Open no criterion on "the same" or "as above".
 - A **table** when a criterion enumerates a lookup that prose would obscure (each widget slug
   and the module that owns it). Inline it; never link out to it.
 
@@ -346,6 +381,10 @@ Each bullet states an outcome:
   view", "exactly one of the four states".
 - **Say what must stay unchanged** when the change touches shared code, naming the consumers
   that would otherwise regress.
+- **Walk each state and reader the change reaches**: loading, an error, zero data, a view-only
+  user, a keyboard user, a screen reader user, each dashboard and each screen size. Where a screen
+  loads several requests, give the outcome when one of them fails. End on what keeps working, with
+  "still".
 
 ### Keep them compact
 
@@ -404,6 +443,8 @@ Everything you decided, cut or discovered belongs in your reply to the user — 
   user can overrule them.
 - **Discrepancies** between the design doc and the code, with the `file:line` you checked.
 - **Anything you added** beyond the design doc's scope for this issue, so the user can drop it.
+- **User-facing copy, journeys or experiences that no design gives**, for the Product Manager to
+  approve, often with the Engineering Lead.
 - **On a bug report**: the cause you found, with its `file:line`; anything in the report you could
   not confirm in the code; and the environment facts you left blank because the user did not
   state them.

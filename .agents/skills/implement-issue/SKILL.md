@@ -6,7 +6,64 @@ description: >
   "implement issue #12345", "build the feature in issue 12345", "follow the implementation
   brief for #12345") in the google/site-kit-wp repo.
 argument-hint: "[issue-number]"
-allowed-tools: Bash, Read, Grep, Glob, Edit, Write
+allowed-tools:
+  - Read
+  - Grep
+  - Glob
+  - Edit
+  - Write
+  - Bash(gh issue view *)
+  - Bash(gh pr list *)
+  - Bash(gh pr view *)
+  - Bash(git status *)
+  - Bash(git diff *)
+  - Bash(git log *)
+  - Bash(git show *)
+  - Bash(git blame *)
+  - Bash(git grep *)
+  - Bash(git switch -c *)
+  - Bash(git checkout -b *)
+  - Bash(git fetch *)
+  - Bash(npm run lint:js:files *)
+  - Bash(npm run typecheck)
+  - Bash(npx stylelint *)
+  - Bash(npm run build:dev *)
+  - Bash(npm -w tests/js run test:js *)
+  - Bash(npm run storybook *)
+  - Bash(npm run test:visualtest *)
+  - Bash(npm run test:visualapprove *)
+  - Bash(VRT_BUILD=1 npm run test:visualtest *)
+  - Bash(VRT_BUILD=1 npm run test:visualapprove *)
+  - Bash(VRT=1 npm run build:storybook *)
+  - Bash(tests/vrt/bin/vrt test *)
+  - Bash(tests/vrt/bin/vrt report *)
+  - Bash(tests/vrt/bin/vrt approve *)
+  - Bash(tests/vrt/bin/vrt ui *)
+  - Bash(./tests/vrt/bin/vrt test *)
+  - Bash(./tests/vrt/bin/vrt report *)
+  - Bash(./tests/vrt/bin/vrt approve *)
+  - Bash(./tests/vrt/bin/vrt ui *)
+  - Bash(VRT_* npm run test:visualtest)
+  - Bash(VRT_* npm run test:visualtest *)
+  - Bash(VRT_* npm run test:visualapprove)
+  - Bash(VRT_* npm run test:visualapprove *)
+  - Bash(VRT_* tests/vrt/bin/vrt test)
+  - Bash(VRT_* tests/vrt/bin/vrt test *)
+  - Bash(VRT_* tests/vrt/bin/vrt approve)
+  - Bash(VRT_* tests/vrt/bin/vrt approve *)
+  - Bash(VRT_* tests/vrt/bin/vrt ui)
+  - Bash(VRT_* tests/vrt/bin/vrt ui *)
+  - Bash(VRT_* ./tests/vrt/bin/vrt test)
+  - Bash(VRT_* ./tests/vrt/bin/vrt test *)
+  - Bash(VRT_* ./tests/vrt/bin/vrt approve)
+  - Bash(VRT_* ./tests/vrt/bin/vrt approve *)
+  - Bash(VRT_* ./tests/vrt/bin/vrt ui)
+  - Bash(VRT_* ./tests/vrt/bin/vrt ui *)
+  - Bash(node tests/vrt/bin/check-snapshots.js *)
+  - Bash(composer lint *)
+  - Bash(composer lint-fix *)
+  - Bash(composer analyze *)
+  - Bash(composer test *)
 ---
 
 # Implement a GitHub issue
@@ -148,6 +205,9 @@ Follow the conventions you loaded in Step 3. In addition:
   (see `docs/context/js/feature-flags.md`).
 - Cover every Implementation Brief checkbox and Acceptance criterion. Implement the
   **Test Coverage** items as real tests.
+- **Code whose reason you can't see.** Before you change or delete existing code whose reason
+  the code doesn't show, read its `git blame` and the pull request that added it.
+  `gh pr list --search <commit> --state merged` finds that pull request.
 
 ## Step 5 — Self-review
 
@@ -160,23 +220,34 @@ written and passing.
 
 Run, and fix anything that fails:
 
+- **Fix the code, not the check**: add no `eslint-disable`, `phpcs:ignore` or `@phpstan-ignore`,
+  no PHPStan baseline entry and no moved threshold, and make no test easier to pass. Where one
+  such move is right, say why in your summary (Step 7).
 - **Lint** — prefer scoping to the files you touched over the whole codebase:
-  - JS: `npm run lint:js:files -- <path/to/file.js>` (auto-fix the full codebase with
-    `npm run lint:js-fix`, or just your files with
+  - JS: `npm run lint:js:files -- <path/to/file.js>` (auto-fix with
     `npm run lint:js:files -- --fix <path/to/file.js>`).
-  - PHP: `composer lint -- <path/to/File.php>` (auto-fix with `composer lint-fix`).
+  - PHP: `composer lint -- <path/to/File.php>` (auto-fix with
+    `composer lint-fix -- <path/to/File.php>`).
+- **Type check**: `npm run typecheck`.
+- **Style lint**: `npx stylelint <path/to/file.scss>`, over each `.scss` file you touched.
+- **PHPStan**: `composer analyze -- <path/to/File.php>`, over each PHP file you touched under
+  `includes/`.
 - **Build** — `npm run build:dev` when JS/asset changes are non-trivial.
 - **Tests** — run the **specific** test files you touched, not the whole suite:
   - JS: `npm -w tests/js run test:js -- <path/to/file.test.js>`
   - PHP: `composer test -- --filter <TestClassName>`
+  - Callers: where a change can break a file that imports a changed file, such as a new
+    signature, add that file's tests too. A data store's callers reach it through the registry
+    rather than by an import. Find them by name for each selector, resolver, action and control
+    whose behavior changed, with
+    `git grep -l -w -e '<name>' -- assets packages storybook tests/js`.
 - **Visual check (any change that affects rendering)** — for SCSS, layout, spacing,
   alignment, or responsive rules, **render the change and look at it** before declaring it
   done. Lint and build passing do **not** prove visual correctness, and a change that looks
-  like a trivial value tweak in the brief can still be visually wrong. Prefer the Storybook
-  story at the affected viewport(s); if no dev server is running, build a throwaway HTML
-  reproduction using the **real computed values** (typography from
-  `assets/sass/components/global/_googlesitekit-typography.scss`, breakpoints/sizes from
-  `assets/sass/config/`) and open it in the browser. For responsive / `@media` changes,
+  like a trivial value tweak in the brief can still be visually wrong. Look at the Storybook
+  story at the affected viewport(s). If no Storybook is running, start it in the background
+  with `npm run storybook`. Add a story where none shows the state. A hand-made HTML copy of
+  the styles shows the copy, not the code that ships. For responsive / `@media` changes,
   check **both sides** of every breakpoint you touch (the breakpoint variables, such as
   `$bp-tablet`, are defined in `assets/sass/config/_variables.scss`). A mobile-only rule is
   invisible at desktop width, so look at the change at a width on each side. Confirm that
