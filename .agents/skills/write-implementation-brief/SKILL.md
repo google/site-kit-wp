@@ -139,8 +139,11 @@ numbers in one message — together with the issue and design doc you already ha
 - Open with a line of context only when every checkbox needs the same fact, such as the action
   they all call, and stating it once saves repeating it in each; otherwise start with the first
   checkbox.
-- One checkbox per change, not per file: "Move `FeedbackMenu` and `ThumbsSurveyTrigger` to a new
-  `assets/js/components/feedback/` directory, with their tests and stories".
+- One checkbox per decision, not per file or per step: "Move `FeedbackMenu` and
+  `ThumbsSurveyTrigger` to a new `assets/js/components/feedback/` directory, with their tests and
+  stories". Steps that follow from one another share a bullet, so "with no `ctaID`, create the
+  draft through `useCreateExpressSetupCTA()`; otherwise update the CTA and load the CTAs again" is
+  one bullet, not four.
 - Give a path only where the reader needs it to find the place. Otherwise use the name
   (`ThumbsFeedback`).
 - Order the checkboxes the way someone would work through them: shared/base changes, then new
@@ -165,9 +168,28 @@ acceptance criteria imply but do not name. Leave out:
 
 - follow-on work after a move or rename — imports, usages, tests, stories, story titles;
 - a value the acceptance criteria define — point at the criterion instead;
+- detail the acceptance criteria or an existing pattern already settle, such as error paths,
+  loading states and the order of calls; name the pattern to follow instead ("handle errors as
+  `SetupCTANewsletterSignup` does");
 - names that no code outside this issue depends on — say what to add and where ("add constants
   for the feedback namespaces and keys next to the existing vote ID constants in: …"), and let
   the engineer name them.
+
+**Name the decision, not the code.** Say what a function compares or what a prop or option
+holds. Give a signature, type or field list only when that shape is itself the decision, such as
+a function other code calls.
+
+Too detailed:
+
+```
+* [ ] In `cta-setups/SetupCTASurvey/utils.ts`, add `isSurveyConfigUnchanged( savedConfig: SurveyConfigResponse | undefined, config: SurveyConfig ): boolean`. It compares `customMessage` and `questions`, keeping only the question fields that `validateSurveyConfig()` in `datastore/cta-types/survey.ts` accepts, so the `id` the API sets on custom questions is left out. A missing `questions` counts as an empty list.
+```
+
+Right:
+
+```
+* [ ] In `cta-setups/SetupCTASurvey/utils.ts`, add `hasSurveyConfigChanged( savedConfig, config )`, which compares the survey text and questions, leaving out the `id` the API sets on custom questions.
+```
 
 **Keep the scope visible.** When one checkbox covers many places, list them, so the reader can
 size the work. Cut the *how* at each place, never the *where*:
@@ -218,8 +240,6 @@ search for something the codebase has already decided.
   and CSS class names (`mdc-text-field--error`);
 - inline-data globals and keys (`wpPrivacyURL` on `_googlesitekitBaseData`).
 
-Give a signature only when the brief adds or changes it.
-
 **Spell out every name you invent.** Name a new thing only when other code depends on the name
 (see *Give direction, not steps*). Write each name you give in full words — no abbreviations,
 no truncations, no initials. `readThresholdPct` and `readMinSeconds` each cost the reader a guess:
@@ -243,7 +263,8 @@ integration work." "Keep shared stepper/layout styles untouched."
 
 **For UI work**, reference the design (a Figma node link, or "per the design") rather than
 restating measurements, and spell out the interaction states: what disables the CTA, the pending
-state, what happens on success, what renders on error. Name the SCSS partial to create or extend
+state, what happens on success, what renders on error. Where an existing component handles a state
+the same way, name it instead of describing the state. Name the SCSS partial to create or extend
 and the index file to import it into.
 
 Do **not** include:
@@ -251,9 +272,9 @@ Do **not** include:
 - **Rationale.** No "because", no "this keeps X out of Y", no trade-off discussion, no
   restatement of a decision's benefits. The design doc and the acceptance criteria hold the
   *why*; the brief holds the *what*. A reason is the exception, allowed in two places only:
-  where the brief settles a real technical choice an engineer would otherwise stop and
-  question — keep it to a clause — and for a section the issue template asks for that needs
-  nothing (see the next bullet).
+  where a choice would otherwise look wrong, and for a section the issue template asks for that
+  needs nothing (see the next bullet). Keep the first to a clause, such as "without saving the
+  settings, which would save the placement fields".
 - **Work that isn't needed.** No "no migration needed", "no new settings", "no REST route" for a
   concern the issue never raised. Silence already says it. The exception is what the template
   asks for by name — automated tests, and Storybook and VRT changes: when those aren't needed,
@@ -289,9 +310,8 @@ Do include, when they apply:
   written in TypeScript: `.ts`, or `.tsx` when the file returns JSX, with co-located tests as
   `.test.ts` / `.test.tsx`. Never ask for a new `.js` or `.jsx` file. Name the types the new file
   exports the same way you name any other symbol — the union of allowed values, the interface a
-  table row must match, the function signature with its return type
-  (`classifyContactLink( anchor: HTMLAnchorElement ): ContactLinkType | null`). An existing `.js`
-  file that the issue only edits stays as it is, unless the issue asks for a rename.
+  table row must match. An existing `.js` file that the issue only edits stays as it is, unless
+  the issue asks for a rename.
 - The concrete shape of any data the change publishes — array keys, JSON payload, inline-script
   global, selector signature.
 - Changes to existing files that the acceptance criteria imply but do not name.
@@ -318,9 +338,17 @@ Keep it short — a handful of bullets, not a test plan. Two shapes, both in use
   all of them.
 - Phrase each case as the behavior or outcome, not the mechanics — "the privacy policy field
   falls back to the WordPress privacy policy URL when the publication value is missing", not
-  "mock the store and assert the input value".
-- Cover every acceptance criterion at least once, including the negative cases: precondition
-  unmet, feature disabled, invalid input, empty or error response.
+  "mock the store and assert the input value". The same goes for requests: "updating the CTA
+  without saving the settings" says as much as listing the `POST:cta` and `POST:settings`
+  requests.
+- Cover every acceptance criterion at least once, in the suite of the unit that owns it,
+  including the negative cases: precondition unmet, feature disabled, invalid input, empty or
+  error response.
+- **A suite covers only what its own unit does.** Leave out cases that another unit owns and
+  tests. For example, a datapoint test does not check the handler's validation, and a component
+  test does not check the requests of a hook it calls. Also leave out cases that only check that
+  tested units work together. Keep cases for how the unit handles its own inputs, even defensive
+  ones.
 - **Storybook stories belong here, not in the brief.** "Add a Story for `<Component>`", or list
   the states when there is more than one: "(default, loading, error)".
 - **VRT belongs here too, not in a section of its own.** Say what the change does to the VRT
