@@ -494,40 +494,51 @@ describe( 'TrafficInsightFeedback', () => {
 		);
 	} );
 
-	it( 'should press the kept vote’s thumb on the next load, and send no vote or reason to the service', async () => {
-		registry
-			.dispatch( CORE_USER )
-			.receiveGetDismissedItems( [
-				'benchmarking-insight-vote-01JDQ5Z6W2K8M3N4P5Q6R7S8T9-driver-down',
-			] );
+	it.each( [ 'up', 'down' ] )(
+		'should render no thumbs while a kept `%s` vote from an earlier load lasts',
+		( direction ) => {
+			registry
+				.dispatch( CORE_USER )
+				.receiveGetDismissedItems( [
+					`benchmarking-insight-vote-01JDQ5Z6W2K8M3N4P5Q6R7S8T9-driver-${ direction }`,
+				] );
 
+			const { container } = render(
+				<TrafficInsightFeedback
+					insight={ benchmarkingInsight }
+					part="driver"
+				/>,
+				{ registry, viewContext: VIEW_CONTEXT_MAIN_DASHBOARD }
+			);
+
+			expect( container ).toBeEmptyDOMElement();
+		}
+	);
+
+	it( 'should keep the thumbs, with the vote’s thumb pressed, once the service accepts a vote of this load', async () => {
 		const { getByRole, waitForRegistry } = render(
 			<TrafficInsightFeedback
 				insight={ benchmarkingInsight }
-				part="driver"
+				part="analysis"
 			/>,
 			{ registry, viewContext: VIEW_CONTEXT_MAIN_DASHBOARD }
 		);
 
+		fireEvent.click(
+			getByRole( 'button', { name: 'Yes, this was helpful' } )
+		);
+
+		await waitFor( () =>
+			expect( fetchMock ).toHaveFetched( dismissItemEndpoint )
+		);
+		await waitForRegistry();
+
 		expect(
 			getByRole( 'button', {
-				name: 'No, this was not helpful',
+				name: 'Yes, this was helpful',
 				pressed: true,
 			} )
 		).toBeInTheDocument();
-
-		fireEvent.click(
-			getByRole( 'button', { name: 'No, this was not helpful' } )
-		);
-		fireEvent.click(
-			getByRole( 'menuitem', { name: 'Too obvious to be useful' } )
-		);
-
-		await waitForRegistry();
-
-		expect( fetchMock ).not.toHaveFetched(
-			benchmarkingInsightFeedbackEndpoint
-		);
 	} );
 
 	it( 'should keep the votes on the analysis and the driver apart', async () => {

@@ -127,6 +127,16 @@ const TrafficInsightFeedback: FC< TrafficInsightFeedbackProps > = ( {
 		[ interactionID, part ]
 	);
 
+	const hasSentVote = useSelect(
+		( select: Select ) =>
+			!! interactionID &&
+			select( MODULES_ANALYTICS_4 ).getSentBenchmarkingInsightVote(
+				interactionID,
+				part
+			) !== null,
+		[ interactionID, part ]
+	);
+
 	const { voteOnBenchmarkingInsight } = useDispatch( MODULES_ANALYTICS_4 );
 
 	// `Menu` builds its MDC menu again whenever its `onSelected` callback
@@ -158,8 +168,17 @@ const TrafficInsightFeedback: FC< TrafficInsightFeedbackProps > = ( {
 	// generation that wrote the text by the insight's `interactionID` and
 	// `scenario`, and refuses a vote without them. The thumbs wait for the
 	// dismissed items, which keep the user's vote, so they never show no
-	// vote first and the kept one a moment later.
-	if ( isViewOnly || ! interactionID || ! scenario || vote === undefined ) {
+	// vote first and the kept one a moment later. A vote kept from an
+	// earlier load hides the thumbs until it expires and the user can vote
+	// again, while a vote of this load keeps them, with its reason menu and
+	// thank-you message.
+	if (
+		isViewOnly ||
+		! interactionID ||
+		! scenario ||
+		vote === undefined ||
+		( vote !== null && ! hasSentVote )
+	) {
 		return null;
 	}
 
