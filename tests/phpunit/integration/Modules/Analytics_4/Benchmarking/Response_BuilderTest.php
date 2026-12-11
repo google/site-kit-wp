@@ -1041,7 +1041,7 @@ class Response_BuilderTest extends TestCase {
 		);
 	}
 
-	public function test_build__asks_for_the_sessions_of_each_day_from_364_days_before_the_compare_period() {
+	public function test_build__asks_for_the_sessions_of_each_day_from_a_week_before_last_years_compare_period() {
 		$this->builder->build( '2026-08-19', '2026-09-15' );
 
 		$daily_report_request = $this->batch_requests[0]['requests'][0];
@@ -1056,12 +1056,34 @@ class Response_BuilderTest extends TestCase {
 		$this->assertEquals(
 			array(
 				array(
-					'startDate' => '2025-07-23',
+					'startDate' => '2025-07-16',
 					'endDate'   => '2026-09-15',
 				),
 			),
 			$daily_report_request['dateRanges'],
-			'The daily report should run from `2025-07-23`, 364 days before the compare period starts on `2026-07-22` and 392 days before the period starts, to `2026-09-15`, so it covers last year\'s two periods and the reference of the band of the period\'s first day.'
+			'The daily report should run from `2025-07-16`, a week before `2025-07-23`, which is 364 days before the compare period starts on `2026-07-22` and 392 days before the period starts, to `2026-09-15`, so it covers last year\'s two periods and the reference of the band of the period\'s first day.'
+		);
+	}
+
+	public function test_build__has_last_years_visits_when_the_first_day_of_last_years_compare_period_has_no_visit() {
+		$this->enable_feature( 'trafficInsights' );
+
+		// `2025-07-23`, the 8th day, is the first day of last year's compare
+		// period. The site had visits the week before it.
+		$this->report_rows = array(
+			'date' => $this->get_daily_report_rows( '2025-07-16', '2026-09-15', fn( $position ) => 7 === $position ? 0 : 100 ),
+		);
+
+		$response = $this->builder->build( '2026-08-19', '2026-09-15' );
+
+		$this->assertTrue( $response['availability']['last_year_available'], 'Last year\'s periods should be available when their first day had no visit, but the days before it had.' );
+		$this->assertSame(
+			array(
+				'current_period'  => 2800,
+				'previous_period' => 2700,
+			),
+			$response['insightRequest']['visits']['last_year'],
+			'The insight request should send last year\'s visits, with no visit on the first day of last year\'s compare period.'
 		);
 	}
 

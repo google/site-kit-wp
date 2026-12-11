@@ -24,6 +24,7 @@ import { FC, useMemo, useRef } from 'react';
 /**
  * WordPress dependencies
  */
+import { useInstanceId } from '@wordpress/compose';
 import { Fragment } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 
@@ -52,8 +53,13 @@ import PropertyCreatedScreenReaderText from './PropertyCreatedScreenReaderText';
 import PublishedPostCounts, {
 	PublishedPostCountsHandle,
 } from './PublishedPostCounts';
+import PublishedPostDots, {
+	PublishedPostDot,
+	PublishedPostDotsHandle,
+} from './PublishedPostDots';
 import PublishedPostsScreenReaderText from './PublishedPostsScreenReaderText';
 import PublishedPostTooltip, {
+	PublishedPostTooltipGroup,
 	PublishedPostTooltipHandle,
 } from './PublishedPostTooltip';
 import TypicalChartLegend, {
@@ -129,6 +135,13 @@ const TypicalTrafficChart: FC< TypicalTrafficChartProps > = ( {
 	// make Google Charts draw it again.
 	const postTooltipRef = useRef< PublishedPostTooltipHandle >( null );
 	const postCountsRef = useRef< PublishedPostCountsHandle >( null );
+	const postDotsRef = useRef< PublishedPostDotsHandle >( null );
+
+	// The button on the dot the tooltip is open over points at it.
+	const postTooltipID = useInstanceId(
+		TypicalTrafficChart,
+		'googlesitekit-traffic-overview__post-tooltip'
+	) as string;
 
 	// While the panel gathers data, there are no visits to plot, so the chart
 	// draws nothing, but keeps its place, as the design has it. It keeps its
@@ -236,23 +249,64 @@ const TypicalTrafficChart: FC< TypicalTrafficChartProps > = ( {
 		} );
 	}
 
-	// Google Charts draws a dot without text on it, so once the chart is
-	// drawn, the count of each group with more than one post is placed on its
-	// dot. The chart is drawn again when its size changes, which moves the dots.
+	// Google Charts draws a dot without text on it, and that the keyboard
+	// can't reach, so once the chart is drawn, the count of each group with
+	// more than one post is placed on its dot, and a button that opens its
+	// tooltip on the dot of each group. The chart is drawn again when its size
+	// changes, which moves the dots.
 	function handleChartReady( { chartWrapper }: ChartEventContext ) {
 		const chartLayout = chartWrapper.getChart().getChartLayoutInterface();
 
-		postCountsRef.current?.show(
-			days.flatMap( ( { date, visits, publishedPosts: group } ) =>
-				group && group.postCount > 1 && group.posts.length
+		const dots: PublishedPostDot[] = days.flatMap(
+			( { date, visits, publishedPosts: group } ) =>
+				group?.posts.length
 					? {
-							postCount: group.postCount,
-							x: chartLayout.getXLocation( date ),
-							y: chartLayout.getYLocation( visits, 1 ),
+							group: {
+								posts: group.posts,
+								postCount: group.postCount,
+								x: chartLayout.getXLocation( date ),
+								// The line plots against the second value axis.
+								y: chartLayout.getYLocation( visits, 1 ),
+							},
+							startDate: group.startDate,
+							endDate: group.endDate,
 					  }
 					: []
+		);
+
+		postCountsRef.current?.show(
+			dots.flatMap( ( { group: { postCount, x, y } } ) =>
+				postCount > 1 ? { postCount, x, y } : []
 			)
 		);
+		postDotsRef.current?.show( dots );
+	}
+
+	function handlePostDotOpen(
+		group: PublishedPostTooltipGroup,
+		button: HTMLButtonElement
+	) {
+		postTooltipRef.current?.show( group, { returnFocusTo: button } );
+	}
+
+	// A dot that loses the focus to its open tooltip keeps it open, since the
+	// tooltip takes the focus before the close starts.
+	function handlePostDotBlur() {
+		postTooltipRef.current?.hide();
+	}
+
+	// Tab from the last post of a tooltip the keyboard opened moves on to the
+	// next dot, rather than skip the dots after its own.
+	function getNextPostDot( dot: HTMLButtonElement ) {
+		return postDotsRef.current?.getNext( dot );
+	}
+
+	// The button on the dot the tooltip is open over tells screen readers that
+	// its dialog is open, whether the keyboard or the pointer opened it.
+	function handlePostTooltipGroupChange(
+		group: PublishedPostTooltipGroup | null
+	) {
+		postDotsRef.current?.setOpenGroup( group );
 	}
 
 	function handleChartMouseOut() {
@@ -290,7 +344,21 @@ const TypicalTrafficChart: FC< TypicalTrafficChartProps > = ( {
 							key={ `${ startDate }:${ endDate }` }
 							ref={ postCountsRef }
 						/>
-						<PublishedPostTooltip ref={ postTooltipRef } />
+						<PublishedPostDots
+							// Another range starts without buttons, until the
+							// chart draws its dots.
+							key={ `dots-${ startDate }:${ endDate }` }
+							ref={ postDotsRef }
+							tooltipID={ postTooltipID }
+							onOpen={ handlePostDotOpen }
+							onBlur={ handlePostDotBlur }
+						/>
+						<PublishedPostTooltip
+							ref={ postTooltipRef }
+							id={ postTooltipID }
+							getNextDot={ getNextPostDot }
+							onGroupChange={ handlePostTooltipGroupChange }
+						/>
 					</Fragment>
 				) }
 			</GoogleChart>

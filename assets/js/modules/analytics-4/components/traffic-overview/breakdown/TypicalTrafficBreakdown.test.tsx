@@ -231,7 +231,7 @@ describe( 'TypicalTrafficBreakdown', () => {
 		} );
 
 		expect( locations ).toHaveTextContent(
-			'No data to display: your site hasn’t received any visitors yet'
+			'No data to display: your site hasn’t received any visits yet'
 		);
 		expect( getByText( 'Organic Search' ) ).toBeInTheDocument();
 		expect( getByText( 'desktop' ) ).toBeInTheDocument();
@@ -352,7 +352,7 @@ describe( 'TypicalTrafficBreakdown', () => {
 		);
 		expect(
 			queryByText(
-				'No data to display: your site hasn’t received any visitors yet'
+				'No data to display: your site hasn’t received any visits yet'
 			)
 		).not.toBeInTheDocument();
 		// `CHANNELS` has an "Organic Search" row, and a property gathering data
@@ -370,7 +370,7 @@ describe( 'TypicalTrafficBreakdown', () => {
 		expect(
 			getByRole( 'region', { name: 'Visits by devices' } )
 		).toHaveTextContent(
-			'No data to display: your site hasn’t received any visitors yet'
+			'No data to display: your site hasn’t received any visits yet'
 		);
 	} );
 

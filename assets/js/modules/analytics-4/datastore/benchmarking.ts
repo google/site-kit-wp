@@ -228,6 +228,15 @@ function getInsightCacheKey( payload: string ): string {
 }
 
 /**
+ * The code of the error for an answer that has no insight the site can read,
+ * whether the datapoint or the store found it unreadable.
+ *
+ * @since n.e.x.t
+ */
+const INVALID_INSIGHT_RESPONSE_ERROR_CODE =
+	'invalid_benchmarking_insight_response';
+
+/**
  * Gets how long the store keeps a failed request for a generated insight, so
  * the widget doesn't ask again on every load for an insight the service
  * would refuse or fail again.
@@ -242,11 +251,18 @@ function getInsightCacheKey( payload: string ): string {
  *   request of a site the service has no record of (`SITE_NOT_FOUND`), which
  *   only a reset of Site Kit fixes, and which clears the entry.
  * - A failed generation (`MODEL_UNAVAILABLE`, `MODEL_OUTPUT_INVALID`, or
- *   `INTERNAL`, which is also how the datapoints answer any other failure of
- *   the service or of the site's request to it) can succeed on a later try,
- *   but each try can cost a generation from the rate limit, which refills two
- *   an hour. It is kept for an hour, so a failure that repeats never empties
- *   the rate limit.
+ *   `INTERNAL` with a code of the service as `reason`, which is also how the
+ *   datapoints answer any other failure of the service) can succeed on a
+ *   later try, but each try can cost a generation from the rate limit, which
+ *   refills two an hour. It is kept for an hour, so a failure that repeats
+ *   never empties the rate limit. So is a generation that ended without an
+ *   insight the site can read (`INVALID_INSIGHT_RESPONSE_ERROR_CODE`).
+ * - Any other `INTERNAL`, without a code of the service, didn't come from
+ *   the service, such as a request to the service that timed out, an answer
+ *   from a gateway rather than the service, or an access token that couldn't
+ *   be refreshed. It isn't kept: the next load can get past it, and a
+ *   request the service did get is answered from its cache or joins the
+ *   generation it started, at no cost.
  * - A refusal for permissions (`PERMISSION_DENIED`) is kept as for any
  *   generated insight, by `getFailureLifetime()`.
  *
@@ -259,6 +275,7 @@ function getInsightCacheKey( payload: string ): string {
  * requests for every insight, for as long as `getQuotaHoldLifetime()` says.
  *
  * @since 1.194.0
+ * @since n.e.x.t Doesn't keep an `INTERNAL` failure that didn't come from the service.
  *
  * @param {Object} error The error of the request.
  * @return {(number|undefined)} The time to keep the failure, in seconds, or `undefined` when it isn't kept.
@@ -271,12 +288,44 @@ function getInsightFailureLifetime( error: ErrorObject ): number | undefined {
 
 		case AI_INSIGHT_ERROR_CODES.MODEL_UNAVAILABLE:
 		case AI_INSIGHT_ERROR_CODES.MODEL_OUTPUT_INVALID:
-		case AI_INSIGHT_ERROR_CODES.INTERNAL:
 			return HOUR_IN_SECONDS;
+
+		case AI_INSIGHT_ERROR_CODES.INTERNAL:
+			return error.data?.reason ||
+				error.code === INVALID_INSIGHT_RESPONSE_ERROR_CODE
+				? HOUR_IN_SECONDS
+				: undefined;
 
 		default:
 			return getFailureLifetime( error );
 	}
+}
+
+/**
+ * Gets the query of the `benchmarking-data` request of a date range, which
+ * the API cache also keeps the response under.
+ *
+ * The response carries the request of the insight in the user's language, so
+ * the query has the user's locale, which the datapoint doesn't read: after the
+ * user changes their language, the request misses the response the cache
+ * keeps for the old one, and a response is built for the new one.
+ *
+ * @since n.e.x.t
+ *
+ * @param {Object} params           The parameters of the request.
+ * @param {string} params.startDate The first day of the date range, as `YYYY-MM-DD`.
+ * @param {string} params.endDate   The last day of the date range, as `YYYY-MM-DD`.
+ * @return {Object} The query, with `startDate`, `endDate` and `locale`.
+ */
+function getBenchmarkingDataQuery( {
+	startDate,
+	endDate,
+}: BenchmarkingDataParams ) {
+	return {
+		startDate,
+		endDate,
+		locale: global._googlesitekitLegacyData?.locale,
+	};
 }
 
 const fetchGetBenchmarkingDataStore = createFetchStore( {
@@ -285,13 +334,15 @@ const fetchGetBenchmarkingDataStore = createFetchStore( {
 		params: BenchmarkingDataParams,
 		{ cacheTTL = HOUR_IN_SECONDS }: { cacheTTL?: number } = {}
 	) => {
+		const query = getBenchmarkingDataQuery( params );
+
 		// Every tab of the login session shares the response, so a new tab
 		// doesn't build it again from the reports while it is valid.
 		const encodedResponse = await get(
 			'modules',
 			MODULE_SLUG_ANALYTICS_4,
 			'benchmarking-data',
-			params,
+			query,
 			{ cacheTTL, shared: true }
 		);
 		const decodedResponse = decodeBenchmarkingResponse( encodedResponse );
@@ -304,7 +355,7 @@ const fetchGetBenchmarkingDataStore = createFetchStore( {
 					'modules',
 					MODULE_SLUG_ANALYTICS_4,
 					'benchmarking-data',
-					params
+					query
 				)
 			);
 
@@ -512,7 +563,7 @@ const baseActions = {
 						'modules',
 						MODULE_SLUG_ANALYTICS_4,
 						'benchmarking-data',
-						{ startDate, endDate }
+						getBenchmarkingDataQuery( { startDate, endDate } )
 					)
 				)
 			);
@@ -815,7 +866,7 @@ const baseControls = {
 					shared: true,
 					getFailureLifetime: getInsightFailureLifetime,
 					invalidResponseErrorCode:
-						'invalid_benchmarking_insight_response',
+						INVALID_INSIGHT_RESPONSE_ERROR_CODE,
 					timeoutErrorCode: 'benchmarking_insight_timeout',
 					failedErrorCode: 'benchmarking_insight_failed',
 				} );

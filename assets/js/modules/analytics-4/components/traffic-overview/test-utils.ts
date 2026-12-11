@@ -34,8 +34,12 @@ import { getQueryArg } from '@wordpress/url';
 import { Select } from 'googlesitekit-data';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import {
+	PLACEHOLDER_TOTAL_VISITS,
+	getPlaceholderDailyTraffic,
+	getPlaceholderPublishedPosts,
+} from '@/js/modules/analytics-4/components/traffic-overview/__fixtures__';
 import { TYPICAL_TRAFFIC_BREAKDOWN_COLUMNS } from '@/js/modules/analytics-4/components/traffic-overview/breakdown/typicalColumns';
-import { PLACEHOLDER_TOTAL_VISITS } from '@/js/modules/analytics-4/components/traffic-overview/components/placeholderTotalVisits';
 import { LATEST_POST_RECENT_CONTENT_OPTIONS } from '@/js/modules/analytics-4/components/traffic-overview/constants';
 import {
 	FreshDataDateRange,
@@ -75,8 +79,6 @@ import {
 import {
 	TrafficBreakdownValue,
 	TypicalTrafficDateRange,
-	getPlaceholderDailyTraffic,
-	getPlaceholderPublishedPosts,
 	selectTypicalTrafficDateRange,
 } from '@/js/modules/analytics-4/components/traffic-overview/utils';
 import { provideBenchmarkingData } from '@/js/modules/analytics-4/datastore/__factories__/benchmarking';

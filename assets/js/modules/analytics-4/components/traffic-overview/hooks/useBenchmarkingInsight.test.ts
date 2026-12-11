@@ -39,7 +39,12 @@ import {
 } from '@/js/modules/analytics-4/datastore/__factories__/benchmarking';
 import { benchmarkingData } from '@/js/modules/analytics-4/datastore/__fixtures__';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
-import { act, createTestRegistry, renderHook } from '@tests/js/test-utils';
+import {
+	act,
+	actHook,
+	createTestRegistry,
+	renderHook,
+} from '@tests/js/test-utils';
 import {
 	createWaitForRegistry,
 	freezeFetch,
@@ -47,7 +52,10 @@ import {
 	provideUserCapabilities,
 	waitForDefaultTimeouts,
 } from '@tests/js/utils';
-import { useBenchmarkingInsight } from './useBenchmarkingInsight';
+import {
+	BENCHMARKING_INSIGHT_REQUEST_DELAY,
+	useBenchmarkingInsight,
+} from './useBenchmarkingInsight';
 
 describe( 'useBenchmarkingInsight', () => {
 	// With the reference date below, the typical traffic view's `last-28-days`
@@ -413,6 +421,150 @@ describe( 'useBenchmarkingInsight', () => {
 		} );
 		expect( hasRequestedInsight() ).toBe( false );
 		expect( fetchMock ).not.toHaveFetched( insightEndpoint );
+	} );
+
+	describe( 'after the user selects another date range', () => {
+		// The typical traffic view's `last-14-days` and `last-7-days`, which
+		// end on the same last full day as `last-28-days`.
+		const datesOf14Days = {
+			startDate: '2025-01-22',
+			endDate: '2025-02-04',
+		};
+		const datesOf7Days = { startDate: '2025-01-29', endDate: '2025-02-04' };
+
+		/**
+		 * Checks whether the store has started to resolve the insight of a
+		 * date range.
+		 *
+		 * @since n.e.x.t
+		 *
+		 * @param {Object} range           The date range.
+		 * @param {string} range.startDate The first day of the date range.
+		 * @param {string} range.endDate   The last day of the date range.
+		 * @return {boolean} Whether it has started.
+		 */
+		function hasRequestedInsightOf( { startDate, endDate }: typeof dates ) {
+			return registry
+				.select( MODULES_ANALYTICS_4 )
+				.hasStartedResolution( 'getBenchmarkingInsight', [
+					startDate,
+					endDate,
+				] );
+		}
+
+		/**
+		 * Advances the fake timers, and runs what they start.
+		 *
+		 * @since n.e.x.t
+		 *
+		 * @param {number} milliseconds The time to advance by.
+		 * @return {Promise} A promise that resolves once the timers have run.
+		 */
+		async function advanceTime( milliseconds: number ) {
+			await actHook( async () => {
+				await jest.advanceTimersByTimeAsync( milliseconds );
+			} );
+		}
+
+		beforeEach( () => {
+			jest.useFakeTimers();
+
+			provideBenchmarkingData( registry, dates );
+			provideBenchmarkingInsight( registry, dates );
+
+			for ( const range of [ datesOf14Days, datesOf7Days ] ) {
+				provideBenchmarkingData( registry, range, {
+					...decodedBenchmarkingResponse,
+					insightLocale: 'en_US',
+					insightPayload: `payload-${ range.startDate }`,
+				} );
+			}
+
+			fetchMock.post( insightEndpoint, {
+				body: { insight: benchmarkingInsight },
+			} );
+		} );
+
+		afterEach( () => {
+			jest.useRealTimers();
+		} );
+
+		it( 'should request the insight of the date range once it has stayed selected for 3 seconds', async () => {
+			const { result } = renderHook( () => useBenchmarkingInsight(), {
+				registry,
+			} );
+
+			actHook( () => {
+				registry.dispatch( CORE_USER ).setDateRange( 'last-14-days' );
+			} );
+
+			await advanceTime( BENCHMARKING_INSIGHT_REQUEST_DELAY - 1 );
+
+			expect( hasRequestedInsightOf( datesOf14Days ) ).toBe( false );
+			expect( fetchMock ).not.toHaveFetched( insightEndpoint );
+			expect( result.current ).toEqual( {
+				insight: null,
+				loading: true,
+				siteNotFound: false,
+			} );
+
+			// The hook reads the new date range, and the store starts the
+			// resolver, in short timeouts of their own.
+			await advanceTime( 100 );
+
+			expect( hasRequestedInsightOf( datesOf14Days ) ).toBe( true );
+			expect( fetchMock ).toHaveFetched( insightEndpoint, {
+				method: 'POST',
+				body: { data: { payload: 'payload-2025-01-22' } },
+			} );
+		} );
+
+		it( 'should not request the insight of a date range the user leaves within 3 seconds', async () => {
+			renderHook( () => useBenchmarkingInsight(), { registry } );
+
+			actHook( () => {
+				registry.dispatch( CORE_USER ).setDateRange( 'last-14-days' );
+			} );
+
+			await advanceTime( BENCHMARKING_INSIGHT_REQUEST_DELAY - 1 );
+
+			actHook( () => {
+				registry.dispatch( CORE_USER ).setDateRange( 'last-7-days' );
+			} );
+
+			await advanceTime( BENCHMARKING_INSIGHT_REQUEST_DELAY + 100 );
+
+			expect( hasRequestedInsightOf( datesOf14Days ) ).toBe( false );
+			expect( hasRequestedInsightOf( datesOf7Days ) ).toBe( true );
+			expect( fetchMock ).toHaveFetchedTimes( 1, insightEndpoint, {
+				method: 'POST',
+				body: { data: { payload: 'payload-2025-01-29' } },
+			} );
+		} );
+
+		it( 'should return the insight of a date range at once when it has already loaded', async () => {
+			const { result } = renderHook( () => useBenchmarkingInsight(), {
+				registry,
+			} );
+
+			actHook( () => {
+				registry.dispatch( CORE_USER ).setDateRange( 'last-14-days' );
+			} );
+
+			await advanceTime( BENCHMARKING_INSIGHT_REQUEST_DELAY + 100 );
+
+			actHook( () => {
+				registry.dispatch( CORE_USER ).setDateRange( 'last-28-days' );
+			} );
+
+			await advanceTime( 1 );
+
+			expect( result.current ).toEqual( {
+				insight: benchmarkingInsight,
+				loading: false,
+				siteNotFound: false,
+			} );
+		} );
 	} );
 
 	it( 'should send no request for a view-only user whose role cannot view Analytics', () => {

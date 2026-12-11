@@ -102,6 +102,7 @@ describe( 'modules/analytics-4 benchmarking', () => {
 	);
 
 	let registry: WPDataRegistry;
+	let userLocale: string | undefined;
 
 	beforeAll( () => {
 		// The cache keeps the items of one tab in `sessionStorage`, and the
@@ -115,6 +116,15 @@ describe( 'modules/analytics-4 benchmarking', () => {
 
 	beforeEach( () => {
 		registry = createTestRegistry();
+
+		// A page of Site Kit has the user's locale, which the API cache keeps
+		// the benchmarking response under.
+		userLocale = global._googlesitekitLegacyData.locale;
+		global._googlesitekitLegacyData.locale = 'en_US';
+	} );
+
+	afterEach( () => {
+		global._googlesitekitLegacyData.locale = userLocale;
 	} );
 
 	describe( 'getBenchmarkingData', () => {
@@ -656,6 +666,131 @@ describe( 'modules/analytics-4 benchmarking', () => {
 			).getBenchmarkingData( '2026-08-19', '2026-09-15' );
 
 			expect( fetchMock ).toHaveFetchedTimes( 2 );
+		} );
+
+		describe( 'with the language of the generated insight', () => {
+			/**
+			 * Gets the encoded response of a request built for a locale.
+			 *
+			 * @since n.e.x.t
+			 *
+			 * @param {string} insightLocale The locale the insight is written in.
+			 * @return {Object} The response.
+			 */
+			function getResponseInLocale( insightLocale: string ) {
+				return {
+					body: [
+						1,
+						[],
+						'2025-08-18',
+						[ 132 ],
+						[ 412, 388 ],
+						[],
+						[],
+						[ null ],
+						[
+							false,
+							false,
+							null,
+							false,
+							null,
+							false,
+							false,
+							false,
+							false,
+							false,
+						],
+						[],
+						false,
+						null,
+						insightLocale,
+						`payload-${ insightLocale }`,
+					],
+				};
+			}
+
+			/**
+			 * Loads the response of the date range in a registry, as a new
+			 * page does.
+			 *
+			 * @since n.e.x.t
+			 *
+			 * @param {Object} targetRegistry The registry.
+			 * @return {Promise} A promise that resolves once the response has loaded.
+			 */
+			async function loadResponse( targetRegistry: WPDataRegistry ) {
+				targetRegistry
+					.select( MODULES_ANALYTICS_4 )
+					.getBenchmarkingData( '2026-08-19', '2026-09-15' );
+				await untilResolved(
+					targetRegistry,
+					MODULES_ANALYTICS_4
+				).getBenchmarkingData( '2026-08-19', '2026-09-15' );
+			}
+
+			beforeEach( () => {
+				dateNowSpy.mockReturnValue(
+					Date.parse( '2026-09-16T09:00:00Z' )
+				);
+			} );
+
+			it( "should keep the response in the API cache under the user's language, so another language sends a new request", async () => {
+				fetchMock.getOnce(
+					benchmarkingDataEndpoint,
+					getResponseInLocale( 'en_US' )
+				);
+				fetchMock.getOnce(
+					benchmarkingDataEndpoint,
+					getResponseInLocale( 'de_DE' )
+				);
+
+				global._googlesitekitLegacyData.locale = 'en_US';
+				await loadResponse( registry );
+
+				// The user changes their language in their profile.
+				global._googlesitekitLegacyData.locale = 'de_DE';
+				const nextPageRegistry = createTestRegistry();
+				await loadResponse( nextPageRegistry );
+
+				expect( fetchMock ).toHaveFetchedTimes( 2 );
+				expect(
+					nextPageRegistry
+						.select( MODULES_ANALYTICS_4 )
+						.getBenchmarkingData( '2026-08-19', '2026-09-15' )
+				).toMatchObject( {
+					insightLocale: 'de_DE',
+					insightPayload: 'payload-de_DE',
+				} );
+
+				// Each language reads its own response from the API cache.
+				await loadResponse( createTestRegistry() );
+				global._googlesitekitLegacyData.locale = 'en_US';
+				const lastPageRegistry = createTestRegistry();
+				await loadResponse( lastPageRegistry );
+
+				expect( fetchMock ).toHaveFetchedTimes( 2 );
+				expect(
+					lastPageRegistry
+						.select( MODULES_ANALYTICS_4 )
+						.getBenchmarkingData( '2026-08-19', '2026-09-15' )
+				).toMatchObject( {
+					insightLocale: 'en_US',
+					insightPayload: 'payload-en_US',
+				} );
+			} );
+
+			it( "should read the response from the API cache when it is for the user's language", async () => {
+				fetchMock.getOnce(
+					benchmarkingDataEndpoint,
+					getResponseInLocale( 'de_DE' )
+				);
+
+				global._googlesitekitLegacyData.locale = 'de_DE';
+				await loadResponse( registry );
+				await loadResponse( createTestRegistry() );
+
+				expect( fetchMock ).toHaveFetchedTimes( 1 );
+			} );
 		} );
 
 		it( 'should send a request for each pair of dates and keep the response of each pair', async () => {
@@ -2486,9 +2621,9 @@ describe( 'modules/analytics-4 benchmarking', () => {
 					DAY_IN_SECONDS,
 				],
 				[
-					'a 500 without a code, by its status, for an hour',
+					'a 500 with a code the store does not know, by its status, for an hour',
 					500,
-					undefined,
+					'A_NEW_CODE',
 					HOUR_IN_SECONDS,
 				],
 			] )(
@@ -2769,6 +2904,116 @@ describe( 'modules/analytics-4 benchmarking', () => {
 				await resolveInsight( nextRegistry );
 
 				expect( fetchMock ).toHaveFetchedTimes( 2 );
+			} );
+
+			it.each( [
+				[
+					'a request the site sent the service that got no answer, such as one that timed out',
+					'http_request_failed',
+				],
+				[
+					"a status other than 2xx without a code of the service, such as a gateway's 502",
+					'request_failed',
+				],
+				[
+					'an access token the site could not refresh',
+					'access_token_refresh_failed',
+				],
+				[
+					'any other failure of the site',
+					'benchmarking_insight_error',
+				],
+			] )(
+				'should keep no 500 without a code of the service for %s, so the next load asks again',
+				async ( _, code ) => {
+					provideResponseWithPayload();
+					fetchMock.post(
+						insightEndpoint,
+						errorResponse( 500, {}, code )
+					);
+
+					expect( await resolveInsight() ).toBeNull();
+					expect( console ).toHaveErrored();
+					expect(
+						await getSharedItem( getCacheKey() )
+					).toMatchObject( {
+						cacheHit: false,
+					} );
+
+					const nextRegistry = createTestRegistry();
+					provideResponseWithPayload( nextRegistry );
+
+					await resolveInsight( nextRegistry );
+
+					expect( fetchMock ).toHaveFetchedTimes( 2 );
+				}
+			);
+
+			it( "should keep a 500 with the service's code for an hour, though the site answered it as a failed request", async () => {
+				const refusal = errorResponse(
+					500,
+					{ reason: 'INTERNAL' },
+					'request_failed'
+				);
+
+				provideResponseWithPayload();
+				fetchMock.postOnce( insightEndpoint, refusal );
+
+				expect( await resolveInsight() ).toBeNull();
+				expect( console ).toHaveErrored();
+				expect( await getSharedItem( getCacheKey() ) ).toMatchObject( {
+					cacheHit: true,
+					value: { error: refusal.body },
+				} );
+
+				jest.setSystemTime( Date.now() + HOUR_IN_SECONDS * 1000 );
+
+				expect( await getSharedItem( getCacheKey() ) ).toMatchObject( {
+					cacheHit: false,
+				} );
+			} );
+
+			it( 'should keep a 500 for an insight the datapoint could not read for an hour, though it has no code of the service', async () => {
+				const failure = errorResponse(
+					500,
+					{},
+					'invalid_benchmarking_insight_response'
+				);
+
+				provideResponseWithPayload();
+				fetchMock.postOnce( insightEndpoint, failure );
+
+				expect( await resolveInsight() ).toBeNull();
+				expect( console ).toHaveErrored();
+				expect( await getSharedItem( getCacheKey() ) ).toMatchObject( {
+					cacheHit: true,
+					value: { error: failure.body },
+				} );
+
+				jest.setSystemTime( Date.now() + HOUR_IN_SECONDS * 1000 );
+
+				expect( await getSharedItem( getCacheKey() ) ).toMatchObject( {
+					cacheHit: false,
+				} );
+			} );
+
+			it( "should keep the operation when the site's request to read it gets no answer from the service", async () => {
+				provideResponseWithPayload();
+				fetchMock.postOnce( insightEndpoint, {
+					body: { operationID: 'operation-1' },
+				} );
+				fetchMock.getOnce(
+					insightEndpoint,
+					errorResponse( 500, {}, 'http_request_failed' )
+				);
+
+				expect( await resolveInsight() ).toBeNull();
+				expect( console ).toHaveErrored();
+				// The next load reads the operation again.
+				expect( await getSharedItem( getCacheKey() ) ).toMatchObject( {
+					cacheHit: true,
+					value: { operationID: 'operation-1' },
+				} );
 			} );
 
 			it.each( [

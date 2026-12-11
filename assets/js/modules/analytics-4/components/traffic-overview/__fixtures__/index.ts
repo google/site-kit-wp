@@ -1,5 +1,6 @@
 /**
- * Placeholder traffic insight.
+ * Placeholder data of the Typical Traffic Overview panel, for its stories and
+ * tests.
  *
  * Site Kit by Google, Copyright 2026 Google LLC
  *
@@ -16,11 +17,7 @@
  * limitations under the License.
  */
 
-/**
- * The sentence the Traffic Overview panel shows above the visitor figures
- * until it reads the generated insight. It is the sentence of the design.
- *
- * @since 1.194.0
- */
-export const PLACEHOLDER_TRAFFIC_INSIGHT =
-	'Your traffic is 8% higher than your typical range';
+export * from './placeholderDailyTraffic';
+export * from './placeholderKeyFactorsInsight';
+export * from './placeholderTotalVisits';
+export * from './placeholderTrafficInsight';

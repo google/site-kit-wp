@@ -409,7 +409,7 @@ describe( 'EntityTypicalTrafficOverviewPanel', () => {
 		expect( fetchMock ).not.toHaveFetched( reportEndpoint );
 	} );
 
-	it( 'should say that the page has no visitors in a column whose breakdown report has no rows', async () => {
+	it( 'should say that the page has no visits in a column whose breakdown report has no rows', async () => {
 		provideReports();
 		provideTypicalTrafficBreakdownReports( registry, { locations: [] } );
 
@@ -420,7 +420,7 @@ describe( 'EntityTypicalTrafficOverviewPanel', () => {
 		expect(
 			getByRole( 'region', { name: 'Visits by locations' } )
 		).toHaveTextContent(
-			'No data to display: your page hasn’t received any visitors yet'
+			'No data to display: your page hasn’t received any visits yet'
 		);
 	} );
 

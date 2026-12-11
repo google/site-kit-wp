@@ -51,6 +51,62 @@ final class Source_Classifier {
 	const MAX_CAMPAIGN_LENGTH = 100;
 
 	/**
+	 * The months a newsletter's name can have, each by the words that name
+	 * it, as the service's `campaignMonthNames` has them.
+	 *
+	 * @since n.e.x.t
+	 */
+	const CAMPAIGN_MONTH_NAMES = array(
+		'jan'       => 'January',
+		'january'   => 'January',
+		'feb'       => 'February',
+		'febr'      => 'February',
+		'february'  => 'February',
+		'mar'       => 'March',
+		'march'     => 'March',
+		'apr'       => 'April',
+		'april'     => 'April',
+		'may'       => 'May',
+		'jun'       => 'June',
+		'june'      => 'June',
+		'jul'       => 'July',
+		'july'      => 'July',
+		'aug'       => 'August',
+		'august'    => 'August',
+		'sep'       => 'September',
+		'sept'      => 'September',
+		'september' => 'September',
+		'oct'       => 'October',
+		'october'   => 'October',
+		'nov'       => 'November',
+		'november'  => 'November',
+		'dec'       => 'December',
+		'december'  => 'December',
+	);
+
+	/**
+	 * The values that name no source or campaign, such as `direct` or `-`, in
+	 * lower case and without the parentheses Analytics puts around some of
+	 * them, such as `(not set)`. They are the service's
+	 * `sourcePlaceholderValues`, and `unlinked sa360 account`, which the
+	 * service's `isGenericOrPlaceholderReferrer()` leaves out of the
+	 * referrers too.
+	 *
+	 * @since n.e.x.t
+	 */
+	const PLACEHOLDER_VALUES = array(
+		'',
+		'not set',
+		'unknown',
+		'direct',
+		'null',
+		'undefined',
+		'-',
+		'data not available',
+		'unlinked sa360 account',
+	);
+
+	/**
 	 * The search engines, by the names Analytics reports them as.
 	 *
 	 * @since 1.194.0
@@ -66,29 +122,117 @@ final class Source_Classifier {
 	const SEARCH_ENGINE_HOSTS = array( 'google.com', 'bing.com', 'yahoo.com', 'search.yahoo.com', 'baidu.com', 'm.baidu.com', 'duckduckgo.com', 'ecosia.org', 'naver.com', 'search.naver.com', 'm.search.naver.com', 'seznam.cz', 'search.seznam.cz', 'qwant.com', 'startpage.com', 'ask.com', 'aol.com' );
 
 	/**
-	 * The patterns of the internal, staging, hosting, CDN, mail scanner and
-	 * audit tool hosts, whose visits no reader would recognise as a source.
+	 * The names of the audit tools, matched anywhere in a source. They are the
+	 * service's `auditBotPatterns`.
 	 *
-	 * @since 1.194.0
+	 * @since n.e.x.t
 	 */
-	const HIDDEN_HOST_PATTERNS = array(
-		'/(^|\.)corp\.google\.com$/',
-		'/^art-analytics\.appspot\.com$/',
-		'/^tagassistant\.google\.com$/',
-		'/\.internal$/',
-		'/sandbox/',
-		'/^(dev|stage|staging|test|preview)\./',
-		'/(^|\.)instawp\./',
-		'/\.pantheonsite\.io$/',
-		'/(^|\.)ngrok(-free)?\./',
-		'/\.vercel\.app$/',
-		'/(^|\.)appspot\.com$/',
-		'/^localhost$/',
-		'/\.cloudfront\.net$/',
-		'/(^|\.)gstatic\.com$/',
-		'/\.storage\.googleapis\.com$/',
-		'/(^|\.)safelinks\.protection\.outlook\.com$/',
-		'/lighthouse|pagespeed|gtmetrix|webpagetest|screamingfrog|semrush|ahrefs/',
+	const AUDIT_TOOL_NAMES = array(
+		'lighthouse',
+		'pagespeed',
+		'gtmetrix',
+		'webpagetest',
+		'screamingfrog',
+		'semrush',
+		'ahrefs',
+	);
+
+	/**
+	 * The parts of the internal, test and local hosts, matched anywhere in a
+	 * source.
+	 *
+	 * @since n.e.x.t
+	 */
+	const INTERNAL_HOST_PARTS = array(
+		'corp.google.com',
+		'.internal',
+		'art-analytics.appspot.com',
+		'tagassistant.google.com',
+		'sandbox',
+		'localhost',
+		'site-kit-dev-',
+		'reltest',
+	);
+
+	/**
+	 * The domains of the hosting, staging and tunnel services, which hide a
+	 * source that is one of them, a host under one of them, or that has one
+	 * of them after a hyphen, such as `s3-tastewp.com`. They are the
+	 * service's `devStagingSuffixes`.
+	 *
+	 * @since n.e.x.t
+	 */
+	const HOSTING_DOMAINS = array(
+		'instawp.xyz',
+		'instawp.co',
+		'instawp.io',
+		'instawp.com',
+		'tastewp.com',
+		'pantheonsite.io',
+		'kinsta.cloud',
+		'flywheelsites.com',
+		'wpenginepowered.com',
+		'ddev.site',
+		'lndo.site',
+		'nip.io',
+		'xip.io',
+		'sslip.io',
+		'ngrok.io',
+		'ngrok-free.app',
+		'ngrok.app',
+		'localtunnel.me',
+		'web.app',
+		'firebaseapp.com',
+		'pages.dev',
+		'vercel.app',
+		'netlify.app',
+		'appspot.com',
+	);
+
+	/**
+	 * The labels of the staging hosts, which hide a source that starts with
+	 * one of them or has one of them between dots, such as `stage.example.com`
+	 * or `app.stage.example.com`.
+	 *
+	 * @since n.e.x.t
+	 */
+	const STAGING_LABELS = array( 'dev', 'stage', 'staging', 'test', 'preview' );
+
+	/**
+	 * The loopback addresses, which hide a source that is one of them.
+	 *
+	 * @since n.e.x.t
+	 */
+	const LOOPBACK_ADDRESSES = array( '127.0.0.1', '0.0.0.0' );
+
+	/**
+	 * The parts of the CDN and mail scanner hosts, matched anywhere in a
+	 * source. They are the service's `cdnPatterns`.
+	 *
+	 * @since n.e.x.t
+	 */
+	const CDN_HOST_PARTS = array(
+		'onecdn.static.microsoft',
+		'static.microsoft',
+		'gallerycdn.vsassets.io',
+		'cdn.ampproject.org',
+		'webpkgcache.com',
+		'cloudfront.net',
+		'fastly.net',
+		'akamaized.net',
+		'edgekey.net',
+		'keycdn.com',
+		'gstatic.com',
+		'googleusercontent.com',
+		's3.amazonaws.com',
+		'storage.googleapis.com',
+		'blob.core.windows.net',
+		'safelinks.protection.outlook.com',
+		'emailprotection.link',
+		'mailmarshal',
+		'mimecast',
+		'barracuda',
+		'proofpoint',
 	);
 
 	/**
@@ -119,6 +263,7 @@ final class Source_Classifier {
 	 * Classifies a session source.
 	 *
 	 * @since 1.194.0
+	 * @since n.e.x.t Leaves out more placeholders and hosts, as the service does.
 	 *
 	 * @param string $source The value of `sessionSource`.
 	 * @return array|null The source, with `kind`, `REFERRING_SITE` or `CAMPAIGN`, and `title`, the name to show. Null when no card may name it.
@@ -127,13 +272,13 @@ final class Source_Classifier {
 		$source = trim( (string) $source );
 		$name   = strtolower( $source );
 
-		if ( Insight_Request_Builder::is_placeholder( $source ) || 'unknown' === $name || Content_Screen::is_hidden( $source ) ) {
+		if ( self::is_placeholder( $source ) || Content_Screen::is_hidden( $source ) ) {
 			return null;
 		}
 
 		$host = preg_replace( '/^www\./', '', $name );
 
-		if ( self::is_search_engine( $host ) || self::is_hidden_host( $host ) ) {
+		if ( self::is_search_engine( $host ) || self::is_hidden_host( $name ) ) {
 			return null;
 		}
 
@@ -166,15 +311,16 @@ final class Source_Classifier {
 	 * empty string when no card may show it.
 	 *
 	 * Analytics names the visits of no campaign with a placeholder, such as
-	 * `(organic)`, which names no campaign. An ID or a first name tagged with
-	 * one is no name a reader would recognise, or one they shouldn't see:
-	 * `20103244`, `wnc_376106` and `Maria_20250417` are left out, and
-	 * `Summer 2024` and `getfluence-20230417` are kept. A name
-	 * `Content_Screen` hides, before or after it is named for readers, is
-	 * left out too. A name of one word is named for readers, and a name with
-	 * spaces is kept as typed.
+	 * `(organic)`, which names no campaign, and so can a site's own tagging,
+	 * such as `undefined`. An ID or a first name tagged with one is no name a
+	 * reader would recognise, or one they shouldn't see: `20103244`,
+	 * `wnc_376106` and `Maria_20250417` are left out, and `Summer 2024` and
+	 * `getfluence-20230417` are kept. A name `Content_Screen` hides, before or
+	 * after it is named for readers, is left out too. A name of one word is
+	 * named for readers, and a name with spaces is kept as typed.
 	 *
 	 * @since 1.194.0
+	 * @since n.e.x.t Leaves out more placeholders, such as `undefined`, and names campaigns as the service does.
 	 *
 	 * @param string $campaign The value of `sessionCampaignName`.
 	 * @return string The name to show, or an empty string.
@@ -182,7 +328,7 @@ final class Source_Classifier {
 	public static function get_campaign_title( $campaign ) {
 		$campaign = trim( self::truncate( trim( (string) $campaign ) ) );
 
-		if ( Insight_Request_Builder::is_placeholder( $campaign ) || Content_Screen::is_opaque_or_personal_label( $campaign ) || Content_Screen::is_hidden( $campaign ) ) {
+		if ( self::is_placeholder( $campaign ) || Content_Screen::is_opaque_or_personal_label( $campaign ) || Content_Screen::is_hidden( $campaign ) ) {
 			return '';
 		}
 
@@ -192,11 +338,14 @@ final class Source_Classifier {
 	}
 
 	/**
-	 * Gets a campaign name as a reader would read it. A name of one word has
-	 * its underscores and hyphens replaced, and a name with spaces is kept as
-	 * typed.
+	 * Gets a campaign name as a reader would read it, as the service's
+	 * `campaignTitle()` and `HumanizeCampaignName()` name it. A name with
+	 * spaces is kept as typed. A name of one word has its underscores and
+	 * hyphens replaced with spaces, and a newsletter with a month and a year
+	 * among its words is named by them.
 	 *
 	 * @since 1.194.0
+	 * @since n.e.x.t Names a newsletter by the month and the year among its words, as the service does.
 	 *
 	 * @param string $campaign The campaign name.
 	 * @return string The name for readers.
@@ -206,14 +355,58 @@ final class Source_Classifier {
 			return $campaign;
 		}
 
-		// `Newsletter_October_2025` is "October 2025 newsletter", without an
-		// English "the", so the insight's text in any language can give it the
-		// article its language needs.
-		if ( preg_match( '/^newsletter[_-]+(.+)$/i', $campaign, $matches ) ) {
-			return sprintf( '%s newsletter', self::replace_separators( $matches[1] ) );
+		$words = preg_split( '/[_-]+/', $campaign, -1, PREG_SPLIT_NO_EMPTY );
+
+		if ( empty( $words ) ) {
+			return $campaign;
 		}
 
-		return self::replace_separators( $campaign );
+		$is_newsletter = false;
+		$month         = '';
+		$year          = '';
+
+		foreach ( $words as $word ) {
+			$lowercase_word = strtolower( $word );
+
+			if ( 'newsletter' === $lowercase_word ) {
+				$is_newsletter = true;
+				continue;
+			}
+
+			if ( '' === $month && isset( self::CAMPAIGN_MONTH_NAMES[ $lowercase_word ] ) ) {
+				$month = self::CAMPAIGN_MONTH_NAMES[ $lowercase_word ];
+				continue;
+			}
+
+			if ( '' === $year && preg_match( '/^(19|20)\d{2}$/', $word ) ) {
+				$year = $word;
+			}
+		}
+
+		// `Newsletter_Oct_2025` is "October 2025 newsletter", without an
+		// English "the", so the insight's text in any language can give it the
+		// article its language needs.
+		if ( $is_newsletter && '' !== $month && '' !== $year ) {
+			return sprintf( '%s %s newsletter', $month, $year );
+		}
+
+		return implode( ' ', $words );
+	}
+
+	/**
+	 * Tells whether a source or a campaign name is a placeholder that names
+	 * none: empty, in parentheses, such as `(not set)`, or one of
+	 * `PLACEHOLDER_VALUES`, read as the service reads it, in lower case and
+	 * without the parentheses around it.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param string $value The source or the campaign name.
+	 * @return bool True when it is.
+	 */
+	private static function is_placeholder( $value ) {
+		return Insight_Request_Builder::is_placeholder( $value )
+			|| in_array( strtolower( trim( trim( $value ), '()' ) ), self::PLACEHOLDER_VALUES, true );
 	}
 
 	/**
@@ -240,22 +433,52 @@ final class Source_Classifier {
 	}
 
 	/**
-	 * Tells whether a source is an internal, staging, hosting, CDN, mail
-	 * scanner or audit tool host.
+	 * Tells whether a source is an internal, test, staging, hosting, local,
+	 * CDN, mail scanner or audit tool host, whose visits no reader would
+	 * recognise as a source.
+	 *
+	 * This is a port of the service's `isDevOrStagingOrCDNDomain()`, in
+	 * `internal/ai/impact_analyzer.go`: §5.9 names only some of its hosts, so
+	 * the hosts and the way they are matched are the function's, on the
+	 * source with its `www.`, as the service reads it. The service leaves
+	 * such a source out of the insight's referrers, and leaves a card that
+	 * names one out of the cards the insight describes, so no card names one
+	 * here either.
 	 *
 	 * @since 1.194.0
+	 * @since n.e.x.t Matches the hosts as the service does, on the source with its `www.`.
 	 *
-	 * @param string $host The source in lower case, without `www.`.
+	 * @param string $name The source in lower case.
 	 * @return bool True when it is.
 	 */
-	private static function is_hidden_host( $host ) {
-		foreach ( self::HIDDEN_HOST_PATTERNS as $pattern ) {
-			if ( preg_match( $pattern, $host ) ) {
+	private static function is_hidden_host( $name ) {
+		$name = trim( $name, '()' );
+
+		foreach ( array( self::AUDIT_TOOL_NAMES, self::INTERNAL_HOST_PARTS, self::CDN_HOST_PARTS ) as $parts ) {
+			foreach ( $parts as $part ) {
+				if ( false !== strpos( $name, $part ) ) {
+					return true;
+				}
+			}
+		}
+
+		foreach ( self::HOSTING_DOMAINS as $domain ) {
+			if (
+				$name === $domain
+				|| substr( $name, -strlen( ".$domain" ) ) === ".$domain"
+				|| false !== strpos( $name, "-$domain" )
+			) {
 				return true;
 			}
 		}
 
-		return false;
+		foreach ( self::STAGING_LABELS as $label ) {
+			if ( 0 === strpos( $name, "$label." ) || false !== strpos( $name, ".$label." ) ) {
+				return true;
+			}
+		}
+
+		return in_array( $name, self::LOOPBACK_ADDRESSES, true );
 	}
 
 	/**
@@ -284,18 +507,6 @@ final class Source_Classifier {
 		}
 
 		return false;
-	}
-
-	/**
-	 * Replaces the underscores and hyphens of a name with spaces.
-	 *
-	 * @since 1.194.0
-	 *
-	 * @param string $name The name.
-	 * @return string The name, with one space for each run of them, trimmed.
-	 */
-	private static function replace_separators( $name ) {
-		return trim( preg_replace( '/[_-]+/', ' ', $name ) );
 	}
 
 	/**

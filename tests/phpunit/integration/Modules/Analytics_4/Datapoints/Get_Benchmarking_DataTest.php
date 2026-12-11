@@ -846,10 +846,97 @@ class Get_Benchmarking_DataTest extends TestCase {
 			// The longest preset date range, and one day more.
 			'90 days'  => array( '2026-06-18', 90 ),
 			'91 days'  => array( '2026-06-17', 91 ),
-			// The longest period the service writes an insight for, and a
-			// longer one, which the date picker allows.
+			// The longest period the service writes an insight for, and the
+			// longest one the date picker allows to end on `2026-09-15`.
 			'364 days' => array( '2025-09-17', 364 ),
-			'426 days' => array( '2025-07-17', 426 ),
+			'411 days' => array( '2025-08-01', 411 ),
+		);
+	}
+
+	/**
+	 * @dataProvider data_earliest_start_dates
+	 *
+	 * @param string $end_date            The last day of the period.
+	 * @param string $earliest_start_date The earliest first day the period can have.
+	 */
+	public function test_rest_endpoint__refuses_a_startDate_before_the_date_pickers_window( $end_date, $earliest_start_date ) {
+		$builder = $this->enable_datapoint();
+
+		$earliest   = $this->request(
+			array(
+				'startDate' => $earliest_start_date,
+				'endDate'   => $end_date,
+			)
+		);
+		$day_before = $this->request(
+			array(
+				'startDate' => gmdate( 'Y-m-d', strtotime( "$earliest_start_date -1 day" ) ),
+				'endDate'   => $end_date,
+			)
+		);
+
+		$this->assertSame( 200, $earliest->get_status(), "A period from `$earliest_start_date` to `$end_date` should answer 200." );
+		$this->assertSame( 400, $day_before->get_status(), "A period that starts a day before `$earliest_start_date` and ends on `$end_date` should answer 400." );
+		$this->assertSame( 'invalid_param', $day_before->get_data()['code'], 'A period that starts too early should be refused as an invalid parameter.' );
+		$this->assertStringContainsString( $earliest_start_date, $day_before->get_data()['message'], 'The refusal should name the earliest startDate the endDate allows.' );
+		$this->assertSame( array( array( $earliest_start_date, $end_date ) ), $builder->calls, 'Only the period that starts in time should reach the builder.' );
+	}
+
+	public function data_earliest_start_dates() {
+		// The date picker shows the current month and the 13 before it.
+		return array(
+			'endDate in the middle of a month' => array( '2026-09-15', '2025-08-01' ),
+			'endDate on the first of a month'  => array( '2026-03-01', '2025-02-01' ),
+			'endDate on the last of a month'   => array( '2026-01-31', '2024-12-01' ),
+			'endDate on a leap day'            => array( '2024-02-29', '2023-01-01' ),
+		);
+	}
+
+	/**
+	 * @dataProvider data_latest_end_dates
+	 *
+	 * @param string $now             The current time, in UTC.
+	 * @param string $latest_end_date The latest last day the period can have at that time.
+	 */
+	public function test_rest_endpoint__refuses_an_endDate_that_has_not_begun_anywhere( $now, $latest_end_date ) {
+		$builder = $this->enable_datapoint();
+
+		add_filter(
+			'googlesitekit_reference_date',
+			function () use ( $now ) {
+				return $now;
+			}
+		);
+
+		$day_after = gmdate( 'Y-m-d', strtotime( "$latest_end_date +1 day" ) );
+
+		$latest = $this->request(
+			array(
+				'startDate' => self::START_DATE,
+				'endDate'   => $latest_end_date,
+			)
+		);
+		$later  = $this->request(
+			array(
+				'startDate' => self::START_DATE,
+				'endDate'   => $day_after,
+			)
+		);
+
+		$this->assertSame( 200, $latest->get_status(), "At $now UTC, a period that ends on `$latest_end_date` should answer 200." );
+		$this->assertSame( 400, $later->get_status(), "At $now UTC, a period that ends on `$day_after` should answer 400." );
+		$this->assertSame( 'invalid_param', $later->get_data()['code'], 'A period that ends in the future should be refused as an invalid parameter.' );
+		$this->assertStringContainsString( 'future', $later->get_data()['message'], 'The refusal should say that endDate is in the future.' );
+		$this->assertSame( array( array( self::START_DATE, $latest_end_date ) ), $builder->calls, 'Only the period that ends in time should reach the builder.' );
+	}
+
+	public function data_latest_end_dates() {
+		// A day begins first at UTC+14, 14 hours before it does at UTC, so the
+		// next day begins there at 10:00 UTC.
+		return array(
+			'midnight UTC'          => array( '2026-09-15 00:00:00', '2026-09-15' ),
+			'a second before 10:00' => array( '2026-09-15 09:59:59', '2026-09-15' ),
+			'10:00 UTC'             => array( '2026-09-15 10:00:00', '2026-09-16' ),
 		);
 	}
 

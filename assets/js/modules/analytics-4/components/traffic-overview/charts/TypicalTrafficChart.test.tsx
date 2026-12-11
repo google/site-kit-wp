@@ -34,7 +34,7 @@ import {
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import { BenchmarkingDailyTrafficRow } from '@/js/modules/analytics-4/utils/benchmarking/types';
-import { act, render, waitFor, within } from '@tests/js/test-utils';
+import { act, fireEvent, render, waitFor, within } from '@tests/js/test-utils';
 import {
 	createTestRegistry,
 	provideModules,
@@ -1103,6 +1103,228 @@ describe( 'TypicalTrafficChart', () => {
 			} );
 
 			expect( getTooltip( container ) ).toBeNull();
+		} );
+
+		it( "should let the keyboard open a group's tooltip from a button on its dot, and move the focus to its first post", async () => {
+			const { container, getByRole } = render(
+				<TypicalTrafficChart
+					dailyTraffic={ dailyTraffic }
+					publishedPosts={ publishedPosts }
+				/>,
+				{ registry }
+			);
+
+			const { onReady } = await getLastChartProps();
+
+			act( () => onReady( { chartWrapper } ) );
+
+			const dot = getByRole( 'button', {
+				name: '4 posts published from January 15, 2025 to January 16, 2025',
+			} );
+
+			// The button sits on the group's dot, at 150px by 186px.
+			expect( dot ).toHaveStyle( { left: '150px', top: '186px' } );
+
+			act( () => dot.focus() );
+			fireEvent.click( dot );
+
+			expect( getTooltip( container ) ).toHaveStyle( {
+				left: '150px',
+				top: '173px',
+			} );
+			expect(
+				getByRole( 'link', {
+					name: 'Ice cream is good for your health',
+				} )
+			).toHaveFocus();
+		} );
+
+		it( 'should close the tooltip, and give the focus back to the dot, when Escape is pressed in it', async () => {
+			jest.useFakeTimers();
+
+			const { container, getByRole } = render(
+				<TypicalTrafficChart
+					dailyTraffic={ dailyTraffic }
+					publishedPosts={ publishedPosts }
+				/>,
+				{ registry }
+			);
+
+			const { onReady } = await getLastChartProps();
+
+			act( () => onReady( { chartWrapper } ) );
+
+			const dot = getByRole( 'button', {
+				name: '4 posts published from January 15, 2025 to January 16, 2025',
+			} );
+
+			act( () => dot.focus() );
+			fireEvent.click( dot );
+			// The dot lost the focus to the tooltip, which stays open.
+			act( () => {
+				jest.advanceTimersByTime( PUBLISHED_POST_TOOLTIP_HIDE_DELAY );
+			} );
+
+			expect( getTooltip( container ) ).toBeInTheDocument();
+
+			fireEvent.keyDown(
+				getByRole( 'link', {
+					name: 'Ice cream is good for your health',
+				} ),
+				{ key: 'Escape' }
+			);
+
+			expect( getTooltip( container ) ).toBeNull();
+			expect( dot ).toHaveFocus();
+		} );
+
+		it( 'should leave the tooltip the keyboard opened, and the focus in it, as they are while the pointer moves over the chart', async () => {
+			jest.useFakeTimers();
+
+			const { container, getByRole } = render(
+				<TypicalTrafficChart
+					dailyTraffic={ dailyTraffic }
+					publishedPosts={ publishedPosts }
+				/>,
+				{ registry }
+			);
+
+			const { onReady, onMouseOver, onMouseOut } =
+				await getLastChartProps();
+
+			act( () => onReady( { chartWrapper } ) );
+
+			const dot = getByRole( 'button', {
+				name: '4 posts published from January 15, 2025 to January 16, 2025',
+			} );
+
+			act( () => dot.focus() );
+			fireEvent.click( dot );
+
+			const post = getByRole( 'link', {
+				name: 'Ice cream is good for your health',
+			} );
+
+			// The pointer moves onto the group's dot, then onto a day without
+			// a group's dot, then off the chart.
+			act( () =>
+				onMouseOver( { row: 1, column: null }, { chartWrapper } )
+			);
+			act( () =>
+				onMouseOver( { row: 2, column: null }, { chartWrapper } )
+			);
+			act( () =>
+				onMouseOut( { row: 2, column: null }, { chartWrapper } )
+			);
+			act( () => {
+				jest.advanceTimersByTime( PUBLISHED_POST_TOOLTIP_HIDE_DELAY );
+			} );
+
+			expect( getTooltip( container ) ).toBeInTheDocument();
+			expect( post ).toHaveFocus();
+
+			fireEvent.keyDown( post, { key: 'Escape' } );
+
+			expect( getTooltip( container ) ).toBeNull();
+			expect( dot ).toHaveFocus();
+		} );
+
+		it( 'should move the focus on to the next dot when Tab leaves the last post of the tooltip the keyboard opened', async () => {
+			const { getByRole } = render(
+				<TypicalTrafficChart
+					dailyTraffic={ dailyTraffic }
+					publishedPosts={ [
+						{
+							date: '2025-01-14',
+							startDate: '2025-01-14',
+							endDate: '2025-01-14',
+							postCount: 1,
+							posts: [
+								{
+									date: '2025-01-14',
+									title: 'Eat ice cream every day',
+									url: 'http://example.com/eat-ice-cream/',
+								},
+							],
+						},
+						...publishedPosts,
+					] }
+				/>,
+				{ registry }
+			);
+
+			const { onReady } = await getLastChartProps();
+
+			act( () => onReady( { chartWrapper } ) );
+
+			const dot = getByRole( 'button', {
+				name: '1 post published on January 14, 2025',
+			} );
+
+			act( () => dot.focus() );
+			fireEvent.click( dot );
+			fireEvent.keyDown(
+				getByRole( 'link', { name: 'Eat ice cream every day' } ),
+				{ key: 'Tab' }
+			);
+
+			expect(
+				getByRole( 'button', {
+					name: '4 posts published from January 15, 2025 to January 16, 2025',
+				} )
+			).toHaveFocus();
+		} );
+
+		it( 'should point the button on the dot whose tooltip is open at the tooltip, however the tooltip opened', async () => {
+			const { getByRole, queryByRole } = render(
+				<TypicalTrafficChart
+					dailyTraffic={ dailyTraffic }
+					publishedPosts={ publishedPosts }
+				/>,
+				{ registry }
+			);
+
+			const { onReady, onMouseOver } = await getLastChartProps();
+
+			act( () => onReady( { chartWrapper } ) );
+
+			const dot = getByRole( 'button', {
+				name: '4 posts published from January 15, 2025 to January 16, 2025',
+			} );
+
+			expect( dot ).toHaveAttribute( 'aria-haspopup', 'dialog' );
+			expect( dot ).not.toHaveAttribute( 'aria-expanded' );
+			expect( dot ).not.toHaveAttribute( 'aria-controls' );
+
+			act( () => dot.focus() );
+			fireEvent.click( dot );
+
+			const { id } = getByRole( 'dialog' );
+
+			expect( id ).toMatch(
+				/^googlesitekit-traffic-overview__post-tooltip-\d+$/
+			);
+			expect( dot ).toHaveAttribute( 'aria-expanded', 'true' );
+			expect( dot ).toHaveAttribute( 'aria-controls', id );
+
+			fireEvent.keyDown(
+				getByRole( 'link', {
+					name: 'Ice cream is good for your health',
+				} ),
+				{ key: 'Escape' }
+			);
+
+			expect( queryByRole( 'dialog' ) ).not.toBeInTheDocument();
+			expect( dot ).not.toHaveAttribute( 'aria-expanded' );
+			expect( dot ).not.toHaveAttribute( 'aria-controls' );
+
+			// The second row of the chart table is the dot's day.
+			act( () =>
+				onMouseOver( { row: 1, column: null }, { chartWrapper } )
+			);
+
+			expect( dot ).toHaveAttribute( 'aria-expanded', 'true' );
+			expect( dot ).toHaveAttribute( 'aria-controls', id );
 		} );
 
 		it( 'should close the tooltip after a moment when the pointer leaves the chart', async () => {

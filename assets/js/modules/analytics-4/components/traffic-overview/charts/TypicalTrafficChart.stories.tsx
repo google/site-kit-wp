@@ -25,12 +25,12 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
  * Internal dependencies
  */
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
-import { addTypicalTrafficRange } from '@/js/modules/analytics-4/components/traffic-overview/test-utils';
 import {
-	PublishedPostsGroup,
 	getPlaceholderDailyTraffic,
 	getPlaceholderPublishedPosts,
-} from '@/js/modules/analytics-4/components/traffic-overview/utils';
+} from '@/js/modules/analytics-4/components/traffic-overview/__fixtures__';
+import { addTypicalTrafficRange } from '@/js/modules/analytics-4/components/traffic-overview/test-utils';
+import { PublishedPostsGroup } from '@/js/modules/analytics-4/components/traffic-overview/utils';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import { BenchmarkingDailyTrafficRow } from '@/js/modules/analytics-4/utils/benchmarking/types';

@@ -35,6 +35,7 @@ import PublishedPostTooltip, {
 	PUBLISHED_POST_TOOLTIP_HIDE_DELAY,
 	PublishedPostTooltipGroup,
 	PublishedPostTooltipHandle,
+	PublishedPostTooltipProps,
 } from './PublishedPostTooltip';
 
 describe( 'PublishedPostTooltip', () => {
@@ -81,14 +82,17 @@ describe( 'PublishedPostTooltip', () => {
 	 * Renders the tooltip, closed, and returns its handle.
 	 *
 	 * @since 1.194.0
+	 * @since n.e.x.t Accepts the tooltip's props.
 	 *
+	 * @param {Object} [props] The tooltip's props.
 	 * @return {Object} The render result, and the tooltip's handle.
 	 */
-	function renderTooltip() {
+	function renderTooltip( props: PublishedPostTooltipProps = {} ) {
 		const ref = createRef< PublishedPostTooltipHandle >();
-		const result = render( <PublishedPostTooltip ref={ ref } />, {
-			registry,
-		} );
+		const result = render(
+			<PublishedPostTooltip ref={ ref } { ...props } />,
+			{ registry }
+		);
 
 		return { ...result, tooltip: ref };
 	}
@@ -309,5 +313,343 @@ describe( 'PublishedPostTooltip', () => {
 		expect( getTooltip( container ) ).toBeInTheDocument();
 		expect( getByText( 'Eat ice cream every day' ) ).toBeInTheDocument();
 		expect( getByText( 'Jan 16' ) ).toBeInTheDocument();
+	} );
+
+	it( "should tell when it opens over a group's dot, shows another group, and closes", () => {
+		jest.useFakeTimers();
+
+		const onGroupChange = jest.fn();
+		const { tooltip } = renderTooltip( { onGroupChange } );
+		const otherGroup = { ...group, x: 160, y: 60 };
+
+		act( () => tooltip.current?.show( group ) );
+
+		expect( onGroupChange ).toHaveBeenLastCalledWith( group );
+
+		act( () => tooltip.current?.show( otherGroup ) );
+
+		expect( onGroupChange ).toHaveBeenLastCalledWith( otherGroup );
+
+		act( () => tooltip.current?.hide() );
+		act( () => {
+			jest.advanceTimersByTime( PUBLISHED_POST_TOOLTIP_HIDE_DELAY );
+		} );
+
+		expect( onGroupChange ).toHaveBeenLastCalledWith( null );
+	} );
+
+	describe( 'with the keyboard', () => {
+		let dot: HTMLButtonElement;
+		let nextDot: HTMLButtonElement;
+		let elsewhere: HTMLButtonElement;
+
+		beforeEach( () => {
+			// The dot the tooltip opens from, the dot after it, and another
+			// control on the page.
+			dot = document.createElement( 'button' );
+			nextDot = document.createElement( 'button' );
+			elsewhere = document.createElement( 'button' );
+			document.body.append( dot, nextDot, elsewhere );
+		} );
+
+		afterEach( () => {
+			dot.remove();
+			nextDot.remove();
+			elsewhere.remove();
+		} );
+
+		it( 'should move the focus to the first post when it opens from a dot', () => {
+			const { getByRole, tooltip } = renderTooltip();
+
+			act( () => tooltip.current?.show( group, { returnFocusTo: dot } ) );
+
+			expect(
+				getByRole( 'link', {
+					name: 'Ice cream is good for your health',
+				} )
+			).toHaveFocus();
+		} );
+
+		it( 'should move the focus to itself when it opens from a dot and names no post with a link', () => {
+			const { container, tooltip } = renderTooltip();
+
+			act( () =>
+				tooltip.current?.show(
+					{
+						...group,
+						posts: [ { date: '2025-01-15', title: 'A draft' } ],
+					},
+					{ returnFocusTo: dot }
+				)
+			);
+
+			expect( getTooltip( container ) ).toHaveFocus();
+		} );
+
+		it( 'should not move the focus when it opens from the pointer', () => {
+			const { tooltip } = renderTooltip();
+
+			act( () => elsewhere.focus() );
+			act( () => tooltip.current?.show( group ) );
+
+			expect( elsewhere ).toHaveFocus();
+		} );
+
+		it( 'should close, and move the focus back to its dot, when Escape is pressed in it', () => {
+			const { container, getByRole, tooltip } = renderTooltip();
+
+			act( () => tooltip.current?.show( group, { returnFocusTo: dot } ) );
+			fireEvent.keyDown(
+				getByRole( 'link', {
+					name: 'Ice cream is good for your health',
+				} ),
+				{ key: 'Escape' }
+			);
+
+			expect( getTooltip( container ) ).toBeNull();
+			expect( dot ).toHaveFocus();
+		} );
+
+		it( 'should close when Escape is pressed after the pointer opened it, and leave the focus where it is', () => {
+			const { container, tooltip } = renderTooltip();
+
+			act( () => elsewhere.focus() );
+			act( () => tooltip.current?.show( group ) );
+			fireEvent.keyDown( elsewhere, { key: 'Escape' } );
+
+			expect( getTooltip( container ) ).toBeNull();
+			expect( elsewhere ).toHaveFocus();
+		} );
+
+		it( 'should stay open while the focus is in it, and close a moment after the focus leaves it', () => {
+			jest.useFakeTimers();
+
+			const { container, getByRole, tooltip } = renderTooltip();
+
+			// The dot loses the focus to the tooltip's first post.
+			act( () => dot.focus() );
+			act( () => tooltip.current?.show( group, { returnFocusTo: dot } ) );
+			act( () => {
+				jest.advanceTimersByTime( PUBLISHED_POST_TOOLTIP_HIDE_DELAY );
+			} );
+
+			expect( getTooltip( container ) ).toBeInTheDocument();
+			expect(
+				getByRole( 'link', {
+					name: 'Ice cream is good for your health',
+				} )
+			).toHaveFocus();
+
+			act( () => elsewhere.focus() );
+			act( () => {
+				jest.advanceTimersByTime(
+					PUBLISHED_POST_TOOLTIP_HIDE_DELAY - 1
+				);
+			} );
+
+			expect( getTooltip( container ) ).toBeInTheDocument();
+
+			act( () => {
+				jest.advanceTimersByTime( 1 );
+			} );
+
+			expect( getTooltip( container ) ).toBeNull();
+		} );
+
+		it( 'should leave its group and the focus as they are when the pointer shows another group or hides it, after the keyboard opened it', () => {
+			jest.useFakeTimers();
+
+			const { container, getByRole, queryByText, tooltip } =
+				renderTooltip();
+
+			act( () => dot.focus() );
+			act( () => tooltip.current?.show( group, { returnFocusTo: dot } ) );
+
+			const post = getByRole( 'link', {
+				name: 'Ice cream is good for your health',
+			} );
+
+			// The pointer moves onto the dot of another group, then off the
+			// chart.
+			act( () =>
+				tooltip.current?.show( {
+					posts: [
+						{
+							date: '2025-01-16',
+							title: 'Eat ice cream every day',
+						},
+					],
+					postCount: 1,
+					x: 160,
+					y: 60,
+				} )
+			);
+			act( () => tooltip.current?.hide() );
+			act( () => {
+				jest.advanceTimersByTime( PUBLISHED_POST_TOOLTIP_HIDE_DELAY );
+			} );
+
+			expect( getTooltip( container ) ).toBeInTheDocument();
+			expect(
+				queryByText( 'Eat ice cream every day' )
+			).not.toBeInTheDocument();
+			expect( post ).toHaveFocus();
+
+			// Escape still gives the focus back to the dot it opened from.
+			fireEvent.keyDown( post, { key: 'Escape' } );
+
+			expect( getTooltip( container ) ).toBeNull();
+			expect( dot ).toHaveFocus();
+		} );
+
+		it( 'should follow the pointer after the pointer opened it, even when one of its posts has the focus', () => {
+			jest.useFakeTimers();
+
+			const { container, getByRole, tooltip } = renderTooltip();
+
+			// A click that opens a post in another tab gives its link the
+			// focus, and leaves the tooltip open.
+			act( () => tooltip.current?.show( group ) );
+			act( () =>
+				getByRole( 'link', {
+					name: 'Ice cream is good for your health',
+				} ).focus()
+			);
+			act( () =>
+				tooltip.current?.show( {
+					posts: [
+						{
+							date: '2025-01-16',
+							title: 'Eat ice cream every day',
+							url: 'http://example.com/eat-ice-cream/',
+						},
+					],
+					postCount: 1,
+					x: 160,
+					y: 60,
+				} )
+			);
+
+			const post = getByRole( 'link', {
+				name: 'Eat ice cream every day',
+			} );
+
+			act( () => post.focus() );
+			act( () => tooltip.current?.hide() );
+			act( () => {
+				jest.advanceTimersByTime( PUBLISHED_POST_TOOLTIP_HIDE_DELAY );
+			} );
+
+			expect( getTooltip( container ) ).toBeNull();
+		} );
+
+		it( 'should move the focus on to the next dot, and close, when Tab leaves its last post', () => {
+			const getNextDot = jest.fn( () => nextDot );
+			const { container, getAllByRole, tooltip } = renderTooltip( {
+				getNextDot,
+			} );
+
+			act( () =>
+				tooltip.current?.show(
+					{
+						...group,
+						posts: [
+							...group.posts,
+							{
+								date: '2025-01-15',
+								title: 'Eat ice cream every day',
+								url: 'http://example.com/eat-ice-cream/',
+							},
+						],
+						postCount: 2,
+					},
+					{ returnFocusTo: dot }
+				)
+			);
+
+			const [ firstPost, lastPost ] = getAllByRole( 'link' );
+
+			// Tab from a post before the last one is left to the browser.
+			expect( fireEvent.keyDown( firstPost, { key: 'Tab' } ) ).toBe(
+				true
+			);
+
+			act( () => lastPost.focus() );
+
+			expect( fireEvent.keyDown( lastPost, { key: 'Tab' } ) ).toBe(
+				false
+			);
+			expect( getNextDot ).toHaveBeenCalledWith( dot );
+			expect( nextDot ).toHaveFocus();
+			expect( getTooltip( container ) ).toBeNull();
+		} );
+
+		it( 'should leave Tab from its last post to the browser when no dot comes after its own', () => {
+			const { getByRole, tooltip } = renderTooltip( {
+				getNextDot: () => undefined,
+			} );
+
+			act( () => tooltip.current?.show( group, { returnFocusTo: dot } ) );
+
+			expect(
+				fireEvent.keyDown(
+					getByRole( 'link', {
+						name: 'Ice cream is good for your health',
+					} ),
+					{ key: 'Tab' }
+				)
+			).toBe( true );
+		} );
+
+		it( 'should move the focus on to the next dot when Tab leaves it and no post has a link', () => {
+			const { container, tooltip } = renderTooltip( {
+				getNextDot: () => nextDot,
+			} );
+
+			act( () =>
+				tooltip.current?.show(
+					{
+						...group,
+						posts: [ { date: '2025-01-15', title: 'A draft' } ],
+					},
+					{ returnFocusTo: dot }
+				)
+			);
+
+			fireEvent.keyDown( getTooltip( container ) as Element, {
+				key: 'Tab',
+			} );
+
+			expect( nextDot ).toHaveFocus();
+		} );
+
+		it( 'should move the focus back to its dot, and close, when Shift+Tab leaves its first post', () => {
+			const { container, getByRole, tooltip } = renderTooltip( {
+				getNextDot: () => nextDot,
+			} );
+
+			act( () => tooltip.current?.show( group, { returnFocusTo: dot } ) );
+
+			expect(
+				fireEvent.keyDown(
+					getByRole( 'link', {
+						name: 'Ice cream is good for your health',
+					} ),
+					{ key: 'Tab', shiftKey: true }
+				)
+			).toBe( false );
+			expect( dot ).toHaveFocus();
+			expect( getTooltip( container ) ).toBeNull();
+		} );
+
+		it( 'should be a dialog named by its count of posts', () => {
+			const { getByRole, tooltip } = renderTooltip();
+
+			act( () => tooltip.current?.show( group ) );
+
+			expect(
+				getByRole( 'dialog', { name: '1 post' } )
+			).toBeInTheDocument();
+		} );
 	} );
 } );
