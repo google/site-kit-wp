@@ -271,6 +271,10 @@ final class Plugin {
 
 				( new Core\Email_Reporting\Email_Reporting( $this->context, $modules, $data_requests, $golinks, $authentication, $options, $user_options ) )->register();
 
+				if ( Feature_Flags::enabled( 'datePicker' ) ) {
+					( new Core\Date_Picker\Date_Picker( $this->context, $options ) )->register();
+				}
+
 				if ( Feature_Flags::enabled( 'googleTagGateway' ) ) {
 					( new Core\Tags\Google_Tag_Gateway\Google_Tag_Gateway( $this->context, $options ) )->register();
 				}
