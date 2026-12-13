@@ -20,6 +20,7 @@
  * Internal dependencies
  */
 import { Registry } from '@/js/googlesitekit-data';
+import { VIEW_CONTEXT_MODULE_SETUP } from '@/js/googlesitekit/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
@@ -44,8 +45,14 @@ import {
 	providePublications,
 	provideSelectedSurveyQuestions,
 } from '@/js/modules/reader-revenue-manager/utils/test-utils';
-import { mockLocation } from '@tests/js/mock-browser-utils';
+import * as tracking from '@/js/util/tracking';
 import {
+	mockBrowserScrolling,
+	mockIntersectionObserver,
+	mockLocation,
+} from '@tests/js/mock-browser-utils';
+import {
+	act,
 	createTestRegistry,
 	fireEvent,
 	freezeFetch,
@@ -1104,6 +1111,286 @@ describe( 'SetupCTASurvey', () => {
 			expect(
 				getByRole( 'button', { name: /View on your site/i } )
 			).toBeInTheDocument();
+		} );
+	} );
+
+	describe( 'event tracking', () => {
+		const { simulateAllIntersections } = mockIntersectionObserver();
+
+		const eventCategory = `${ VIEW_CONTEXT_MODULE_SETUP }_rrm-express-setup_survey`;
+
+		const settingsEndpoint = new RegExp(
+			'^/google-site-kit/v1/modules/reader-revenue-manager/data/settings'
+		);
+		const publicationEndpoint = new RegExp(
+			'^/google-site-kit/v1/modules/reader-revenue-manager/data/publication(?:\\?|$)'
+		);
+		const ctasEndpoint = new RegExp(
+			'^/google-site-kit/v1/modules/reader-revenue-manager/data/ctas'
+		);
+
+		let mockTrackEvent: jest.SpyInstance;
+
+		beforeEach( () => {
+			mockTrackEvent = jest
+				.spyOn( tracking, 'trackEvent' )
+				.mockImplementation( () => Promise.resolve() );
+		} );
+
+		afterEach( () => {
+			mockTrackEvent.mockRestore();
+		} );
+
+		function getTrackedEvents( action: string ) {
+			return mockTrackEvent.mock.calls.filter(
+				( [ , trackedAction ] ) => trackedAction === action
+			);
+		}
+
+		it( 'should track the start of the setup and of a survey step once it is in view', async () => {
+			global.location.href =
+				'http://example.com/?cta=survey&step=survey-questions';
+
+			connectPublication( registry, completePublication );
+
+			const { getByText, waitForRegistry } = render( <SetupCTASurvey />, {
+				registry,
+				viewContext: VIEW_CONTEXT_MODULE_SETUP,
+			} );
+
+			await waitForRegistry();
+
+			await waitFor( () => {
+				expect(
+					getByText( STEP_CONTENT[ 'survey-questions' ] )
+				).toBeInTheDocument();
+			} );
+
+			expect( mockTrackEvent ).toHaveBeenCalledWith(
+				eventCategory,
+				'start_setup',
+				'connected-publication'
+			);
+			expect( getTrackedEvents( 'start_step' ) ).toHaveLength( 0 );
+
+			act( () => {
+				simulateAllIntersections();
+			} );
+
+			expect( mockTrackEvent ).toHaveBeenCalledWith(
+				eventCategory,
+				'start_step',
+				'survey-questions'
+			);
+			expect( getTrackedEvents( 'start_setup' ) ).toHaveLength( 1 );
+		} );
+
+		it( 'should track the start of the setup when creating the survey dimensions fails', async () => {
+			global.location.href =
+				'http://example.com/?cta=survey&step=connect-publication';
+
+			providePropertyDimensions( [] );
+
+			fetchMock.post( createCustomDimensionEndpoint, {
+				body: {
+					code: 500,
+					message: 'Internal error',
+					data: { status: 500, reason: 'internalError' },
+				},
+				status: 500,
+			} );
+
+			const { getByText } = render( <SetupCTASurvey />, {
+				registry,
+				viewContext: VIEW_CONTEXT_MODULE_SETUP,
+			} );
+
+			await waitFor( () => {
+				expect(
+					getByText( 'We couldn’t set up your survey' )
+				).toBeInTheDocument();
+			} );
+
+			expect( console ).toHaveErrored();
+
+			expect( mockTrackEvent ).toHaveBeenCalledWith(
+				eventCategory,
+				'start_setup',
+				'no-publication'
+			);
+		} );
+
+		it( 'should track the completion of a step', async () => {
+			global.location.href =
+				'http://example.com/?cta=survey&step=connect-publication';
+
+			connectPublication( registry, publications[ 0 ] as Publication );
+
+			const { getByRole, getByText, waitForRegistry } = render(
+				<SetupCTASurvey />,
+				{
+					registry,
+					viewContext: VIEW_CONTEXT_MODULE_SETUP,
+				}
+			);
+
+			await waitForRegistry();
+
+			fireEvent.click(
+				getByRole( 'button', { name: 'Test: complete step' } )
+			);
+
+			await waitFor( () => {
+				expect(
+					getByText( STEP_CONTENT[ 'publication-policies' ] )
+				).toBeInTheDocument();
+			} );
+
+			expect( mockTrackEvent ).toHaveBeenCalledWith(
+				eventCategory,
+				'complete_step',
+				'connect-publication'
+			);
+			expect( getTrackedEvents( 'complete_setup' ) ).toHaveLength( 0 );
+		} );
+
+		describe( 'survey CTA step', () => {
+			// A failed publish scrolls its error notice into view.
+			mockBrowserScrolling();
+
+			beforeEach( () => {
+				global.location.href = `http://example.com/?cta=survey&ctaID=${ CTA_ID }&step=survey-cta`;
+
+				connectPublication( registry, completePublication );
+
+				// Reads the draft the setup is resumed from.
+				fetchMock.getOnce( ctaEndpoint, {
+					body: draftSurveyCTA,
+					status: 200,
+				} );
+			} );
+
+			async function renderSurveyCTAStep() {
+				// The survey CTA type is supported only with its feature flag.
+				const result = render( <SetupCTASurvey />, {
+					registry,
+					viewContext: VIEW_CONTEXT_MODULE_SETUP,
+					features: [ 'rrmSurveyCTA' ],
+				} );
+
+				await waitFor( () => {
+					expect(
+						result.getByText( STEP_CONTENT[ 'survey-cta' ] )
+					).toBeInTheDocument();
+				} );
+
+				return result;
+			}
+
+			it( 'should track the start of the setup with the resume-draft label', async () => {
+				await renderSurveyCTAStep();
+
+				expect( mockTrackEvent ).toHaveBeenCalledWith(
+					eventCategory,
+					'start_setup',
+					'resume-draft'
+				);
+				expect( getTrackedEvents( 'start_setup' ) ).toHaveLength( 1 );
+			} );
+
+			it( 'should track the completion of the step and of the setup once the CTA is published', async () => {
+				fetchMock.post( settingsEndpoint, ( _url, opts ) => ( {
+					body: JSON.parse( opts.body as string ).data,
+					status: 200,
+				} ) );
+				fetchMock.postOnce( ctaEndpoint, {
+					body: { ...draftSurveyCTA, state: 'ACTIVE' },
+					status: 200,
+				} );
+				fetchMock.getOnce( publicationEndpoint, {
+					body: completePublication,
+					status: 200,
+				} );
+				fetchMock.getOnce( ctasEndpoint, {
+					body: [ { ...draftSurveyCTA, state: 'ACTIVE' } ],
+					status: 200,
+				} );
+
+				const { getByRole, getByText, waitForRegistry } =
+					await renderSurveyCTAStep();
+
+				fireEvent.click(
+					getByRole( 'button', { name: 'Publish to your site' } )
+				);
+
+				await waitFor( () => {
+					expect(
+						getByText( STEP_CONTENT[ 'setup-complete' ] )
+					).toBeInTheDocument();
+				} );
+
+				expect( mockTrackEvent ).toHaveBeenCalledWith(
+					eventCategory,
+					'complete_step',
+					'survey-cta'
+				);
+				expect( mockTrackEvent ).toHaveBeenCalledWith(
+					eventCategory,
+					'complete_setup',
+					undefined
+				);
+
+				// Bringing the setup complete step into view does not track the
+				// completion of the setup again.
+				act( () => {
+					simulateAllIntersections();
+				} );
+
+				expect( mockTrackEvent ).toHaveBeenCalledWith(
+					eventCategory,
+					'start_step',
+					'setup-complete'
+				);
+				expect( getTrackedEvents( 'complete_setup' ) ).toHaveLength(
+					1
+				);
+
+				await waitForRegistry();
+			} );
+
+			it( 'should not track the completion of the step or of the setup when publishing fails', async () => {
+				fetchMock.post( settingsEndpoint, ( _url, opts ) => ( {
+					body: JSON.parse( opts.body as string ).data,
+					status: 200,
+				} ) );
+				fetchMock.postOnce( ctaEndpoint, {
+					body: {
+						code: 'internal_server_error',
+						message: 'CTA update failed',
+						data: { status: 500 },
+					},
+					status: 500,
+				} );
+
+				const { getByRole, getByText } = await renderSurveyCTAStep();
+
+				fireEvent.click(
+					getByRole( 'button', { name: 'Publish to your site' } )
+				);
+
+				await waitFor( () => {
+					expect(
+						getByText( /CTA update failed/ )
+					).toBeInTheDocument();
+				} );
+
+				expect( console ).toHaveErrored();
+
+				expect( getTrackedEvents( 'complete_step' ) ).toHaveLength( 0 );
+				expect( getTrackedEvents( 'complete_setup' ) ).toHaveLength(
+					0
+				);
+			} );
 		} );
 	} );
 
