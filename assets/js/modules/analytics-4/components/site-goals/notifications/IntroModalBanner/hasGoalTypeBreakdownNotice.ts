@@ -22,8 +22,8 @@
 import { Select } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import {
-	SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE,
 	SITE_GOALS_BREAKDOWN_NOTICE,
+	SITE_GOALS_BREAKDOWN_STATES,
 } from '@/js/modules/analytics-4/components/site-goals/constants';
 import { GoalType } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
@@ -39,6 +39,7 @@ import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constant
  * @since 1.184.0
  * @since 1.186.0 Required the goal type's widget to render, rather than only its category to be active, so the tour never points at a widget that is absent from the page.
  * @since 1.190.0 Required the goal type's widget to show its own content, since a widget that shows the removal notice holds no breakdown notice.
+ * @since n.e.x.t Followed the goal type's breakdown state, so the notice also shows while the dimension exists and plugin conversion tracking is off.
  *
  * @param select   The registry `select` function.
  * @param goalType The goal type whose widget to check.
@@ -50,14 +51,15 @@ export function hasGoalTypeBreakdownNotice(
 ): boolean {
 	// Each selector returns `undefined` until it resolves, so compare against
 	// the resolved value. An unresolved read counts as no notice, which keeps
-	// the tour from pointing at a missing step target.
+	// the tour from pointing at a missing step target. A breakdown that is not
+	// enabled shows the notice, unless the conversion tracking disabled notice
+	// shows in its place.
 	return (
-		select( MODULES_ANALYTICS_4 ).isSiteGoalsWidgetShowingContent(
-			goalType
-		) === true &&
-		select( MODULES_ANALYTICS_4 ).hasCustomDimensions(
-			SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE[ goalType ]
-		) === false &&
+		select( MODULES_ANALYTICS_4 ).getSiteGoalsBreakdownState( goalType ) ===
+			SITE_GOALS_BREAKDOWN_STATES.NOT_ENABLED &&
+		select(
+			MODULES_ANALYTICS_4
+		).shouldShowSiteGoalsConversionTrackingDisabledNotice() === false &&
 		select( CORE_USER ).isItemDismissed( SITE_GOALS_BREAKDOWN_NOTICE ) ===
 			false
 	);
