@@ -48,7 +48,9 @@ import {
 import { AVAILABILITY_SYNC_CACHE_KEY } from '@/js/modules/analytics-4/components/site-goals/notifications/BreakdownNoticeArea';
 import { SITE_GOALS_INTRO_MODAL_BANNER } from '@/js/modules/analytics-4/components/site-goals/notifications/IntroModalBanner';
 import {
+	buildSiteGoalsBreakdownValuesReportOptions,
 	buildSiteGoalsEventCountReportOptions,
+	seedSiteGoalsBreakdownValuesReport,
 	seedSiteGoalsEventCountReport,
 } from '@/js/modules/analytics-4/components/site-goals/test-utils';
 import { buildKeyActionSessionsReportOptions } from '@/js/modules/analytics-4/components/site-goals/utils/headlineMetrics';
@@ -649,50 +651,22 @@ describe( 'OnlineStorePerformanceWidget', () => {
 		availabilityDate?: number;
 		hasOtherSources?: boolean;
 	} = {} ) {
-		const dimension = 'customEvent:googlesitekit_event_provider';
-		const eventFilter = {
-			eventName: {
-				filterType: 'inListFilter',
-				value: [
-					ENUM_CONVERSION_EVENTS.PURCHASE,
-					ENUM_CONVERSION_EVENTS.ADD_TO_CART,
-				],
-			},
-		};
 		// The tab structure is evaluated over the fixed 90-day discovery window.
 		const referenceDate = registry.select( CORE_USER ).getReferenceDate();
 		const discoveryDates = {
 			startDate: getPreviousDate( referenceDate, 90 ),
 			endDate: referenceDate,
 		};
-		const options = {
-			...discoveryDates,
-			dimensions: [ dimension ],
-			dimensionFilters: {
-				[ dimension ]: {
-					filterType: 'emptyFilter',
-					notExpression: true,
-				},
-				...eventFilter,
-			},
-			metrics: [ { name: 'eventCount' } ],
-			orderby: [ { metric: { metricName: 'eventCount' }, desc: true } ],
-			reportID:
-				'analytics-4_site-goals-breakdown_values_googlesitekit_event_provider',
-		};
-
-		registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetReport(
+		seedSiteGoalsBreakdownValuesReport(
+			registry,
+			GOAL_TYPES.ECOMMERCE,
+			providerValues,
 			{
-				rows: providerValues.map( ( value, index ) => ( {
-					dimensionValues: [ { value } ],
-					metricValues: [ { value: String( 100 - index ) } ],
-				} ) ),
-			},
-			{ options }
+				eventCounts: providerValues.map( ( _value, index ) =>
+					String( 100 - index )
+				),
+			}
 		);
-		registry
-			.dispatch( MODULES_ANALYTICS_4 )
-			.finishResolution( 'getReport', [ options ] );
 
 		// "Other sources" = all primary-event count − the count attributed to a
 		// supported provider. Existence is decided over the discovery window;
@@ -716,7 +690,7 @@ describe( 'OnlineStorePerformanceWidget', () => {
 					...eventNameFilter,
 					...( 'attributed' === kind
 						? {
-								[ dimension ]: {
+								[ PROVIDER_DIMENSION ]: {
 									filterType: 'inListFilter',
 									value: providerValues,
 								},
@@ -2680,32 +2654,14 @@ describe( 'OnlineStorePerformanceWidget', () => {
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.PURCHASE ] );
 		seedReadyReports();
 		// The report the provider tabs come from is still loading.
-		registry.dispatch( MODULES_ANALYTICS_4 ).startResolution( 'getReport', [
-			{
-				startDate: '2020-06-10',
-				endDate: '2020-09-08',
-				dimensions: [ PROVIDER_DIMENSION ],
-				dimensionFilters: {
-					[ PROVIDER_DIMENSION ]: {
-						filterType: 'emptyFilter',
-						notExpression: true,
-					},
-					eventName: {
-						filterType: 'inListFilter',
-						value: [
-							ENUM_CONVERSION_EVENTS.PURCHASE,
-							ENUM_CONVERSION_EVENTS.ADD_TO_CART,
-						],
-					},
-				},
-				metrics: [ { name: 'eventCount' } ],
-				orderby: [
-					{ metric: { metricName: 'eventCount' }, desc: true },
-				],
-				reportID:
-					'analytics-4_site-goals-breakdown_values_googlesitekit_event_provider',
-			},
-		] );
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.startResolution( 'getReport', [
+				buildSiteGoalsBreakdownValuesReportOptions(
+					registry,
+					GOAL_TYPES.ECOMMERCE
+				),
+			] );
 		fetchMock.post(
 			new RegExp(
 				'^/google-site-kit/v1/modules/analytics-4/data/conversion-insights'
