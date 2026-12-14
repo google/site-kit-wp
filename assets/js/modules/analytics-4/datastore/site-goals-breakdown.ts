@@ -814,13 +814,20 @@ const baseSelectors = {
 					eventNames
 				) as string[] | undefined;
 
+				// The values stay `undefined` until the report has loaded, even
+				// while it reloads.
+				if (
+					select( MODULES_ANALYTICS_4 ).isLoadingBreakdownValues(
+						customDimension,
+						eventNames
+					)
+				) {
+					return undefined;
+				}
+
+				// A failed values report means no tabs.
 				if ( values === undefined ) {
-					// A failed values report means no tabs.
-					return select(
-						MODULES_ANALYTICS_4
-					).isLoadingBreakdownValues( customDimension, eventNames )
-						? undefined
-						: [];
+					return [];
 				}
 
 				if ( ! acceptedValues ) {
