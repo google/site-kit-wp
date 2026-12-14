@@ -17,11 +17,6 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
 import { Registry } from 'googlesitekit-data';
@@ -86,7 +81,7 @@ function createInvalidSettings(
 }
 
 describe( 'core/feature-discovery features', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

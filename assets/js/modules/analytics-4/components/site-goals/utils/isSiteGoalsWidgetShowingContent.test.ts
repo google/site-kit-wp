@@ -22,14 +22,9 @@
 import fetchMock from 'fetch-mock';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
-import { Select } from 'googlesitekit-data';
+import { Registry, Select } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import {
 	buildSiteGoalsEventCountReportOptions,
@@ -54,7 +49,7 @@ const siteGoalsSettingsEndpoint = new RegExp(
 );
 
 describe( 'isSiteGoalsWidgetShowingContent', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 	let select: Select;
 
 	beforeEach( () => {
