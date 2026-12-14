@@ -205,18 +205,22 @@ const SetupCTASurvey: FC = () => {
 		},
 	};
 
-	// The setup shows once the flow has a step, which it sets after reading
-	// the CTA to edit, if any. The existing CTA step shows straight away, and
-	// the other steps once the scopes are granted and the survey custom
-	// dimensions exist. An error reading the CTAs or the CTA to edit shows with
-	// an action to read it again.
+	// Only the steps in the sequence need the scopes and the survey custom
+	// dimensions. The existing CTA step shows without them.
+	const isStepReady =
+		! isStepInSequence ||
+		( hasRequiredScopes === true &&
+			customDimensionsState.status === 'ready' );
+
+	// A notice, an error, or the progress bar shows until the CTA to edit, if
+	// any, is read and the step is ready. An error reading the CTAs or the CTA
+	// to edit shows with an action to read it again.
 	if (
 		! isReady ||
 		customDimensionsState.status === 'failed' ||
+		editedCTA === undefined ||
 		currentStep === undefined ||
-		( isStepInSequence &&
-			( hasRequiredScopes !== true ||
-				customDimensionsState.status === 'pending' ) )
+		! isStepReady
 	) {
 		return (
 			<SurveySetupFallback
