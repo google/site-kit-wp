@@ -101,4 +101,26 @@ describe( 'SetupCTAOverlays', () => {
 
 		expect( queryByText( OVERLAY_TEXT ) ).not.toBeInTheDocument();
 	} );
+
+	it( 'renders nothing while a setup modal is queued', async () => {
+		registerOverlayFor( [ VIEW_CONTEXT_ENTITY_DASHBOARD ] );
+		registry
+			.dispatch( CORE_NOTIFICATIONS )
+			.registerNotification( 'test-setup-modal', {
+				Component: TestOverlay,
+				areaSlug: NOTIFICATION_AREAS.OVERLAYS,
+				groupID: NOTIFICATION_GROUPS.SETUP_MODALS,
+				viewContexts: [ VIEW_CONTEXT_ENTITY_DASHBOARD ],
+				isDismissible: false,
+			} );
+
+		const { queryByText, waitForRegistry } = render( <SetupCTAOverlays />, {
+			registry,
+			viewContext: VIEW_CONTEXT_ENTITY_DASHBOARD,
+		} );
+
+		await waitForRegistry();
+
+		expect( queryByText( OVERLAY_TEXT ) ).not.toBeInTheDocument();
+	} );
 } );
