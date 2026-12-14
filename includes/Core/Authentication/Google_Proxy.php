@@ -844,9 +844,10 @@ class Google_Proxy {
 	/**
 	 * Gets the remote notifications for the site from the proxy.
 	 *
-	 * The request is a `GET`, so the site secret stays out of its URL. It
-	 * sends the access token, when there is one, so the service can tell
-	 * which user the notifications are for.
+	 * The service accepts only a `GET` here. `request()` leaves the site
+	 * secret out of a `GET`, so it never appears in the URL. It sends the
+	 * access token, when there is one, so the service can tell which user
+	 * the notifications are for.
 	 *
 	 * @since n.e.x.t
 	 *

@@ -12,6 +12,7 @@ namespace Google\Site_Kit\Tests\Core\Notifications;
 
 use Google\Site_Kit\Context;
 use Google\Site_Kit\Core\Authentication\Authentication;
+use Google\Site_Kit\Core\Authentication\Google_Proxy;
 use Google\Site_Kit\Core\Notifications\Notifications;
 use Google\Site_Kit\Core\REST_API\REST_Routes;
 use Google\Site_Kit\Core\REST_API\REST_Route;
@@ -134,7 +135,7 @@ class NotificationsTest extends TestCase {
 		$this->fake_proxy_site_connection();
 		$this->authentication->get_oauth_client()->set_token( array( 'access_token' => 'valid-auth-token' ) );
 
-		$notification = array(
+		$notification  = array(
 			'id'             => 'test-notification',
 			'title'          => 'Test notification',
 			'content'        => 'Test notification content.',
@@ -146,26 +147,51 @@ class NotificationsTest extends TestCase {
 			'dismissible'    => true,
 			'dismissLabel'   => 'OK, Got it!',
 		);
-		$this->capture_http_requests( 200, array( $notification ) );
+		$http_requests = $this->capture_http_requests( 200, array( $notification ) );
 
 		$response = $this->dispatch_request( 'GET', 'core/site/data/notifications' );
 
 		$this->assertEquals( 200, $response->get_status(), 'The notifications route should succeed.' );
 		$this->assertEquals( array( $notification ), $response->get_data(), 'The notifications route should return each notification of the service in the shape `Notification::prepare_for_js()` gives.' );
+		$this->assertEquals( 'GET', $http_requests[0]['args']['method'], 'The notifications route should send a GET request.' );
+		$this->assertEquals( ( new Google_Proxy( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) ) )->url( Google_Proxy::NOTIFICATIONS_URI ), strtok( $http_requests[0]['url'], '?' ), 'The notifications route should send its request to the notifications endpoint.' );
+	}
+
+	public function test_mark_notification__sends_the_notification_to_the_service() {
+		$this->fake_proxy_site_connection();
+		$http_requests = $this->capture_http_requests( 200, array( 'success' => true ) );
+
+		$response = $this->dispatch_request(
+			'POST',
+			'core/site/data/mark-notification',
+			array(
+				'data' => array(
+					'notificationID'    => 'test-notification',
+					'notificationState' => 'accepted',
+				),
+			)
+		);
+
+		$this->assertEquals( array( 'success' => true ), $response->get_data(), 'The mark route should return the result of the service.' );
+		$this->assertCount( 1, $http_requests, 'The mark route should send one request to the Site Kit service.' );
+		$this->assertEquals( ( new Google_Proxy( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) ) )->url( Google_Proxy::NOTIFICATIONS_MARK_URI ), $http_requests[0]['url'], 'The mark route should send its request to the notifications mark endpoint.' );
+		$this->assertEquals( 'POST', $http_requests[0]['args']['method'], 'The mark route should send a POST request.' );
+		$this->assertEquals( 'test-notification', $http_requests[0]['args']['body']['notification_id'], 'The mark route should send the notification ID.' );
+		$this->assertEquals( 'accepted', $http_requests[0]['args']['body']['notification_state'], 'The mark route should send the notification state.' );
 	}
 
 	/**
 	 * Data provider for failed replies of the Site Kit service, for each route.
 	 *
-	 * @return array Data sets with the route's method, path and body parameters, and the reply's status and body.
+	 * @return array Data sets with the route's method, path and body parameters, the reply's status and body, and the expected status of the route's error.
 	 */
 	public function data_failed_replies() {
 		$data = array();
 
 		foreach ( $this->data_routes() as $route => $args ) {
-			$data[ "$route, 400 reply" ]            = array_merge( $args, array( 400, array( 'error' => 'Bad request.' ) ) );
-			$data[ "$route, 500 reply" ]            = array_merge( $args, array( 500, array() ) );
-			$data[ "$route, 200 reply with error" ] = array_merge( $args, array( 200, array( 'error' => 'Something went wrong.' ) ) );
+			$data[ "$route, 400 reply" ]            = array_merge( $args, array( 400, array( 'error' => 'Bad request.' ), 400 ) );
+			$data[ "$route, 500 reply" ]            = array_merge( $args, array( 500, array(), 500 ) );
+			$data[ "$route, 200 reply with error" ] = array_merge( $args, array( 200, array( 'error' => 'Something went wrong.' ), 500 ) );
 		}
 
 		return $data;
@@ -174,7 +200,7 @@ class NotificationsTest extends TestCase {
 	/**
 	 * @dataProvider data_failed_replies
 	 */
-	public function test_route__returns_an_error_for_a_failed_reply( $method, $path, $body, $reply_status, $reply_body ) {
+	public function test_route__returns_an_error_for_a_failed_reply( $method, $path, $body, $reply_status, $reply_body, $expected_status ) {
 		$this->fake_proxy_site_connection();
 		$this->authentication->get_oauth_client()->set_token( array( 'access_token' => 'valid-auth-token' ) );
 		$this->capture_http_requests( $reply_status, $reply_body );
@@ -182,6 +208,7 @@ class NotificationsTest extends TestCase {
 		$response = $this->dispatch_request( $method, $path, $body );
 
 		$this->assertTrue( $response->is_error(), 'The route should return an error when the Site Kit service fails.' );
+		$this->assertEquals( $expected_status, $response->get_status(), 'The route should return the expected error status.' );
 	}
 
 	public function test_routes__non_proxy_site_sends_no_request() {
@@ -221,32 +248,5 @@ class NotificationsTest extends TestCase {
 		$request->set_body_params( $body );
 
 		return rest_get_server()->dispatch( $request );
-	}
-
-	/**
-	 * Captures the HTTP requests and answers them with the given reply.
-	 *
-	 * @param int   $status Reply status.
-	 * @param array $body   Reply body, encoded as JSON.
-	 * @return \ArrayObject The captured requests, each with its `url` and `args`.
-	 */
-	private function capture_http_requests( $status, array $body ) {
-		$http_requests = new \ArrayObject();
-
-		$this->subscribe_to_wp_http_requests(
-			function ( $url, $args ) use ( $http_requests ) {
-				$http_requests[] = array(
-					'url'  => $url,
-					'args' => $args,
-				);
-			},
-			array(
-				'response' => array( 'code' => $status ),
-				'headers'  => array(),
-				'body'     => wp_json_encode( $body ),
-			)
-		);
-
-		return $http_requests;
 	}
 }

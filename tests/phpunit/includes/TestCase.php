@@ -436,4 +436,37 @@ class TestCase extends WP_UnitTestCase {
 			remove_filter( 'pre_http_request', $capture_callback, 0 );
 		};
 	}
+
+	/**
+	 * Captures the HTTP requests made via WP HTTP and answers them with the given reply.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param int   $status Reply status.
+	 * @param array $body   Reply body, encoded as JSON.
+	 * @return \ArrayObject The captured requests, each with its `url` and `args`.
+	 */
+	protected function capture_http_requests( $status, array $body ) {
+		$http_requests = new \ArrayObject();
+
+		$this->subscribe_to_wp_http_requests(
+			function ( $url, $args ) use ( $http_requests ) {
+				$http_requests[] = array(
+					'url'  => $url,
+					'args' => $args,
+				);
+			},
+			array(
+				'headers'  => array(),
+				'body'     => wp_json_encode( $body ),
+				'response' => array(
+					'code'    => $status,
+					'message' => get_status_header_desc( $status ),
+				),
+				'cookies'  => array(),
+			)
+		);
+
+		return $http_requests;
+	}
 }
