@@ -71,7 +71,7 @@ function buildTotalsRows( current: string[], previous: string[] ) {
 /**
  * Builds the options of the Key action sessions report for the story dates.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {(string|Array)} keyActionEvents   The Key action event, or the lead events.
  * @param {Object}         [breakdownFilter] The tab's filter, empty for no tab.
@@ -91,7 +91,7 @@ export function buildKeyActionSessionsReportOptions(
 /**
  * Adds the site's engagement report, with the fixed site sessions.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} registry Registry to add the report to.
  * @return {void}
@@ -114,7 +114,7 @@ export function provideSiteEngagementReport( registry: WPDataRegistry ) {
 /**
  * Adds the Key action sessions report as a share of the site sessions.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object}         registry          Registry to add the report to.
  * @param {(string|Array)} keyActionEvents   The Key action event, or the lead events.

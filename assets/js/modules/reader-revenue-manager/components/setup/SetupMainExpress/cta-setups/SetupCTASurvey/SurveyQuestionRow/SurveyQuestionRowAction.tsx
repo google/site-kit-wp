@@ -33,7 +33,7 @@ import { __ } from '@wordpress/i18n';
  * Internal dependencies
  */
 import ActionButton, { ActionButtonProps } from '@/js/components/ActionButton';
-import CheckColor from '@/svg/icons/check-color.svg';
+import CheckColor from '@/svg/graphics/check-color.svg';
 import MinusCircle from '@/svg/icons/minus-circle.svg';
 import PlusCircle from '@/svg/icons/plus-circle.svg';
 

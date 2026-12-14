@@ -173,6 +173,7 @@ class Sync_Measurement_Protocol_SecretTest extends TestCase {
 				'propertyID'      => '123456789',
 				'webDataStreamID' => '987654321',
 				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
 			)
 		);
 		$this->analytics->get_settings()->merge( array( 'measurementProtocolSecretID' => '' ) );
@@ -233,6 +234,7 @@ class Sync_Measurement_Protocol_SecretTest extends TestCase {
 				'propertyID'      => '123456789',
 				'webDataStreamID' => '987654321',
 				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
 			)
 		);
 		$this->analytics->get_settings()->merge( array( 'measurementProtocolSecretID' => '' ) );
@@ -452,7 +454,7 @@ class Sync_Measurement_Protocol_SecretTest extends TestCase {
 	/**
 	 * Fakes the Google Analytics Admin API, and records each request with the user ID of the user options when it is sent.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param callable $respond Function that takes the request and returns its response.
 	 */
@@ -471,7 +473,7 @@ class Sync_Measurement_Protocol_SecretTest extends TestCase {
 	/**
 	 * Creates a secret of the connected web data stream, as the Admin API returns it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $secret_id    ID of the secret.
 	 * @param string $display_name Display name of the secret.
@@ -490,7 +492,7 @@ class Sync_Measurement_Protocol_SecretTest extends TestCase {
 	/**
 	 * Creates a response of the list request that lists the given secrets.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param GoogleAnalyticsAdminV1betaMeasurementProtocolSecret[] $secrets Secrets that the response lists.
 	 * @return Response Response of the list request.

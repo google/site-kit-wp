@@ -92,7 +92,7 @@ describe( 'modules/reader-revenue-manager survey question catalog', () => {
 	/**
 	 * Waits for the catalog of the given publication to resolve.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @private
 	 *
 	 * @param {Object} publication                Publication identifiers.

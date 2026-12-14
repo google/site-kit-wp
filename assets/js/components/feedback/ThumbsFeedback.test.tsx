@@ -160,6 +160,41 @@ describe( 'ThumbsFeedback', () => {
 		);
 	} );
 
+	it( 'should send no vote or reason to the feedback endpoint without a namespace and a group, and still pass them to its callbacks', async () => {
+		const onVote = jest.fn();
+		const onSelectFeedback = jest.fn();
+
+		const { getByRole, findByText } = render(
+			<ThumbsFeedback
+				feedbackOptions={ {
+					down: [
+						{
+							id: 'with-value',
+							label: 'With value',
+							value: 'a_reason',
+						},
+					],
+				} }
+				onVote={ onVote }
+				onSelectFeedback={ onSelectFeedback }
+			/>,
+			{ registry }
+		);
+
+		fireEvent.click(
+			getByRole( 'button', { name: 'No, this was not helpful' } )
+		);
+		fireEvent.click( getByRole( 'menuitem', { name: 'With value' } ) );
+
+		expect(
+			await findByText( 'Thanks for the feedback!' )
+		).toBeInTheDocument();
+
+		expect( onVote ).toHaveBeenCalledWith( 'down' );
+		expect( onSelectFeedback ).toHaveBeenCalledWith( 'a_reason', 'down' );
+		expect( fetchMock ).not.toHaveFetched( feedbackEndpoint );
+	} );
+
 	it( 'marks the clicked thumb as active via aria-pressed', async () => {
 		mockSendFeedback();
 

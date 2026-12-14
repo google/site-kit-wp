@@ -20,6 +20,7 @@
  * Internal dependencies
  */
 import { Registry, Select } from '@/js/googlesitekit-data';
+import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
 import {
 	existingCTAStep,
 	publicationPoliciesStep,
@@ -27,6 +28,7 @@ import {
 	setupCompleteStep,
 	termsOfServiceStep,
 } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/common-steps';
+import { EXPRESS_SETUP_STEP_UI_KEY } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/constants';
 import { signupFormStep } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTANewsletterSignup/StepSignupForm';
 import { surveyCTAStep } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/StepSurveyCTA';
 import { surveyQuestionsStep } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/StepSurveyQuestions';
@@ -409,6 +411,56 @@ describe( 'useSetupFlow', () => {
 			const { result } = renderUseSetupFlow();
 
 			expect( result.current.currentStep ).toBe( setupCompleteStep );
+		} );
+	} );
+
+	describe( 'waiting for the step', () => {
+		it( 'should not set or return a step while waitForStep is true', () => {
+			global.location.href = 'http://example.com/';
+
+			provideConnectedPublication( registry, publicationWithoutTerms );
+
+			const { result } = renderHook(
+				() =>
+					useSetupFlow( DEFAULT_FLOW, undefined, {
+						waitForStep: true,
+					} ),
+				{ registry }
+			);
+
+			expect( result.current.currentStep ).toBeUndefined();
+			expect( global.location.href ).not.toContain( 'step=' );
+		} );
+
+		it( 'should open the requested step once waitForStep is false', () => {
+			global.location.href = 'http://example.com/';
+
+			provideConnectedPublication( registry, publicationWithPolicies );
+
+			const { result, rerender } = renderHook(
+				( { waitForStep }: { waitForStep: boolean } ) =>
+					useSetupFlow( DEFAULT_FLOW, undefined, { waitForStep } ),
+				{ registry, initialProps: { waitForStep: true } }
+			);
+
+			expect( result.current.currentStep ).toBeUndefined();
+			expect( global.location.href ).not.toContain( 'step=' );
+
+			// The step another hook sets while the flow waits is the one it opens.
+			actHook( () => {
+				registry
+					.dispatch( CORE_UI )
+					.setValue(
+						EXPRESS_SETUP_STEP_UI_KEY,
+						EXPRESS_SETUP_STEPS.PUBLICATION_POLICIES
+					);
+			} );
+
+			rerender( { waitForStep: false } );
+
+			expect( result.current.currentStep ).toBe(
+				publicationPoliciesStep
+			);
 		} );
 	} );
 

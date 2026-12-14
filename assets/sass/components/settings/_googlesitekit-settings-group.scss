@@ -30,7 +30,7 @@
 			padding: $grid-gap-desktop;
 		}
 
-		.googlesitekit-typography {
+		.googlesitekit-typography:where(:not(.googlesitekit-badge)) {
 			font-size: $fs-title-md;
 			line-height: $lh-title-md;
 			margin: 0;

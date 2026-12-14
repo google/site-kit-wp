@@ -61,7 +61,7 @@ trait Fake_Benchmarking_Reports_Trait {
 	 * from the rows in `$report_rows` for the report's dimensions.
 	 *
 	 * @since 1.191.0
-	 * @since n.e.x.t Keys the rows by every dimension of the report.
+	 * @since 1.194.0 Keys the rows by every dimension of the report.
 	 *
 	 * @param array $report_request The report request, as the batch call sent it.
 	 * @return array The report, in the shape Analytics returns it.

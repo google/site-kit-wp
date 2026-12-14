@@ -95,4 +95,26 @@ describe( 'useCTAID', () => {
 			expect( global.location.href ).not.toContain( 'ctaID' );
 		}
 	);
+
+	it( 'should remove the ctaID from every call to the hook and the query argument when set without a value', () => {
+		global.location.href =
+			'http://example.com/?cta=newsletter-signup&ctaID=a1b2c3';
+
+		const { result } = renderHook( () => useCTAID(), { registry } );
+		const { result: otherResult } = renderHook( () => useCTAID(), {
+			registry,
+		} );
+
+		act( () => {
+			result.current[ 1 ]();
+		} );
+
+		expect( result.current[ 0 ] ).toBeUndefined();
+		expect( otherResult.current[ 0 ] ).toBeUndefined();
+		expect(
+			registry.select( CORE_UI ).getValue( EXPRESS_SETUP_CTA_ID_UI_KEY )
+		).toBeNull();
+		expect( global.location.href ).not.toContain( 'ctaID' );
+		expect( global.location.href ).toContain( 'cta=newsletter-signup' );
+	} );
 } );

@@ -96,7 +96,7 @@ interface KeyActionFeedbackProps {
  * Site Goals selection panel, with a "Help us improve" menu of reasons after
  * each vote.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param props          Component props.
  * @param props.goalType Goal type (`ecommerce` or `lead`).

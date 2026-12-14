@@ -164,7 +164,7 @@ describe( 'LatestPostPerformance', () => {
 			{
 				title: 'Engagement & outcomes',
 				rows: [
-					[ 'Session Duration', '1m 16s' ],
+					[ 'Session duration', '1m 16s' ],
 					[ 'Engaged sessions', '18' ],
 					[ 'Purchases affected by post', '4' ],
 				],
@@ -358,7 +358,7 @@ describe( 'LatestPostPerformance', () => {
 			{
 				title: 'Engagement & outcomes',
 				rows: [
-					[ 'Session Duration', '1m 16s' ],
+					[ 'Session duration', '1m 16s' ],
 					[ 'Engaged sessions', '18' ],
 					[ 'Purchases affected by post', '4' ],
 				],
@@ -409,7 +409,7 @@ describe( 'LatestPostPerformance', () => {
 
 		expect( queryByText( 'Purchases affected by post' ) ).toBeNull();
 		expect( getTiles( container )[ 2 ].rows ).toEqual( [
-			[ 'Session Duration', '1m 16s' ],
+			[ 'Session duration', '1m 16s' ],
 			[ 'Engaged sessions', '18' ],
 		] );
 	} );
@@ -460,7 +460,7 @@ describe( 'LatestPostPerformance', () => {
 		await waitForRegistry();
 
 		expect( getTiles( container )[ 2 ].rows ).toEqual( [
-			[ 'Session Duration', '1m 16s' ],
+			[ 'Session duration', '1m 16s' ],
 			[ 'Engaged sessions', '18' ],
 			[
 				'Purchases affected by post',
@@ -557,7 +557,7 @@ describe( 'LatestPostPerformance', () => {
 			[ 'Top keyword', 'healthy ice cream' ],
 		] );
 		expect( tiles[ 2 ].rows ).toEqual( [
-			[ 'Session Duration', '1m 16s' ],
+			[ 'Session duration', '1m 16s' ],
 			[ 'Engaged sessions', '18' ],
 			[ 'Purchases affected by post', '4' ],
 		] );
@@ -722,7 +722,7 @@ describe( 'LatestPostPerformance', () => {
 			[ 'Top keyword', 'healthy ice cream' ],
 		] );
 		expect( tiles[ 2 ].rows ).toEqual( [
-			[ 'Session Duration', '1m 16s' ],
+			[ 'Session duration', '1m 16s' ],
 			[ 'Engaged sessions', '18' ],
 			[ 'Purchases affected by post', '4' ],
 		] );
@@ -762,7 +762,7 @@ describe( 'LatestPostPerformance', () => {
 			[ 'Top keyword', 'healthy ice cream' ],
 		] );
 		expect( tiles[ 2 ].rows ).toEqual( [
-			[ 'Session Duration', '1m 16s' ],
+			[ 'Session duration', '1m 16s' ],
 			[ 'Engaged sessions', '18' ],
 			[ 'Purchases affected by post', '4' ],
 		] );

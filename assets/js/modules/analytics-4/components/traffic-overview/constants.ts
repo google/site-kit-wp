@@ -19,10 +19,7 @@
 /**
  * Internal dependencies
  */
-import {
-	BenchmarkingInsightPart,
-	BenchmarkingKeyFactorKind,
-} from '@/js/modules/analytics-4/utils/benchmarking/types';
+import { BenchmarkingKeyFactorKind } from '@/js/modules/analytics-4/utils/benchmarking/types';
 import { WEEK_IN_SECONDS } from '@/js/util/dates';
 
 /**
@@ -37,9 +34,14 @@ export const TRAFFIC_OVERVIEW_TAB_ID = 'googlesitekit-traffic-overview-tab';
  */
 export const RECENT_ACTIVITY_TAB_ID = 'googlesitekit-recent-activity-tab';
 
-/** The dismissed item slug of the Analytics setup CTA in the Recent activity tab. */
-export const RECENT_ACTIVITY_ANALYTICS_SETUP_CTA_SLUG =
-	'analytics-setup-cta-recent-activity';
+/**
+ * The dismissed item slug of the warning that the site has too little traffic
+ * for the typical traffic range and the key factors.
+ *
+ * @since 1.194.0
+ */
+export const TYPICAL_TRAFFIC_LOW_TRAFFIC_NOTICE_SLUG =
+	'typical-traffic-low-traffic-notice';
 
 /**
  * The namespace used when sending Recent activity tab feedback to the
@@ -55,7 +57,7 @@ export const FRESH_DATA_FEEDBACK_GROUP_RECENT_ACTIVITY =
  * The namespace used when sending typical traffic feedback to the `core/user`
  * `sendFeedback()` feedback endpoint.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 export const TYPICAL_TRAFFIC_FEEDBACK_NAMESPACE = 'typical_traffic';
 
@@ -65,7 +67,7 @@ export const TYPICAL_TRAFFIC_FEEDBACK_NAMESPACE = 'typical_traffic';
  * has a group, because the map's type asks for a group for every kind the
  * response can carry.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 export const KEY_FACTOR_CARD_FEEDBACK_GROUPS_BY_KIND: Record<
 	BenchmarkingKeyFactorKind,
@@ -83,7 +85,7 @@ export const KEY_FACTOR_CARD_FEEDBACK_GROUPS_BY_KIND: Record<
  * The reasons a user can give after a thumbs down on a key factor card, sent
  * as the `vote_reason` feedback value.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 export const KEY_FACTOR_CARD_DOWNVOTE_REASONS = {
 	NOT_A_DRIVER: 'not_a_driver',
@@ -92,25 +94,11 @@ export const KEY_FACTOR_CARD_DOWNVOTE_REASONS = {
 } as const;
 
 /**
- * The feedback group of the thumbs on each part of the generated traffic
- * insight.
- *
- * @since n.e.x.t
- */
-export const TRAFFIC_INSIGHT_FEEDBACK_GROUPS_BY_PART: Record<
-	BenchmarkingInsightPart,
-	string
-> = {
-	analysis: 'traffic_insight_analysis',
-	driver: 'traffic_insight_driver',
-};
-
-/**
  * The reasons a user can give after a thumbs down on a part of the generated
- * traffic insight, sent as the `vote_reason` feedback value. The Site Kit
- * service's code of a reason is its value in capitals.
+ * traffic insight. The Site Kit service's code of a reason, sent to the
+ * `benchmarking-insight-feedback` datapoint, is its value in capitals.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 export const TRAFFIC_INSIGHT_DOWNVOTE_REASONS = {
 	INACCURATE_DATA: 'inaccurate_data',
@@ -137,7 +125,7 @@ export const TRAFFIC_BREAKDOWN_MAX_ROWS = 5;
  * The most rows a breakdown column shows after "Show more" is clicked,
  * counting the trailing "Others" row.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 export const TRAFFIC_BREAKDOWN_EXPANDED_MAX_ROWS = 9;
 
@@ -145,7 +133,7 @@ export const TRAFFIC_BREAKDOWN_EXPANDED_MAX_ROWS = 9;
  * The most key factor cards the benchmarking response gives, and so the
  * number of placeholder cards the key factors show while they load.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 export const KEY_FACTORS_MAX_CARDS = 3;
 

@@ -208,7 +208,7 @@ exports[`SetupUsingProxyWithSignIn should have only the initial stub segment in 
                     Analytics
                   </span>
                   <span
-                    class="googlesitekit-badge googlesitekit-badge--recommendation googlesitekit-splash__analytics-recommended-badge"
+                    class="googlesitekit-typography googlesitekit-badge googlesitekit-badge--recommendation googlesitekit-splash__analytics-recommended-badge googlesitekit-typography--label googlesitekit-typography--small"
                   >
                     Recommended
                   </span>
@@ -1218,7 +1218,7 @@ exports[`SetupUsingProxyWithSignIn should render the progress indicator 1`] = `
                     Analytics
                   </span>
                   <span
-                    class="googlesitekit-badge googlesitekit-badge--recommendation googlesitekit-splash__analytics-recommended-badge"
+                    class="googlesitekit-typography googlesitekit-badge googlesitekit-badge--recommendation googlesitekit-splash__analytics-recommended-badge googlesitekit-typography--label googlesitekit-typography--small"
                   >
                     Recommended
                   </span>
@@ -1608,7 +1608,7 @@ exports[`SetupUsingProxyWithSignIn should render the setup page correctly 1`] = 
                     Analytics
                   </span>
                   <span
-                    class="googlesitekit-badge googlesitekit-badge--recommendation googlesitekit-splash__analytics-recommended-badge"
+                    class="googlesitekit-typography googlesitekit-badge googlesitekit-badge--recommendation googlesitekit-splash__analytics-recommended-badge googlesitekit-typography--label googlesitekit-typography--small"
                   >
                     Recommended
                   </span>
@@ -1998,7 +1998,7 @@ exports[`SetupUsingProxyWithSignIn should render the setup page with the Analyti
                     Analytics
                   </span>
                   <span
-                    class="googlesitekit-badge googlesitekit-badge--recommendation googlesitekit-splash__analytics-recommended-badge"
+                    class="googlesitekit-typography googlesitekit-badge googlesitekit-badge--recommendation googlesitekit-splash__analytics-recommended-badge googlesitekit-typography--label googlesitekit-typography--small"
                   >
                     Recommended
                   </span>
@@ -2388,7 +2388,7 @@ exports[`SetupUsingProxyWithSignIn should render the setup page, including the A
                     Analytics
                   </span>
                   <span
-                    class="googlesitekit-badge googlesitekit-badge--recommendation googlesitekit-splash__analytics-recommended-badge"
+                    class="googlesitekit-typography googlesitekit-badge googlesitekit-badge--recommendation googlesitekit-splash__analytics-recommended-badge googlesitekit-typography--label googlesitekit-typography--small"
                   >
                     Recommended
                   </span>

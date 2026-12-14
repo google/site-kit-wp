@@ -36,6 +36,17 @@ describe( 'BadgeWithTooltip', () => {
 		);
 	} );
 
+	it( 'renders the label with the small label typography', () => {
+		const { container } = render(
+			<BadgeWithTooltip label="Partial data" />
+		);
+
+		expect( container.firstChild ).toHaveClass(
+			'googlesitekit-typography--label',
+			'googlesitekit-typography--small'
+		);
+	} );
+
 	it( 'falls back to the warning variant when no variant is given', () => {
 		const { container } = render(
 			<BadgeWithTooltip label="Partial data" />

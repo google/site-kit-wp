@@ -21,7 +21,11 @@
 	.googlesitekit-site-goals-insight:not(:empty) {
 		// The live region stays on the page while it is empty, so only its
 		// content makes room above the Key action section.
-		margin-bottom: 34px;
+		margin-bottom: 14px;
+
+		@media (min-width: $bp-tablet) {
+			margin-bottom: 34px;
+		}
 	}
 
 	.googlesitekit-site-goals-insight-notice {

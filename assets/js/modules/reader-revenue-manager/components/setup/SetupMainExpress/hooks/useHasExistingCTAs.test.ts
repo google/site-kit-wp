@@ -107,6 +107,18 @@ describe( 'useHasExistingCTAs', () => {
 		expect( result.current ).toBe( false );
 	} );
 
+	it( 'returns true when the publication has a survey CTA', () => {
+		receiveCTAs( [ { ...newsletterCTA, type: CTA_TYPES.SURVEY } ] );
+
+		const { result } = renderHook(
+			() =>
+				useHasExistingCTAs( PUBLICATION_ID, EXPRESS_SETUP_CTAS.SURVEY ),
+			{ registry }
+		);
+
+		expect( result.current ).toBe( true );
+	} );
+
 	it( 'returns the result on the first render when the CTAs are already loaded', () => {
 		receiveCTAs( [ newsletterCTA ] );
 

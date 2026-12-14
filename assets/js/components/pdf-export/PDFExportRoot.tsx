@@ -25,7 +25,7 @@ import { FC } from 'react';
 /**
  * WordPress dependencies
  */
-import { Fragment, Suspense, lazy, useCallback } from '@wordpress/element';
+import { Fragment, useCallback, useEffect, useState } from '@wordpress/element';
 
 /**
  * Internal dependencies
@@ -34,16 +34,9 @@ import { Select, useDispatch, useSelect } from 'googlesitekit-data';
 import { PDF_DOWNLOAD_PANEL_OPENED_KEY } from '@/js/components/pdf-export/constants';
 import { CORE_PDF } from '@/js/googlesitekit/datastore/pdf/constants';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
+import { PDFExportOrchestratorProps } from './PDFExportOrchestrator';
 import PDFExportSurveyTriggers from './PDFExportSurveyTriggers';
 import PDFReportSnackbarHost from './PDFReportSnackbarHost';
-
-const PDFExportOrchestrator = lazy(
-	() =>
-		import(
-			/* webpackChunkName: "googlesitekit-vendor-lazy-pdf" */
-			'./PDFExportOrchestrator'
-		)
-);
 
 const PDFExportRoot: FC = () => {
 	const isExporting = useSelect(
@@ -51,8 +44,50 @@ const PDFExportRoot: FC = () => {
 		[]
 	);
 
-	const { finishExporting } = useDispatch( CORE_PDF );
+	const { setStatus, finishExporting } = useDispatch( CORE_PDF );
 	const { setValue } = useDispatch( CORE_UI );
+
+	const [ PDFExportOrchestrator, setPDFExportOrchestrator ] =
+		useState< FC< PDFExportOrchestratorProps > | null >( null );
+
+	// `lazy()` would throw a failed load's error while rendering, so the root
+	// `ErrorHandler` would replace the page. `lazy()` also keeps that error
+	// for every later export.
+	useEffect( () => {
+		if ( ! isExporting ) {
+			return undefined;
+		}
+
+		let ignore = false;
+
+		async function loadPDFExportOrchestrator() {
+			try {
+				const orchestratorModule = await import(
+					/* webpackChunkName: "googlesitekit-vendor-lazy-pdf" */
+					'./PDFExportOrchestrator'
+				);
+
+				if ( ! ignore ) {
+					// React calls a function passed to a state setter, so an arrow
+					// function returns the component.
+					setPDFExportOrchestrator(
+						() => orchestratorModule.default
+					);
+				}
+			} catch {
+				if ( ! ignore ) {
+					setStatus( 'error' );
+					finishExporting();
+				}
+			}
+		}
+
+		loadPDFExportOrchestrator();
+
+		return () => {
+			ignore = true;
+		};
+	}, [ isExporting, setStatus, finishExporting ] );
 
 	// Re-opens the side sheet panel (the same panel toggled by the dashboard
 	// header's download icon button) so the user can retry the export with
@@ -65,10 +100,8 @@ const PDFExportRoot: FC = () => {
 		<Fragment>
 			<PDFReportSnackbarHost onRetry={ openPanel } />
 			<PDFExportSurveyTriggers />
-			{ isExporting && (
-				<Suspense fallback={ null }>
-					<PDFExportOrchestrator onComplete={ finishExporting } />
-				</Suspense>
+			{ isExporting && PDFExportOrchestrator && (
+				<PDFExportOrchestrator onComplete={ finishExporting } />
 			) }
 		</Fragment>
 	);

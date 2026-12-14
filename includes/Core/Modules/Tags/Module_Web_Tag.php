@@ -128,4 +128,38 @@ abstract class Module_Web_Tag extends Module_Tag implements Blockable_Tag_Interf
 		 */
 		do_action( "googlesitekit_{$this->module_slug}_init_tag", $this->tag_id );
 	}
+
+	/**
+	 * Adds HTML attributes to the opening tag of each script element with a source in the given HTML.
+	 *
+	 * The text of an inline script, such as a post's product ID, never gets them.
+	 *
+	 * @since 1.122.0
+	 * @since 1.158.0 Remove src from signature & replacement.
+	 * @since n.e.x.t Moved from `Analytics_4\Web_Tag::add_legacy_block_on_consent_attributes()`, and skips the text of each inline script.
+	 *
+	 * @param string $tag        The HTML of the script tags.
+	 * @param string $attributes The attributes to add, each after a space.
+	 * @return string The HTML with the attributes on each script tag with a source.
+	 */
+	protected function add_attributes_to_script_with_src( $tag, $attributes ) {
+		// Each part has one script element at most, so its first `<script` is that element's opening tag.
+		$parts = preg_split( '/(?<=<\/script>)/i', $tag );
+
+		foreach ( $parts as $index => $part ) {
+			$start = stripos( $part, '<script' );
+
+			if ( false === $start ) {
+				continue;
+			}
+
+			$parts[ $index ] = substr( $part, 0, $start ) . preg_replace(
+				'/^(<script)\b([^>]*?\ssrc\s*=)/i',
+				'$1' . $attributes . '$2',
+				substr( $part, $start )
+			);
+		}
+
+		return implode( '', $parts );
+	}
 }

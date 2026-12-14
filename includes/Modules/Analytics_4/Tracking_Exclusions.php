@@ -13,7 +13,7 @@ namespace Google\Site_Kit\Modules\Analytics_4;
 /**
  * Class that checks whether the `trackingDisabled` setting turns Analytics tracking off for the current request.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @access private
  * @ignore
  */
@@ -22,7 +22,7 @@ class Tracking_Exclusions {
 	/**
 	 * Analytics 4 settings instance.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var Settings
 	 */
 	private $settings;
@@ -30,7 +30,7 @@ class Tracking_Exclusions {
 	/**
 	 * Constructor.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param Settings $settings Analytics 4 settings instance.
 	 */
@@ -43,7 +43,7 @@ class Tracking_Exclusions {
 	 *
 	 * @since 1.1.0
 	 * @since 1.121.0 Migrated here from the Analytics (UA) class.
-	 * @since n.e.x.t Moved from Analytics_4::is_tracking_disabled().
+	 * @since 1.194.0 Moved from Analytics_4::is_tracking_disabled().
 	 *
 	 * @return bool True if tracking is off for the current request, otherwise false.
 	 */
@@ -74,7 +74,7 @@ class Tracking_Exclusions {
 		 * first event if that comes earlier, and sends no server-side event in that request when that value is true.
 		 *
 		 * @since 1.1.0
-		 * @since n.e.x.t Also refuses server-side events.
+		 * @since 1.194.0 Also refuses server-side events.
 		 *
 		 * @param bool $disabled Whether tracking is off.
 		 */

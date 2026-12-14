@@ -53,7 +53,7 @@ export interface TrafficInsightResetNoticeProps {
  * A reset disconnects every user, so only a user who can set up Site Kit sees
  * the notice. Any other user sees the panel without the insights.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object}  props              The component's props.
  * @param {boolean} props.siteNotFound Whether the service has no record of the site.

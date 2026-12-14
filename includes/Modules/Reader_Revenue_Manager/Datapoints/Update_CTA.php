@@ -21,7 +21,7 @@ use Google\Site_Kit_Dependencies\Google\Service\WebContentPublisher\Cta;
 /**
  * Class for the CTA update datapoint.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @access private
  * @ignore
  */
@@ -35,7 +35,7 @@ class Update_CTA extends Datapoint implements Executable_Datapoint {
 	 * Only the fields present in the data are written; every other field of
 	 * the CTA is left unchanged.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param Data_Request $data_request Data request object.
 	 * @return mixed Request object.
@@ -122,7 +122,7 @@ class Update_CTA extends Datapoint implements Executable_Datapoint {
 	/**
 	 * Parses a response.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param mixed        $response Updated CTA resource.
 	 * @param Data_Request $data     Data request object.

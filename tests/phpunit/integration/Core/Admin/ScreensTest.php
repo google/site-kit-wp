@@ -364,7 +364,7 @@ class ScreensTest extends TestCase {
 	/**
 	 * Helper to load a screen (simulate load- hook) capturing redirect.
 	 *
-	 * @since n.e.x.t Takes the slug of the screen to load.
+	 * @since 1.194.0 Takes the slug of the screen to load.
 	 *
 	 * @param string $screen_slug Slug of the screen to load, e.g. `googlesitekit-dashboard`.
 	 * @return \Google\Site_Kit\Tests\Exception\RedirectException|null
@@ -391,7 +391,7 @@ class ScreensTest extends TestCase {
 	/**
 	 * Builds the screens with the authentication of the current user, who signed in with a refresh token.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return Authentication Authentication of the current user.
 	 */

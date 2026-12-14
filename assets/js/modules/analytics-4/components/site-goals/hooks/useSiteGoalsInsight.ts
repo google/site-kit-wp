@@ -31,6 +31,21 @@ import { ConversionInsight } from '@/js/modules/analytics-4/datastore/types';
 import { getPreviousDate } from '@/js/util';
 
 /**
+ * Gets the last day the Site Goals insight covers: the day before the reference date.
+ *
+ * @since n.e.x.t
+ *
+ * @return {string} The date, as `YYYY-MM-DD`.
+ */
+export function useSiteGoalsInsightEndDate(): string {
+	return useSelect(
+		( select: Select ) =>
+			getPreviousDate( select( CORE_USER ).getReferenceDate(), 1 ),
+		[]
+	);
+}
+
+/**
  * Gets the generated insight of a Site Goals widget, or of its open tab.
  *
  * The insight is only requested for the "Last 28 days" preset, and covers
@@ -42,7 +57,7 @@ import { getPreviousDate } from '@/js/util';
  * data is being gathered, and stays `undefined` for good on a property that
  * doesn't have the breakdown dimension.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string}             goalType The goal type of the widget: `lead` or `ecommerce`.
  * @param {(string|undefined)} tabID    The open tab, an empty string for a widget without tabs, or `undefined` while it is not known yet whether the widget has tabs.
@@ -61,11 +76,7 @@ export function useSiteGoalsInsight(
 		[]
 	);
 
-	const endDate = useSelect(
-		( select: Select ) =>
-			getPreviousDate( select( CORE_USER ).getReferenceDate(), 1 ),
-		[]
-	);
+	const endDate = useSiteGoalsInsightEndDate();
 
 	const isOtherSourcesTab =
 		tabID === SITE_GOALS_BREAKDOWN_OTHER_SOURCES_TAB_ID;

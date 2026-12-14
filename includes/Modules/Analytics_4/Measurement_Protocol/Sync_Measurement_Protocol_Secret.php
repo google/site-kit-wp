@@ -18,7 +18,7 @@ use Google\Site_Kit\Modules\Analytics_4;
 /**
  * Class that checks the Measurement Protocol secret once a day, as the Analytics module owner.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @access private
  * @ignore
  */
@@ -27,14 +27,14 @@ class Sync_Measurement_Protocol_Secret {
 	/**
 	 * Cron action of the daily check.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const CRON_ACTION = 'googlesitekit_cron_sync_measurement_protocol_secret';
 
 	/**
 	 * Analytics_4 instance.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var Analytics_4
 	 */
 	private $analytics_4;
@@ -42,7 +42,7 @@ class Sync_Measurement_Protocol_Secret {
 	/**
 	 * User_Options instance.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var User_Options
 	 */
 	private $user_options;
@@ -50,7 +50,7 @@ class Sync_Measurement_Protocol_Secret {
 	/**
 	 * Conversion_Tracking_Settings instance.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var Conversion_Tracking_Settings
 	 */
 	private $conversion_tracking_settings;
@@ -58,7 +58,7 @@ class Sync_Measurement_Protocol_Secret {
 	/**
 	 * Measurement_Protocol_Secret instance.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var Measurement_Protocol_Secret
 	 */
 	private $measurement_protocol_secret;
@@ -66,7 +66,7 @@ class Sync_Measurement_Protocol_Secret {
 	/**
 	 * Constructor.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param Analytics_4                  $analytics_4                  Analytics 4 instance.
 	 * @param User_Options                 $user_options                 User_Options instance.
@@ -88,7 +88,7 @@ class Sync_Measurement_Protocol_Secret {
 	/**
 	 * Registers functionality through WordPress hooks.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	public function register() {
 		add_action(
@@ -102,7 +102,7 @@ class Sync_Measurement_Protocol_Secret {
 	/**
 	 * Schedules the daily check from now, when it can run and no run is scheduled.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	public function maybe_schedule() {
 		if ( $this->can_sync() && ! wp_next_scheduled( self::CRON_ACTION ) ) {
@@ -113,7 +113,7 @@ class Sync_Measurement_Protocol_Secret {
 	/**
 	 * Clears the scheduled check, and schedules the daily check from now when the check can run.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	public function reschedule() {
 		wp_clear_scheduled_hook( self::CRON_ACTION );
@@ -123,7 +123,7 @@ class Sync_Measurement_Protocol_Secret {
 	/**
 	 * Checks whether Analytics is connected and conversion tracking is on.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return bool True if the check can run, otherwise false.
 	 */
@@ -135,7 +135,7 @@ class Sync_Measurement_Protocol_Secret {
 	 * Cron callback that stops the daily check when it can't run. Otherwise it checks the stored secret as the Analytics module owner,
 	 * or reuses the "Site Kit by Google" secret when none is stored.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	protected function synchronize() {
 		if ( ! $this->can_sync() ) {

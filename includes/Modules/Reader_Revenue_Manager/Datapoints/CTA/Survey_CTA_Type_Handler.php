@@ -46,7 +46,7 @@ class Survey_CTA_Type_Handler implements CTA_Type_Handler_Interface {
 	/**
 	 * Gets the CTA field that holds the survey configuration.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return string CTA configuration field name.
 	 */

@@ -101,5 +101,6 @@ function validateNewsletterConfig( config: unknown ): void {
 
 export default {
 	type: CTA_TYPES.NEWSLETTER_SIGNUP,
+	editPathSegment: 'newsletter',
 	validateConfig: validateNewsletterConfig,
 } as CallToActionTypeHandler< typeof CTA_TYPES.NEWSLETTER_SIGNUP >;

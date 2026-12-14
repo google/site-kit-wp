@@ -35,7 +35,7 @@ import { MODULES_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-mana
  * state saved earlier in the flow can be out of date, and the saved
  * `configuredCTAs` can be missing the CTA or hold its old details.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @return {Function} Callback that resolves once the settings are saved.
  */

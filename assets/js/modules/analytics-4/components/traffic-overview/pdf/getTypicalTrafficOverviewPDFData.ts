@@ -34,7 +34,6 @@ import { PDF_COLORS } from '@/js/components/pdf-export/pdf-theme';
 import renderGoogleChartToDataURI, {
 	getVisualization,
 } from '@/js/components/pdf-export/render-google-chart-to-data-uri';
-import { isFeatureEnabled } from '@/js/features';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { TYPICAL_TRAFFIC_BREAKDOWN_COLUMNS } from '@/js/modules/analytics-4/components/traffic-overview/breakdown/typicalColumns';
@@ -143,7 +142,7 @@ interface LineChartParts {
 /**
  * Turns the daily traffic into the line chart's points.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Array<Object>} dailyTraffic The visits on each day, oldest first.
  * @return {Array<Object>} Points of `{ date, value, typicalRange }`, in the same order.
@@ -170,7 +169,7 @@ function getLineChartPoints(
  * which `getTypicalTrafficChartData()` builds, and the two interval columns of the
  * typical traffic range when the chart draws the band.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Array<Object>} points          Parsed chart points.
  * @param {Object}        options         The chart's parts.
@@ -216,7 +215,7 @@ function buildLineChartDataTable(
 /**
  * Builds Google Charts options matching the Traffic Overview card's line chart.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Array<Object>} points          Parsed chart points.
  * @param {Object}        options         The chart's parts.
@@ -316,7 +315,7 @@ function getLineChartOptions(
  * generation, so the PDF prints the insight only once its request has
  * finished.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} registry  WordPress data registry.
  * @param {string} startDate The first day of the date range.
@@ -332,7 +331,6 @@ function getLoadedInsight(
 		registry.select( MODULES_ANALYTICS_4 );
 
 	if (
-		! isFeatureEnabled( 'trafficInsights' ) ||
 		! hasFinishedResolution( 'getBenchmarkingInsight', [
 			startDate,
 			endDate,
@@ -354,7 +352,7 @@ function getLoadedInsight(
  * The check reads the property's state only once the dashboard has resolved
  * it, so the export sends no request for it.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} registry             WordPress data registry.
  * @param {Object} benchmarkingResponse The benchmarking response for the date range.
@@ -392,7 +390,6 @@ function getTypicalTraffic(
 		referenceSiteURL:
 			registry.select( CORE_SITE ).getReferenceSiteURL() || undefined,
 		daysInRange: getDayCount( startDate, endDate ),
-		insightsEnabled: isFeatureEnabled( 'trafficInsights' ),
 	} );
 }
 
@@ -415,7 +412,7 @@ function getTypicalTraffic(
  * A report that fails reads as a report without rows, so the rest of the
  * section still prints.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object}      params          Loader parameters.
  * @param {Object}      params.registry WordPress data registry.

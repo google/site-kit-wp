@@ -104,7 +104,7 @@ function getSinglePrimaryCounts( eventsReport: Report ) {
  * one counts as the current period.
  *
  * @since 1.187.0
- * @since n.e.x.t Renamed from `getTotalsPair` and moved from `shapeSiteGoalsPDFData`.
+ * @since 1.194.0 Renamed from `getTotalsPair` and moved from `shapeSiteGoalsPDFData`.
  *
  * @param {Report} report Report whose totals hold one entry per dateRange.
  * @return {{current: (ReportRow|undefined), previous: (ReportRow|undefined)}} Current and previous totals rows.
@@ -126,7 +126,7 @@ export function getTotalsRows( report: Report | undefined ): {
 /**
  * Returns the current and previous values of a metric from a report's totals.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Report} report      Report whose totals hold one entry per dateRange.
  * @param {number} metricIndex Index of the metric value to read.
@@ -153,7 +153,7 @@ function getTotalsMetric( report: Report, metricIndex: number ) {
  * needs the sessions that hold a Key action event.
  *
  * @since 1.179.0
- * @since n.e.x.t Removed the rates, now returned by `getKeyActionRates()`.
+ * @since 1.194.0 Removed the rates, now returned by `getKeyActionRates()`.
  *
  * @param {Report}  eventsReport        Report containing event rows (rows keyed by eventName + dateRange).
  * @param {Report}  engagementReport    Report containing engagement totals (engagementRate + sessions).
@@ -195,7 +195,7 @@ export function processReports(
  * A session counts once in the Key action sessions report, however many Key
  * action events it holds, so the rate never goes above 100%.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Report} keyActionSessionsReport Report containing the `sessions` that hold a Key action event.
  * @param {Report} engagementReport        Unfiltered report containing engagement totals (engagementRate + sessions).
@@ -229,7 +229,7 @@ export function getKeyActionRates(
 /**
  * Returns the report options a widget waits on, leaving out the reports it does not request.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {...(ReportOptions|null)} reportOptions Options of each report, or `null` when the widget does not request it.
  * @return {ReportOptions[]} Options of the reports the widget requests.

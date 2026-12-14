@@ -33,7 +33,10 @@ import {
 	EXPRESS_SETUP_CTA_FORMS,
 	MODULES_READER_REVENUE_MANAGER,
 } from '@/js/modules/reader-revenue-manager/datastore/constants';
-import { CTA_TYPES } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
+import {
+	CTA_STATES,
+	CTA_TYPES,
+} from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 import { Publication } from '@/js/modules/reader-revenue-manager/datastore/publications';
 import {
 	providePublication,
@@ -202,11 +205,13 @@ describe( 'SetupCTANewsletterSignup', () => {
 	const preExistingCTA = {
 		name: `organizations/${ readyOrganizationID }/publications/${ readyPublicationID }/ctas/1`,
 		type: CTA_TYPES.NEWSLETTER_SIGNUP,
+		state: CTA_STATES.ACTIVE,
 	};
 
 	const newsletterCTA = {
 		name: `organizations/${ readyOrganizationID }/publications/${ readyPublicationID }/ctas/5`,
 		type: CTA_TYPES.NEWSLETTER_SIGNUP,
+		state: CTA_STATES.ACTIVE,
 	};
 
 	/**
@@ -222,7 +227,11 @@ describe( 'SetupCTANewsletterSignup', () => {
 	 * @return {Object} The module settings received by the registry.
 	 */
 	function setupRegistryWithReadyPublication( {
-		ctas = [ newsletterCTA ] as { name: string; type: string }[],
+		ctas = [ newsletterCTA ] as {
+			name: string;
+			type: string;
+			state?: string;
+		}[],
 		snippetMode = 'sitewide',
 		postTypes = [] as string[],
 	} = {} ) {
@@ -848,8 +857,9 @@ describe( 'SetupCTANewsletterSignup', () => {
 	} );
 
 	describe( 'setup complete step', () => {
+		// The newsletter CTA created in this setup is identified by `ctaID`.
 		const setupCompleteURL =
-			'http://example.com/?cta=newsletter-signup&step=setup-complete';
+			'http://example.com/?cta=newsletter-signup&step=setup-complete&ctaID=5';
 
 		const searchEndpoint = new RegExp( '^/wp/v2/search' );
 
@@ -1034,13 +1044,9 @@ describe( 'SetupCTANewsletterSignup', () => {
 
 					await waitForRegistry();
 
-					expect( mockTrackEvent ).toHaveBeenCalledWith(
-						eventCategory,
-						'start_setup',
-						undefined
-					);
-
-					expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+					// The setup's start is not tracked when it opens on the
+					// setup complete step.
+					expect( mockTrackEvent ).not.toHaveBeenCalled();
 					expect( global.open ).not.toHaveBeenCalled();
 
 					const isViewOnSite =
@@ -1052,11 +1058,20 @@ describe( 'SetupCTANewsletterSignup', () => {
 						() => new Promise( () => {} )
 					);
 
-					fireEvent.click(
-						getAllByRole( isViewOnSite ? 'button' : 'link', {
-							name,
-						} )[ 0 ]
-					);
+					const control = getAllByRole(
+						isViewOnSite ? 'button' : 'link',
+						{ name }
+					)[ 0 ];
+
+					// jsdom can't navigate, so keep a link click from trying to,
+					// as the "Site Kit settings" link opens in the same tab.
+					control.addEventListener( 'click', ( event ) => {
+						if ( ! isViewOnSite ) {
+							event.preventDefault();
+						}
+					} );
+
+					fireEvent.click( control );
 
 					expect( mockTrackEvent ).toHaveBeenCalledWith(
 						eventCategory,
@@ -1064,7 +1079,7 @@ describe( 'SetupCTANewsletterSignup', () => {
 						'setup-complete'
 					);
 
-					expect( mockTrackEvent ).toHaveBeenCalledTimes( 2 );
+					expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
 
 					if ( isViewOnSite ) {
 						expect( global.open ).toHaveBeenCalledTimes( 1 );
@@ -1459,7 +1474,14 @@ describe( 'SetupCTANewsletterSignup', () => {
 			await waitFor( () => {
 				expect( getSavedExpressSetupEntries() ).toEqual( [
 					savedTimestamp,
-					{ 'newsletter-signup:new': null },
+					{
+						'newsletter-signup:new': null,
+						'newsletter-signup:5': expect.any( Number ),
+					},
+					{
+						'newsletter-signup:new': null,
+						'newsletter-signup:5': null,
+					},
 				] );
 			} );
 		} );
@@ -1522,7 +1544,7 @@ describe( 'SetupCTANewsletterSignup', () => {
 			mockTrackEvent.mockRestore();
 		} );
 
-		it( 'should track the start of the setup', async () => {
+		it( 'should track the start of the setup with the no-publication label', async () => {
 			global.location.href =
 				'http://example.com/?cta=newsletter-signup&step=terms-of-service';
 
@@ -1536,8 +1558,168 @@ describe( 'SetupCTANewsletterSignup', () => {
 			expect( mockTrackEvent ).toHaveBeenCalledWith(
 				eventCategory,
 				'start_setup',
+				'no-publication'
+			);
+			expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+		} );
+
+		it( 'should track the start of the setup with the connected-publication label', async () => {
+			global.location.href =
+				'http://example.com/?cta=newsletter-signup&step=terms-of-service';
+
+			connectPublication( registry, publicationWithoutTerms );
+
+			const { waitForRegistry } = render( <SetupCTANewsletterSignup />, {
+				registry,
+				viewContext: VIEW_CONTEXT_MODULE_SETUP,
+			} );
+
+			await waitForRegistry();
+
+			expect( mockTrackEvent ).toHaveBeenCalledWith(
+				eventCategory,
+				'start_setup',
+				'connected-publication'
+			);
+			expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+		} );
+
+		it( 'should track the start of the setup with the resume-draft label', async () => {
+			global.location.href =
+				'http://example.com/?cta=newsletter-signup&step=terms-of-service&ctaID=5';
+
+			connectPublication( registry, publicationWithoutTerms );
+
+			const { waitForRegistry } = render( <SetupCTANewsletterSignup />, {
+				registry,
+				viewContext: VIEW_CONTEXT_MODULE_SETUP,
+			} );
+
+			await waitForRegistry();
+
+			expect( mockTrackEvent ).toHaveBeenCalledWith(
+				eventCategory,
+				'start_setup',
+				'resume-draft'
+			);
+			expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+		} );
+
+		it( 'should not track the start of the setup while a required scope is missing', async () => {
+			global.location.href =
+				'http://example.com/?cta=newsletter-signup&step=terms-of-service';
+
+			provideUserAuthentication( registry, { grantedScopes: [] } );
+
+			const { waitForRegistry } = render( <SetupCTANewsletterSignup />, {
+				registry,
+				viewContext: VIEW_CONTEXT_MODULE_SETUP,
+			} );
+
+			await waitForRegistry();
+
+			expect( mockTrackEvent ).not.toHaveBeenCalledWith(
+				eventCategory,
+				'start_setup',
+				expect.anything()
+			);
+		} );
+
+		it( 'should track the completion of the setup with the completion of the sign-up form step', async () => {
+			global.location.href =
+				'http://example.com/?cta=newsletter-signup&step=newsletter-signup-form';
+
+			const settings = setupRegistryWithReadyPublication( {
+				ctas: [],
+			} );
+
+			// Publishing saves the module settings, which needs the module.
+			provideModules( registry, [
+				{
+					slug: MODULE_SLUG_READER_REVENUE_MANAGER,
+					active: true,
+					connected: true,
+				},
+			] );
+
+			registry
+				.dispatch( CORE_FORMS )
+				.setValues( EXPRESS_SETUP_CTA_FORMS.NEWSLETTER_SIGNUP, {
+					[ NEWSLETTER_SIGNUP_FORM.DISPLAY_NAME ]:
+						'Newsletter signup',
+				} );
+
+			fetchMock.post( settingsEndpoint, {
+				body: settings,
+				status: 200,
+			} );
+
+			fetchMock.postOnce( createCTAEndpoint, {
+				body: newsletterCTA,
+				status: 200,
+			} );
+
+			// Creating the CTA reloads the publication and the CTAs.
+			fetchMock.getOnce( publicationEndpoint, {
+				body: readyPublication,
+				status: 200,
+			} );
+
+			fetchMock.getOnce( ctasEndpoint, {
+				body: [ newsletterCTA ],
+				status: 200,
+			} );
+
+			const { getByRole, getByText, waitForRegistry } = render(
+				<SetupCTANewsletterSignup />,
+				{
+					registry,
+					viewContext: VIEW_CONTEXT_MODULE_SETUP,
+				}
+			);
+
+			await waitForRegistry();
+
+			expect( mockTrackEvent ).not.toHaveBeenCalledWith(
+				eventCategory,
+				'complete_setup',
 				undefined
 			);
+
+			fireEvent.click(
+				getByRole( 'button', { name: 'Publish to your site' } )
+			);
+
+			await waitFor( () => {
+				expect(
+					getByText( STEP_CONTENT[ 'setup-complete' ] )
+				).toBeInTheDocument();
+			} );
+
+			expect( mockTrackEvent ).toHaveBeenCalledWith(
+				eventCategory,
+				'complete_step',
+				'newsletter-signup-form'
+			);
+			expect( mockTrackEvent ).toHaveBeenCalledWith(
+				eventCategory,
+				'complete_setup',
+				undefined
+			);
+
+			// Bringing the setup complete step into view does not track the
+			// completion of the setup again.
+			act( () => {
+				simulateAllIntersections();
+			} );
+
+			expect(
+				mockTrackEvent.mock.calls.filter(
+					( [ , action ] ) => action === 'complete_setup'
+				)
+			).toHaveLength( 1 );
+
+			await waitForRegistry();
 		} );
 
 		it( 'should track the start of a step once it is in view', async () => {
@@ -1681,7 +1863,7 @@ describe( 'SetupCTANewsletterSignup', () => {
 					'http://example.com/?cta=newsletter-signup&step=setup-complete';
 			} );
 
-			it( 'should track the start of the step and the completion of the setup once it is in view', () => {
+			it( 'should track only the start of the step once it is in view', () => {
 				render( <SetupCTANewsletterSignup />, {
 					registry,
 					viewContext: VIEW_CONTEXT_MODULE_SETUP,
@@ -1696,11 +1878,7 @@ describe( 'SetupCTANewsletterSignup', () => {
 					'start_step',
 					'setup-complete'
 				);
-				expect( mockTrackEvent ).toHaveBeenCalledWith(
-					eventCategory,
-					'complete_setup',
-					undefined
-				);
+				expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
 			} );
 
 			it( 'should track the completion of the step before returning to the dashboard', async () => {
