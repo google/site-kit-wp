@@ -30,7 +30,7 @@ import { useState } from '@wordpress/element';
 /**
  * Internal dependencies
  */
-import { fireEvent, render } from '../../../../tests/js/test-utils';
+import { fireEvent, render } from '@tests/js/test-utils';
 import Tab from './Tab';
 
 const TestTabBar: FC = () => {
