@@ -32,7 +32,8 @@ new RegExp( '^/google-site-kit/v1/core/user/data/nonces' );
 With only one backslash, the pattern changes: `'dismiss-item\?'` becomes `dismiss-item?`, where `?`
 makes the `m` optional. ESLint reports most single backslashes as an unnecessary escape, and its fix
 removes the backslash, which keeps the changed pattern. Add a second backslash instead. ESLint does
-not report `'\b'`, because a string reads it as a backspace character.
+not report `'\b'`, because a string reads it as a backspace character. The pattern then matches a
+backspace instead of a word boundary, so write `'\\b'`.
 
 ```javascript
 // Correct
