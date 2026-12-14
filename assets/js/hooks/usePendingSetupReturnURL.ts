@@ -24,7 +24,7 @@ import { useEffect, useState } from '@wordpress/element';
 /**
  * Internal dependencies
  */
-import { type Registry, type Select, useRegistry } from 'googlesitekit-data';
+import { Registry, Select, useRegistry } from 'googlesitekit-data';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { getPendingSetupReturnURL } from '@/js/googlesitekit/feature-discovery/pending-setup';
 

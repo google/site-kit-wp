@@ -25,7 +25,7 @@ import { addQueryArgs } from '@wordpress/url';
  * Internal dependencies
  */
 import { SpinnerButton } from 'googlesitekit-components';
-import { useDispatch, useRegistry, useSelect } from 'googlesitekit-data';
+import { useDispatch, useSelect } from 'googlesitekit-data';
 import Layout from '@/js/components/layout/Layout';
 import Link from '@/js/components/Link';
 import PageHeader from '@/js/components/PageHeader';
@@ -35,7 +35,7 @@ import P from '@/js/components/Typography/P';
 import { CORE_LOCATION } from '@/js/googlesitekit/datastore/location/constants';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
-import { getPendingSetupReturnURL } from '@/js/googlesitekit/feature-discovery/pending-setup';
+import usePendingSetupReturnURL from '@/js/hooks/usePendingSetupReturnURL';
 import useViewContext from '@/js/hooks/useViewContext';
 import { Cell, Grid, Row } from '@/js/material-components';
 import { MODULE_SLUG_ADSENSE } from '@/js/modules/adsense/constants';
@@ -54,7 +54,6 @@ const FEATURE_SLUG_AD_BLOCKING_RECOVERY = 'ad-blocking-recovery';
 
 export default function SetupMain() {
 	const viewContext = useViewContext();
-	const registry = useRegistry();
 
 	const settingsURL = useSelect( ( select ) =>
 		select( CORE_SITE ).getAdminURL( 'googlesitekit-settings' )
@@ -96,7 +95,9 @@ export default function SetupMain() {
 	const setupSuccessURL = addQueryArgs( dashboardURL, {
 		notification: 'ad_blocking_recovery_setup_success',
 	} );
-	const [ pendingSetupReturnURL, setPendingSetupReturnURL ] = useState();
+	const pendingSetupReturnURL = usePendingSetupReturnURL(
+		FEATURE_SLUG_AD_BLOCKING_RECOVERY
+	);
 	const completionURL = pendingSetupReturnURL || setupSuccessURL;
 	const adsenseAccountID = useSelect( ( select ) =>
 		select( MODULES_ADSENSE ).getAccountID()
@@ -116,29 +117,6 @@ export default function SetupMain() {
 	const { navigateTo } = useDispatch( CORE_LOCATION );
 
 	const [ activeStep, setActiveStep ] = useState( initialActiveStep );
-
-	useEffect( () => {
-		let isMounted = true;
-
-		async function retrievePendingSetupReturnURL() {
-			await registry.resolveSelect( CORE_SITE ).getSiteInfo();
-
-			const url = await getPendingSetupReturnURL(
-				registry.select,
-				FEATURE_SLUG_AD_BLOCKING_RECOVERY
-			);
-
-			if ( isMounted && url ) {
-				setPendingSetupReturnURL( url );
-			}
-		}
-
-		retrievePendingSetupReturnURL();
-
-		return () => {
-			isMounted = false;
-		};
-	}, [ registry ] );
 
 	const onCancel = useCallback( async () => {
 		if ( activeStep === 0 ) {
