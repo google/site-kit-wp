@@ -24,6 +24,7 @@ use Google\Site_Kit\Core\Modules\Module_Sharing_Settings;
 use Google\Site_Kit\Core\Permissions\Permissions;
 use Google\Site_Kit\Core\Storage\Options;
 use Google\Site_Kit\Core\Storage\User_Options;
+use Google\Site_Kit\Core\User_Input\Site_Specific_Answers;
 use Google\Site_Kit\Modules\Ads\Ads_Conversion_Tracking_Intent;
 use Google\Site_Kit\Tests\Core\Intents\FakeIntent;
 use Google\Site_Kit\Tests\TestCase;
@@ -362,6 +363,25 @@ class ScreensTest extends TestCase {
 	}
 
 	/**
+	 * Saves a site purpose answer for the whole site.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param array $values Values of the purpose answer.
+	 */
+	private function set_site_purpose_answer( $values = array( 'publish_blog' ) ) {
+		( new Site_Specific_Answers( new Options( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) ) ) )->set(
+			array(
+				'purpose' => array(
+					'scope'      => 'site',
+					'values'     => $values,
+					'answeredBy' => 1,
+				),
+			)
+		);
+	}
+
+	/**
 	 * Helper to load a screen (simulate load- hook) capturing redirect.
 	 *
 	 * @since 1.194.0 Takes the slug of the screen to load.
@@ -557,6 +577,27 @@ class ScreensTest extends TestCase {
 		$this->assertNull( $redirect, 'Should not redirect when the site purpose question is answered.' );
 	}
 
+	public function test_dashboard_initialize__no_redirect_when_the_site_has_a_purpose_answer() {
+		$this->set_analytics_setup_complete( true );
+		$this->set_has_site_purpose_answer( false );
+		$this->set_site_purpose_answer();
+
+		$redirect = $this->load_screen( 'googlesitekit-dashboard' );
+
+		$this->assertNull( $redirect, 'Should not redirect to the site purpose question when the site already has an answer.' );
+	}
+
+	public function test_dashboard_initialize__redirect_to_key_metrics_setup_when_the_saved_site_purpose_answer_is_empty() {
+		$this->set_analytics_setup_complete( true );
+		$this->set_has_site_purpose_answer( false );
+		$this->set_site_purpose_answer( array() );
+
+		$redirect = $this->load_screen( 'googlesitekit-dashboard' );
+
+		$this->assertNotNull( $redirect, 'Should redirect to the site purpose question when the saved answer has no values.' );
+		$this->assertStringContainsString( 'page=googlesitekit-key-metrics-setup', $redirect->get_location(), 'Redirect should include key-metrics-setup page.' );
+	}
+
 	public function test_dashboard_initialize__no_redirect_to_key_metrics_setup_for_an_intent() {
 		$this->set_up_screens_with_intents( $this->get_intents_with_ads_intent() );
 		$this->set_analytics_setup_complete( true );
@@ -682,6 +723,31 @@ class ScreensTest extends TestCase {
 		$this->assertNotNull( $redirect, 'Should redirect to the Key Metrics setup screen when setup is incomplete and Analytics is connected.' );
 		$this->assertStringContainsString( 'page=googlesitekit-key-metrics-setup', $redirect->get_location(), 'Redirect should include key-metrics-setup page.' );
 		$this->assertStringContainsString( 'showProgress=true', $redirect->get_location(), 'Redirect should include showProgress param.' );
+	}
+
+	public function test_dashboard_initialize__redirect_to_key_metrics_setup_screen_when_setup_incomplete_and_ga4_connected_and_the_site_has_a_purpose_answer() {
+		$this->set_analytics_setup_complete( false );
+		$this->set_has_site_purpose_answer( false );
+		$this->set_site_purpose_answer();
+
+		// Activate the `analytics-4` module.
+		update_option( Modules::OPTION_ACTIVE_MODULES, array( 'analytics-4' ) );
+
+		// Provide minimal settings to consider it connected.
+		update_option(
+			'googlesitekit_analytics-4_settings',
+			array(
+				'accountID'       => '123',
+				'propertyID'      => '456',
+				'webDataStreamID' => '789',
+				'measurementID'   => 'G-ABC',
+			)
+		);
+
+		$redirect = $this->load_screen( 'googlesitekit-dashboard' );
+
+		$this->assertNotNull( $redirect, 'Setting up Analytics should show the site purpose question even when the site already has an answer.' );
+		$this->assertStringContainsString( 'page=googlesitekit-key-metrics-setup', $redirect->get_location(), 'Redirect should include key-metrics-setup page.' );
 	}
 
 	/**
