@@ -6,9 +6,11 @@
 	"plugins": [
 		"stylelint-declaration-strict-value",
 		"stylelint-order",
-		"stylelint-scss"
+		"stylelint-scss",
+		"stylelint-use-logical"
 	],
 	"rules": {
+		"csstools/use-logical": "always",
 		"shorthand-property-no-redundant-values": null,
 		"declaration-empty-line-before": null,
 		"scss/no-global-function-names": null,
