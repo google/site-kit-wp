@@ -370,6 +370,30 @@ SetupCompleteWithPreExistingCTAs.args = {
 };
 SetupCompleteWithPreExistingCTAs.scenario = {};
 
+export const ExistingSurvey = Template.bind( {} ) as Story;
+ExistingSurvey.storyName = 'Existing Survey';
+ExistingSurvey.parameters = {
+	query: {
+		...BASE_QUERY,
+		step: termsOfServiceStep.slug,
+	},
+};
+ExistingSurvey.args = {
+	setupRegistry: ( registry: WPDataRegistry ) => {
+		connectPublication( registry, PUBLICATION_WITHOUT_TERMS );
+
+		// The publication already has a survey, and the URL has no `ctaID`
+		// to identify it as the one being edited.
+		registry
+			.dispatch( MODULES_READER_REVENUE_MANAGER )
+			.receiveGetPublicationCTAs( [ draftSurveyCTA ], {
+				organizationID: ORGANIZATION_ID,
+				publicationID: PUBLICATION_ID,
+			} );
+	},
+};
+ExistingSurvey.scenario = {};
+
 export const CreatingDimensions = Template.bind( {} ) as Story;
 CreatingDimensions.storyName = 'Creating Dimensions';
 CreatingDimensions.parameters = {
