@@ -440,7 +440,8 @@ class TestCase extends WP_UnitTestCase {
 	/**
 	 * Captures the HTTP requests made via WP HTTP and answers them with the given reply.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.189.0
+	 * @since n.e.x.t Moved from `REST_Intents_ControllerTest::mock_service_response()`, and returns the captured requests.
 	 *
 	 * @param int   $status Reply status.
 	 * @param array $body   Reply body, encoded as JSON.

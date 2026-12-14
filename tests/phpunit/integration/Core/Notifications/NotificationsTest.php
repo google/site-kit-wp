@@ -12,7 +12,6 @@ namespace Google\Site_Kit\Tests\Core\Notifications;
 
 use Google\Site_Kit\Context;
 use Google\Site_Kit\Core\Authentication\Authentication;
-use Google\Site_Kit\Core\Authentication\Google_Proxy;
 use Google\Site_Kit\Core\Notifications\Notifications;
 use Google\Site_Kit\Core\REST_API\REST_Routes;
 use Google\Site_Kit\Core\REST_API\REST_Route;
@@ -154,7 +153,7 @@ class NotificationsTest extends TestCase {
 		$this->assertEquals( 200, $response->get_status(), 'The notifications route should succeed.' );
 		$this->assertEquals( array( $notification ), $response->get_data(), 'The notifications route should return each notification of the service in the shape `Notification::prepare_for_js()` gives.' );
 		$this->assertEquals( 'GET', $http_requests[0]['args']['method'], 'The notifications route should send a GET request.' );
-		$this->assertEquals( ( new Google_Proxy( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) ) )->url( Google_Proxy::NOTIFICATIONS_URI ), strtok( $http_requests[0]['url'], '?' ), 'The notifications route should send its request to the notifications endpoint.' );
+		$this->assertEquals( 'https://sitekit.withgoogle.com/notifications/', strtok( $http_requests[0]['url'], '?' ), 'The notifications route should send its request to the notifications endpoint.' );
 	}
 
 	public function test_mark_notification__sends_the_notification_to_the_service() {
@@ -174,7 +173,7 @@ class NotificationsTest extends TestCase {
 
 		$this->assertEquals( array( 'success' => true ), $response->get_data(), 'The mark route should return the result of the service.' );
 		$this->assertCount( 1, $http_requests, 'The mark route should send one request to the Site Kit service.' );
-		$this->assertEquals( ( new Google_Proxy( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) ) )->url( Google_Proxy::NOTIFICATIONS_MARK_URI ), $http_requests[0]['url'], 'The mark route should send its request to the notifications mark endpoint.' );
+		$this->assertEquals( 'https://sitekit.withgoogle.com/notifications/mark/', $http_requests[0]['url'], 'The mark route should send its request to the notifications mark endpoint.' );
 		$this->assertEquals( 'POST', $http_requests[0]['args']['method'], 'The mark route should send a POST request.' );
 		$this->assertEquals( 'test-notification', $http_requests[0]['args']['body']['notification_id'], 'The mark route should send the notification ID.' );
 		$this->assertEquals( 'accepted', $http_requests[0]['args']['body']['notification_state'], 'The mark route should send the notification state.' );

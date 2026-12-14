@@ -47,18 +47,10 @@ class REST_Intents_ControllerTest extends TestCase {
 	 */
 	private $authentication;
 
-	/**
-	 * URL and arguments of each request sent to the Service.
-	 *
-	 * @var \ArrayObject
-	 */
-	private $service_requests;
-
 	public function set_up() {
 		parent::set_up();
 
-		$this->context          = new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE );
-		$this->service_requests = new \ArrayObject();
+		$this->context = new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE );
 
 		$user_id = $this->factory()->user->create( array( 'role' => 'administrator' ) );
 		wp_set_current_user( $user_id );
@@ -158,7 +150,7 @@ class REST_Intents_ControllerTest extends TestCase {
 
 	public function test_intent_route__returns_the_intent_the_service_sent() {
 		$this->connect_to_service();
-		$this->service_requests = $this->capture_http_requests(
+		$service_requests = $this->capture_http_requests(
 			200,
 			array(
 				'intent'  => 'ads-conversion-tracking',
@@ -192,13 +184,13 @@ class REST_Intents_ControllerTest extends TestCase {
 			$response->get_data(),
 			'The `core/intents/data/intent` route should return the intent the Service sent.'
 		);
-		$this->assertStringEndsWith( '/intent/ads-conversion-tracking/', $this->service_requests[0]['url'], 'The Service should be asked for the `ads-conversion-tracking` intent.' );
-		$this->assertEquals( 'abc123', $this->service_requests[0]['args']['body']['intent_code'], 'The Service should receive the intent code from the request.' );
+		$this->assertStringEndsWith( '/intent/ads-conversion-tracking/', $service_requests[0]['url'], 'The Service should be asked for the `ads-conversion-tracking` intent.' );
+		$this->assertEquals( 'abc123', $service_requests[0]['args']['body']['intent_code'], 'The Service should receive the intent code from the request.' );
 	}
 
 	public function test_complete_intent_route__returns_the_return_url_the_service_sent() {
 		$this->connect_to_service();
-		$this->service_requests = $this->capture_http_requests( 200, array( 'return_url' => 'https://example.com/ads/conversions' ) );
+		$service_requests = $this->capture_http_requests( 200, array( 'return_url' => 'https://example.com/ads/conversions' ) );
 
 		$response = $this->complete_intent(
 			array(
@@ -209,13 +201,13 @@ class REST_Intents_ControllerTest extends TestCase {
 
 		$this->assertEquals( 200, $response->get_status(), 'The `core/intents/data/complete-intent` route should return a 200 status.' );
 		$this->assertEquals( array( 'return_url' => 'https://example.com/ads/conversions' ), $response->get_data(), 'The `core/intents/data/complete-intent` route should return the URL the Service sent.' );
-		$this->assertStringEndsWith( '/intent/ads-conversion-tracking/complete/', $this->service_requests[0]['url'], 'The Service should be asked to complete the `ads-conversion-tracking` intent.' );
-		$this->assertEquals( 'abc123', $this->service_requests[0]['args']['body']['intent_code'], 'The Service should receive the intent code from the request.' );
+		$this->assertStringEndsWith( '/intent/ads-conversion-tracking/complete/', $service_requests[0]['url'], 'The Service should be asked to complete the `ads-conversion-tracking` intent.' );
+		$this->assertEquals( 'abc123', $service_requests[0]['args']['body']['intent_code'], 'The Service should receive the intent code from the request.' );
 	}
 
 	public function test_intent_route__returns_403_for_a_view_only_dashboard_user() {
 		$this->switch_to_view_only_user();
-		$this->service_requests = $this->capture_http_requests( 200, array() );
+		$service_requests = $this->capture_http_requests( 200, array() );
 
 		$response = $this->get_intent(
 			array(
@@ -225,12 +217,12 @@ class REST_Intents_ControllerTest extends TestCase {
 		);
 
 		$this->assertEquals( 403, $response->get_status(), 'A view-only dashboard user should get a 403 from the `core/intents/data/intent` route.' );
-		$this->assertCount( 0, $this->service_requests, 'The plugin should send no request to the Service for a view-only dashboard user.' );
+		$this->assertCount( 0, $service_requests, 'The plugin should send no request to the Service for a view-only dashboard user.' );
 	}
 
 	public function test_complete_intent_route__returns_403_for_a_view_only_dashboard_user() {
 		$this->switch_to_view_only_user();
-		$this->service_requests = $this->capture_http_requests( 200, array() );
+		$service_requests = $this->capture_http_requests( 200, array() );
 
 		$response = $this->complete_intent(
 			array(
@@ -240,12 +232,12 @@ class REST_Intents_ControllerTest extends TestCase {
 		);
 
 		$this->assertEquals( 403, $response->get_status(), 'A view-only dashboard user should get a 403 from the `core/intents/data/complete-intent` route.' );
-		$this->assertCount( 0, $this->service_requests, 'The plugin should send no request to the Service for a view-only dashboard user.' );
+		$this->assertCount( 0, $service_requests, 'The plugin should send no request to the Service for a view-only dashboard user.' );
 	}
 
 	public function test_intent_route__returns_intent_user_not_connected_for_a_user_with_no_access_token() {
 		$this->fake_proxy_site_connection();
-		$this->service_requests = $this->capture_http_requests( 200, array() );
+		$service_requests = $this->capture_http_requests( 200, array() );
 
 		$response = $this->get_intent(
 			array(
@@ -256,12 +248,12 @@ class REST_Intents_ControllerTest extends TestCase {
 
 		$this->assertEquals( 'intent_user_not_connected', $response->get_data()['code'], 'A user with no access token should get the `intent_user_not_connected` error.' );
 		$this->assertEquals( 403, $response->get_status(), 'A user with no access token should get a 403.' );
-		$this->assertCount( 0, $this->service_requests, 'The plugin should send no request to the Service when the user has no access token.' );
+		$this->assertCount( 0, $service_requests, 'The plugin should send no request to the Service when the user has no access token.' );
 	}
 
 	public function test_intent_route__returns_intent_not_found_for_an_unregistered_intent() {
 		$this->connect_to_service();
-		$this->service_requests = $this->capture_http_requests( 200, array() );
+		$service_requests = $this->capture_http_requests( 200, array() );
 
 		$response = $this->get_intent(
 			array(
@@ -272,7 +264,7 @@ class REST_Intents_ControllerTest extends TestCase {
 
 		$this->assertEquals( 'intent_not_found', $response->get_data()['code'], 'An unregistered intent should get the `intent_not_found` error.' );
 		$this->assertEquals( 404, $response->get_status(), 'An unregistered intent should get a 404.' );
-		$this->assertCount( 0, $this->service_requests, 'The plugin should send no request to the Service for an unregistered intent.' );
+		$this->assertCount( 0, $service_requests, 'The plugin should send no request to the Service for an unregistered intent.' );
 	}
 
 	/**
@@ -280,7 +272,7 @@ class REST_Intents_ControllerTest extends TestCase {
 	 */
 	public function test_intent_route__returns_intent_not_found_for_service_errors( $service_status, $service_error_code ) {
 		$this->connect_to_service();
-		$this->service_requests = $this->capture_http_requests(
+		$this->capture_http_requests(
 			$service_status,
 			array(
 				'error'      => 'Raw Service message.',
@@ -309,21 +301,21 @@ class REST_Intents_ControllerTest extends TestCase {
 
 	public function test_intent_route__returns_400_when_the_slug_is_missing() {
 		$this->connect_to_service();
-		$this->service_requests = $this->capture_http_requests( 200, array() );
+		$service_requests = $this->capture_http_requests( 200, array() );
 
 		$response = $this->get_intent( array( 'intent_code' => 'abc123' ) );
 
 		$this->assertEquals( 400, $response->get_status(), 'A request with no `slug` should get a 400.' );
-		$this->assertCount( 0, $this->service_requests, 'The plugin should send no request to the Service when `slug` is missing.' );
+		$this->assertCount( 0, $service_requests, 'The plugin should send no request to the Service when `slug` is missing.' );
 	}
 
 	public function test_intent_route__returns_400_when_the_intent_code_is_missing() {
 		$this->connect_to_service();
-		$this->service_requests = $this->capture_http_requests( 200, array() );
+		$service_requests = $this->capture_http_requests( 200, array() );
 
 		$response = $this->get_intent( array( 'slug' => 'ads-conversion-tracking' ) );
 
 		$this->assertEquals( 400, $response->get_status(), 'A request with no `intent_code` should get a 400.' );
-		$this->assertCount( 0, $this->service_requests, 'The plugin should send no request to the Service when `intent_code` is missing.' );
+		$this->assertCount( 0, $service_requests, 'The plugin should send no request to the Service when `intent_code` is missing.' );
 	}
 }
