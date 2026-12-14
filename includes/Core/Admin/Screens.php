@@ -493,8 +493,9 @@ final class Screens {
 			return;
 		}
 
-		// The site purpose answer is shared by the whole site, so an admin who
-		// reconnects, or a second admin, keeps the existing answer.
+		// The splash screen sets this user's `hasSitePurposeAnswer` to `false` on
+		// every sign-in outside an intent, but the purpose answer is saved for the
+		// whole site, so only ask when the site has no answer yet.
 		$site_answers = ( new Site_Specific_Answers( new Options( $this->context ) ) )->get();
 
 		if ( empty( $site_answers['purpose']['values'] ) ) {
