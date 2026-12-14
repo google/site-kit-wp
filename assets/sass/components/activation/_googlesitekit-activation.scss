@@ -36,8 +36,8 @@
 	background: $c-surfaces-surface;
 
 	.googlesitekit-activation__auto-updates {
-		margin-bottom: 5px;
-		padding-left: 0;
+		margin-block-end: 5px;
+		padding-inline-start: 0;
 
 		.googlesitekit-activation__auto-updates-label {
 			color: $c-surfaces-on-background-variant;
@@ -49,18 +49,18 @@
 			gap: 7px;
 
 			label {
-				padding-left: 0;
+				padding-inline-start: 0;
 			}
 		}
 	}
 
 	.googlesitekit-activation__title {
-		margin-bottom: 8px;
-		margin-left: 7px;
+		margin-block-end: 8px;
+		margin-inline-start: 7px;
 	}
 
 	.googlesitekit-logo {
-		margin-left: 7px;
+		margin-inline-start: 7px;
 	}
 }
 
@@ -68,7 +68,7 @@
 
 	#googlesitekit-notice-activated {
 
-		border-left-color: $c-selective-yellow; // noscript renders inside success notification parent.
+		border-inline-start-color: $c-selective-yellow; // noscript renders inside success notification parent.
 		margin: 5px 15px 5px 0; // fixes the alignment with rest of the page
 		padding: 0;
 

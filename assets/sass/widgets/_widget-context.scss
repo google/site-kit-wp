@@ -17,8 +17,7 @@
  */
 
 .googlesitekit-widget-context {
-	padding-bottom: 10px;
-	padding-top: 10px;
+	padding-block: 10px;
 
 	.mdc-layout-grid {
 		@media screen and (min-width: $bp-nonMobile) {
@@ -28,9 +27,9 @@
 }
 
 .googlesitekit-widget-context--last {
-	min-height: 80vh;
+	min-block-size: 80vh;
 
 	@media screen and (height >= 1200px) {
-		min-height: 100vh;
+		min-block-size: 100vh;
 	}
 }

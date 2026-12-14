@@ -27,8 +27,8 @@
 		padding-block: 16px;
 
 		@media (min-width: $bp-desktop) {
-			min-height: 310px;
-			width: 320px;
+			inline-size: 320px;
+			min-block-size: 310px;
 		}
 	}
 

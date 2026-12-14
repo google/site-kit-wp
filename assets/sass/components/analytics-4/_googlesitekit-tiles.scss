@@ -33,23 +33,22 @@ $tile-connector-offset: 3.5px;
 
 	&::before {
 		background: $c-utility-divider;
-		bottom: 0;
 		content: "";
-		left: $tile-connector-offset;
+		inline-size: 2px;
+		inset-block: 0;
+		inset-inline-start: $tile-connector-offset;
 		position: absolute;
-		top: 0;
-		width: 2px;
 	}
 
 	&::after {
 		background: $c-utility-divider;
+		block-size: 9px;
 		border-radius: 50%;
 		content: "";
-		height: 9px;
-		left: 0;
+		inline-size: 9px;
+		inset-block-start: $dot-top;
+		inset-inline-start: 0;
 		position: absolute;
-		top: $dot-top;
-		width: 9px;
 	}
 }
 
@@ -62,10 +61,10 @@ $tile-connector-offset: 3.5px;
 			display: flex;
 			gap: 12px;
 			justify-content: space-between;
-			margin-bottom: 14px;
+			margin-block-end: 14px;
 
 			@media (min-width: $bp-desktop) {
-				margin-bottom: 18px;
+				margin-block-end: 18px;
 			}
 		}
 
@@ -81,7 +80,7 @@ $tile-connector-offset: 3.5px;
 
 	.googlesitekit-site-goals-tiles-group + .googlesitekit-site-goals-tiles-group,
 	.googlesitekit-preview-block + .googlesitekit-site-goals-tiles-group {
-		margin-top: 34px;
+		margin-block-start: 34px;
 	}
 
 	.googlesitekit-site-goals-tiles-group__tiles {
@@ -123,32 +122,31 @@ $tile-connector-offset: 3.5px;
 		// box and its 9px dot stay at x: 0.
 		&::before {
 			background: $c-surfaces-surface-1;
-			bottom: 0;
 			content: "";
-			left: $tile-connector-offset;
+			inline-size: 2px;
+			inset-block: 0;
+			inset-inline-start: $tile-connector-offset;
 			position: absolute;
-			top: 0;
-			width: 2px;
 		}
 
 		.googlesitekit-site-goals-tile__inner {
-			padding-left: $tile-content-offset;
+			padding-inline-start: $tile-content-offset;
 		}
 
 		.googlesitekit-site-goals-tile__header {
 			align-items: center;
 			display: flex;
-			margin-bottom: 6px;
+			margin-block-end: 6px;
 
 			.googlesitekit-info-tooltip {
+				block-size: 16px;
 				color: $c-neutral-n-500;
-				height: 16px;
 			}
 		}
 
 		&.googlesitekit-site-goals-tile--chart
 			.googlesitekit-site-goals-tile__header {
-			margin-bottom: 4px;
+			margin-block-end: 4px;
 		}
 
 		.googlesitekit-site-goals-tile__title {
@@ -158,15 +156,15 @@ $tile-connector-offset: 3.5px;
 
 			&::before {
 				background-color: $c-surfaces-surface-1;
+				block-size: 9px;
 				border-radius: 50%;
 				content: "";
 				display: block;
-				height: 9px;
-				left: -$tile-content-offset;
+				inline-size: 9px;
+				inset-block-start: 50%;
+				inset-inline-start: -$tile-content-offset;
 				position: absolute;
-				top: 50%;
 				transform: translateY(-50%);
-				width: 9px;
 			}
 		}
 
@@ -239,7 +237,7 @@ $tile-connector-offset: 3.5px;
 		.googlesitekit-site-goals-tile__comparison-label {
 			color: $c-surfaces-on-background-variant;
 			margin: 2px 0 0;
-			text-align: right;
+			text-align: end;
 		}
 
 		// These states hide the connector and the dot, so padding sets
@@ -280,7 +278,7 @@ $tile-connector-offset: 3.5px;
 	}
 
 	.googlesitekit-table-tile {
-		min-height: auto;
+		min-block-size: auto;
 		padding: 0;
 
 		.googlesitekit-table-tile__header {
@@ -288,13 +286,13 @@ $tile-connector-offset: 3.5px;
 			column-gap: 8px;
 			display: grid;
 			grid-template-columns: minmax(0, 1fr) auto;
-			min-width: 0;
+			min-inline-size: 0;
 		}
 
 		.googlesitekit-table-tile__title.googlesitekit-typography {
 			color: $c-surfaces-on-surface;
 			margin: 0 0 8px;
-			min-width: 0;
+			min-inline-size: 0;
 			overflow: hidden;
 			text-overflow: ellipsis;
 			white-space: normal;
@@ -311,7 +309,7 @@ $tile-connector-offset: 3.5px;
 
 		.googlesitekit-table-tile__body {
 			display: block;
-			margin-top: 6px;
+			margin-block-start: 6px;
 		}
 
 		.googlesitekit-table-tile__rows {
@@ -322,11 +320,11 @@ $tile-connector-offset: 3.5px;
 			column-gap: 8px;
 			display: grid;
 			grid-template-columns: minmax(0, 1fr) auto;
-			min-width: 0;
+			min-inline-size: 0;
 		}
 
 		.googlesitekit-table-tile__row + .googlesitekit-table-tile__row {
-			margin-top: 8px;
+			margin-block-start: 8px;
 		}
 
 		.googlesitekit-table-tile__loading {
@@ -343,10 +341,10 @@ $tile-connector-offset: 3.5px;
 		}
 
 		.googlesitekit-table-tile__error {
-			height: 100%;
+			block-size: 100%;
 
 			.googlesitekit-error-retry-text {
-				margin-left: 0;
+				margin-inline-start: 0;
 			}
 		}
 
@@ -359,7 +357,7 @@ $tile-connector-offset: 3.5px;
 
 		.googlesitekit-table-tile__cell--label {
 			font-weight: $fw-medium;
-			min-width: 0;
+			min-inline-size: 0;
 			overflow: hidden;
 			text-overflow: ellipsis;
 			white-space: nowrap;
@@ -383,14 +381,14 @@ $tile-connector-offset: 3.5px;
 		.googlesitekit-table-tile__cell--value {
 			font-weight: $fw-normal;
 			justify-self: end;
-			padding-left: 8px;
-			text-align: right;
+			padding-inline-start: 8px;
+			text-align: end;
 			white-space: nowrap;
 		}
 
 		.googlesitekit-table-tile__secondary-value {
 			color: $c-surfaces-on-surface-variant;
-			margin-left: 8px;
+			margin-inline-start: 8px;
 		}
 	}
 }

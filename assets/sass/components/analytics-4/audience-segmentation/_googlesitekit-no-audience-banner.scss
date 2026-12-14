@@ -21,16 +21,15 @@
 	.googlesitekit-lean-cta-banner.googlesitekit-no-audience-banner {
 
 		.googlesitekit-lean-cta-banner__graphic {
-			padding-bottom: 26px;
+			padding-block-end: 26px;
 
 			svg {
-				max-height: 110px;
+				max-block-size: 110px;
 			}
 
 			@media (min-width: $bp-nonTablet) {
-				padding-bottom: 20px;
+				padding-block: 20px;
 				padding-inline: 85px;
-				padding-top: 20px;
 			}
 		}
 	}

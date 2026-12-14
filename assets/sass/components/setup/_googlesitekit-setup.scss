@@ -21,31 +21,30 @@
 	.googlesitekit-setup {
 
 		@include googlesitekit-inner-padding;
-		padding-top: 10px;
+		padding-block-start: 10px;
 
 		.googlesitekit-layout {
 			overflow: hidden;
 		}
 
 		.googlesitekit-opt-in {
-			margin-bottom: 8px;
-			margin-top: 8px;
+			margin-block: 8px;
 		}
 
 		.googlesitekit-setup__step {
-			border-bottom: 1px solid $c-border-light;
-			margin-bottom: $grid-gap-phone;
-			padding-bottom: $grid-gap-phone;
+			border-block-end: 1px solid $c-border-light;
+			margin-block-end: $grid-gap-phone;
+			padding-block-end: $grid-gap-phone;
 
 			@media (min-width: $bp-desktop) {
-				margin-bottom: $grid-gap-desktop;
-				padding-bottom: $grid-gap-desktop;
+				margin-block-end: $grid-gap-desktop;
+				padding-block-end: $grid-gap-desktop;
 			}
 
 			&:last-child {
-				border-bottom: none;
-				margin-bottom: 0;
-				padding-bottom: 0;
+				border-block-end: none;
+				margin-block-end: 0;
+				padding-block-end: 0;
 			}
 		}
 
@@ -59,23 +58,22 @@
 		}
 
 		.googlesitekit-setup__description + .googlesitekit-setup__notice {
-			margin-top: 1em;
+			margin-block-start: 1em;
 		}
 
 		.googlesitekit-setup__notice-text {
 			display: inline-block;
-			margin-left: 5px;
+			margin-inline-start: 5px;
 			vertical-align: middle;
 		}
 
 		.googlesitekit-setup__footer {
-			border-top: 1px solid $c-border-light;
+			border-block-start: 1px solid $c-border-light;
 		}
 
 		.googlesitekit-setup__splash {
-			border-bottom: 1px solid $c-border-light;
-			padding-left: 10px;
-			padding-right: 10px;
+			border-block-end: 1px solid $c-border-light;
+			padding-inline: 10px;
 		}
 
 		.googlesitekit-setup__step-hint {
@@ -97,7 +95,7 @@
 	}
 
 	.googlesitekit-setup-compat {
-		max-width: 60rem;
+		max-inline-size: 60rem;
 	}
 
 	.googlesitekit-start-setup-wrap {
@@ -105,11 +103,11 @@
 	}
 
 	.googlesitekit-start-setup {
-		margin-right: $grid-gap-phone * 0.5;
+		margin-inline-end: $grid-gap-phone * 0.5;
 	}
 
 	.googlesitekit-start-setup + .googlesitekit-cta-link {
-		margin-left: $grid-gap-phone * 0.5;
+		margin-inline-start: $grid-gap-phone * 0.5;
 	}
 
 	.googlesitekit-setup__wrapper {
@@ -141,12 +139,12 @@
 	.googlesitekit-initial-setup {
 		display: flex;
 		flex-direction: column;
-		min-height: calc(100vh - 118px); // 46px admin bar + 72px header
+		min-block-size: calc(100vh - 118px); // 46px admin bar + 72px header
 		padding: 0;
 
 		@media (min-width: $bp-wpAdminBarTablet) {
-			margin-bottom: 40px; // Reserved space for the footer.
-			min-height: calc(100vh - 160px); // 32px admin bar + 88px header + 40px WP footer
+			margin-block-end: 40px; // Reserved space for the footer.
+			min-block-size: calc(100vh - 160px); // 32px admin bar + 88px header + 40px WP footer
 		}
 
 		> .googlesitekit-layout {
@@ -165,7 +163,7 @@
 
 		svg {
 			color: $c-warning;
-			width: 34px;
+			inline-size: 34px;
 		}
 
 		div {
@@ -177,11 +175,11 @@
 	// feature: user-input
 	.googlesitekit-setup__content {
 		margin: 0 auto;
-		max-width: $max-width-setup-content;
+		max-inline-size: $max-width-setup-content;
 		padding: 2rem 0;
 
 		@media (min-width: $bp-nonTablet) {
-			max-width: none;
+			max-inline-size: none;
 			padding: 0;
 		}
 
@@ -216,7 +214,7 @@
 			font-size: $fs-body-lg;
 			letter-spacing: $ls-m;
 			line-height: $lh-body-lg;
-			padding-top: 8px;
+			padding-block-start: 8px;
 		}
 
 		.mdc-form-field {
@@ -229,31 +227,31 @@
 
 		@media (min-width: $bp-xlarge) {
 			margin: 0;
-			padding-left: 24px;
+			padding-inline-start: 24px;
 		}
 
 		svg {
 			display: block;
+			inline-size: 100%;
 			margin: 0 auto;
-			max-width: 378px;
-			width: 100%;
+			max-inline-size: 378px;
 
 			@media (min-width: $bp-xlarge) {
+				inline-size: 378px;
 				margin: 0;
-				width: 378px;
 			}
 		}
 	}
 }
 
 .googlesitekit-tooltip.MuiTooltip-tooltip.googlesitekit-setup__step-hint-tooltip {
-	max-width: 220px;
+	max-inline-size: 220px;
 }
 
 body.googlesitekit-setup-flow {
 
 	#wpbody-content {
-		padding-bottom: 0;
+		padding-block-end: 0;
 	}
 
 	.googlesitekit-page {

@@ -23,7 +23,7 @@
 			color: $c-neutral-n-900;
 			font-size: $fs-label-sm;
 			font-weight: $fw-medium;
-			min-height: 28px;
+			min-block-size: 28px;
 			padding: 6px 14px;
 
 			--mdc-ripple-fg-opacity: 0;
@@ -34,11 +34,11 @@
 			display: flex;
 			flex-wrap: nowrap;
 			gap: 12px;
-			left: 0;
+			inset-block-start: 0;
+			inset-inline-start: 0;
 			margin: 0 16px 15px;
 			overflow: auto;
 			position: sticky;
-			top: 0;
 			white-space: nowrap;
 			z-index: 1;
 
@@ -56,7 +56,7 @@
 
 			.mdc-tab {
 				@extend %chip-item;
-				height: unset;
+				block-size: unset;
 				line-height: unset;
 
 				&.mdc-tab--active {
@@ -82,31 +82,31 @@
 			overflow: visible;
 
 			svg {
-				margin-right: 7px;
+				margin-inline-end: 7px;
 			}
 		}
 
 		.googlesitekit-chip-tab-group__chip-item-new-dot {
 			align-items: center;
 			background-color: #fff;
+			block-size: 10px;
 			border-radius: 50%;
 			display: flex;
-			height: 10px;
+			inline-size: 10px;
+			inset-block-start: 0;
+			inset-inline-end: 0;
 			justify-content: center;
 			position: absolute;
-			right: 0;
-			top: 0;
-			width: 10px;
 
 			&::after {
 				background-color: $c-violet-v-500;
+				block-size: 6px;
 				border-radius: 50%;
 				content: "";
 				display: block;
-				height: 6px;
-				right: 0;
-				top: 0;
-				width: 6px;
+				inline-size: 6px;
+				inset-block-start: 0;
+				inset-inline-end: 0;
 			}
 		}
 
@@ -142,14 +142,14 @@
 		}
 
 		.googlesitekit-chip-tab-group__chip-item-count {
-			margin-left: 3px;
+			margin-inline-start: 3px;
 		}
 
 		.googlesitekit-selection-panel-item {
 			align-items: center;
 
 			.googlesitekit-badge {
-				margin-right: 1px;
+				margin-inline-end: 1px;
 			}
 
 			.googlesitekit-selection-box {
@@ -161,19 +161,19 @@
 			align-items: center;
 			display: flex;
 			flex-direction: column;
-			margin-top: 10%;
+			margin-block-start: 10%;
 
 			svg {
-				max-height: 160px;
+				max-block-size: 160px;
 
 				@media (min-width: $bp-tablet) {
-					max-height: unset;
+					max-block-size: unset;
 				}
 			}
 		}
 
 		.googlesitekit-chip-tab-group__tab-item-mobile-svg {
-			margin-right: 7px;
+			margin-inline-end: 7px;
 
 			svg {
 				display: block;

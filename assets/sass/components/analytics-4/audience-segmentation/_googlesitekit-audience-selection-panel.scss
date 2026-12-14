@@ -26,7 +26,7 @@
 
 		.googlesitekit-selection-panel-items {
 			flex: 1 1 auto;
-			min-height: 0;
+			min-block-size: 0;
 			overflow-y: auto;
 		}
 
@@ -42,7 +42,7 @@
 			font-size: $fs-body-sm;
 			letter-spacing: $ls-xs;
 			line-height: $lh-body-sm;
-			margin-top: auto;
+			margin-block-start: auto;
 			padding: $grid-gap-phone + 4px $grid-gap-desktop;
 		}
 
@@ -59,10 +59,10 @@
 			padding: $cta-gap-tablet $grid-gap-desktop;
 
 			.googlesitekit-notice__content {
-				width: 100%;
+				inline-size: 100%;
 
 				@media (max-width: $bp-tablet) {
-					width: 150%;
+					inline-size: 150%;
 				}
 
 				@media (min-width: $bp-tablet) {
@@ -73,8 +73,8 @@
 			.googlesitekit-notice__action {
 
 				@media (min-width: $bp-tablet) {
+					inline-size: auto;
 					justify-content: normal;
-					width: auto;
 				}
 			}
 
@@ -107,8 +107,8 @@
 			}
 
 			svg {
-				height: 22px;
-				width: 22px;
+				block-size: 22px;
+				inline-size: 22px;
 			}
 
 			.googlesitekit-audience-segmentation-info-notice__dismiss {
@@ -127,14 +127,14 @@
 			}
 
 			.googlesitekit-notice__action {
+				inline-size: auto;
 				justify-content: normal;
-				width: auto;
 			}
 
 			.googlesitekit-notice {
 				align-items: center;
 				flex-direction: row;
-				margin-top: 18px;
+				margin-block-start: 18px;
 			}
 		}
 
@@ -152,12 +152,12 @@
 		.googlesitekit-audience-selection-panel__audience-creation-notice-audience {
 			display: flex;
 			justify-content: space-between;
-			margin-bottom: 12px;
-			padding-top: 5px;
+			margin-block-end: 12px;
+			padding-block-start: 5px;
 
 			& + .googlesitekit-audience-selection-panel__audience-creation-notice-audience {
-				border-top: 1px solid $c-utility-divider-1;
-				padding-top: 12px;
+				border-block-start: 1px solid $c-utility-divider-1;
+				padding-block-start: 12px;
 			}
 		}
 
@@ -168,8 +168,7 @@
 				font-size: $fs-label-md;
 				font-weight: $fw-medium;
 				line-height: $lh-label-md;
-				margin-bottom: 1px;
-				margin-top: 7px;
+				margin-block: 7px 1px;
 			}
 		}
 
@@ -185,14 +184,14 @@
 
 			.mdc-button {
 				background-color: $c-surfaces-inverse-surface;
-				min-height: 32px;
+				min-block-size: 32px;
 				padding: 6px 16px;
 			}
 		}
 
 		.googlesitekit-audience-selection-panel__audience-creation-notice-dismiss {
-			margin-top: 14px;
-			text-align: right;
+			margin-block-start: 14px;
+			text-align: end;
 
 			.googlesitekit-cta-link {
 				color: $c-surfaces-on-surface;
@@ -217,16 +216,16 @@
 	}
 
 	.googlesitekit-audience-selection-panel__success-notice-icon {
-		height: 24px;
-		width: 24px;
+		block-size: 24px;
+		inline-size: 24px;
 	}
 
 	.googlesitekit-audience-selection-panel__success-notice-actions {
-		margin-left: auto;
+		margin-inline-start: auto;
 
 		.mdc-button--tertiary {
 			margin: 0 auto;
-			min-height: 32px;
+			min-block-size: 32px;
 			padding: 6px $grid-gap-phone;
 			white-space: nowrap;
 

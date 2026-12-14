@@ -23,7 +23,7 @@
 		color: $c-grey-g-900;
 		display: flex;
 		gap: 26px;
-		padding-top: 8px;
+		padding-block-start: 8px;
 	}
 
 	.googlesitekit-ads-conversion-tracking-intent__content {
@@ -31,7 +31,7 @@
 		flex: 0 1 618px;
 		flex-direction: column;
 		gap: 24px;
-		min-width: 0;
+		min-inline-size: 0;
 	}
 
 	.googlesitekit-ads-conversion-tracking-intent__header {
@@ -49,7 +49,7 @@
 	.googlesitekit-ads-conversion-tracking-intent__description,
 	.googlesitekit-ads-conversion-tracking-intent__step-description {
 		margin: 0;
-		max-width: 552px;
+		max-inline-size: 552px;
 	}
 
 	// Nested to take precedence over the Typography component styles.
@@ -60,7 +60,7 @@
 	.googlesitekit-ads-conversion-tracking-intent__steps {
 		list-style: none;
 		margin: 0;
-		max-width: 592px;
+		max-inline-size: 592px;
 		padding: 0;
 	}
 
@@ -74,31 +74,30 @@
 		// on top, so the line runs between their edges whatever their size.
 		&:not(:last-child)::before {
 			background-color: $c-surfaces-surface-2;
-			bottom: -12px;
 			content: "";
-			left: 11.5px;
+			inline-size: 1px;
+			inset-block: 12px -12px;
+			inset-inline-start: 11.5px;
 			position: absolute;
-			top: 12px;
-			width: 1px;
 		}
 	}
 
 	.googlesitekit-ads-conversion-tracking-intent__step-marker {
 		align-items: center;
+		block-size: 24px;
 		border-radius: 50%;
 		display: flex;
 		flex-shrink: 0;
-		height: 24px;
+		inline-size: 24px;
 		justify-content: center;
 		position: relative;
-		width: 24px;
 
 		&::after {
 			background-color: $c-site-kit-sk-200;
+			block-size: 15px;
 			border-radius: 50%;
 			content: "";
-			height: 15px;
-			width: 15px;
+			inline-size: 15px;
 		}
 	}
 
@@ -117,12 +116,12 @@
 		flex: 1;
 		flex-direction: column;
 		gap: 16px;
-		min-width: 0;
-		padding-top: 4px;
+		min-inline-size: 0;
+		padding-block-start: 4px;
 	}
 
 	.googlesitekit-ads-conversion-tracking-intent__step:not(:last-child) .googlesitekit-ads-conversion-tracking-intent__step-content {
-		padding-bottom: 31px;
+		padding-block-end: 31px;
 	}
 
 	// The padding includes the border, so the content sits 16px from the edge.
@@ -132,22 +131,22 @@
 		border-radius: $br-xs;
 		display: flex;
 		gap: 12px;
-		max-width: 400px;
+		inline-size: 100%;
+		max-inline-size: 400px;
 		padding: 15px 23px 15px 15px;
-		width: 100%;
 	}
 
 	// The logo's tile overflows its 24px slot by 6px on each side.
 	.googlesitekit-ads-conversion-tracking-intent__tag-logo {
 		align-items: center;
 		background-color: $c-surfaces-surface;
+		block-size: 36px;
 		border-radius: 10px;
 		display: flex;
 		flex-shrink: 0;
-		height: 36px;
+		inline-size: 36px;
 		justify-content: center;
 		margin: -6px;
-		width: 36px;
 
 		svg {
 			display: block;
@@ -158,7 +157,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 2px;
-		min-width: 0;
+		min-inline-size: 0;
 	}
 
 	.googlesitekit-ads-conversion-tracking-intent__tag-name {
@@ -176,7 +175,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 16px;
-		max-width: 400px;
+		max-inline-size: 400px;
 	}
 
 	.googlesitekit-ads-conversion-tracking-intent__confirm-tag--confirmed.mdc-button:disabled {
@@ -211,15 +210,15 @@
 		@media (min-width: $bp-desktop) {
 			display: block;
 			flex: 1 1 0;
-			margin-top: 55px;
-			max-width: 495px;
-			min-width: 0;
+			margin-block-start: 55px;
+			max-inline-size: 495px;
+			min-inline-size: 0;
 		}
 
 		svg {
+			block-size: auto;
 			display: block;
-			height: auto;
-			max-width: 100%;
+			max-inline-size: 100%;
 		}
 	}
 }

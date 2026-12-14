@@ -24,7 +24,7 @@
 		.googlesitekit-user-settings-selection__panel-content {
 			display: flex;
 			flex-direction: column;
-			min-height: 0;
+			min-block-size: 0;
 			padding: 0 $grid-gap-phone;
 
 			@media (min-width: $bp-tablet) {
@@ -35,7 +35,7 @@
 			// so the notices don't render with no gap.
 			// See: https://github.com/google/site-kit-wp/issues/12279
 			.googlesitekit-notice-container:nth-of-type(n + 2) {
-				margin-top: $grid-gap-phone;
+				margin-block-start: $grid-gap-phone;
 			}
 		}
 
@@ -50,7 +50,7 @@
 			display: flex;
 			gap: 10px;
 			justify-content: flex-end;
-			margin-top: 30px;
+			margin-block-start: 30px;
 
 			.mdc-button--tertiary {
 				&.googlesitekit-button-icon--spinner__running {
@@ -75,7 +75,7 @@
 
 		.googlesitekit-selection-panel-footer {
 			background: transparent;
-			border-top: 1px solid $c-utility-divider;
+			border-block-start: 1px solid $c-utility-divider;
 			padding: 0;
 
 			p {

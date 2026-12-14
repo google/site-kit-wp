@@ -34,7 +34,7 @@
 			&:last-of-type {
 				// Match the no data height of the final metric block
 				// on tablet and desktop to minimize layout shift.
-				margin-bottom: 31px;
+				margin-block-end: 31px;
 			}
 
 			@media (min-width: $bp-desktop) {
@@ -42,7 +42,7 @@
 
 				&:first-of-type {
 					display: flex;
-					margin-bottom: 35px;
+					margin-block-end: 35px;
 				}
 			}
 		}

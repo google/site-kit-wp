@@ -19,11 +19,11 @@
 .googlesitekit-plugin {
 
 	.googlesitekit-settings-connect-module {
+		block-size: 100%;
 		border: 1px solid $c-border-light;
 		border-radius: $br-xs;
-		height: 100%;
+		inline-size: 100%;
 		padding: $grid-gap-phone;
-		width: 100%;
 
 		@media (min-width: $bp-desktop) {
 			padding: $grid-gap-desktop;
@@ -31,8 +31,8 @@
 
 		.googlesitekit-settings-connect-module__logo {
 			align-items: flex-end;
+			block-size: 36px;
 			display: flex;
-			height: 36px;
 
 			img {
 				display: block;
@@ -62,10 +62,10 @@
 		}
 
 		.googlesitekit-settings-connect-module__switch {
-			float: right;
+			float: inline-end;
 
 			.spinner {
-				margin-top: -5px;
+				margin-block-start: -5px;
 			}
 		}
 	}

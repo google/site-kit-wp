@@ -24,8 +24,8 @@
 
 			&.mdc-text-field__icon {
 				color: $c-surfaces-on-background;
-				left: 20px;
-				top: 17.5px;
+				inset-block-start: 17.5px;
+				inset-inline-start: 20px;
 			}
 		}
 	}

@@ -19,11 +19,11 @@
 .googlesitekit-plugin {
 
 	.googlesitekit-survey__header-logo {
+		inline-size: 24px;
 		margin: 0 $grid-gap-phone 0 0;
-		width: 24px;
 
 		@media (min-width: $bp-desktop) {
-			margin-right: $grid-gap-desktop;
+			margin-inline-end: $grid-gap-desktop;
 		}
 
 		svg {
@@ -32,9 +32,9 @@
 	}
 
 	.googlesitekit-survey__header-close {
+		inset-block-start: -12px;
+		inset-inline-end: -12px;
 		position: absolute;
-		right: -12px;
-		top: -12px;
 
 		svg {
 			fill: $c-device-icon-gray;
@@ -54,13 +54,13 @@
 
 		.mdc-button:not(:disabled) {
 			background-color: transparent;
+			block-size: 40px;
 			border-radius: 50%;
 			box-shadow: none;
-			height: 40px;
-			min-width: 40px;
+			inline-size: 40px;
+			min-inline-size: 40px;
 			padding: 0;
 			transition: background $t-default ease-in-out;
-			width: 40px;
 
 			&:hover,
 			&:focus {

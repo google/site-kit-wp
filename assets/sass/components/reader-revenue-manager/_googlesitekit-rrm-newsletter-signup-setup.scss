@@ -36,20 +36,20 @@
 			.googlesitekit-rrm-express-setup-step__cta-setup-fields-primary {
 				display: flex;
 				flex-direction: column;
-				min-height: 0;
+				min-block-size: 0;
 			}
 		
 			.googlesitekit-rrm-newsletter-signup-setup__form-text {
 				display: flex;
 				flex: 1 1 auto;
 				flex-direction: column;
-				min-height: 0;
+				min-block-size: 0;
 
 				.googlesitekit-rrm-express-setup-step__form-controls {
 					display: flex;
 					flex: 1 1 auto;
 					flex-direction: column;
-					min-height: 0;
+					min-block-size: 0;
 				}
 
 				.googlesitekit-rrm-express-setup-step__form-input {
@@ -66,19 +66,19 @@
 				}
 
 				.mdc-text-field:not(.mdc-text-field--textarea) {
-					height: 100%;
-					min-height: 76px;
+					block-size: 100%;
+					min-block-size: 76px;
 				}
 
 				.mdc-text-field--textarea {
 					display: flex;
 					flex: 1 1 auto;
 					flex-direction: column;
-					min-height: 100px;
+					min-block-size: 100px;
 
 					.mdc-text-field__input {
 						flex: 1 1 auto;
-						min-height: 60px;
+						min-block-size: 60px;
 						resize: none;
 					}
 				}

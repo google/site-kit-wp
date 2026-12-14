@@ -46,24 +46,24 @@
 					display: grid;
 					gap: 36px;
 					grid-template-columns: minmax(0, 1fr);
-					margin-bottom: 36px;
+					margin-block-end: 36px;
 
 					.googlesitekit-setup-module__input-wrapper {
+						inline-size: 100%;
 						margin: 0;
-						max-width: none;
-						min-width: 0;
-						width: 100%;
+						max-inline-size: none;
+						min-inline-size: 0;
 					}
 
 					.googlesitekit-setup-module__input-wrapper--account {
-						margin-top: $grid-gap-phone;
+						margin-block-start: $grid-gap-phone;
 					}
 				}
 
 				@media (min-width: $bp-tablet) and (max-width: $bp-desktop) {
 					gap: 40px $grid-gap-desktop;
 					grid-template-columns: repeat(2, 1fr);
-					margin-bottom: 40px;
+					margin-block-end: 40px;
 
 					.googlesitekit-setup-module__input-wrapper--account {
 						grid-column: 1;
@@ -98,15 +98,15 @@
 
 				.mdc-text-field,
 				.mdc-select {
-					width: 250px;
+					inline-size: 250px;
 
 					@media (min-width: $bp-tablet) {
-						width: 280px;
+						inline-size: 280px;
 					}
 
 					@media (max-width: $bp-desktop) {
-						max-width: none;
-						width: 100%;
+						inline-size: 100%;
+						max-inline-size: none;
 					}
 				}
 
@@ -115,21 +115,21 @@
 					.googlesitekit-analytics__select-account,
 					.googlesitekit-analytics-4__select-property,
 					.googlesitekit-analytics-4__select-webdatastream {
-						max-width: none;
-						width: 100%;
+						inline-size: 100%;
+						max-inline-size: none;
 					}
 				}
 			}
 
 			.googlesitekit-setup-module__select_account {
-				margin-bottom: 0;
+				margin-block-end: 0;
 
 				@media (max-width: $bp-desktop) {
-					margin-bottom: 12px;
+					margin-block-end: 12px;
 				}
 
 				@media (min-width: $bp-tablet) and (max-width: $bp-desktop) {
-					margin-bottom: 6px;
+					margin-block-end: 6px;
 				}
 			}
 
@@ -148,23 +148,23 @@
 					@media (max-width: $bp-desktop) {
 						align-items: center;
 						background: $c-base;
-						border-top: 1px solid $c-border-light;
-						bottom: 0;
+						border-block-start: 1px solid $c-border-light;
 						display: flex;
 						gap: $grid-gap-phone;
-						left: 0;
+						inline-size: 100%;
+						inset-block-end: 0;
+						inset-inline-start: 0;
 						padding: 24px $grid-gap-phone;
 						position: fixed;
-						width: 100%;
 						z-index: 1;  // Overlay the WordPress footer.
 
 						.googlesitekit-setup-module__sub-action {
-							margin-top: 0;
+							margin-block-start: 0;
 						}
 					}
 
 					@media (min-width: $bp-wpAdminBarTablet) and (max-width: $bp-desktop) {
-						left: 36px;
+						inset-inline-start: 36px;
 					}
 				}
 
@@ -183,14 +183,14 @@
 					}
 
 					.mdc-switch + label + .googlesitekit-module-settings-group__helper-text {
-						margin-left: 42px;
+						margin-inline-start: 42px;
 					}
 				}
 			}
 
 			.googlesitekit-analytics-setup__analytics-create-account-info {
-				margin-top: 38px;
-				padding-bottom: 6px;
+				margin-block-start: 38px;
+				padding-block-end: 6px;
 			}
 		}
 
@@ -198,23 +198,23 @@
 
 			.googlesitekit-analytics__select-property,
 			.googlesitekit-analytics__select-profile {
-				margin-top: $grid-gap-phone * 0.5;
+				margin-block-start: $grid-gap-phone * 0.5;
 			}
 		}
 
 		.googlesitekit-setup-module__inputs--multiline {
 
 			.googlesitekit-analytics-webdatastreamname {
-				margin-bottom: $grid-gap-phone;
+				margin-block-end: $grid-gap-phone;
 
 				@media (min-width: $bp-desktop) {
-					margin-bottom: $grid-gap-desktop;
+					margin-block-end: $grid-gap-desktop;
 				}
 
 				// The error message sits below the input. Add space below it so
 				// the error doesn't crowd the toggle in the next row.
 				.mdc-text-field-helper-line {
-					margin-bottom: $grid-gap-phone * 0.5;
+					margin-block-end: $grid-gap-phone * 0.5;
 				}
 			}
 		}
@@ -225,7 +225,7 @@
 		padding: 0 0 89px; // 89px is the height of the sticky footer on the initial Analytics setup screen.
 
 		@media (min-width: $bp-nonTablet) {
-			padding-bottom: 0;
+			padding-block-end: 0;
 		}
 	}
 }

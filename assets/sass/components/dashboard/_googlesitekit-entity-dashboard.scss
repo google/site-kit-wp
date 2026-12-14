@@ -31,7 +31,7 @@
 			@include mdc-layout-grid-media-query_($size) {
 				$gutter: map.get($mdc-layout-grid-default-gutter, $size);
 
-				margin-top: var(--mdc-layout-grid-gutter-#{$size}, $gutter);
+				margin-block-start: var(--mdc-layout-grid-gutter-#{$size}, $gutter);
 			}
 		}
 	}

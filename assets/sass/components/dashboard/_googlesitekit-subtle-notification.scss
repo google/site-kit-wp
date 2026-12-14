@@ -63,7 +63,7 @@
 
 	.mdc-button {
 		margin: 0 auto;
-		min-height: 32px;
+		min-block-size: 32px;
 		padding: 6px $grid-gap-phone;
 
 		&.mdc-button--tertiary:not(:disabled) {
@@ -84,12 +84,12 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: $grid-gap-phone;
+		inline-size: 100%;
 		justify-content: end;
-		width: 100%;
 
 		@media (min-width: $bp-tablet) {
+			inline-size: initial;
 			justify-content: initial;
-			width: initial;
 		}
 
 		.mdc-button {
@@ -113,7 +113,7 @@
 		&.googlesitekit-subtle-notification__cta--spinner__running {
 
 			.mdc-button__label {
-				margin-left: 3px;
+				margin-inline-start: 3px;
 			}
 		}
 	}

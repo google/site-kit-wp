@@ -25,7 +25,7 @@
 			white-space: nowrap;
 
 			.googlesitekit-table__body-item-content {
-				padding-left: 1em;
+				padding-inline-start: 1em;
 			}
 		}
 	}
@@ -34,7 +34,7 @@
 		// The Posted columns replace the numbered list the shared table styles
 		// draw in the first column.
 		.googlesitekit-table__body-item:first-child .googlesitekit-table__body-item-content {
-			margin-left: 0;
+			margin-inline-start: 0;
 
 			&::before {
 				content: none;
@@ -45,7 +45,7 @@
 			.googlesitekit-table__head-item,
 			.googlesitekit-table__body-item {
 				&:nth-child(-n + 3) {
-					text-align: left;
+					text-align: start;
 				}
 			}
 		}
@@ -56,12 +56,12 @@
 		}
 
 		.googlesitekit-analytics-popular-pages-widget__posted-date {
-			width: 60px;
+			inline-size: 60px;
 		}
 
 		// Wide enough for a 12-hour time such as "11:05 AM".
 		.googlesitekit-analytics-popular-pages-widget__posted-time {
-			width: 80px;
+			inline-size: 80px;
 		}
 
 		.googlesitekit-analytics-popular-pages-widget__posted-time .googlesitekit-table__head-item-title {
@@ -72,15 +72,15 @@
 			color: $c-surfaces-on-surface-variant;
 			display: block;
 			font-size: $fs-body-sm;
-			margin-bottom: 4px;
+			margin-block-end: 4px;
 		}
 
 		.googlesitekit-table__head-item--primary {
-			width: 42%;
+			inline-size: 42%;
 		}
 
 		.googlesitekit-table__wrapper--3-col .googlesitekit-table__head-item--primary {
-			width: auto;
+			inline-size: auto;
 		}
 
 		.googlesitekit-table__wrapper:not(.googlesitekit-table__wrapper--tabbed-layout) .googlesitekit-analytics-popular-pages-widget__title a {

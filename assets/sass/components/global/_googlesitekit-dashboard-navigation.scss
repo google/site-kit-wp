@@ -20,25 +20,24 @@
 
 	.googlesitekit-navigation {
 		background-color: $c-base;
-		border-bottom: 1px solid $c-utility-divider;
+		border-block-end: 1px solid $c-utility-divider;
+		inset-block-start: 68px;
+		inset-inline: 0;
 		justify-content: center;
-		left: 0;
 		padding: 12px 0;
 		position: sticky;
-		right: 0;
-		top: 68px;
 		z-index: 10;
 
 		&::before {
+			block-size: 3px;
 			content: "";
 			display: block;
-			height: 3px;
-			left: 0;
+			inline-size: 100%;
+			inset-block-start: -3px;
+			inset-inline-start: 0;
 			opacity: 1;
 			position: absolute;
-			top: -3px;
 			transition: opacity 0s;
-			width: 100%;
 		}
 
 		body.googlesitekit-showing-feature-tour &,
@@ -49,15 +48,15 @@
 		body.admin-bar & {
 
 			@media (min-width: $width-tablet + 1 + px) {
-				top: 114px;
+				inset-block-start: 114px;
 			}
 
 			@media (min-width: $bp-wpAdminBarTablet) {
-				top: 100px;
+				inset-block-start: 100px;
 			}
 
 			@media (min-width: $width-desktop + 1 + px) {
-				top: 116px;
+				inset-block-start: 116px;
 			}
 		}
 
@@ -92,10 +91,10 @@
 			}
 
 			.mdc-chip__icon {
+				block-size: auto;
 				border-radius: 0;
-				height: auto;
-				margin-right: 6px;
-				width: auto;
+				inline-size: auto;
+				margin-inline-end: 6px;
 
 				@media (max-width: $bp-mobileOnly) {
 					display: none;
@@ -109,15 +108,15 @@
 	}
 
 	.googlesitekit-navigation--is-sticky {
-		border-bottom: 1px solid $c-utility-divider;
+		border-block-end: 1px solid $c-utility-divider;
 
 		+ .googlesitekit-entity-header {
-			border-bottom: 1px solid $c-utility-divider;
+			border-block-end: 1px solid $c-utility-divider;
 		}
 	}
 
 	.googlesitekit-navigation--entityDashboard {
-		border-bottom: 1px solid $c-utility-divider;
+		border-block-end: 1px solid $c-utility-divider;
 		border-radius: 0;
 	}
 

@@ -8,10 +8,10 @@
 .googlesitekit-plugin {
 
 	.mdc-menu-surface {
-		left: auto !important;
-		right: -8px;
-		top: calc(100% + 10px) !important;
-		width: calc(100% + 8px);
+		inline-size: calc(100% + 8px);
+		inset-block-start: calc(100% + 10px) !important;
+		inset-inline-end: -8px;
+		inset-inline-start: auto !important;
 	}
 }
 

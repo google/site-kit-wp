@@ -20,20 +20,20 @@
 
 	.googlesitekit-side-sheet {
 		background-color: $c-surfaces-surface;
-		bottom: auto;
-		height: calc(100vh - var(--googlesitekit-side-sheet-top, 0));
-		height: calc(100dvh - var(--googlesitekit-side-sheet-top, 0));
+		block-size: calc(100vh - var(--googlesitekit-side-sheet-top, 0));
+		block-size: calc(100dvh - var(--googlesitekit-side-sheet-top, 0));
+		inline-size: 100%;
+		inset-block: var(--googlesitekit-side-sheet-top, 0) auto;
 		overflow: hidden;
 		position: fixed;
+		// stylelint-disable-next-line csstools/use-logical -- The sheet slides in from the physical right.
 		right: 0;
-		top: var(--googlesitekit-side-sheet-top, 0);
 		transform: translateX(100%);
 		transition: transform $t-speed-3;
-		width: 100%;
 		z-index: $z-index-sk-side-sheet;
 
 		@media (min-width: $bp-nonMobile) {
-			width: 530px;
+			inline-size: 530px;
 		}
 	}
 
@@ -43,11 +43,11 @@
 
 	.googlesitekit-side-sheet-overlay {
 		background-color: $c-overlay;
-		height: 100%;
-		left: 0;
+		block-size: 100%;
+		inline-size: 100%;
+		inset-block-start: 0;
+		inset-inline-start: 0;
 		position: fixed;
-		top: 0;
-		width: 100%;
 		z-index: $z-index-sk-side-sheet-overlay;
 	}
 }

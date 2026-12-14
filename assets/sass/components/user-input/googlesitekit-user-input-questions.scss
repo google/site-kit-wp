@@ -44,7 +44,7 @@
 	// Used for the header questions X/Y number.
 	.googlesitekit-user-input__question-number {
 		color: $c-surfaces-on-surface-variant;
-		margin-bottom: 10px;
+		margin-block-end: 10px;
 	}
 
 	.googlesitekit-user-input__question-instructions {
@@ -52,7 +52,7 @@
 		flex-direction: column;
 
 		@media (min-width: $bp-xxxlarge) {
-			padding-right: 60px;
+			padding-inline-end: 60px;
 		}
 
 		h1 {

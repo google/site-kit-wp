@@ -40,13 +40,13 @@
 			display: flex;
 
 			.mdc-switch {
-				top: 3px;
+				inset-block-start: 3px;
 			}
 		}
 
 		.googlesitekit-google-tag-gateway-toggle__switch-badge {
+			inset-block-start: -2px;
 			position: relative;
-			top: -2px;
 		}
 
 		.googlesitekit-module-settings-group__helper-text {
@@ -56,11 +56,11 @@
 		}
 
 		.googlesitekit-analytics-enable-enhanced-measurement--loading {
-			padding-top: 11px;
+			padding-block-start: 11px;
 		}
 
 		.googlesitekit-analytics-enable-enhanced-measurement__progress--settings-edit {
-			margin-bottom: 12px;
+			margin-block-end: 12px;
 		}
 	}
 }

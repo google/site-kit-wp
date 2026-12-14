@@ -28,30 +28,30 @@
 		.googlesitekit-setup-module__step {
 
 			.googlesitekit-publication-onboarding-state-notice {
-				margin-bottom: 40px;
+				margin-block-end: 40px;
 			}
 		}
 
 		.googlesitekit-setup-module__description {
-			margin-bottom: 0;
+			margin-block-end: 0;
 		}
 	}
 
 	.googlesitekit-setup-module__publication-create-screen {
 
 		.googlesitekit-setup-module__title {
-			margin-bottom: 0;
+			margin-block-end: 0;
 		}
 
 		.googlesitekit-setup-module__description {
-			margin-top: 3px;
+			margin-block-start: 3px;
 		}
 
 		.googlesitekit-setup-module__action {
-			margin-top: 40px;
+			margin-block-start: 40px;
 
 			svg {
-				margin-left: 6px;
+				margin-inline-start: 6px;
 			}
 		}
 	}

@@ -1,8 +1,8 @@
 .googlesitekit-wizard-module {
+	block-size: 100%;
 	border: 1px solid $c-border-light;
-	height: 100%;
+	inline-size: 100%;
 	padding: $grid-gap-phone;
-	width: 100%;
 
 	@media (min-width: $bp-desktop) {
 		padding: $grid-gap-desktop;
@@ -10,8 +10,8 @@
 
 	.googlesitekit-wizard-module__logo {
 		align-items: flex-end;
+		block-size: 36px;
 		display: flex;
-		height: 36px;
 
 		img {
 			display: block;
@@ -30,10 +30,10 @@
 	}
 
 	.googlesitekit-wizard-module__switch {
-		float: right;
+		float: inline-end;
 
 		.spinner {
-			margin-top: -5px;
+			margin-block-start: -5px;
 		}
 	}
 

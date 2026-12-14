@@ -32,11 +32,11 @@
 
 		.googlesitekit-cta-link {
 			align-items: center;
+			block-size: 100%;
 			color: $c-surfaces-on-surface;
 			display: flex;
-			height: 100%;
+			inline-size: 100%;
 			padding: 0 16px;
-			width: 100%;
 		}
 
 		button.googlesitekit-cta-link {
@@ -51,7 +51,7 @@
 		}
 
 		.mdc-list-item {
-			height: 44px;
+			block-size: 44px;
 		}
 
 		.googlesitekit-cta-link {
@@ -62,7 +62,7 @@
 			.googlesitekit-icon-wrapper {
 				// The use of `!important` is necessary to override the inline style in the `IconWrapper` component.
 				color: $c-surfaces-on-surface-variant;
-				margin-right: 16px !important;
+				margin-inline-end: 16px !important;
 			}
 
 			svg {

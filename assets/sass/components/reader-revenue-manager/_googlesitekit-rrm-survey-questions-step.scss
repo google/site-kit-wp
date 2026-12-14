@@ -84,8 +84,8 @@
 	@media (min-width: $bp-desktop) {
 
 		.googlesitekit-rrm-survey-questions-step .googlesitekit-rrm-selected-questions-pane {
+			inset-block-start: calc(var(--googlesitekit-rrm-express-setup-admin-bar-height, 0px) + var(--googlesitekit-rrm-express-setup-header-height, 0px) + #{$grid-gap-desktop});
 			position: sticky;
-			top: calc(var(--googlesitekit-rrm-express-setup-admin-bar-height, 0px) + var(--googlesitekit-rrm-express-setup-header-height, 0px) + #{$grid-gap-desktop});
 		}
 	}
 }

@@ -35,14 +35,14 @@
 			background-color: $c-surfaces-background;
 			border: 1px solid $c-neutral-n-200;
 			border-radius: 100px;
-			max-width: 180px;
-			width: 100%;
+			inline-size: 100%;
+			max-inline-size: 180px;
 
 			.mdc-tab-scroller__scroll-content {
 				gap: 0;
+				inline-size: 100%;
 				justify-content: stretch;
 				padding: 0;
-				width: 100%;
 			}
 
 			.mdc-tab-indicator .mdc-tab-indicator__content--underline {
@@ -50,18 +50,18 @@
 			}
 
 			.mdc-tab {
+				block-size: 34px;
 				border-radius: 0;
 				flex: 1 1 50%;
-				height: 34px;
-				min-width: 0;
+				min-inline-size: 0;
 				overflow: hidden;
 				padding: 0;
 
 				.mdc-tab__content {
+					block-size: 100%;
 					border-radius: 0;
-					height: 100%;
+					inline-size: 100%;
 					justify-content: center;
-					width: 100%;
 
 					.mdc-tab__text-label {
 						color: $c-neutral-n-500;
@@ -79,23 +79,23 @@
 				}
 
 				&:first-child {
-					border-bottom-left-radius: 100px;
-					border-top-left-radius: 100px;
+					border-end-start-radius: 100px;
+					border-start-start-radius: 100px;
 
 					.mdc-tab__content {
-						border-bottom-left-radius: 100px;
-						border-top-left-radius: 100px;
+						border-end-start-radius: 100px;
+						border-start-start-radius: 100px;
 					}
 				}
 
 				&:last-child {
-					border-bottom-right-radius: 100px;
-					border-left: 1px solid $c-neutral-n-200;
-					border-top-right-radius: 100px;
+					border-end-end-radius: 100px;
+					border-inline-start: 1px solid $c-neutral-n-200;
+					border-start-end-radius: 100px;
 
 					.mdc-tab__content {
-						border-bottom-right-radius: 100px;
-						border-top-right-radius: 100px;
+						border-end-end-radius: 100px;
+						border-start-end-radius: 100px;
 					}
 				}
 			}

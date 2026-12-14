@@ -23,15 +23,15 @@
 		position: static;
 
 		.ab-item {
+			block-size: 46px;
 			display: block;
-			float: left;
-			height: 46px;
+			float: inline-start;
+			inline-size: 52px;
 			position: static;
-			width: 52px;
 
 			@media (min-width: $bp-wpAdminBarTablet) {
-				height: auto;
-				width: auto;
+				block-size: auto;
+				inline-size: auto;
 			}
 		}
 
@@ -40,19 +40,19 @@
 			background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2243%22%20height%3D%2244%22%20viewBox%3D%220%200%2043%2044%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%3E%3Cdefs%3E%3Cpath%20d%3D%22M42.5%2018H22v8.5h11.8C32.7%2031.9%2028.1%2035%2022%2035c-7.2%200-13-5.8-13-13S14.8%209%2022%209c3.1%200%205.9%201.1%208.1%202.9l6.4-6.4C32.6%202.1%2027.6%200%2022%200%209.8%200%200%209.8%200%2022s9.8%2022%2022%2022c11%200%2021-8%2021-22%200-1.3-.2-2.7-.5-4z%22%20id%3D%22a%22%2F%3E%3C%2Fdefs%3E%3Cuse%20fill%3D%22%23FFF%22%20xlink%3Ahref%3D%22%23a%22%20fill-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E");
 			background-repeat: no-repeat;
 			background-size: contain;
+			block-size: 26px;
 			display: block;
-			height: 26px;
+			inline-size: 26px;
 			margin: 10px auto;
 			opacity: 0.6;
 			padding: 0;
 			position: relative;
-			width: 26px;
 
 			@media (min-width: $bp-wpAdminBarTablet) {
-				float: left;
-				height: 15px;
+				block-size: 15px;
+				float: inline-start;
+				inline-size: 15px;
 				margin: 8px 8px 5px 0;
-				width: 15px;
 			}
 		}
 

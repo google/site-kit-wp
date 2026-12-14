@@ -24,7 +24,7 @@ h3.googlesitekit-frequency-selector-title {
 	display: grid;
 	gap: $grid-gap-phone;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
-	margin-bottom: 8px;
+	margin-block-end: 8px;
 }
 
 .googlesitekit-frequency-selector__current-subscription {
@@ -33,10 +33,10 @@ h3.googlesitekit-frequency-selector-title {
 	color: $c-surfaces-on-surface-variant;
 	display: flex;
 	flex-direction: column;
-	margin-bottom: $grid-gap-phone;
+	inline-size: 100%;
+	margin-block-end: $grid-gap-phone;
 	padding: 6px 0;
 	text-align: center;
-	width: 100%;
 
 	@media (min-width: $bp-nonMobile) {
 		background-color: $c-blue-b-50;
@@ -81,7 +81,7 @@ h3.googlesitekit-frequency-selector-title {
 	}
 
 	.googlesitekit-frequency-selector__label {
-		min-width: 75px;
+		min-inline-size: 75px;
 	}
 
 	.googlesitekit-frequency-selector__content {
@@ -96,7 +96,7 @@ h3.googlesitekit-frequency-selector-title {
 
 	.googlesitekit-frequency-selector__period {
 		@media (min-width: $bp-nonMobile) {
-			border-bottom: 1px solid $c-utility-divider-1;
+			border-block-end: 1px solid $c-utility-divider-1;
 			padding: 8px 0;
 		}
 	}

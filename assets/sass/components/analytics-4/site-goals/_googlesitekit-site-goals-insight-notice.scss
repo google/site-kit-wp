@@ -21,10 +21,10 @@
 	.googlesitekit-site-goals-insight:not(:empty) {
 		// The live region stays on the page while it is empty, so only its
 		// content makes room above the Key action section.
-		margin-bottom: 14px;
+		margin-block-end: 14px;
 
 		@media (min-width: $bp-tablet) {
-			margin-bottom: 34px;
+			margin-block-end: 34px;
 		}
 	}
 
@@ -39,7 +39,7 @@
 		// thumbs.
 		flex-wrap: wrap;
 		gap: 6px;
-		min-height: 72px;
+		min-block-size: 72px;
 		padding: 12px $grid-gap-phone;
 
 		@media (min-width: $bp-tablet) {
@@ -140,7 +140,7 @@
 
 		// The footer takes over the prompt's spacing.
 		.googlesitekit-feedback-prompt {
-			margin-top: 0;
+			margin-block-start: 0;
 		}
 
 		// Without the AI disclosure line, the prompt fills the footer, so it

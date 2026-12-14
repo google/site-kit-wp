@@ -9,23 +9,23 @@
 	.googlesitekit-image-radio {
 		display: flex;
 		flex-direction: column;
-		width: 100%;
+		inline-size: 100%;
 
 		@media (min-width: $bp-tablet) {
-			max-width: 16.5rem;
+			max-inline-size: 16.5rem;
 		}
 
 		& > label {
 			color: $c-user-input-note;
 			font-size: 0.75rem;
-			margin-top: 0.625rem;
+			margin-block-start: 0.625rem;
 			padding: 0;
 
 			span {
 				color: $c-surfaces-on-background;
 				display: block;
 				font-size: 0.875rem;
-				margin-bottom: 0.125rem;
+				margin-block-end: 0.125rem;
 			}
 		}
 
@@ -37,9 +37,9 @@
 			*/
 			--mdc-ripple-fg-size: 0 !important;
 
-			height: unset;
+			block-size: unset;
+			inline-size: 100%;
 			padding: 0;
-			width: 100%;
 
 			.mdc-image-radio__background {
 
@@ -51,28 +51,28 @@
 					color: $c-surfaces-on-background;
 					display: flex;
 					justify-content: center;
-					min-height: 12.1875rem;
+					min-block-size: 12.1875rem;
 
 					svg {
+						inline-size: 100%;
 						object-fit: contain;
-						width: 100%;
 					}
 				}
 
 				&::after {
+					block-size: 100%;
 					border: 0.0625rem solid $c-jumbo;
 					border-radius: 0.5625rem;
 					content: "";
-					height: 100%;
-					left: 0;
+					inline-size: 100%;
+					inset-block-start: 0;
+					inset-inline-start: 0;
 					position: absolute;
-					top: 0;
-					width: 100%;
 				}
 
 				.mdc-image-radio__content--no-image {
 					background-color: $c-surfaces-surface-1;
-					min-height: 5.0625rem;
+					min-block-size: 5.0625rem;
 					text-align: center;
 				}
 			}
@@ -86,15 +86,16 @@
 
 				&::after {
 					background-color: $c-surfaces-surface-2;
+					block-size: calc(100% + 0.75rem);
 					border-radius: 0.5625rem;
 					content: "";
-					height: calc(100% + 0.75rem);
+					inline-size: calc(100% + 0.75rem);
+					inset-block-start: 50%;
+					// stylelint-disable-next-line csstools/use-logical -- translate uses physical coordinates.
 					left: 50%;
 					opacity: 0.3;
 					position: absolute;
-					top: 50%;
 					transform: translate(-50%, -50%);
-					width: calc(100% + 0.75rem);
 				}
 			}
 
@@ -112,12 +113,12 @@
 
 				&::after {
 					background-color: $c-interactive-primary-press;
+					block-size: 100%;
 					border-radius: 0.5625rem;
 					content: "";
-					height: 100%;
+					inline-size: 100%;
 					opacity: 1;
 					position: absolute;
-					width: 100%;
 				}
 			}
 

@@ -22,10 +22,10 @@
 
 		.googlesitekit-km-add-metric-cta-tile {
 			align-items: center;
+			block-size: 100%;
 			cursor: pointer;
 			display: flex;
 			flex-direction: column;
-			height: 100%;
 			justify-content: center;
 			padding: $grid-gap-phone;
 
@@ -37,12 +37,12 @@
 
 		.googlesitekit-km-add-metric-cta-tile__icon {
 			background-color: $c-surfaces-surface-1;
+			block-size: $grid-gap-phone * 3;
 			border-radius: 50%;
 			color: $c-neutral-n-500;
-			height: $grid-gap-phone * 3;
+			inline-size: $grid-gap-phone * 3;
 			margin: 0 auto;
 			padding: $grid-gap-phone;
-			width: $grid-gap-phone * 3;
 		}
 
 		.googlesitekit-km-add-metric-cta-tile__text {

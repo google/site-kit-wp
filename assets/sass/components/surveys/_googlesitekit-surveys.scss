@@ -28,10 +28,10 @@
 			rgb(0 0 0 / 14%) 0 16px 24px 2px,
 			rgb(0 0 0 / 12%) 0 6px 30px 5px,
 			rgb(0 0 0 / 20%) 0 8px 10px -5px;
-		max-width: 400px;
+		max-inline-size: 400px;
 
 		@media (max-width: $bp-xsmallOnly) {
-			max-width: none;
+			max-inline-size: none;
 		}
 	}
 
@@ -40,7 +40,7 @@
 		position: relative;
 
 		@media (min-width: $bp-desktop) {
-			padding-bottom: $grid-gap-desktop;
+			padding-block-end: $grid-gap-desktop;
 		}
 	}
 
@@ -48,7 +48,7 @@
 		display: flex;
 		flex-wrap: nowrap;
 		justify-content: space-between;
-		margin-top: 8px;
+		margin-block-start: 8px;
 		padding: 0 8px;
 
 		@media (min-width: $bp-desktop) {
@@ -64,7 +64,7 @@
 		column-gap: 8px;
 		display: flex;
 		justify-content: space-between;
-		margin-top: 6px;
+		margin-block-start: 6px;
 		padding: 0 $grid-gap-phone;
 
 		@media (min-width: $bp-desktop) {
@@ -74,38 +74,38 @@
 		> * {
 			color: $c-surfaces-on-surface-variant;
 			margin: 0;
-			max-width: 50%;
+			max-inline-size: 50%;
 			overflow-wrap: anywhere;
 		}
 
 		> :last-child {
-			text-align: right;
+			text-align: end;
 		}
 	}
 
 	.googlesitekit-survey__footer {
 		padding: 0 $grid-gap-phone $grid-gap-phone;
 		position: relative;
-		text-align: right;
+		text-align: end;
 
 		@media (min-width: $bp-desktop) {
 			padding: 0 $grid-gap-desktop $grid-gap-desktop;
 		}
 
 		p {
-			border-top: 1px solid $c-utility-divider;
+			border-block-start: 1px solid $c-utility-divider;
 			color: $c-surfaces-on-surface-variant;
 			font-family: $f-primary;
 			font-size: $fs-body-sm;
 			letter-spacing: $ls-xs;
 			margin: 12px 0 0;
-			padding-top: 12px;
-			text-align: left;
+			padding-block-start: 12px;
+			text-align: start;
 		}
 
 		.googlesitekit-survey__terms {
 			margin: 0;
-			padding-top: 12px;
+			padding-block-start: 12px;
 
 			@media (min-width: $bp-desktop) {
 				margin: 0 0 -12px;
@@ -121,14 +121,14 @@
 
 		.mdc-button:not(:disabled) {
 			background-color: transparent;
+			block-size: 50px;
 			border-radius: 50%;
 			box-shadow: none;
 			color: $c-device-icon-gray;
-			height: 50px;
-			min-width: 50px;
+			inline-size: 50px;
+			min-inline-size: 50px;
 			padding: 0;
 			transition: background $t-default ease-in-out;
-			width: 50px;
 
 			&:hover,
 			&:focus {
@@ -153,10 +153,10 @@
 			flex-wrap: wrap;
 
 			.mdc-text-field {
+				block-size: 35px;
 				flex-grow: 1;
-				height: 35px;
-				margin-left: 10px;
-				width: auto;
+				inline-size: auto;
+				margin-inline-start: 10px;
 
 				.mdc-text-field__input {
 					background: transparent;

@@ -46,7 +46,7 @@
 			transition: color 500ms ease-in-out;
 
 			@media (min-width: $bp-nonMobile) {
-				margin-bottom: 24px;
+				margin-block-end: 24px;
 				opacity: 1;
 			}
 
@@ -54,8 +54,8 @@
 				align-self: stretch;
 				background-color: rgba($c-black, 0.1);
 				display: none;
-				margin-right: 20px;
-				width: 1px;
+				inline-size: 1px;
+				margin-inline-end: 20px;
 
 				@media (min-width: $bp-nonMobile) {
 					display: block;
@@ -194,36 +194,35 @@
 		}
 
 		.googlesitekit-setup-module--adsense__stage-image-container {
+			block-size: 100%;
 			display: grid;
 			grid-template-columns: 1fr;
-			height: 100%;
+			inline-size: 100%;
 			padding: 16px 0;
-			width: 100%;
 
 			@media (min-width: $bp-nonMobile) {
-				height: calc(100% + 70px);
-				margin-bottom: 12px;
-				margin-top: -70px;
+				block-size: calc(100% + 70px);
+				margin-block: -70px 12px;
 			}
 		}
 
 		.googlesitekit-setup-module--adsense__stage-image {
 			align-items: center;
+			block-size: 100%;
 			display: flex;
 
 			// Set each image container to the same grid cell to overlay them
 			// in order to fade in/out.
 			grid-column-start: 1;
 			grid-row-start: 1;
-			height: 100%;
+			inline-size: 100%;
 			justify-content: center;
 			opacity: 0;
-			width: 100%;
 
 			svg {
 				flex: 1;
-				max-height: 312px;
-				max-width: 100%;
+				max-block-size: 312px;
+				max-inline-size: 100%;
 			}
 		}
 
@@ -252,9 +251,9 @@
 
 			li {
 				background-color: rgba($c-black, 0.1);
+				block-size: 2px;
 				border-radius: 1px;
-				height: 2px;
-				width: 26px;
+				inline-size: 26px;
 
 				&.googlesitekit-setup-module--adsense__stage-indicator--current--static {
 					background-color: $c-brand;

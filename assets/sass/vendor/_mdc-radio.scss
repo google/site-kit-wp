@@ -11,6 +11,7 @@
 		.mdc-radio__native-control {
 			appearance: none;
 			background: transparent;
+			block-size: 100%;
 			border: none;
 			border-radius: 0;
 			box-shadow: none;
@@ -18,16 +19,15 @@
 			color: $c-primary;
 			cursor: inherit;
 			display: block;
-			height: 100%;
+			inline-size: 100%;
 			line-height: normal;
 			margin: 0;
-			min-width: auto;
+			min-inline-size: auto;
 			opacity: 0;
 			outline: 0;
 			padding: 0;
 			text-align: center;
 			transition: none;
-			width: 100%;
 			z-index: 1;
 		}
 
@@ -36,7 +36,7 @@
 		// to the absolute left when required. The following style compensates for the
 		// padding and aligns it to the absolute left.
 		&.mdc-radio--align-left {
-			margin-left: -10px;
+			margin-inline-start: -10px;
 		}
 	}
 

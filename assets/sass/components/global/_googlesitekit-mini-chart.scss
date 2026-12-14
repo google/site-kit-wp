@@ -17,6 +17,6 @@
  */
 
 .googlesitekit-mini-chart {
-	margin-left: $grid-gap-phone;
-	width: 28px;
+	inline-size: 28px;
+	margin-inline-start: $grid-gap-phone;
 }

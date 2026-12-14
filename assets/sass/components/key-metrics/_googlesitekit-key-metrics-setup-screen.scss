@@ -19,20 +19,20 @@
 .googlesitekit-plugin {
 
 	.googlesitekit-key-metrics-setup {
-		margin-bottom: 30px;
+		margin-block-end: 30px;
 
 		.googlesitekit-user-input__select-options-wrapper {
 
 			@media (min-width: $bp-xxxlarge) {
-				padding-left: unset;
+				padding-inline-start: unset;
 			}
 
 			.googlesitekit-user-input__select-option {
-				border-bottom: 1px solid $c-mercury;
+				border-block-end: 1px solid $c-mercury;
 			}
 
 			.googlesitekit-user-input__select-option:first-child {
-				border-top: 1px solid $c-mercury;
+				border-block-start: 1px solid $c-mercury;
 			}
 		}
 
@@ -40,23 +40,22 @@
 			column-gap: 16px;
 			flex-direction: row;
 			justify-content: flex-start;
-			padding-left: 42px;
+			padding-inline-start: 42px;
 
 			@media (min-width: $bp-desktop) {
-				padding-left: 56px;
+				padding-inline-start: 56px;
 			}
 		}
 
 		.googlesitekit-key-metrics-setup__content--footer-inline {
 
 			.googlesitekit-key-metrics-setup__footer {
-				border-top: none;
-				bottom: auto;
-				left: auto;
+				border-block-start: none;
+				inset-block-end: auto;
+				inset-inline: auto;
 				margin: 73px 0 0;
 				padding: 0;
 				position: relative;
-				right: auto;
 				z-index: auto;
 			}
 		}
@@ -65,7 +64,7 @@
 			padding: 1px 0;
 			z-index: 2;
 			@media (min-width: $bp-desktop) {
-				bottom: 86px;
+				inset-block-end: 86px;
 			}
 		}
 
@@ -74,21 +73,21 @@
 			position: initial;
 
 			& + .googlesitekit-key-metrics-setup__footer {
-				margin-top: $grid-gap-phone;
+				margin-block-start: $grid-gap-phone;
 
 				@media (min-width: $bp-nonTablet) {
-					margin-top: $grid-gap-desktop;
+					margin-block-start: $grid-gap-desktop;
 				}
 			}
 		}
 	}
 
 	.googlesitekit-key-metrics-setup__title {
-		margin-top: 0;
+		margin-block-start: 0;
 	}
 
 	.googlesitekit-key-metrics-setup__heading {
-		margin-bottom: 20px;
+		margin-block-end: 20px;
 
 		h2 {
 			margin: 0 0 6px;
@@ -101,10 +100,10 @@
 
 	.googlesitekit-key-metrics-initial-setup {
 		display: flex;
-		min-height: calc(100vh - 195px); // 46px admin bar + 72px header + 77px footer
+		min-block-size: calc(100vh - 195px); // 46px admin bar + 72px header + 77px footer
 
 		@media (min-width: $bp-wpAdminBarTablet) {
-			min-height: calc(100vh - 207px); // 32px admin bar + 88px header + 87px footer
+			min-block-size: calc(100vh - 207px); // 32px admin bar + 88px header + 87px footer
 		}
 
 		.googlesitekit-module-page {

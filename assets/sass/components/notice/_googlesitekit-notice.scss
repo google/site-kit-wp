@@ -32,7 +32,7 @@
 
 .googlesitekit-notice-container {
 	container: notice / inline-size;
-	width: 100%; // Prevents shrinkage when the parent / wrapping container uses flexbox.
+	inline-size: 100%; // Prevents shrinkage when the parent / wrapping container uses flexbox.
 }
 
 .googlesitekit-notice {
@@ -97,7 +97,7 @@
 	.mdc-button {
 		border-radius: $br-lg;
 		margin: 0 auto;
-		min-height: 32px;
+		min-block-size: 32px;
 		padding: 6px $grid-gap-phone;
 
 		&.mdc-button--tertiary:not(:disabled) {
@@ -118,12 +118,12 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: $grid-gap-phone;
+		inline-size: 100%;
 		justify-content: end;
-		width: 100%;
 
 		@container notice (width > #{$container-width-desktop}) {
+			inline-size: initial;
 			justify-content: initial;
-			width: initial;
 		}
 
 		.mdc-button {
@@ -145,7 +145,7 @@
 		}
 
 		.googlesitekit-notice__action {
-			width: initial;
+			inline-size: initial;
 		}
 
 		.googlesitekit-notice__dismiss--icon {
@@ -167,13 +167,13 @@
 		flex-direction: row;
 
 		.googlesitekit-notice__action {
+			inline-size: auto;
 			justify-content: normal;
-			width: auto;
 		}
 	}
 
 	&.googlesitekit-notice--bottom-margin {
-		margin-bottom: $grid-gap-desktop;
+		margin-block-end: $grid-gap-desktop;
 	}
 
 	.googlesitekit-notice__cta {
@@ -191,8 +191,8 @@
 		.googlesitekit-notice__icon {
 
 			svg {
-				height: 24px;
-				width: 24px;
+				block-size: 24px;
+				inline-size: 24px;
 			}
 		}
 	}
@@ -318,22 +318,21 @@
 
 	&.googlesitekit-notice--snackbar {
 		border-radius: $br-xs;
-		bottom: 23px;
 		gap: 6px;
-		left: $grid-gap-phone;
-		max-width: calc(100% - $grid-gap-phone * 2);
+		inline-size: 100%;
+		inset-block-end: 23px;
+		inset-inline: $grid-gap-phone;
+		max-inline-size: calc(100% - $grid-gap-phone * 2);
 		position: fixed;
-		right: $grid-gap-phone;
-		width: 100%;
 		z-index: $z-index-sk-notice-snackbar;
 
 		@media (min-width: $bp-tablet) {
-			bottom: 22px;
 			gap: 10px;
-			left: unset;
+			inset-block-end: 22px;
+			inset-inline-end: 38px;
+			inset-inline-start: unset;
 			margin: 0;
-			max-width: 525px;
-			right: 38px;
+			max-inline-size: 525px;
 		}
 
 		.googlesitekit-notice__content {
@@ -343,13 +342,13 @@
 		.googlesitekit-notice__action {
 			align-items: center;
 			gap: $grid-gap-phone;
+			inline-size: 100%;
 			justify-content: flex-end;
-			margin-left: auto;
-			width: 100%;
+			margin-inline-start: auto;
 
 			@media(min-width: $bp-tablet) {
+				inline-size: initial;
 				justify-content: initial;
-				width: initial;
 			}
 		}
 
@@ -367,22 +366,22 @@
 		}
 
 		.googlesitekit-notice__dismiss--icon {
-				min-height: 15px;
-				min-width: 15px;
+				inset-block-start: 20px;
+				inset-inline-end: 16px;
+				min-block-size: 15px;
+				min-inline-size: 15px;
 				padding: 0;
 				position: absolute;
-				right: 16px;
-				top: 20px;
 
 			@media (min-width: $bp-tablet) {
+				inset-block-start: unset;
 				order: 2;
 				position: initial;
-				top: unset;
 			}
 
 			svg {
-				height: 15px;
-				width: 15px;
+				block-size: 15px;
+				inline-size: 15px;
 			}
 		}
 

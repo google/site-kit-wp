@@ -19,19 +19,19 @@
 .googlesitekit-plugin {
 
 	.googlesitekit-selection-panel {
+		block-size: 100%;
 		display: flex;
 		flex-direction: column;
-		height: 100%;
-		min-height: 0;
+		min-block-size: 0;
 		overflow: hidden;
 	}
 
 	.googlesitekit-selection-panel > .googlesitekit-selection-panel__content {
+		block-size: 0;
 		display: flex;
 		flex: 1 1 auto;
 		flex-direction: column;
-		height: 0;
-		min-height: 0;
+		min-block-size: 0;
 		overflow-y: auto;
 	}
 
@@ -78,14 +78,14 @@
 		padding: 8px; // Tweak the padding to ensure the link is aligned in its focus state.
 
 		.googlesitekit-cta-link__contents {
+			block-size: 15px;
 			display: inline-flex;
-			height: 15px;
-			width: 15px;
+			inline-size: 15px;
 		}
 	}
 
 	.googlesitekit-selection-panel__loading {
-		border-bottom: 2px solid $c-neutral-n-50;
+		border-block-end: 2px solid $c-neutral-n-50;
 		display: flex;
 		justify-content: space-between;
 		margin: 8px $grid-gap-desktop 10px;
@@ -121,7 +121,7 @@
 	}
 
 	.googlesitekit-selection-panel-item {
-		border-bottom: 2px solid $c-surfaces-surface-1;
+		border-block-end: 2px solid $c-surfaces-surface-1;
 		display: flex;
 		margin: 0 16px;
 		outline: 1px solid $c-white;
@@ -139,7 +139,7 @@
 
 		.googlesitekit-selection-panel-item-error {
 			color: $c-red-600;
-			padding-top: 10px;
+			padding-block-start: 10px;
 		}
 
 		.googlesitekit-selection-box {
@@ -163,7 +163,7 @@
 			font-size: $fs-body-sm;
 			letter-spacing: $ls-xs;
 			line-height: $lh-body-sm;
-			margin-bottom: 6px;
+			margin-block-end: 6px;
 		}
 
 		.googlesitekit-selection-panel-item__suffix {
@@ -175,16 +175,16 @@
 		}
 
 		.mdc-checkbox {
-			margin-top: 6px;
+			margin-block-start: 6px;
 		}
 	}
 
 	.googlesitekit-selection-panel-footer {
 		background-color: $c-surfaces-background;
 		flex-shrink: 0;
-		margin-top: auto;
+		inline-size: 100%;
+		margin-block-start: auto;
 		padding: $grid-gap-desktop * 0.5 $grid-gap-desktop $grid-gap-desktop;
-		width: 100%;
 	}
 
 	.googlesitekit-selection-panel-footer__content {
@@ -195,7 +195,7 @@
 			display: flex;
 			flex-wrap: wrap;
 			justify-content: space-between;
-			margin-top: $grid-gap-desktop * 0.5;
+			margin-block-start: $grid-gap-desktop * 0.5;
 		}
 	}
 

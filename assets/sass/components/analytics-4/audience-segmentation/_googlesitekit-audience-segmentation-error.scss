@@ -47,7 +47,7 @@
 			flex-direction: column-reverse;
 
 			@media (min-width: $bp-desktop) {
-				padding-bottom: $grid-gap-phone - 6px;
+				padding-block-end: $grid-gap-phone - 6px;
 			}
 
 			.mdc-button {
@@ -78,7 +78,7 @@
 			list-style-position: inside;
 
 			li {
-				margin-left: 10px;
+				margin-inline-start: 10px;
 			}
 		}
 	}

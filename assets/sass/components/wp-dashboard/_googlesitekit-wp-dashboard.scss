@@ -26,7 +26,7 @@
 	.googlesitekit-wp-dashboard {
 
 		.googlesitekit-wp-dashboard__cta {
-			border-bottom: 1px solid $c-border-light;
+			border-block-end: 1px solid $c-border-light;
 			margin: 0 -12px;
 			padding: 0 12px 12px;
 		}
@@ -62,63 +62,63 @@
 
 		.googlesitekit-preview-block {
 			&.googlesitekit-wp-dashboard-loading {
-				min-height: 30px;
+				min-block-size: 30px;
 			}
 
 			&.googlesitekit-wp-dashboard__cta {
-				min-height: 18px;
+				min-block-size: 18px;
 			}
 
 			&.googlesitekit-wp-dashboard-loading__search_console_active_and_connected,
 			&.googlesitekit-wp-dashboard-loading__can_view_analytics {
-				min-height: 95px;
+				min-block-size: 95px;
 			}
 
 			&.googlesitekit-wp-dashboard-stats__cta {
-				min-height: 300px;
-				width: 100%;
+				inline-size: 100%;
+				min-block-size: 300px;
 			}
 
 			&.googlesitekit-unique-visitors-chart-widget {
-				min-height: 320px;
+				min-block-size: 320px;
 			}
 
 			&.googlesitekit-search-console-widget {
-				min-height: 580px;
+				min-block-size: 580px;
 
 				@media (max-width: $bp-mobileOnly) {
-					min-height: 330px;
+					min-block-size: 330px;
 				}
 			}
 		}
 	}
 
 	.googlesitekit-wp-dashboard-analytics-activate-cta {
-		min-height: 310px;
+		min-block-size: 310px;
 
 		// SFR design is smaller, remove min-height.
 		&:has(.googlesitekit-activate-analytics-cta) {
-			min-height: auto;
+			min-block-size: auto;
 		}
 	}
 
 	.googlesitekit-wp-dashboard-analytics_active_and_connected {
-		min-height: 935px;
+		min-block-size: 935px;
 
 		@media (max-width: $bp-mobileOnly) {
-			min-height: 780px;
+			min-block-size: 780px;
 		}
 
 		&.googlesitekit-wp-dashboard-search_console_active_and_connected {
-			min-height: 650px;
+			min-block-size: 650px;
 
 			.googlesitekit-search-console-widget {
 
 				&:not(.googlesitekit-search-console-widget--empty-data) {
-					min-height: 430px;
+					min-block-size: 430px;
 
 					@media (max-width: $bp-mobileOnly) {
-						min-height: 220px;
+						min-block-size: 220px;
 					}
 				}
 			}
@@ -126,19 +126,19 @@
 	}
 
 	.googlesitekit-wp-dashboard-search_console_active_and_connected {
-		min-height: 125px;
+		min-block-size: 125px;
 	}
 
 	.googlesitekit-wp-dashboard-search_console_active_and_connected.googlesitekit-wp-dashboard-analytics-activate-cta {
-		min-height: 420px;
+		min-block-size: 420px;
 
 		// SFR design is smaller, remove min-height.
 		&:has(.googlesitekit-activate-analytics-cta) {
-			min-height: auto;
+			min-block-size: auto;
 		}
 	}
 
 	.googlesitekit-chart div[dir] {
-		width: 100% !important;
+		inline-size: 100% !important;
 	}
 }

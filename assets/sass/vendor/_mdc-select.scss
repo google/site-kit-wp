@@ -11,7 +11,7 @@
 		@include mdc-select-focused-bottom-line-color($c-border-brand);
 		@include mdc-select-outline-shape-radius($br-xs);
 
-		max-width: 100%;
+		max-inline-size: 100%;
 
 		.mdc-select__selected-text {
 			display: block;
@@ -22,8 +22,8 @@
 		// Overriding WordPress load-styles.php
 		.mdc-select__native-control {
 			appearance: none;
+			block-size: 56px !important;
 			box-shadow: none;
-			height: 56px !important;
 			line-height: 1.75rem;
 			margin: 0;
 			padding: 20px 26px 4px 16px;
@@ -48,12 +48,12 @@
 	.mdc-select--minimal {
 		background-color: transparent;
 		background-position: right center;
+		block-size: 20px;
 		display: block;
-		height: 20px;
+		inline-size: 90px;
 		line-height: 1;
 		margin: 0 0 -6px;
-		padding-bottom: 6px;
-		width: 90px;
+		padding-block-end: 6px;
 
 		&::before {
 			background-color: transparent;
@@ -70,21 +70,21 @@
 	}
 
 	.mdc-select--minimal .mdc-select__selected-text {
+		block-size: 14px !important;
 		border: none;
 		font-size: $fs-body-sm !important;
-		height: 14px !important;
 		letter-spacing: $ls-xs;
 		line-height: 1;
-		min-width: 0;
+		min-inline-size: 0;
 		padding: 0 18px 0 0;
-		text-align: right;
+		text-align: end;
 		text-indent: 0;
 	}
 
 	// Icon
 	.mdc-select--minimal .mdc-select__dropdown-icon {
-		bottom: 2px;
-		right: -5px;
+		inset-block-end: 2px;
+		inset-inline-end: -5px;
 	}
 
 	.mdc-select--focused .mdc-select__dropdown-icon {

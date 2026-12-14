@@ -1,23 +1,23 @@
 .googlesitekit-wizard-auth {
-	border-bottom: 1px solid $c-border-light;
+	border-block-end: 1px solid $c-border-light;
 	display: flex;
-	padding-bottom: 40px;
+	padding-block-end: 40px;
 
 	.googlesitekit-wizard-auth__image {
+		block-size: 32px;
 		border-radius: 50%;
 		display: block;
 		flex: 0 0 auto;
-		height: 32px;
-		margin-right: $grid-gap-phone;
-		width: 32px;
+		inline-size: 32px;
+		margin-inline-end: $grid-gap-phone;
 
 		@media (min-width: $bp-tablet) {
-			height: 64px;
-			width: 64px;
+			block-size: 64px;
+			inline-size: 64px;
 		}
 
 		@media (min-width: $bp-desktop) {
-			margin-right: $grid-gap-desktop;
+			margin-inline-end: $grid-gap-desktop;
 		}
 	}
 

@@ -76,6 +76,6 @@ $typography-font-families: (
 
 	// Two consecutive body elements should have only one margin in between.
 	.googlesitekit-typography--body + .googlesitekit-typography--body {
-		margin-top: 0;
+		margin-block-start: 0;
 	}
 }

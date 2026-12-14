@@ -28,8 +28,8 @@
 			.mdc-card.card {
 				border-radius: $br-sm;
 				box-shadow: none;
-				margin-top: 0;
-				max-width: unset;
+				margin-block-start: 0;
+				max-inline-size: unset;
 				padding: $grid-gap-phone;
 
 				@media (min-width: $bp-desktop) {
@@ -37,7 +37,7 @@
 				}
 
 				.notification {
-					margin-top: 0;
+					margin-block-start: 0;
 				}
 			}
 		}

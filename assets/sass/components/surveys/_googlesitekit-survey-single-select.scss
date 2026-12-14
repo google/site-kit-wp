@@ -14,10 +14,10 @@
 	}
 
 	.mdc-text-field {
+		block-size: 35px;
 		flex-grow: 1;
-		height: 35px;
-		margin-left: 10px;
-		width: auto;
+		inline-size: auto;
+		margin-inline-start: 10px;
 
 		.mdc-text-field__input {
 			background: transparent;

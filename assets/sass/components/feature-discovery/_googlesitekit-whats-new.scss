@@ -34,7 +34,7 @@
 
 			img {
 				display: block;
-				max-width: 179px;
+				max-inline-size: 179px;
 			}
 		}
 
@@ -49,7 +49,7 @@
 
 	.googlesitekit-whats-new__notifications {
 		&:not(:empty) {
-			margin-top: 20px;
+			margin-block-start: 20px;
 		}
 
 		.mdc-layout-grid,

@@ -19,16 +19,16 @@
 .googlesitekit-plugin .mdc-button {
 
 	&.googlesitekit-button-icon {
-		min-height: auto;
-		min-width: auto;
+		min-block-size: auto;
+		min-inline-size: auto;
 		padding: 8px;
 	}
 
 	&.googlesitekit-button-icon--phone {
 
 		@media (max-width: $bp-mobileOnly) {
-			min-height: auto;
-			min-width: auto;
+			min-block-size: auto;
+			min-inline-size: auto;
 			padding: 8px;
 		}
 	}

@@ -33,12 +33,12 @@
 			.mdc-button__icon {
 
 				@media (max-width: $bp-wpAdminBarTablet) {
-					margin-right: 0;
+					margin-inline-end: 0;
 				}
 			}
 
 			// align the dropdown with it's button
-			margin-right: -4px;
+			margin-inline-end: -4px;
 
 			button {
 				padding: 4px;
@@ -49,11 +49,11 @@
 	.googlesitekit-user-menu {
 		background-color: $c-surfaces-background;
 		border-radius: $br-md;
-		max-width: 335px;
-		width: calc(100vw - 32px);
+		inline-size: calc(100vw - 32px);
+		max-inline-size: 335px;
 
 		.mdc-list {
-			padding-bottom: 0;
+			padding-block-end: 0;
 		}
 
 		li {
@@ -81,7 +81,7 @@
 		align-items: center;
 		column-gap: 30px;
 		display: flex;
-		width: 100%;
+		inline-size: 100%;
 	}
 
 	.googlesitekit-user-menu__item-icon {
@@ -101,15 +101,15 @@
 		border-radius: $br-md;
 		column-gap: 14px;
 		display: flex;
+		inline-size: 100%;
 		padding: 16px;
-		width: 100%;
 	}
 
 	.googlesitekit-user-menu__details-avatar {
+		block-size: 64px;
 		border: 1px solid rgba($c-grey-g-900, 0.13);
 		border-radius: 50%;
-		height: 64px;
-		width: 64px;
+		inline-size: 64px;
 	}
 
 	.googlesitekit-user-menu__details-info {

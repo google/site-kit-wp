@@ -1,8 +1,8 @@
 // Overrides for .mdc-chip
 .googlesitekit-plugin .mdc-chip {
+	block-size: auto;
 	border-radius: $br-lg;
 	font-weight: 500;
-	height: auto;
 	padding: 8px 12px;
 
 	@media (min-width: $bp-wpAdminBarTablet) {

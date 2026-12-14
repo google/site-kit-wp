@@ -34,8 +34,7 @@
 @mixin googlesitekit-inner-padding {
 
 	@media (min-width: $bp-tablet) {
-		padding-left: 10px;
-		padding-right: 10px;
+		padding-inline: 10px;
 	}
 }
 
@@ -48,11 +47,11 @@
 }
 
 @mixin screen-reader-only {
+	block-size: 1px;
 	clip: rect(1px, 1px, 1px, 1px);
-	height: 1px;
+	inline-size: 1px;
 	overflow: hidden;
 	position: absolute !important;
-	width: 1px;
 }
 
 @mixin replace-text {
@@ -61,21 +60,23 @@
 }
 
 @mixin vertical-align {
+	inset-block-start: 50%;
 	position: absolute;
-	top: 50%;
 	transform: translateY(-50%);
 }
 
 @mixin horizontal-align {
+	// stylelint-disable-next-line csstools/use-logical -- translateX uses physical coordinates.
 	left: 50%;
 	position: absolute;
 	transform: translateX(-50%);
 }
 
 @mixin vh-align {
+	inset-block-start: 50%;
+	// stylelint-disable-next-line csstools/use-logical -- translate uses physical coordinates.
 	left: 50%;
 	position: absolute;
-	top: 50%;
 	transform: translate(-50%, -50%);
 }
 
@@ -103,14 +104,14 @@
 // The space above the "Is this section helpful?" prompt. A footer that holds
 // the prompt next to other content takes it over, so both stay the same.
 @mixin googlesitekit-feedback-prompt-margin {
-	margin-top: 20px;
+	margin-block-start: 20px;
 
 	@media (min-width: $bp-tablet) {
-		margin-top: 14px;
+		margin-block-start: 14px;
 	}
 
 	@media (min-width: $bp-desktop) {
-		margin-top: 28px;
+		margin-block-start: 28px;
 	}
 }
 

@@ -19,7 +19,7 @@
 .googlesitekit-plugin {
 	.googlesitekit-audience-segmentation-tile-placeholder {
 		// The min-height is set to match the shortest populated tile height.
-		min-height: 542px;
+		min-block-size: 542px;
 
 		.googlesitekit-widget__body {
 			align-items: center;
@@ -33,11 +33,11 @@
 		display: flex;
 		flex-direction: column;
 		gap: $grid-gap-desktop;
-		max-width: 340px;
+		max-inline-size: 340px;
 	}
 
 	.googlesitekit-audience-segmentation-tile-placeholder__image {
-		max-width: 245px;
+		max-inline-size: 245px;
 	}
 
 	.googlesitekit-audience-segmentation-tile-placeholder__body {
@@ -45,7 +45,7 @@
 	}
 
 	.googlesitekit-audience-segmentation-tile-placeholder__body--without-selectable-audiences {
-		margin-top: 10px;
+		margin-block-start: 10px;
 	}
 
 	.googlesitekit-typography.googlesitekit-audience-segmentation-tile-placeholder__title {

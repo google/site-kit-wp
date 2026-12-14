@@ -18,6 +18,6 @@
 
 #google_dashboard_widget .googlesitekit-unique-visitors-chart-widget { // stylelint-disable-line selector-id-pattern
 	display: grid;
-	padding-top: 20px;
-	width: 100%;
+	inline-size: 100%;
+	padding-block-start: 20px;
 }

@@ -55,7 +55,7 @@
 
 	.form-field {
 		margin: 20px 0 40px;
-		max-width: 512px;
+		max-inline-size: 512px;
 
 		label {
 			color: $c-authorize-application-sys-light-on-surface;
@@ -69,10 +69,10 @@
 			border-radius: $br-xs;
 			color: $c-authorize-application-sys-light-on-surface;
 			font-size: $fs-authorize-application-body-md;
+			inline-size: 100%;
 			line-height: $lh-authorize-application-body-md;
 			margin: 8px 0 0;
 			padding: 12px 16px;
-			width: 100%;
 		}
 	}
 
@@ -84,7 +84,7 @@
 		strong {
 			display: block;
 			margin: 9px 0 0;
-			max-width: 512px;
+			max-inline-size: 512px;
 		}
 
 		code {
@@ -103,11 +103,11 @@
 		display: none;
 
 		@media (min-width: $bp-wpAdminBarTablet) {
-			bottom: 0;
 			display: block;
-			left: 0;
+			inset-block-end: 0;
+			inset-inline-start: 0;
 			line-height: $lh-authorize-application-headline-sm;
-			margin-left: 36px;
+			margin-inline-start: 36px;
 			padding: 0 47px;
 			position: absolute;
 
@@ -122,23 +122,13 @@
 		}
 
 		@media (min-width: $width-desktop + 1 + px) {
-			margin-left: 160px;
+			margin-inline-start: 160px;
 		}
 	}
 }
 
-html[dir="rtl"] .googlesitekit-authorize-application__footer {
-	left: auto;
-	margin-right: 36px;
-	right: 0;
-
-	@media (min-width: $width-desktop + 1 + px) {
-		margin-right: 160px;
-	}
-}
-
 #wpbody-content {
-	padding-bottom: 100px;
+	padding-block-end: 100px;
 }
 
 // We need this specific rule in order to take precedence over the default styling:
@@ -166,7 +156,7 @@ html[dir="rtl"] .googlesitekit-authorize-application__footer {
 }
 
 #wpfooter {
-	bottom: 45px;
+	inset-block-end: 45px;
 }
 
 #approve,
@@ -211,7 +201,7 @@ html[dir="rtl"] .googlesitekit-authorize-application__footer {
 }
 
 #description-approve {
-	border-bottom: 1px solid $c-authorize-application-divider;
+	border-block-end: 1px solid $c-authorize-application-divider;
 	margin: 0 0 33px;
 	padding: 0 0 31px;
 }
