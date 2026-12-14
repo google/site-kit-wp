@@ -148,6 +148,10 @@ export default function SetupMain() {
 				'on_place_tag_step'
 			);
 
+			if ( pendingSetupReturnURL ) {
+				return navigateTo( pendingSetupReturnURL );
+			}
+
 			if ( document.referrer.includes( settingsURL ) ) {
 				return navigateTo( adSenseSettingsURL );
 			}
@@ -161,7 +165,7 @@ export default function SetupMain() {
 				'cancel_setup',
 				'on_final_step'
 			);
-			return navigateTo( adSenseSettingsURL );
+			return navigateTo( pendingSetupReturnURL || adSenseSettingsURL );
 		}
 
 		setAdBlockingRecoverySetupStatus( '' );
@@ -177,7 +181,9 @@ export default function SetupMain() {
 		);
 
 		if ( ! error ) {
-			if ( document.referrer.includes( settingsURL ) ) {
+			if ( pendingSetupReturnURL ) {
+				navigateTo( pendingSetupReturnURL );
+			} else if ( document.referrer.includes( settingsURL ) ) {
 				navigateTo( adSenseSettingsURL );
 			} else {
 				navigateTo( dashboardURL );
@@ -190,6 +196,7 @@ export default function SetupMain() {
 		createMessageCTAClicked,
 		dashboardURL,
 		navigateTo,
+		pendingSetupReturnURL,
 		saveSettings,
 		setAdBlockingRecoverySetupStatus,
 		setUseAdBlockingRecoveryErrorSnippet,
