@@ -32,7 +32,10 @@ import {
 	setItem,
 } from '@/js/googlesitekit/api/cache';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
-import { conversionInsightsFeedbackEndpoint } from '@/js/modules/analytics-4/components/site-goals/test-utils';
+import {
+	conversionInsightsEndpoint,
+	conversionInsightsFeedbackEndpoint,
+} from '@/js/modules/analytics-4/components/site-goals/test-utils';
 import { conversionInsight } from '@/js/modules/analytics-4/datastore/__fixtures__';
 import { DAY_IN_SECONDS, HOUR_IN_SECONDS } from '@/js/util';
 import {
@@ -48,10 +51,6 @@ import { MODULES_ANALYTICS_4 } from './constants';
 import { AI_INSIGHT_RATE_LIMIT_HOLD } from './utils/ai-insight';
 
 describe( 'modules/analytics-4 conversion-insights', () => {
-	const insightEndpoint = new RegExp(
-		'^/google-site-kit/v1/modules/analytics-4/data/conversion-insights'
-	);
-
 	let registry: WPDataRegistry;
 
 	beforeEach( () => {
@@ -182,7 +181,7 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 
 	describe( 'getConversionInsight', () => {
 		it( 'should return `undefined` while the insight loads', async () => {
-			freezeFetch( { url: insightEndpoint, method: 'POST' } );
+			freezeFetch( { url: conversionInsightsEndpoint, method: 'POST' } );
 
 			registry
 				.select( MODULES_ANALYTICS_4 )
@@ -190,9 +189,13 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 
 			await jest.advanceTimersByTimeAsync( 0 );
 
-			expect( fetchMock ).toHaveFetchedTimes( 1, insightEndpoint, {
-				method: 'POST',
-			} );
+			expect( fetchMock ).toHaveFetchedTimes(
+				1,
+				conversionInsightsEndpoint,
+				{
+					method: 'POST',
+				}
+			);
 			expect(
 				registry
 					.select( MODULES_ANALYTICS_4 )
@@ -206,7 +209,7 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 		} );
 
 		it( 'should send the goal type, the tab and the end date, and return the insight the service already had without a read', async () => {
-			fetchMock.postOnce( insightEndpoint, {
+			fetchMock.postOnce( conversionInsightsEndpoint, {
 				body: { insight: conversionInsight },
 			} );
 
@@ -221,7 +224,7 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 			await jest.advanceTimersByTimeAsync( 0 );
 
 			expect( fetchMock ).toHaveFetchedTimes( 1 );
-			expect( fetchMock ).toHaveFetched( insightEndpoint, {
+			expect( fetchMock ).toHaveFetched( conversionInsightsEndpoint, {
 				method: 'POST',
 				body: {
 					data: {
@@ -252,7 +255,9 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 		} );
 
 		it( 'should return null without a read when the service has no insight to write', async () => {
-			fetchMock.postOnce( insightEndpoint, { body: { insight: null } } );
+			fetchMock.postOnce( conversionInsightsEndpoint, {
+				body: { insight: null },
+			} );
 
 			expect( await resolveInsight() ).toBeNull();
 			expect( fetchMock ).toHaveFetchedTimes( 1 );
@@ -260,19 +265,19 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 		} );
 
 		it( 'should send 1 submit and 4 reads, two seconds apart, for a generation that runs on the first 3 reads, and keep loading between the reads', async () => {
-			fetchMock.postOnce( insightEndpoint, {
+			fetchMock.postOnce( conversionInsightsEndpoint, {
 				body: { operationID: 'operation-1' },
 			} );
-			fetchMock.getOnce( insightEndpoint, {
+			fetchMock.getOnce( conversionInsightsEndpoint, {
 				body: { done: false, state: 'RUNNING' },
 			} );
-			fetchMock.getOnce( insightEndpoint, {
+			fetchMock.getOnce( conversionInsightsEndpoint, {
 				body: { done: false, state: 'RUNNING' },
 			} );
-			fetchMock.getOnce( insightEndpoint, {
+			fetchMock.getOnce( conversionInsightsEndpoint, {
 				body: { done: false, state: 'RUNNING' },
 			} );
-			fetchMock.getOnce( insightEndpoint, {
+			fetchMock.getOnce( conversionInsightsEndpoint, {
 				body: {
 					done: true,
 					state: 'SUCCEEDED',
@@ -286,23 +291,31 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 
 			await jest.advanceTimersByTimeAsync( 0 );
 
-			expect( fetchMock ).toHaveFetchedTimes( 1, insightEndpoint, {
-				method: 'POST',
-			} );
+			expect( fetchMock ).toHaveFetchedTimes(
+				1,
+				conversionInsightsEndpoint,
+				{
+					method: 'POST',
+				}
+			);
 
 			await jest.advanceTimersByTimeAsync( 1999 );
 
-			expect( fetchMock ).not.toHaveFetched( insightEndpoint, {
+			expect( fetchMock ).not.toHaveFetched( conversionInsightsEndpoint, {
 				method: 'GET',
 			} );
 
 			for ( let read = 1; read <= 3; read++ ) {
 				await jest.advanceTimersByTimeAsync( read === 1 ? 1 : 2000 );
 
-				expect( fetchMock ).toHaveFetchedTimes( read, insightEndpoint, {
-					method: 'GET',
-					query: { operationID: 'operation-1' },
-				} );
+				expect( fetchMock ).toHaveFetchedTimes(
+					read,
+					conversionInsightsEndpoint,
+					{
+						method: 'GET',
+						query: { operationID: 'operation-1' },
+					}
+				);
 				expect(
 					registry
 						.select( MODULES_ANALYTICS_4 )
@@ -312,12 +325,20 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 
 			await jest.advanceTimersByTimeAsync( 2000 );
 
-			expect( fetchMock ).toHaveFetchedTimes( 4, insightEndpoint, {
-				method: 'GET',
-			} );
-			expect( fetchMock ).toHaveFetchedTimes( 1, insightEndpoint, {
-				method: 'POST',
-			} );
+			expect( fetchMock ).toHaveFetchedTimes(
+				4,
+				conversionInsightsEndpoint,
+				{
+					method: 'GET',
+				}
+			);
+			expect( fetchMock ).toHaveFetchedTimes(
+				1,
+				conversionInsightsEndpoint,
+				{
+					method: 'POST',
+				}
+			);
 			expect(
 				registry
 					.select( MODULES_ANALYTICS_4 )
@@ -331,10 +352,10 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 		} );
 
 		it( 'should return null when the generation succeeds without an insight', async () => {
-			fetchMock.postOnce( insightEndpoint, {
+			fetchMock.postOnce( conversionInsightsEndpoint, {
 				body: { operationID: 'operation-1' },
 			} );
-			fetchMock.getOnce( insightEndpoint, {
+			fetchMock.getOnce( conversionInsightsEndpoint, {
 				body: { done: true, state: 'SUCCEEDED', insight: null },
 			} );
 
@@ -343,11 +364,11 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 		} );
 
 		it( 'should return null with the error the datapoint returned when the generation fails, and submit again on the next load', async () => {
-			fetchMock.postOnce( insightEndpoint, {
+			fetchMock.postOnce( conversionInsightsEndpoint, {
 				body: { operationID: 'operation-1' },
 			} );
 			fetchMock.getOnce(
-				insightEndpoint,
+				conversionInsightsEndpoint,
 				errorResponse(
 					500,
 					{ reason: 'INTERNAL' },
@@ -371,24 +392,28 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 					] )
 			).toBeUndefined();
 
-			fetchMock.postOnce( insightEndpoint, {
+			fetchMock.postOnce( conversionInsightsEndpoint, {
 				body: { insight: conversionInsight },
 			} );
 
 			expect( await resolveInsight( createTestRegistry() ) ).toEqual(
 				conversionInsight
 			);
-			expect( fetchMock ).toHaveFetchedTimes( 2, insightEndpoint, {
-				method: 'POST',
-			} );
+			expect( fetchMock ).toHaveFetchedTimes(
+				2,
+				conversionInsightsEndpoint,
+				{
+					method: 'POST',
+				}
+			);
 		} );
 
 		it( 'should delete the operation, and keep nothing, when the service refuses a read as invalid', async () => {
-			fetchMock.postOnce( insightEndpoint, {
+			fetchMock.postOnce( conversionInsightsEndpoint, {
 				body: { operationID: 'operation-1' },
 			} );
 			fetchMock.getOnce(
-				insightEndpoint,
+				conversionInsightsEndpoint,
 				errorResponse( 400, { reason: 'INVALID_ARGUMENT' } )
 			);
 
@@ -400,12 +425,15 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 		} );
 
 		it( 'should keep the operation when the service answers a read with an error other than a failed generation', async () => {
-			fetchMock.postOnce( insightEndpoint, {
+			fetchMock.postOnce( conversionInsightsEndpoint, {
 				body: { operationID: 'operation-1' },
 			} );
 			// The datapoint answers a read that ran past the service's time
 			// limit with a 500, while the generation may still run.
-			fetchMock.getOnce( insightEndpoint, errorResponse( 500 ) );
+			fetchMock.getOnce(
+				conversionInsightsEndpoint,
+				errorResponse( 500 )
+			);
 
 			expect( await resolveInsight() ).toBeNull();
 			expect( console ).toHaveErrored();
@@ -420,10 +448,10 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 		} );
 
 		it( 'should keep the operation when a read of it gets no answer', async () => {
-			fetchMock.postOnce( insightEndpoint, {
+			fetchMock.postOnce( conversionInsightsEndpoint, {
 				body: { operationID: 'operation-1' },
 			} );
-			fetchMock.getOnce( insightEndpoint, {
+			fetchMock.getOnce( conversionInsightsEndpoint, {
 				throws: new Error( 'The network is down.' ),
 			} );
 
@@ -439,10 +467,10 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 		} );
 
 		it( 'should delete a done operation without an insight to read', async () => {
-			fetchMock.postOnce( insightEndpoint, {
+			fetchMock.postOnce( conversionInsightsEndpoint, {
 				body: { operationID: 'operation-1' },
 			} );
-			fetchMock.getOnce( insightEndpoint, {
+			fetchMock.getOnce( conversionInsightsEndpoint, {
 				body: { done: true, state: 'SUCCEEDED' },
 			} );
 
@@ -456,7 +484,10 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 		} );
 
 		it( 'should store the error before the null insight, so a listener that reads the null insight also reads the error', async () => {
-			fetchMock.postOnce( insightEndpoint, errorResponse( 500 ) );
+			fetchMock.postOnce(
+				conversionInsightsEndpoint,
+				errorResponse( 500 )
+			);
 
 			const errorsWithNullInsight: unknown[] = [];
 			const unsubscribe = registry.subscribe( () => {
@@ -488,18 +519,22 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 				`${ STORAGE_KEY_PREFIX }${ getCacheKey() }`,
 				'{"timestamp":'
 			);
-			fetchMock.postOnce( insightEndpoint, {
+			fetchMock.postOnce( conversionInsightsEndpoint, {
 				body: { insight: conversionInsight },
 			} );
 
 			expect( await resolveInsight() ).toEqual( conversionInsight );
-			expect( fetchMock ).toHaveFetchedTimes( 1, insightEndpoint, {
-				method: 'POST',
-			} );
+			expect( fetchMock ).toHaveFetchedTimes(
+				1,
+				conversionInsightsEndpoint,
+				{
+					method: 'POST',
+				}
+			);
 		} );
 
 		it( 'should return null with an error when the service returns neither an insight nor an operation', async () => {
-			fetchMock.postOnce( insightEndpoint, { body: {} } );
+			fetchMock.postOnce( conversionInsightsEndpoint, { body: {} } );
 
 			expect( await resolveInsight() ).toBeNull();
 			expect( getInsightError() ).toMatchObject( {
@@ -512,10 +547,10 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 			'should submit again after the `retryAfter` the service answers a submit with a %d with',
 			async ( status ) => {
 				fetchMock.postOnce(
-					insightEndpoint,
+					conversionInsightsEndpoint,
 					errorResponse( status, { retryAfter: 1 } )
 				);
-				fetchMock.postOnce( insightEndpoint, {
+				fetchMock.postOnce( conversionInsightsEndpoint, {
 					body: { insight: conversionInsight },
 				} );
 
@@ -525,12 +560,18 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 
 				await jest.advanceTimersByTimeAsync( 999 );
 
-				expect( fetchMock ).toHaveFetchedTimes( 1, insightEndpoint );
+				expect( fetchMock ).toHaveFetchedTimes(
+					1,
+					conversionInsightsEndpoint
+				);
 
 				await jest.advanceTimersByTimeAsync( 1 );
 
 				expect( console ).toHaveErrored();
-				expect( fetchMock ).toHaveFetchedTimes( 2, insightEndpoint );
+				expect( fetchMock ).toHaveFetchedTimes(
+					2,
+					conversionInsightsEndpoint
+				);
 				expect(
 					registry
 						.select( MODULES_ANALYTICS_4 )
@@ -553,8 +594,11 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 		it.each( [ 409, 503 ] )(
 			'should submit again five seconds after the service answers a submit with a %d without a `retryAfter`',
 			async ( status ) => {
-				fetchMock.postOnce( insightEndpoint, errorResponse( status ) );
-				fetchMock.postOnce( insightEndpoint, {
+				fetchMock.postOnce(
+					conversionInsightsEndpoint,
+					errorResponse( status )
+				);
+				fetchMock.postOnce( conversionInsightsEndpoint, {
 					body: { insight: conversionInsight },
 				} );
 
@@ -564,12 +608,18 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 
 				await jest.advanceTimersByTimeAsync( 4999 );
 
-				expect( fetchMock ).toHaveFetchedTimes( 1, insightEndpoint );
+				expect( fetchMock ).toHaveFetchedTimes(
+					1,
+					conversionInsightsEndpoint
+				);
 
 				await jest.advanceTimersByTimeAsync( 1 );
 
 				expect( console ).toHaveErrored();
-				expect( fetchMock ).toHaveFetchedTimes( 2, insightEndpoint );
+				expect( fetchMock ).toHaveFetchedTimes(
+					2,
+					conversionInsightsEndpoint
+				);
 				expect(
 					registry
 						.select( MODULES_ANALYTICS_4 )
@@ -584,22 +634,25 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 				retryAfter: 60,
 			} );
 
-			fetchMock.post( insightEndpoint, refusal );
+			fetchMock.post( conversionInsightsEndpoint, refusal );
 
 			expect( await resolveInsight() ).toBeNull();
 			expect( console ).toHaveErrored();
-			expect( fetchMock ).toHaveFetchedTimes( 1, insightEndpoint );
+			expect( fetchMock ).toHaveFetchedTimes(
+				1,
+				conversionInsightsEndpoint
+			);
 			expect( getInsightError() ).toEqual( refusal.body );
 		} );
 
 		it( 'should read the operation after the `retryAfter` of the submit, and then after the `retryAfter` of each read', async () => {
-			fetchMock.postOnce( insightEndpoint, {
+			fetchMock.postOnce( conversionInsightsEndpoint, {
 				body: { operationID: 'operation-1', retryAfter: 3 },
 			} );
-			fetchMock.getOnce( insightEndpoint, {
+			fetchMock.getOnce( conversionInsightsEndpoint, {
 				body: { done: false, state: 'RUNNING', retryAfter: 1 },
 			} );
-			fetchMock.getOnce( insightEndpoint, {
+			fetchMock.getOnce( conversionInsightsEndpoint, {
 				body: {
 					done: true,
 					state: 'SUCCEEDED',
@@ -614,27 +667,39 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 			await jest.advanceTimersByTimeAsync( 0 );
 			await jest.advanceTimersByTimeAsync( 2999 );
 
-			expect( fetchMock ).not.toHaveFetched( insightEndpoint, {
+			expect( fetchMock ).not.toHaveFetched( conversionInsightsEndpoint, {
 				method: 'GET',
 			} );
 
 			await jest.advanceTimersByTimeAsync( 1 );
 
-			expect( fetchMock ).toHaveFetchedTimes( 1, insightEndpoint, {
-				method: 'GET',
-			} );
+			expect( fetchMock ).toHaveFetchedTimes(
+				1,
+				conversionInsightsEndpoint,
+				{
+					method: 'GET',
+				}
+			);
 
 			await jest.advanceTimersByTimeAsync( 999 );
 
-			expect( fetchMock ).toHaveFetchedTimes( 1, insightEndpoint, {
-				method: 'GET',
-			} );
+			expect( fetchMock ).toHaveFetchedTimes(
+				1,
+				conversionInsightsEndpoint,
+				{
+					method: 'GET',
+				}
+			);
 
 			await jest.advanceTimersByTimeAsync( 1 );
 
-			expect( fetchMock ).toHaveFetchedTimes( 2, insightEndpoint, {
-				method: 'GET',
-			} );
+			expect( fetchMock ).toHaveFetchedTimes(
+				2,
+				conversionInsightsEndpoint,
+				{
+					method: 'GET',
+				}
+			);
 			expect(
 				registry
 					.select( MODULES_ANALYTICS_4 )
@@ -653,10 +718,10 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 		] )(
 			'should read the operation after %s',
 			async ( _, retryAfter, expectedDelay ) => {
-				fetchMock.postOnce( insightEndpoint, {
+				fetchMock.postOnce( conversionInsightsEndpoint, {
 					body: { operationID: 'operation-1', retryAfter },
 				} );
-				fetchMock.getOnce( insightEndpoint, {
+				fetchMock.getOnce( conversionInsightsEndpoint, {
 					body: {
 						done: true,
 						state: 'SUCCEEDED',
@@ -671,30 +736,41 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 				await jest.advanceTimersByTimeAsync( 0 );
 				await jest.advanceTimersByTimeAsync( expectedDelay - 1 );
 
-				expect( fetchMock ).not.toHaveFetched( insightEndpoint, {
-					method: 'GET',
-				} );
+				expect( fetchMock ).not.toHaveFetched(
+					conversionInsightsEndpoint,
+					{
+						method: 'GET',
+					}
+				);
 
 				await jest.advanceTimersByTimeAsync( 1 );
 
-				expect( fetchMock ).toHaveFetchedTimes( 1, insightEndpoint, {
-					method: 'GET',
-				} );
+				expect( fetchMock ).toHaveFetchedTimes(
+					1,
+					conversionInsightsEndpoint,
+					{
+						method: 'GET',
+					}
+				);
 			}
 		);
 
 		it( 'should stop waiting, and keep the operation, when the `retryAfter` of a read ends after its deadline', async () => {
-			fetchMock.postOnce( insightEndpoint, {
+			fetchMock.postOnce( conversionInsightsEndpoint, {
 				body: { operationID: 'operation-1' },
 			} );
-			fetchMock.getOnce( insightEndpoint, {
+			fetchMock.getOnce( conversionInsightsEndpoint, {
 				body: { done: false, state: 'RUNNING', retryAfter: 60 },
 			} );
 
 			expect( await resolveInsight() ).toBeNull();
-			expect( fetchMock ).toHaveFetchedTimes( 1, insightEndpoint, {
-				method: 'GET',
-			} );
+			expect( fetchMock ).toHaveFetchedTimes(
+				1,
+				conversionInsightsEndpoint,
+				{
+					method: 'GET',
+				}
+			);
 			expect( getInsightError() ).toMatchObject( {
 				code: 'conversion_insight_timeout',
 			} );
@@ -710,17 +786,17 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 		] )(
 			'should submit again when the operation %s',
 			async ( _, status, code ) => {
-				fetchMock.postOnce( insightEndpoint, {
+				fetchMock.postOnce( conversionInsightsEndpoint, {
 					body: { operationID: 'operation-1' },
 				} );
 				fetchMock.getOnce(
-					insightEndpoint,
+					conversionInsightsEndpoint,
 					errorResponse( status, {}, code )
 				);
-				fetchMock.postOnce( insightEndpoint, {
+				fetchMock.postOnce( conversionInsightsEndpoint, {
 					body: { operationID: 'operation-2' },
 				} );
-				fetchMock.getOnce( insightEndpoint, {
+				fetchMock.getOnce( conversionInsightsEndpoint, {
 					body: {
 						done: true,
 						state: 'SUCCEEDED',
@@ -730,10 +806,14 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 
 				expect( await resolveInsight() ).toEqual( conversionInsight );
 				expect( console ).toHaveErrored();
-				expect( fetchMock ).toHaveFetchedTimes( 2, insightEndpoint, {
-					method: 'POST',
-				} );
-				expect( fetchMock ).toHaveFetched( insightEndpoint, {
+				expect( fetchMock ).toHaveFetchedTimes(
+					2,
+					conversionInsightsEndpoint,
+					{
+						method: 'POST',
+					}
+				);
+				expect( fetchMock ).toHaveFetched( conversionInsightsEndpoint, {
 					method: 'GET',
 					query: { operationID: 'operation-2' },
 				} );
@@ -741,22 +821,26 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 		);
 
 		it( 'should give up when a second operation has expired too', async () => {
-			fetchMock.postOnce( insightEndpoint, {
+			fetchMock.postOnce( conversionInsightsEndpoint, {
 				body: { operationID: 'operation-1' },
 			} );
-			fetchMock.postOnce( insightEndpoint, {
+			fetchMock.postOnce( conversionInsightsEndpoint, {
 				body: { operationID: 'operation-2' },
 			} );
 			fetchMock.get(
-				insightEndpoint,
+				conversionInsightsEndpoint,
 				errorResponse( 404, { reason: 'NOT_FOUND' } )
 			);
 
 			expect( await resolveInsight() ).toBeNull();
 			expect( console ).toHaveErrored();
-			expect( fetchMock ).toHaveFetchedTimes( 2, insightEndpoint, {
-				method: 'POST',
-			} );
+			expect( fetchMock ).toHaveFetchedTimes(
+				2,
+				conversionInsightsEndpoint,
+				{
+					method: 'POST',
+				}
+			);
 			expect( getInsightError() ).toMatchObject( {
 				data: { status: 404, reason: 'NOT_FOUND' },
 			} );
@@ -767,10 +851,10 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 		} );
 
 		it( 'should read a stored operation on reload without a submit', async () => {
-			fetchMock.postOnce( insightEndpoint, {
+			fetchMock.postOnce( conversionInsightsEndpoint, {
 				body: { operationID: 'operation-1' },
 			} );
-			freezeFetch( { url: insightEndpoint, method: 'GET' } );
+			freezeFetch( { url: conversionInsightsEndpoint, method: 'GET' } );
 
 			registry
 				.select( MODULES_ANALYTICS_4 )
@@ -785,7 +869,7 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 			} );
 
 			fetchMock.reset();
-			fetchMock.getOnce( insightEndpoint, {
+			fetchMock.getOnce( conversionInsightsEndpoint, {
 				body: {
 					done: true,
 					state: 'SUCCEEDED',
@@ -801,7 +885,7 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 			await jest.advanceTimersByTimeAsync( 0 );
 
 			expect( fetchMock ).toHaveFetchedTimes( 1 );
-			expect( fetchMock ).toHaveFetched( insightEndpoint, {
+			expect( fetchMock ).toHaveFetched( conversionInsightsEndpoint, {
 				method: 'GET',
 				query: { operationID: 'operation-1' },
 			} );
@@ -819,10 +903,10 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 		} );
 
 		it( 'should keep a running operation for an hour', async () => {
-			fetchMock.postOnce( insightEndpoint, {
+			fetchMock.postOnce( conversionInsightsEndpoint, {
 				body: { operationID: 'operation-1' },
 			} );
-			freezeFetch( { url: insightEndpoint, method: 'GET' } );
+			freezeFetch( { url: conversionInsightsEndpoint, method: 'GET' } );
 
 			registry
 				.select( MODULES_ANALYTICS_4 )
@@ -855,28 +939,36 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 				},
 				{ ttl: HOUR_IN_SECONDS }
 			);
-			fetchMock.getOnce( insightEndpoint, {
+			fetchMock.getOnce( conversionInsightsEndpoint, {
 				body: { done: false, state: 'RUNNING' },
 			} );
-			fetchMock.postOnce( insightEndpoint, {
+			fetchMock.postOnce( conversionInsightsEndpoint, {
 				body: { insight: conversionInsight },
 			} );
 
 			expect( await resolveInsight() ).toEqual( conversionInsight );
-			expect( fetchMock ).toHaveFetchedTimes( 1, insightEndpoint, {
-				method: 'GET',
-				query: { operationID: 'operation-1' },
-			} );
-			expect( fetchMock ).toHaveFetchedTimes( 1, insightEndpoint, {
-				method: 'POST',
-			} );
+			expect( fetchMock ).toHaveFetchedTimes(
+				1,
+				conversionInsightsEndpoint,
+				{
+					method: 'GET',
+					query: { operationID: 'operation-1' },
+				}
+			);
+			expect( fetchMock ).toHaveFetchedTimes(
+				1,
+				conversionInsightsEndpoint,
+				{
+					method: 'POST',
+				}
+			);
 		} );
 
 		it( 'should stop waiting 60 seconds after its first submit, and keep the operation for the next load', async () => {
-			fetchMock.postOnce( insightEndpoint, {
+			fetchMock.postOnce( conversionInsightsEndpoint, {
 				body: { operationID: 'operation-1' },
 			} );
-			fetchMock.get( insightEndpoint, {
+			fetchMock.get( conversionInsightsEndpoint, {
 				body: { done: false, state: 'RUNNING' },
 			} );
 
@@ -888,13 +980,20 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 			expect( Date.now() - startTime ).toBeLessThan( 60 * 1000 );
 			// The store reads the operation every two seconds: 29 reads in
 			// 60 seconds.
-			expect( fetchMock ).toHaveFetchedTimes( 29, insightEndpoint, {
-				method: 'GET',
-			} );
+			expect( fetchMock ).toHaveFetchedTimes(
+				29,
+				conversionInsightsEndpoint,
+				{
+					method: 'GET',
+				}
+			);
 
 			await jest.advanceTimersByTimeAsync( 60 * 1000 );
 
-			expect( fetchMock ).toHaveFetchedTimes( 30, insightEndpoint );
+			expect( fetchMock ).toHaveFetchedTimes(
+				30,
+				conversionInsightsEndpoint
+			);
 			expect(
 				registry
 					.select( MODULES_ANALYTICS_4 )
@@ -911,7 +1010,7 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 
 		it( 'should stop submitting 60 seconds after its first submit when the service keeps answering 409', async () => {
 			fetchMock.post(
-				insightEndpoint,
+				conversionInsightsEndpoint,
 				errorResponse( 409, { reason: 'GENERATION_IN_PROGRESS' } )
 			);
 
@@ -923,13 +1022,20 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 			// reach the deadline, rather than wait for nothing.
 			expect( Date.now() - startTime ).toBeLessThan( 60 * 1000 );
 			// The store submits every five seconds: 12 in 60 seconds.
-			expect( fetchMock ).toHaveFetchedTimes( 12, insightEndpoint, {
-				method: 'POST',
-			} );
+			expect( fetchMock ).toHaveFetchedTimes(
+				12,
+				conversionInsightsEndpoint,
+				{
+					method: 'POST',
+				}
+			);
 
 			await jest.advanceTimersByTimeAsync( 60 * 1000 );
 
-			expect( fetchMock ).toHaveFetchedTimes( 12, insightEndpoint );
+			expect( fetchMock ).toHaveFetchedTimes(
+				12,
+				conversionInsightsEndpoint
+			);
 			expect( getInsightError() ).toMatchObject( {
 				data: { status: 409 },
 			} );
@@ -941,7 +1047,9 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 		] )(
 			'should keep %s for a day, so the next load sends no request',
 			async ( _, insight ) => {
-				fetchMock.postOnce( insightEndpoint, { body: { insight } } );
+				fetchMock.postOnce( conversionInsightsEndpoint, {
+					body: { insight },
+				} );
 
 				await resolveInsight();
 
@@ -988,7 +1096,7 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 			async ( _, status, retryAfter, lifetime ) => {
 				const refusal = errorResponse( status, { retryAfter } );
 
-				fetchMock.postOnce( insightEndpoint, refusal );
+				fetchMock.postOnce( conversionInsightsEndpoint, refusal );
 
 				expect( await resolveInsight() ).toBeNull();
 				expect( console ).toHaveErrored();
@@ -1006,7 +1114,7 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 				expect( fetchMock ).toHaveFetchedTimes( 1 );
 
 				jest.setSystemTime( Date.now() + 3000 );
-				fetchMock.postOnce( insightEndpoint, {
+				fetchMock.postOnce( conversionInsightsEndpoint, {
 					body: { insight: conversionInsight },
 				} );
 
@@ -1030,7 +1138,7 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 				endDate: '2026-11-01',
 			};
 
-			fetchMock.postOnce( insightEndpoint, refusal );
+			fetchMock.postOnce( conversionInsightsEndpoint, refusal );
 
 			expect( await resolveInsight() ).toBeNull();
 			expect( console ).toHaveErrored();
@@ -1066,7 +1174,7 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 		} );
 
 		it( 'should keep no other failure, so the next load submits again', async () => {
-			fetchMock.post( insightEndpoint, errorResponse( 500 ) );
+			fetchMock.post( conversionInsightsEndpoint, errorResponse( 500 ) );
 
 			expect( await resolveInsight() ).toBeNull();
 			expect( console ).toHaveErrored();
@@ -1093,7 +1201,7 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 				{ insight: conversionInsight },
 				{ ttl: DAY_IN_SECONDS }
 			);
-			fetchMock.postOnce( insightEndpoint, {
+			fetchMock.postOnce( conversionInsightsEndpoint, {
 				body: {
 					insight: { ...conversionInsight, text: 'Auf Deutsch.' },
 				},
@@ -1119,7 +1227,7 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 		} );
 
 		it( 'should send 1 submit for two selections of the same goal type, tab and end date', async () => {
-			fetchMock.postOnce( insightEndpoint, {
+			fetchMock.postOnce( conversionInsightsEndpoint, {
 				body: { insight: conversionInsight },
 			} );
 
@@ -1141,15 +1249,19 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 				{ insight: conversionInsight },
 				{ ttl: DAY_IN_SECONDS }
 			);
-			fetchMock.postOnce( insightEndpoint, {
+			fetchMock.postOnce( conversionInsightsEndpoint, {
 				body: { insight: conversionInsight },
 			} );
 
 			await resolveInsight();
 
-			expect( fetchMock ).toHaveFetchedTimes( 1, insightEndpoint, {
-				method: 'POST',
-			} );
+			expect( fetchMock ).toHaveFetchedTimes(
+				1,
+				conversionInsightsEndpoint,
+				{
+					method: 'POST',
+				}
+			);
 			// A request to a datapoint clears the cache entries of that
 			// datapoint, which the insights the store keeps are not.
 			expect( await getItem( getCacheKey( '123' ) ) ).toMatchObject( {
@@ -1164,18 +1276,22 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 				{ operationID: '', createdAt: Date.now() },
 				{ ttl: HOUR_IN_SECONDS }
 			);
-			fetchMock.postOnce( insightEndpoint, {
+			fetchMock.postOnce( conversionInsightsEndpoint, {
 				body: { insight: conversionInsight },
 			} );
 
 			expect( await resolveInsight() ).toEqual( conversionInsight );
-			expect( fetchMock ).toHaveFetchedTimes( 1, insightEndpoint, {
-				method: 'POST',
-			} );
+			expect( fetchMock ).toHaveFetchedTimes(
+				1,
+				conversionInsightsEndpoint,
+				{
+					method: 'POST',
+				}
+			);
 		} );
 
 		it( 'should send no request, and not load, while the end date is not known yet', async () => {
-			fetchMock.post( insightEndpoint, {
+			fetchMock.post( conversionInsightsEndpoint, {
 				body: { insight: conversionInsight },
 			} );
 
@@ -1188,7 +1304,7 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 
 			await jest.advanceTimersByTimeAsync( 0 );
 
-			expect( fetchMock ).not.toHaveFetched( insightEndpoint );
+			expect( fetchMock ).not.toHaveFetched( conversionInsightsEndpoint );
 			expect(
 				registry
 					.select( MODULES_ANALYTICS_4 )
@@ -1208,7 +1324,7 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 		} );
 
 		it( 'should send no request when it only checks whether the insight loads', async () => {
-			fetchMock.post( insightEndpoint, {
+			fetchMock.post( conversionInsightsEndpoint, {
 				body: { insight: conversionInsight },
 			} );
 
@@ -1220,14 +1336,14 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 
 			await jest.advanceTimersByTimeAsync( 0 );
 
-			expect( fetchMock ).not.toHaveFetched( insightEndpoint );
+			expect( fetchMock ).not.toHaveFetched( conversionInsightsEndpoint );
 		} );
 
 		it( 'should send no read after the deadline when the device slept through the wait before it', async () => {
-			fetchMock.postOnce( insightEndpoint, {
+			fetchMock.postOnce( conversionInsightsEndpoint, {
 				body: { operationID: 'operation-1' },
 			} );
-			fetchMock.get( insightEndpoint, {
+			fetchMock.get( conversionInsightsEndpoint, {
 				body: { done: false, state: 'RUNNING' },
 			} );
 
@@ -1242,7 +1358,7 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 			jest.setSystemTime( Date.now() + 61 * 1000 );
 
 			expect( await resolveInsight() ).toBeNull();
-			expect( fetchMock ).not.toHaveFetched( insightEndpoint, {
+			expect( fetchMock ).not.toHaveFetched( conversionInsightsEndpoint, {
 				method: 'GET',
 			} );
 			expect( getInsightError() ).toMatchObject( {
@@ -1252,7 +1368,7 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 
 		it( 'should send no submit after the deadline when the device slept through the wait before it', async () => {
 			fetchMock.post(
-				insightEndpoint,
+				conversionInsightsEndpoint,
 				errorResponse( 409, { reason: 'GENERATION_IN_PROGRESS' } )
 			);
 
@@ -1266,13 +1382,17 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 
 			expect( await resolveInsight() ).toBeNull();
 			expect( console ).toHaveErrored();
-			expect( fetchMock ).toHaveFetchedTimes( 1, insightEndpoint, {
-				method: 'POST',
-			} );
+			expect( fetchMock ).toHaveFetchedTimes(
+				1,
+				conversionInsightsEndpoint,
+				{
+					method: 'POST',
+				}
+			);
 		} );
 
 		it( 'should send no request for an insight the store already has', async () => {
-			fetchMock.post( insightEndpoint, {
+			fetchMock.post( conversionInsightsEndpoint, {
 				body: { insight: null },
 			} );
 
@@ -1285,13 +1405,13 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 				} );
 
 			expect( await resolveInsight() ).toEqual( conversionInsight );
-			expect( fetchMock ).not.toHaveFetched( insightEndpoint );
+			expect( fetchMock ).not.toHaveFetched( conversionInsightsEndpoint );
 		} );
 	} );
 
 	describe( 'receiveConversionInsight', () => {
 		it( 'should store the insight for its goal type, tab and end date', () => {
-			freezeFetch( { url: insightEndpoint, method: 'POST' } );
+			freezeFetch( { url: conversionInsightsEndpoint, method: 'POST' } );
 
 			registry
 				.dispatch( MODULES_ANALYTICS_4 )
