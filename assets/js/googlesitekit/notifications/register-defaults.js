@@ -175,13 +175,13 @@ function requireInitialSetupSuccess() {
  *
  * @since n.e.x.t
  *
- * @return {function(Object): Promise<boolean>} Whether data gathering has finished or not.
+ * @return {function(Object, string): Promise<boolean>} Whether data gathering has finished or not.
  */
 function requireWelcomeModalDataGathered() {
-	return async ( registry ) => {
+	return async ( registry, viewContext ) => {
 		const isAnalyticsConnected = await requireModuleConnected(
 			MODULE_SLUG_ANALYTICS_4
-		)( registry );
+		)( registry, viewContext );
 
 		return asyncRequire(
 			false,
@@ -190,7 +190,7 @@ function requireWelcomeModalDataGathered() {
 					? MODULES_ANALYTICS_4
 					: MODULES_SEARCH_CONSOLE
 			)
-		)( registry );
+		)( registry, viewContext );
 	};
 }
 
