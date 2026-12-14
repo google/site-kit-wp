@@ -24,12 +24,18 @@ import type { FC } from 'react';
 /**
  * WordPress dependencies
  */
-import { createInterpolateElement, useCallback } from '@wordpress/element';
+import {
+	createInterpolateElement,
+	useCallback,
+	useEffect,
+} from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
 /**
  * Internal dependencies
  */
+import { useDispatch } from 'googlesitekit-data';
+import { CORE_FEATURE_DISCOVERY } from '@/js/googlesitekit/datastore/feature-discovery/constants';
 import {
 	existingCTAStep,
 	publicationPoliciesStep,
@@ -51,7 +57,11 @@ import ObservedStep from '@/js/modules/reader-revenue-manager/components/setup/S
 import PublisherCenterLink from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/PublisherCenterLink';
 import { SetupStep } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/types';
 import ViewOnSiteCTA from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ViewOnSiteCTA';
-import { EXPRESS_SETUP_CTAS } from '@/js/modules/reader-revenue-manager/datastore/constants';
+import {
+	EXPRESS_SETUP_CTAS,
+	EXPRESS_SETUP_STEPS,
+} from '@/js/modules/reader-revenue-manager/datastore/constants';
+import { FEATURE_SLUG_SURVEY } from '@/js/modules/reader-revenue-manager/feature-discovery/constants';
 import useSurveyAdditionalScopes from './hooks/useSurveyAdditionalScopes';
 import useSurveyAnalyticsGate from './hooks/useSurveyAnalyticsGate';
 import useSurveyCTAForm from './hooks/useSurveyCTAForm';
@@ -75,6 +85,10 @@ const STEPS: SetupStep[] = [
 const NO_ADDITIONAL_SCOPES: string[] = [];
 
 const SetupCTASurvey: FC = () => {
+	const { resetIncompleteSetupReminder } = useDispatch(
+		CORE_FEATURE_DISCOVERY
+	);
+
 	const gate = useSurveyAnalyticsGate();
 	const isReady = gate.status === 'ready';
 
@@ -125,6 +139,16 @@ const SetupCTASurvey: FC = () => {
 		EXPRESS_SETUP_CTAS.SURVEY,
 		currentStep?.slug
 	);
+
+	useEffect( () => {
+		const slug = currentStep?.slug;
+
+		if ( ! slug || slug === EXPRESS_SETUP_STEPS.SETUP_COMPLETE ) {
+			return;
+		}
+
+		resetIncompleteSetupReminder( FEATURE_SLUG_SURVEY );
+	}, [ currentStep?.slug, resetIncompleteSetupReminder ] );
 
 	// Copy this flow overrides on the shared steps, keyed by step slug.
 	const stepProps: Record< string, object > = {
