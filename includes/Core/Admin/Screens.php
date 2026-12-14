@@ -22,6 +22,7 @@ use Google\Site_Kit\Core\Permissions\Permissions;
 use Google\Site_Kit\Core\Storage\Options;
 use Google\Site_Kit\Core\Storage\User_Options;
 use Google\Site_Kit\Core\User\Initial_Setup_Settings;
+use Google\Site_Kit\Core\User_Input\Site_Specific_Answers;
 use Google\Site_Kit\Core\Util\Feature_Flags;
 
 /**
@@ -468,6 +469,7 @@ final class Screens {
 	 *
 	 * @since 1.183.0
 	 * @since 1.190.0 Moved from the dashboard screen's `initialize_callback` and skipped for requests with an intent.
+	 * @since n.e.x.t Skips the site purpose step when the site already has a purpose answer.
 	 */
 	private function redirect_dashboard_to_unfinished_setup_step() {
 		if ( ! $this->authentication->is_authenticated() ) {
@@ -487,7 +489,15 @@ final class Screens {
 			return;
 		}
 
-		if ( false === $has_site_purpose_answer ) {
+		if ( false !== $has_site_purpose_answer ) {
+			return;
+		}
+
+		// The site purpose answer is shared by the whole site, so an admin who
+		// reconnects, or a second admin, keeps the existing answer.
+		$site_answers = ( new Site_Specific_Answers( new Options( $this->context ) ) )->get();
+
+		if ( empty( $site_answers['purpose']['values'] ) ) {
 			$this->no_site_purpose_answer_redirect_dashboard_to_setup();
 		}
 	}
