@@ -122,3 +122,21 @@
 		@include mdc-button-ink-color( $c-blue-b-700 );
 	}
 }
+
+// The space between the label of a running spinner button and its spinner.
+// Include it in the running state of a button. The WordPress dashboard widget
+// and the admin bar repeat it, since their resets remove the global rule.
+@mixin googlesitekit-spinner-button-label-margin {
+
+	&.googlesitekit-button-icon--spinner__before {
+		.mdc-button__label {
+			margin-inline-start: 8px;
+		}
+	}
+
+	&.googlesitekit-button-icon--spinner__after {
+		.mdc-button__label {
+			margin-inline-end: 8px;
+		}
+	}
+}

@@ -214,6 +214,10 @@
 		.mdc-button {
 
 			@extend .mdc-button;
+
+			&.googlesitekit-button-icon--spinner__running {
+				@include googlesitekit-spinner-button-label-margin;
+			}
 		}
 
 		.mdc-button--raised {
