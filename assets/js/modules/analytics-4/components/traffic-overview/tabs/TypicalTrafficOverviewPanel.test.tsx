@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	VIEW_CONTEXT_MAIN_DASHBOARD,
 	VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY,
@@ -79,7 +75,7 @@ import {
 import TypicalTrafficOverviewPanel from './TypicalTrafficOverviewPanel';
 
 describe( 'TypicalTrafficOverviewPanel', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const reportEndpoint = new RegExp(
 		'^/google-site-kit/v1/modules/analytics-4/data/report'

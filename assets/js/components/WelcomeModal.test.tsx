@@ -22,13 +22,9 @@
 import fetchMock from 'fetch-mock';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { useWelcomeTour } from '@/js/feature-tours/hooks/useWelcomeTour';
 import { getWelcomeTour } from '@/js/feature-tours/welcome';
 import { setItem } from '@/js/googlesitekit/api/cache';
@@ -91,7 +87,7 @@ const mockWelcomeTour = getWelcomeTour( {
 jest.mock( '@/js/feature-tours/hooks/useWelcomeTour' );
 
 describe( 'WelcomeModal', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const dismissItemEndpoint = new RegExp(
 		'^/google-site-kit/v1/core/user/data/dismiss-item'

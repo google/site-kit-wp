@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { publications } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
 import { MODULES_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/datastore/constants';
 import {
@@ -75,7 +71,7 @@ const otherActiveCTA = {
 describe( 'ViewOnSiteCTA', () => {
 	mockLocation();
 
-	let registry: WPDataRegistry;
+	let registry: Registry;
 	let openSpy: jest.SpyInstance;
 
 	function setupRegistry( {

@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	VIEW_CONTEXT_MAIN_DASHBOARD,
 	VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY,
@@ -79,7 +75,7 @@ import {
 import RecentActivityPanel from './RecentActivityPanel';
 
 describe( 'RecentActivityPanel', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 	let dateNowSpy: jest.SpyInstance;
 
 	const postsEndpoint = new RegExp( '^/wp/v2/posts' );

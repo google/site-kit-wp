@@ -22,13 +22,9 @@
 import { FC } from 'react';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import Intents from 'googlesitekit-intents';
 import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
@@ -69,7 +65,7 @@ describe( 'IntentRenderer', () => {
 		'^/google-site-kit/v1/core/intents/data/intent'
 	);
 
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeAll( () => {
 		Intents.registerIntent( 'test-intent', { Component: TestIntent } );

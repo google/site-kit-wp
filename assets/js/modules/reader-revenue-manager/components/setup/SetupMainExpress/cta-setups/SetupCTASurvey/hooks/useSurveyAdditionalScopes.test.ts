@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	EDIT_SCOPE,
 	MODULES_ANALYTICS_4,
@@ -45,7 +41,7 @@ const customDimensionsEndpoint = new RegExp(
 );
 
 describe( 'useSurveyAdditionalScopes', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	function providePropertyDimensions( dimensions: string[] ) {
 		registry
