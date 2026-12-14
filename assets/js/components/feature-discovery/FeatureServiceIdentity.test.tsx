@@ -62,7 +62,7 @@ describe( 'FeatureServiceIdentity', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		provideModules( registry );
 		provideModuleRegistrations( registry, [

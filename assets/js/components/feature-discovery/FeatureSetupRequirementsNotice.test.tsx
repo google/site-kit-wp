@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import { FEATURE_SETUP_TYPES } from '@/js/googlesitekit/datastore/feature-discovery/constants';
 import { provideFeatures } from '@/js/googlesitekit/datastore/feature-discovery/test-utils';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
@@ -40,7 +40,7 @@ describe( 'FeatureSetupRequirementsNotice', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		provideSiteInfo( registry, { homeURL: 'https://example.com' } );
 		provideModuleRegistrations( registry );

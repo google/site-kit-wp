@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import {
 	FEATURE_BADGES,
 	FEATURE_CATEGORIES,
@@ -121,7 +121,7 @@ describe( 'FeatureCard', () => {
 	let triggerSurvey: jest.SpyInstance;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		triggerSurvey = jest
 			.spyOn( registry.dispatch( CORE_USER ), 'triggerSurvey' )
