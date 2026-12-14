@@ -19,6 +19,7 @@
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { feedbackEndpoint } from '@tests/js/mock-feedback-endpoint';
 import {
@@ -42,7 +43,7 @@ function mockSendFeedback() {
 }
 
 describe( 'ThumbsFeedback', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

@@ -19,6 +19,7 @@
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import { mockCreateComponent } from '@tests/js/mock-component-utils';
 import {
@@ -41,7 +42,7 @@ jest.mock( './intents/IntentRenderer', () =>
 );
 
 describe( 'DashboardEntryPoint', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();
