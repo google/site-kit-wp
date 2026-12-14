@@ -34,10 +34,7 @@ import {
 import { CTA_STATES } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 import type { ConfiguredCTA } from '@/js/modules/reader-revenue-manager/datastore/types';
 import { getLocale } from '@/js/util';
-import {
-	EXPRESS_SETUP_CTA_TO_DOCUMENTATION_HASH,
-	EXPRESS_SETUP_CTA_TO_DOCUMENTATION_PATH,
-} from './constants';
+import { EXPRESS_SETUP_CTA_TO_SUPPORT_URL_ARGS } from './constants';
 
 export type LastActionedExpressSetups = Record< string, number | null >;
 
@@ -124,13 +121,14 @@ export function getExpressSetupDocumentationURL(
 	select: Select,
 	ctaType: ExpressSetupCTAType
 ): string {
-	const path = EXPRESS_SETUP_CTA_TO_DOCUMENTATION_PATH[ ctaType ];
+	const { path, hash } = EXPRESS_SETUP_CTA_TO_SUPPORT_URL_ARGS[ ctaType ];
 
-	const hash = getLocale().startsWith( 'en' )
-		? EXPRESS_SETUP_CTA_TO_DOCUMENTATION_HASH[ ctaType ]
-		: undefined;
+	const isEnglish = getLocale().startsWith( 'en' );
 
-	return select( CORE_SITE ).getGoogleSupportURL( { path, hash } );
+	return select( CORE_SITE ).getGoogleSupportURL( {
+		path,
+		hash: isEnglish ? hash : undefined,
+	} );
 }
 
 /**

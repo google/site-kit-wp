@@ -38,24 +38,18 @@ export const EXPRESS_SETUP_CTA_TO_FEATURE_SLUG: Record< string, string > = {
 	[ EXPRESS_SETUP_CTAS.SURVEY ]: FEATURE_SLUG_SURVEY,
 };
 
-// The Google support page that documents each express setup's CTA.
-export const EXPRESS_SETUP_CTA_TO_DOCUMENTATION_PATH: Record<
+// The Google support URL args for each CTA. The hash is only included for
+// English locales.
+export const EXPRESS_SETUP_CTA_TO_SUPPORT_URL_ARGS: Record<
 	ExpressSetupCTAType,
-	string
+	{ hash: string; path: string }
 > = {
-	[ EXPRESS_SETUP_CTAS.NEWSLETTER_SIGNUP ]:
-		'/news/publisher-center/answer/12813936',
-	[ EXPRESS_SETUP_CTAS.SURVEY ]: '/news/publisher-center/answer/12813936',
-};
-
-// The hash that opens each CTA's section of its support page. The anchor text
-// only exists in the English page.
-export const EXPRESS_SETUP_CTA_TO_DOCUMENTATION_HASH: Record<
-	ExpressSetupCTAType,
-	string
-> = {
-	[ EXPRESS_SETUP_CTAS.NEWSLETTER_SIGNUP ]:
-		'zippy=%2Ccreate-a-newsletter-sign-up-form:~:text=Create%20a%20newsletter%20sign%2Dup%20form',
-	[ EXPRESS_SETUP_CTAS.SURVEY ]:
-		'zippy=%2Ccollect-first-party-data-using-surveys:~:text=Collect%20first%2Dparty%20data%20using%20surveys',
+	[ EXPRESS_SETUP_CTAS.NEWSLETTER_SIGNUP ]: {
+		hash: 'zippy=%2Ccreate-a-newsletter-sign-up-form:~:text=Create%20a%20newsletter%20sign%2Dup%20form',
+		path: '/news/publisher-center/answer/12813936',
+	},
+	[ EXPRESS_SETUP_CTAS.SURVEY ]: {
+		hash: 'zippy=%2Ccollect-first-party-data-using-surveys:~:text=Collect%20first%2Dparty%20data%20using%20surveys',
+		path: '/news/publisher-center/answer/12813936',
+	},
 };
