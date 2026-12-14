@@ -42,6 +42,7 @@ import {
 	SITE_GOALS_SELECTION_FORM,
 	SITE_GOALS_SELECTION_PANEL_OPENED_KEY,
 } from '@/js/modules/analytics-4/components/site-goals/constants';
+import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
 import { SITE_GOALS_INTRO_MODAL_BANNER } from '@/js/modules/analytics-4/components/site-goals/notifications/IntroModalBanner';
 import {
 	ENUM_CONVERSION_EVENTS,
@@ -120,6 +121,13 @@ GatheringBreakdownData.args = {
 
 		registry.dispatch( MODULES_ANALYTICS_4 ).setSettings( {
 			availableCustomDimensions: SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSIONS,
+		} );
+		// The badge follows each widget's breakdown state, so both widgets
+		// render.
+		registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSiteGoalsSettings( {
+			goalDrivers: SITE_GOALS_DEFAULT_SELECTED_DRIVERS,
+			visitorEngagement: SITE_GOALS_DEFAULT_SELECTED_VISITOR_ENGAGEMENT,
+			activeWidgets: [ GOAL_TYPES.ECOMMERCE, GOAL_TYPES.LEAD ],
 		} );
 		SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSIONS.forEach( ( customDimension ) => {
 			registry
