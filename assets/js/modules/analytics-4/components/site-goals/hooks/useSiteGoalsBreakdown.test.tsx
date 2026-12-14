@@ -181,7 +181,7 @@ describe( 'useSiteGoalsBreakdown', () => {
 					),
 				] )
 		).toBe( false );
-		expect( result.current.breakdownValues ).toBeUndefined();
+		expect( result.current.breakdownValues ).toEqual( [] );
 		expect( result.current.hasBreakdownTabs ).toBe( false );
 		expect( result.current.hasOtherSources ).toBe( false );
 	} );
@@ -295,7 +295,7 @@ describe( 'useSiteGoalsBreakdown', () => {
 		await waitForRegistry();
 
 		expect( console ).toHaveErrored();
-		expect( result.current.breakdownValues ).toBeUndefined();
+		expect( result.current.breakdownValues ).toEqual( [] );
 		expect( result.current.knownActiveTabID ).toBe( '' );
 	} );
 

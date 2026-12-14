@@ -407,9 +407,7 @@ const LeadGenerationPerformanceWidget = forwardRef<
 			otherSourcesCount,
 			otherSourcesPreviousCount,
 			breakdownFilter,
-			// The form ID dimension is set only on form events, so discovery
-			// needs no event scoping. The lead events only detect unattributed
-			// "Other sources" data.
+			// The lead events only detect unattributed "Other sources" data.
 		} = useSiteGoalsBreakdown( GOAL_TYPES.LEAD, {
 			detectionEventNames: keyActionEventNames,
 		} );

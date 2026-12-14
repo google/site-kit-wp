@@ -57,7 +57,6 @@ import SiteGoalsRemovalNotice from '@/js/modules/analytics-4/components/site-goa
 import SiteGoalsWidgetFooter from '@/js/modules/analytics-4/components/site-goals/components/SiteGoalsWidgetFooter';
 import {
 	BREAKDOWN_ORIGIN_WIDGET,
-	SITE_GOALS_BREAKDOWN_ECOMMERCE_PROVIDERS,
 	SITE_GOALS_BREAKDOWN_ECOMMERCE_PROVIDER_LABELS,
 	SITE_GOALS_DEFAULT_SELECTED_DRIVERS,
 	SITE_GOALS_DEFAULT_SELECTED_VISITOR_ENGAGEMENT,
@@ -87,10 +86,7 @@ import {
 	VisitorEngagementTiles,
 	resolveVisitorEngagementSelectionState,
 } from '@/js/modules/analytics-4/components/site-goals/visitor-engagement';
-import {
-	CONVERSION_REPORTING_ECOMMERCE_EVENTS,
-	MODULES_ANALYTICS_4,
-} from '@/js/modules/analytics-4/datastore/constants';
+import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import { ReportOptions } from '@/js/modules/analytics-4/datastore/types';
 import { trackEvent } from '@/js/util';
 import withIntersectionObserver from '@/js/util/withIntersectionObserver';
@@ -359,11 +355,7 @@ const OnlineStorePerformanceWidget = forwardRef<
 			otherSourcesPreviousCount,
 			breakdownFilter,
 		} = useSiteGoalsBreakdown( GOAL_TYPES.ECOMMERCE, {
-			// Discovery is scoped to the known ecommerce events. The allowlist
-			// then restricts the tabs to supported ecommerce plugins.
-			eventNames: CONVERSION_REPORTING_ECOMMERCE_EVENTS,
 			detectionEventNames: keyActionEventNames,
-			supportedValues: SITE_GOALS_BREAKDOWN_ECOMMERCE_PROVIDERS,
 		} );
 
 		const isSiteGoalsInsightsEnabled = useFeature( 'siteGoalsInsights' );
