@@ -33,7 +33,7 @@ import useQueryArg from '@/js/hooks/useQueryArg';
  * Opens the dashboard sharing dialog when the page is loaded with the
  * `panel=dashboard-sharing` query argument, and removes the argument.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @return {void}
  */
