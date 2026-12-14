@@ -334,7 +334,7 @@ final class Plugin {
 	/**
 	 * Forces the Feature Discovery Hub feature flag to be enabled.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param bool   $feature_enabled The current status of this feature flag.
 	 * @param string $feature_name    The feature name.

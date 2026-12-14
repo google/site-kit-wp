@@ -2317,7 +2317,7 @@ class Analytics_4Test extends TestCase {
 	/**
 	 * Connects Analytics and turns conversion tracking on, so that the Measurement Protocol secret check can run.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	private function set_up_measurement_protocol_secret_sync() {
 		( new Conversion_Tracking_Settings( $this->options ) )->set( array( 'enabled' => true ) );
@@ -2495,18 +2495,18 @@ class Analytics_4Test extends TestCase {
 		);
 	}
 
-	public function test_get_datapoints__trafficInsights() {
-		$this->enable_feature( 'trafficInsights' );
+	public function test_get_datapoints__typicalTraffic() {
+		$this->enable_feature( 'typicalTraffic' );
 
 		$this->assertContains(
 			'benchmarking-insight',
 			$this->analytics->get_datapoints(),
-			'Analytics 4 module should expose the benchmarking insight datapoint with traffic insights enabled'
+			'Analytics 4 module should expose the benchmarking insight datapoint with the `typicalTraffic` feature flag enabled'
 		);
 		$this->assertContains(
 			'benchmarking-data',
 			$this->analytics->get_datapoints(),
-			'Analytics 4 module should still expose the benchmarking data datapoint with traffic insights enabled'
+			'Analytics 4 module should still expose the benchmarking data datapoint with the `typicalTraffic` feature flag enabled'
 		);
 
 		$create_datapoint = $this->analytics->get_datapoint_definition( 'POST:benchmarking-insight' );
@@ -2518,11 +2518,11 @@ class Analytics_4Test extends TestCase {
 		$this->assertTrue( $get_datapoint->is_shareable(), 'The GET datapoint should be shareable, so a view-only user can read the insight' );
 	}
 
-	public function test_get_datapoints__trafficInsights_disabled() {
+	public function test_get_datapoints__typicalTraffic_disabled() {
 		$this->assertNotContains(
 			'benchmarking-insight',
 			$this->analytics->get_datapoints(),
-			'Analytics 4 module should not expose the benchmarking insight datapoint with traffic insights disabled'
+			'Analytics 4 module should not expose the benchmarking insight datapoint with the `typicalTraffic` feature flag disabled'
 		);
 	}
 

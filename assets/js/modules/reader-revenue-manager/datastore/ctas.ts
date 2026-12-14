@@ -176,7 +176,7 @@ function validateCreateCTAParams( params: unknown ): void {
 /**
  * Validates the CTA update parameters.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param  params Parameters to validate.
  * @return {void}
@@ -442,7 +442,7 @@ const baseActions = {
 	 * the CTA's `type`, and replaces its type-specific configuration as a
 	 * whole.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param  params                  Parameters.
 	 * @param  params.ctaID            ID of the CTA to update.
@@ -624,7 +624,7 @@ const baseSelectors = {
 	/**
 	 * Gets a CTA of the publication in the module settings.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {string} ctaID CTA ID.
 	 * @return {(Object|null|undefined)} The CTA; `null` if it does not exist; `undefined` if not loaded yet.
@@ -662,7 +662,7 @@ const baseSelectors = {
 	 * and the resolution is keyed the same way, so changing the publication
 	 * requests the new one's CTA on its own.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @private
 	 *
 	 * @param {Object} state           Data store's state.

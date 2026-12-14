@@ -97,7 +97,7 @@ export function providePublication(
  * A selected question completes the survey questions step, so the steps after
  * it can open.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @private
  *
  * @param {Registry|WPDataRegistry} registry            Data registry.

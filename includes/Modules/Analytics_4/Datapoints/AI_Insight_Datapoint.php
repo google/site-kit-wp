@@ -39,7 +39,7 @@ use WP_Error;
  * sends a vote, is given no reader.
  *
  * @since 1.193.0
- * @since n.e.x.t Extends `Datapoint` instead of `Shareable_Datapoint` and no longer checks permissions, so each subclass declares both.
+ * @since 1.194.0 Extends `Datapoint` instead of `Shareable_Datapoint` and no longer checks permissions, so each subclass declares both.
  * @access private
  * @ignore
  */
@@ -63,7 +63,7 @@ abstract class AI_Insight_Datapoint extends Datapoint implements Executable_Data
 	 * Google_Proxy instance.
 	 *
 	 * @since 1.193.0
-	 * @since n.e.x.t Is `private`.
+	 * @since 1.194.0 Is `private`.
 	 * @var Google_Proxy
 	 */
 	private $google_proxy;
@@ -72,7 +72,7 @@ abstract class AI_Insight_Datapoint extends Datapoint implements Executable_Data
 	 * Credentials instance.
 	 *
 	 * @since 1.193.0
-	 * @since n.e.x.t Is `private`.
+	 * @since 1.194.0 Is `private`.
 	 * @var Credentials
 	 */
 	private $credentials;
@@ -81,7 +81,7 @@ abstract class AI_Insight_Datapoint extends Datapoint implements Executable_Data
 	 * The reader of the insight the datapoint reads, or null for a datapoint
 	 * that doesn't read one.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var AI_Insight_Reader|null
 	 */
 	private $insight_reader;
@@ -90,7 +90,7 @@ abstract class AI_Insight_Datapoint extends Datapoint implements Executable_Data
 	 * Constructor.
 	 *
 	 * @since 1.193.0
-	 * @since n.e.x.t Takes the optional `insight_reader` of the insight.
+	 * @since 1.194.0 Takes the optional `insight_reader` of the insight.
 	 *
 	 * @param array $definition Definition fields, with the `google_proxy` and the `credentials` to reach the service with, and, for a datapoint that reads an insight, the `insight_reader` of that insight.
 	 */
@@ -105,7 +105,7 @@ abstract class AI_Insight_Datapoint extends Datapoint implements Executable_Data
 	/**
 	 * Gets the Google_Proxy instance to reach the service with.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return Google_Proxy The Google_Proxy instance.
 	 */
@@ -116,7 +116,7 @@ abstract class AI_Insight_Datapoint extends Datapoint implements Executable_Data
 	/**
 	 * Gets the credentials to reach the service with.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return Credentials The Credentials instance.
 	 */
@@ -127,7 +127,7 @@ abstract class AI_Insight_Datapoint extends Datapoint implements Executable_Data
 	/**
 	 * Gets the reader of the insight the datapoint reads.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return AI_Insight_Reader|null The AI_Insight_Reader instance, or null for a datapoint that doesn't read an insight.
 	 */
@@ -237,7 +237,7 @@ abstract class AI_Insight_Datapoint extends Datapoint implements Executable_Data
 	 * seconds to wait before the next read. `Google_Proxy` returns it as
 	 * `retryAfter`, and the answer keeps that name, as an error does.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $answer   The answer of the datapoint.
 	 * @param array $response The service's response, as `Google_Proxy` returns it.

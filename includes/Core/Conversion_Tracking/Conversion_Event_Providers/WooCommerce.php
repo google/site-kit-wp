@@ -373,7 +373,7 @@ class WooCommerce extends Conversion_Events_Provider {
 	 * Adapted from https://github.com/woocommerce/woocommerce-google-analytics-integration.
 	 *
 	 * @since 1.153.0
-	 * @since n.e.x.t Sends each item's price after coupons, the discount on one unit, and the coupon codes.
+	 * @since 1.194.0 Sends each item's price after coupons, the discount on one unit, and the coupon codes.
 	 *
 	 * @param WC_Order $order An instance of the WooCommerce Order object.
 	 *

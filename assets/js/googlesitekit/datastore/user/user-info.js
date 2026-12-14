@@ -79,7 +79,7 @@ export const actions = {
 	/**
 	 * Stores the URL for disconnecting from Site Kit in the datastore.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @private
 	 *
 	 * @param {string} disconnectURL Full URL to the Site Kit googlesitekit_disconnect handler.
@@ -386,7 +386,7 @@ export const selectors = {
 	/**
 	 * Gets the URL for disconnecting from Site Kit.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {Object} state Data store's state.
 	 * @return {(string|undefined)} Full URL to disconnect, or `undefined` if not loaded yet.

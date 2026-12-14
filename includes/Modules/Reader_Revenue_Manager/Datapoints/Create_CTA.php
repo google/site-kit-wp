@@ -35,7 +35,7 @@ class Create_CTA extends Datapoint implements Executable_Datapoint {
 	 * @since 1.187.0
 	 * @since 1.189.0 Added support for the CTA `state` property.
 	 * @since 1.193.0 Requires the publication identifiers in the request.
-	 * @since n.e.x.t Uses the shared CTA type handlers.
+	 * @since 1.194.0 Uses the shared CTA type handlers.
 	 *
 	 * @param Data_Request $data_request Data request object.
 	 * @return mixed Request object.

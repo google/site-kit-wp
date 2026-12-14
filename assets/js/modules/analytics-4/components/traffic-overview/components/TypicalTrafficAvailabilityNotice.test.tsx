@@ -61,7 +61,7 @@ const dismissItemEndpoint = new RegExp(
  * Renders the notice with `2025-02-05` as today, and the last 28 days, or the
  * given custom date range, selected.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object}   props                         The notice's props.
  * @param {Object}   [options]                     Optional. The state to render the notice in.
@@ -144,10 +144,9 @@ describe( 'TypicalTrafficAvailabilityNotice', () => {
 		);
 	} );
 
-	it( 'should say what range the insight needs for a range too long for it, with the insights', () => {
+	it( 'should say what range the insight needs for a range too long for it', () => {
 		const { getByText } = renderNotice( {
 			availability: { ...AVAILABILITY, rangeTooLong: true },
-			insightsEnabled: true,
 		} );
 
 		expect(
@@ -160,7 +159,6 @@ describe( 'TypicalTrafficAvailabilityNotice', () => {
 	it( 'should warn that the site has too little traffic, with a link to learn more and a button to acknowledge it, for a site with low traffic', () => {
 		const { container, getByRole } = renderNotice( {
 			availability: LOW_TRAFFIC,
-			insightsEnabled: true,
 		} );
 
 		const notices = container.querySelectorAll( '.googlesitekit-notice' );
@@ -240,10 +238,6 @@ describe( 'TypicalTrafficAvailabilityNotice', () => {
 
 	it.each( [
 		[ 'when the range has every part', { availability: AVAILABILITY } ],
-		[
-			'for a range too long for the insight without the insights',
-			{ availability: { ...AVAILABILITY, rangeTooLong: true } },
-		],
 		[
 			'while the panel’s figures load',
 			{

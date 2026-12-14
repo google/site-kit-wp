@@ -320,7 +320,7 @@ describe( 'InsightNotice', () => {
 	 * Makes the form tabs `contact-form` and `newsletter` ready, each with an
 	 * insight in the store.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return {void}
 	 */

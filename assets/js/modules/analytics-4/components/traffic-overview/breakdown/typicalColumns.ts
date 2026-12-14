@@ -35,7 +35,7 @@ import {
  * The breakdown columns the Typical Traffic Overview panel shows, in the order
  * given. Each column counts visits, so its `id` keys the column's values.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 export const TYPICAL_TRAFFIC_BREAKDOWN_COLUMNS: TrafficBreakdownColumnDescriptor[] =
 	[

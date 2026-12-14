@@ -50,7 +50,7 @@ export interface KeyFactorsVisibility {
  * then leaves them out. So does a property that Analytics has no data for yet,
  * once the benchmarking response says the site has no recorded traffic.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} [benchmarkingResponse] Optional. The benchmarking response for the selected range, or `undefined` while there is none.
  * @return {KeyFactorsVisibility} Whether the tab has the key factors, and whether its panel shows them.

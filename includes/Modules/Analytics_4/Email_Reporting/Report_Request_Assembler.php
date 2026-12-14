@@ -55,7 +55,7 @@ class Report_Request_Assembler {
 	 * Payload key of the report that counts the sessions with an online store key action
 	 * across the whole site.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const SITE_GOALS_ONLINE_STORE_KEY_ACTION_SESSIONS_KEY = 'site_goals_online_store_key_action_sessions';
 
@@ -63,7 +63,7 @@ class Report_Request_Assembler {
 	 * Payload key of the report that counts the sessions with an online store key action,
 	 * one row per event provider.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const SITE_GOALS_ONLINE_STORE_KEY_ACTION_SESSIONS_BY_PROVIDER_KEY = 'site_goals_online_store_key_action_sessions_by_provider';
 
@@ -71,7 +71,7 @@ class Report_Request_Assembler {
 	 * Payload key of the report that counts the sessions with a lead generation key action
 	 * across the whole site.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const SITE_GOALS_LEAD_KEY_ACTION_SESSIONS_KEY = 'site_goals_lead_key_action_sessions';
 
@@ -79,7 +79,7 @@ class Report_Request_Assembler {
 	 * Payload key of the report that counts the sessions with a lead generation key action,
 	 * one row per form.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const SITE_GOALS_LEAD_KEY_ACTION_SESSIONS_BY_FORM_KEY = 'site_goals_lead_key_action_sessions_by_form';
 
@@ -224,7 +224,7 @@ class Report_Request_Assembler {
 	 * @since 1.188.0 Added the discovery report of each widget that splits its results.
 	 *                Skipped the reports of a widget the dashboard doesn't show.
 	 *                Added the site-wide counts the "Other sources" group is built from.
-	 * @since n.e.x.t Added the sessions with a key action, and asked for the site's sessions
+	 * @since 1.194.0 Added the sessions with a key action, and asked for the site's sessions
 	 *                alone, in place of the sessions of each group.
 	 *
 	 * @return array Report requests keyed by payload key.

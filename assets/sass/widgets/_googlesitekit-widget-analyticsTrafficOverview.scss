@@ -604,12 +604,6 @@ $traffic-overview-column-gap: 42px;
 			@include tile-connector(14px);
 		}
 
-		// A card with nothing under its title keeps its dot, without the rail
-		// that would run down the empty space of its row.
-		.googlesitekit-traffic-overview__key-factor--without-details::before {
-			display: none;
-		}
-
 		.googlesitekit-traffic-overview__key-factor-header {
 			align-items: flex-start;
 			display: flex;

@@ -30,18 +30,15 @@ import { Fragment, useEffect, useState } from '@wordpress/element';
 /**
  * Internal dependencies
  */
-import { Select, useInViewSelect, useSelect } from 'googlesitekit-data';
-import ActivateAnalyticsCTA from '@/js/components/ActivateAnalyticsCTA';
+import { Select, useInViewSelect } from 'googlesitekit-data';
 import GatheringDataNotice, {
 	NOTICE_STYLE,
 } from '@/js/components/GatheringDataNotice';
-import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import useCanViewSharedModule from '@/js/hooks/useCanViewSharedModule';
 import { useInView } from '@/js/hooks/useInView';
 import useViewContext from '@/js/hooks/useViewContext';
 import {
 	LATEST_POST_RECENT_CONTENT_OPTIONS,
-	RECENT_ACTIVITY_ANALYTICS_SETUP_CTA_SLUG,
 	RECENT_ACTIVITY_MINIMUM_VIEW_TIME_MILLISECONDS,
 	RECENT_ACTIVITY_TAB_ID,
 } from '@/js/modules/analytics-4/components/traffic-overview/constants';
@@ -72,12 +69,6 @@ const RecentActivityPanel: FC = () => {
 		getFreshDataWindowStart( Date.now() )
 	);
 
-	const isAnalyticsConnected = useSelect(
-		( select: Select ) =>
-			select( CORE_MODULES ).isModuleConnected( MODULE_SLUG_ANALYTICS_4 ),
-		[]
-	);
-
 	const recordInteraction = useRecordRecentActivityInteraction();
 
 	function trackViewAllRecentPosts() {
@@ -99,16 +90,14 @@ const RecentActivityPanel: FC = () => {
 	);
 
 	// `useInView()` returns the in-view state of the widget area, so the timer
-	// starts again from 0 each time the area comes back into view. Without
-	// Analytics, Recent activity shows at load as the card's only tab, so the
-	// user never chose it, and the timer doesn't run.
+	// starts again from 0 each time the area comes back into view.
 	useEffect( () => {
-		if ( inView && isAnalyticsConnected ) {
+		if ( inView ) {
 			resetTimer();
 		} else {
 			clearTimer();
 		}
-	}, [ clearTimer, inView, isAnalyticsConnected, resetTimer ] );
+	}, [ clearTimer, inView, resetTimer ] );
 
 	const canViewSharedAnalytics4 = useCanViewSharedModule(
 		MODULE_SLUG_ANALYTICS_4
@@ -118,20 +107,18 @@ const RecentActivityPanel: FC = () => {
 
 	const isGatheringData = useInViewSelect< boolean | undefined >(
 		( select: Select ) =>
-			isAnalyticsConnected && canViewSharedAnalytics4
+			canViewSharedAnalytics4
 				? select( MODULES_ANALYTICS_4 ).isGatheringData()
 				: undefined,
-		[ isAnalyticsConnected, canViewSharedAnalytics4 ]
+		[ canViewSharedAnalytics4 ]
 	);
 
 	const recentContent = useInViewSelect< RecentContentItem[] | undefined >(
 		( select: Select ) =>
-			isAnalyticsConnected
-				? select( MODULES_ANALYTICS_4 ).getRecentContent(
-						LATEST_POST_RECENT_CONTENT_OPTIONS
-				  )
-				: undefined,
-		[ isAnalyticsConnected ]
+			select( MODULES_ANALYTICS_4 ).getRecentContent(
+				LATEST_POST_RECENT_CONTENT_OPTIONS
+			),
+		[]
 	);
 
 	// Only an empty `recentContent` array means that the site has no
@@ -145,18 +132,8 @@ const RecentActivityPanel: FC = () => {
 			role="tabpanel"
 			aria-labelledby={ RECENT_ACTIVITY_TAB_ID }
 		>
-			{ isAnalyticsConnected === false && (
-				<ActivateAnalyticsCTA
-					analyticsEventLabel="recent_activity"
-					dismissedItemSlug={
-						RECENT_ACTIVITY_ANALYTICS_SETUP_CTA_SLUG
-					}
-				/>
-			) }
-			{ isAnalyticsConnected && panelState === 'access-error' && (
-				<RecentActivityAccessError />
-			) }
-			{ isAnalyticsConnected && panelState !== 'access-error' && (
+			{ panelState === 'access-error' && <RecentActivityAccessError /> }
+			{ panelState !== 'access-error' && (
 				<Fragment>
 					{ isGatheringData === true && (
 						<GatheringDataNotice style={ NOTICE_STYLE.LARGE } />

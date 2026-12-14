@@ -50,7 +50,7 @@ export const enum BADGE_VARIANTS {
 /**
  * Sizes a `<Badge />` component can be rendered at.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 export const enum BADGE_SIZES {
 	SMALL = 'small',

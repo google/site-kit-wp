@@ -184,8 +184,8 @@ describe( 'LatestContentTable', () => {
 			'Title',
 			'Pageviews',
 			'Sessions',
-			'Engaged Sessions',
-			'Session Duration',
+			'Engaged sessions',
+			'Session duration',
 		] );
 
 		expect(
@@ -524,8 +524,8 @@ describe( 'LatestContentTable', () => {
 		).toEqual( [
 			'Pageviews',
 			'Sessions',
-			'Engaged Sessions',
-			'Session Duration',
+			'Engaged sessions',
+			'Session duration',
 		] );
 
 		const [ firstRowCells ] = getBodyRowCells( container );

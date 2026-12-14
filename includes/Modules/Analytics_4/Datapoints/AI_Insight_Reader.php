@@ -22,7 +22,7 @@ use WP_Error;
  * code of the error for an answer it can't read and for an operation that
  * failed, which the browser's store of that insight checks for.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @access private
  * @ignore
  */
@@ -32,7 +32,7 @@ abstract class AI_Insight_Reader {
 	 * The code of the error for an answer the reader can't read. Each subclass
 	 * names its own insight in it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const INVALID_RESPONSE_ERROR_CODE = 'invalid_ai_insight_response';
 
@@ -40,7 +40,7 @@ abstract class AI_Insight_Reader {
 	 * The code of the error for an operation that failed to generate the
 	 * insight. Each subclass names its own insight in it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const FAILED_OPERATION_ERROR_CODE = 'ai_insight_failed';
 
@@ -50,7 +50,7 @@ abstract class AI_Insight_Reader {
 	 * The texts of the insight are the model's output, so they pass through
 	 * unchanged, and the browser renders them as text.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $response The service's answer, or the response of a succeeded operation.
 	 * @return array|null|WP_Error The insight, null when the service wrote none, or an error from `get_invalid_response_error()` when the reader can't read it.
@@ -62,7 +62,7 @@ abstract class AI_Insight_Reader {
 	 * such as one with neither an operation nor an insight in it, or an
 	 * insight without a text.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return WP_Error The error, with the `INVALID_RESPONSE_ERROR_CODE` of the reader and status 500.
 	 */
@@ -82,7 +82,7 @@ abstract class AI_Insight_Reader {
 	 * again then starts a new generation. Any other failure is a failed
 	 * generation, which is a 500.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param mixed $operation_error The operation's `error`, with `code`, `message` and `status`.
 	 * @return WP_Error The error, with the `FAILED_OPERATION_ERROR_CODE` of the reader, status 503 or 500, and the operation's `status` as `reason`.

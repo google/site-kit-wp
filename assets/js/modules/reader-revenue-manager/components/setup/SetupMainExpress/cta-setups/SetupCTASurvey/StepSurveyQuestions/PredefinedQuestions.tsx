@@ -56,7 +56,7 @@ interface PredefinedQuestionsProps extends QuestionGroupProps {
  * Gets the answers of a question with configurable answers, disabling those
  * that cannot change without going past the limits.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param  answers   Answers of the question.
  * @param  answerIDs IDs of the chosen answers.

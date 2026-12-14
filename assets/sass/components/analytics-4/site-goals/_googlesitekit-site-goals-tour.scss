@@ -24,3 +24,14 @@ body.googlesitekit-showing-feature-tour--site-goals-feature-tour {
 		display: block;
 	}
 }
+
+body.googlesitekit-showing-feature-tour--site-goals-feature-tour-insight {
+	// On phones the "Key action" heading is only 14px below the insight
+	// notice, so the spotlight stops 14px below the notice instead of 30px
+	// to leave the heading outside it.
+	.react-joyride__spotlight {
+		@media (max-width: $bp-mobileOnly) {
+			padding-bottom: 14px !important; // Override the step's inline style.
+		}
+	}
+}

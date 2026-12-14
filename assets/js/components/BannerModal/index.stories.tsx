@@ -53,6 +53,26 @@ Default.args = {
 	},
 };
 
+export const InProgress = Template.bind( {} ) as Story< BannerModalStoryProps >;
+InProgress.storyName = 'CTA in progress';
+InProgress.args = {
+	...Default.args,
+	// While the CTA is in progress its buttons are disabled. The dialog needs
+	// a focusable element to open, such as this link.
+	description: (
+		<span>
+			Initial setup complete! Take a look at the special features Site Kit
+			added to your dashboard based on your site goals.{ ' ' }
+			<a href="#learn-more">Learn more</a>
+		</span>
+	),
+	ctaButton: {
+		label: 'Start tour',
+		onClick: () => {},
+		inProgress: true,
+	},
+};
+
 export default {
 	title: 'Components/BannerModal',
 	component: BannerModal,

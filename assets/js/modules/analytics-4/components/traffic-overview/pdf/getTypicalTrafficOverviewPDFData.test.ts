@@ -32,7 +32,6 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
 import ensureGoogleChartsLoaded from '@/js/components/pdf-export/ensure-google-charts-loaded';
 import renderGoogleChartToDataURI from '@/js/components/pdf-export/render-google-chart-to-data-uri';
 import { mockChartAxisLabels } from '@/js/components/pdf-export/test-utils';
-import { enabledFeatures } from '@/js/features';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import {
 	CHANNELS_BREAKDOWN_REPORT_ID,
@@ -129,7 +128,7 @@ function setGoogle( value: unknown ) {
 /**
  * Builds the arguments of the five reports `getTypicalTrafficOverviewPDFData` reads.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} [dates] Optional. The date range. Default `DATES`.
  * @param {string} [url]   Optional. The current entity URL.
@@ -180,7 +179,7 @@ interface SeedReportsOptions
  * without a request. A report the options leave out has no rows, and one they
  * set to `null` stays out of the store.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} testRegistry    The registry to put the reports in.
  * @param {Object} [options]       Optional. The date range, the entity URL, and the reports to put in the store, keyed by report.
@@ -220,7 +219,7 @@ function seedReports(
  * have the shape of a breakdown report's: one dimension value and one metric
  * value.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Array<Array>} pairs `[ YYYYMMDD, visits ]` pairs.
  * @return {Object} The daily visits report.
@@ -234,7 +233,7 @@ function createDailyVisitsReport( pairs: Array< [ string, number ] > ) {
  * response, as the dashboard leaves it when the request fails, so the loader
  * reads the daily visits report without a request for the response.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} testRegistry      The registry to mark the request in.
  * @param {Object} [dates]           Optional. The date range. Default `DATES`.
@@ -767,7 +766,7 @@ describe( 'Typical Traffic Overview getTypicalTrafficOverviewPDFData', () => {
 		 * Stores a benchmarking response for `DATES`, built by
 		 * `createBenchmarkingResponse()` with the given changes.
 		 *
-		 * @since n.e.x.t
+		 * @since 1.194.0
 		 *
 		 * @param {Object} [changes] Optional. The members to change.
 		 * @return {Object} The stored response.
@@ -1212,106 +1211,72 @@ describe( 'Typical Traffic Overview getTypicalTrafficOverviewPDFData', () => {
 			} );
 		} );
 
-		it.each( [
-			[
-				'say what range the insight needs, with the `trafficInsights` feature',
-				true,
-				'Select a date range of up to 364 days to see insights about your traffic.',
-			],
-			[
-				'have no notice without the `trafficInsights` feature',
-				false,
-				null,
-			],
-		] )(
-			'should %s, for a range too long for the insight',
-			async ( _label, insightsEnabled, availabilityNotice ) => {
-				if ( insightsEnabled ) {
-					enabledFeatures.add( 'trafficInsights' );
-				}
+		it( 'should say what range the insight needs, for a range too long for the insight', async () => {
+			const response = createBenchmarkingResponse( startDate, endDate );
 
-				const response = createBenchmarkingResponse(
-					startDate,
-					endDate
-				);
+			provideResponse( {
+				availability: {
+					...response.availability,
+					insightRequestAllowed: false,
+					performanceInsightAvailable: false,
+					rangeTooLong: true,
+				},
+			} );
 
-				provideResponse( {
-					availability: {
-						...response.availability,
-						insightRequestAllowed: false,
-						performanceInsightAvailable: false,
-						rangeTooLong: true,
-					},
-				} );
+			const result = await getTypicalTrafficOverviewPDFData( {
+				registry,
+				dates: DATES,
+				signal: new AbortController().signal,
+			} );
 
-				const result = await getTypicalTrafficOverviewPDFData( {
-					registry,
-					dates: DATES,
-					signal: new AbortController().signal,
-				} );
+			expect( result.data?.typicalTraffic ).toMatchObject( {
+				analysis: null,
+				availabilityNotice:
+					'Select a date range of up to 364 days to see insights about your traffic.',
+				driver: null,
+			} );
+		} );
 
-				expect( result.data?.typicalTraffic ).toMatchObject( {
-					analysis: null,
-					availabilityNotice,
-					driver: null,
-				} );
-			}
-		);
+		it( 'should say that the site has too little traffic in place of the analysis, and give no key factors, for a site with low traffic', async () => {
+			const response = createBenchmarkingResponse( startDate, endDate );
 
-		it.each( [
-			[ 'with the `trafficInsights` feature', true ],
-			[ 'without the `trafficInsights` feature', false ],
-		] )(
-			'should say that the site has too little traffic in place of the analysis, and give no key factors, for a site with low traffic, %s',
-			async ( _label, insightsEnabled ) => {
-				if ( insightsEnabled ) {
-					enabledFeatures.add( 'trafficInsights' );
-				}
-
-				const response = createBenchmarkingResponse(
-					startDate,
-					endDate
-				);
-
-				// The site's history is long enough for every part, but its
-				// traffic is too low for any of them.
-				provideResponse( {
-					availability: {
-						...response.availability,
-						bandAvailable: false,
-						keyFactorsAvailable: false,
-						insightRequestAllowed: false,
-						performanceInsightAvailable: false,
-						lowTraffic: true,
-					},
-					dailyTraffic: response.dailyTraffic.map( ( day ) => ( {
-						...day,
-						expectedMin: null,
-						expectedMax: null,
-					} ) ),
-					keyFactors: [],
-				} );
-
-				const result = await getTypicalTrafficOverviewPDFData( {
-					registry,
-					dates: DATES,
-					signal: new AbortController().signal,
-				} );
-
-				expect( result.data?.typicalTraffic ).toMatchObject( {
-					analysis: null,
-					availabilityNotice:
-						'There isn’t enough traffic data right now to show a reliable typical range or traffic shifts. These insights will come back once your site gets more regular visits.',
+			// The site's history is long enough for every part, but its
+			// traffic is too low for any of them.
+			provideResponse( {
+				availability: {
+					...response.availability,
+					bandAvailable: false,
 					keyFactorsAvailable: false,
-					keyFactorsNotice: null,
-					driver: null,
-					keyFactors: [],
-				} );
-			}
-		);
+					insightRequestAllowed: false,
+					performanceInsightAvailable: false,
+					lowTraffic: true,
+				},
+				dailyTraffic: response.dailyTraffic.map( ( day ) => ( {
+					...day,
+					expectedMin: null,
+					expectedMax: null,
+				} ) ),
+				keyFactors: [],
+			} );
 
-		it( 'should give the generated insight the dashboard already has, with the `trafficInsights` feature', async () => {
-			enabledFeatures.add( 'trafficInsights' );
+			const result = await getTypicalTrafficOverviewPDFData( {
+				registry,
+				dates: DATES,
+				signal: new AbortController().signal,
+			} );
+
+			expect( result.data?.typicalTraffic ).toMatchObject( {
+				analysis: null,
+				availabilityNotice:
+					'There isn’t enough traffic data right now to show a reliable typical range or traffic shifts. These insights will come back once your site gets more regular visits.',
+				keyFactorsAvailable: false,
+				keyFactorsNotice: null,
+				driver: null,
+				keyFactors: [],
+			} );
+		} );
+
+		it( 'should give the generated insight the dashboard already has', async () => {
 			provideResponse();
 			provideBenchmarkingInsight( registry, { startDate, endDate } );
 
@@ -1328,8 +1293,6 @@ describe( 'Typical Traffic Overview getTypicalTrafficOverviewPDFData', () => {
 		} );
 
 		it( 'should leave out the analysis where the chart draws no band, and keep the driver', async () => {
-			enabledFeatures.add( 'trafficInsights' );
-
 			const response = createBenchmarkingResponse( startDate, endDate );
 
 			provideResponse( {
@@ -1354,7 +1317,6 @@ describe( 'Typical Traffic Overview getTypicalTrafficOverviewPDFData', () => {
 		} );
 
 		it( 'should neither ask for nor wait for an insight the dashboard doesn’t have yet', async () => {
-			enabledFeatures.add( 'trafficInsights' );
 			provideResponse();
 
 			const result = await getTypicalTrafficOverviewPDFData( {
@@ -1368,22 +1330,6 @@ describe( 'Typical Traffic Overview getTypicalTrafficOverviewPDFData', () => {
 			expect( fetchMock ).not.toHaveFetched(
 				benchmarkingInsightEndpoint
 			);
-			expect( result.data?.typicalTraffic ).toMatchObject( {
-				analysis: null,
-				driver: null,
-			} );
-		} );
-
-		it( 'should give no insight without the `trafficInsights` feature', async () => {
-			provideResponse();
-			provideBenchmarkingInsight( registry, { startDate, endDate } );
-
-			const result = await getTypicalTrafficOverviewPDFData( {
-				registry,
-				dates: DATES,
-				signal: new AbortController().signal,
-			} );
-
 			expect( result.data?.typicalTraffic ).toMatchObject( {
 				analysis: null,
 				driver: null,

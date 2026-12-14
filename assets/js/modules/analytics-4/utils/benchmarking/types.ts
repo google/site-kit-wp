@@ -235,13 +235,13 @@ export interface DecodedBenchmarkingResponse {
 	contentMarkers: BenchmarkingContentMarker[];
 	/**
 	 * The locale the generated insight is written in, such as `de_DE`, or null.
-	 * Only a response of the `trafficInsights` feature has it.
+	 * Only a response of the `typicalTraffic` feature has it.
 	 */
 	insightLocale?: string | null;
 	/**
 	 * The signed request the generated insight is written from, which the
 	 * browser sends back unread, or null when there is no insight to request.
-	 * Only a response of the `trafficInsights` feature has it.
+	 * Only a response of the `typicalTraffic` feature has it.
 	 */
 	insightPayload?: string | null;
 }

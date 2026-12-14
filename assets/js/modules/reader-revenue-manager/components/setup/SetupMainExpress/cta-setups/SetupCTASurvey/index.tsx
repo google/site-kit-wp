@@ -24,7 +24,7 @@ import type { FC } from 'react';
 /**
  * WordPress dependencies
  */
-import { createInterpolateElement } from '@wordpress/element';
+import { createInterpolateElement, useCallback } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
 /**
@@ -42,10 +42,12 @@ import ExpressSetupLayout from '@/js/modules/reader-revenue-manager/components/s
 import ExpressSetupSteps from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupSteps';
 import {
 	useEditedCTA,
+	useExpressSetupFlowEvents,
 	useExpressSetupScopes,
 	useRecordExpressSetupProgress,
 	useSetupFlow,
 } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks';
+import ObservedStep from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ObservedStep';
 import PublisherCenterLink from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/PublisherCenterLink';
 import { SetupStep } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/types';
 import ViewOnSiteCTA from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ViewOnSiteCTA';
@@ -99,6 +101,25 @@ const SetupCTASurvey: FC = () => {
 		EXPRESS_SETUP_CTAS.SURVEY,
 		{ waitForStep: editedCTA === undefined }
 	);
+
+	// Called before the early returns below, so the setup's start is tracked
+	// once the scopes are granted, even when the custom dimensions setup fails.
+	const { trackStepInView, trackStepComplete } = useExpressSetupFlowEvents( {
+		steps: STEPS,
+		currentStep,
+		hasRequiredScopes,
+	} );
+
+	// Returns the tracking promise for the setup complete and existing CTA
+	// steps, which leave the page once it settles. Other steps advance without
+	// waiting for it.
+	const onStepComplete = useCallback( () => {
+		const tracking = trackStepComplete();
+
+		goForward();
+
+		return tracking;
+	}, [ goForward, trackStepComplete ] );
 
 	useRecordExpressSetupProgress(
 		EXPRESS_SETUP_CTAS.SURVEY,
@@ -252,10 +273,16 @@ const SetupCTASurvey: FC = () => {
 			}
 		>
 			{ StepComponent ? (
-				<StepComponent
-					{ ...stepProps[ currentStep.slug ] }
-					onComplete={ goForward }
-				/>
+				// Keyed by step, so each step is observed from when it renders.
+				<ObservedStep
+					key={ currentStep.slug }
+					onInView={ trackStepInView }
+				>
+					<StepComponent
+						{ ...stepProps[ currentStep.slug ] }
+						onComplete={ onStepComplete }
+					/>
+				</ObservedStep>
 			) : null }
 		</ExpressSetupLayout>
 	);
