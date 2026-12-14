@@ -38,7 +38,6 @@ import {
 	setupCompleteStep,
 	termsOfServiceStep,
 } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/common-steps';
-import ExpressSetupFallback from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupFallback';
 import ExpressSetupLayout from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupLayout';
 import ExpressSetupSteps from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupSteps';
 import {
@@ -63,9 +62,7 @@ import useSurveyCustomDimensions from './hooks/useSurveyCustomDimensions';
 import StepSetupCompleteSurvey from './StepSetupCompleteSurvey';
 import { surveyCTAStep } from './StepSurveyCTA';
 import { surveyQuestionsStep } from './StepSurveyQuestions';
-import SurveyAnalyticsRequiredNotice from './SurveyAnalyticsRequiredNotice';
-import SurveyCustomDimensionsError from './SurveyCustomDimensionsError';
-import SurveyInsufficientPermissionsNotice from './SurveyInsufficientPermissionsNotice';
+import SurveySetupFallback from './SurveySetupFallback';
 
 const STEPS: SetupStep[] = [
 	publicationSetupStep,
@@ -208,57 +205,6 @@ const SetupCTASurvey: FC = () => {
 		},
 	};
 
-	const errorTitle = __(
-		'We couldn’t set up your survey',
-		'google-site-kit'
-	);
-
-	if ( gate.status === 'analytics-not-connected' ) {
-		return (
-			<ExpressSetupFallback
-				showErrors={ false }
-				errorTitle={ errorTitle }
-			>
-				<SurveyAnalyticsRequiredNotice />
-			</ExpressSetupFallback>
-		);
-	}
-
-	if ( gate.status === 'no-property-access' ) {
-		return (
-			<ExpressSetupFallback
-				showErrors={ false }
-				errorTitle={ errorTitle }
-			>
-				<SurveyInsufficientPermissionsNotice />
-			</ExpressSetupFallback>
-		);
-	}
-
-	if ( gate.status === 'failed' ) {
-		return (
-			<ExpressSetupFallback
-				showErrors={ false }
-				errorTitle={ errorTitle }
-			>
-				<SurveyCustomDimensionsError error={ gate.error } />
-			</ExpressSetupFallback>
-		);
-	}
-
-	if ( customDimensionsState.status === 'failed' ) {
-		return (
-			<ExpressSetupFallback
-				showErrors={ false }
-				errorTitle={ errorTitle }
-			>
-				<SurveyCustomDimensionsError
-					error={ customDimensionsState.error }
-				/>
-			</ExpressSetupFallback>
-		);
-	}
-
 	// The setup shows once the flow has a step, which it sets after reading
 	// the CTA to edit, if any. The existing CTA step shows straight away, and
 	// the other steps once the scopes are granted and the survey custom
@@ -266,15 +212,17 @@ const SetupCTASurvey: FC = () => {
 	// an action to read it again.
 	if (
 		! isReady ||
+		customDimensionsState.status === 'failed' ||
 		currentStep === undefined ||
 		( isStepInSequence &&
 			( hasRequiredScopes !== true ||
 				customDimensionsState.status === 'pending' ) )
 	) {
 		return (
-			<ExpressSetupFallback
+			<SurveySetupFallback
+				gate={ gate }
+				customDimensionsState={ customDimensionsState }
 				showErrors={ hasExpressSetupScopes === true }
-				errorTitle={ errorTitle }
 			/>
 		);
 	}
