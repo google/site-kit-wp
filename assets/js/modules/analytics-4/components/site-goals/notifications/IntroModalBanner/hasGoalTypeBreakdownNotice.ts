@@ -26,7 +26,6 @@ import {
 	SITE_GOALS_BREAKDOWN_NOTICE,
 } from '@/js/modules/analytics-4/components/site-goals/constants';
 import { GoalType } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
-import { isSiteGoalsWidgetShowingContent } from '@/js/modules/analytics-4/components/site-goals/utils/isSiteGoalsWidgetShowingContent';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 
 /**
@@ -53,7 +52,9 @@ export function hasGoalTypeBreakdownNotice(
 	// the resolved value. An unresolved read counts as no notice, which keeps
 	// the tour from pointing at a missing step target.
 	return (
-		isSiteGoalsWidgetShowingContent( select, goalType ) === true &&
+		select( MODULES_ANALYTICS_4 ).isSiteGoalsWidgetShowingContent(
+			goalType
+		) === true &&
 		select( MODULES_ANALYTICS_4 ).hasCustomDimensions(
 			SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE[ goalType ]
 		) === false &&

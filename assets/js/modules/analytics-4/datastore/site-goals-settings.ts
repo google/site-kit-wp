@@ -38,17 +38,26 @@ import {
 	combineStores,
 	createValidatedAction,
 } from '@/js/googlesitekit/data/utils';
+import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
+import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
 import {
 	GoalDriverSelectionState,
 	GoalType,
 } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
+import { getSiteGoalsEventCountReportOptions } from '@/js/modules/analytics-4/components/site-goals/utils/getSiteGoalsEventCountReportOptions';
 import { VisitorEngagementSelectionState } from '@/js/modules/analytics-4/components/site-goals/visitor-engagement/registry';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
+import { isZeroReport } from '@/js/modules/analytics-4/utils/is-zero-report';
 import { MODULES_ANALYTICS_4, SITE_GOALS_WIDGET_EVENTS } from './constants';
 
 const { setErrorForAction, clearActionError } = errorStoreActions;
+
+export interface IsSiteGoalsWidgetShowingContentOptions {
+	/** Whether to request the event report while no plugin for the goal type is active. Defaults to `true`. */
+	shouldFetchReport?: boolean;
+}
 
 /**
  * Per-user fields that the SAVE endpoint accepts.
@@ -510,6 +519,81 @@ const baseSelectors = {
 				}
 
 				return isActive && hasEvents;
+			}
+	),
+
+	/**
+	 * Checks whether a goal type's Site Goals widget shows its own content,
+	 * rather than the removal notice.
+	 *
+	 * The removal notice shows while no plugin for the goal type is active and
+	 * the selected date range has no event of that type.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param {Object}   state                       Data store's state.
+	 * @param {GoalType} goalType                    The goal type of the widget to check.
+	 * @param {Object}   [options]                   Optional. The check options.
+	 * @param {boolean}  [options.shouldFetchReport] Optional. Whether to request the event report while no plugin for the goal type is active. Defaults to `true`.
+	 * @return {(boolean|undefined)} `true` when the widget shows its own content, and `false` when the widget doesn't render or shows the removal notice. `undefined` while the Analytics settings, the Site Goals settings, or the event report load, and while `shouldFetchReport` is `false` and no plugin for the goal type is active.
+	 */
+	isSiteGoalsWidgetShowingContent: createRegistrySelector(
+		( select: Select ) =>
+			(
+				_state: State,
+				goalType: GoalType,
+				{
+					shouldFetchReport = true,
+				}: IsSiteGoalsWidgetShowingContentOptions = {}
+			): boolean | undefined => {
+				const isRenderable =
+					select( MODULES_ANALYTICS_4 ).isSiteGoalsWidgetRenderable(
+						goalType
+					);
+
+				if ( isRenderable !== true ) {
+					return isRenderable;
+				}
+
+				const hasActiveEventProviders =
+					goalType === GOAL_TYPES.ECOMMERCE
+						? select( CORE_SITE ).hasActiveEcommerceEventProviders()
+						: select( CORE_SITE ).hasActiveLeadEventProviders();
+
+				if ( hasActiveEventProviders !== false ) {
+					return true;
+				}
+
+				if ( ! shouldFetchReport ) {
+					return undefined;
+				}
+
+				const reportOptions = getSiteGoalsEventCountReportOptions(
+					select( CORE_USER ).getDateRangeDates( { compare: false } ),
+					goalType
+				);
+
+				select( MODULES_ANALYTICS_4 ).getReport( reportOptions );
+
+				if (
+					select( MODULES_ANALYTICS_4 ).areReportsLoading(
+						reportOptions
+					)
+				) {
+					return undefined;
+				}
+
+				if (
+					select( MODULES_ANALYTICS_4 ).getFirstReportError(
+						reportOptions
+					)
+				) {
+					return true;
+				}
+
+				return ! isZeroReport(
+					select( MODULES_ANALYTICS_4 ).getReport( reportOptions )
+				);
 			}
 	),
 

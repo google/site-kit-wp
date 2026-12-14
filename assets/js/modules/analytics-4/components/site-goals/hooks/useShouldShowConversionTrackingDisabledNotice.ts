@@ -26,7 +26,6 @@ import {
 } from '@/js/modules/analytics-4/components/site-goals/constants';
 import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
 import { GoalType } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
-import { isSiteGoalsWidgetShowingContent } from '@/js/modules/analytics-4/components/site-goals/utils/isSiteGoalsWidgetShowingContent';
 import {
 	CONVERSION_REPORTING_ECOMMERCE_EVENTS,
 	MODULES_ANALYTICS_4,
@@ -63,10 +62,10 @@ function hasBreakdownTabs(
 
 	// A widget that shows the removal notice shows no tabs, even when the
 	// 90-day discovery window still holds breakdown values.
-	const isShowingContent = isSiteGoalsWidgetShowingContent(
-		select,
-		goalType
-	);
+	const isShowingContent =
+		select( MODULES_ANALYTICS_4 ).isSiteGoalsWidgetShowingContent(
+			goalType
+		);
 
 	if ( isShowingContent !== true ) {
 		return isShowingContent;
