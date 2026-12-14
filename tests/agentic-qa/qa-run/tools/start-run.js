@@ -1,4 +1,22 @@
 /**
+ * The `start_run` tool.
+ *
+ * Site Kit by Google, Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
  * External dependencies
  */
 import { mkdirSync } from 'node:fs';
@@ -31,11 +49,14 @@ import {
  */
 function requireSlug( value ) {
 	const slug = requireText( value, 'slug' );
-	if ( ! /^[a-z0-9]+(-[a-z0-9]+)*$/.test( slug ) || slug.length > 30 ) {
+	const wellFormed = /^[a-z0-9]+(-[a-z0-9]+)*$/.test( slug );
+
+	if ( ! wellFormed || slug.length > 30 ) {
 		fail(
 			'slug must be up to 30 lowercase letters, numbers and single hyphens, for example rrm-newsletter.'
 		);
 	}
+
 	return slug;
 }
 
@@ -49,14 +70,22 @@ function requireSlug( value ) {
  * @return {string} The run ID, which is also the folder's name.
  */
 function claimRunFolder( startedAt, slug ) {
-	mkdirSync( join( WORKSPACE, 'runs' ), { recursive: true } );
+	const runsFolder = join( WORKSPACE, 'runs' );
+
+	mkdirSync( runsFolder, { recursive: true } );
+
 	let id;
+
 	for ( let attempt = 1; ; attempt++ ) {
 		id = `${ timestamp( startedAt ) }-${ slug }${
 			attempt > 1 ? `-${ attempt }` : ''
 		}`;
+
 		try {
-			mkdirSync( join( WORKSPACE, 'runs', id ) );
+			const runFolder = join( WORKSPACE, 'runs', id );
+
+			mkdirSync( runFolder );
+
 			break;
 		} catch ( error ) {
 			if ( error.code !== 'EEXIST' || attempt >= 50 ) {
@@ -64,6 +93,7 @@ function claimRunFolder( startedAt, slug ) {
 			}
 		}
 	}
+
 	return id;
 }
 
@@ -84,25 +114,41 @@ async function run( input ) {
 
 	const name = requireText( input.name, 'name' );
 	const slug = requireSlug( input.slug );
+	const model = requireText( input.model, 'model' );
+
+	const effort = typeof input.effort === 'string' ? input.effort.trim() : '';
 
 	checkRequirements();
-	if ( ! findChrome() ) {
+
+	const chrome = findChrome();
+
+	if ( ! chrome ) {
 		fail(
 			'Could not find Google Chrome (https://www.google.com/chrome/). Install it, or set SITE_KIT_QA_CHROME_PATH to the Chrome executable.'
 		);
 	}
+
 	sweepSessions();
 	// Profiles left by a server that crashed or was killed.
 	await sweepProfiles();
+
 	// Claim the run folder, so runs started in the same second (side by side,
 	// on other ports) get different IDs, folders and Chrome profiles.
 	const startedAt = new Date();
 	const id = claimRunFolder( startedAt, slug );
 
+	const agent = {
+		app: state.client?.name || '',
+		version: state.client?.version || '',
+		model: model.trim(),
+		effort,
+	};
+
 	const current = {
 		id,
 		name,
 		slug,
+		agent,
 		flags: [],
 		flagChanges: [],
 		profiles: {},
@@ -121,9 +167,12 @@ async function run( input ) {
 		entries: [],
 		finished: false,
 	};
+
 	state.run = current;
 
-	mkdirSync( runPath( current, 'screenshots' ) );
+	const screenshotsFolder = runPath( current, 'screenshots' );
+
+	mkdirSync( screenshotsFolder );
 	save( current );
 
 	return [
@@ -146,8 +195,14 @@ export default {
 			slug: text(
 				'A few lowercase words joined by hyphens, for the run ID, for example rrm-newsletter.'
 			),
+			model: text(
+				'The model you are running as, for the report, for example Claude Opus 5.5. Say unknown if you do not know.'
+			),
+			effort: text(
+				'Your reasoning effort setting, for example high, if you know it. Leave out otherwise.'
+			),
 		},
-		required: [ 'name', 'slug' ],
+		required: [ 'name', 'slug', 'model' ],
 		additionalProperties: false,
 	},
 	run,

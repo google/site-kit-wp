@@ -1,10 +1,25 @@
 #!/usr/bin/env node
+
 /**
  * The qa-run MCP server, with everything a Site Kit QA run does outside the
  * browser, so the agent never needs a shell or to write files itself.
  *
  * It speaks MCP over stdio (newline-delimited JSON-RPC) with no dependencies.
  * Claude Code starts it from the plugin's .mcp.json (or the runner's copy). Diagnostics go to standard error.
+ *
+ * Site Kit by Google, Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 
 /**
@@ -21,8 +36,8 @@ import { publishChrome } from './lib/session.js';
 import { TOOLS } from './tools/index.js';
 import { state } from './tools/utils.js';
 
-const SERVER_INFO = { name: 'qa-run', version: '0.2.0' };
 const DEFAULT_PROTOCOL_VERSION = '2025-06-18';
+const SERVER_INFO = { name: 'qa-run', version: '0.2.0' };
 
 const INSTRUCTIONS =
 	'Tools for a Site Kit QA run: start the run, create the test site, set feature flags, prepare and open Chrome profiles, ' +
@@ -40,7 +55,9 @@ const inFlight = new Map();
  * @param {Object|Object[]} message The message, or a batch of messages.
  */
 function send( message ) {
-	process.stdout.write( JSON.stringify( message ) + '\n' );
+	const line = JSON.stringify( message ) + '\n';
+
+	process.stdout.write( line );
 }
 
 /**
@@ -81,15 +98,18 @@ function error( id, code, message ) {
  */
 async function callTool( id, params ) {
 	const tool = TOOLS.find( ( candidate ) => candidate.name === params?.name );
+
 	if ( ! tool ) {
 		return error( id, -32602, `Unknown tool: ${ params?.name }` );
 	}
 
 	const controller = new AbortController();
+	const progressToken = params?._meta?.progressToken;
+
+	let progress = 0;
+
 	inFlight.set( id, controller );
 
-	const progressToken = params?._meta?.progressToken;
-	let progress = 0;
 	/**
 	 * Sends a progress notification, if the client gave a progress token.
 	 *
@@ -101,7 +121,9 @@ async function callTool( id, params ) {
 		if ( progressToken === undefined || controller.signal.aborted ) {
 			return;
 		}
+
 		progress += 1;
+
 		send( {
 			jsonrpc: '2.0',
 			method: 'notifications/progress',
@@ -114,12 +136,14 @@ async function callTool( id, params ) {
 			reportProgress,
 			signal: controller.signal,
 		} );
+
 		// Tools return text, or a list of content blocks (text and images).
-		return result( id, {
-			content: Array.isArray( output )
-				? output
-				: [ { type: 'text', text: output } ],
-		} );
+		const isContentList = Array.isArray( output );
+		const content = isContentList
+			? output
+			: [ { type: 'text', text: output } ];
+
+		return result( id, { content } );
 	} catch ( caught ) {
 		return result( id, {
 			content: [ { type: 'text', text: caught.message } ],
@@ -127,6 +151,7 @@ async function callTool( id, params ) {
 		} );
 	} finally {
 		inFlight.delete( id );
+
 		// The client gave up on a cancelled call, so it gets no answer.
 		if ( controller.signal.aborted ) {
 			// eslint-disable-next-line no-unsafe-finally
@@ -151,6 +176,9 @@ async function callTool( id, params ) {
 function handleMethod( { id, method, params, isRequest } ) {
 	switch ( method ) {
 		case 'initialize':
+			// Who the client is, for the report.
+			state.client = params?.clientInfo || null;
+
 			return result( id, {
 				protocolVersion:
 					params?.protocolVersion || DEFAULT_PROTOCOL_VERSION,
@@ -160,20 +188,24 @@ function handleMethod( { id, method, params, isRequest } ) {
 			} );
 		case 'ping':
 			return isRequest ? result( id, {} ) : null;
-		case 'tools/list':
-			return result( id, {
-				tools: TOOLS.map( ( { name, description, inputSchema } ) => ( {
+		case 'tools/list': {
+			const tools = TOOLS.map(
+				( { name, description, inputSchema } ) => ( {
 					name,
 					description,
 					inputSchema,
-				} ) ),
-			} );
+				} )
+			);
+
+			return result( id, { tools } );
+		}
 		case 'tools/call':
 			return isRequest ? callTool( id, params ) : null;
 		case 'notifications/cancelled':
 			// `requestId` is a field of the MCP notifications/cancelled params.
 			// eslint-disable-next-line sitekit/acronym-case
 			inFlight.get( params?.requestId )?.abort();
+
 			return null;
 		default:
 			// Other notifications need no answer.
@@ -192,20 +224,23 @@ function handleMethod( { id, method, params, isRequest } ) {
  * @return {Object|Promise<Object|null>|null} The response, or null.
  */
 function handle( message ) {
-	if (
-		! message ||
-		typeof message !== 'object' ||
-		Array.isArray( message )
-	) {
+	const isInvalidMessage =
+		! message || typeof message !== 'object' || Array.isArray( message );
+
+	if ( isInvalidMessage ) {
 		return error( null, -32600, 'Invalid request' );
 	}
 
 	const { id, method, params } = message;
+
 	const isRequest = id !== undefined && id !== null;
 
 	// A response to something we sent (we send no requests): nothing to do.
 	if ( typeof method !== 'string' ) {
-		return isRequest && ( 'result' in message || 'error' in message )
+		const isResponse =
+			isRequest && ( 'result' in message || 'error' in message );
+
+		return isResponse
 			? null
 			: error( id ?? null, -32600, 'Invalid request' );
 	}
@@ -223,28 +258,41 @@ function handle( message ) {
  */
 async function handleLine( line ) {
 	let parsed;
+
 	try {
 		parsed = JSON.parse( line );
 	} catch {
-		send( error( null, -32700, 'Parse error' ) );
+		const parseError = error( null, -32700, 'Parse error' );
+
+		send( parseError );
+
 		return;
 	}
 
-	if ( Array.isArray( parsed ) ) {
+	const isBatch = Array.isArray( parsed );
+
+	if ( isBatch ) {
 		if ( ! parsed.length ) {
-			send( error( null, -32600, 'Invalid request' ) );
+			const invalidRequest = error( null, -32600, 'Invalid request' );
+
+			send( invalidRequest );
+
 			return;
 		}
-		const responses = ( await Promise.all( parsed.map( handle ) ) ).filter(
-			Boolean
-		);
+
+		const pendingResponses = parsed.map( handle );
+		const allResponses = await Promise.all( pendingResponses );
+		const responses = allResponses.filter( Boolean );
+
 		if ( responses.length ) {
 			send( responses );
 		}
+
 		return;
 	}
 
 	const response = await handle( parsed );
+
 	if ( response ) {
 		send( response );
 	}
@@ -253,9 +301,12 @@ async function handleLine( line ) {
 const lines = createInterface( { input: process.stdin } );
 
 lines.on( 'line', ( line ) => {
-	if ( ! line.trim() ) {
+	const isBlank = ! line.trim();
+
+	if ( isBlank ) {
 		return;
 	}
+
 	handleLine( line ).catch( ( caught ) => {
 		process.stderr.write( `qa-run: ${ caught?.stack || caught }\n` );
 	} );
@@ -279,18 +330,27 @@ function shutDown( code ) {
 		stopAllPrograms( 'SIGKILL' );
 		process.exit( code );
 	}
+
 	exiting = true;
+
 	inFlight.forEach( ( controller ) => controller.abort() );
+
 	// A run that will never finish: close its Chrome and delete its profiles,
 	// which may be signed in to Google.
 	if ( state.run && ! state.run.finished ) {
 		state.run.sessions.forEach( stopChromeNow );
 	}
+
 	publishChrome( null );
-	if ( ! runningProgramCount() ) {
+
+	const runningPrograms = runningProgramCount();
+
+	if ( ! runningPrograms ) {
 		process.exit( code );
 	}
+
 	stopAllPrograms( 'SIGTERM' );
+
 	setTimeout( () => {
 		stopAllPrograms( 'SIGKILL' );
 		process.exit( code );
@@ -298,6 +358,7 @@ function shutDown( code ) {
 }
 
 lines.on( 'close', () => shutDown( 0 ) );
+
 for ( const signal of [ 'SIGINT', 'SIGTERM', 'SIGHUP' ] ) {
 	process.on( signal, () => shutDown( 1 ) );
 }

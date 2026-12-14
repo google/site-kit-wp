@@ -5,6 +5,20 @@
  * export them however they like (a shell profile, or on the command line).
  * Claude Code passes its plugin settings in too, as SITE_KIT_QA_SETTING_* (so
  * an empty setting never hides an exported value).
+ *
+ * Site Kit by Google, Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 
 /**
@@ -25,6 +39,7 @@ import { delimiter, join, resolve } from 'node:path';
  */
 export function envValue( name ) {
 	const value = process.env[ name ] || '';
+
 	return value.startsWith( '${' ) ? '' : value;
 }
 
@@ -54,6 +69,7 @@ export const LOG_DIR = join( QA_HOME, 'logs' );
  */
 function workspace() {
 	const chosen = envValue( 'SITE_KIT_QA_WORKSPACE' );
+
 	return chosen ? resolve( chosen ) : QA_HOME;
 }
 
@@ -100,6 +116,7 @@ export function privateDir( path ) {
 	mkdirSync( path, { recursive: true } );
 	chmodSync( QA_HOME, 0o700 );
 	chmodSync( path, 0o700 );
+
 	return path;
 }
 
@@ -112,14 +129,20 @@ export function privateDir( path ) {
  * @return {?string} The program's full path, or null if it is not on PATH.
  */
 export function findOnPath( program ) {
-	for ( const dir of ( process.env.PATH || '' ).split( delimiter ) ) {
+	const dirs = ( process.env.PATH || '' ).split( delimiter );
+
+	for ( const dir of dirs ) {
+		const candidate = join( dir, program );
+
 		try {
-			accessSync( join( dir, program ), constants.X_OK );
-			return join( dir, program );
+			accessSync( candidate, constants.X_OK );
+
+			return candidate;
 		} catch {
 			// Not here.
 		}
 	}
+
 	return null;
 }
 
@@ -132,7 +155,9 @@ export function findOnPath( program ) {
  * @return {boolean} Whether the program is on PATH.
  */
 function onPath( program ) {
-	return Boolean( findOnPath( program ) );
+	const found = findOnPath( program );
+
+	return Boolean( found );
 }
 
 /**
@@ -141,27 +166,40 @@ function onPath( program ) {
  * @since n.e.x.t
  */
 export function checkRequirements() {
+	const hasFfmpeg = onPath( 'ffmpeg' ) && onPath( 'ffprobe' );
+	const hasNpx = onPath( 'npx' );
 	const missing = [];
-	if ( ! [ 'darwin', 'linux' ].includes( process.platform ) ) {
+
+	const supportedPlatform = [ 'darwin', 'linux' ].includes(
+		process.platform
+	);
+
+	const [ nodeMajor ] = process.versions.node.split( '.' );
+
+	const nodeTooOld = Number( nodeMajor ) < 22;
+
+	if ( ! supportedPlatform ) {
 		missing.push( `macOS or Linux (this is ${ process.platform })` );
 	}
-	if ( ! onPath( 'ffmpeg' ) || ! onPath( 'ffprobe' ) ) {
+
+	if ( ! hasFfmpeg ) {
 		missing.push(
 			'ffmpeg, for the run video and clips (macOS: brew install ffmpeg; Linux: your package manager)'
 		);
 	}
-	if ( ! onPath( 'npx' ) ) {
+
+	if ( ! hasNpx ) {
 		missing.push( 'npx, which comes with Node.js' );
 	}
-	if ( Number( process.versions.node.split( '.' )[ 0 ] ) < 22 ) {
+
+	if ( nodeTooOld ) {
 		missing.push( `Node.js 22 or later (this is ${ process.version })` );
 	}
+
 	if ( missing.length ) {
-		fail(
-			`Some things a QA run needs are missing:\n${ missing
-				.map( ( item ) => `- ${ item }` )
-				.join( '\n' ) }`
-		);
+		const list = missing.map( ( item ) => `- ${ item }` ).join( '\n' );
+
+		fail( `Some things a QA run needs are missing:\n${ list }` );
 	}
 }
 
@@ -189,9 +227,9 @@ function setting( name ) {
  * @return {Object} The InstaWP token and the Site Kit and Tester zip addresses: { token, pluginURL, testerURL }.
  */
 export function siteSecrets() {
-	const token = setting( 'INSTAWP_TOKEN' );
 	const pluginURL = setting( 'PLUGIN_ZIP_URL' );
 	const testerURL = setting( 'TESTER_ZIP_URL' );
+	const token = setting( 'INSTAWP_TOKEN' );
 
 	/**
 	 * Returns where to set a missing setting.
@@ -204,20 +242,26 @@ export function siteSecrets() {
 	function where( name ) {
 		return `Set it in the site-kit-agentic-qa plugin's settings (Claude Code: /plugin, then site-kit-agentic-qa, then Configure options), or export SITE_KIT_QA_${ name } before starting your agent.`;
 	}
+
 	if ( ! token ) {
-		fail(
-			`The InstaWP API token is not set. ${ where( 'INSTAWP_TOKEN' ) }`
-		);
+		const howToSet = where( 'INSTAWP_TOKEN' );
+
+		fail( `The InstaWP API token is not set. ${ howToSet }` );
 	}
-	for ( const [ label, value, name ] of [
+
+	const zipAddresses = [
 		[ 'The Site Kit zip address', pluginURL, 'PLUGIN_ZIP_URL' ],
 		[ 'The Site Kit Tester zip address', testerURL, 'TESTER_ZIP_URL' ],
-	] ) {
-		if ( ! value.startsWith( 'https://' ) ) {
+	];
+
+	for ( const [ label, value, name ] of zipAddresses ) {
+		const isHTTPS = value.startsWith( 'https://' );
+
+		if ( ! isHTTPS ) {
+			const howToSet = where( name );
+
 			fail(
-				`${ label } is not set, or is not an https:// address. ${ where(
-					name
-				) }`
+				`${ label } is not set, or is not an https:// address. ${ howToSet }`
 			);
 		}
 	}

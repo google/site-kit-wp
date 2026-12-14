@@ -1,6 +1,20 @@
 /**
  * Run a program with an argument list (never through a shell), collect its
  * output, and stop it if the call is cancelled.
+ *
+ * Site Kit by Google, Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 
 /**
@@ -98,22 +112,30 @@ export function runProgram(
 		if ( child.pid ) {
 			running.add( child.pid );
 		}
+
 		function killGroup( name ) {
 			return signalGroup( child.pid, name );
 		}
+
 		function stop() {
 			killGroup( 'SIGTERM' );
+
 			killTimer = setTimeout( () => killGroup( 'SIGKILL' ), 5000 );
 		}
+
 		signal?.addEventListener( 'abort', stop, { once: true } );
 
 		child.stdout.on( 'data', ( chunk ) => {
 			stdout += chunk;
 			pending += chunk;
+
 			const lines = pending.split( '\n' );
+
 			pending = lines.pop();
+
 			lines.filter( Boolean ).forEach( ( line ) => onLine?.( line ) );
 		} );
+
 		child.stderr.on( 'data', ( chunk ) => {
 			stderr += chunk;
 		} );
@@ -129,12 +151,17 @@ export function runProgram(
 			if ( pending ) {
 				onLine?.( pending );
 			}
+
+			const trimmedStderr = stderr.trim();
+			const trimmedStdout = stdout.trim();
+
 			finish( {
 				code: code ?? -1,
-				stdout: stdout.trim(),
-				stderr: stderr.trim(),
+				stdout: trimmedStdout,
+				stderr: trimmedStderr,
 			} );
 		} );
+
 		child.on( 'error', ( error ) => {
 			finish( { code: -1, stdout: '', stderr: error.message } );
 		} );
@@ -153,17 +180,25 @@ export function runProgram(
 export function sleep( ms, signal ) {
 	return new Promise( ( resolve, reject ) => {
 		if ( signal?.aborted ) {
-			reject( new Error( 'Cancelled.' ) );
+			const error = new Error( 'Cancelled.' );
+
+			reject( error );
+
 			return;
 		}
+
 		const timer = setTimeout( () => {
 			signal?.removeEventListener( 'abort', onAbort );
 			resolve();
 		}, ms );
+
 		function onAbort() {
+			const error = new Error( 'Cancelled.' );
+
 			clearTimeout( timer );
-			reject( new Error( 'Cancelled.' ) );
+			reject( error );
 		}
+
 		signal?.addEventListener( 'abort', onAbort, { once: true } );
 	} );
 }

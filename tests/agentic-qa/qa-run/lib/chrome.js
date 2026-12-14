@@ -6,6 +6,20 @@
  * sign-ins in browsers that automation starts. Works on macOS and Linux. Each
  * session (a run ID and a profile name) has its own profile in the
  * chrome-profiles folder of QA_HOME, in the system's temporary folder.
+ *
+ * Site Kit by Google, Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 
 /**
@@ -30,6 +44,7 @@ import { basename, join } from 'node:path';
 /**
  * Internal dependencies
  */
+import { allowlistFlags } from './allowlist.js';
 import {
 	NAME_PATTERN,
 	PROFILES_DIR,
@@ -42,8 +57,10 @@ import { runProgram, sleep } from './process.js';
 
 const GOOGLE_SIGN_IN_URL =
 	'https://accounts.google.com/ServiceLogin?continue=https://myaccount.google.com/';
+
 const GOOGLE_SIGN_OUT_URL = 'https://accounts.google.com/Logout';
 const PROFILE_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
 const SIGN_IN_COOKIES = new Set( [
 	'SID',
 	'__Secure-1PSID',
@@ -71,11 +88,14 @@ function endpoint( port ) {
  * @return {string} The path of the session's profile folder.
  */
 export function profileDir( session ) {
-	if ( ! NAME_PATTERN.test( session ) ) {
+	const allowed = NAME_PATTERN.test( session );
+
+	if ( ! allowed ) {
 		fail(
 			`Chrome session names may only contain letters, numbers, hyphens and underscores: ${ session }`
 		);
 	}
+
 	return join( PROFILES_DIR, session );
 }
 
@@ -91,18 +111,18 @@ export function profileDir( session ) {
  * @return {Promise<*>} The parsed response.
  */
 async function fetchJSON( url, { method = 'GET', timeout = 5000 } = {} ) {
-	const response = await fetch( url, {
-		method,
-		signal: AbortSignal.timeout( timeout ),
-	} );
+	const signal = AbortSignal.timeout( timeout );
+	const response = await fetch( url, { method, signal } );
+
 	if ( ! response.ok ) {
 		// Name the endpoint only: the query can hold a one-time login link.
+		const { pathname } = new URL( url );
+
 		throw new Error(
-			`Chrome answered ${ response.status } to ${
-				new URL( url ).pathname
-			}`
+			`Chrome answered ${ response.status } to ${ pathname }`
 		);
 	}
+
 	return response.json();
 }
 
@@ -115,10 +135,11 @@ async function fetchJSON( url, { method = 'GET', timeout = 5000 } = {} ) {
  * @return {Promise<boolean>} Whether Chrome's debugger answers.
  */
 export async function debuggerUp( port ) {
+	const versionURL = `${ endpoint( port ) }/json/version`;
+
 	try {
-		await fetchJSON( `${ endpoint( port ) }/json/version`, {
-			timeout: 2000,
-		} );
+		await fetchJSON( versionURL, { timeout: 2000 } );
+
 		return true;
 	} catch {
 		return false;
@@ -136,6 +157,7 @@ export async function debuggerUp( port ) {
 function isExecutableFile( path ) {
 	try {
 		accessSync( path, constants.X_OK );
+
 		return statSync( path ).isFile();
 	} catch {
 		return false;
@@ -152,9 +174,15 @@ function isExecutableFile( path ) {
  * @return {string} The executable's path (the path itself if not a bundle).
  */
 function appExecutable( path ) {
-	return path.replace( /\/+$/, '' ).endsWith( '.app' )
-		? join( path, 'Contents', 'MacOS', basename( path, '.app' ) )
-		: path;
+	const isBundle = path.replace( /\/+$/, '' ).endsWith( '.app' );
+
+	if ( ! isBundle ) {
+		return path;
+	}
+
+	const name = basename( path, '.app' );
+
+	return join( path, 'Contents', 'MacOS', name );
 }
 
 /**
@@ -170,19 +198,25 @@ function appExecutable( path ) {
  */
 function sandboxedBrowser( path ) {
 	let real = path;
+
 	try {
 		real = realpathSync( path );
 	} catch {
 		// Use the path as given.
 	}
-	if ( /^\/snap\/|\/flatpak\//.test( real ) ) {
+
+	const inSandboxFolder = /^\/snap\/|\/flatpak\//.test( real );
+
+	if ( inSandboxFolder ) {
 		return true;
 	}
+
 	try {
 		const head = readFileSync( real, { encoding: 'latin1' } ).slice(
 			0,
 			4096
 		);
+
 		return (
 			head.startsWith( '#!' ) && /\/snap\/bin\/|flatpak run/.test( head )
 		);
@@ -201,11 +235,14 @@ function sandboxedBrowser( path ) {
  */
 export function findChrome() {
 	const found = findChromeCandidate();
-	if ( found && sandboxedBrowser( found ) ) {
+	const sandboxed = found && sandboxedBrowser( found );
+
+	if ( sandboxed ) {
 		fail(
 			`${ found } is a Snap or Flatpak browser, which cannot use the QA profile folder. Install Google Chrome from https://www.google.com/chrome/ (or a non-sandboxed Chromium) and, if needed, set SITE_KIT_QA_CHROME_PATH to it.`
 		);
 	}
+
 	return found;
 }
 
@@ -218,11 +255,16 @@ export function findChrome() {
  */
 function findChromeCandidate() {
 	const custom = envValue( 'SITE_KIT_QA_CHROME_PATH' );
+
 	if ( custom ) {
 		const executable = appExecutable( custom );
-		return isExecutableFile( executable ) ? executable : null;
+		const usable = isExecutableFile( executable );
+
+		return usable ? executable : null;
 	}
+
 	const home = process.env.HOME || homedir();
+
 	const candidates =
 		process.platform === 'darwin'
 			? [
@@ -243,6 +285,7 @@ function findChromeCandidate() {
 						.filter( Boolean ),
 					'/opt/google/chrome/chrome',
 			  ];
+
 	return (
 		candidates.find( ( path ) => path && isExecutableFile( path ) ) || null
 	);
@@ -264,16 +307,22 @@ const SESSION_FILE = 'site-kit-qa-session.json';
  * @return {Promise<boolean>} Whether the process is the profile's QA Chrome.
  */
 async function isQaChrome( pid, profile ) {
-	if ( ! isRunning( pid ) ) {
+	const running = isRunning( pid );
+
+	if ( ! running ) {
 		return false;
 	}
+
+	const pidArgument = String( pid );
+
 	const { code, stdout } = await runProgram( 'ps', [
 		'-ww',
 		'-o',
 		'command=',
 		'-p',
-		String( pid ),
+		pidArgument,
 	] );
+
 	return code === 0 && namesProfile( stdout, profile );
 }
 
@@ -289,6 +338,7 @@ async function isQaChrome( pid, profile ) {
  */
 function namesProfile( command, profile ) {
 	const argument = `--user-data-dir=${ profile }`;
+
 	return command
 		.split( '\n' )
 		.some(
@@ -315,6 +365,7 @@ async function groupIsChrome( pid, profile ) {
 		'pgid=,command=',
 		'-A',
 	] );
+
 	return (
 		code === 0 &&
 		stdout
@@ -338,6 +389,7 @@ async function groupIsChrome( pid, profile ) {
 function isRunning( pid ) {
 	try {
 		process.kill( pid, 0 );
+
 		return true;
 	} catch ( error ) {
 		return error.code === 'EPERM';
@@ -354,18 +406,23 @@ function isRunning( pid ) {
  */
 async function runningSession( session ) {
 	const profile = profileDir( session );
+
 	let info;
+
 	try {
-		info = JSON.parse(
-			readFileSync( join( profile, SESSION_FILE ), 'utf8' )
-		);
+		const sessionFile = join( profile, SESSION_FILE );
+		const sessionJSON = readFileSync( sessionFile, 'utf8' );
+
+		info = JSON.parse( sessionJSON );
 	} catch {
 		return null;
 	}
-	return Number.isInteger( info.pid ) &&
-		( await isQaChrome( info.pid, profile ) )
-		? { session, ...info }
-		: null;
+
+	const isOpen =
+		Number.isInteger( info.pid ) &&
+		( await isQaChrome( info.pid, profile ) );
+
+	return isOpen ? { session, ...info } : null;
 }
 
 /**
@@ -379,15 +436,17 @@ async function runningSession( session ) {
  * @return {string} The session name, `<run ID>-<profile>`.
  */
 export function profileSession( runID, profile ) {
-	if (
+	const invalid =
 		typeof profile !== 'string' ||
 		! PROFILE_PATTERN.test( profile ) ||
-		profile.length > 20
-	) {
+		profile.length > 20;
+
+	if ( invalid ) {
 		fail(
 			'A profile name must be up to 20 lowercase letters, numbers and single hyphens, for example main or second-account.'
 		);
 	}
+
 	return `${ runID }-${ profile }`;
 }
 
@@ -401,24 +460,27 @@ export function profileSession( runID, profile ) {
  *
  * @since n.e.x.t
  *
- * @param {string}  session            The session name.
- * @param {string}  [url]              The page to open; Google's sign-in page by default.
- * @param {Object}  [options]          Options.
- * @param {boolean} [options.headless] Whether to run Chrome without a window.
- * @return {Promise<{pid: number, port: number}>} The new Chrome's process ID and debugging port.
+ * @param {string}  session             The session name.
+ * @param {string}  [url]               The page to open; Google's sign-in page by default.
+ * @param {Object}  [options]           Options.
+ * @param {boolean} [options.headless]  Whether to run Chrome without a window.
+ * @param {boolean} [options.debugging] Whether to open the remote debugging port. Google refuses sign-ins in a Chrome that has it open.
+ * @return {Promise<{pid: number, port: ?number}>} The new Chrome's process ID, and its debugging port if open.
  */
 export async function launchChrome(
 	session,
 	url = GOOGLE_SIGN_IN_URL,
-	{ headless = false } = {}
+	{ headless = false, debugging = true } = {}
 ) {
 	const profile = profileDir( session );
+	const running = await runningSession( session );
 
-	if ( await runningSession( session ) ) {
+	if ( running ) {
 		fail( `A Chrome for ${ session } is already open. Quit it first.` );
 	}
 
 	const chrome = findChrome();
+
 	if ( ! chrome ) {
 		fail(
 			'Could not find Google Chrome. Install it, or set SITE_KIT_QA_CHROME_PATH to the Chrome executable.'
@@ -427,19 +489,25 @@ export async function launchChrome(
 
 	privateDir( PROFILES_DIR );
 	mkdirSync( profile, { recursive: true } );
+
 	// Chrome writes this when its debugging port is open.
 	const activePort = join( profile, 'DevToolsActivePort' );
+
 	rmSync( activePort, { force: true } );
+
+	const allowlistArgs = allowlistFlags();
+	const headlessArgs = headless ? await headlessFlags( chrome ) : [];
 
 	// A normal Chrome window, in its own process group so it outlives this
 	// call. The keychain flags keep Chrome out of the system keychain (the
-	// profile is deleted after the run anyway). The last three flags stop
+	// profile is deleted after the run anyway). The next three flags stop
 	// Chrome slowing down windows in the background, for runs side by side.
+	// The allowlist flags keep Chrome to the sites a run needs.
 	const child = spawn(
 		chrome,
 		[
 			`--user-data-dir=${ profile }`,
-			'--remote-debugging-port=0',
+			...( debugging ? [ '--remote-debugging-port=0' ] : [] ),
 			'--use-mock-keychain',
 			'--password-store=basic',
 			'--no-first-run',
@@ -448,31 +516,73 @@ export async function launchChrome(
 			'--disable-backgrounding-occluded-windows',
 			'--disable-renderer-backgrounding',
 			'--disable-background-timer-throttling',
-			...( headless ? await headlessFlags( chrome ) : [] ),
+			...allowlistArgs,
+			...headlessArgs,
 			url,
 		],
 		{ detached: true, stdio: 'ignore' }
 	);
+
 	let launchError = null;
+
 	child.on( 'error', ( error ) => ( launchError = error ) );
 	child.unref();
+
+	if ( ! debugging ) {
+		// Nothing to wait for but Chrome starting: give it a moment to fail.
+		await sleep( 1500 );
+
+		if ( launchError ) {
+			fail( `Could not start Google Chrome: ${ launchError.message }` );
+		}
+
+		const stillRunning = isRunning( child.pid );
+
+		if ( ! stillRunning ) {
+			fail( 'Chrome quit as soon as it started.' );
+		}
+
+		const sessionFile = join( profile, SESSION_FILE );
+
+		const sessionJSON = JSON.stringify( {
+			pid: child.pid,
+			port: null,
+			server: process.pid,
+		} );
+
+		writeFileSync( sessionFile, sessionJSON );
+
+		return { pid: child.pid, port: null };
+	}
 
 	for ( let attempt = 0; attempt < 60; attempt++ ) {
 		if ( launchError ) {
 			fail( `Could not start Google Chrome: ${ launchError.message }` );
 		}
+
 		const port = readActivePort( activePort );
-		if ( port && ( await debuggerUp( port ) ) ) {
-			writeFileSync(
-				join( profile, SESSION_FILE ),
-				JSON.stringify( { pid: child.pid, port, server: process.pid } )
-			);
+		const listening = port && ( await debuggerUp( port ) );
+
+		if ( listening ) {
+			const sessionFile = join( profile, SESSION_FILE );
+
+			const sessionJSON = JSON.stringify( {
+				pid: child.pid,
+				port,
+				server: process.pid,
+			} );
+
+			writeFileSync( sessionFile, sessionJSON );
+
 			return { pid: child.pid, port };
 		}
+
 		await sleep( 500 );
 	}
+
 	// Do not leave a Chrome behind that nothing can find or stop.
 	signalGroup( child.pid, 'SIGKILL' );
+
 	return fail(
 		`Chrome did not start with remote debugging.${
 			process.platform === 'linux'
@@ -495,11 +605,14 @@ export async function launchChrome(
  */
 async function headlessFlags( chrome ) {
 	const { stdout } = await runProgram( chrome, [ '--version' ] );
+
 	const major = stdout.match( /(\d+)\.\d+\.\d+/ )?.[ 1 ];
+
 	const platform =
 		process.platform === 'darwin'
 			? 'Macintosh; Intel Mac OS X 10_15_7'
 			: 'X11; Linux x86_64';
+
 	return [
 		'--headless=new',
 		...( major
@@ -520,8 +633,11 @@ async function headlessFlags( chrome ) {
  */
 function readActivePort( file ) {
 	try {
-		const port = Number( readFileSync( file, 'utf8' ).split( '\n' )[ 0 ] );
-		return Number.isInteger( port ) && port > 0 ? port : null;
+		const firstLine = readFileSync( file, 'utf8' ).split( '\n' )[ 0 ];
+		const port = Number( firstLine );
+		const valid = Number.isInteger( port ) && port > 0;
+
+		return valid ? port : null;
 	} catch {
 		return null;
 	}
@@ -552,7 +668,13 @@ function signalGroup( pid, name ) {
  * @return {Promise<void>} Resolves when it has exited or the time is up.
  */
 async function waitForExit( pid ) {
-	for ( let attempt = 0; attempt < 10 && isRunning( pid ); attempt++ ) {
+	for ( let attempt = 0; attempt < 10; attempt++ ) {
+		const running = isRunning( pid );
+
+		if ( ! running ) {
+			break;
+		}
+
 		await sleep( 500 );
 	}
 }
@@ -567,26 +689,41 @@ async function waitForExit( pid ) {
  */
 export async function closeChrome( session ) {
 	const running = await runningSession( session );
+
 	if ( ! running ) {
 		return false;
 	}
+
 	// Ask Chrome to quit, then make sure: the whole process group, so no
 	// helper processes are left behind.
-	try {
-		await browserCommand( running.port, 'Browser.close' );
-	} catch {
-		// Not answering; it is stopped below.
+	if ( running.port ) {
+		try {
+			await browserCommand( running.port, 'Browser.close' );
+		} catch {
+			// Not answering; it is stopped below.
+		}
+	} else {
+		signalGroup( running.pid, 'SIGTERM' );
 	}
+
 	const profile = profileDir( session );
+
 	await waitForExit( running.pid );
-	if ( await groupIsChrome( running.pid, profile ) ) {
+
+	const stillRunning = await groupIsChrome( running.pid, profile );
+
+	if ( stillRunning ) {
 		signalGroup( running.pid, 'SIGTERM' );
 		await waitForExit( running.pid );
 	}
-	if ( await groupIsChrome( running.pid, profile ) ) {
+
+	const stillRunningAfterTerm = await groupIsChrome( running.pid, profile );
+
+	if ( stillRunningAfterTerm ) {
 		signalGroup( running.pid, 'SIGKILL' );
 		await sleep( 500 );
 	}
+
 	return true;
 }
 
@@ -600,21 +737,30 @@ export async function closeChrome( session ) {
  */
 export function stopChromeNow( session ) {
 	const profile = profileDir( session );
+
 	try {
-		const { pid } = JSON.parse(
-			readFileSync( join( profile, SESSION_FILE ), 'utf8' )
-		);
+		const sessionFile = join( profile, SESSION_FILE );
+		const sessionJSON = readFileSync( sessionFile, 'utf8' );
+
+		const { pid } = JSON.parse( sessionJSON );
+
+		const pidArgument = String( pid );
+
 		const command = execFileSync(
 			'ps',
-			[ '-ww', '-o', 'command=', '-p', String( pid ) ],
+			[ '-ww', '-o', 'command=', '-p', pidArgument ],
 			{ encoding: 'utf8' }
 		);
-		if ( namesProfile( command, profile ) ) {
+
+		const ownsProfile = namesProfile( command, profile );
+
+		if ( ownsProfile ) {
 			signalGroup( pid, 'SIGKILL' );
 		}
 	} catch {
 		// No session file, or Chrome is not running.
 	}
+
 	rmSync( profile, { recursive: true, force: true } );
 }
 
@@ -628,32 +774,39 @@ export function stopChromeNow( session ) {
  * @return {Promise<number>} How many profiles were deleted.
  */
 export async function sweepProfiles() {
-	if ( ! existsSync( PROFILES_DIR ) ) {
+	const profilesExist = existsSync( PROFILES_DIR );
+
+	if ( ! profilesExist ) {
 		return 0;
 	}
+
 	let deleted = 0;
+
 	for ( const session of readdirSync( PROFILES_DIR ) ) {
 		let info;
+
 		try {
-			info = JSON.parse(
-				readFileSync(
-					join( PROFILES_DIR, session, SESSION_FILE ),
-					'utf8'
-				)
-			);
+			const sessionFile = join( PROFILES_DIR, session, SESSION_FILE );
+			const sessionJSON = readFileSync( sessionFile, 'utf8' );
+
+			info = JSON.parse( sessionJSON );
 		} catch {
 			continue;
 		}
-		if (
+
+		const skip =
 			! NAME_PATTERN.test( session ) ||
-			( Number.isInteger( info.server ) && isRunning( info.server ) )
-		) {
+			( Number.isInteger( info.server ) && isRunning( info.server ) );
+
+		if ( skip ) {
 			continue;
 		}
+
 		// The server that made it may have stopped before signing it out.
 		await stopChrome( session, { signOut: true } );
 		deleted++;
 	}
+
 	return deleted;
 }
 
@@ -665,7 +818,9 @@ export async function sweepProfiles() {
  * @param {string} session The session name.
  */
 export function deleteProfile( session ) {
-	rmSync( profileDir( session ), { recursive: true, force: true } );
+	const profile = profileDir( session );
+
+	rmSync( profile, { recursive: true, force: true } );
 }
 
 /**
@@ -680,21 +835,32 @@ export function deleteProfile( session ) {
  */
 export async function signOutOfGoogle( session ) {
 	let running = await runningSession( session );
+
 	if ( running ) {
 		await openTab( running.port, GOOGLE_SIGN_OUT_URL );
-	} else if ( existsSync( profileDir( session ) ) ) {
+	} else {
+		const profile = profileDir( session );
+		const profileExists = existsSync( profile );
+
+		if ( ! profileExists ) {
+			return true;
+		}
+
 		running = await launchChrome( session, GOOGLE_SIGN_OUT_URL, {
 			headless: true,
 		} );
-	} else {
-		return true;
 	}
+
 	for ( let attempt = 0; attempt < 40; attempt++ ) {
 		await sleep( 500 );
-		if ( ! ( await googleSignedIn( running.port ) ) ) {
+
+		const signedIn = await googleSignedIn( running.port );
+
+		if ( ! signedIn ) {
 			return true;
 		}
 	}
+
 	return false;
 }
 
@@ -711,6 +877,7 @@ export async function signOutOfGoogle( session ) {
  */
 export async function stopChrome( session, { signOut = false } = {} ) {
 	let signedOut = null;
+
 	if ( signOut ) {
 		try {
 			signedOut = await signOutOfGoogle( session );
@@ -718,79 +885,75 @@ export async function stopChrome( session, { signOut = false } = {} ) {
 			signedOut = false;
 		}
 	}
+
 	const closed = await closeChrome( session );
+
 	deleteProfile( session );
+
 	return { closed, signedOut };
 }
 
 /**
- * Waits for a session's QA Chrome to quit, checking while it runs whether it
- * is signed in to Google. Only whether it was signed in is kept, never the
- * cookies.
+ * Waits for a session's QA Chrome to quit.
  *
  * @since n.e.x.t
  *
  * @param {string}      session            The session name.
- * @param {number}      port               The remote debugging port.
  * @param {Object}      [options]          Options.
  * @param {AbortSignal} [options.signal]   Stops waiting and quits Chrome.
  * @param {number}      [options.interval] Milliseconds between checks.
  * @param {Function}    [options.onTick]   Called after each check.
- * @return {Promise<{google: boolean}>} Whether Chrome was signed in to Google.
+ * @return {Promise<void>} Resolves when Chrome has quit.
  */
-export async function watchChrome(
+export async function waitForQuit(
 	session,
-	port,
-	{ signal, interval = 3000, onTick = () => {} } = {}
+	{ signal, interval = 1000, onTick = () => {} } = {}
 ) {
-	let google = false;
-	let emptyChecks = 0;
-	while ( await runningSession( session ) ) {
+	let running = await runningSession( session );
+
+	while ( running ) {
 		if ( signal?.aborted ) {
 			await closeChrome( session );
+
 			throw new DOMException(
 				'Stopped waiting for Chrome.',
 				'AbortError'
 			);
 		}
-		if ( ! google ) {
-			try {
-				google = await googleSignedIn( port );
-			} catch {
-				// Chrome is quitting, or busy: check again next time.
-			}
-		}
-		onTick( { google } );
-		// On macOS, closing the last window leaves Chrome running: count that
-		// as done once two checks in a row find no window.
-		emptyChecks = ( await hasWindows( port ) ) ? 0 : emptyChecks + 1;
-		if ( emptyChecks >= 2 ) {
-			await closeChrome( session );
-			break;
-		}
+
+		onTick();
 		await sleep( interval );
+
+		running = await runningSession( session );
 	}
-	return { google };
 }
 
 /**
- * Checks whether Chrome still shows a page in a window: any tab, but not
- * Chrome's own interface pages.
+ * Checks whether a session's profile is signed in to Google, by opening it
+ * without a window for a moment. Only whether it is signed in is kept, never
+ * the cookies.
  *
  * @since n.e.x.t
  *
- * @param {number} port The remote debugging port.
- * @return {Promise<boolean>} Whether a page is open, or true if Chrome does not answer.
+ * @param {string} session The session name.
+ * @return {Promise<boolean>} Whether the profile is signed in to Google.
  */
-async function hasWindows( port ) {
+export async function profileSignedIn( session ) {
+	const profile = profileDir( session );
+	const profileExists = existsSync( profile );
+
+	if ( ! profileExists ) {
+		return false;
+	}
+
+	const { port } = await launchChrome( session, 'about:blank', {
+		headless: true,
+	} );
+
 	try {
-		return ( await listPages( port ) ).some(
-			( page ) =>
-				! /^chrome:\/\/[^/]*top-chrome/.test( page.url ) &&
-				! page.url.startsWith( 'devtools://' )
-		);
-	} catch {
-		return true;
+		return await googleSignedIn( port );
+	} finally {
+		await closeChrome( session );
 	}
 }
 
@@ -804,17 +967,21 @@ async function hasWindows( port ) {
  * @return {Promise<?{url: string, ready: boolean}>} The tab's state, or null if it is gone.
  */
 async function tabState( port, id ) {
-	const tab = ( await fetchJSON( `${ endpoint( port ) }/json/list` ) ).find(
-		( target ) => target.id === id
-	);
+	const listURL = `${ endpoint( port ) }/json/list`;
+	const targets = await fetchJSON( listURL );
+	const tab = targets.find( ( target ) => target.id === id );
+
 	if ( ! tab ) {
 		return null;
 	}
+
 	let ready = false;
+
 	try {
 		// Chrome's /json responses name the field `webSocketDebuggerUrl`.
 		// eslint-disable-next-line sitekit/acronym-case
 		const { webSocketDebuggerUrl: webSocketURL } = tab;
+
 		const [ { result } ] = await pageCommands(
 			webSocketURL,
 			[
@@ -825,10 +992,12 @@ async function tabState( port, id ) {
 			],
 			3000
 		);
+
 		ready = result.value === 'complete';
 	} catch {
 		// Between pages.
 	}
+
 	return { url: tab.url, ready };
 }
 
@@ -845,11 +1014,21 @@ async function tabState( port, id ) {
  */
 async function waitForTab( port, id, isDone, timeout ) {
 	const deadline = Date.now() + timeout;
+
 	let state = await tabState( port, id );
-	while ( state && ! isDone( state ) && Date.now() < deadline ) {
+
+	while ( state ) {
+		const keepWaiting = ! isDone( state ) && Date.now() < deadline;
+
+		if ( ! keepWaiting ) {
+			break;
+		}
+
 		await sleep( 500 );
+
 		state = await tabState( port, id );
 	}
+
 	return state;
 }
 
@@ -869,6 +1048,7 @@ async function waitForTab( port, id, isDone, timeout ) {
 export async function followLoginLink( port, id, link, siteURL ) {
 	const site = new URL( siteURL ).origin;
 	const admin = `${ site }/wp-admin/`;
+
 	function onSite( url ) {
 		return url.startsWith( `${ site }/` ) || url === site;
 	}
@@ -882,22 +1062,28 @@ export async function followLoginLink( port, id, link, siteURL ) {
 	);
 
 	// 2. Into the admin, if the login ended anywhere else on the site.
-	if ( state && ! state.url.startsWith( admin ) ) {
+	const outsideAdmin = state && ! state.url.startsWith( admin );
+
+	if ( outsideAdmin ) {
+		const listURL = `${ endpoint( port ) }/json/list`;
+		const targets = await fetchJSON( listURL );
+
 		// eslint-disable-next-line sitekit/acronym-case
 		const { webSocketDebuggerUrl: webSocketURL } =
-			( await fetchJSON( `${ endpoint( port ) }/json/list` ) ).find(
-				( target ) => target.id === id
-			) || {};
+			targets.find( ( target ) => target.id === id ) || {};
+
 		if ( webSocketURL ) {
 			await pageCommands( webSocketURL, [
 				[ 'Page.navigate', { url: admin } ],
 			] );
+
 			state = await waitForTab(
 				port,
 				id,
 				( { url, ready } ) => ready && url !== admin,
 				1000
 			);
+
 			state = await waitForTab( port, id, ( { ready } ) => ready, 15000 );
 		}
 	}
@@ -906,11 +1092,18 @@ export async function followLoginLink( port, id, link, siteURL ) {
 	if ( ! state ) {
 		fail( 'The tab was closed while signing in.' );
 	}
+
 	const ended = new URL( state.url );
-	if ( ended.origin !== site || ! ended.pathname.startsWith( '/wp-admin' ) ) {
+
+	const notInAdmin =
+		ended.origin !== site || ! ended.pathname.startsWith( '/wp-admin' );
+
+	if ( notInAdmin ) {
+		const onLoginScreen = ended.pathname.endsWith( 'wp-login.php' );
 		const where = `${ ended.host }${ ended.pathname }`;
+
 		fail(
-			ended.pathname.endsWith( 'wp-login.php' )
+			onLoginScreen
 				? `The login link did not sign in: the tab ended on the WordPress login screen (${ where }).`
 				: `The login link did not reach the WordPress admin: the tab ended on ${ where }.`
 		);
@@ -926,7 +1119,9 @@ export async function followLoginLink( port, id, link, siteURL ) {
  * @return {Promise<Array<Object>>} The open tabs.
  */
 export async function listPages( port ) {
-	const targets = await fetchJSON( `${ endpoint( port ) }/json/list` );
+	const listURL = `${ endpoint( port ) }/json/list`;
+	const targets = await fetchJSON( listURL );
+
 	return targets
 		.filter( ( target ) => target.type === 'page' )
 		.map( ( { id, url } ) => ( { id, url } ) );
@@ -943,10 +1138,10 @@ export async function listPages( port ) {
  * @return {Promise<Object>} Chrome's description of the new tab.
  */
 export function openTab( port, url ) {
-	return fetchJSON(
-		`${ endpoint( port ) }/json/new?${ encodeURIComponent( url ) }`,
-		{ method: 'PUT', timeout: 10000 }
-	);
+	const encodedURL = encodeURIComponent( url );
+	const newTabURL = `${ endpoint( port ) }/json/new?${ encodedURL }`;
+
+	return fetchJSON( newTabURL, { method: 'PUT', timeout: 10000 } );
 }
 
 /**
@@ -959,9 +1154,10 @@ export function openTab( port, url ) {
  */
 export async function closeTab( port, id ) {
 	try {
-		await fetch( `${ endpoint( port ) }/json/close/${ id }`, {
-			signal: AbortSignal.timeout( 5000 ),
-		} );
+		const closeURL = `${ endpoint( port ) }/json/close/${ id }`;
+		const signal = AbortSignal.timeout( 5000 );
+
+		await fetch( closeURL, { signal } );
 	} catch {
 		// Already closed.
 	}
@@ -978,38 +1174,55 @@ export async function closeTab( port, id ) {
  * @return {Promise<Object>} The command's result.
  */
 export async function browserCommand( port, method, params = {} ) {
+	const versionURL = `${ endpoint( port ) }/json/version`;
+
 	// Chrome's /json responses name the field `webSocketDebuggerUrl`.
 	// eslint-disable-next-line sitekit/acronym-case
 	const { webSocketDebuggerUrl: webSocketDebuggerURL } = await fetchJSON(
-		`${ endpoint( port ) }/json/version`,
+		versionURL,
 		{ timeout: 2000 }
 	);
+
 	const socket = new WebSocket( webSocketDebuggerURL );
 
 	try {
 		return await new Promise( ( resolve, reject ) => {
-			const timer = setTimeout(
-				() => reject( new Error( `${ method } timed out` ) ),
-				5000
-			);
-			socket.addEventListener( 'open', () =>
-				socket.send( JSON.stringify( { id: 1, method, params } ) )
-			);
+			const timer = setTimeout( () => {
+				const error = new Error( `${ method } timed out` );
+
+				reject( error );
+			}, 5000 );
+
+			socket.addEventListener( 'open', () => {
+				const request = JSON.stringify( { id: 1, method, params } );
+
+				socket.send( request );
+			} );
+
 			socket.addEventListener( 'message', ( event ) => {
 				const message = JSON.parse( event.data );
+
 				if ( message.id !== 1 ) {
 					return;
 				}
+
 				clearTimeout( timer );
+
 				if ( message.error ) {
-					reject( new Error( message.error.message ) );
+					const error = new Error( message.error.message );
+
+					reject( error );
 				} else {
 					resolve( message.result );
 				}
 			} );
+
 			socket.addEventListener( 'error', () => {
 				clearTimeout( timer );
-				reject( new Error( 'Could not connect to Chrome.' ) );
+
+				const error = new Error( 'Could not connect to Chrome.' );
+
+				reject( error );
 			} );
 		} );
 	} finally {
@@ -1030,52 +1243,70 @@ export async function browserCommand( port, method, params = {} ) {
  */
 async function pageCommands( webSocketURL, commands, timeout = 15000 ) {
 	const socket = new WebSocket( webSocketURL );
+
 	try {
 		await new Promise( ( resolve, reject ) => {
 			socket.addEventListener( 'open', resolve );
-			socket.addEventListener( 'error', () =>
-				reject( new Error( 'Could not connect to the tab.' ) )
-			);
+
+			socket.addEventListener( 'error', () => {
+				const error = new Error( 'Could not connect to the tab.' );
+
+				reject( error );
+			} );
 		} );
+
 		const results = [];
+
 		for ( const [ index, [ method, params ] ] of commands.entries() ) {
-			results.push(
-				await new Promise( ( resolve, reject ) => {
-					const timer = setTimeout(
-						() => reject( new Error( `${ method } timed out` ) ),
-						timeout
-					);
-					/**
-					 * Settles the command when its response arrives.
-					 *
-					 * @since n.e.x.t
-					 *
-					 * @param {MessageEvent} event The WebSocket message.
-					 */
-					function listener( event ) {
-						const message = JSON.parse( event.data );
-						if ( message.id !== index + 1 ) {
-							return;
-						}
-						clearTimeout( timer );
-						socket.removeEventListener( 'message', listener );
-						if ( message.error ) {
-							reject(
-								new Error(
-									`${ method }: ${ message.error.message }`
-								)
-							);
-						} else {
-							resolve( message.result );
-						}
+			const result = await new Promise( ( resolve, reject ) => {
+				const timer = setTimeout( () => {
+					const error = new Error( `${ method } timed out` );
+
+					reject( error );
+				}, timeout );
+
+				/**
+				 * Settles the command when its response arrives.
+				 *
+				 * @since n.e.x.t
+				 *
+				 * @param {MessageEvent} event The WebSocket message.
+				 */
+				function listener( event ) {
+					const message = JSON.parse( event.data );
+
+					if ( message.id !== index + 1 ) {
+						return;
 					}
-					socket.addEventListener( 'message', listener );
-					socket.send(
-						JSON.stringify( { id: index + 1, method, params } )
-					);
-				} )
-			);
+
+					clearTimeout( timer );
+					socket.removeEventListener( 'message', listener );
+
+					if ( message.error ) {
+						const error = new Error(
+							`${ method }: ${ message.error.message }`
+						);
+
+						reject( error );
+					} else {
+						resolve( message.result );
+					}
+				}
+
+				socket.addEventListener( 'message', listener );
+
+				const request = JSON.stringify( {
+					id: index + 1,
+					method,
+					params,
+				} );
+
+				socket.send( request );
+			} );
+
+			results.push( result );
 		}
+
 		return results;
 	} finally {
 		socket.close();
@@ -1092,7 +1323,9 @@ async function pageCommands( webSocketURL, commands, timeout = 15000 ) {
  * @return {Promise<Object>} The front tab: { type, url, webSocketURL }.
  */
 async function frontTab( port ) {
-	const targets = ( await fetchJSON( `${ endpoint( port ) }/json/list` ) )
+	const listURL = `${ endpoint( port ) }/json/list`;
+
+	const targets = ( await fetchJSON( listURL ) )
 		// Chrome's /json responses name the field `webSocketDebuggerUrl`.
 		// eslint-disable-next-line sitekit/acronym-case
 		.map( ( { type, url, webSocketDebuggerUrl: webSocketURL } ) => ( {
@@ -1106,6 +1339,7 @@ async function frontTab( port ) {
 				target.webSocketURL &&
 				/^https?:/.test( target.url )
 		);
+
 	for ( const target of targets ) {
 		try {
 			const [ { result } ] = await pageCommands(
@@ -1121,6 +1355,7 @@ async function frontTab( port ) {
 				],
 				3000
 			);
+
 			if ( result.value === 'visible' ) {
 				return target;
 			}
@@ -1128,6 +1363,7 @@ async function frontTab( port ) {
 			// A tab that is closing or busy: try the next.
 		}
 	}
+
 	throw new Error( 'No web page is showing in the QA Chrome.' );
 }
 
@@ -1149,6 +1385,7 @@ export async function screenshotFrontTab(
 	{ fullPage = false, previewScale = 0.5 } = {}
 ) {
 	const tab = await frontTab( port );
+
 	const [ metrics, { result: ratio } ] = await pageCommands(
 		tab.webSocketURL,
 		[
@@ -1159,19 +1396,23 @@ export async function screenshotFrontTab(
 			],
 		]
 	);
+
 	// Chrome's clip scale counts device pixels; save at CSS size, as a user
 	// sees the page, whatever the screen's pixel ratio.
 	const css = 1 / ( ratio.value || 1 );
 	const view = metrics.cssVisualViewport;
+
 	const size = fullPage
 		? metrics.cssContentSize
 		: { width: view.clientWidth, height: view.clientHeight };
+
 	const clip = {
 		x: fullPage ? 0 : view.pageX,
 		y: fullPage ? 0 : view.pageY,
 		width: Math.ceil( size.width ),
 		height: Math.ceil( size.height ),
 	};
+
 	const [ full, preview ] = await pageCommands( tab.webSocketURL, [
 		[
 			'Page.captureScreenshot',
@@ -1191,6 +1432,7 @@ export async function screenshotFrontTab(
 			},
 		],
 	] );
+
 	return {
 		url: tab.url,
 		width: clip.width,
@@ -1212,6 +1454,7 @@ export async function screenshotFrontTab(
  */
 export async function googleSignedIn( port ) {
 	const { cookies } = await browserCommand( port, 'Storage.getCookies' );
+
 	return cookies.some(
 		( cookie ) =>
 			SIGN_IN_COOKIES.has( cookie.name ) &&

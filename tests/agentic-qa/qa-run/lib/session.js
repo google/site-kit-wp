@@ -6,6 +6,20 @@
  * it) writes the port to a small file, and qa-browser's relay reads it. The
  * two servers find the same file because the same agent process starts both:
  * the file is named after that process, or after SITE_KIT_QA_SESSION if set.
+ *
+ * Site Kit by Google, Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 
 /**
@@ -38,9 +52,9 @@ const SESSIONS_DIR = join( QA_HOME, 'sessions' );
  */
 export function sessionKey() {
 	const chosen = envValue( 'SITE_KIT_QA_SESSION' );
-	return chosen && NAME_PATTERN.test( chosen )
-		? chosen
-		: String( process.ppid );
+	const isNamed = chosen && NAME_PATTERN.test( chosen );
+
+	return isNamed ? chosen : String( process.ppid );
 }
 
 /**
@@ -51,7 +65,9 @@ export function sessionKey() {
  * @return {string} The file's path.
  */
 function sessionFile() {
-	return join( SESSIONS_DIR, `${ sessionKey() }.json` );
+	const key = sessionKey();
+
+	return join( SESSIONS_DIR, `${ key }.json` );
 }
 
 /**
@@ -62,16 +78,20 @@ function sessionFile() {
  * @param {?number} port The Chrome's debugging port, or null for none.
  */
 export function publishChrome( port ) {
+	const file = sessionFile();
+
 	if ( port === null ) {
-		rmSync( sessionFile(), { force: true } );
+		rmSync( file, { force: true } );
+
 		return;
 	}
+
 	privateDir( QA_HOME );
 	mkdirSync( SESSIONS_DIR, { recursive: true } );
-	writeFileSync(
-		sessionFile(),
-		JSON.stringify( { port, server: process.pid } )
-	);
+
+	const contents = JSON.stringify( { port, server: process.pid } );
+
+	writeFileSync( file, contents );
 }
 
 /**
@@ -83,8 +103,14 @@ export function publishChrome( port ) {
  */
 export function publishedChromePort() {
 	try {
-		const { port } = JSON.parse( readFileSync( sessionFile(), 'utf8' ) );
-		return Number.isInteger( port ) ? port : null;
+		const file = sessionFile();
+		const text = readFileSync( file, 'utf8' );
+
+		const { port } = JSON.parse( text );
+
+		const isPort = Number.isInteger( port );
+
+		return isPort ? port : null;
 	} catch {
 		return null;
 	}
@@ -96,13 +122,22 @@ export function publishedChromePort() {
  * @since n.e.x.t
  */
 export function sweepSessions() {
-	if ( ! existsSync( SESSIONS_DIR ) ) {
+	const exists = existsSync( SESSIONS_DIR );
+
+	if ( ! exists ) {
 		return;
 	}
-	for ( const name of readdirSync( SESSIONS_DIR ) ) {
+
+	const names = readdirSync( SESSIONS_DIR );
+
+	for ( const name of names ) {
 		const file = join( SESSIONS_DIR, name );
+
 		try {
-			const { server } = JSON.parse( readFileSync( file, 'utf8' ) );
+			const text = readFileSync( file, 'utf8' );
+
+			const { server } = JSON.parse( text );
+
 			process.kill( server, 0 );
 		} catch ( error ) {
 			if ( error.code !== 'EPERM' ) {

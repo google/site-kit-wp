@@ -1,4 +1,22 @@
 /**
+ * The `open_chrome` tool.
+ *
+ * Site Kit by Google, Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
  * Internal dependencies
  */
 import { profileSession } from '../lib/chrome.js';
@@ -22,8 +40,11 @@ import { requireRun, requireText, save, text } from './utils.js';
  */
 async function run( input ) {
 	const current = requireRun();
+
 	requireNoPreparation();
+
 	const name = requireText( input.profile, 'profile' );
+
 	// Check the name before closing anything.
 	profileSession( current.id, name );
 
@@ -33,20 +54,27 @@ async function run( input ) {
 		siteSignedIn: false,
 		createdAt: new Date().toISOString(),
 	};
+
 	const url =
 		profile.siteSignedIn && current.site
 			? `${ current.site.url }/wp-admin/`
 			: 'about:blank';
+
 	await changeChrome( async () => {
 		await closeOpenChrome( current );
+
+		const headless = ! showChrome();
+
 		await launchProfile( current, name, url, {
-			headless: ! showChrome(),
+			headless,
 			forAgent: true,
 		} );
 	} );
+
 	// Recorded only once Chrome has opened.
 	current.profiles[ name ] = profile;
 	current.chrome = name;
+
 	save( current );
 
 	const lines = [
@@ -54,6 +82,7 @@ async function run( input ) {
 			profile.google ? 'signed in to Google' : 'no Google account'
 		}).`,
 	];
+
 	if ( profile.siteSignedIn ) {
 		lines.push(
 			"It was signed in to the site's WordPress admin before. If it shows the WordPress login screen, call sign_in_to_site."
@@ -61,6 +90,7 @@ async function run( input ) {
 	} else if ( current.site ) {
 		lines.push( 'Next: sign_in_to_site.' );
 	}
+
 	return lines.join( '\n' );
 }
 

@@ -10,10 +10,8 @@ description: Connect Site Kit to Google on a fresh test site - sign in with Goog
 ## Do
 
 1. In the WordPress admin menu, click **Site Kit**, then **Dashboard**.
-2. If the Site Kit dashboard shows straight away (with sections like Traffic), Site Kit is already
-   set up. Log the step as **Skipped** with the note "already set up" and stop here.
-3. On the Site Kit splash screen, if there is a ticked checkbox to connect Google Analytics as part
-   of setup, untick it. This journey does not need Analytics.
+2. If the Site Kit dashboard shows straight away (with sections like Traffic), Site Kit is already set up. Log the step as **Skipped** with the note "already set up" and stop here.
+3. On the Site Kit splash screen, if there is a ticked checkbox to connect Google Analytics as part of setup, untick it. This journey does not need Analytics.
 4. Click **Sign in with Google**, then follow the `google-oauth-consent` skill.
 5. Work through Site Kit's setup steps:
     1. **Verify site ownership:** click **Verify ownership**.

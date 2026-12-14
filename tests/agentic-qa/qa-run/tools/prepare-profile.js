@@ -1,7 +1,30 @@
 /**
+ * The `prepare_profile` tool.
+ *
+ * Site Kit by Google, Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
  * Internal dependencies
  */
-import { deleteProfile, profileSession, watchChrome } from '../lib/chrome.js';
+import {
+	deleteProfile,
+	profileSession,
+	profileSignedIn,
+	waitForQuit,
+} from '../lib/chrome.js';
 import {
 	changeChrome,
 	closeOpenChrome,
@@ -17,7 +40,13 @@ const DEADLINE_MS = 18 * 60 * 1000;
 
 /**
  * Opens Chrome for a profile at Google's sign-in page and waits until the
- * person quits it, giving up after the deadline or when cancelled.
+ * person quits it, giving up after the deadline or when cancelled, then checks
+ * whether the profile signed in to Google.
+ *
+ * Chrome opens without its remote debugging port, since Google refuses
+ * sign-ins in a Chrome that has it open. So nothing can see the sign-in while
+ * it happens, and closing the window is not enough on macOS: the person must
+ * quit Chrome.
  *
  * @since n.e.x.t
  *
@@ -25,55 +54,61 @@ const DEADLINE_MS = 18 * 60 * 1000;
  * @param {string}      name           The profile name.
  * @param {AbortSignal} signal         Cancels the wait.
  * @param {Function}    reportProgress Reports progress to the client.
- * @return {Promise<{google: boolean}>} Whether Chrome was signed in to Google.
+ * @return {Promise<{google: boolean}>} Whether the profile is signed in to Google.
  */
 async function waitForSignIn( current, name, signal, reportProgress ) {
 	const session = profileSession( current.id, name );
-	let seenGoogle = false;
+
 	// Cancelled by the client (signal), by finish_run (controller), or when
 	// time is up (deadline).
 	const controller = new AbortController();
 	const deadline = AbortSignal.timeout( DEADLINE_MS );
-	const cancelled = AbortSignal.any(
-		[ controller.signal, deadline, signal ].filter( Boolean )
-	);
+	const signals = [ controller.signal, deadline, signal ].filter( Boolean );
+	const cancelled = AbortSignal.any( signals );
 
 	const preparation = ( async () => {
-		const { port } = await changeChrome( async () => {
+		await changeChrome( async () => {
 			await closeOpenChrome( current );
-			return launchProfile( current, name );
+
+			return launchProfile( current, name, undefined, {
+				debugging: false,
+			} );
 		} );
+
 		reportProgress(
 			'Chrome is open at Google sign-in. Waiting for the person to sign in and quit Chrome.'
 		);
+
 		let ticks = 0;
-		// Check often: a person may quit Chrome soon after signing in.
-		return watchChrome( session, port, {
+
+		await waitForQuit( session, {
 			signal: cancelled,
-			interval: 1000,
-			onTick: ( { google } ) => {
-				seenGoogle = google;
+			onTick: () => {
 				ticks++;
+
 				// Every ten seconds, so the client knows the call is alive.
 				if ( ticks % 10 === 0 ) {
 					reportProgress(
-						google
-							? 'Signed in to Google. Waiting for the person to quit Chrome.'
-							: `Still waiting for the Google sign-in (${ ticks } s).`
+						`Waiting for the person to sign in and quit Chrome (${ ticks } s).`
 					);
 				}
 			},
 		} );
 	} )();
+
 	state.preparation = { controller, done: preparation.catch( () => {} ) };
 
 	try {
-		return await preparation;
+		await preparation;
 	} catch ( error ) {
-		// Out of time, but signed in: Chrome is closed now, so keep the profile.
-		if ( deadline.aborted && seenGoogle ) {
+		// Out of time: Chrome is closed now, so keep the profile if it signed in.
+		const keepProfile =
+			deadline.aborted && ( await profileSignedIn( session ) );
+
+		if ( keepProfile ) {
 			return { google: true };
 		}
+
 		return fail(
 			deadline.aborted
 				? 'Chrome was not signed in to Google and quit in time.'
@@ -82,6 +117,8 @@ async function waitForSignIn( current, name, signal, reportProgress ) {
 	} finally {
 		state.preparation = null;
 	}
+
+	return { google: await profileSignedIn( session ) };
 }
 
 /**
@@ -99,12 +136,18 @@ async function waitForSignIn( current, name, signal, reportProgress ) {
  */
 async function run( input, { reportProgress = () => {}, signal } = {} ) {
 	const current = requireRun();
+
 	requireNoPreparation();
+
 	const name = requireText( input.name, 'name' );
+
 	requireText( input.account, 'account' );
+
 	// Check the name before asking anyone.
 	profileSession( current.id, name );
+
 	const existing = current.profiles[ name ];
+
 	if ( existing?.google ) {
 		fail(
 			`Profile ${ name } is already signed in to Google. Use open_chrome to open it.`
@@ -112,7 +155,9 @@ async function run( input, { reportProgress = () => {}, signal } = {} ) {
 	}
 
 	const session = profileSession( current.id, name );
+
 	let google = false;
+
 	try {
 		( { google } = await waitForSignIn(
 			current,
@@ -126,8 +171,9 @@ async function run( input, { reportProgress = () => {}, signal } = {} ) {
 			deleteProfile( session );
 		}
 	}
+
 	if ( ! google ) {
-		return `Chrome was closed without signing in to Google. Profile ${ name } was not kept.`;
+		return `Chrome was quit without signing in to Google. Profile ${ name } was not kept.`;
 	}
 
 	current.profiles[ name ] = {
@@ -137,14 +183,16 @@ async function run( input, { reportProgress = () => {}, signal } = {} ) {
 		siteSignedIn: existing?.siteSignedIn || false,
 		createdAt: existing?.createdAt || new Date().toISOString(),
 	};
+
 	save( current );
+
 	return `Signed in. Profile ${ name } is ready: call open_chrome to use it.`;
 }
 
 export default {
 	name: 'prepare_profile',
 	description:
-		"Open Chrome for a new profile at Google's sign-in page and wait until the person signs in and quits Chrome (or closes its window). Only call it after the person has confirmed they are ready, as the qa-journey skill describes. Closes any QA Chrome that is open.",
+		"Open Chrome for a new profile at Google's sign-in page and wait until the person signs in and quits Chrome. Only call it after the person has confirmed they are ready, as the qa-journey skill describes. Closes any QA Chrome that is open.",
 	inputSchema: {
 		type: 'object',
 		properties: {

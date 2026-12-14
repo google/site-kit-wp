@@ -1,6 +1,20 @@
 /**
  * The run video: its length, and short clips around findings, with ffmpeg.
  * Playwright records WebM, so the clips are WebM too.
+ *
+ * Site Kit by Google, Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 
 /**
@@ -35,10 +49,11 @@ async function duration( file ) {
 		'csv=p=0',
 		file,
 	] );
+
 	const seconds = Number( stdout );
-	return code === 0 && Number.isFinite( seconds ) && seconds > 0
-		? seconds
-		: null;
+	const isLength = code === 0 && Number.isFinite( seconds ) && seconds > 0;
+
+	return isLength ? seconds : null;
 }
 
 /**
@@ -53,6 +68,7 @@ async function duration( file ) {
  */
 export async function videoLength( file ) {
 	const fromHeader = await duration( file );
+
 	if ( fromHeader ) {
 		return fromHeader;
 	}
@@ -69,11 +85,15 @@ export async function videoLength( file ) {
 		'null',
 		'-',
 	] );
+
 	const times = [ ...stderr.matchAll( /time=(\d+):(\d+):(\d+(?:\.\d+)?)/g ) ];
+
 	if ( ! times.length ) {
 		return null;
 	}
+
 	const [ , hours, minutes, seconds ] = times[ times.length - 1 ];
+
 	return Number( hours ) * 3600 + Number( minutes ) * 60 + Number( seconds );
 }
 
@@ -89,8 +109,9 @@ export async function videoLength( file ) {
  * @return {Promise<{made: Set<string>, errors: string[]}>} The slugs of the clips made, and any errors.
  */
 export async function cutClips( video, dir, clips ) {
-	const made = new Set();
 	const errors = [];
+	const made = new Set();
+
 	if ( ! clips.length ) {
 		return { made, errors };
 	}
@@ -98,18 +119,22 @@ export async function cutClips( video, dir, clips ) {
 	mkdirSync( dir, { recursive: true } );
 
 	for ( const { seconds, slug } of clips ) {
+		const clipLength = String( CLIP_BEFORE + CLIP_AFTER );
+		const clipStart = Math.max( 0, seconds - CLIP_BEFORE );
 		const out = join( dir, `${ slug }.webm` );
+		const startTime = String( clipStart );
+
 		const { code, stderr } = await runProgram( 'ffmpeg', [
 			'-nostdin',
 			'-loglevel',
 			'error',
 			'-y',
 			'-ss',
-			String( Math.max( 0, seconds - CLIP_BEFORE ) ),
+			startTime,
 			'-i',
 			video,
 			'-t',
-			String( CLIP_BEFORE + CLIP_AFTER ),
+			clipLength,
 			'-c:v',
 			'libvpx',
 			'-deadline',
@@ -125,11 +150,14 @@ export async function cutClips( video, dir, clips ) {
 		] );
 
 		// A time past the end of the video gives an empty clip; drop it.
-		const length = existsSync( out ) ? await duration( out ) : null;
+		const clipExists = existsSync( out );
+		const length = clipExists ? await duration( out ) : null;
+
 		if ( code === 0 && length && length >= 0.5 ) {
 			made.add( slug );
 		} else {
 			rmSync( out, { force: true } );
+
 			if ( code !== 0 ) {
 				errors.push(
 					`Cutting ${ slug } failed: ${

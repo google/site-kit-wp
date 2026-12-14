@@ -1,4 +1,22 @@
 /**
+ * The `create_site` tool.
+ *
+ * Site Kit by Google, Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
  * Internal dependencies
  */
 import { fail, siteSecrets } from '../lib/config.js';
@@ -37,22 +55,27 @@ async function createSite( {
 		[ 'create', '--name', siteName, '--temporary', '--json' ],
 		{ signal }
 	);
+
 	throwIfCancelled( signal );
+
 	if ( created.code !== 0 ) {
 		failWithLog( 'Creating the InstaWP site failed.' );
 	}
 
-	let url = findValue( parseJSON( created.stdout ), [
-		'url',
-		'wp_url',
-		'site_url',
-	] );
+	const output = parseJSON( created.stdout );
+
+	let url = findValue( output, [ 'url', 'wp_url', 'site_url' ] );
+
 	if ( ! url ) {
 		failWithLog( "The InstaWP CLI did not return the site's address." );
 	}
-	if ( ! /^https?:\/\//.test( url ) ) {
+
+	const hasScheme = /^https?:\/\//.test( url );
+
+	if ( ! hasScheme ) {
 		url = `https://${ url }`;
 	}
+
 	return url.replace( /\/+$/, '' );
 }
 
@@ -67,11 +90,15 @@ async function createSite( {
  */
 async function installPlugins( context, pluginURL, testerURL ) {
 	const { instawp, siteName, signal, progress, failWithLog } = context;
-	progress( 'Installing Site Kit and the Site Kit Tester.' );
-	for ( const [ label, zip ] of [
+
+	const plugins = [
 		[ 'Site Kit', pluginURL ],
 		[ 'the Site Kit Tester', testerURL ],
-	] ) {
+	];
+
+	progress( 'Installing Site Kit and the Site Kit Tester.' );
+
+	for ( const [ label, zip ] of plugins ) {
 		const installed = await instawp(
 			[
 				'wp',
@@ -84,7 +111,9 @@ async function installPlugins( context, pluginURL, testerURL ) {
 			],
 			{ signal }
 		);
+
 		throwIfCancelled( signal );
+
 		if ( installed.code !== 0 ) {
 			failWithLog(
 				`Installing ${ label } failed. Check its download address in the extension's settings or SITE_KIT_QA_*_ZIP_URL.`
@@ -104,17 +133,25 @@ async function installPlugins( context, pluginURL, testerURL ) {
  */
 async function expireTomorrow( context ) {
 	const { instawp, siteName, signal } = context;
-	const tomorrow = new Date( Date.now() + 24 * 60 * 60 * 1000 );
+
+	const now = Date.now();
+	const tomorrow = new Date( now + 24 * 60 * 60 * 1000 );
+	const date = tomorrow.getDate();
+	const month = tomorrow.getMonth() + 1;
+
 	const day = [
 		tomorrow.getFullYear(),
-		String( tomorrow.getMonth() + 1 ).padStart( 2, '0' ),
-		String( tomorrow.getDate() ).padStart( 2, '0' ),
+		String( month ).padStart( 2, '0' ),
+		String( date ).padStart( 2, '0' ),
 	].join( '-' );
+
 	const result = await instawp(
 		[ 'sites', 'update', siteName, '--expires', day ],
 		{ signal }
 	);
+
 	throwIfCancelled( signal );
+
 	return result.code === 0
 		? `The site expires at the end of ${ day }.`
 		: "Setting the site's expiry date failed, so it lasts as long as InstaWP keeps temporary sites.";
@@ -134,10 +171,14 @@ async function expireTomorrow( context ) {
  */
 async function createAndInstall( current, { signal, progress } ) {
 	const { pluginURL, testerURL } = siteSecrets();
+
 	const context = siteContext( current, { signal, progress } );
 	const url = await createSite( context );
+
 	await installPlugins( context, pluginURL, testerURL );
+
 	const expiry = await expireTomorrow( context );
+
 	return { url, siteName: context.siteName, expiry };
 }
 
@@ -154,9 +195,11 @@ async function createAndInstall( current, { signal, progress } ) {
  */
 async function run( input, { reportProgress = () => {}, signal } = {} ) {
 	const current = requireRun();
+
 	if ( current.site ) {
 		fail( `This run already has a site: ${ current.site.url }` );
 	}
+
 	if ( state.siteCreation ) {
 		fail(
 			'The site is already being created. Wait for that call to finish.'
@@ -165,6 +208,7 @@ async function run( input, { reportProgress = () => {}, signal } = {} ) {
 
 	// Cancelled by the client (signal) or by finish_run (controller).
 	const controller = new AbortController();
+
 	signal?.addEventListener( 'abort', () => controller.abort(), {
 		once: true,
 	} );
@@ -173,6 +217,7 @@ async function run( input, { reportProgress = () => {}, signal } = {} ) {
 		signal: controller.signal,
 		progress: reportProgress,
 	} );
+
 	state.siteCreation = {
 		run: current,
 		controller,
@@ -181,7 +226,9 @@ async function run( input, { reportProgress = () => {}, signal } = {} ) {
 
 	try {
 		const { url, siteName, expiry } = await creation;
+
 		current.site = { url, name: siteName };
+
 		if ( ! current.finished ) {
 			addStep( current, STEP, 'Passed', `InstaWP site ${ siteName }` );
 			save( current );
@@ -198,6 +245,7 @@ async function run( input, { reportProgress = () => {}, signal } = {} ) {
 		const message = controller.signal.aborted
 			? 'Creating the site was cancelled.'
 			: error.message;
+
 		if ( ! current.finished ) {
 			addStep( current, STEP, 'Blocked', message );
 			save( current );

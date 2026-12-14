@@ -24,7 +24,8 @@
           "SITE_KIT_QA_PLUGIN_ZIP_URL",
           "SITE_KIT_QA_TESTER_ZIP_URL",
           "SITE_KIT_QA_CHROME_PATH",
-          "SITE_KIT_QA_SHOW_CHROME"
+          "SITE_KIT_QA_SHOW_CHROME",
+          "SITE_KIT_QA_ALLOWED_HOSTS"
         ]
       }
     }

@@ -1,4 +1,22 @@
 /**
+ * The `finish_run` tool.
+ *
+ * Site Kit by Google, Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
  * External dependencies
  */
 import {
@@ -44,21 +62,31 @@ import {
  */
 function adoptDefaultVideos( current ) {
 	const output = join( WORKSPACE, 'runs', '_mcp-output' );
-	if ( ! existsSync( output ) ) {
+	const outputExists = existsSync( output );
+
+	if ( ! outputExists ) {
 		return [];
 	}
+
 	const notes = [];
+
 	current.videos.forEach( ( video, index ) => {
-		if ( existsSync( video.file ) ) {
+		const saved = existsSync( video.file );
+
+		if ( saved ) {
 			return;
 		}
+
 		const until = current.videos[ index + 1 ]?.startedAt ?? Date.now();
+
 		const candidates = readdirSync( output )
 			.filter( ( name ) => name.endsWith( '.webm' ) )
 			.map( ( name ) => {
-				const stats = statSync( join( output, name ) );
+				const path = join( output, name );
+				const stats = statSync( path );
+
 				return {
-					path: join( output, name ),
+					path,
 					size: stats.size,
 					// Not every file system records when a file was created.
 					created: stats.birthtimeMs || stats.mtimeMs,
@@ -72,8 +100,10 @@ function adoptDefaultVideos( current ) {
 					file.created <= until
 			)
 			.sort( ( a, b ) => b.size - a.size );
+
 		if ( candidates.length ) {
 			renameSync( candidates[ 0 ].path, video.file );
+
 			notes.push(
 				`Video ${
 					index + 1
@@ -81,6 +111,7 @@ function adoptDefaultVideos( current ) {
 			);
 		}
 	} );
+
 	return notes;
 }
 
@@ -93,15 +124,16 @@ function adoptDefaultVideos( current ) {
  * @return {Promise<Array<Object>>} For each video: { recorded, length }.
  */
 function checkVideos( current ) {
-	return Promise.all(
-		current.videos.map( async ( { file } ) => {
-			const recorded = existsSync( file ) && statSync( file ).size > 0;
-			return {
-				recorded,
-				length: recorded ? await videoLength( file ) : null,
-			};
-		} )
-	);
+	const checks = current.videos.map( async ( { file } ) => {
+		const recorded = existsSync( file ) && statSync( file ).size > 0;
+
+		return {
+			recorded,
+			length: recorded ? await videoLength( file ) : null,
+		};
+	} );
+
+	return Promise.all( checks );
 }
 
 /**
@@ -116,10 +148,12 @@ function checkVideos( current ) {
 function markFindingsAfterVideo( current, videos ) {
 	for ( const finding of current.findings ) {
 		finding.clip = null;
+
 		const video =
 			finding.video === null || finding.video === undefined
 				? null
 				: videos[ finding.video ];
+
 		finding.afterVideo = Boolean(
 			video &&
 				finding.videoSeconds !== null &&
@@ -149,48 +183,58 @@ async function cutFindingClips( current, videos ) {
 			finding.videoSeconds !== null &&
 			! finding.afterVideo
 	);
-	const slugs = new Map(
-		clipFindings.map( ( finding ) => [
-			finding,
-			`${ finding.id.toLowerCase() }-${ slugify( finding.title, 30 ) }`,
-		] )
-	);
 
-	writeFileSync(
-		runPath( current, 'clips.tsv' ),
-		clipFindings
-			.map(
-				( finding ) =>
-					`${ finding.video + 1 }\t${
-						finding.videoSeconds
-					}\t${ slugs.get( finding ) }\n`
-			)
-			.join( '' )
-	);
+	const slugEntries = clipFindings.map( ( finding ) => [
+		finding,
+		`${ finding.id.toLowerCase() }-${ slugify( finding.title, 30 ) }`,
+	] );
+
+	const clipsFile = runPath( current, 'clips.tsv' );
+	const slugs = new Map( slugEntries );
+
+	const clipList = clipFindings
+		.map(
+			( finding ) =>
+				`${ finding.video + 1 }\t${
+					finding.videoSeconds
+				}\t${ slugs.get( finding ) }\n`
+		)
+		.join( '' );
+
+	writeFileSync( clipsFile, clipList );
 
 	const errors = [];
+
 	for ( const [ index, { file } ] of current.videos.entries() ) {
 		const findings = clipFindings.filter(
 			( finding ) => finding.video === index
 		);
+
 		if ( ! findings.length ) {
 			continue;
 		}
-		const cut = await cutClips(
-			file,
-			runPath( current, 'clips' ),
-			findings.map( ( finding ) => ( {
-				seconds: finding.videoSeconds,
-				slug: slugs.get( finding ),
-			} ) )
-		);
+
+		const clipsFolder = runPath( current, 'clips' );
+
+		const requests = findings.map( ( finding ) => ( {
+			seconds: finding.videoSeconds,
+			slug: slugs.get( finding ),
+		} ) );
+
+		const cut = await cutClips( file, clipsFolder, requests );
+
 		errors.push( ...cut.errors );
+
 		for ( const finding of findings ) {
-			if ( cut.made.has( slugs.get( finding ) ) ) {
-				finding.clip = slugs.get( finding );
+			const slug = slugs.get( finding );
+			const made = cut.made.has( slug );
+
+			if ( made ) {
+				finding.clip = slug;
 			}
 		}
 	}
+
 	return errors;
 }
 
@@ -208,20 +252,25 @@ async function closeProfiles( current ) {
 		state.preparation.controller.abort();
 		await state.preparation.done;
 	}
+
 	// Let an open_chrome in progress finish, so its Chrome is closed too.
 	await state.chromeBusy?.done;
+
 	const notes = [];
-	const google = new Set(
-		Object.entries( current.profiles )
-			.filter( ( [ , profile ] ) => profile.google )
-			.map( ( [ name ] ) => profileSession( current.id, name ) )
-	);
+
+	const googleSessions = Object.entries( current.profiles )
+		.filter( ( [ , profile ] ) => profile.google )
+		.map( ( [ name ] ) => profileSession( current.id, name ) );
+
+	const google = new Set( googleSessions );
+
 	// Only the profiles this run made: another run's can share its prefix.
 	for ( const session of current.sessions ) {
 		try {
-			const { signedOut } = await stopChrome( session, {
-				signOut: google.has( session ),
-			} );
+			const signOut = google.has( session );
+
+			const { signedOut } = await stopChrome( session, { signOut } );
+
 			if ( signedOut === false ) {
 				notes.push(
 					`The ${ session } profile could not be signed out of Google before it was deleted. Sign the test account out of its other sessions in its Google Account settings.`
@@ -231,9 +280,12 @@ async function closeProfiles( current ) {
 			notes.push( `Closing Chrome failed: ${ error.message }` );
 		}
 	}
+
 	current.chrome = null;
 	current.port = null;
+
 	publishChrome( null );
+
 	return notes;
 }
 
@@ -245,47 +297,47 @@ async function closeProfiles( current ) {
  * @param {Object} current The run.
  */
 function writeResult( current ) {
-	writeFileSync(
-		runPath( current, 'result.json' ),
-		JSON.stringify(
-			{
-				// eslint-disable-next-line sitekit/acronym-case -- result.json key read by scripts.
-				runId: current.id,
-				journey: current.name,
-				result: current.result,
-				site: current.site?.url || null,
-				flags: current.flags,
-				flagChanges: current.flagChanges,
-				profiles: Object.fromEntries(
-					Object.entries( current.profiles ).map(
-						( [ name, { account, google } ] ) => [
-							name,
-							{ account, google },
-						]
-					)
-				),
-				videos: current.videos
-					.filter( ( video ) => video.recorded )
-					.map( ( video ) => ( {
-						file: relative( current.dir, video.file ),
-						profile: video.profile,
-					} ) ),
-				startedAt: current.startedAt,
-				finishedAt: current.finishedAt,
-				steps: current.steps,
-				findings: current.findings.map(
-					( { id, label, title, step } ) => ( {
-						id,
-						label,
-						title,
-						step,
-					} )
-				),
-			},
-			null,
-			'\t'
-		) + '\n'
+	const profileEntries = Object.entries( current.profiles ).map(
+		( [ name, { account, google } ] ) => [ name, { account, google } ]
 	);
+
+	const profiles = Object.fromEntries( profileEntries );
+
+	const videos = current.videos
+		.filter( ( video ) => video.recorded )
+		.map( ( video ) => ( {
+			file: relative( current.dir, video.file ),
+			profile: video.profile,
+		} ) );
+
+	const findings = current.findings.map( ( { id, label, title, step } ) => ( {
+		id,
+		label,
+		title,
+		step,
+	} ) );
+
+	const result = {
+		// eslint-disable-next-line sitekit/acronym-case -- result.json key read by scripts.
+		runId: current.id,
+		journey: current.name,
+		agent: current.agent || null,
+		result: current.result,
+		site: current.site?.url || null,
+		flags: current.flags,
+		flagChanges: current.flagChanges,
+		profiles,
+		videos,
+		startedAt: current.startedAt,
+		finishedAt: current.finishedAt,
+		steps: current.steps,
+		findings,
+	};
+
+	const json = JSON.stringify( result, null, '\t' );
+	const resultFile = runPath( current, 'result.json' );
+
+	writeFileSync( resultFile, json + '\n' );
 }
 
 /**
@@ -298,17 +350,19 @@ function writeResult( current ) {
  */
 async function openReport( current ) {
 	const messages = [];
+
 	if ( process.env.SITE_KIT_QA_OPEN_REPORT !== '0' ) {
+		const reportFile = runPath( current, 'report.html' );
+
 		try {
-			await openInBrowser( runPath( current, 'report.html' ) );
+			await openInBrowser( reportFile );
 		} catch ( error ) {
 			messages.push(
-				`Opening the report failed (${
-					error.message
-				}). Open ${ runPath( current, 'report.html' ) } yourself.`
+				`Opening the report failed (${ error.message }). Open ${ reportFile } yourself.`
 			);
 		}
 	}
+
 	return messages;
 }
 
@@ -355,29 +409,41 @@ async function run( input ) {
 		await state.siteCreation.done;
 	}
 
-	notes.push( ...( await closeProfiles( current ) ) );
-
-	notes.push( ...adoptDefaultVideos( current ) );
+	const profileNotes = await closeProfiles( current );
+	const videoNotes = adoptDefaultVideos( current );
 	const videos = await checkVideos( current );
+
 	current.videos.forEach( ( video, index ) => {
 		video.recorded = videos[ index ].recorded;
 	} );
+
 	const hasVideo = videos.some( ( video ) => video.recorded );
+
 	markFindingsAfterVideo( current, videos );
-	notes.push( ...( await cutFindingClips( current, videos ) ) );
+
+	const clipErrors = await cutFindingClips( current, videos );
+
+	notes.push( ...profileNotes, ...videoNotes, ...clipErrors );
 
 	current.finished = true;
-	delete current.finishing;
 	current.result = result;
 	current.summary = summary;
+
 	current.notTested =
 		typeof input.not_tested === 'string' ? input.not_tested.trim() : '';
+
 	current.finishedAt = new Date().toISOString();
 	current.hasVideo = hasVideo;
 	current.notes = notes;
+
+	delete current.finishing;
+
 	save( current );
 
-	writeFileSync( runPath( current, 'report.html' ), renderReport( current ) );
+	const html = renderReport( current );
+	const reportFile = runPath( current, 'report.html' );
+
+	writeFileSync( reportFile, html );
 	writeResult( current );
 
 	const messages = await openReport( current );
@@ -386,7 +452,7 @@ async function run( input ) {
 	return [
 		`Result: ${ result }`,
 		`Findings: ${ counts.length ? counts.join( ', ' ) : 'none' }`,
-		`Report: ${ runPath( current, 'report.html' ) }`,
+		`Report: ${ reportFile }`,
 		...notes,
 		...messages,
 	].join( '\n' );

@@ -1,4 +1,22 @@
 /**
+ * The `screenshot` tool.
+ *
+ * Site Kit by Google, Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
  * External dependencies
  */
 import { writeFileSync } from 'node:fs';
@@ -32,12 +50,16 @@ const DETAIL_SCALE = { normal: 0.5, full: 1 };
  */
 async function run( input ) {
 	const current = requireRun();
+
 	requireNoPreparation();
+
 	if ( ! current.port ) {
 		fail( 'No QA Chrome is open. Call open_chrome first.' );
 	}
+
 	const name = requireText( input.name, 'name' );
 	const detail = input.detail ?? 'normal';
+
 	if ( ! ( detail in DETAIL_SCALE ) ) {
 		fail( 'detail must be normal or full.' );
 	}
@@ -45,24 +67,27 @@ async function run( input ) {
 	// Take it first, so the video time is when the page looked like this.
 	const video = currentVideo( current );
 	const seconds = videoSeconds( current );
+
 	const shot = await screenshotFrontTab( current.port, {
 		fullPage: input.full_page === true,
 		previewScale: DETAIL_SCALE[ detail ],
 	} );
 
 	current.screenshots += 1;
+
 	const number = String( current.screenshots ).padStart( 2, '0' );
-	const path = runPath(
-		current,
-		'screenshots',
-		`${ number }-${ slugify( name ) }.png`
-	);
-	writeFileSync( path, Buffer.from( shot.png, 'base64' ) );
+	const slug = slugify( name );
+	const path = runPath( current, 'screenshots', `${ number }-${ slug }.png` );
+	const png = Buffer.from( shot.png, 'base64' );
+
+	writeFileSync( path, png );
+
 	// Remember when it was taken, so a finding logged later can point to it.
 	current.screenshotTimes[ path ] = {
 		video: video ? video.index : null,
 		seconds,
 	};
+
 	save( current );
 
 	return [

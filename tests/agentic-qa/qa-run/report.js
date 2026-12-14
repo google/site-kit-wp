@@ -2,6 +2,20 @@
  * Builds a run's report.html from the run data the qa-run tools collect. The
  * page is self-contained: inline styles and script, and paths relative to the
  * run folder, so the folder can be zipped or moved.
+ *
+ * Site Kit by Google, Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 
 /**
@@ -11,10 +25,15 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const STYLES = readFileSync(
-	join( dirname( fileURLToPath( import.meta.url ) ), 'report.css' ),
-	'utf8'
-);
+/**
+ * Internal dependencies
+ */
+import { describeAgent } from './lib/agent.js';
+
+const modulePath = fileURLToPath( import.meta.url );
+const moduleDir = dirname( modulePath );
+const stylesPath = join( moduleDir, 'report.css' );
+const STYLES = readFileSync( stylesPath, 'utf8' );
 
 const LABEL_ORDER = [
 	'Blocked',
@@ -79,10 +98,10 @@ function cssClass( text ) {
  * @return {string} The formatted time.
  */
 function minutesSeconds( seconds ) {
-	return `${ Math.floor( seconds / 60 ) }:${ String( seconds % 60 ).padStart(
-		2,
-		'0'
-	) }`;
+	const minutes = Math.floor( seconds / 60 );
+	const paddedSeconds = String( seconds % 60 ).padStart( 2, '0' );
+
+	return `${ minutes }:${ paddedSeconds }`;
 }
 
 /**
@@ -97,7 +116,9 @@ function minutesSeconds( seconds ) {
  */
 function relative( run, path ) {
 	const prefix = `${ run.dir }/`;
-	return path.startsWith( prefix ) ? path.slice( prefix.length ) : path;
+	const isInRunFolder = path.startsWith( prefix );
+
+	return isInRunFolder ? path.slice( prefix.length ) : path;
 }
 
 /**
@@ -115,45 +136,54 @@ function renderFinding( run, finding ) {
 		[ 'Expected', escape( finding.expected ) ],
 		[ 'Actual', escape( finding.actual ) ],
 	];
+
 	const video =
 		finding.video === null || finding.video === undefined
 			? null
 			: run.videos[ finding.video ];
-	if (
+
+	const canPlayFromFinding =
 		video?.recorded &&
 		finding.videoSeconds !== null &&
-		! finding.afterVideo
-	) {
+		! finding.afterVideo;
+
+	if ( canPlayFromFinding ) {
+		const startTime = minutesSeconds( finding.videoSeconds );
+		const videoNumber = finding.video + 1;
+
 		rows.push( [
 			'Video',
-			`<md-filled-tonal-button class="seek" data-video="${
-				finding.video + 1
-			}" data-t="${
-				finding.videoSeconds
-			}"><md-icon slot="icon">play_arrow</md-icon>Play video ${
-				finding.video + 1
-			} from ${ minutesSeconds(
-				finding.videoSeconds
-			) }</md-filled-tonal-button>`,
+			`<md-filled-tonal-button class="seek" data-video="${ videoNumber }" data-t="${ finding.videoSeconds }"><md-icon slot="icon">play_arrow</md-icon>Play video ${ videoNumber } from ${ startTime }</md-filled-tonal-button>`,
 		] );
 	}
 
 	const evidence = [];
+
 	if ( finding.clip ) {
+		const clip = escape( finding.clip );
+
 		evidence.push(
-			`<figure><video src="clips/${ escape(
-				finding.clip
-			) }.webm" controls preload="metadata"></video><figcaption class="md-typescale-body-small">Clip around the finding</figcaption></figure>`
+			`<figure><video src="clips/${ clip }.webm" controls preload="metadata"></video><figcaption class="md-typescale-body-small">Clip around the finding</figcaption></figure>`
 		);
 	}
+
 	if ( finding.screenshot ) {
-		const src = escape( relative( run, finding.screenshot ) );
+		const alt = escape( finding.title );
+		const screenshotPath = relative( run, finding.screenshot );
+		const src = escape( screenshotPath );
+
 		evidence.push(
-			`<figure><a href="${ src }"><img src="${ src }" alt="${ escape(
-				finding.title
-			) }" loading="lazy" /></a><figcaption class="md-typescale-body-small">${ src }</figcaption></figure>`
+			`<figure><a href="${ src }"><img src="${ src }" alt="${ alt }" loading="lazy" /></a><figcaption class="md-typescale-body-small">${ src }</figcaption></figure>`
 		);
 	}
+
+	const details = rows
+		.map( ( [ term, value ] ) => `<dt>${ term }</dt><dd>${ value }</dd>` )
+		.join( '' );
+
+	const evidenceSection = evidence.length
+		? `<div class="evidence">${ evidence.join( '' ) }</div>`
+		: '';
 
 	return `
 		<article class="finding card" id="${ finding.id.toLowerCase() }">
@@ -166,17 +196,8 @@ function renderFinding( run, finding ) {
 		finding.title
 	) }</h3>
 			</header>
-			<dl class="md-typescale-body-medium">${ rows
-				.map(
-					( [ term, value ] ) =>
-						`<dt>${ term }</dt><dd>${ value }</dd>`
-				)
-				.join( '' ) }</dl>
-			${
-				evidence.length
-					? `<div class="evidence">${ evidence.join( '' ) }</div>`
-					: ''
-			}
+			<dl class="md-typescale-body-medium">${ details }</dl>
+			${ evidenceSection }
 		</article>`;
 }
 
@@ -189,11 +210,10 @@ function renderFinding( run, finding ) {
  * @return {string} The report's HTML.
  */
 export function renderReport( run ) {
+	const finished = new Date( run.finishedAt );
 	const started = new Date( run.startedAt );
-	const minutes = Math.max(
-		1,
-		Math.round( ( new Date( run.finishedAt ) - started ) / 60000 )
-	);
+	const elapsedMinutes = Math.round( ( finished - started ) / 60000 );
+	const minutes = Math.max( 1, elapsedMinutes );
 
 	const findings = [ ...run.findings ].sort(
 		( a, b ) =>
@@ -247,35 +267,39 @@ export function renderReport( run ) {
 	const recorded = run.videos
 		.map( ( video, index ) => ( { ...video, number: index + 1 } ) )
 		.filter( ( video ) => video.recorded );
+
 	const videos = recorded.length
 		? `<section><h2 class="md-typescale-title-large">Video${
 				recorded.length > 1 ? 's' : ''
 		  }</h2><div class="videos">${ recorded
-				.map(
-					( video ) =>
-						`<div><h3 class="md-typescale-title-medium">Video ${
-							video.number
-						}: profile ${ escape(
-							video.profile
-						) }</h3><video id="video-${
-							video.number
-						}" src="${ escape(
-							relative( run, video.file )
-						) }" controls preload="metadata"></video></div>`
-				)
+				.map( ( video ) => {
+					const videoPath = relative( run, video.file );
+
+					return `<div><h3 class="md-typescale-title-medium">Video ${
+						video.number
+					}: profile ${ escape(
+						video.profile
+					) }</h3><video id="video-${ video.number }" src="${ escape(
+						videoPath
+					) }" controls preload="metadata"></video></div>`;
+				} )
 				.join( '' ) }</div></section>`
 		: '';
+
 	const videoLinks = recorded
-		.map(
-			( video ) =>
-				`<md-list-item type="link" href="${ escape(
-					relative( run, video.file )
-				) }"><md-icon slot="start">movie</md-icon>Video ${
-					video.number
-				} (${ escape( video.profile ) })</md-list-item>`
-		)
+		.map( ( video ) => {
+			const videoPath = relative( run, video.file );
+
+			return `<md-list-item type="link" href="${ escape(
+				videoPath
+			) }"><md-icon slot="start">movie</md-icon>Video ${
+				video.number
+			} (${ escape( video.profile ) })</md-list-item>`;
+		} )
 		.join( '' );
+
 	const profileNames = Object.keys( run.profiles );
+
 	const profiles = profileNames.length
 		? profileNames
 				.map(
@@ -288,20 +312,24 @@ export function renderReport( run ) {
 				)
 				.join( '<br />' )
 		: 'None';
+
 	const flags = run.flagChanges.length
 		? run.flagChanges
-				.map(
-					( change ) =>
-						`${ escape(
-							new Date( change.at ).toLocaleTimeString()
-						) }: ${
-							change.flags.length
-								? escape( change.flags.join( ', ' ) )
-								: 'none'
-						}`
-				)
+				.map( ( change ) => {
+					const changedAt = new Date(
+						change.at
+					).toLocaleTimeString();
+					const flagNames = change.flags.join( ', ' );
+
+					return `${ escape( changedAt ) }: ${
+						change.flags.length ? escape( flagNames ) : 'none'
+					}`;
+				} )
 				.join( '<br />' )
 		: 'None';
+
+	const agent = describeAgent( run.agent );
+	const startedAt = started.toLocaleString();
 
 	return `<!doctype html>
 <html lang="en">
@@ -336,10 +364,11 @@ ${ STYLES }
 				<md-elevation></md-elevation>
 				<table class="meta md-typescale-body-medium">
 					<tr><th>Run</th><td>${ escape( run.id ) }</td></tr>
+					<tr><th>Agent</th><td>${ escape( agent ) }</td></tr>
 					<tr><th>Site</th><td>${ site }</td></tr>
 					<tr><th>Feature flags</th><td>${ flags }</td></tr>
 					<tr><th>Profiles</th><td>${ profiles }</td></tr>
-					<tr><th>Started</th><td>${ escape( started.toLocaleString() ) }</td></tr>
+					<tr><th>Started</th><td>${ escape( startedAt ) }</td></tr>
 					<tr><th>Duration</th><td>${ minutes } minute${
 		minutes === 1 ? '' : 's'
 	}</td></tr>

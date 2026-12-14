@@ -6,6 +6,20 @@
  * Helpers take the run they act on, rather than reading the current one, so a
  * tool that waits (create_site) keeps writing to its own run even if another
  * run has started since.
+ *
+ * Site Kit by Google, Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 
 /**
@@ -17,6 +31,7 @@ import { join } from 'node:path';
 /**
  * Internal dependencies
  */
+import { describeAgent } from '../lib/agent.js';
 import { WORKSPACE, fail } from '../lib/config.js';
 
 export { fail, WORKSPACE };
@@ -42,6 +57,7 @@ export const RUN_RESULTS = [
  * creation in progress, if any: { run, controller, done }.
  */
 export const state = {
+	client: null,
 	run: null,
 	siteCreation: null,
 	preparation: null,
@@ -57,15 +73,19 @@ export const state = {
  */
 export function requireRun() {
 	const { run } = state;
+
 	if ( ! run ) {
 		fail( 'No run has started. Call start_run first.' );
 	}
+
 	if ( run.finished ) {
 		fail( `Run ${ run.id } has finished. Call start_run for a new run.` );
 	}
+
 	if ( run.finishing ) {
 		fail( `Run ${ run.id } is finishing. Wait for finish_run to return.` );
 	}
+
 	return run;
 }
 
@@ -92,9 +112,12 @@ export function runPath( run, ...parts ) {
  * @return {string} The trimmed text.
  */
 export function requireText( value, field ) {
-	if ( typeof value !== 'string' || ! value.trim() ) {
+	const isMissing = typeof value !== 'string' || ! value.trim();
+
+	if ( isMissing ) {
 		fail( `${ field } is required.` );
 	}
+
 	return value.trim();
 }
 
@@ -109,9 +132,14 @@ export function requireText( value, field ) {
  * @return {*} The value.
  */
 export function requireOneOf( value, allowed, field ) {
-	if ( ! allowed.includes( value ) ) {
-		fail( `${ field } must be one of: ${ allowed.join( ', ' ) }.` );
+	const isAllowed = allowed.includes( value );
+
+	if ( ! isAllowed ) {
+		const allowedList = allowed.join( ', ' );
+
+		fail( `${ field } must be one of: ${ allowedList }.` );
 	}
+
 	return value;
 }
 
@@ -135,13 +163,17 @@ export function timestamp( date ) {
 	function pad( number ) {
 		return String( number ).padStart( 2, '0' );
 	}
+
+	const day = date.getDate();
+	const hours = date.getHours();
+	const minutes = date.getMinutes();
+	const month = date.getMonth() + 1;
+	const seconds = date.getSeconds();
+	const year = date.getFullYear();
+
 	return (
-		`${ date.getFullYear() }${ pad( date.getMonth() + 1 ) }${ pad(
-			date.getDate()
-		) }-` +
-		`${ pad( date.getHours() ) }${ pad( date.getMinutes() ) }${ pad(
-			date.getSeconds()
-		) }`
+		`${ year }${ pad( month ) }${ pad( day ) }-` +
+		`${ pad( hours ) }${ pad( minutes ) }${ pad( seconds ) }`
 	);
 }
 
@@ -177,6 +209,7 @@ export function slugify( value, maxLength = 40 ) {
 export function currentVideo( run ) {
 	const index = run.videos.length - 1;
 	const video = run.videos[ index ];
+
 	return video && video.profile === run.chrome ? { index, video } : null;
 }
 
@@ -191,12 +224,15 @@ export function currentVideo( run ) {
  */
 export function videoSeconds( run ) {
 	const current = currentVideo( run );
-	return current
-		? Math.max(
-				0,
-				Math.round( ( Date.now() - current.video.startedAt ) / 1000 )
-		  )
-		: null;
+
+	if ( ! current ) {
+		return null;
+	}
+
+	const elapsed = Date.now() - current.video.startedAt;
+	const seconds = Math.round( elapsed / 1000 );
+
+	return Math.max( 0, seconds );
 }
 
 /**
@@ -207,11 +243,15 @@ export function videoSeconds( run ) {
  * @param {Object} run The run.
  */
 export function save( run ) {
-	writeFileSync(
-		runPath( run, 'run.json' ),
-		JSON.stringify( run, null, '\t' ) + '\n'
-	);
-	writeFileSync( runPath( run, 'log.md' ), renderLog( run ) );
+	const runData = JSON.stringify( run, null, '\t' ) + '\n';
+	const runDataPath = runPath( run, 'run.json' );
+
+	writeFileSync( runDataPath, runData );
+
+	const log = renderLog( run );
+	const logPath = runPath( run, 'log.md' );
+
+	writeFileSync( logPath, log );
 }
 
 /**
@@ -227,6 +267,7 @@ function renderLog( run ) {
 		`# Run ${ run.id }`,
 		'',
 		`-   **Journey:** ${ run.name }`,
+		`-   **Agent:** ${ describeAgent( run.agent ) }`,
 		`-   **Site:** ${ run.site?.url || 'not created yet' }`,
 		`-   **Feature flags:** ${
 			run.flags.length ? run.flags.join( ', ' ) : 'none'
@@ -240,6 +281,7 @@ function renderLog( run ) {
 	];
 
 	lines.push( '## Log', '' );
+
 	for ( const entry of run.entries ) {
 		if ( entry.type === 'step' ) {
 			lines.push(
@@ -251,6 +293,7 @@ function renderLog( run ) {
 			const finding = run.findings.find(
 				( item ) => item.id === entry.id
 			);
+
 			lines.push(
 				'',
 				`### ${ finding.id }: ${ finding.title }`,
