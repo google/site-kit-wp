@@ -380,6 +380,7 @@ CreatingDimensions.parameters = {
 };
 CreatingDimensions.args = {
 	setupRegistry: ( registry: WPDataRegistry ) => {
+		connectPublication( registry, COMPLETE_PUBLICATION );
 		providePropertyDimensions( registry, [] );
 
 		// Holds the creation open, so the progress bar stays.
@@ -412,6 +413,7 @@ InsufficientPermissionsError.parameters = {
 };
 InsufficientPermissionsError.args = {
 	setupRegistry: ( registry: WPDataRegistry ) => {
+		connectPublication( registry, COMPLETE_PUBLICATION );
 		providePropertyDimensions( registry, [] );
 		fetchMock.post(
 			createCustomDimensionEndpoint,
