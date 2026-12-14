@@ -53,7 +53,6 @@ import {
 	BreakdownScope,
 	GoalType,
 } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
-import { useShouldShowConversionTrackingDisabledNotice } from '@/js/modules/analytics-4/components/site-goals/hooks/useShouldShowConversionTrackingDisabledNotice';
 import BreakdownErrorNotice from '@/js/modules/analytics-4/components/site-goals/notifications/BreakdownErrorNotice';
 import BreakdownNotice from '@/js/modules/analytics-4/components/site-goals/notifications/BreakdownNotice';
 import BreakdownSuccessNotice from '@/js/modules/analytics-4/components/site-goals/notifications/BreakdownSuccessNotice';
@@ -61,17 +60,12 @@ import { SITE_GOALS_INTRO_MODAL_BANNER } from '@/js/modules/analytics-4/componen
 import { useBreakdownNoticeTooltip } from '@/js/modules/analytics-4/components/site-goals/notifications/useBreakdownNoticeTooltip';
 import { useSiteGoalsBreakdownNoticeCopy } from '@/js/modules/analytics-4/components/site-goals/notifications/useSiteGoalsBreakdownNoticeCopy';
 import { useSiteGoalsBreakdownResultCopy } from '@/js/modules/analytics-4/components/site-goals/notifications/useSiteGoalsBreakdownResultCopy';
-import { isSiteGoalsBreakdownEnabled } from '@/js/modules/analytics-4/components/site-goals/utils/breakdownEnabled';
 import {
 	ALL_CUSTOM_DIMENSIONS,
 	FORM_CUSTOM_DIMENSIONS_CREATE,
 	MODULES_ANALYTICS_4,
 } from '@/js/modules/analytics-4/datastore/constants';
 import { useBreakdownEnableHandler } from '@/js/modules/analytics-4/hooks/useBreakdownEnableHandler';
-import {
-	ConversionTrackingSetting,
-	useConversionTrackingSetting,
-} from '@/js/modules/analytics-4/hooks/useConversionTrackingSetting';
 import { DAY_IN_SECONDS, trackEvent, trackEventOnce } from '@/js/util';
 import { isInsufficientPermissionsError } from '@/js/util/errors';
 import withIntersectionObserver from '@/js/util/withIntersectionObserver';
@@ -110,14 +104,15 @@ function deriveBreakdownScope( goalTypes: GoalType[] ): BreakdownScope {
 interface BreakdownDimensionStateArgs {
 	goalTypes: GoalType[];
 	presenceByGoalType: Record< GoalType, boolean | undefined >;
-	conversionTracking: ConversionTrackingSetting;
+	enabledByGoalType: Record< GoalType, boolean | undefined >;
 }
 
 interface BreakdownDimensionState {
 	/**
-	 * Whether the breakdown is enabled: its dimensions exist and plugin
-	 * conversion tracking is on. The widgets show the tabs on the dimensions
-	 * alone, so they keep them when conversion tracking is switched off later.
+	 * Whether the breakdown is enabled for every goal type: its dimensions exist
+	 * and plugin conversion tracking is on. The widgets show the tabs on the
+	 * dimensions alone, so they keep them when conversion tracking is switched
+	 * off later.
 	 */
 	hasBreakdownDimensions: boolean | undefined;
 	/**
@@ -131,20 +126,19 @@ interface BreakdownDimensionState {
 function getBreakdownDimensionState(
 	args: BreakdownDimensionStateArgs
 ): BreakdownDimensionState {
-	const { goalTypes, presenceByGoalType, conversionTracking } = args;
+	const { goalTypes, presenceByGoalType, enabledByGoalType } = args;
 
-	const dimensionsResolving = goalTypes.some(
-		( goalType ) => presenceByGoalType[ goalType ] === undefined
-	);
 	const missingGoalTypes = goalTypes.filter(
 		( goalType ) => presenceByGoalType[ goalType ] === false
 	);
+	const isEnabledResolving = goalTypes.some(
+		( goalType ) => enabledByGoalType[ goalType ] === undefined
+	);
 
 	return {
-		hasBreakdownDimensions: isSiteGoalsBreakdownEnabled(
-			dimensionsResolving ? undefined : missingGoalTypes.length === 0,
-			conversionTracking
-		),
+		hasBreakdownDimensions: isEnabledResolving
+			? undefined
+			: goalTypes.every( ( goalType ) => enabledByGoalType[ goalType ] ),
 		// Derived from what is still missing; once nothing is missing it falls
 		// back to the full set (then only used for the handler, never rendered).
 		missingScope: deriveBreakdownScope(
@@ -466,7 +460,20 @@ const BreakdownNoticeArea: FC< BreakdownNoticeAreaProps > = ( {
 		[]
 	);
 
-	const conversionTracking = useConversionTrackingSetting();
+	const isEcommerceBreakdownEnabled = useSelect(
+		( select: Select ) =>
+			select( MODULES_ANALYTICS_4 ).isSiteGoalsBreakdownEnabled(
+				GOAL_TYPES.ECOMMERCE
+			),
+		[]
+	);
+	const isLeadBreakdownEnabled = useSelect(
+		( select: Select ) =>
+			select( MODULES_ANALYTICS_4 ).isSiteGoalsBreakdownEnabled(
+				GOAL_TYPES.LEAD
+			),
+		[]
+	);
 
 	const { hasBreakdownDimensions, missingScope } = getBreakdownDimensionState(
 		{
@@ -475,7 +482,10 @@ const BreakdownNoticeArea: FC< BreakdownNoticeAreaProps > = ( {
 				[ GOAL_TYPES.ECOMMERCE ]: hasEcommerceDimension,
 				[ GOAL_TYPES.LEAD ]: hasLeadDimension,
 			},
-			conversionTracking,
+			enabledByGoalType: {
+				[ GOAL_TYPES.ECOMMERCE ]: isEcommerceBreakdownEnabled,
+				[ GOAL_TYPES.LEAD ]: isLeadBreakdownEnabled,
+			},
 		}
 	);
 
@@ -658,8 +668,13 @@ const BreakdownNoticeArea: FC< BreakdownNoticeAreaProps > = ( {
 	// Suppresses "New" once an enable was attempted this session (any scope set).
 	const attempted = Boolean( breakdownScope );
 
-	const shouldShowConversionTrackingDisabledNotice =
-		useShouldShowConversionTrackingDisabledNotice();
+	const shouldShowConversionTrackingDisabledNotice = useSelect(
+		( select: Select ) =>
+			select(
+				MODULES_ANALYTICS_4
+			).shouldShowSiteGoalsConversionTrackingDisabledNotice(),
+		[]
+	) as boolean | undefined;
 
 	const noticeState = computeNoticeState( {
 		isViewOnly,
