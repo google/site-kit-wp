@@ -381,10 +381,7 @@ const OnlineStorePerformanceWidget = forwardRef<
 		// The widget's header and tabs area is always in exactly one of four
 		// states. `viewAction` resolves which one, so the widget sends a single
 		// `view_widget*` event per view.
-		const viewAction = useSiteGoalsWidgetViewAction( {
-			breakdownDimension,
-			hasBreakdownTabs,
-		} );
+		const viewAction = useSiteGoalsWidgetViewAction( GOAL_TYPES.ECOMMERCE );
 		// `hasBeenInView` comes from the `withIntersectionObserver` wrapper
 		// around this widget's export. `viewAction` depends on several async
 		// selectors, so the view event waits until `viewAction` resolves.

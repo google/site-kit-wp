@@ -19,8 +19,15 @@
 /**
  * Internal dependencies
  */
-import { Select, useSelect } from 'googlesitekit-data';
-import { useIsSiteGoalsBreakdownEnabled } from '@/js/modules/analytics-4/components/site-goals/hooks/useIsSiteGoalsBreakdownEnabled';
+import { Select, useInViewSelect, useSelect } from 'googlesitekit-data';
+import {
+	SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE,
+	SITE_GOALS_BREAKDOWN_STATES,
+} from '@/js/modules/analytics-4/components/site-goals/constants';
+import {
+	GoalType,
+	SiteGoalsBreakdownState,
+} from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 
 export type SiteGoalsWidgetViewAction =
@@ -28,11 +35,6 @@ export type SiteGoalsWidgetViewAction =
 	| 'view_widget_gathering_data'
 	| 'view_widget_partial_data'
 	| 'view_widget_breakdown';
-
-interface UseSiteGoalsWidgetViewActionOptions {
-	breakdownDimension: string;
-	hasBreakdownTabs: boolean;
-}
 
 /**
  * Resolves the Site Goals widget's current breakdown display state to a
@@ -48,38 +50,32 @@ interface UseSiteGoalsWidgetViewActionOptions {
  * @since 1.183.0
  * @since 1.190.0 Treated a breakdown without plugin conversion tracking as not enabled.
  * @since 1.192.0 Reported the tabbed breakdown while plugin conversion tracking is off and the tabs stay.
+ * @since n.e.x.t Took the goal type, and picked the view action from its breakdown state.
  *
- * @param {Object}  options                    Hook options.
- * @param {string}  options.breakdownDimension The breakdown custom dimension slug for this goal type.
- * @param {boolean} options.hasBreakdownTabs   Whether the widget is currently showing breakdown tabs.
- * @return {(SiteGoalsWidgetViewAction|undefined)} The resolved view action, or `undefined` while resolving.
+ * @param {GoalType} goalType The goal type of the widget.
+ * @return {(SiteGoalsWidgetViewAction|undefined)} The resolved view action, or `undefined` while resolving and while the widget shows the removal notice.
  */
-export function useSiteGoalsWidgetViewAction( {
-	breakdownDimension,
-	hasBreakdownTabs,
-}: UseSiteGoalsWidgetViewActionOptions ):
-	| SiteGoalsWidgetViewAction
-	| undefined {
-	const hasBreakdownDimension = useSelect(
-		( select: Select ) =>
-			select( MODULES_ANALYTICS_4 ).hasCustomDimensions(
-				breakdownDimension
-			),
-		[ breakdownDimension ]
-	);
-	const isBreakdownEnabled = useIsSiteGoalsBreakdownEnabled(
-		hasBreakdownDimension
-	);
+export function useSiteGoalsWidgetViewAction(
+	goalType: GoalType
+): SiteGoalsWidgetViewAction | undefined {
+	const breakdownDimension =
+		SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE[ goalType ];
 
-	const isGatheringData = useSelect(
+	// The view event is only sent once the widget is in view, so the state
+	// waits for it, rather than request the widget's event report earlier.
+	const breakdownState = useInViewSelect(
 		( select: Select ) =>
-			isBreakdownEnabled
-				? select(
-						MODULES_ANALYTICS_4
-				  ).areCustomDimensionsGatheringData( [ breakdownDimension ] )
-				: undefined,
-		[ isBreakdownEnabled, breakdownDimension ]
-	);
+			select( MODULES_ANALYTICS_4 ).getSiteGoalsBreakdownState(
+				goalType
+			),
+		[ goalType ]
+	) as SiteGoalsBreakdownState | undefined;
+
+	// A widget keeps its tabs when plugin conversion tracking is switched off
+	// later, so a paused breakdown reports the tabbed view too.
+	const hasBreakdownTabs =
+		breakdownState === SITE_GOALS_BREAKDOWN_STATES.ACTIVE ||
+		breakdownState === SITE_GOALS_BREAKDOWN_STATES.PAUSED;
 
 	const isPartialData = useSelect(
 		( select: Select ) =>
@@ -91,34 +87,26 @@ export function useSiteGoalsWidgetViewAction( {
 		[ hasBreakdownTabs, breakdownDimension ]
 	);
 
-	if ( isBreakdownEnabled === undefined ) {
-		return undefined;
-	}
+	switch ( breakdownState ) {
+		case SITE_GOALS_BREAKDOWN_STATES.NOT_ENABLED:
+		case SITE_GOALS_BREAKDOWN_STATES.NO_VALUES:
+			return 'view_widget';
 
-	// Without tabs the widget shows the aggregated default, whether or not
-	// plugin conversion tracking is on. A widget keeps its tabs when tracking is
-	// switched off later, so it reports the tabbed view below.
-	if ( ! isBreakdownEnabled && ! hasBreakdownTabs ) {
-		return 'view_widget';
-	}
+		case SITE_GOALS_BREAKDOWN_STATES.GATHERING_DATA:
+			return 'view_widget_gathering_data';
 
-	if ( isBreakdownEnabled && isGatheringData === undefined ) {
-		return undefined;
-	}
+		case SITE_GOALS_BREAKDOWN_STATES.ACTIVE:
+		case SITE_GOALS_BREAKDOWN_STATES.PAUSED:
+			if ( isPartialData === undefined ) {
+				return undefined;
+			}
 
-	if ( isGatheringData ) {
-		return 'view_widget_gathering_data';
-	}
+			return isPartialData
+				? 'view_widget_partial_data'
+				: 'view_widget_breakdown';
 
-	// Dimension exists and isn't gathering, but no breakdown values have been
-	// discovered yet, so no tabs render — falls back to the aggregated state.
-	if ( ! hasBreakdownTabs ) {
-		return 'view_widget';
+		// A widget that shows the removal notice sends no view event.
+		default:
+			return undefined;
 	}
-
-	if ( isPartialData === undefined ) {
-		return undefined;
-	}
-
-	return isPartialData ? 'view_widget_partial_data' : 'view_widget_breakdown';
 }
