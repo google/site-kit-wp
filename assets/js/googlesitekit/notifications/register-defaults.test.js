@@ -805,6 +805,8 @@ describe( 'DEFAULT_NOTIFICATIONS checkRequirements', () => {
 			provideModules( registry );
 			provideUserAuthentication( registry );
 			provideUserCapabilities( registry );
+			provideGatheringData( MODULES_ANALYTICS_4, false );
+			provideGatheringData( MODULES_SEARCH_CONSOLE, false );
 		} );
 
 		it( 'should be active when the data gathering complete modal is active', async () => {
@@ -817,7 +819,40 @@ describe( 'DEFAULT_NOTIFICATIONS checkRequirements', () => {
 			expect( await checkRequirements( registry ) ).toBe( true );
 		} );
 
-		it( 'should be active directly after the initial setup', async () => {
+		it.each( [
+			[
+				'Search Console is still gathering data and Analytics is not connected',
+				false,
+				MODULES_SEARCH_CONSOLE,
+			],
+			[
+				'Analytics is connected and still gathering data',
+				true,
+				MODULES_ANALYTICS_4,
+			],
+		] )(
+			'should not be active for the data gathering complete modal while %s',
+			async ( _, isAnalyticsConnected, datastoreSlug ) => {
+				provideModules( registry, [
+					{
+						slug: MODULE_SLUG_ANALYTICS_4,
+						active: isAnalyticsConnected,
+						connected: isAnalyticsConnected,
+					},
+				] );
+				provideGatheringData( datastoreSlug, true );
+				registry
+					.dispatch( CORE_USER )
+					.receiveGetDismissedItems( [
+						WELCOME_GATHERING_DATA_DISMISSED_ITEM_SLUG,
+					] );
+
+				expect( await checkRequirements( registry ) ).toBe( false );
+			}
+		);
+
+		it( 'should be active directly after the initial setup while data is still gathering', async () => {
+			provideGatheringData( MODULES_SEARCH_CONSOLE, true );
 			registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 
 			global.location.href =

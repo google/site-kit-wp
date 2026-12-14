@@ -167,6 +167,34 @@ function requireInitialSetupSuccess() {
 }
 
 /**
+ * Requires data gathering to have finished for the module the Welcome modal
+ * reports on.
+ *
+ * This follows how `WelcomeModal` picks its variant: it checks Analytics when
+ * Analytics is connected, and Search Console otherwise.
+ *
+ * @since n.e.x.t
+ *
+ * @return {function(Object): Promise<boolean>} Whether data gathering has finished or not.
+ */
+function requireWelcomeModalDataGathered() {
+	return async ( registry ) => {
+		const isAnalyticsConnected = await requireModuleConnected(
+			MODULE_SLUG_ANALYTICS_4
+		)( registry );
+
+		return asyncRequire(
+			false,
+			requireModuleGatheringData(
+				isAnalyticsConnected
+					? MODULES_ANALYTICS_4
+					: MODULES_SEARCH_CONSOLE
+			)
+		)( registry );
+	};
+}
+
+/**
  * Requires the given module's data to be viewable in the current view context.
  *
  * Outside view-only contexts there is nothing to check, since the module's own
@@ -814,8 +842,15 @@ export const DEFAULT_NOTIFICATIONS = {
 		],
 		checkRequirements: asyncRequireAll(
 			requireAccessToFeatureTour(),
-			asyncRequireAny( requireDataGatheringCompleteModalActive(), () =>
-				isInitialWelcomeModalActive()
+			asyncRequireAny(
+				// The "data gathering complete" variant is only queued once
+				// there is data, so it does not hold back the setup modals
+				// queued after it while it has nothing to show.
+				asyncRequireAll(
+					requireDataGatheringCompleteModalActive(),
+					requireWelcomeModalDataGathered()
+				),
+				() => isInitialWelcomeModalActive()
 			)
 		),
 	},
