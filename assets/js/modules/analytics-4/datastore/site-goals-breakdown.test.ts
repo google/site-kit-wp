@@ -501,6 +501,25 @@ describe( 'modules/analytics-4 site goals breakdown', () => {
 				);
 			} );
 
+			it( "should return no values once the lookup of the property's dimensions finishes without a list", async () => {
+				// A signed-out user can't sync the dimensions, so they stay unset.
+				provideUserAuthentication( registry, { authenticated: false } );
+				registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSettings( {
+					availableCustomDimensions: null,
+				} );
+
+				registry
+					.select( MODULES_ANALYTICS_4 )
+					.getSiteGoalsBreakdownTabValues( GOAL_TYPES.LEAD );
+				await resolved().getAvailableCustomDimensions();
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getSiteGoalsBreakdownTabValues( GOAL_TYPES.LEAD )
+				).toEqual( [] );
+			} );
+
 			it( 'should return undefined while the values report loads', () => {
 				provideBreakdownState();
 				startLoadingBreakdownValues( GOAL_TYPES.LEAD );

@@ -778,7 +778,7 @@ const baseSelectors = {
 	 *
 	 * @param {Object}   state    Data store's state.
 	 * @param {GoalType} goalType The goal type whose tab values to get.
-	 * @return {(Array<string>|undefined)} The tab values, an empty array when the dimension is missing or the values report fails, or `undefined` while loading.
+	 * @return {(Array<string>|undefined)} The tab values, an empty array when the dimension is missing, the property's dimensions are never synced, or the values report fails, or `undefined` while loading.
 	 */
 	getSiteGoalsBreakdownTabValues: createRegistrySelector(
 		( select: Select ) =>
@@ -793,8 +793,16 @@ const baseSelectors = {
 						customDimension
 					);
 
+				// The property's list of custom dimensions stays unset when it was
+				// never synced and the current user can't sync it. Once its lookup
+				// has finished, an unset list means no tabs, like a property
+				// without the dimension.
 				if ( hasBreakdownDimension === undefined ) {
-					return undefined;
+					return select( MODULES_ANALYTICS_4 ).hasFinishedResolution(
+						'getAvailableCustomDimensions'
+					)
+						? []
+						: undefined;
 				}
 
 				if ( ! hasBreakdownDimension ) {
