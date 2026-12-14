@@ -22,15 +22,10 @@
 import fetchMock from 'fetch-mock-jest';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
-import { GetPDFDataParams } from '@/js/googlesitekit/widgets/types';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import { getFullURL } from '@/js/util';
 import {
@@ -40,8 +35,6 @@ import {
 	waitForDefaultTimeouts,
 } from '@tests/js/utils';
 import getPDFData from './getPDFData';
-
-type Registry = WPDataRegistry & GetPDFDataParams[ 'registry' ];
 
 /**
  * Matches the GA4 report REST endpoint.
@@ -171,7 +164,7 @@ describe( 'ModulePopularPagesWidgetGA4 getPDFData', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 		provideSiteInfo( registry );
 		provideUserInfo( registry );
 		// Receive the Analytics property so each page link builds without
