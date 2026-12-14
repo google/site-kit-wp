@@ -30,6 +30,8 @@ import { NOTIFICATION_GROUPS } from '@/js/googlesitekit/notifications/constants'
 import { CORE_NOTIFICATIONS } from '@/js/googlesitekit/notifications/datastore/constants';
 import { createTestRegistry } from '@tests/js/utils';
 import {
+	isSetupHeaderNotificationFirst,
+	requireNoSetupHeaderNotification,
 	requireSetupCTAsNotHidden,
 	shouldHideSetupCTAs,
 } from './setup-cta-visibility';
@@ -79,8 +81,63 @@ describe( 'shouldHideSetupCTAs', () => {
 		expect( callHelper() ).toBe( true );
 	} );
 
-	it( 'returns true when connect-more-services-notification is first in the header queue', () => {
-		receiveFirstHeaderNotification( 'connect-more-services-notification' );
+	it( 'returns true when an incomplete setup reminder is first in the header queue', () => {
+		receiveFirstHeaderNotification(
+			getFeatureIncompleteSetupReminderKey( 'newsletter-signup' )
+		);
+
+		expect( callHelper() ).toBe( true );
+	} );
+
+	it( 'returns false when another notification is first in the header queue', () => {
+		receiveFirstHeaderNotification( 'some-other-notification' );
+
+		expect( callHelper() ).toBe( false );
+	} );
+
+	it( 'returns true while a setup modal is queued', () => {
+		registry
+			.dispatch( CORE_NOTIFICATIONS )
+			.receiveQueuedNotifications(
+				[ { id: 'feature_discovery_callout_notification' } ],
+				NOTIFICATION_GROUPS.SETUP_MODALS
+			);
+
+		expect( callHelper() ).toBe( true );
+	} );
+} );
+
+describe( 'isSetupHeaderNotificationFirst', () => {
+	let registry: ReturnType< typeof createTestRegistry >;
+
+	function callHelper() {
+		return isSetupHeaderNotificationFirst(
+			registry.select as Select,
+			VIEW_CONTEXT_MAIN_DASHBOARD
+		);
+	}
+
+	function receiveFirstHeaderNotification( id: string ) {
+		registry
+			.dispatch( CORE_NOTIFICATIONS )
+			.receiveQueuedNotifications(
+				[ { id } ],
+				NOTIFICATION_GROUPS.DEFAULT
+			);
+	}
+
+	beforeEach( () => {
+		registry = createTestRegistry();
+		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
+		registry.dispatch( CORE_USER ).receiveGetDismissedPrompts( {} );
+	} );
+
+	it( 'returns false when the header queue is empty', () => {
+		expect( callHelper() ).toBe( false );
+	} );
+
+	it( 'returns true when activate-analytics-notification is first in the header queue', () => {
+		receiveFirstHeaderNotification( 'activate-analytics-notification' );
 
 		expect( callHelper() ).toBe( true );
 	} );
@@ -95,6 +152,16 @@ describe( 'shouldHideSetupCTAs', () => {
 
 	it( 'returns false when another notification is first in the header queue', () => {
 		receiveFirstHeaderNotification( 'some-other-notification' );
+
+		expect( callHelper() ).toBe( false );
+	} );
+
+	it( 'ignores the initial setup notification timeout', () => {
+		registry
+			.dispatch( CORE_USER )
+			.receiveGetDismissedItems( [
+				INITIAL_SETUP_NOTIFICATION_TIMEOUT_SLUG,
+			] );
 
 		expect( callHelper() ).toBe( false );
 	} );
@@ -181,5 +248,81 @@ describe( 'requireSetupCTAsNotHidden', () => {
 		).toBe( false );
 
 		await expect( callRequirement() ).resolves.toBe( false );
+	} );
+
+	it( 'resolves false while a setup modal is queued', async () => {
+		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
+		registry.dispatch( CORE_USER ).receiveGetDismissedPrompts( {} );
+		registry
+			.dispatch( CORE_NOTIFICATIONS )
+			.receiveQueuedNotifications( [], NOTIFICATION_GROUPS.DEFAULT );
+		registry
+			.dispatch( CORE_NOTIFICATIONS )
+			.receiveQueuedNotifications(
+				[ { id: 'feature_discovery_callout_notification' } ],
+				NOTIFICATION_GROUPS.SETUP_MODALS
+			);
+		registry
+			.dispatch( CORE_NOTIFICATIONS )
+			.finishResolution( 'getQueuedNotifications', [
+				VIEW_CONTEXT_MAIN_DASHBOARD,
+				NOTIFICATION_GROUPS.SETUP_MODALS,
+			] );
+
+		await expect( callRequirement() ).resolves.toBe( false );
+	} );
+} );
+
+describe( 'requireNoSetupHeaderNotification', () => {
+	let registry: ReturnType< typeof createTestRegistry >;
+
+	function callRequirement() {
+		return requireNoSetupHeaderNotification()(
+			registry as never,
+			VIEW_CONTEXT_MAIN_DASHBOARD
+		);
+	}
+
+	function receiveHeaderQueue( ids: string[] ) {
+		registry.dispatch( CORE_NOTIFICATIONS ).receiveQueuedNotifications(
+			ids.map( ( id ) => ( { id } ) ),
+			NOTIFICATION_GROUPS.DEFAULT
+		);
+		registry
+			.dispatch( CORE_NOTIFICATIONS )
+			.finishResolution( 'getQueuedNotifications', [
+				VIEW_CONTEXT_MAIN_DASHBOARD,
+				NOTIFICATION_GROUPS.DEFAULT,
+			] );
+	}
+
+	beforeEach( () => {
+		registry = createTestRegistry();
+	} );
+
+	it( 'resolves true when the header queue is empty', async () => {
+		receiveHeaderQueue( [] );
+
+		await expect( callRequirement() ).resolves.toBe( true );
+	} );
+
+	it( 'resolves false when activate-analytics-notification is first in the header queue', async () => {
+		receiveHeaderQueue( [ 'activate-analytics-notification' ] );
+
+		await expect( callRequirement() ).resolves.toBe( false );
+	} );
+
+	it( 'resolves false when an incomplete setup reminder is first in the header queue', async () => {
+		receiveHeaderQueue( [
+			getFeatureIncompleteSetupReminderKey( 'newsletter-signup' ),
+		] );
+
+		await expect( callRequirement() ).resolves.toBe( false );
+	} );
+
+	it( 'resolves true when another notification is first in the header queue', async () => {
+		receiveHeaderQueue( [ 'some-other-notification' ] );
+
+		await expect( callRequirement() ).resolves.toBe( true );
 	} );
 } );
