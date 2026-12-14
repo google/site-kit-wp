@@ -88,14 +88,14 @@ export function useSiteGoalsBreakdown(
 		[ goalType ]
 	) as string[] | undefined;
 
-	const hasBreakdownValues = !! breakdownValues?.length;
+	const hasBreakdownTabs = !! breakdownValues?.length;
 
 	// Without tab values there is no "Other sources" tab, so its reports wait
 	// for them, and for the dimension they are scoped by.
 	const hasOtherSources =
 		( useInViewSelect(
 			( select: Select ) =>
-				hasBreakdownValues
+				hasBreakdownTabs
 					? select( MODULES_ANALYTICS_4 ).hasUnattributedEvents(
 							breakdownDimension,
 							detectionEventNames,
@@ -106,7 +106,7 @@ export function useSiteGoalsBreakdown(
 				breakdownDimension,
 				detectionEventNames,
 				breakdownValues,
-				hasBreakdownValues,
+				hasBreakdownTabs,
 			]
 		) as boolean | undefined ) ?? false;
 
@@ -132,7 +132,6 @@ export function useSiteGoalsBreakdown(
 	const otherSourcesCount = otherSourceCounts?.currentCount ?? 0;
 	const otherSourcesPreviousCount = otherSourceCounts?.previousCount ?? 0;
 
-	const hasBreakdownTabs = hasBreakdownValues;
 	const [ selectedTab, setSelectedTab ] = useState< string | null >( null );
 
 	const activeTabID = selectedTab ?? breakdownValues?.[ 0 ] ?? '';
