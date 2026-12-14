@@ -84,7 +84,6 @@ const WidgetTabBar: FC< WidgetTabBarProps > = ( {
 						key={ tab.id }
 						id={ tab.id }
 						className="mdc-tab--min-width"
-						focusOnActivate={ false }
 					>
 						<span className="mdc-tab__text-label">
 							{ tab.label }
