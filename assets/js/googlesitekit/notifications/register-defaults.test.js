@@ -1094,6 +1094,15 @@ describe( 'DEFAULT_NOTIFICATIONS checkRequirements', () => {
 				expect( await checkRequirements() ).toBe( true );
 			} );
 
+			it( 'is not active on the load where the Welcome modal shows', async () => {
+				registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
+				receiveHeaderQueue( [] );
+				global.location.href =
+					'http://example.com/wp-admin/admin.php?page=googlesitekit-dashboard&notification=initial_setup_success';
+
+				expect( await checkRequirements() ).toBe( false );
+			} );
+
 			it( 'is not active while the "Set up Analytics" banner is first in the header queue', async () => {
 				registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 				receiveHeaderQueue( [ ACTIVATE_ANALYTICS_NOTIFICATION ] );
