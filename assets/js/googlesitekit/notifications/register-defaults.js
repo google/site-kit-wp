@@ -764,7 +764,7 @@ export const DEFAULT_NOTIFICATIONS = {
 		featureFlag: 'featureDiscoveryHub',
 		checkRequirements: asyncRequireAll(
 			// The callout waits for the next load after the Welcome modal.
-			() => ! isInitialWelcomeModalActive(),
+			asyncRequire( false, () => isInitialWelcomeModalActive() ),
 			requireNoSetupHeaderNotification(),
 			requireCapability( PERMISSION_MANAGE_OPTIONS ),
 			asyncRequire(
