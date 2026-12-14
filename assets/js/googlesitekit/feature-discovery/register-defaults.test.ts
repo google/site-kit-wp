@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Registry } from 'googlesitekit-data';
+import { Registry, Select } from 'googlesitekit-data';
 import { SETTINGS_DIALOG } from '@/js/components/dashboard-sharing/DashboardSharingSettings/constants';
 import { USER_SETTINGS_SELECTION_PANEL_OPENED_KEY } from '@/js/components/email-reporting/constants';
 import { PDF_DOWNLOAD_PANEL_OPENED_KEY } from '@/js/components/pdf-export/constants';
@@ -35,6 +35,7 @@ import {
 	createTestRegistry,
 	freezeFetch,
 	provideModules,
+	provideSiteInfo,
 } from '@tests/js/utils';
 import { registerDefaults } from './register-defaults';
 
@@ -138,6 +139,20 @@ describe( 'registerDefaults', () => {
 
 				expect( isFeatureConnected( 'dashboard-sharing' ) ).toBe(
 					false
+				);
+			} );
+
+			it( 'should link the success notice CTA to the dashboard with the sharing dialog open', () => {
+				provideSiteInfo( registry );
+
+				const { successNotice } = registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.getFeature( 'dashboard-sharing' );
+
+				expect(
+					successNotice.cta.getURL( registry.select as Select )
+				).toBe(
+					'http://example.com/wp-admin/admin.php?page=googlesitekit-dashboard&panel=dashboard-sharing'
 				);
 			} );
 		} );
