@@ -816,6 +816,23 @@ describe( 'modules/analytics-4 site goals breakdown', () => {
 				);
 			} );
 
+			it( 'should return false without loading the breakdown states while neither breakdown dimension exists', () => {
+				registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSettings( {
+					propertyID: '12345',
+					availableCustomDimensions: [],
+				} );
+				registry
+					.dispatch( CORE_SITE )
+					.receiveGetConversionTrackingSettings( { enabled: false } );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.shouldShowSiteGoalsConversionTrackingDisabledNotice()
+				).toBe( false );
+				expect( fetchMock ).not.toHaveFetched();
+			} );
+
 			it( 'should return undefined while the conversion tracking setting loads', () => {
 				freezeFetch( conversionTrackingEndpoint );
 

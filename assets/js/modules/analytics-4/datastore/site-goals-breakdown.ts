@@ -960,6 +960,19 @@ const baseSelectors = {
 			let isLoading = false;
 
 			for ( const goalType of Object.values( GOAL_TYPES ) ) {
+				// Only a breakdown whose dimension exists can be paused, so a
+				// goal type without one needs no breakdown state to load.
+				const hasBreakdownDimension = select(
+					MODULES_ANALYTICS_4
+				).hasCustomDimensions(
+					SITE_GOALS_BREAKDOWN_CONFIG_BY_GOAL_TYPE[ goalType ]
+						.customDimension
+				);
+
+				if ( hasBreakdownDimension === false ) {
+					continue;
+				}
+
 				const breakdownState =
 					select( MODULES_ANALYTICS_4 ).getSiteGoalsBreakdownState(
 						goalType
