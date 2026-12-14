@@ -41,7 +41,6 @@ import FeatureDiscoveryCallout, {
 import FeatureDiscoverySetupSuccessNotification from '@/js/components/feature-discovery/FeatureDiscoverySetupSuccessNotification';
 import ActivateAnalyticsNotification from '@/js/components/notifications/ActivateAnalyticsNotification';
 import AuthError from '@/js/components/notifications/AuthError';
-import ConnectMoreServicesNotification from '@/js/components/notifications/ConnectMoreServicesNotification';
 import EnableAutoUpdateBannerNotification, {
 	ENABLE_AUTO_UPDATES_BANNER_SLUG,
 	FEATURE_DISCOVERY_AUTO_UPDATES_BANNER_SLUG,
@@ -133,7 +132,6 @@ import {
 import { isInitialWelcomeModalActive } from '@/js/util/welcome-modal';
 import {
 	ACTIVATE_ANALYTICS_NOTIFICATION,
-	CONNECT_MORE_SERVICES_NOTIFICATION,
 	FEATURE_DISCOVERY_SETUP_SUCCESS_ALL_SERVICES_NOTIFICATION,
 	FEATURE_DISCOVERY_SETUP_SUCCESS_WHATS_NEW_NOTIFICATION,
 	GTG_HEALTH_CHECK_WARNING_NOTIFICATION_ID,
@@ -144,7 +142,10 @@ import {
 	SITE_KIT_SETUP_SUCCESS_NOTIFICATION,
 } from './constants';
 import { CORE_NOTIFICATIONS } from './datastore/constants';
-import { requireSetupCTAsNotHidden } from './util/setup-cta-visibility';
+import {
+	requireNoSetupHeaderNotification,
+	requireSetupCTAsNotHidden,
+} from './util/setup-cta-visibility';
 
 /**
  * Requires the current page load to be the one directly following the initial
@@ -269,30 +270,6 @@ function requireFeatureDiscoverySetupSuccess( returnTab ) {
 }
 
 export const DEFAULT_NOTIFICATIONS = {
-	[ CONNECT_MORE_SERVICES_NOTIFICATION ]: {
-		Component: ConnectMoreServicesNotification,
-		priority: PRIORITY.SETUP_CTA_HIGH,
-		areaSlug: NOTIFICATION_AREAS.HEADER,
-		viewContexts: [ VIEW_CONTEXT_MAIN_DASHBOARD ],
-		isDismissible: true,
-		checkRequirements: asyncRequireAll(
-			// The notification is only for sites with Analytics connected.
-			// Checking the connection first also keeps
-			// `requireModuleGatheringData()` from requesting a report for an
-			// inactive module, which fails with "Module must be active to
-			// request data."
-			requireModuleConnected( MODULE_SLUG_ANALYTICS_4 ),
-			asyncRequire(
-				false,
-				requireModuleGatheringData( MODULES_ANALYTICS_4 )
-			),
-			asyncRequire(
-				false,
-				requireModuleGatheringData( MODULES_SEARCH_CONSOLE )
-			),
-			requireIsAuthenticated()
-		),
-	},
 	[ ACTIVATE_ANALYTICS_NOTIFICATION ]: {
 		Component: ActivateAnalyticsNotification,
 		priority: PRIORITY.SETUP_CTA_HIGH,
@@ -746,9 +723,11 @@ export const DEFAULT_NOTIFICATIONS = {
 	},
 	[ FEATURE_DISCOVERY_CALLOUT_NOTIFICATION ]: {
 		Component: FeatureDiscoveryCallout,
-		priority: PRIORITY.SETUP_CTA_LOW,
+		// Queued with the setup modals, after the Welcome modal and the Site
+		// Goals intro modal, so it is not held back with the setup CTAs.
+		priority: PRIORITY.SETUP_CTA_HIGH,
 		areaSlug: NOTIFICATION_AREAS.OVERLAYS,
-		groupID: NOTIFICATION_GROUPS.SETUP_CTAS,
+		groupID: NOTIFICATION_GROUPS.SETUP_MODALS,
 		viewContexts: [
 			VIEW_CONTEXT_MAIN_DASHBOARD,
 			VIEW_CONTEXT_ENTITY_DASHBOARD,
@@ -756,7 +735,7 @@ export const DEFAULT_NOTIFICATIONS = {
 		isDismissible: true,
 		featureFlag: 'featureDiscoveryHub',
 		checkRequirements: asyncRequireAll(
-			requireSetupCTAsNotHidden(),
+			requireNoSetupHeaderNotification(),
 			requireCapability( PERMISSION_MANAGE_OPTIONS ),
 			asyncRequire(
 				false,

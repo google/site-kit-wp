@@ -39,6 +39,7 @@ import { provideFeatures } from '@/js/googlesitekit/datastore/feature-discovery/
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import {
 	CORE_USER,
+	INITIAL_SETUP_NOTIFICATION_TIMEOUT_SLUG,
 	PERMISSION_MANAGE_OPTIONS,
 	PERMISSION_READ_SHARED_MODULE_DATA,
 	PERMISSION_UPDATE_PLUGINS,
@@ -60,11 +61,14 @@ import {
 	provideUserInfo,
 } from '@tests/js/test-utils';
 import {
+	ACTIVATE_ANALYTICS_NOTIFICATION,
 	FEATURE_DISCOVERY_SETUP_SUCCESS_ALL_SERVICES_NOTIFICATION,
 	FEATURE_DISCOVERY_SETUP_SUCCESS_WHATS_NEW_NOTIFICATION,
 	NOTIFICATION_AREAS,
 	NOTIFICATION_GROUPS,
+	PRIORITY,
 } from './constants';
+import { CORE_NOTIFICATIONS } from './datastore/constants';
 import { DEFAULT_NOTIFICATIONS } from './register-defaults';
 
 describe( 'DEFAULT_NOTIFICATIONS checkRequirements', () => {
@@ -999,6 +1003,68 @@ describe( 'DEFAULT_NOTIFICATIONS checkRequirements', () => {
 					VIEW_CONTEXT_MAIN_DASHBOARD
 				)
 			).toBe( false );
+		} );
+
+		it( 'is queued with the setup modals, after the Welcome modal', () => {
+			expect( notification.groupID ).toBe(
+				NOTIFICATION_GROUPS.SETUP_MODALS
+			);
+			expect( notification.priority ).toBe( PRIORITY.SETUP_CTA_HIGH );
+			expect( notification.priority ).toBeGreaterThan(
+				DEFAULT_NOTIFICATIONS[ WELCOME_MODAL_NOTIFICATION ].priority
+			);
+		} );
+
+		describe( 'when the user can manage options', () => {
+			function checkRequirements() {
+				return notification.checkRequirements(
+					{
+						select: registry.select,
+						resolveSelect: registry.resolveSelect,
+					},
+					VIEW_CONTEXT_MAIN_DASHBOARD
+				);
+			}
+
+			function receiveHeaderQueue( ids ) {
+				registry
+					.dispatch( CORE_NOTIFICATIONS )
+					.receiveQueuedNotifications(
+						ids.map( ( id ) => ( { id } ) ),
+						NOTIFICATION_GROUPS.DEFAULT
+					);
+				registry
+					.dispatch( CORE_NOTIFICATIONS )
+					.finishResolution( 'getQueuedNotifications', [
+						VIEW_CONTEXT_MAIN_DASHBOARD,
+						NOTIFICATION_GROUPS.DEFAULT,
+					] );
+			}
+
+			beforeEach( () => {
+				registry.dispatch( CORE_USER ).receiveGetDismissedPrompts( {} );
+				registry.dispatch( CORE_USER ).receiveGetCapabilities( {
+					[ PERMISSION_MANAGE_OPTIONS ]: true,
+				} );
+			} );
+
+			it( 'is active in the week after setup', async () => {
+				registry
+					.dispatch( CORE_USER )
+					.receiveGetDismissedItems( [
+						INITIAL_SETUP_NOTIFICATION_TIMEOUT_SLUG,
+					] );
+				receiveHeaderQueue( [] );
+
+				expect( await checkRequirements() ).toBe( true );
+			} );
+
+			it( 'is not active while the "Set up Analytics" banner is first in the header queue', async () => {
+				registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
+				receiveHeaderQueue( [ ACTIVATE_ANALYTICS_NOTIFICATION ] );
+
+				expect( await checkRequirements() ).toBe( false );
+			} );
 		} );
 	} );
 } );
