@@ -73,9 +73,14 @@ class Accounts extends Server_Events_Provider {
 	 * @since n.e.x.t
 	 *
 	 * @param Event_Collector $collector Collector of the request's server-side events.
-	 * @param int             $user_id   User ID of the new account.
+	 * @param mixed           $user_id   User ID of the new account, or another value a plugin passes in its place.
 	 */
 	private function add_event( Event_Collector $collector, $user_id ) {
+		// A plugin can fire `user_register` with no user ID, as `do_action( 'user_register' )` does, which passes `''`.
+		if ( ! is_numeric( $user_id ) || (int) $user_id <= 0 ) {
+			return;
+		}
+
 		// phpcs:ignore WordPress.WP.CapitalPDangit.MisspelledInText -- The value of the `method` param, not the product name.
 		$collector->add( new Event( 'sign_up', $this->get_event_params( 'wordpress' ), "sign_up:user:{$user_id}" ) );
 	}
