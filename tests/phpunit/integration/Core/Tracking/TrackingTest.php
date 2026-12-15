@@ -20,6 +20,13 @@ use Google\Site_Kit\Tests\TestCase;
  */
 class TrackingTest extends TestCase {
 
+	public function tear_down() {
+		// Some tests set the current hook suffix, which must not carry over to other tests.
+		unset( $GLOBALS['hook_suffix'] );
+
+		parent::tear_down();
+	}
+
 	public function test_register() {
 		$tracking_consent_mock = $this->getTrackingConsentMock( array( 'register', 'get' ) );
 		$tracking_consent_mock->expects( $this->once() )->method( 'register' );
@@ -45,7 +52,6 @@ class TrackingTest extends TestCase {
 		$GLOBALS['hook_suffix'] = null;
 
 		$tracking_data = apply_filters( 'googlesitekit_inline_tracking_data', array() );
-		unset( $GLOBALS['hook_suffix'] );
 
 		$this->assertFalse( $tracking_data['isSiteKitScreen'], 'isSiteKitScreen should be false when the hook suffix is null.' );
 	}
