@@ -49,8 +49,12 @@ export default function useNewFeatureCount( {
 	enabled: boolean;
 	ignoreCache?: boolean;
 } ): number | undefined {
-	// A string, so that it only changes when one of its values does.
-	const fingerprint: string | undefined = useSelect(
+	// `useSelect()` shallow-compares the result and keeps the previous object
+	// if nothing changed. A new array always counts as changed, so the
+	// modules are joined into a string.
+	const fingerprint:
+		| { connectedModulesKey: string; userID: number }
+		| undefined = useSelect(
 		( select: Select ) => {
 			if ( ! enabled ) {
 				return undefined;
@@ -63,36 +67,50 @@ export default function useNewFeatureCount( {
 				return undefined;
 			}
 
-			return JSON.stringify( {
-				connectedModules: Object.keys( modules ).filter( ( slug ) =>
-					select( CORE_MODULES ).isModuleConnected( slug )
-				),
-				pluginVersion: global.GOOGLESITEKIT_VERSION,
+			return {
+				connectedModulesKey: Object.keys( modules )
+					.filter( ( slug ) =>
+						select( CORE_MODULES ).isModuleConnected( slug )
+					)
+					.join( ',' ),
 				userID,
-			} );
+			};
 		},
 		[ enabled ]
 	);
 
 	// Read once per fingerprint, so a count this page writes later does not
 	// replace the count it calculates.
-	const cachedCount = useMemo(
-		() =>
-			fingerprint && ! ignoreCache
-				? getFreshFeatureCount( JSON.parse( fingerprint ) )
-				: null,
-		[ fingerprint, ignoreCache ]
+	const cachedCount = useMemo( () => {
+		if ( ! fingerprint || ignoreCache ) {
+			return null;
+		}
+
+		const { connectedModulesKey, userID } = fingerprint;
+
+		return getFreshFeatureCount( {
+			connectedModules: connectedModulesKey
+				? connectedModulesKey.split( ',' )
+				: [],
+			pluginVersion: global.GOOGLESITEKIT_VERSION,
+			userID,
+		} );
+	}, [ fingerprint, ignoreCache ] );
+
+	return useSelect(
+		( select: Select ) => {
+			if ( fingerprint === undefined ) {
+				return undefined;
+			}
+
+			// `cachedCount` is always `null` with `ignoreCache`, so the count is
+			// then always calculated.
+			if ( cachedCount !== null ) {
+				return cachedCount;
+			}
+
+			return select( CORE_FEATURE_DISCOVERY ).getNewFeatureCount();
+		},
+		[ fingerprint, cachedCount ]
 	);
-
-	const shouldCalculate = fingerprint !== undefined && cachedCount === null;
-
-	const calculatedCount: number | undefined = useSelect(
-		( select: Select ) =>
-			shouldCalculate
-				? select( CORE_FEATURE_DISCOVERY ).getNewFeatureCount()
-				: undefined,
-		[ shouldCalculate ]
-	);
-
-	return cachedCount ?? calculatedCount;
 }
