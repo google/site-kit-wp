@@ -62,7 +62,13 @@ module.exports = {
 				'<rootDir>/build',
 				'<rootDir>/packages/eslint-plugin',
 			],
-			modulePathIgnorePatterns: [ '<rootDir>/.vscode' ],
+			// Claude Code worktrees in `.claude/worktrees/` each hold a copy of the
+			// repository. Without this, Jest can use their manual mocks, which load
+			// a second copy of React from the worktree's own `node_modules`.
+			modulePathIgnorePatterns: [
+				'<rootDir>/.vscode',
+				'<rootDir>/.claude/worktrees/',
+			],
 			transformIgnorePatterns: [ '<rootDir>/assets/node_modules/' ],
 			// Matches aliases in webpack.config.js.
 			moduleNameMapper: {
@@ -107,7 +113,10 @@ module.exports = {
 				'<rootDir>/node_modules',
 				'<rootDir>/build',
 			],
-			modulePathIgnorePatterns: [ '<rootDir>/.vscode' ],
+			modulePathIgnorePatterns: [
+				'<rootDir>/.vscode',
+				'<rootDir>/.claude/worktrees/',
+			],
 		},
 	],
 };
