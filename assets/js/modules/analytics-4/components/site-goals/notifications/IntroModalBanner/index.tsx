@@ -194,14 +194,11 @@ const IntroModal: FC< IntroModalProps > = ( { id, Notification } ) => {
 	}
 
 	async function handleShowMe() {
-		// Save the confirmed slug before the notification ID slug. Each save
-		// replaces the whole dismissed-items list with the server's copy, so
-		// two in parallel can overwrite each other and drop a slug. A dropped
-		// confirmed slug makes the survey triggers read the wrong segment.
-		await dismissItem( SITE_GOALS_INTRO_MODAL_BANNER_CONFIRMED );
-		await dismissNotification( id );
-
-		triggerOnDemandTour(
+		// Start the tour before the modal leaves the queue. The dashboard
+		// hides the setup modals while a tour runs, so the next one in the
+		// queue, such as the Feature Discovery Hub callout, can't show while
+		// the dismissals below are saving.
+		const tourStarted = triggerOnDemandTour(
 			getSiteGoalsTour( {
 				hasEcommerceBreakdownNotice,
 				hasLeadBreakdownNotice,
@@ -225,6 +222,15 @@ const IntroModal: FC< IntroModalProps > = ( { id, Notification } ) => {
 			),
 			behavior: 'smooth',
 		} );
+
+		await tourStarted;
+
+		// Save the confirmed slug before the notification ID slug. Each save
+		// replaces the whole dismissed-items list with the server's copy, so
+		// two in parallel can overwrite each other and drop a slug. A dropped
+		// confirmed slug makes the survey triggers read the wrong segment.
+		await dismissItem( SITE_GOALS_INTRO_MODAL_BANNER_CONFIRMED );
+		await dismissNotification( id );
 	}
 
 	if ( ! canShowSiteGoalsIntroModal || ! isSiteGoalsSectionReady ) {

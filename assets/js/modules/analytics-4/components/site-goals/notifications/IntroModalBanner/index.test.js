@@ -656,6 +656,39 @@ describe( 'IntroModal', () => {
 		);
 	} );
 
+	it( 'starts the Site Goals tour before it saves either dismissal item when the user clicks "Show me"', async () => {
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.PURCHASE ] );
+
+		// Record the running tour as each dismissal is saved. The dashboard
+		// hides the setup modals while a tour runs, so the next setup modal in
+		// the queue can't show while the modal leaves it.
+		const toursWhenSaving = [];
+		fetchMock.post(
+			dismissItemEndpoint,
+			() => {
+				toursWhenSaving.push(
+					registry.select( CORE_USER ).getCurrentTour()?.slug
+				);
+				return { body: { success: true }, status: 200 };
+			},
+			{ overwriteRoutes: true }
+		);
+
+		await confirmModalAndGetTour();
+
+		expect( toursWhenSaving.length ).toBeGreaterThanOrEqual( 2 );
+
+		const { slug } = getSiteGoalsTour( {
+			hasEcommerceBreakdownNotice: true,
+			hasLeadBreakdownNotice: true,
+		} );
+		toursWhenSaving.forEach( ( tourSlug ) => {
+			expect( tourSlug ).toBe( slug );
+		} );
+	} );
+
 	it( 'does not save the confirmed dismissal item when the user clicks "Maybe later"', async () => {
 		registry
 			.dispatch( MODULES_ANALYTICS_4 )
