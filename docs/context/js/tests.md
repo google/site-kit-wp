@@ -161,7 +161,7 @@ describe( 'API requests', () => {
 
     it( 'should make GET request for reports', async () => {
         const response = [ { data: 'test' } ];
-        const endpoint = /^\/google-site-kit\/v1\/modules\/analytics-4\/data\/report/;
+        const endpoint = new RegExp( '^/google-site-kit/v1/modules/analytics-4/data/report' );
         
         fetchMock.getOnce( endpoint, { body: response, status: 200 } );
 
