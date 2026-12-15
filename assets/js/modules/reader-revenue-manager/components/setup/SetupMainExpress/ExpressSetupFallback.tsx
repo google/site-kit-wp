@@ -35,7 +35,7 @@ import StoreErrorNotices from '@/js/components/StoreErrorNotices';
 import { ExpressSetupStepHeadline } from '@/js/modules/reader-revenue-manager/components/common';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
 import { MODULES_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/datastore/constants';
-import type { ErrorObject } from '@/js/util/errors';
+import { ErrorObject } from '@/js/util/errors';
 import ExpressSetupLayout from './ExpressSetupLayout';
 import { useExpressSetupTrackEvent } from './hooks';
 import ObservedStep from './ObservedStep';
