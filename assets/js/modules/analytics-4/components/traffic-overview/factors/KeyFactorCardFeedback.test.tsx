@@ -22,13 +22,9 @@
 import fetchMock from 'fetch-mock';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { BenchmarkingKeyFactorKind } from '@/js/modules/analytics-4/utils/benchmarking/types';
@@ -48,7 +44,7 @@ const mockTrackEvent = jest.spyOn( tracking, 'trackEvent' );
 mockTrackEvent.mockImplementation( () => Promise.resolve() );
 
 describe( 'KeyFactorCardFeedback', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

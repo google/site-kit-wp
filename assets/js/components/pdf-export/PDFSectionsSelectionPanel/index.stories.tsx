@@ -29,7 +29,7 @@ import { useEffect } from '@wordpress/element';
 /**
  * Internal dependencies
  */
-import { useDispatch } from 'googlesitekit-data';
+import { Registry, useDispatch } from 'googlesitekit-data';
 import {
 	PDF_DOWNLOAD_PANEL_OPENED_KEY,
 	PDF_EXPORT_PANEL_OPENED_ITEM_SLUG,
@@ -42,9 +42,6 @@ import { CONTEXT_MAIN_DASHBOARD_TRAFFIC } from '@/js/googlesitekit/widgets/defau
 import { provideModules } from '@tests/js/test-utils';
 import WithRegistrySetup from '@tests/js/WithRegistrySetup';
 import PDFSectionsSelectionPanel from './index';
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- `@wordpress/data` is not typed yet.
-type Registry = any;
 
 function NullComponent() {
 	return null;

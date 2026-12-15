@@ -19,12 +19,13 @@
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { MODULES_SIGN_IN_WITH_GOOGLE } from '@/js/modules/sign-in-with-google/datastore/constants';
 import { createTestRegistry, render } from '@tests/js/test-utils';
 import ClientIDTextField from './ClientIDTextField';
 
 describe( 'ClientIDTextField', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

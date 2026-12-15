@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit/data/types';
+import { Registry } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { createTestRegistry, provideModules } from '@tests/js/utils';
@@ -41,7 +41,7 @@ describe( 'getLeadGenerationPerformancePDFData', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 		provideModules( registry, [
 			{ slug: MODULE_SLUG_ANALYTICS_4, active: true, connected: true },
 		] );

@@ -59,7 +59,7 @@ describe( 'registerDefaults', () => {
 		let registry: Registry;
 
 		beforeEach( () => {
-			registry = createTestRegistry() as Registry;
+			registry = createTestRegistry();
 
 			registerDefaults( createFeatureDiscovery( registry ) );
 		} );

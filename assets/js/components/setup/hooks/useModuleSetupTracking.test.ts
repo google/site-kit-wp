@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { type Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import { VIEW_CONTEXT_MODULE_SETUP } from '@/js/googlesitekit/constants';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import * as tracking from '@/js/util/tracking';
@@ -33,7 +33,7 @@ describe( 'useModuleSetupTracking', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 		mockTrackEvent.mockClear();
 	} );
 

@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { deleteItem } from '@/js/googlesitekit/api/cache';
 import {
 	FEATURE_DISCOVERY_SETUP_CACHE_KEY,
@@ -43,7 +39,7 @@ import StepSetupComplete from './StepSetupComplete';
 describe( 'StepSetupComplete', () => {
 	mockLocation();
 
-	let registry: WPDataRegistry;
+	let registry: Registry;
 	let onComplete: jest.Mock;
 
 	const dashboardURL =

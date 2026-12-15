@@ -17,20 +17,16 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { benchmarkingInsight } from '@/js/modules/analytics-4/datastore/__factories__/benchmarking';
 import { createTestRegistry, render } from '@tests/js/test-utils';
 import TrafficInsightNotice from './TrafficInsightNotice';
 
 describe( 'TrafficInsightNotice', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

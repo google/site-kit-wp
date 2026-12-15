@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { KEY_METRICS_WIDGETS } from '@/js/components/KeyMetrics/key-metrics-widgets';
 import {
 	CORE_USER,
@@ -51,7 +47,7 @@ import {
 import { provideLeadsWidgetTestRegistry } from './utils/leadsWidgetTestRegistry';
 
 describe( 'TopAuthorsDrivingLeadsWidget', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const widgetProps = getWidgetComponentProps(
 		KM_ANALYTICS_TOP_AUTHORS_DRIVING_LEADS

@@ -84,7 +84,11 @@ describe( 'Component', () => {
 ```
 
 > In TypeScript test files (`.test.tsx`) the imports and APIs are identical;
-> `render`/`renderHook` are already typed in `test-utils.tsx`.
+> `render`/`renderHook` are already typed in `test-utils.tsx`. Declare the
+> registry as `Registry` from `googlesitekit-data`, the type
+> `createTestRegistry()` returns. The `WPDataRegistry` of
+> `@wordpress/data/build-types/registry` has no `resolveSelect`. So `render` and
+> `renderHook` don't accept it.
 
 ### Datastore Testing Patterns
 

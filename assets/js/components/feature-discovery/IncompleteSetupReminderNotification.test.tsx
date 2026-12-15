@@ -89,7 +89,7 @@ describe( 'IncompleteSetupReminderNotification', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 		registry.dispatch( CORE_USER ).receiveGetDismissedPrompts( {} );
 		registry.dispatch( CORE_USER ).receiveGetExpirableItems( {} );
@@ -220,7 +220,7 @@ describe( 'IncompleteSetupReminderNotification', () => {
 			{ setup: { ...feature.setup, getResumeURL: () => undefined } },
 		],
 	] )( 'should render nothing without a %s', ( _, settings ) => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 		registry.dispatch( CORE_USER ).receiveGetDismissedPrompts( {} );
 		registry

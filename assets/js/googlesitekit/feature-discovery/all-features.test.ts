@@ -25,7 +25,6 @@ import path from 'path';
 /**
  * Internal dependencies
  */
-import { Registry } from 'googlesitekit-data';
 import { enabledFeatures } from '@/js/features';
 import { CORE_FEATURE_DISCOVERY } from '@/js/googlesitekit/datastore/feature-discovery/constants';
 import type { Feature } from '@/js/googlesitekit/datastore/feature-discovery/types';
@@ -67,7 +66,7 @@ function countSentences( text: string ): number {
 // features are registered when this file loads, rather than in a hook.
 FEATURE_FLAGS.forEach( ( flag ) => enabledFeatures.add( flag ) );
 
-const registry = createTestRegistry() as Registry;
+const registry = createTestRegistry();
 const featureDiscovery = createFeatureDiscovery( registry );
 
 registerDefaults( featureDiscovery );

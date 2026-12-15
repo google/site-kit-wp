@@ -24,6 +24,7 @@ import { waitFor } from '@testing-library/react';
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { FEATURE_DISCOVERY_VISITED_ITEM_SLUG } from '@/js/components/feature-discovery/constants';
 import { FEATURES_MENU_BUTTON_CLASS } from '@/js/components/FeaturesMenu/constants';
 import Notifications from '@/js/components/notifications/Notifications';
@@ -65,7 +66,7 @@ describe( 'FeatureDiscoveryCallout', () => {
 	const notification =
 		DEFAULT_NOTIFICATIONS[ FEATURE_DISCOVERY_CALLOUT_NOTIFICATION ];
 
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

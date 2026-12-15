@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit/data/types';
+import { Registry } from 'googlesitekit-data';
 import { createTestRegistry } from '@tests/js/utils';
 import { ONLINE_STORE_PDF_REPORT_FIXTURES } from './__fixtures__';
 import fetchSiteGoalsPDFReports from './fetchSiteGoalsPDFReports';
@@ -72,7 +72,7 @@ describe( 'fetchSiteGoalsPDFReports', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 	} );
 
 	it( 'should request six reports, the three grouped and the three aggregated reports', async () => {
