@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSIONS } from '@/js/modules/analytics-4/components/site-goals/constants';
@@ -45,7 +41,7 @@ import {
 import GatheringBreakdownDataBadge from './GatheringBreakdownDataBadge';
 
 describe( 'GatheringBreakdownDataBadge', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	function seedAvailableCustomDimensions(
 		availableCustomDimensions: string[]

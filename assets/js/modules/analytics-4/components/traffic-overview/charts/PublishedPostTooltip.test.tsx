@@ -22,13 +22,9 @@
 import { createRef } from 'react';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { act, fireEvent, render } from '@tests/js/test-utils';
 import { createTestRegistry, provideSiteInfo } from '@tests/js/utils';
 import PublishedPostTooltip, {
@@ -38,7 +34,7 @@ import PublishedPostTooltip, {
 } from './PublishedPostTooltip';
 
 describe( 'PublishedPostTooltip', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const group: PublishedPostTooltipGroup = {
 		posts: [

@@ -19,6 +19,7 @@
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { MODULES_ADS, PLUGINS } from '@/js/modules/ads/datastore/constants';
 import {
 	createTestRegistry,
@@ -32,7 +33,7 @@ import SetupForm from './SetupForm';
 jest.mock( '@/js/components/StoreErrorNotices', () => () => null );
 
 describe( 'SetupForm', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	const finishSetup = jest.fn();
 

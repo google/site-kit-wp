@@ -19,6 +19,7 @@
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { VIEW_CONTEXT_ENTITY_DASHBOARD } from '@/js/googlesitekit/constants';
 import { mockCreateComponent } from '@tests/js/mock-component-utils';
 import {
@@ -74,7 +75,7 @@ jest.mock( '@/js/googlesitekit/widgets/components/WidgetContextRenderer', () =>
 );
 
 describe( 'DashboardEntityApp', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

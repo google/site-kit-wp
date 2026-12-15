@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Select } from 'googlesitekit-data';
+import { Registry, Select } from 'googlesitekit-data';
 import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
 import { getFeatureIncompleteSetupReminderKey } from '@/js/googlesitekit/datastore/feature-discovery/utils';
 import {
@@ -35,7 +35,7 @@ import {
 } from './setup-cta-visibility';
 
 describe( 'shouldHideSetupCTAs', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	function callHelper() {
 		return shouldHideSetupCTAs(
@@ -101,11 +101,11 @@ describe( 'shouldHideSetupCTAs', () => {
 } );
 
 describe( 'requireSetupCTAsNotHidden', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	function callRequirement() {
 		return requireSetupCTAsNotHidden()(
-			registry as never,
+			registry,
 			VIEW_CONTEXT_MAIN_DASHBOARD
 		);
 	}

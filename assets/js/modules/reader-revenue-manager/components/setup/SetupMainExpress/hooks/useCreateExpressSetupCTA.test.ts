@@ -24,7 +24,7 @@ import { mocked } from 'jest-mock';
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import {
 	MODULES_READER_REVENUE_MANAGER,
 	PUBLICATION_ONBOARDING_STATES,
@@ -78,7 +78,7 @@ describe( 'useCreateExpressSetupCTA', () => {
 	let refreshExpressSetupSettings: jest.Mock;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		registry
 			.dispatch( MODULES_READER_REVENUE_MANAGER )

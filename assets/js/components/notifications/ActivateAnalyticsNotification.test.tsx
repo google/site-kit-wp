@@ -23,13 +23,9 @@ import fetchMock from 'fetch-mock';
 import { mocked } from 'jest-mock';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
@@ -61,7 +57,7 @@ mockTrackEvent.mockImplementation( () => Promise.resolve() );
 const ACTIVATE_ANALYTICS_CTA_WIDGET_SLUG = 'activate-analytics-notification';
 
 describe( 'ActivateAnalyticsNotification', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const ActivateAnalyticsNotificationComponent =
 		withNotificationComponentProps( ACTIVATE_ANALYTICS_CTA_WIDGET_SLUG )(

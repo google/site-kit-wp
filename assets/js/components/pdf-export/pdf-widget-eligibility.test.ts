@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Select } from 'googlesitekit-data';
+import { Registry, Select } from 'googlesitekit-data';
 import { Widget } from '@/js/googlesitekit/widgets/types';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { MODULE_SLUG_SEARCH_CONSOLE } from '@/js/modules/search-console/constants';
@@ -59,7 +59,7 @@ function createWidget( overrides: Partial< Widget > = {} ): Widget {
 }
 
 describe( 'isActivePDFWidget', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 	let select: Select;
 
 	beforeEach( () => {

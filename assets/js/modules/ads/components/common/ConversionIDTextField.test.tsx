@@ -19,12 +19,13 @@
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { MODULES_ADS } from '@/js/modules/ads/datastore/constants';
 import { createTestRegistry, render } from '@tests/js/test-utils';
 import ConversionIDTextField from './ConversionIDTextField';
 
 describe( 'ConversionIDTextField', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

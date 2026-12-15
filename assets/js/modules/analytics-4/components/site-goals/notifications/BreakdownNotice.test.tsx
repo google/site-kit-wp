@@ -22,13 +22,9 @@
 import fetchMock from 'fetch-mock';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { SITE_GOALS_BREAKDOWN_NOTICE } from '@/js/modules/analytics-4/components/site-goals/constants';
 import { fireEvent, render, waitFor } from '@tests/js/test-utils';
@@ -36,7 +32,7 @@ import { createTestRegistry } from '@tests/js/utils';
 import BreakdownNotice from './BreakdownNotice';
 
 describe( 'BreakdownNotice', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	// The notice is presentational: the parent supplies the copy and all
 	// visibility gating lives in BreakdownNoticeArea. These are test-controlled

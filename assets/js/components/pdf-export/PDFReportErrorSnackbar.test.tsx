@@ -23,13 +23,9 @@ import { fireEvent } from '@testing-library/react';
 import type { MouseEvent } from 'react';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import Notice from '@/js/components/Notice';
 import {
 	createTestRegistry,
@@ -39,7 +35,7 @@ import {
 import PDFReportErrorSnackbar from './PDFReportErrorSnackbar';
 
 describe( 'PDFReportErrorSnackbar', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

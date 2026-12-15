@@ -22,13 +22,9 @@
 import { ComponentType } from 'react';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { getWidgetComponentProps } from '@/js/googlesitekit/widgets/util';
 import {
 	ERROR_INTERNAL_SERVER_ERROR,
@@ -57,6 +53,7 @@ export const KEY_METRICS_WIDGET_REPORT_ENDPOINT = new RegExp(
  * Registers the shared "generic report error" test for a Key Metrics widget.
  *
  * @since 1.190.0
+ * @since n.e.x.t Takes a `getRegistry` that returns the shared `Registry` type.
  *
  * @param {Function}      getRegistry    Returns the current test's registry (called lazily, after `beforeEach` has run).
  * @param {ComponentType} Component      The widget component under test.
@@ -65,7 +62,7 @@ export const KEY_METRICS_WIDGET_REPORT_ENDPOINT = new RegExp(
  * @return {void}
  */
 export function testGenericReportError(
-	getRegistry: () => WPDataRegistry,
+	getRegistry: () => Registry,
 	Component: ComponentType< WidgetProps >,
 	widgetProps: WidgetProps,
 	reportEndpoint: RegExp
@@ -107,6 +104,7 @@ export function testGenericReportError(
  * ones don't have a dedicated insufficient-permissions variant.
  *
  * @since 1.190.0
+ * @since n.e.x.t Takes a `getRegistry` that returns the shared `Registry` type.
  *
  * @param {Function}      getRegistry    Returns the current test's registry (called lazily, after `beforeEach` has run).
  * @param {ComponentType} Component      The widget component under test.
@@ -115,7 +113,7 @@ export function testGenericReportError(
  * @return {void}
  */
 export function testInsufficientPermissionsError(
-	getRegistry: () => WPDataRegistry,
+	getRegistry: () => Registry,
 	Component: ComponentType< WidgetProps >,
 	widgetProps: WidgetProps,
 	reportEndpoint: RegExp

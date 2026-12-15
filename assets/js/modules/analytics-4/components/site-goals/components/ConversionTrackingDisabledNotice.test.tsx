@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import {
 	CORE_USER,
@@ -45,7 +41,7 @@ import {
 import ConversionTrackingDisabledNotice from './ConversionTrackingDisabledNotice';
 
 describe( 'ConversionTrackingDisabledNotice', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const { Widget, WidgetNull } = getWidgetComponentProps(
 		'analyticsSiteGoalsConversionTrackingDisabledNotice'

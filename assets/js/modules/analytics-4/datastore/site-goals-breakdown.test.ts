@@ -22,13 +22,9 @@
 import fetchMock from 'fetch-mock';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import {
@@ -57,7 +53,7 @@ import { MODULES_ANALYTICS_4 } from './constants';
 import { ReportOptions } from './types';
 
 describe( 'modules/analytics-4 site goals breakdown', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const formMetadataEndpoint = new RegExp(
 		'^/google-site-kit/v1/modules/analytics-4/data/form-metadata'

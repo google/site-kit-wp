@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Registry, Select } from '@/js/googlesitekit-data';
+import { Registry, Select } from 'googlesitekit-data';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
 import {
 	existingCTAStep,
@@ -249,7 +249,7 @@ describe( 'useSetupFlow', () => {
 	}
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 	} );
 
 	describe( 'entering the flow without a step', () => {

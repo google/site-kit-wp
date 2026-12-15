@@ -24,12 +24,13 @@ import { FC } from 'react';
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { render } from '@tests/js/test-utils';
 import { createTestRegistry, provideModules } from '@tests/js/utils';
 import whenActive from './when-active';
 
 describe( 'whenActive', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 	const slug = 'test-module';
 
 	const TestComponent: FC = () => {
