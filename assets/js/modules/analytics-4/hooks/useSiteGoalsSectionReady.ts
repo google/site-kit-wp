@@ -49,7 +49,7 @@ import {
  * has come into view.
  *
  * @since 1.182.0
- * @since n.e.x.t Leaves the widget areas to load in place while a tour is running.
+ * @since 1.194.0 Leaves the widget areas to load in place while a tour is running.
  *
  * @param enabled Whether to load the widget areas and wait. While `false`, the hook reports the section as not ready.
  * @return Whether the Site Goals section is ready.

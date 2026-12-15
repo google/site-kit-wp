@@ -95,7 +95,7 @@ const FEATURE_DISCOVERY_TABS: FeatureDiscoveryTab[] = [
 ];
 
 const FeatureDiscoveryApp: FC = () => {
-	useFeatureCountCache();
+	useFeatureCountCache( { ignoreCache: true } );
 	const hasConsumedPendingSetup = useConsumePendingSetup();
 
 	// Watches every feature's connection state, so that a feature set up

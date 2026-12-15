@@ -38,7 +38,7 @@ import { CORE_NOTIFICATIONS } from '@/js/googlesitekit/notifications/datastore/c
  * incomplete-setup reminders. Nothing else from the setup CTAs or the setup
  * modals is shown alongside them.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Function} select      Data store select function.
  * @param {string}   viewContext Current view context.
@@ -71,7 +71,7 @@ export function isSetupHeaderNotificationFirst(
  * resolving: it reads as empty while it fills.
  *
  * @since 1.187.0
- * @since n.e.x.t Hides the setup CTAs while a setup modal is queued or the setup modals queue is resolving.
+ * @since 1.194.0 Hides the setup CTAs while a setup modal is queued or the setup modals queue is resolving.
  *
  * @param {Function} select      Data store select function.
  * @param {string}   viewContext Current view context.

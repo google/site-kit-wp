@@ -641,7 +641,7 @@ export function requireHomeURLUsingHTTPS() {
  * resolve.
  *
  * @since 1.187.0
- * @since n.e.x.t Also waits for the setup modals queue, and moved to the data requirements.
+ * @since 1.194.0 Also waits for the setup modals queue, and moved to the data requirements.
  *
  * @return {function(WPDataRegistry, string): Promise<boolean>} Callback resolving to `true` when the setup CTAs are shown.
  */
@@ -675,7 +675,7 @@ export function requireSetupCTAsNotHidden() {
  * `DEFAULT` group would leave that queue waiting on itself, and it would never
  * resolve.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @return {function(WPDataRegistry, string): Promise<boolean>} Callback resolving to `true` when no setup notification is first in the header queue.
  */
