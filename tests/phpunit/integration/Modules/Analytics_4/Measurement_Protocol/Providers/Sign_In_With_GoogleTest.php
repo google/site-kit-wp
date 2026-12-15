@@ -50,7 +50,7 @@ class Sign_In_With_GoogleTest extends TestCase {
 	public function test_is_active() {
 		$this->assertFalse( $this->sign_in_with_google->is_active(), 'The provider should not be active without a client ID.' );
 
-		update_option( Sign_In_With_Google_Settings::OPTION, array( 'clientID' => '1234567890.googleusercontent.com' ) );
+		update_option( Sign_In_With_Google_Settings::OPTION, array( 'clientID' => '1234567890-abc.apps.googleusercontent.com' ) );
 
 		$this->assertTrue( $this->sign_in_with_google->is_active(), 'The provider should be active with a client ID.' );
 	}
@@ -62,9 +62,9 @@ class Sign_In_With_GoogleTest extends TestCase {
 	public function test_register_hooks__adds_sign_up_event_for_new_account() {
 		$this->sign_in_with_google->register_hooks( $this->create_event_collector_mock() );
 
-		// Every registration form fires `user_register`, so this fails if the provider adds an event on that action too.
+		// `wp_insert_user()`, which every registration form uses, fires `user_register`, so this check fails if the provider also adds an event on that action.
 		$user_id = $this->factory()->user->create();
-		$this->assertSame( array(), $this->added_events, 'An account that a registration form creates should add no event.' );
+		$this->assertSame( array(), $this->added_events, 'An account that `wp_insert_user()` creates should add no event.' );
 
 		do_action( 'googlesitekit_sign_in_with_google_user_created', $user_id );
 
