@@ -35,6 +35,21 @@ class TrackingTest extends TestCase {
 		$this->assertEquals( Tracking::TRACKING_ID, $tracking_data['trackingID'], 'Inline tracking data should include correct trackingID.' );
 	}
 
+	public function test_inline_tracking_data__null_hook_suffix() {
+		$tracking = new Tracking( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) );
+		$this->force_set_property( $tracking, 'consent', $this->getTrackingConsentMock( array( 'register', 'get' ) ) );
+		remove_all_filters( 'googlesitekit_inline_tracking_data' );
+		$tracking->register();
+
+		// WordPress does not set the global hook suffix on the front end.
+		$GLOBALS['hook_suffix'] = null;
+
+		$tracking_data = apply_filters( 'googlesitekit_inline_tracking_data', array() );
+		unset( $GLOBALS['hook_suffix'] );
+
+		$this->assertFalse( $tracking_data['isSiteKitScreen'], 'isSiteKitScreen should be false when the hook suffix is null.' );
+	}
+
 	public function test_is_active() {
 		$tracking_consent_mock = $this->getTrackingConsentMock( 'get' );
 		$tracking              = new Tracking( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) );
