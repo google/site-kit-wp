@@ -22,13 +22,9 @@
 import { intersectionObserver } from '@shopify/jest-dom-mocks';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from '@/js/googlesitekit-data';
 import { VIEW_CONTEXT_MODULE_SETUP } from '@/js/googlesitekit/constants';
 import * as tracking from '@/js/util/tracking';
 import { mockLocation } from '@tests/js/mock-browser-utils';
@@ -63,7 +59,7 @@ const insufficientPermissionsError = {
 describe( 'SurveyCustomDimensionsError', () => {
 	mockLocation();
 
-	let registry: WPDataRegistry;
+	let registry: Registry;
 	let mockTrackEvent: jest.SpyInstance;
 
 	beforeEach( () => {
