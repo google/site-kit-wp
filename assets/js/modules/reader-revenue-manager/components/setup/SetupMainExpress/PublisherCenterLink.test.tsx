@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { publications } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
 import { providePublication } from '@/js/modules/reader-revenue-manager/utils/test-utils';
 import { decodeServiceURL } from '@tests/js/mock-accountChooserURL-utils';
@@ -38,7 +34,7 @@ import PublisherCenterLink from './PublisherCenterLink';
 describe( 'PublisherCenterLink', () => {
 	mockLocation();
 
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

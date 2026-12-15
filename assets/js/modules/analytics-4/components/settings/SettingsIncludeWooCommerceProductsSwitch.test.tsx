@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import {
 	FRESH_DATA_INCLUDES_WOOCOMMERCE_PRODUCTS,
@@ -39,7 +35,7 @@ import {
 import SettingsIncludeWooCommerceProductsSwitch from './SettingsIncludeWooCommerceProductsSwitch';
 
 describe( 'SettingsIncludeWooCommerceProductsSwitch', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

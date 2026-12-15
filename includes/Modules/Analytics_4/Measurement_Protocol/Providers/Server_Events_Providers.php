@@ -33,6 +33,7 @@ class Server_Events_Providers {
 		Accounts::SLUG               => Accounts::class,
 		WooCommerce::SLUG            => WooCommerce::class,
 		Easy_Digital_Downloads::SLUG => Easy_Digital_Downloads::class,
+		Sign_In_With_Google::SLUG    => Sign_In_With_Google::class,
 	);
 
 	/**

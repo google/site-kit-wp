@@ -22,13 +22,9 @@
 import { intersectionObserver } from '@shopify/jest-dom-mocks';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { VIEW_CONTEXT_MODULE_SETUP } from '@/js/googlesitekit/constants';
 import * as tracking from '@/js/util/tracking';
 import { mockLocation } from '@tests/js/mock-browser-utils';
@@ -46,7 +42,7 @@ const EVENT_CATEGORY = `${ VIEW_CONTEXT_MODULE_SETUP }_rrm-express-setup_survey`
 describe( 'SurveyInsufficientPermissionsNotice', () => {
 	mockLocation();
 
-	let registry: WPDataRegistry;
+	let registry: Registry;
 	let mockTrackEvent: jest.SpyInstance;
 
 	beforeEach( () => {

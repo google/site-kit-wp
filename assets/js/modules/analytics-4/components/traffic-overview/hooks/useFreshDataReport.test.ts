@@ -17,14 +17,10 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
 import { get } from 'googlesitekit-api';
+import { Registry } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { getTopChannelsReportOptions } from '@/js/modules/analytics-4/components/traffic-overview/recent-activity/reportOptions';
 import { createBreakdownReport } from '@/js/modules/analytics-4/components/traffic-overview/test-utils';
@@ -46,7 +42,7 @@ jest.mock( 'googlesitekit-api', () =>
 );
 
 describe( 'useFreshDataReport', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const reportEndpoint = new RegExp(
 		'^/google-site-kit/v1/modules/analytics-4/data/report'

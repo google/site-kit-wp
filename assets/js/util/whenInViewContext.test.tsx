@@ -24,6 +24,7 @@ import { FC } from 'react';
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	VIEW_CONTEXT_ENTITY_DASHBOARD,
 	VIEW_CONTEXT_MAIN_DASHBOARD,
@@ -35,7 +36,7 @@ import { createTestRegistry } from '@tests/js/utils';
 import whenInViewContext from './whenInViewContext';
 
 describe( 'whenInViewContext', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	const TestComponent: FC = () => {
 		return <div data-testid="component" />;

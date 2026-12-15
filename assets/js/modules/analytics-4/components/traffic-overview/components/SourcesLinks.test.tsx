@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	VIEW_CONTEXT_MAIN_DASHBOARD,
 	VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY,
@@ -42,7 +38,7 @@ import { provideSiteInfo, provideUserInfo } from '@tests/js/utils';
 import SourcesLinks from './SourcesLinks';
 
 describe( 'SourcesLinks', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const mockTrackEvent = jest.spyOn( tracking, 'trackEvent' );
 	mockTrackEvent.mockImplementation( () => Promise.resolve() );

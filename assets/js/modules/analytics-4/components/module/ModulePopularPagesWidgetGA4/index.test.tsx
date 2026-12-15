@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { getWidgetComponentProps } from '@/js/googlesitekit/widgets/util';
@@ -50,7 +46,7 @@ import {
 import ModulePopularPagesWidgetGA4 from '.';
 
 describe( 'ModulePopularPagesWidgetGA4', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const widgetComponentProps = getWidgetComponentProps(
 		'analyticsModulePopularPagesGA4'

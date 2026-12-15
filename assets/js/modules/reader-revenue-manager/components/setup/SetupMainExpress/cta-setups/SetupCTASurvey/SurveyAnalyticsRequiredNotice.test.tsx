@@ -22,13 +22,9 @@
 import { intersectionObserver } from '@shopify/jest-dom-mocks';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { VIEW_CONTEXT_MODULE_SETUP } from '@/js/googlesitekit/constants';
 import { PERMISSION_MANAGE_OPTIONS } from '@/js/googlesitekit/datastore/user/constants';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
@@ -57,7 +53,7 @@ const EVENT_CATEGORY = `${ VIEW_CONTEXT_MODULE_SETUP }_rrm-express-setup_survey`
 describe( 'SurveyAnalyticsRequiredNotice', () => {
 	mockLocation();
 
-	let registry: WPDataRegistry;
+	let registry: Registry;
 	let mockTrackEvent: jest.SpyInstance;
 
 	beforeEach( () => {

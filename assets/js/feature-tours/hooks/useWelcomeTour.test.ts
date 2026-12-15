@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { getWelcomeTour } from '@/js/feature-tours/welcome';
 import {
 	VIEW_CONTEXT_MAIN_DASHBOARD,
@@ -51,7 +47,7 @@ import {
 import { useWelcomeTour } from './useWelcomeTour';
 
 describe( 'useWelcomeTour', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	function setupQueuedNotifications( notifications: { id: string }[] ) {
 		registry

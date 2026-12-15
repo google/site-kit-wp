@@ -22,13 +22,9 @@
 import { act } from '@testing-library/react-hooks';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { SITE_GOALS_BREAKDOWN_OTHER_SOURCES_TAB_ID } from '@/js/modules/analytics-4/components/site-goals/constants';
@@ -52,7 +48,7 @@ import {
 import { useSiteGoalsBreakdown } from './useSiteGoalsBreakdown';
 
 describe( 'useSiteGoalsBreakdown', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const FORM_DIMENSION = 'customEvent:googlesitekit_form_id';
 	const PROPERTY_ID = '12345';

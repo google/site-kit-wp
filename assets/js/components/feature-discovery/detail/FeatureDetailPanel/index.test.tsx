@@ -78,7 +78,7 @@ describe( 'FeatureDetailPanel', () => {
 		// The mocked location has no hash, which the hub's current tab is read from.
 		global.location.hash = '';
 
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 
 		provideModules( registry, [

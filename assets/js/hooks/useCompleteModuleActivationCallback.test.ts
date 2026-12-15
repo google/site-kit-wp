@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	CORE_USER,
 	PERMISSION_MANAGE_OPTIONS,
@@ -49,7 +45,7 @@ type CallbackResult = {
 
 describe( 'useCompleteModuleActivationCallback', () => {
 	mockLocation();
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( async () => {
 		registry = createTestRegistry();

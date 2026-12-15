@@ -22,18 +22,13 @@
 import fetchMock from 'fetch-mock-jest';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import ensureGoogleChartsLoaded from '@/js/components/pdf-export/ensure-google-charts-loaded';
 import renderGoogleChartToDataURI from '@/js/components/pdf-export/render-google-chart-to-data-uri';
 import { mockChartAxisLabels } from '@/js/components/pdf-export/test-utils';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
-import { GetPDFDataParams } from '@/js/googlesitekit/widgets/types';
 import { MODULES_ADSENSE } from '@/js/modules/adsense/datastore/constants';
 import { calculateChange } from '@/js/util';
 import { createTestRegistry } from '@tests/js/utils';
@@ -72,8 +67,6 @@ const mockRenderGoogleChartToDataURI =
 	>;
 
 const CHART_DATA_URI = 'data:image/jpeg;base64,TU9DSw==';
-
-type Registry = WPDataRegistry & GetPDFDataParams[ 'registry' ];
 
 const adsenseReportEndpoint = new RegExp(
 	'^/google-site-kit/v1/modules/adsense/data/report'
@@ -290,7 +283,7 @@ describe( 'ModuleOverviewWidget getPDFData', () => {
 	}
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 		registry.dispatch( CORE_USER ).setDateRange( 'last-7-days' );
 
 		mockEnsureGoogleChartsLoaded.mockReset().mockResolvedValue( undefined );

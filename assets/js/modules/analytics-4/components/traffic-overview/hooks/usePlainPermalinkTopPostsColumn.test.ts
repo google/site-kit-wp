@@ -19,13 +19,13 @@
 /**
  * WordPress dependencies
  */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
 import { getQueryArgs } from '@wordpress/url';
 
 /**
  * Internal dependencies
  */
 import { get } from 'googlesitekit-api';
+import { Registry } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { createBreakdownReport } from '@/js/modules/analytics-4/components/traffic-overview/test-utils';
 import { plainPermalinkTopPosts } from '@/js/modules/analytics-4/datastore/__fixtures__';
@@ -48,7 +48,7 @@ jest.mock( 'googlesitekit-api', () =>
 );
 
 describe( 'usePlainPermalinkTopPostsColumn', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const topPostsEndpoint = new RegExp(
 		'^/google-site-kit/v1/modules/analytics-4/data/plain-permalink-top-posts'

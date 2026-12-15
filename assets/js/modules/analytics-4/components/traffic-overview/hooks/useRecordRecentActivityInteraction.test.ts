@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { RECENT_ACTIVITY_INTERACTION_TIMER } from '@/js/modules/analytics-4/components/traffic-overview/constants';
 import {
 	getExpiryFromNow,
@@ -35,7 +31,7 @@ import { act, createTestRegistry, renderHook } from '@tests/js/test-utils';
 import { useRecordRecentActivityInteraction } from './useRecordRecentActivityInteraction';
 
 describe( 'useRecordRecentActivityInteraction', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

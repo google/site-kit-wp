@@ -22,13 +22,9 @@
 import fetchMock from 'fetch-mock';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { waitFor } from '@tests/js/test-utils';
 import {
@@ -40,7 +36,7 @@ import {
 import { MODULES_ANALYTICS_4 } from './constants';
 
 describe( 'modules/analytics-4 site goals settings', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const getSiteGoalsSettingsEndpoint = new RegExp(
 		'^/google-site-kit/v1/modules/analytics-4/data/site-goals-settings'

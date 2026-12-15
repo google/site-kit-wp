@@ -66,7 +66,7 @@ describe( 'feature-discovery pending setup', () => {
 		let registry: Registry;
 
 		beforeEach( () => {
-			registry = createTestRegistry() as Registry;
+			registry = createTestRegistry();
 			provideSiteInfo( registry );
 		} );
 

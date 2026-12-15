@@ -19,6 +19,7 @@
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
 import * as factories from '@/js/modules/tagmanager/datastore/__factories__';
 import {
@@ -32,7 +33,7 @@ describe( 'ContainerNameTextField', () => {
 	const accountID = '123';
 	const existingContainerName = 'Example Container';
 
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

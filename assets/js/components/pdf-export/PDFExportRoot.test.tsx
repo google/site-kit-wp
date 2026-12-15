@@ -19,6 +19,7 @@
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_PDF } from '@/js/googlesitekit/datastore/pdf/constants';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
 import { DAY_IN_SECONDS } from '@/js/util';
@@ -47,7 +48,7 @@ const mockLoadPDFExportOrchestrator = jest.fn();
 jest.mock( './PDFExportOrchestrator', () => mockLoadPDFExportOrchestrator() );
 
 describe( 'PDFExportRoot', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	beforeEach( () => {
 		// Jest keeps the module the orchestrator's mock factory returns, so

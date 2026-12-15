@@ -24,6 +24,7 @@ import { FC } from 'react';
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import SetupCTAOverlays from '@/js/components/notifications/SetupCTAOverlays';
 import {
 	VIEW_CONTEXT_ENTITY_DASHBOARD,
@@ -44,7 +45,7 @@ const OVERLAY_TEXT = 'Test overlay content';
 const TestOverlay: FC = () => <div>{ OVERLAY_TEXT }</div>;
 
 describe( 'SetupCTAOverlays', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();
