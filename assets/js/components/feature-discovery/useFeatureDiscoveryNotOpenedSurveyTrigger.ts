@@ -46,7 +46,7 @@ import useNewFeatureCount from './useNewFeatureCount';
  * sent at most once per user. Nothing is sent while any value is loading.
  *
  * @since 1.193.0
- * @since n.e.x.t Uses the cached feature count, and stops checking which features are set up once the trigger has been sent.
+ * @since 1.194.0 Uses the cached feature count, and stops checking which features are set up once the trigger has been sent.
  *
  * @return {void}
  */

@@ -333,7 +333,7 @@ export function mockResizeObserver() {
  * Installs the mock and resets the methods in beforeEach, and restores the
  * original in afterAll.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @return {{
  *   addEventListener: jest.Mock,

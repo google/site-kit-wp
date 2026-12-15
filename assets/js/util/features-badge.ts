@@ -96,7 +96,7 @@ export function isFeatureCountCache(
  * Checks whether a cached count matches the plugin version and connected
  * modules of a fingerprint.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {FeatureCountCache}       cache       Cached count.
  * @param {FeatureCountFingerprint} fingerprint Fingerprint to compare with.
@@ -145,7 +145,7 @@ function getFeatureCountCache(): FeatureCountCache | null {
  * The cached count is fresh while it matches the fingerprint and was
  * calculated less than `FEATURE_COUNT_CACHE_TTL` seconds ago.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {FeatureCountFingerprint} fingerprint Fingerprint to compare with.
  * @return {(number|null)} The cached count, or `null` if there is no fresh cached count.

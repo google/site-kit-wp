@@ -41,7 +41,7 @@ import useNewFeatureCount from './useNewFeatureCount';
  * Keeps the menu badge cache up to date as feature newness changes.
  *
  * @since 1.189.0
- * @since n.e.x.t Uses the cached count while it is fresh, unless `ignoreCache` is set, and writes the count only when it differs from the cached count.
+ * @since 1.194.0 Uses the cached count while it is fresh, unless `ignoreCache` is set, and writes the count only when it differs from the cached count.
  *
  * @param {Object}  [options]             Optional. Options.
  * @param {boolean} [options.ignoreCache] Optional. Whether to always calculate the count. Default `false`.

@@ -35,7 +35,7 @@ import { getFreshFeatureCount } from '@/js/util/features-badge';
  *
  * Returns the cached count while it is fresh, and otherwise calculates it.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object}  options               Options.
  * @param {boolean} options.enabled       Whether to get the count. Nothing is selected while this is `false`.

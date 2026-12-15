@@ -201,7 +201,7 @@ export const selectors = {
 	 * Gets new features that should appear in the What's new list.
 	 *
 	 * @since 1.188.0
-	 * @since n.e.x.t Checks the setup state of new, undismissed features only.
+	 * @since 1.194.0 Checks the setup state of new, undismissed features only.
 	 *
 	 * @return {(Array.<Object>|undefined)} New available features, or `undefined` while user state or the features' setup state is loading.
 	 */

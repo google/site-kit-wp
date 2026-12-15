@@ -115,7 +115,7 @@ async function waitForIntroModalToShow( getByRole ) {
  * "Show me" saves its dismissal items only once the tour has started, so a test
  * that clicks it waits here. A save left running would land in the next test.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 async function waitForShowMeDismissalsToSave() {
 	await waitFor( () => {

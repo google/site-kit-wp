@@ -288,7 +288,7 @@ export const selectors = {
 	 * was just set up without leaving the hub stays available while its success
 	 * notice is shown, so that the notice keeps the feature's place in the list.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {Object} state Data store's state.
 	 * @param {string} slug  Feature's slug.
@@ -344,7 +344,7 @@ export const selectors = {
 	 * Gets the features that are available to show.
 	 *
 	 * @since 1.186.0
-	 * @since n.e.x.t Uses `isFeatureAvailable()` for each feature.
+	 * @since 1.194.0 Uses `isFeatureAvailable()` for each feature.
 	 *
 	 * @return {Array.<Object>} Available features, in registration order.
 	 */
