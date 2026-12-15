@@ -55,10 +55,24 @@ describe( 'shouldHideSetupCTAs', () => {
 			);
 	}
 
+	function receiveSetupModalsQueue( ids: string[] ) {
+		registry.dispatch( CORE_NOTIFICATIONS ).receiveQueuedNotifications(
+			ids.map( ( id ) => ( { id } ) ),
+			NOTIFICATION_GROUPS.SETUP_MODALS
+		);
+		registry
+			.dispatch( CORE_NOTIFICATIONS )
+			.finishResolution( 'getQueuedNotifications', [
+				VIEW_CONTEXT_MAIN_DASHBOARD,
+				NOTIFICATION_GROUPS.SETUP_MODALS,
+			] );
+	}
+
 	beforeEach( () => {
 		registry = createTestRegistry();
 		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 		registry.dispatch( CORE_USER ).receiveGetDismissedPrompts( {} );
+		receiveSetupModalsQueue( [] );
 	} );
 
 	it( 'returns false when nothing suppresses the setup CTAs', () => {
@@ -96,12 +110,25 @@ describe( 'shouldHideSetupCTAs', () => {
 	} );
 
 	it( 'returns true while a setup modal is queued', () => {
+		receiveSetupModalsQueue( [ 'feature_discovery_callout_notification' ] );
+
+		expect( callHelper() ).toBe( true );
+	} );
+
+	it( 'returns true while the setup modals queue is still resolving', () => {
 		registry
 			.dispatch( CORE_NOTIFICATIONS )
-			.receiveQueuedNotifications(
-				[ { id: 'feature_discovery_callout_notification' } ],
-				NOTIFICATION_GROUPS.SETUP_MODALS
-			);
+			.invalidateResolution( 'getQueuedNotifications', [
+				VIEW_CONTEXT_MAIN_DASHBOARD,
+				NOTIFICATION_GROUPS.SETUP_MODALS,
+			] );
+		// While the queue fills it reads as empty.
+		registry
+			.dispatch( CORE_NOTIFICATIONS )
+			.startResolution( 'getQueuedNotifications', [
+				VIEW_CONTEXT_MAIN_DASHBOARD,
+				NOTIFICATION_GROUPS.SETUP_MODALS,
+			] );
 
 		expect( callHelper() ).toBe( true );
 	} );
@@ -239,6 +266,15 @@ describe( 'requireSetupCTAsNotHidden', () => {
 		registry
 			.dispatch( CORE_NOTIFICATIONS )
 			.receiveQueuedNotifications( [], NOTIFICATION_GROUPS.DEFAULT );
+		registry
+			.dispatch( CORE_NOTIFICATIONS )
+			.receiveQueuedNotifications( [], NOTIFICATION_GROUPS.SETUP_MODALS );
+		registry
+			.dispatch( CORE_NOTIFICATIONS )
+			.finishResolution( 'getQueuedNotifications', [
+				VIEW_CONTEXT_MAIN_DASHBOARD,
+				NOTIFICATION_GROUPS.SETUP_MODALS,
+			] );
 
 		expect(
 			shouldHideSetupCTAs(

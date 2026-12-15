@@ -67,10 +67,11 @@ export function isSetupHeaderNotificationFirst(
  * They stay hidden on the first dashboard landing so they don't stack on top of the
  * setup notifications that are already competing for the user's attention there.
  * They also wait while a setup modal, such as the Welcome modal or the Feature
- * Discovery Hub callout, is queued.
+ * Discovery Hub callout, is queued, and while the setup modals queue is still
+ * resolving: it reads as empty while it fills.
  *
  * @since 1.187.0
- * @since n.e.x.t Hides the setup CTAs while a setup modal is queued.
+ * @since n.e.x.t Hides the setup CTAs while a setup modal is queued or the setup modals queue is resolving.
  *
  * @param {Function} select      Data store select function.
  * @param {string}   viewContext Current view context.
@@ -84,14 +85,22 @@ export function shouldHideSetupCTAs(
 		CORE_USER
 	).isItemDismissed( INITIAL_SETUP_NOTIFICATION_TIMEOUT_SLUG );
 
+	const setupModalsQueueArgs = [
+		viewContext,
+		NOTIFICATION_GROUPS.SETUP_MODALS,
+	];
 	const queuedSetupModals = select(
 		CORE_NOTIFICATIONS
-	).getQueuedNotifications( viewContext, NOTIFICATION_GROUPS.SETUP_MODALS );
+	).getQueuedNotifications( ...setupModalsQueueArgs );
+	const hasSetupModalsQueueResolved = select(
+		CORE_NOTIFICATIONS
+	).hasFinishedResolution( 'getQueuedNotifications', setupModalsQueueArgs );
 
 	return (
 		initialSetupNotificationTimeoutDismissed ||
 		isSetupHeaderNotificationFirst( select, viewContext ) ||
-		queuedSetupModals?.length > 0
+		queuedSetupModals?.length > 0 ||
+		! hasSetupModalsQueueResolved
 	);
 }
 
