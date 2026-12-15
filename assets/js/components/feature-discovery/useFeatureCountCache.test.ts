@@ -32,7 +32,10 @@ import {
 	PERMISSION_MANAGE_OPTIONS,
 } from '@/js/googlesitekit/datastore/user/constants';
 import { withConnected } from '@/js/googlesitekit/modules/datastore/__fixtures__';
-import { setFeatureCountCache } from '@/js/util/features-badge';
+import {
+	getFreshFeatureCount,
+	setFeatureCountCache,
+} from '@/js/util/features-badge';
 import {
 	act,
 	cleanup,
@@ -46,6 +49,7 @@ import {
 import useFeatureCountCache from './useFeatureCountCache';
 
 jest.mock( '@/js/util/features-badge', () => ( {
+	getFreshFeatureCount: jest.fn( () => null ),
 	setFeatureCountCache: jest.fn(),
 } ) );
 
@@ -53,6 +57,22 @@ describe( 'useFeatureCountCache', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
+		// Like the real cache, the fresh cached count is the last count written
+		// with the same fingerprint.
+		( getFreshFeatureCount as jest.Mock ).mockImplementation(
+			( { connectedModules, pluginVersion, userID } ) => {
+				const { calls } = ( setFeatureCountCache as jest.Mock ).mock;
+				const cache = calls[ calls.length - 1 ]?.[ 0 ];
+
+				return cache &&
+					cache.userID === userID &&
+					cache.pluginVersion === pluginVersion &&
+					cache.connectedModules.join() === connectedModules.join()
+					? cache.count
+					: null;
+			}
+		);
+
 		registry = createTestRegistry() as Registry;
 
 		provideUserInfo( registry );
@@ -87,6 +107,39 @@ describe( 'useFeatureCountCache', () => {
 		jest.clearAllMocks();
 	} );
 
+	it( 'should neither calculate nor write the count while the cached count is fresh', () => {
+		( getFreshFeatureCount as jest.Mock ).mockReturnValue( 3 );
+
+		const isEnabled = jest.fn( () => false );
+
+		registry
+			.dispatch( CORE_FEATURE_DISCOVERY )
+			.registerFeature( 'spy-feature', {
+				title: 'Spy feature',
+				shortDescription: 'A test feature.',
+				effort: FEATURE_EFFORTS.LOW,
+				goalCategories: [ FEATURE_CATEGORIES.AUDIENCE ],
+				addedInVersion: '1.187.0',
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					isEnabled,
+				},
+			} );
+
+		renderHook( useFeatureCountCache, {
+			registry,
+			features: [ 'featureDiscoveryHub' ],
+		} );
+
+		expect( getFreshFeatureCount ).toHaveBeenCalledWith( {
+			connectedModules: [ 'search-console' ],
+			pluginVersion: global.GOOGLESITEKIT_VERSION,
+			userID: 1,
+		} );
+		expect( isEnabled ).not.toHaveBeenCalled();
+		expect( setFeatureCountCache ).not.toHaveBeenCalled();
+	} );
+
 	it( 'should cache the available count and connected module slugs', () => {
 		renderHook( useFeatureCountCache, {
 			registry,
@@ -98,6 +151,7 @@ describe( 'useFeatureCountCache', () => {
 			count: 1,
 			pluginVersion: global.GOOGLESITEKIT_VERSION,
 			userID: 1,
+			calculatedAt: expect.any( Number ),
 		} );
 	} );
 
@@ -201,6 +255,7 @@ describe( 'useFeatureCountCache', () => {
 			count: 0,
 			pluginVersion: global.GOOGLESITEKIT_VERSION,
 			userID: 1,
+			calculatedAt: expect.any( Number ),
 		} );
 	} );
 
@@ -237,6 +292,7 @@ describe( 'useFeatureCountCache', () => {
 			count: 0,
 			pluginVersion: global.GOOGLESITEKIT_VERSION,
 			userID: 1,
+			calculatedAt: expect.any( Number ),
 		} );
 	} );
 

@@ -22,6 +22,9 @@
 import { __, _n, sprintf } from '@wordpress/i18n';
 
 export const FEATURE_COUNT_CACHE_KEY = 'googlesitekit::feature-count';
+// In seconds. Spelled out rather than imported from `./dates`, which would add
+// that module's dependencies to the menu badge script loaded on every admin page.
+export const FEATURE_COUNT_CACHE_TTL = 6 * 60 * 60;
 export const FEATURE_COUNT_CHANNEL_NAME = 'googlesitekit::feature-count';
 export const FEATURE_COUNT_CHANNEL_MESSAGES = { UPDATED: 'updated' };
 
@@ -33,6 +36,8 @@ export interface FeatureCountFingerprint {
 
 export interface FeatureCountCache extends FeatureCountFingerprint {
 	count: number;
+	// When the count was calculated, in milliseconds since the epoch.
+	calculatedAt?: number;
 }
 
 /**
@@ -88,6 +93,29 @@ export function isFeatureCountCache(
 }
 
 /**
+ * Checks whether a cached count matches the plugin version and connected
+ * modules of a fingerprint.
+ *
+ * @since n.e.x.t
+ *
+ * @param {FeatureCountCache}       cache       Cached count.
+ * @param {FeatureCountFingerprint} fingerprint Fingerprint to compare with.
+ * @return {boolean} Whether the plugin version and connected modules match.
+ */
+function hasMatchingVersionAndModules(
+	cache: FeatureCountCache,
+	fingerprint: FeatureCountFingerprint
+): boolean {
+	return (
+		fingerprint.pluginVersion === cache.pluginVersion &&
+		fingerprint.connectedModules.length === cache.connectedModules.length &&
+		fingerprint.connectedModules.every( ( slug ) =>
+			cache.connectedModules.includes( slug )
+		)
+	);
+}
+
+/**
  * Gets the cached feature count from local storage.
  *
  * @since 1.189.0
@@ -109,6 +137,36 @@ function getFeatureCountCache(): FeatureCountCache | null {
 
 		return null;
 	}
+}
+
+/**
+ * Gets the cached count while it is fresh.
+ *
+ * The cached count is fresh while it matches the fingerprint and was
+ * calculated less than `FEATURE_COUNT_CACHE_TTL` seconds ago.
+ *
+ * @since n.e.x.t
+ *
+ * @param {FeatureCountFingerprint} fingerprint Fingerprint to compare with.
+ * @return {(number|null)} The cached count, or `null` if there is no fresh cached count.
+ */
+export function getFreshFeatureCount(
+	fingerprint: FeatureCountFingerprint
+): number | null {
+	const cache = getFeatureCountCache();
+
+	if (
+		! cache ||
+		typeof cache.calculatedAt !== 'number' ||
+		cache.userID !== fingerprint.userID ||
+		! hasMatchingVersionAndModules( cache, fingerprint ) ||
+		// The cache's age is measured in real time, not against the reference date.
+		Date.now() - cache.calculatedAt >= FEATURE_COUNT_CACHE_TTL * 1000 // eslint-disable-line sitekit/no-direct-date
+	) {
+		return null;
+	}
+
+	return cache.count;
 }
 
 /**
@@ -241,12 +299,7 @@ export function renderFeaturesBadgeFromCache(
 		return;
 	}
 
-	const showCount =
-		fingerprint.pluginVersion === cache.pluginVersion &&
-		fingerprint.connectedModules.length === cache.connectedModules.length &&
-		fingerprint.connectedModules.every( ( slug ) =>
-			cache.connectedModules.includes( slug )
-		);
+	const showCount = hasMatchingVersionAndModules( cache, fingerprint );
 
 	renderFeaturesBadge( cache.count, { showCount } );
 }
