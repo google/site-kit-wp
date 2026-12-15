@@ -71,4 +71,21 @@ describe( 'Tab', () => {
 		expect( secondTab ).toHaveAttribute( 'aria-selected', 'true' );
 		expect( firstTab ).toHaveAttribute( 'aria-selected', 'false' );
 	} );
+
+	it( 'should focus the active tab on mount when `focusOnActivate` is passed', () => {
+		const { getAllByRole } = render(
+			<TabBar activeIndex={ 0 }>
+				<Tab focusOnActivate>
+					<span className="mdc-tab__text-label">First</span>
+				</Tab>
+				<Tab focusOnActivate>
+					<span className="mdc-tab__text-label">Second</span>
+				</Tab>
+			</TabBar>
+		);
+
+		const [ firstTab ] = getAllByRole( 'tab' );
+
+		expect( firstTab ).toHaveFocus();
+	} );
 } );
