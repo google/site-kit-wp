@@ -39,16 +39,6 @@
 			stroke: $c-white;
 		}
 
-		&.googlesitekit-button-icon--spinner__before {
-			.mdc-button__label {
-				margin-inline-start: 8px;
-			}
-		}
-
-		&.googlesitekit-button-icon--spinner__after {
-			.mdc-button__label {
-				margin-inline-end: 8px;
-			}
-		}
+		@include googlesitekit-spinner-button-label-margin;
 	}
 }
