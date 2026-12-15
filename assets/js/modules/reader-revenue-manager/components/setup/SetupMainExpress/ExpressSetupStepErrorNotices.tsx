@@ -31,7 +31,7 @@ import { useCallback, useEffect, useRef } from '@wordpress/element';
  */
 import { Select, useSelect } from 'googlesitekit-data';
 import StoreErrorNotices, {
-	type StoreErrorNoticesProps,
+	StoreErrorNoticesProps,
 } from '@/js/components/StoreErrorNotices';
 import useExpressSetupStepEventLabel from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks/useExpressSetupStepEventLabel';
 import useExpressSetupTrackEvent from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks/useExpressSetupTrackEvent';
