@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	VIEW_CONTEXT_ENTITY_DASHBOARD,
 	VIEW_CONTEXT_MAIN_DASHBOARD,
@@ -57,7 +53,7 @@ const mockTrackEvent = jest.spyOn( tracking, 'trackEvent' );
 mockTrackEvent.mockImplementation( () => Promise.resolve() );
 
 describe( 'InsightFeedback', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();
@@ -426,12 +422,12 @@ describe( 'InsightFeedback', () => {
 		);
 	} );
 
-	it( 'should send one reason to the service at most', async () => {
+	it( 'should send one reason to the service at most, as the thumbs take no click once it is picked', async () => {
 		fetchMock.post( conversionInsightsFeedbackEndpoint, {
 			body: { success: true },
 		} );
 
-		const { getByRole, waitForRegistry } = render(
+		const { getByRole, queryByRole, waitForRegistry } = render(
 			<InsightFeedback
 				goalType={ GOAL_TYPES.LEAD }
 				insight={ conversionInsight }
@@ -456,18 +452,9 @@ describe( 'InsightFeedback', () => {
 		fireEvent.click(
 			getByRole( 'button', { name: 'Yes, this was helpful' } )
 		);
-		fireEvent.click(
-			getByRole( 'menuitem', {
-				name: 'Helped me understand why the numbers changed',
-			} )
-		);
 
-		await waitFor( () =>
-			expect( fetchMock ).toHaveFetched( feedbackEndpoint, {
-				body: { data: { value: 'clear_explanation' } },
-				matchPartialBody: true,
-			} )
-		);
+		expect( queryByRole( 'menu' ) ).not.toBeInTheDocument();
+
 		await waitForRegistry();
 
 		expect( fetchMock ).toHaveFetchedTimes(

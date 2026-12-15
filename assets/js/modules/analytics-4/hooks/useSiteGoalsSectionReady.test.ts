@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	CORE_UI,
 	FORCED_IN_VIEW_WIDGET_AREAS,
@@ -65,7 +61,7 @@ async function advanceUntilSectionLoads() {
 }
 
 describe( 'useSiteGoalsSectionReady', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	function getWidgetAreasToLoad() {
 		return registry

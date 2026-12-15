@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { EXPRESS_SETUP_SCOPES } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/constants';
 import { mockLocation } from '@tests/js/mock-browser-utils';
@@ -36,7 +36,7 @@ describe( 'useExpressSetupScopes', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 		global.location.href = 'http://example.com/?expressSetup=true';
 		provideUserAuthentication( registry );
 	} );
@@ -104,7 +104,7 @@ describe( 'useExpressSetupScopes', () => {
 	} );
 
 	it( 'should wait for authentication to resolve before requesting scopes', () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 		freezeFetch(
 			new RegExp( '^/google-site-kit/v1/core/user/data/authentication' )
 		);
@@ -173,7 +173,7 @@ describe( 'useExpressSetupScopes', () => {
 
 	describe( 'return value', () => {
 		it( 'should return undefined while the granted scopes are loading', () => {
-			registry = createTestRegistry() as Registry;
+			registry = createTestRegistry();
 			freezeFetch(
 				new RegExp(
 					'^/google-site-kit/v1/core/user/data/authentication'

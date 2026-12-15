@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { getWidgetComponentProps } from '@/js/googlesitekit/widgets/util';
 import { MODULE_SLUG_ADSENSE } from '@/js/modules/adsense/constants';
@@ -161,7 +157,7 @@ function buildChartReport( {
 }
 
 describe( 'ModuleOverviewWidget', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const widgetComponentProps = getWidgetComponentProps(
 		'adsenseModuleOverview'

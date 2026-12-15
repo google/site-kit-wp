@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	createWidgets,
 	registerWidgets as registerDefaultWidgets,
@@ -34,7 +30,7 @@ import { createTestRegistry } from '@tests/js/utils';
 import { registerWidgets } from './index';
 
 describe( 'AdSense widget registrations', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 	let widgets: ReturnType< typeof createWidgets >;
 
 	beforeEach( () => {

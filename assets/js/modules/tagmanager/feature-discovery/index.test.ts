@@ -34,7 +34,7 @@ describe( 'Tag Manager feature discovery registration', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 		provideUserInfo( registry );
 		registerFeatures( createFeatureDiscovery( registry ) );
 	} );

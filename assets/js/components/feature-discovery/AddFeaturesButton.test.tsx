@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { preventNavigation } from '@/js/event-providers/content-events/test-utils';
 import {
 	VIEW_CONTEXT_MAIN_DASHBOARD,
@@ -54,7 +50,7 @@ describe( 'AddFeaturesButton', () => {
 	const buttonLabel = 'Add features';
 	const siteKitVersion = '1.160.0';
 
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

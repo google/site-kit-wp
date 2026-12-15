@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import {
 	EXPRESS_SETUP_CTAS,
 	EXPRESS_SETUP_STEPS,
@@ -77,7 +77,7 @@ describe( 'useRecordExpressSetupProgress', () => {
 	}
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		dateNowSpy = jest.spyOn( Date, 'now' ).mockReturnValue( NOW_IN_MS );
 

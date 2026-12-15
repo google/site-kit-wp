@@ -17,20 +17,16 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { act, createTestRegistry, render } from '@tests/js/test-utils';
 import SubscribeActions from './SubscribeActions';
 
 describe( 'SubscribeActions', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	/**
 	 * Renders `SubscribeActions` with the email reporting settings a test needs.

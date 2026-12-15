@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	VIEW_CONTEXT_MAIN_DASHBOARD,
 	VIEW_CONTEXT_MODULE_SETUP,
@@ -96,7 +92,7 @@ const SETUP_COMPLETE_URL = `http://example.com/?cta=survey&step=setup-complete&c
 describe( 'StepSetupCompleteSurvey', () => {
 	mockLocation();
 
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	function setupRegistry( ctas: object[] = [ surveyCTA ] ) {
 		registry = createTestRegistry();

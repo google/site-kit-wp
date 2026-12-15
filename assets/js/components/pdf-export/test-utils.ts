@@ -26,6 +26,7 @@ import TestRenderer from 'react-test-renderer';
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import PDFConnector from '@/js/components/pdf-export/shared-react-pdf-components/PDFConnector';
 import { CORE_PDF } from '@/js/googlesitekit/datastore/pdf/constants';
 import { PDFStatus } from '@/js/googlesitekit/datastore/pdf/pdf';
@@ -33,14 +34,11 @@ import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { surveyTriggerEndpoint } from '@tests/js/mock-survey-endpoints';
 import {
 	act,
-	createTestRegistry,
 	provideSiteInfo,
 	provideUserAuthentication,
 	provideUserCapabilities,
 	waitFor,
 } from '@tests/js/test-utils';
-
-type Registry = ReturnType< typeof createTestRegistry >;
 
 /**
  * Renders a PDF element to its JSON tree as a string.
@@ -64,6 +62,7 @@ export function renderJSON( element: ReactElement ) {
  * @since 1.184.0
  * @since 1.186.0 Added the `dismissedItems` parameter.
  * @since 1.193.0 Sets user capabilities on the registry instance.
+ * @since n.e.x.t Takes the shared `Registry` type.
  *
  * @param  registry       The test registry the component under test renders with.
  * @param  dismissedItems The slugs already in WordPress user meta. They pick one of the three PDF export surveys.
@@ -86,6 +85,7 @@ export function setupSurveyTriggerTest(
  * Sets the PDF export status on the given registry, inside `act()`.
  *
  * @since 1.184.0
+ * @since n.e.x.t Takes the shared `Registry` type.
  *
  * @param  registry The test registry the component under test renders with.
  * @param  status   The PDF export status to set, such as `'progress'` or `'success'`.

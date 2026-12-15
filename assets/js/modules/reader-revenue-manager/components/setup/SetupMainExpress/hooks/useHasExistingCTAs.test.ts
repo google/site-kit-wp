@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { publications } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
 import {
 	EXPRESS_SETUP_CTAS,
@@ -52,7 +48,7 @@ const PUBLICATION_PARAMS = {
 };
 
 describe( 'useHasExistingCTAs', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const newsletterCTA = {
 		name: `organizations/ABCD1234/publications/${ PUBLICATION_ID }/ctas/1`,
