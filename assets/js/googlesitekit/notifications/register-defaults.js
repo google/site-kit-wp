@@ -97,8 +97,10 @@ import {
 	requireModuleRecoverable,
 	requireModuleViewable,
 	requireModuleZeroData,
+	requireNoSetupHeaderNotification,
 	requireQueryArg,
 	requireScope,
+	requireSetupCTAsNotHidden,
 	requireSetupError,
 	requireSiteEmailReportingNotDisabled,
 	requireSiteKitAutoUpdatesEnabled,
@@ -143,10 +145,6 @@ import {
 	SITE_KIT_SETUP_SUCCESS_NOTIFICATION,
 } from './constants';
 import { CORE_NOTIFICATIONS } from './datastore/constants';
-import {
-	requireNoSetupHeaderNotification,
-	requireSetupCTAsNotHidden,
-} from './util/setup-cta-visibility';
 
 /**
  * Requires the current page load to be the one directly following the initial

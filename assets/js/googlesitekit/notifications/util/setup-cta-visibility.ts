@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Registry, Select } from 'googlesitekit-data';
+import { Select } from 'googlesitekit-data';
 import { isFeatureIncompleteSetupReminderKey } from '@/js/googlesitekit/datastore/feature-discovery/utils';
 import {
 	CORE_USER,
@@ -102,72 +102,4 @@ export function shouldHideSetupCTAs(
 		queuedSetupModals?.length > 0 ||
 		! hasSetupModalsQueueResolved
 	);
-}
-
-/**
- * Builds a `checkRequirements` callback that keeps a notification out of the
- * queue while the setup CTAs are hidden.
- *
- * Only notifications in the `SETUP_CTAS` group can use it. It waits for the
- * `DEFAULT` and `SETUP_MODALS` queues to resolve, so a notification in either
- * of those groups would leave its queue waiting on itself, and it would never
- * resolve.
- *
- * @since 1.187.0
- * @since n.e.x.t Also waits for the setup modals queue.
- *
- * @return {Function} Callback resolving to `true` when the setup CTAs are shown.
- */
-export function requireSetupCTAsNotHidden() {
-	return async (
-		{ select, resolveSelect }: Registry,
-		viewContext: string
-	): Promise< boolean > => {
-		// The selectors `shouldHideSetupCTAs()` reads report `undefined` until
-		// they resolve, which would otherwise read as "nothing to hide" and let
-		// the overlay through on the very load it is meant to stay off.
-		await Promise.all( [
-			resolveSelect( CORE_USER ).getDismissedItems(),
-			resolveSelect( CORE_NOTIFICATIONS ).getQueuedNotifications(
-				viewContext,
-				NOTIFICATION_GROUPS.DEFAULT
-			),
-			resolveSelect( CORE_NOTIFICATIONS ).getQueuedNotifications(
-				viewContext,
-				NOTIFICATION_GROUPS.SETUP_MODALS
-			),
-		] );
-
-		return ! shouldHideSetupCTAs( select as Select, viewContext );
-	};
-}
-
-/**
- * Builds a `checkRequirements` callback that keeps a notification out of the
- * queue while a setup notification is first in the header queue.
- *
- * Only notifications in the `SETUP_CTAS` and `SETUP_MODALS` groups can use it.
- * It waits for the `DEFAULT` queue to resolve, so a notification in the
- * `DEFAULT` group would leave that queue waiting on itself, and it would never
- * resolve.
- *
- * @since n.e.x.t
- *
- * @return {Function} Callback resolving to `true` when no setup notification is first in the header queue.
- */
-export function requireNoSetupHeaderNotification() {
-	return async (
-		{ select, resolveSelect }: Registry,
-		viewContext: string
-	): Promise< boolean > => {
-		await resolveSelect( CORE_NOTIFICATIONS ).getQueuedNotifications(
-			viewContext,
-			NOTIFICATION_GROUPS.DEFAULT
-		);
-
-		return ! isSetupHeaderNotificationFirst(
-			select as Select,
-			viewContext
-		);
-	};
 }
