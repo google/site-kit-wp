@@ -19,7 +19,7 @@
 /**
  * External dependencies
  */
-import type { FC } from 'react';
+import { FC } from 'react';
 
 /**
  * WordPress dependencies
@@ -30,8 +30,8 @@ import { __ } from '@wordpress/i18n';
  * Internal dependencies
  */
 import ExpressSetupFallback from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupFallback';
-import type { SurveyAnalyticsGateState } from './hooks/useSurveyAnalyticsGate';
-import type { SurveyCustomDimensionsState } from './hooks/useSurveyCustomDimensions';
+import { SurveyAnalyticsGateState } from './hooks/useSurveyAnalyticsGate';
+import { SurveyCustomDimensionsState } from './hooks/useSurveyCustomDimensions';
 import SurveyAnalyticsRequiredNotice from './SurveyAnalyticsRequiredNotice';
 import SurveyCustomDimensionsError from './SurveyCustomDimensionsError';
 import SurveyInsufficientPermissionsNotice from './SurveyInsufficientPermissionsNotice';

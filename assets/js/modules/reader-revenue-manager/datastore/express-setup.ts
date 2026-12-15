@@ -20,7 +20,7 @@
  * Internal dependencies
  */
 import {
-	type Select,
+	Select,
 	combineStores,
 	createRegistrySelector,
 } from 'googlesitekit-data';
