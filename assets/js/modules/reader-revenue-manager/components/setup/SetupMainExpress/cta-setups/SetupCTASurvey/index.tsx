@@ -122,12 +122,20 @@ const SetupCTASurvey: FC = () => {
 		isReady && hasRequiredScopes === true
 	);
 
+	// The existing CTA step doesn't request the survey's scopes, so
+	// `hasRequiredScopes` stays undefined there. On that step, the setup's start
+	// is tracked once the express setup scopes are granted, as in the newsletter
+	// sign-up setup.
+	const isExistingCTAStep = currentStep?.slug === existingCTAStep.slug;
+
 	// Called before the early returns below, so the setup's start is tracked
 	// once the scopes are granted, even when the custom dimensions setup fails.
 	const { trackStepInView, trackStepComplete } = useExpressSetupFlowEvents( {
 		steps: STEPS,
 		currentStep,
-		hasRequiredScopes,
+		hasRequiredScopes: isExistingCTAStep
+			? hasExpressSetupScopes
+			: hasRequiredScopes,
 	} );
 
 	// Returns the tracking promise for the setup complete and existing CTA

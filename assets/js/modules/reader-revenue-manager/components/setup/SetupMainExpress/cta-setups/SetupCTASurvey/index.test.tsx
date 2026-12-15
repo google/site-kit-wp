@@ -1415,6 +1415,41 @@ describe( 'SetupCTASurvey', () => {
 			);
 		} );
 
+		it( 'should track the start of the setup on the existing CTA step', async () => {
+			global.location.href =
+				'http://example.com/?cta=survey&step=terms-of-service';
+
+			provideUserAuthentication( registry, {
+				grantedScopes: EXPRESS_SETUP_SCOPES,
+			} );
+
+			connectPublication( registry, publicationWithoutTerms, [
+				draftSurveyCTA,
+			] );
+
+			const { getByText, waitForRegistry } = render( <SetupCTASurvey />, {
+				registry,
+				viewContext: VIEW_CONTEXT_MODULE_SETUP,
+			} );
+
+			await waitFor( () => {
+				expect(
+					getByText(
+						'We found an existing survey for this publication'
+					)
+				).toBeInTheDocument();
+			} );
+
+			await waitForRegistry();
+
+			expect( mockTrackEvent ).toHaveBeenCalledWith(
+				eventCategory,
+				'start_setup',
+				'connected-publication'
+			);
+			expect( getTrackedEvents( 'start_setup' ) ).toHaveLength( 1 );
+		} );
+
 		it( 'should track the completion of a step', async () => {
 			global.location.href =
 				'http://example.com/?cta=survey&step=connect-publication';
