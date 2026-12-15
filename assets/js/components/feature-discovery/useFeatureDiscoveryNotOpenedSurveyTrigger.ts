@@ -35,6 +35,7 @@ import {
 	FDH_NOT_OPENED_SURVEY_TRIGGER_ID,
 	FEATURE_DISCOVERY_VISITED_ITEM_SLUG,
 } from './constants';
+import useNewFeatureCount from './useNewFeatureCount';
 
 /**
  * Sends the `fdh_not_opened` survey trigger from the main dashboard.
@@ -45,6 +46,7 @@ import {
  * sent at most once per user. Nothing is sent while any value is loading.
  *
  * @since 1.193.0
+ * @since n.e.x.t Uses the cached feature count, and stops checking which features are set up once the trigger has been sent.
  *
  * @return {void}
  */
@@ -53,26 +55,32 @@ export default function useFeatureDiscoveryNotOpenedSurveyTrigger(): void {
 
 	const { triggerSurvey } = useDispatch( CORE_USER );
 
+	const isEligible: boolean = useSelect(
+		( select: Select ) =>
+			isFeatureDiscoveryHubEnabled &&
+			select( CORE_USER ).isAuthenticated() === true &&
+			select( CORE_USER ).isItemDismissed(
+				FEATURE_DISCOVERY_VISITED_ITEM_SLUG
+			) === false,
+		[ isFeatureDiscoveryHubEnabled ]
+	);
+
+	const newFeatureCount = useNewFeatureCount( { enabled: isEligible } );
+
 	const shouldTrigger: boolean = useSelect(
 		( select: Select ) => {
-			if ( ! isFeatureDiscoveryHubEnabled ) {
-				return false;
-			}
-
-			const isAuthenticated = select( CORE_USER ).isAuthenticated();
-			const hasVisitedHub = select( CORE_USER ).isItemDismissed(
-				FEATURE_DISCOVERY_VISITED_ITEM_SLUG
-			);
-
-			if ( ! isAuthenticated || hasVisitedHub !== false ) {
-				return false;
-			}
-
-			const newFeatureCount = select(
-				CORE_FEATURE_DISCOVERY
-			).getNewFeatureCount();
-
 			if ( newFeatureCount === undefined || newFeatureCount < 1 ) {
+				return false;
+			}
+
+			// Once the trigger has been sent, skip `getAvailableFeatures()`. It
+			// checks whether every feature is set up, which can send API
+			// requests, such as for the enhanced measurement settings.
+			if (
+				select( CORE_USER ).isSurveyTimedOut(
+					FDH_NOT_OPENED_SURVEY_TRIGGER_ID
+				) !== false
+			) {
 				return false;
 			}
 
@@ -82,7 +90,7 @@ export default function useFeatureDiscoveryNotOpenedSurveyTrigger(): void {
 
 			return availableFeatures?.length >= 2;
 		},
-		[ isFeatureDiscoveryHubEnabled ]
+		[ newFeatureCount ]
 	);
 
 	useEffect( () => {

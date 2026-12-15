@@ -188,6 +188,35 @@ describe( 'useFeatureDiscoveryNotOpenedSurveyTrigger', () => {
 		expect( triggeredIDs() ).toEqual( [] );
 	} );
 
+	it( 'should not check which features are set up once the trigger has been sent', async () => {
+		const isOldFeatureEnabled = jest.fn( () => false );
+
+		registry
+			.dispatch( CORE_FEATURE_DISCOVERY )
+			.registerFeature( 'old-feature', {
+				title: 'old-feature',
+				shortDescription: 'A test feature.',
+				effort: FEATURE_EFFORTS.LOW,
+				goalCategories: [ FEATURE_CATEGORIES.AUDIENCE ],
+				addedInVersion: '1.100.0',
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					isEnabled: isOldFeatureEnabled,
+				},
+			} );
+
+		registry
+			.dispatch( CORE_USER )
+			.receiveGetSurveyTimeouts( [ FDH_NOT_OPENED_SURVEY_TRIGGER_ID ] );
+
+		const { waitForRegistry } = render();
+		await waitForRegistry();
+		await waitForTimeouts( SEND_SETTLE_MS );
+
+		expect( isOldFeatureEnabled ).not.toHaveBeenCalled();
+		expect( triggeredIDs() ).toEqual( [] );
+	} );
+
 	it( 'should not send the trigger while the dismissed items are loading', async () => {
 		setupRegistry();
 		registry

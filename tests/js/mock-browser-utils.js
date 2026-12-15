@@ -324,3 +324,51 @@ export function mockResizeObserver() {
 		},
 	};
 }
+
+/**
+ * Mocks the `BroadcastChannel` API, which is missing from the jsdom
+ * environment.
+ *
+ * Every channel shares the returned mock methods, so tests can assert on them.
+ * Installs the mock and resets the methods in beforeEach, and restores the
+ * original in afterAll.
+ *
+ * @since n.e.x.t
+ *
+ * @return {{
+ *   addEventListener: jest.Mock,
+ *   postMessage: jest.Mock,
+ *   close: jest.Mock,
+ * }} Mock methods shared by every channel.
+ */
+export function mockBroadcastChannel() {
+	let oldBroadcastChannel;
+
+	const channel = {
+		addEventListener: jest.fn(),
+		postMessage: jest.fn(),
+		close: jest.fn(),
+	};
+
+	beforeAll( () => {
+		oldBroadcastChannel = global.BroadcastChannel;
+	} );
+
+	beforeEach( () => {
+		Object.values( channel ).forEach( ( method ) => method.mockReset() );
+
+		// Installed before each test, so a test can replace it for itself.
+		global.BroadcastChannel = jest.fn( () => channel );
+	} );
+
+	afterAll( () => {
+		if ( typeof oldBroadcastChannel === 'undefined' ) {
+			delete global.BroadcastChannel;
+			return;
+		}
+
+		global.BroadcastChannel = oldBroadcastChannel;
+	} );
+
+	return channel;
+}

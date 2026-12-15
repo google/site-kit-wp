@@ -201,6 +201,7 @@ export const selectors = {
 	 * Gets new features that should appear in the What's new list.
 	 *
 	 * @since 1.188.0
+	 * @since n.e.x.t Checks the setup state of new, undismissed features only.
 	 *
 	 * @return {(Array.<Object>|undefined)} New available features, or `undefined` while user state or the features' setup state is loading.
 	 */
@@ -212,6 +213,7 @@ export const selectors = {
 
 			const {
 				getFeatures,
+				isFeatureAvailable,
 				isFeatureConnected,
 				isFeatureInProgress,
 				isFeatureNew,
@@ -241,7 +243,7 @@ export const selectors = {
 						return true;
 					}
 
-					// `getAvailableFeatures()` leaves this feature out, so
+					// `isFeatureAvailable()` leaves this feature out, so
 					// its own state does not matter.
 					if ( ! isPrerequisiteMet ) {
 						return false;
@@ -258,14 +260,16 @@ export const selectors = {
 				return undefined;
 			}
 
-			return select( CORE_FEATURE_DISCOVERY )
-				.getAvailableFeatures()
+			// Newness and dismissal are checked first, so the setup state of a
+			// feature that can't be in the list is never loaded.
+			return getFeatures()
 				.filter(
 					( feature: Feature ) =>
 						isFeatureNew( feature.slug ) &&
 						! select( CORE_USER ).isItemDismissed(
 							getFeatureDismissalKey( feature.slug )
-						)
+						) &&
+						isFeatureAvailable( feature.slug )
 				)
 				.sort( ( first: Feature, second: Feature ) => {
 					const firstInProgress =

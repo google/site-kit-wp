@@ -19,6 +19,7 @@
 /**
  * Internal dependencies
  */
+import { mockBroadcastChannel } from '@tests/js/mock-browser-utils';
 import {
 	FEATURE_COUNT_CHANNEL_MESSAGES,
 	FEATURE_COUNT_CHANNEL_NAME,
@@ -38,25 +39,19 @@ const fingerprint = {
 	userID: 1,
 };
 
-const originalBroadcastChannel = global.BroadcastChannel;
 const originalData = global._googlesitekitFeaturesBadgeData;
 
 describe( 'global features badge', () => {
-	const addEventListener = jest.fn();
+	const { addEventListener } = mockBroadcastChannel();
 
 	beforeEach( () => {
 		global._googlesitekitFeaturesBadgeData = {
 			...fingerprint,
 			resetSession: false,
 		};
-
-		global.BroadcastChannel = jest.fn( () => ( {
-			addEventListener,
-		} ) ) as unknown as typeof BroadcastChannel;
 	} );
 
 	afterEach( () => {
-		global.BroadcastChannel = originalBroadcastChannel;
 		global._googlesitekitFeaturesBadgeData = originalData;
 		jest.clearAllMocks();
 	} );
