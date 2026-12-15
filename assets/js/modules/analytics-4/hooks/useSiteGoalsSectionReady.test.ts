@@ -28,6 +28,7 @@ import {
 	CORE_UI,
 	FORCED_IN_VIEW_WIDGET_AREAS,
 } from '@/js/googlesitekit/datastore/ui/constants';
+import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { SITE_GOALS_TOUR_PRELOAD_WIDGET_AREAS } from '@/js/modules/analytics-4/components/site-goals/feature-tours/site-goals';
 import { actHook, createTestRegistry, renderHook } from '@tests/js/test-utils';
 import { useSiteGoalsSectionReady } from './useSiteGoalsSectionReady';
@@ -144,6 +145,32 @@ describe( 'useSiteGoalsSectionReady', () => {
 		unmount();
 
 		expect( getWidgetAreasToLoad() ).toBeUndefined();
+
+		jest.useRealTimers();
+	} );
+
+	it( 'keeps the widget areas to load on unmount while a tour is running', async () => {
+		jest.useFakeTimers();
+		appendTourTarget();
+
+		const { result, unmount } = renderHook(
+			() => useSiteGoalsSectionReady( true ),
+			{ registry }
+		);
+
+		await advanceUntilSectionLoads();
+
+		expect( result.current ).toBe( true );
+
+		registry
+			.dispatch( CORE_USER )
+			.receiveCurrentTour( { slug: 'test-tour', steps: [] } );
+
+		unmount();
+
+		expect( getWidgetAreasToLoad() ).toEqual(
+			SITE_GOALS_TOUR_PRELOAD_WIDGET_AREAS
+		);
 
 		jest.useRealTimers();
 	} );
