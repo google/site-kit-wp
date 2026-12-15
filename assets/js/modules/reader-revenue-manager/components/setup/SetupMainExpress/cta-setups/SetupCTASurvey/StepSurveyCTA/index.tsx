@@ -37,7 +37,6 @@ import { __ } from '@wordpress/i18n';
  */
 import { Select, useDispatch, useSelect } from 'googlesitekit-data';
 import DocumentationLink from '@/js/components/DocumentationLink';
-import StoreErrorNotices from '@/js/components/StoreErrorNotices';
 import { SIZE_MEDIUM } from '@/js/components/Typography/constants';
 import P from '@/js/components/Typography/P';
 import useFormValue from '@/js/hooks/useFormValue';
@@ -53,6 +52,7 @@ import CTAPreview from '@/js/modules/reader-revenue-manager/components/setup/Set
 import CTASettingsFormSection from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/CTASettingsFormSection';
 import CTAsPlacementFormSection from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/CTAsPlacementFormSection';
 import ExpressSetupStepActions from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupStepActions';
+import ExpressSetupStepErrorNotices from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupStepErrorNotices';
 import {
 	useCTAID,
 	useExpressSetupTrackEvent,
@@ -62,7 +62,6 @@ import {
 	SetupStep,
 	SetupStepProps,
 } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/types';
-import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
 import {
 	EXPRESS_SETUP_CTA_FORMS,
 	EXPRESS_SETUP_STEPS,
@@ -225,12 +224,7 @@ const StepSurveyCTA: FC< SetupStepProps > = ( { onComplete, onGoBack } ) => {
 						{ __( 'Set up your survey CTA', 'google-site-kit' ) }
 					</ExpressSetupStepHeadline>
 
-					<StoreErrorNotices
-						moduleSlug={ MODULE_SLUG_READER_REVENUE_MANAGER }
-						storeName={ MODULES_READER_REVENUE_MANAGER }
-						scrollIntoView
-						hasButton
-					/>
+					<ExpressSetupStepErrorNotices scrollIntoView hasButton />
 
 					<P
 						className="googlesitekit-rrm-express-setup-step__description"
