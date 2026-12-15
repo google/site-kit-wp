@@ -93,6 +93,7 @@ import {
 	requireModuleActive,
 	requireModuleConnected,
 	requireModuleGatheringData,
+	requireModuleNotConnected,
 	requireModuleRecoverable,
 	requireModuleViewable,
 	requireModuleZeroData,
@@ -164,34 +165,6 @@ function requireInitialSetupSuccess() {
 		requireQueryArg( 'notification', 'authentication_success' ),
 		asyncRequire( false, requireQueryArg( 'slug' ) )
 	);
-}
-
-/**
- * Requires data gathering to have finished for the module the Welcome modal
- * reports on.
- *
- * This follows how `WelcomeModal` picks its variant: it checks Analytics when
- * Analytics is connected, and Search Console otherwise.
- *
- * @since n.e.x.t
- *
- * @return {function(Object, string): Promise<boolean>} Whether data gathering has finished or not.
- */
-function requireWelcomeModalDataGathered() {
-	return async ( registry, viewContext ) => {
-		const isAnalyticsConnected = await requireModuleConnected(
-			MODULE_SLUG_ANALYTICS_4
-		)( registry, viewContext );
-
-		return asyncRequire(
-			false,
-			requireModuleGatheringData(
-				isAnalyticsConnected
-					? MODULES_ANALYTICS_4
-					: MODULES_SEARCH_CONSOLE
-			)
-		)( registry, viewContext );
-	};
 }
 
 /**
@@ -850,7 +823,30 @@ export const DEFAULT_NOTIFICATIONS = {
 				// queued after it while it has nothing to show.
 				asyncRequireAll(
 					requireDataGatheringCompleteModalActive(),
-					requireWelcomeModalDataGathered()
+					// The modal reports on Analytics when it is connected, and
+					// on Search Console otherwise.
+					asyncRequireAny(
+						asyncRequireAll(
+							requireModuleConnected( MODULE_SLUG_ANALYTICS_4 ),
+							asyncRequire(
+								false,
+								requireModuleGatheringData(
+									MODULES_ANALYTICS_4
+								)
+							)
+						),
+						asyncRequireAll(
+							requireModuleNotConnected(
+								MODULE_SLUG_ANALYTICS_4
+							),
+							asyncRequire(
+								false,
+								requireModuleGatheringData(
+									MODULES_SEARCH_CONSOLE
+								)
+							)
+						)
+					)
 				),
 				() => isInitialWelcomeModalActive()
 			)
