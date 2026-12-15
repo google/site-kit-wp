@@ -17,14 +17,10 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
 import { setUsingCache } from 'googlesitekit-api';
+import { Registry } from 'googlesitekit-data';
 import { createCacheKey } from '@/js/googlesitekit/api';
 import {
 	getItem,
@@ -37,6 +33,10 @@ import { benchmarkingInsightFeedbackEndpoint } from '@/js/modules/analytics-4/co
 import { benchmarkingData } from '@/js/modules/analytics-4/datastore/__fixtures__';
 import { BenchmarkingInsight } from '@/js/modules/analytics-4/utils/benchmarking/types';
 import { DAY_IN_SECONDS, HOUR_IN_SECONDS } from '@/js/util';
+import {
+	dismissItemEndpoint,
+	dismissedItemsEndpoint,
+} from '@tests/js/mock-dismiss-item-endpoints';
 import {
 	createTestRegistry,
 	freezeFetch,
@@ -97,7 +97,7 @@ describe( 'modules/analytics-4 benchmarking', () => {
 		'^/google-site-kit/v1/modules/analytics-4/data/benchmarking-data'
 	);
 
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeAll( () => {
 		// The cache keeps the items of one tab in `sessionStorage`, and the
@@ -1696,11 +1696,12 @@ describe( 'modules/analytics-4 benchmarking', () => {
 		 * Checks whether the resolution of the insight has finished.
 		 *
 		 * @since 1.194.0
+		 * @since n.e.x.t Takes the shared `Registry` type.
 		 *
 		 * @param {Object} targetRegistry The registry to check.
 		 * @return {boolean} Whether it has finished.
 		 */
-		function hasResolved( targetRegistry: WPDataRegistry ) {
+		function hasResolved( targetRegistry: Registry ) {
 			return targetRegistry
 				.select( MODULES_ANALYTICS_4 )
 				.hasFinishedResolution( 'getBenchmarkingInsight', [
@@ -1714,13 +1715,14 @@ describe( 'modules/analytics-4 benchmarking', () => {
 		 * insight has finished.
 		 *
 		 * @since 1.194.0
+		 * @since n.e.x.t Takes the shared `Registry` type.
 		 *
 		 * @param {Object} targetRegistry        The registry that resolves the insight.
 		 * @param {number} remainingMilliseconds The longest time to run the timers for.
 		 * @return {Promise} A promise that resolves once the resolution has finished.
 		 */
 		async function runTimersUntilResolved(
-			targetRegistry: WPDataRegistry,
+			targetRegistry: Registry,
 			remainingMilliseconds: number
 		): Promise< void > {
 			if ( hasResolved( targetRegistry ) ) {
@@ -3148,29 +3150,342 @@ describe( 'modules/analytics-4 benchmarking', () => {
 		} );
 	} );
 
-	describe( 'submitBenchmarkingInsightFeedback', () => {
-		it( 'should post the vote and its reason to the `benchmarking-insight-feedback` datapoint', async () => {
-			fetchMock.postOnce( benchmarkingInsightFeedbackEndpoint, {
+	describe( 'voteOnBenchmarkingInsight', () => {
+		beforeEach( () => {
+			registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
+			fetchMock.post( dismissItemEndpoint, ( _url, { body } ) => [
+				JSON.parse( body as string ).data.slug,
+			] );
+		} );
+
+		it.each( [
+			[ 'a thumbs up', 'up', 'POSITIVE' ],
+			[ 'a thumbs down', 'down', 'NEGATIVE' ],
+		] as const )(
+			"should post the insight's interactionID and scenario, and the part, for %s, with sentiment %s and no reasons",
+			async ( _vote, direction, sentiment ) => {
+				fetchMock.postOnce( benchmarkingInsightFeedbackEndpoint, {
+					body: { success: true },
+				} );
+
+				const { response, error } = await registry
+					.dispatch( MODULES_ANALYTICS_4 )
+					.voteOnBenchmarkingInsight(
+						benchmarkingInsight,
+						'driver',
+						direction
+					);
+
+				expect( fetchMock ).toHaveFetched(
+					benchmarkingInsightFeedbackEndpoint,
+					{
+						body: {
+							data: {
+								interactionID: '01JDQ5Z6W2K8M3N4P5Q6R7S8T9',
+								scenario: 'ABOVE_EXPECTED.UP',
+								part: 'driver',
+								sentiment,
+							},
+						},
+					}
+				);
+				expect( response ).toEqual( { success: true } );
+				expect( error ).toBeUndefined();
+			}
+		);
+
+		it.each( [ 'up', 'down' ] as const )(
+			'should dismiss benchmarking-insight-vote-<interactionID>-<part>-%s for two days after a 200',
+			async ( direction ) => {
+				fetchMock.postOnce( benchmarkingInsightFeedbackEndpoint, {
+					body: { success: true },
+				} );
+
+				await registry
+					.dispatch( MODULES_ANALYTICS_4 )
+					.voteOnBenchmarkingInsight(
+						benchmarkingInsight,
+						'analysis',
+						direction
+					);
+
+				expect( fetchMock ).toHaveFetched( dismissItemEndpoint, {
+					body: {
+						data: {
+							slug: `benchmarking-insight-vote-01JDQ5Z6W2K8M3N4P5Q6R7S8T9-analysis-${ direction }`,
+							expiration: 2 * DAY_IN_SECONDS,
+						},
+					},
+				} );
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getBenchmarkingInsightVote(
+							'01JDQ5Z6W2K8M3N4P5Q6R7S8T9',
+							'analysis'
+						)
+				).toBe( direction );
+			}
+		);
+
+		it( 'should send no second vote in the same direction on the same part, and send a vote on the other part', async () => {
+			fetchMock.post( benchmarkingInsightFeedbackEndpoint, {
 				body: { success: true },
 			} );
 
-			const { response, error } = await registry
-				.dispatch( MODULES_ANALYTICS_4 )
-				.submitBenchmarkingInsightFeedback( {
-					interactionID: '01M4B0KB2E2VWF72GMV1X4BE08',
-					scenario: 'ABOVE_EXPECTED.UP',
-					part: 'driver',
-					sentiment: 'NEGATIVE',
-					reasons: [ 'MISSING_DRIVER' ],
-				} );
+			const { voteOnBenchmarkingInsight } =
+				registry.dispatch( MODULES_ANALYTICS_4 );
 
+			await voteOnBenchmarkingInsight(
+				benchmarkingInsight,
+				'analysis',
+				'up'
+			);
+			const second = await voteOnBenchmarkingInsight(
+				benchmarkingInsight,
+				'analysis',
+				'up'
+			);
+			await voteOnBenchmarkingInsight(
+				benchmarkingInsight,
+				'driver',
+				'down'
+			);
+
+			expect( second ).toEqual( {} );
 			expect( fetchMock ).toHaveFetchedTimes(
-				1,
+				2,
+				benchmarkingInsightFeedbackEndpoint
+			);
+			expect( fetchMock ).toHaveFetched(
+				benchmarkingInsightFeedbackEndpoint,
+				{
+					body: {
+						data: { part: 'driver', sentiment: 'NEGATIVE' },
+					},
+					matchPartialBody: true,
+				}
+			);
+		} );
+
+		it( 'should send a vote in the other direction, then its reason, and keep it in place of the earlier vote', async () => {
+			fetchMock.post( benchmarkingInsightFeedbackEndpoint, {
+				body: { success: true },
+			} );
+			fetchMock.post(
+				dismissedItemsEndpoint,
+				( _url, { body } ) => {
+					const { slugs } = JSON.parse( body as string ).data;
+					return registry
+						.select( CORE_USER )
+						.getDismissedItems()
+						?.filter(
+							( slug: string ) => ! slugs.includes( slug )
+						);
+				},
+				{
+					headers: {
+						// The @wordpress/api-fetch middleware uses this header to
+						// tunnel DELETE requests through POST.
+						'X-HTTP-Method-Override': 'DELETE',
+					},
+				}
+			);
+			fetchMock.post(
+				dismissItemEndpoint,
+				( _url, { body } ) => [
+					...( registry.select( CORE_USER ).getDismissedItems() ||
+						[] ),
+					JSON.parse( body as string ).data.slug,
+				],
+				{ overwriteRoutes: true }
+			);
+
+			const { voteOnBenchmarkingInsight } =
+				registry.dispatch( MODULES_ANALYTICS_4 );
+
+			await voteOnBenchmarkingInsight(
+				benchmarkingInsight,
+				'driver',
+				'up'
+			);
+			const changed = await voteOnBenchmarkingInsight(
+				benchmarkingInsight,
+				'driver',
+				'down'
+			);
+			await voteOnBenchmarkingInsight(
+				benchmarkingInsight,
+				'driver',
+				'down',
+				'MISSING_DRIVER'
+			);
+
+			expect( changed ).toEqual( {
+				response: { success: true },
+				error: undefined,
+			} );
+			expect( fetchMock ).toHaveFetchedTimes(
+				3,
+				benchmarkingInsightFeedbackEndpoint
+			);
+			expect( fetchMock ).toHaveLastFetched(
 				benchmarkingInsightFeedbackEndpoint,
 				{
 					body: {
 						data: {
-							interactionID: '01M4B0KB2E2VWF72GMV1X4BE08',
+							part: 'driver',
+							sentiment: 'NEGATIVE',
+							reasons: [ 'MISSING_DRIVER' ],
+						},
+					},
+					matchPartialBody: true,
+				}
+			);
+			expect( fetchMock ).toHaveFetched( dismissedItemsEndpoint, {
+				headers: { 'X-HTTP-Method-Override': 'DELETE' },
+				body: {
+					data: {
+						slugs: [
+							'benchmarking-insight-vote-01JDQ5Z6W2K8M3N4P5Q6R7S8T9-driver-up',
+						],
+					},
+				},
+			} );
+			expect( registry.select( CORE_USER ).getDismissedItems() ).toEqual(
+				[
+					'benchmarking-insight-vote-01JDQ5Z6W2K8M3N4P5Q6R7S8T9-driver-down',
+				]
+			);
+			expect(
+				registry
+					.select( MODULES_ANALYTICS_4 )
+					.getBenchmarkingInsightVote(
+						'01JDQ5Z6W2K8M3N4P5Q6R7S8T9',
+						'driver'
+					)
+			).toBe( 'down' );
+		} );
+
+		it( 'should write no dismissed item for a vote whose response arrives after the user changed the vote', async () => {
+			fetchMock.postOnce(
+				benchmarkingInsightFeedbackEndpoint,
+				{ body: { success: true } },
+				{ delay: 50 }
+			);
+			fetchMock.postOnce( benchmarkingInsightFeedbackEndpoint, {
+				body: { success: true },
+			} );
+
+			const { voteOnBenchmarkingInsight } =
+				registry.dispatch( MODULES_ANALYTICS_4 );
+
+			await Promise.all( [
+				voteOnBenchmarkingInsight(
+					benchmarkingInsight,
+					'analysis',
+					'up'
+				),
+				voteOnBenchmarkingInsight(
+					benchmarkingInsight,
+					'analysis',
+					'down'
+				),
+			] );
+
+			expect( fetchMock ).toHaveFetchedTimes( 1, dismissItemEndpoint );
+			expect( fetchMock ).toHaveFetched( dismissItemEndpoint, {
+				body: {
+					data: {
+						slug: 'benchmarking-insight-vote-01JDQ5Z6W2K8M3N4P5Q6R7S8T9-analysis-down',
+					},
+				},
+				matchPartialBody: true,
+			} );
+		} );
+
+		it( 'should send no vote in the direction of a kept vote', async () => {
+			registry
+				.dispatch( CORE_USER )
+				.receiveGetDismissedItems( [
+					'benchmarking-insight-vote-01JDQ5Z6W2K8M3N4P5Q6R7S8T9-driver-up',
+				] );
+
+			const result = await registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.voteOnBenchmarkingInsight(
+					benchmarkingInsight,
+					'driver',
+					'up'
+				);
+
+			expect( result ).toEqual( {} );
+			expect( fetchMock ).not.toHaveFetched(
+				benchmarkingInsightFeedbackEndpoint
+			);
+		} );
+
+		it( 'should send no vote while the dismissed items load', async () => {
+			registry = createTestRegistry();
+			fetchMock.get( dismissedItemsEndpoint, new Promise( () => {} ) );
+
+			const result = await registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.voteOnBenchmarkingInsight(
+					benchmarkingInsight,
+					'driver',
+					'up'
+				);
+
+			expect( result ).toEqual( {} );
+			expect( fetchMock ).not.toHaveFetched(
+				benchmarkingInsightFeedbackEndpoint
+			);
+		} );
+
+		it( 'should post one reason, in the direction of the vote, as the one entry of `reasons`, and write no second dismissed item', async () => {
+			fetchMock.post( benchmarkingInsightFeedbackEndpoint, {
+				body: { success: true },
+			} );
+
+			const { voteOnBenchmarkingInsight } =
+				registry.dispatch( MODULES_ANALYTICS_4 );
+
+			await voteOnBenchmarkingInsight(
+				benchmarkingInsight,
+				'driver',
+				'down'
+			);
+			// A reason of the other direction is not the vote's reason.
+			await voteOnBenchmarkingInsight(
+				benchmarkingInsight,
+				'driver',
+				'up',
+				'TOO_OBVIOUS'
+			);
+			await voteOnBenchmarkingInsight(
+				benchmarkingInsight,
+				'driver',
+				'down',
+				'MISSING_DRIVER'
+			);
+			await voteOnBenchmarkingInsight(
+				benchmarkingInsight,
+				'driver',
+				'down',
+				'TOO_OBVIOUS'
+			);
+
+			expect( fetchMock ).toHaveFetchedTimes(
+				2,
+				benchmarkingInsightFeedbackEndpoint
+			);
+			expect( fetchMock ).toHaveFetched(
+				benchmarkingInsightFeedbackEndpoint,
+				{
+					body: {
+						data: {
+							interactionID: '01JDQ5Z6W2K8M3N4P5Q6R7S8T9',
 							scenario: 'ABOVE_EXPECTED.UP',
 							part: 'driver',
 							sentiment: 'NEGATIVE',
@@ -3179,48 +3494,216 @@ describe( 'modules/analytics-4 benchmarking', () => {
 					},
 				}
 			);
-			expect( response ).toEqual( { success: true } );
-			expect( error ).toBeUndefined();
+			expect( fetchMock ).toHaveFetchedTimes( 1, dismissItemEndpoint );
+		} );
+
+		it( 'should return the error of a 500, write no dismissed item, and send no second vote in the same load', async () => {
+			fetchMock.post( benchmarkingInsightFeedbackEndpoint, {
+				body: {
+					code: 'internal_server_error',
+					message: 'Internal server error',
+					data: { status: 500 },
+				},
+				status: 500,
+			} );
+
+			const { voteOnBenchmarkingInsight } =
+				registry.dispatch( MODULES_ANALYTICS_4 );
+
+			const { error } = await voteOnBenchmarkingInsight(
+				benchmarkingInsight,
+				'analysis',
+				'up'
+			);
+			await voteOnBenchmarkingInsight(
+				benchmarkingInsight,
+				'analysis',
+				'up'
+			);
+
+			expect( console ).toHaveErrored();
+			expect( error ).toMatchObject( { data: { status: 500 } } );
+			expect( fetchMock ).toHaveFetchedTimes(
+				1,
+				benchmarkingInsightFeedbackEndpoint
+			);
+			expect( fetchMock ).not.toHaveFetched( dismissItemEndpoint );
+		} );
+
+		it( 'should write the dismissed item for a reason after a 200, when the vote before it failed', async () => {
+			fetchMock.postOnce( benchmarkingInsightFeedbackEndpoint, {
+				body: {
+					code: 'internal_server_error',
+					message: 'Internal server error',
+					data: { status: 500 },
+				},
+				status: 500,
+			} );
+			fetchMock.postOnce( benchmarkingInsightFeedbackEndpoint, {
+				body: { success: true },
+			} );
+
+			const { voteOnBenchmarkingInsight } =
+				registry.dispatch( MODULES_ANALYTICS_4 );
+
+			await voteOnBenchmarkingInsight(
+				benchmarkingInsight,
+				'driver',
+				'down'
+			);
+			expect( console ).toHaveErrored();
+
+			await voteOnBenchmarkingInsight(
+				benchmarkingInsight,
+				'driver',
+				'down',
+				'MISSING_DRIVER'
+			);
+
+			expect( fetchMock ).toHaveFetched( dismissItemEndpoint, {
+				body: {
+					data: {
+						slug: 'benchmarking-insight-vote-01JDQ5Z6W2K8M3N4P5Q6R7S8T9-driver-down',
+					},
+				},
+				matchPartialBody: true,
+			} );
+		} );
+
+		it( "should remove the other direction's item where the dismissed items still have it after the write", async () => {
+			fetchMock.postOnce( benchmarkingInsightFeedbackEndpoint, {
+				body: { success: true },
+			} );
+			fetchMock.postOnce(
+				dismissItemEndpoint,
+				{
+					body: [
+						'benchmarking-insight-vote-01JDQ5Z6W2K8M3N4P5Q6R7S8T9-analysis-up',
+						'benchmarking-insight-vote-01JDQ5Z6W2K8M3N4P5Q6R7S8T9-analysis-down',
+					],
+				},
+				{ overwriteRoutes: true }
+			);
+			fetchMock.post(
+				dismissedItemsEndpoint,
+				{
+					body: [
+						'benchmarking-insight-vote-01JDQ5Z6W2K8M3N4P5Q6R7S8T9-analysis-up',
+					],
+				},
+				{
+					headers: {
+						// The @wordpress/api-fetch middleware uses this header to
+						// tunnel DELETE requests through POST.
+						'X-HTTP-Method-Override': 'DELETE',
+					},
+				}
+			);
+
+			await registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.voteOnBenchmarkingInsight(
+					benchmarkingInsight,
+					'analysis',
+					'up'
+				);
+
+			expect( fetchMock ).toHaveFetched( dismissedItemsEndpoint, {
+				headers: { 'X-HTTP-Method-Override': 'DELETE' },
+				body: {
+					data: {
+						slugs: [
+							'benchmarking-insight-vote-01JDQ5Z6W2K8M3N4P5Q6R7S8T9-analysis-down',
+						],
+					},
+				},
+			} );
 		} );
 
 		it.each( [
 			[
-				'without an `interactionID`',
-				{ interactionID: '' },
+				'an insight without its interactionID',
+				[
+					{ ...benchmarkingInsight, interactionID: null },
+					'driver',
+					'up',
+				],
 				'interactionID is required.',
 			],
 			[
-				'without a `scenario`',
-				{ scenario: '' },
+				'an insight without its scenario',
+				[ { ...benchmarkingInsight, scenario: null }, 'driver', 'up' ],
 				'scenario is required.',
 			],
 			[
-				'for a part the insight doesn’t have, such as `chart`',
-				{ part: 'chart' },
+				'a part the insight doesn’t have, such as `chart`',
+				[ benchmarkingInsight, 'chart', 'up' ],
 				'part must be analysis or driver.',
 			],
 			[
-				'for a sentiment other than `POSITIVE` and `NEGATIVE`',
-				{ sentiment: 'NEUTRAL' },
-				'sentiment must be POSITIVE or NEGATIVE.',
+				'a direction other than up or down',
+				[ benchmarkingInsight, 'driver', 'sideways' ],
+				'direction must be up or down.',
 			],
-			[
-				'for reasons that are not a list',
-				{ reasons: 'MISSING_DRIVER' },
-				'reasons must be an array.',
-			],
-		] )( 'should throw an error for a vote %s', ( _, field, message ) => {
+		] )( 'should throw an error for %s', ( _, args, message ) => {
 			expect( () =>
 				registry
 					.dispatch( MODULES_ANALYTICS_4 )
-					.submitBenchmarkingInsightFeedback( {
-						interactionID: '01M4B0KB2E2VWF72GMV1X4BE08',
-						scenario: 'ABOVE_EXPECTED.UP',
-						part: 'driver',
-						sentiment: 'POSITIVE',
-						...field,
-					} )
+					.voteOnBenchmarkingInsight( ...args )
 			).toThrow( message );
+		} );
+	} );
+
+	describe( 'getBenchmarkingInsightVote', () => {
+		it( 'should return undefined while the dismissed items load', () => {
+			freezeFetch( dismissedItemsEndpoint );
+
+			expect(
+				registry
+					.select( MODULES_ANALYTICS_4 )
+					.getBenchmarkingInsightVote(
+						'01JDQ5Z6W2K8M3N4P5Q6R7S8T9',
+						'analysis'
+					)
+			).toBeUndefined();
+		} );
+
+		it.each( [ 'up', 'down' ] as const )(
+			"should return %s for the part's kept vote",
+			( direction ) => {
+				registry
+					.dispatch( CORE_USER )
+					.receiveGetDismissedItems( [
+						`benchmarking-insight-vote-01JDQ5Z6W2K8M3N4P5Q6R7S8T9-driver-${ direction }`,
+					] );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getBenchmarkingInsightVote(
+							'01JDQ5Z6W2K8M3N4P5Q6R7S8T9',
+							'driver'
+						)
+				).toBe( direction );
+			}
+		);
+
+		it( 'should return null for a part with no kept vote, where the other part and another insight have one', () => {
+			registry
+				.dispatch( CORE_USER )
+				.receiveGetDismissedItems( [
+					'benchmarking-insight-vote-01JDQ5Z6W2K8M3N4P5Q6R7S8T9-analysis-up',
+					'benchmarking-insight-vote-01JDQ5Z6W2K8M3N4P5Q6R7S8TA-driver-up',
+				] );
+
+			expect(
+				registry
+					.select( MODULES_ANALYTICS_4 )
+					.getBenchmarkingInsightVote(
+						'01JDQ5Z6W2K8M3N4P5Q6R7S8T9',
+						'driver'
+					)
+			).toBeNull();
 		} );
 	} );
 } );

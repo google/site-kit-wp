@@ -19,8 +19,8 @@
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { FDH_OPENED_WITH_INTERACTION_SURVEY_TRIGGER_ID } from '@/js/components/feature-discovery/constants';
-import { Registry } from '@/js/googlesitekit-data';
 import {
 	CORE_USER,
 	SURVEY_TRIGGER_MAX_TTL,
@@ -44,7 +44,7 @@ describe( 'useFeatureDiscoveryInteractionSurveyTrigger', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		provideSiteInfo( registry );
 		provideUserAuthentication( registry );

@@ -29,7 +29,7 @@ import { ElementType } from 'react';
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { SURVEY_FORM } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/constants';

@@ -19,8 +19,8 @@
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { WHATS_NEW_TAB_PATH } from '@/js/components/feature-discovery/constants';
-import { Registry } from '@/js/googlesitekit-data';
 import { VIEW_CONTEXT_FEATURE_DISCOVERY } from '@/js/googlesitekit/constants';
 import { CORE_FEATURE_DISCOVERY } from '@/js/googlesitekit/datastore/feature-discovery/constants';
 import { provideFeatures } from '@/js/googlesitekit/datastore/feature-discovery/test-utils';
@@ -58,7 +58,7 @@ describe( 'FeatureDiscoverySetupSuccessNotification', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		provideFeatures( registry, [
 			{

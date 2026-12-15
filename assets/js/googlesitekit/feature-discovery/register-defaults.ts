@@ -33,6 +33,7 @@ import {
 	FEATURE_EFFORTS,
 	FEATURE_SETUP_TYPES,
 } from '@/js/googlesitekit/datastore/feature-discovery/constants';
+import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import type { FeatureDiscoveryAPI } from '@/js/googlesitekit/feature-discovery/types';
@@ -160,6 +161,13 @@ export function registerDefaults( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 			),
 			cta: {
 				label: __( 'Manage dashboard sharing', 'google-site-kit' ),
+				getURL: ( select: Select ) =>
+					select( CORE_SITE ).getAdminURL(
+						'googlesitekit-dashboard',
+						{
+							panel: 'dashboard-sharing',
+						}
+					),
 			},
 			dismissLabel: __( 'Got it', 'google-site-kit' ),
 		},

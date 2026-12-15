@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { VoteDirection } from '@/js/components/feedback/constants';
 import { createCacheKey } from '@/js/googlesitekit/api';
 import {
@@ -52,7 +48,7 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 		'^/google-site-kit/v1/modules/analytics-4/data/conversion-insights'
 	);
 
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		jest.useFakeTimers();
@@ -82,13 +78,14 @@ describe( 'modules/analytics-4 conversion-insights', () => {
 	 * insight of the lead widget has finished.
 	 *
 	 * @since 1.193.0
+	 * @since n.e.x.t Takes the shared `Registry` type.
 	 *
 	 * @param {Object} targetRegistry        The registry that resolves the insight.
 	 * @param {number} remainingMilliseconds The longest time to run the timers for.
 	 * @return {Promise} A promise that resolves once the resolution has finished.
 	 */
 	async function runTimersUntilResolved(
-		targetRegistry: WPDataRegistry,
+		targetRegistry: Registry,
 		remainingMilliseconds: number
 	): Promise< void > {
 		if (

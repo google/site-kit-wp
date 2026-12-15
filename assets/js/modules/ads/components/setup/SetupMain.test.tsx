@@ -24,6 +24,7 @@ import { addQueryArgs } from '@wordpress/url';
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { ALL_SERVICES_TAB_PATH } from '@/js/components/feature-discovery/constants';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
@@ -71,7 +72,7 @@ jest.mock( '@/js/modules/ads/components/common/PAXEmbeddedApp', () => {
 describe( 'SetupMain', () => {
 	mockLocation();
 
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	const WOO_MODAL_SELECTOR = '.googlesitekit-dialog-woocommerce-redirect';
 

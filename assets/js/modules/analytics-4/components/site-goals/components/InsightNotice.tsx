@@ -33,6 +33,7 @@ import { Registry, Select, useRegistry, useSelect } from 'googlesitekit-data';
 import PreviewBlock from '@/js/components/PreviewBlock';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
 import useViewContext from '@/js/hooks/useViewContext';
+import { AI_INSIGHT_PREVIEW_CLASS } from '@/js/modules/analytics-4/components/ai-insight/constants';
 import { GoalType } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
 import {
 	useSiteGoalsInsight,
@@ -153,7 +154,7 @@ const InsightNotice: FC< InsightNoticeProps > = forwardRef<
 		>
 			{ insight === undefined && (
 				<PreviewBlock
-					className="googlesitekit-ai-insight-preview"
+					className={ AI_INSIGHT_PREVIEW_CLASS }
 					width="100%"
 					height="72px"
 					// On phones the icon sits above the text, so the notice of

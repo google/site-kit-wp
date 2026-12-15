@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
 import {
 	createTestRegistry,
@@ -57,7 +53,7 @@ function createSettings(
 }
 
 describe( 'core/feature-discovery selectors', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	function registerFeature(
 		slug: string,

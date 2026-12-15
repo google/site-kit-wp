@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import { publications } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
 import {
 	MODULES_READER_REVENUE_MANAGER,
@@ -79,7 +79,7 @@ describe( 'useRefreshExpressSetupSettings', () => {
 	let settingsAtSave: Record< string, unknown > | undefined;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		registry
 			.dispatch( MODULES_READER_REVENUE_MANAGER )

@@ -19,11 +19,11 @@
 /**
  * Internal dependencies
  */
+import { Registry, Select } from 'googlesitekit-data';
 import {
 	FDH_OPENED_WITH_INTERACTION_SURVEY_TRIGGER_ID,
 	FEATURE_DETAIL_PANEL_FEATURE_SLUG_KEY,
 } from '@/js/components/feature-discovery/constants';
-import { Registry, Select } from '@/js/googlesitekit-data';
 import {
 	CORE_FEATURE_DISCOVERY,
 	FEATURE_CATEGORIES,
@@ -73,7 +73,7 @@ describe( 'FeatureCTA', () => {
 		// The mocked location has no hash, which the hub's current tab is read from.
 		global.location.hash = '';
 
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		provideSiteInfo( registry );
 		provideUserAuthentication( registry );

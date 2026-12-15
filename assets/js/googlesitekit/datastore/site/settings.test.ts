@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	createTestRegistry,
 	muteFetch,
@@ -33,7 +29,7 @@ import {
 import { CORE_SITE } from './constants';
 
 describe( 'core/site urls', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const adminBarSettingsEndpoint = new RegExp(
 		'^/google-site-kit/v1/core/site/data/admin-bar-settings'

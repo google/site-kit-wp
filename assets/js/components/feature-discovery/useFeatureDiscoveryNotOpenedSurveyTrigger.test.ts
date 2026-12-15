@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import {
 	CORE_FEATURE_DISCOVERY,
 	FEATURE_CATEGORIES,
@@ -85,7 +85,7 @@ describe( 'useFeatureDiscoveryNotOpenedSurveyTrigger', () => {
 	// Creates a registry with the state every test shares. Each test then adds
 	// the remaining state it needs, or leaves it out to keep that value loading.
 	function setupRegistry() {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		provideUserAuthentication( registry );
 		provideSiteInfo( registry );

@@ -24,7 +24,7 @@ import { createElement } from '@wordpress/element';
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
 import { EXPRESS_SETUP_STEP_UI_KEY } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/constants';
 import { mockLocation } from '@tests/js/mock-browser-utils';
@@ -56,7 +56,7 @@ describe( 'useStep', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 	} );
 
 	it( 'should use the step query argument as the initial value', () => {

@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { type Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import { CORE_FEATURE_DISCOVERY } from '@/js/googlesitekit/datastore/feature-discovery/constants';
 import * as pendingSetup from '@/js/googlesitekit/feature-discovery/pending-setup';
 import { createTestRegistry, renderHook } from '@tests/js/test-utils';
@@ -34,7 +34,7 @@ describe( 'useConsumePendingSetup', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 		consumePendingSetupSpy.mockReset();
 	} );
 

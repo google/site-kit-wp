@@ -22,13 +22,9 @@
 import fetchMock from 'fetch-mock';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { enabledFeatures } from '@/js/features';
 import {
 	createTestRegistry,
@@ -43,7 +39,7 @@ import {
 } from './constants';
 
 describe( 'modules/reader-revenue-manager CTAs', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const ctasEndpoint = new RegExp(
 		'^/google-site-kit/v1/modules/reader-revenue-manager/data/ctas'
@@ -574,7 +570,7 @@ describe( 'modules/reader-revenue-manager CTAs', () => {
 
 			it( 'should store the updated CTA by its publication and ID', async () => {
 				const { getState } =
-					// @ts-expect-error The WPDataRegistry type is missing the stores property.
+					// @ts-expect-error The Registry type is missing the stores property.
 					registry.stores[ MODULES_READER_REVENUE_MANAGER ].store;
 
 				fetchMock.postOnce( ctaEndpoint, {

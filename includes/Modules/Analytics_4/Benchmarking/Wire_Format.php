@@ -32,7 +32,7 @@ final class Wire_Format {
 	/**
 	 * Envelope members, by position.
 	 *
-	 * Only a response built with the `trafficInsights` feature carries members
+	 * Only a response built with the `typicalTraffic` feature carries members
 	 * `12` and `13`, the locale of the generated insight and its signed request.
 	 *
 	 * @since 1.189.0

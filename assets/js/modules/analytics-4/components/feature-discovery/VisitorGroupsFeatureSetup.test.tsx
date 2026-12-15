@@ -19,8 +19,8 @@
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { FDH_OPENED_WITH_INTERACTION_SURVEY_TRIGGER_ID } from '@/js/components/feature-discovery/constants';
-import { Registry } from '@/js/googlesitekit-data';
 import { getItem } from '@/js/googlesitekit/api/cache';
 import {
 	CORE_FEATURE_DISCOVERY,
@@ -79,7 +79,7 @@ describe( 'VisitorGroupsFeatureSetup', () => {
 	let hookOptions: HookOptions;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 		mockTrackEvent = jest
 			.spyOn( tracking, 'trackEvent' )
 			.mockImplementation( () => Promise.resolve() );

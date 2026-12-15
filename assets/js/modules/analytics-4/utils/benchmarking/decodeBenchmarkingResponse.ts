@@ -77,10 +77,10 @@ import {
 	DecodedBenchmarkingResponse,
 } from './types';
 
-/** The members of a response built without the `trafficInsights` feature. */
+/** The members of a response built without the `typicalTraffic` feature. */
 const MEMBER_COUNT = 12;
 
-/** The members of a response built with the `trafficInsights` feature, which adds the insight's locale and request. */
+/** The members of a response built with the `typicalTraffic` feature, which adds the insight's locale and request. */
 const MEMBER_COUNT_WITH_INSIGHT = 14;
 
 /** A day's expected range, as `[ expectedMin, expectedMax ]`, or null on a day without one. */
@@ -627,7 +627,7 @@ function readBandReferenceDays( value: unknown ): number | null {
 /**
  * Decodes an encoded benchmarking response.
  *
- * A response of the `trafficInsights` feature has two more members, the
+ * A response of the `typicalTraffic` feature has two more members, the
  * insight's locale and request. A response with any other number of members
  * cannot be read.
  *

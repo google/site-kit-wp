@@ -40,7 +40,7 @@ final class Response_Encoder {
 	 * @since 1.191.0 Encodes the key factor cards in place of the dimension rows, and reads `visits` in place of `visitors`.
 	 * @since 1.194.0 Encodes the members of the typical traffic view and the generated insight, and more key factor card fields.
 	 *
-	 * @param array $response Assembled response, with `visits`, `dailyTraffic`, `availability`, `bandReferenceDays`, `keyFactors`, `steadyTraffic` and `contentMarkers`. `bandReferenceDays` is the number of days of traffic the band of the period's last day is fitted on, or null without a band. `steadyTraffic` is whether no channel changed notably, when the key factor cards are the channels with the most visits. Each `dailyTraffic` row has `date`, `visits`, and the bounds of its expected range as `expectedMin` and `expectedMax`, which are null on a day without one. `availability` is which parts of the typical traffic view show, as `Typical_Traffic_Availability::get()` returns it. Each `contentMarkers` item has a `date`, the day its dot sits on, a `startDate` and an `endDate`, the first and the last day its posts were published on, all as `YYYY-MM-DD`, its `postCount`, the number of posts of its group, and its `posts`, each with `date`, `title` and `url`. With the `trafficInsights` feature, the response also has `insightLocale`, the locale the insight is written in, and `insightPayload`, the signed request the insight is generated from, or null when there is no insight to request.
+	 * @param array $response Assembled response, with `visits`, `dailyTraffic`, `availability`, `bandReferenceDays`, `keyFactors`, `steadyTraffic` and `contentMarkers`. `bandReferenceDays` is the number of days of traffic the band of the period's last day is fitted on, or null without a band. `steadyTraffic` is whether no channel changed notably, when the key factor cards are the channels with the most visits. Each `dailyTraffic` row has `date`, `visits`, and the bounds of its expected range as `expectedMin` and `expectedMax`, which are null on a day without one. `availability` is which parts of the typical traffic view show, as `Typical_Traffic_Availability::get()` returns it. Each `contentMarkers` item has a `date`, the day its dot sits on, a `startDate` and an `endDate`, the first and the last day its posts were published on, all as `YYYY-MM-DD`, its `postCount`, the number of posts of its group, and its `posts`, each with `date`, `title` and `url`. With the `typicalTraffic` feature, the response also has `insightLocale`, the locale the insight is written in, and `insightPayload`, the signed request the insight is generated from, or null when there is no insight to request.
 	 * @return array The encoded response.
 	 */
 	public function encode( array $response ) {
@@ -122,7 +122,7 @@ final class Response_Encoder {
 		$encoded[ Wire_Format::MEMBER_STEADY_TRAFFIC ]      = ! empty( $response['steadyTraffic'] );
 		$encoded[ Wire_Format::MEMBER_BAND_REFERENCE_DAYS ] = $this->encode_int( isset( $response['bandReferenceDays'] ) ? $response['bandReferenceDays'] : null );
 
-		// Only a response built with the `trafficInsights` feature has the
+		// Only a response built with the `typicalTraffic` feature has the
 		// insight members, so a response built without it ends with the days
 		// of traffic the band is fitted on.
 		if ( array_key_exists( 'insightPayload', $response ) ) {

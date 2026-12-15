@@ -248,6 +248,42 @@ const SPREAD_KEY_FACTORS: BenchmarkingKeyFactor[] = [
 ];
 
 /**
+ * A card without attributes beside a card with them. A referring site that
+ * took its channel's card has no attributes to list, so its card has no "Top
+ * changes", and only its rail sets it apart from the card beside it.
+ */
+const WITHOUT_TOP_CHANGES_KEY_FACTORS: BenchmarkingKeyFactor[] = [
+	{
+		kind: 'CHANNEL',
+		label: 'Direct',
+		current: 1124,
+		previous: 1000,
+		sharePct: 100,
+		shareBasis: 'GROSS_CHANGE',
+		attributes: [
+			{
+				kind: 'LANDING_PAGE',
+				label: '/how-long-does-homemade-ice-cream-last/',
+				current: 172,
+				previous: 30,
+				sharePct: 0,
+				oversized: true,
+			},
+		],
+	},
+	{
+		kind: 'REFERRING_SITE',
+		label: 'chatgpt.com',
+		current: 25,
+		previous: 40,
+		sharePct: 71.4,
+		shareBasis: 'PARENT_CHANNEL',
+		parentChannel: { label: 'Referral', change: -21 },
+		attributes: [],
+	},
+];
+
+/**
  * A page that brought visits from several channels, which took the first card
  * with a row for each of them, beside the cards of those channels' other
  * pages. A landing page of the site's other pages is named by its title.
@@ -616,6 +652,17 @@ SpreadAcrossPages.args = {
 	keyFactors: SPREAD_KEY_FACTORS,
 };
 SpreadAcrossPages.scenario = {};
+
+// A card without attributes leaves out "Top changes", and keeps the rail that
+// sets it apart from the card beside it.
+export const WithoutTopChanges = Template.bind(
+	{}
+) as Story< KeyFactorsStoryProps >;
+WithoutTopChanges.storyName = 'Without Top Changes';
+WithoutTopChanges.args = {
+	keyFactors: WITHOUT_TOP_CHANGES_KEY_FACTORS,
+};
+WithoutTopChanges.scenario = {};
 
 // A page that brought visits from several channels lists the channels, and
 // the channels' cards are for their other pages.

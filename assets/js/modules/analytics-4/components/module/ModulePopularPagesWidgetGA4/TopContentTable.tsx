@@ -201,8 +201,8 @@ const TopContentTable: FC< TopContentTableProps > = ( {
 		},
 		{
 			columnHeaderClassName: columnClassName,
-			title: __( 'Session Duration', 'google-site-kit' ),
-			description: __( 'Session Duration', 'google-site-kit' ),
+			title: __( 'Session duration', 'google-site-kit' ),
+			description: __( 'Session duration', 'google-site-kit' ),
 			field: 'metricValues.3.value',
 			Component( { fieldValue }: { fieldValue: string } ) {
 				return <span>{ numFmt( fieldValue, 's' ) }</span>;

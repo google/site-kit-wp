@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
 import { MODULES_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/datastore/constants';
 import { mockLocation } from '@tests/js/mock-browser-utils';
@@ -46,7 +46,7 @@ describe( 'ExpressSetupFallback', () => {
 	beforeEach( () => {
 		global.location.href = 'http://example.com/';
 
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 		provideModules( registry, [
 			{
 				slug: MODULE_SLUG_READER_REVENUE_MANAGER,

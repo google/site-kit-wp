@@ -997,7 +997,7 @@ describe( 'KeyFactors', () => {
 		).not.toBeInTheDocument();
 	} );
 
-	it( 'should leave out "Top changes", and the rail down the card, when a card has no attributes', () => {
+	it( 'should leave out "Top changes" when a card has no attributes', () => {
 		const { getByRole } = renderKeyFactors( {
 			keyFactors: [ { ...REFERRAL, attributes: [] }, ORGANIC_SEARCH ],
 		} );
@@ -1008,13 +1008,14 @@ describe( 'KeyFactors', () => {
 		expect(
 			within( referral ).queryByText( 'Top changes' )
 		).not.toBeInTheDocument();
-		// The modifier hides the rail, which would otherwise run down the
-		// empty space of the card's row beside a card with attributes.
-		expect( referral ).toHaveClass(
-			'googlesitekit-traffic-overview__key-factor--without-details'
-		);
-		expect( organicSearch ).not.toHaveClass(
-			'googlesitekit-traffic-overview__key-factor--without-details'
+		expect(
+			within( organicSearch ).getByText( 'Top changes' )
+		).toBeInTheDocument();
+		// Both cards take the same class, so the card without attributes
+		// keeps the rail that sets it apart from the card beside it.
+		expect( referral ).toHaveAttribute(
+			'class',
+			organicSearch.getAttribute( 'class' )
 		);
 	} );
 
@@ -1045,10 +1046,6 @@ describe( 'KeyFactors', () => {
 		const card = getByRole( 'region', { name: 'Referral' } );
 
 		expect( within( card ).getByText( 'Top changes' ) ).toBeInTheDocument();
-		// The spread is a real answer, so the card keeps its rail.
-		expect( card ).not.toHaveClass(
-			'googlesitekit-traffic-overview__key-factor--without-details'
-		);
 		expect(
 			card.querySelector(
 				'.googlesitekit-traffic-overview__key-factor-spread'

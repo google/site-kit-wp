@@ -27,7 +27,7 @@ import fetchMock from 'fetch-mock';
 /**
  * Internal dependencies
  */
-import { Registry, Select } from '@/js/googlesitekit-data';
+import { Registry, Select } from 'googlesitekit-data';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { SURVEY_FORM } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/constants';
@@ -169,7 +169,7 @@ describe( 'StepSurveyQuestions', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		// The survey steps read whether the first draft save notice was shown.
 		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );

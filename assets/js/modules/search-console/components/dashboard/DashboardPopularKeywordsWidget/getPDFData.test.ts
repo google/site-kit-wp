@@ -22,14 +22,9 @@
 import fetchMock from 'fetch-mock-jest';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
-import { GetPDFDataParams } from '@/js/googlesitekit/widgets/types';
+import { Registry } from 'googlesitekit-data';
 import { MODULES_SEARCH_CONSOLE } from '@/js/modules/search-console/datastore/constants';
 import { generateDateRangeArgs } from '@/js/modules/search-console/util';
 import {
@@ -39,8 +34,6 @@ import {
 	waitForDefaultTimeouts,
 } from '@tests/js/utils';
 import getPDFData from './getPDFData';
-
-type Registry = WPDataRegistry & GetPDFDataParams[ 'registry' ];
 
 /**
  * Matches the Search Console report REST endpoint.
@@ -90,7 +83,7 @@ describe( 'DashboardPopularKeywordsWidget getPDFData', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 		provideSiteInfo( registry );
 		provideUserInfo( registry );
 		// Receive the Search Console property so each query link builds without
