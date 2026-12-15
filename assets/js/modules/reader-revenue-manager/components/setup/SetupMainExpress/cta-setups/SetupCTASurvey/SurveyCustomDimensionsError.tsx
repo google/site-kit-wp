@@ -22,18 +22,28 @@
 import type { FC } from 'react';
 
 /**
+ * WordPress dependencies
+ */
+import { useCallback } from '@wordpress/element';
+
+/**
  * Internal dependencies
  */
 import Notice from '@/js/components/Notice';
 import { NOTICE_TYPES } from '@/js/components/Notice/constants';
+import { useExpressSetupTrackEvent } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks';
+import { getSetupErrorEventLabel } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/utils';
 import { sanitizeHTML } from '@/js/util';
 import {
 	ErrorObject,
 	getErrorNoticeMessage,
 	isInsufficientPermissionsError,
 } from '@/js/util/errors';
+import withIntersectionObserver from '@/js/util/withIntersectionObserver';
 import useReturnToDashboardButton from './hooks/useReturnToDashboardButton';
 import SurveyInsufficientPermissionsNotice from './SurveyInsufficientPermissionsNotice';
+
+const NoticeWithIntersectionObserver = withIntersectionObserver( Notice );
 
 const sanitizeArgs = {
 	ALLOWED_TAGS: [ 'a' ],
@@ -48,7 +58,13 @@ const SurveyCustomDimensionsError: FC< SurveyCustomDimensionsErrorProps > = ( {
 	error,
 } ) => {
 	const ctaButton = useReturnToDashboardButton();
+	const trackEvent = useExpressSetupTrackEvent();
 
+	const onInView = useCallback( () => {
+		trackEvent( 'setup_error', getSetupErrorEventLabel( error ) );
+	}, [ trackEvent, error ] );
+
+	// `SurveyInsufficientPermissionsNotice` sends its own `setup_error` event.
 	if ( isInsufficientPermissionsError( error ) ) {
 		return <SurveyInsufficientPermissionsNotice />;
 	}
@@ -58,7 +74,7 @@ const SurveyCustomDimensionsError: FC< SurveyCustomDimensionsErrorProps > = ( {
 	} );
 
 	return (
-		<Notice
+		<NoticeWithIntersectionObserver
 			type={ NOTICE_TYPES.ERROR }
 			description={
 				// The error message from the API can contain links, so it is
@@ -71,6 +87,7 @@ const SurveyCustomDimensionsError: FC< SurveyCustomDimensionsErrorProps > = ( {
 				/>
 			}
 			ctaButton={ ctaButton }
+			onInView={ onInView }
 		/>
 	);
 };
