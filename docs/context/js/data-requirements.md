@@ -141,8 +141,10 @@ Follow `jsdoc.md`, and in addition:
 - Document the returned check in `@return`, for example
   `{function(Registry): Promise<boolean>} Whether <condition> or not.` Legacy JavaScript files use
   `WPDataRegistry` in place of `Registry`.
-- When the check uses `viewContext`, include it in the `@return` type:
-  `{function(Registry, string): boolean}`.
+- Match the result type in `@return` to the check: `Promise<boolean>` for an `async` check,
+  `boolean` for a synchronous check.
+- When the check uses `viewContext`, include it in the `@return` type, for example
+  `{function(Registry, string): Promise<boolean>}` for an `async` check.
 
 ## Where Data Requirements Live
 
