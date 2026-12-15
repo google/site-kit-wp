@@ -22,13 +22,9 @@
 import fetchMock from 'fetch-mock';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { PERMISSION_MANAGE_OPTIONS } from '@/js/googlesitekit/datastore/user/constants';
 import {
@@ -40,7 +36,7 @@ import {
 import { useConversionTrackingSetting } from './useConversionTrackingSetting';
 
 describe( 'useConversionTrackingSetting', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const conversionTrackingEndpoint = new RegExp(
 		'^/google-site-kit/v1/core/site/data/conversion-tracking'

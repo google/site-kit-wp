@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
 import { conversionInsightsEndpoint } from '@/js/modules/analytics-4/components/site-goals/test-utils';
@@ -39,7 +35,7 @@ import { waitForDefaultTimeouts } from '@tests/js/utils';
 import { useSiteGoalsInsight } from './useSiteGoalsInsight';
 
 describe( 'useSiteGoalsInsight', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

@@ -19,6 +19,7 @@
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { DAY_IN_SECONDS } from '@/js/util';
 import { dismissedItemsEndpoint } from '@tests/js/mock-dismiss-item-endpoints';
@@ -46,7 +47,7 @@ import {
 } from './test-utils';
 
 describe( 'PDFExportSurveyTriggers', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

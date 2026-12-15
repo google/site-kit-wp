@@ -17,9 +17,9 @@
  */
 
 /**
- * WordPress dependencies
+ * Internal dependencies
  */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
+import { Registry } from 'googlesitekit-data';
 
 /**
  * Resets Jest's module cache, enables the given feature flags, and returns a
@@ -59,6 +59,7 @@ export function reloadTestUtilsWithFeatures( features: Iterable< string > ) {
  * Creates a test registry with feature flags enabled before module stores load.
  *
  * @since 1.188.0
+ * @since n.e.x.t Returns the shared `Registry` type.
  * @private
  *
  * @param features Feature flags to enable before creating the registry.
@@ -66,7 +67,7 @@ export function reloadTestUtilsWithFeatures( features: Iterable< string > ) {
  */
 export function createTestRegistryWithFeatures(
 	features: Iterable< string >
-): WPDataRegistry {
+): Registry {
 	const { createTestRegistry } = reloadTestUtilsWithFeatures( features );
 
 	return createTestRegistry();

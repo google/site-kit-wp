@@ -24,14 +24,10 @@ import fetchMock from 'fetch-mock';
 import { cloneDeep } from 'lodash';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
 import { setUsingCache } from 'googlesitekit-api';
+import { Registry } from 'googlesitekit-data';
 import { enabledFeatures } from '@/js/features';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
@@ -54,7 +50,7 @@ import {
 } from './constants';
 
 describe( 'modules/reader-revenue-manager publications', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const getModulesEndpoint = new RegExp(
 		'^/google-site-kit/v1/core/modules/data/list'

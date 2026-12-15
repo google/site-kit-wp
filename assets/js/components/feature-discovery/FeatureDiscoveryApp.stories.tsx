@@ -19,6 +19,7 @@
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	INITIAL_VERSION,
 	sampleFeatures,
@@ -36,7 +37,6 @@ import {
 	WHATS_NEW_TAB_PATH,
 } from '@/js/components/feature-discovery/constants';
 import { Provider as ViewContextProvider } from '@/js/components/Root/ViewContextContext';
-import { Registry } from '@/js/googlesitekit-data';
 import { VIEW_CONTEXT_FEATURE_DISCOVERY } from '@/js/googlesitekit/constants';
 import {
 	CORE_FEATURE_DISCOVERY,

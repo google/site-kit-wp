@@ -88,8 +88,9 @@ function buildRegistry(): GetPDFDataParams[ 'registry' ] {
 	const registry = createTestRegistry();
 	provideSiteInfo( registry, { referenceSiteURL: REFERENCE_URL } );
 	provideModules( registry );
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any -- WPDataRegistry type does not include resolveSelect in its declarations, but the runtime registry does.
-	return registry as any;
+	// `Registry` types `select`, `resolveSelect` and `dispatch` as `Function`,
+	// which doesn't match the call signatures `getPDFData` declares for them.
+	return registry as unknown as GetPDFDataParams[ 'registry' ];
 }
 
 describe( 'getPDFData', () => {

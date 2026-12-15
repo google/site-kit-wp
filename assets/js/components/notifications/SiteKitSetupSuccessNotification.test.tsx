@@ -24,6 +24,7 @@ import { getQueryArg } from '@wordpress/url';
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { SITE_KIT_SETUP_SUCCESS_NOTIFICATION } from '@/js/googlesitekit/notifications/constants';
@@ -45,7 +46,7 @@ import SiteKitSetupSuccessNotification from './SiteKitSetupSuccessNotification';
 describe( 'SiteKitSetupSuccessNotification', () => {
 	mockLocation();
 
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	const SiteKitSetupSuccessNotificationComponent =
 		withNotificationComponentProps( SITE_KIT_SETUP_SUCCESS_NOTIFICATION )(

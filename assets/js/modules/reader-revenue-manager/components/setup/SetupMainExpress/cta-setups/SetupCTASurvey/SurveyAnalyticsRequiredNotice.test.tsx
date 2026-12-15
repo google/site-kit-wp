@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { PERMISSION_MANAGE_OPTIONS } from '@/js/googlesitekit/datastore/user/constants';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { mockLocation } from '@tests/js/mock-browser-utils';
@@ -47,7 +43,7 @@ const moduleActivationEndpoint = new RegExp(
 describe( 'SurveyAnalyticsRequiredNotice', () => {
 	mockLocation();
 
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	function setUpRegistry(
 		active: boolean,

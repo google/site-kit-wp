@@ -24,11 +24,12 @@ import { useEffect, useState } from '@wordpress/element';
 /**
  * Internal dependencies
  */
-import { useDispatch } from 'googlesitekit-data';
+import { Registry, useDispatch, useRegistry } from 'googlesitekit-data';
 import {
 	CORE_UI,
 	FORCED_IN_VIEW_WIDGET_AREAS,
 } from '@/js/googlesitekit/datastore/ui/constants';
+import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import {
 	SITE_GOALS_TOUR_PRELOAD_WIDGET_AREAS,
 	waitForSiteGoalsSectionReady,
@@ -42,11 +43,13 @@ import {
  * its full height before the tour starts. It returns `true` once those areas
  * finish loading and the target the tour points to keeps the same position,
  * after at most 30 seconds. When `enabled` turns `false`, or the component
- * unmounts, the hook stops loading those areas. The widgets keep the data
- * they already fetched, because an area stays loaded once it has come into
- * view.
+ * unmounts, the hook stops loading those areas, unless a tour is running: the
+ * tour has then set its own list, so the hook leaves it in place. The widgets
+ * keep the data they already fetched, because an area stays loaded once it
+ * has come into view.
  *
  * @since 1.182.0
+ * @since n.e.x.t Leaves the widget areas to load in place while a tour is running.
  *
  * @param enabled Whether to load the widget areas and wait. While `false`, the hook reports the section as not ready.
  * @return Whether the Site Goals section is ready.
@@ -55,6 +58,7 @@ export function useSiteGoalsSectionReady( enabled: boolean ): boolean {
 	const [ isSectionReady, setIsSectionReady ] = useState( false );
 
 	const { setValue } = useDispatch( CORE_UI );
+	const registry = useRegistry() as unknown as Registry;
 
 	useEffect( () => {
 		if ( ! enabled ) {
@@ -81,11 +85,16 @@ export function useSiteGoalsSectionReady( enabled: boolean ): boolean {
 
 		return () => {
 			abortController.abort();
-			// When the user clicks "Show me", the tour sets its own list to
-			// load right after this cleanup runs.
+
+			// "Show me" starts the Site Goals tour before the modal closes, and
+			// the tour has set its own list to load by then, so leave it.
+			if ( registry.select( CORE_USER ).getCurrentTour() ) {
+				return;
+			}
+
 			setValue( FORCED_IN_VIEW_WIDGET_AREAS, undefined );
 		};
-	}, [ enabled, setValue ] );
+	}, [ enabled, registry, setValue ] );
 
 	return isSectionReady;
 }

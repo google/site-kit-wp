@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { type Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import { VIEW_CONTEXT_MODULE_SETUP } from '@/js/googlesitekit/constants';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
@@ -59,7 +59,7 @@ describe( 'SetupLayout', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		provideSiteInfo( registry );
 		provideUserAuthentication( registry );
@@ -81,7 +81,7 @@ describe( 'SetupLayout', () => {
 	} );
 
 	it( 'renders nothing when the module has no SetupComponent', () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 		provideModules( registry, [
 			{
 				slug: MODULE_SLUG_READER_REVENUE_MANAGER,

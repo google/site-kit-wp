@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import {
 	CORE_FEATURE_DISCOVERY,
 	FEATURE_CATEGORIES,
@@ -53,7 +53,7 @@ describe( 'useFeatureCountCache', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		provideUserInfo( registry );
 		provideUserCapabilities( registry );
@@ -171,7 +171,7 @@ describe( 'useFeatureCountCache', () => {
 	} );
 
 	it( 'should wait for module data to become available', async () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		provideUserInfo( registry );
 		provideUserCapabilities( registry );
@@ -205,7 +205,7 @@ describe( 'useFeatureCountCache', () => {
 	} );
 
 	it( 'should wait for feature newness data to become available', async () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		provideUserInfo( registry );
 		provideUserCapabilities( registry );

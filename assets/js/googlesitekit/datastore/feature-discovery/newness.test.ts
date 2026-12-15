@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { WEEK_IN_SECONDS } from '@/js/util';
 import {
@@ -58,7 +54,7 @@ function createSettings(
 }
 
 describe( 'core/feature-discovery newness', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	function registerFeature(
 		slug: string,

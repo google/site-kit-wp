@@ -19,6 +19,7 @@
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { PDF_DOWNLOAD_PANEL_OPENED_KEY } from '@/js/components/pdf-export/constants';
 import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
 import { CORE_PDF } from '@/js/googlesitekit/datastore/pdf/constants';
@@ -57,6 +58,7 @@ const DASHBOARD_ORDER = [
  * panel shows it as a section.
  *
  * @since 1.184.0
+ * @since n.e.x.t Takes the shared `Registry` type.
  *
  * @param  registry    The test registry that holds the area and widget.
  * @param  contextSlug The dashboard context the area belongs to.
@@ -67,7 +69,7 @@ const DASHBOARD_ORDER = [
  * @return {void}
  */
 function registerSection(
-	registry: ReturnType< typeof createTestRegistry >,
+	registry: Registry,
 	contextSlug: string,
 	areaSlug: string,
 	pdfTitle: string,
@@ -100,11 +102,12 @@ function registerSection(
  * registration order.
  *
  * @since 1.184.0
+ * @since n.e.x.t Takes the shared `Registry` type.
  *
  * @param  registry The test registry that holds the sections.
  * @return {void}
  */
-function registerSections( registry: ReturnType< typeof createTestRegistry > ) {
+function registerSections( registry: Registry ) {
 	registerSection(
 		registry,
 		CONTEXT_MAIN_DASHBOARD_SPEED,
@@ -132,7 +135,7 @@ function registerSections( registry: ReturnType< typeof createTestRegistry > ) {
 }
 
 describe( 'PanelContent', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

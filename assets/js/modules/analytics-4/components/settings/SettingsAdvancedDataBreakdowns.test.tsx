@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import {
 	ALL_CUSTOM_DIMENSIONS,
@@ -45,7 +41,7 @@ import {
 import SettingsAdvancedDataBreakdowns from './SettingsAdvancedDataBreakdowns';
 
 describe( 'SettingsAdvancedDataBreakdowns', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 	const propertyID = '123456';
 
 	beforeEach( () => {

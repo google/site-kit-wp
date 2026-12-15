@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { deleteItem, setItem } from '@/js/googlesitekit/api/cache';
 import { VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY } from '@/js/googlesitekit/constants';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
@@ -66,7 +62,7 @@ import BreakdownNoticeArea, {
 } from './BreakdownNoticeArea';
 
 describe( 'BreakdownNoticeArea', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	function seedAvailableCustomDimensions(
 		availableCustomDimensions: string[]

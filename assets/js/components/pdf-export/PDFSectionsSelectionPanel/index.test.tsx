@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	PDF_DOWNLOAD_PANEL_OPENED_KEY,
 	PDF_EXPORT_PANEL_OPENED_ITEM_SLUG,
@@ -61,7 +57,7 @@ function NullComponent() {
 	return null;
 }
 
-function registerSections( registry: ReturnType< typeof createTestRegistry > ) {
+function registerSections( registry: Registry ) {
 	const dispatch = registry.dispatch( CORE_WIDGETS );
 
 	// Traffic context: a PDF-capable area with two labelled pdf widgets.
@@ -113,7 +109,7 @@ function registerSections( registry: ReturnType< typeof createTestRegistry > ) {
 }
 
 describe( 'PDFSectionsSelectionPanel', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();
@@ -399,7 +395,7 @@ describe( 'PDFSectionsSelectionPanel', () => {
 				Component: NullComponent,
 				getData: () => Promise.resolve( { data: null } ),
 				label: 'Late widget',
-				isActive: ( select: WPDataRegistry[ 'select' ] ) =>
+				isActive: ( select: Registry[ 'select' ] ) =>
 					select( CORE_UI ).getValue( 'pdfLateWidgetReady' ) === true,
 			},
 		} );
@@ -530,9 +526,8 @@ describe( 'PDFSectionsSelectionPanel', () => {
 				Component: NullComponent,
 				getData: () => Promise.resolve( { data: null } ),
 				label: 'Earning performance',
-				isActive: (
-					select: ReturnType< typeof createTestRegistry >[ 'select' ]
-				) => select( CORE_UI ).getValue( 'adSenseLinked' ) === true,
+				isActive: ( select: Registry[ 'select' ] ) =>
+					select( CORE_UI ).getValue( 'adSenseLinked' ) === true,
 			},
 		} );
 		dispatch.assignWidget( 'pdfEarnings', 'pdfRevenueArea' );
