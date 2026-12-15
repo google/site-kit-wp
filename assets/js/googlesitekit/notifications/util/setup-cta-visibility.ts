@@ -108,6 +108,11 @@ export function shouldHideSetupCTAs(
  * Builds a `checkRequirements` callback that keeps a notification out of the
  * queue while the setup CTAs are hidden.
  *
+ * Only notifications in the `SETUP_CTAS` group can use it. It waits for the
+ * `DEFAULT` and `SETUP_MODALS` queues to resolve, so a notification in either
+ * of those groups would leave its queue waiting on itself, and it would never
+ * resolve.
+ *
  * @since 1.187.0
  * @since n.e.x.t Also waits for the setup modals queue.
  *
@@ -140,6 +145,11 @@ export function requireSetupCTAsNotHidden() {
 /**
  * Builds a `checkRequirements` callback that keeps a notification out of the
  * queue while a setup notification is first in the header queue.
+ *
+ * Only notifications in the `SETUP_CTAS` and `SETUP_MODALS` groups can use it.
+ * It waits for the `DEFAULT` queue to resolve, so a notification in the
+ * `DEFAULT` group would leave that queue waiting on itself, and it would never
+ * resolve.
  *
  * @since n.e.x.t
  *
