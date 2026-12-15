@@ -44,9 +44,9 @@ import {
  * finish loading and the target the tour points to keeps the same position,
  * after at most 30 seconds. When `enabled` turns `false`, or the component
  * unmounts, the hook stops loading those areas, unless a tour is running: the
- * tour then owns the list and clears it when it ends. The widgets keep the
- * data they already fetched, because an area stays loaded once it has come
- * into view.
+ * tour has then set its own list, so the hook leaves it in place. The widgets
+ * keep the data they already fetched, because an area stays loaded once it
+ * has come into view.
  *
  * @since 1.182.0
  * @since n.e.x.t Leaves the widget areas to load in place while a tour is running.
@@ -87,8 +87,7 @@ export function useSiteGoalsSectionReady( enabled: boolean ): boolean {
 			abortController.abort();
 
 			// "Show me" starts the Site Goals tour before the modal closes, and
-			// the tour has set its own list to load by then. The tour clears
-			// that list when it ends.
+			// the tour has set its own list to load by then, so leave it.
 			if ( registry.select( CORE_USER ).getCurrentTour() ) {
 				return;
 			}
