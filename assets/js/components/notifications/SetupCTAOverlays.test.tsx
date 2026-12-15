@@ -36,7 +36,12 @@ import {
 	NOTIFICATION_GROUPS,
 } from '@/js/googlesitekit/notifications/constants';
 import { CORE_NOTIFICATIONS } from '@/js/googlesitekit/notifications/datastore/constants';
-import { createTestRegistry, render } from '@tests/js/test-utils';
+import {
+	act,
+	createTestRegistry,
+	render,
+	untilResolved,
+} from '@tests/js/test-utils';
 
 const OVERLAY_NOTIFICATION_ID = 'test-overlay-notification';
 const OVERLAY_TEXT = 'Test overlay content';
@@ -99,6 +104,78 @@ describe( 'SetupCTAOverlays', () => {
 			viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
 		} );
 
+		expect( queryByText( OVERLAY_TEXT ) ).not.toBeInTheDocument();
+	} );
+
+	it( 'renders nothing while a setup modal is queued', async () => {
+		registerOverlayFor( [ VIEW_CONTEXT_ENTITY_DASHBOARD ] );
+		registry
+			.dispatch( CORE_NOTIFICATIONS )
+			.registerNotification( 'test-setup-modal', {
+				Component: TestOverlay,
+				areaSlug: NOTIFICATION_AREAS.OVERLAYS,
+				groupID: NOTIFICATION_GROUPS.SETUP_MODALS,
+				viewContexts: [ VIEW_CONTEXT_ENTITY_DASHBOARD ],
+				isDismissible: false,
+			} );
+
+		const { queryByText, waitForRegistry } = render( <SetupCTAOverlays />, {
+			registry,
+			viewContext: VIEW_CONTEXT_ENTITY_DASHBOARD,
+		} );
+
+		await waitForRegistry();
+
+		expect( queryByText( OVERLAY_TEXT ) ).not.toBeInTheDocument();
+	} );
+
+	it( 'renders nothing while the setup modals queue is still resolving', async () => {
+		registerOverlayFor( [ VIEW_CONTEXT_MAIN_DASHBOARD ] );
+		// A requirement check that never settles keeps the setup modals queue
+		// unresolved.
+		registry
+			.dispatch( CORE_NOTIFICATIONS )
+			.registerNotification( 'test-setup-modal', {
+				Component: TestOverlay,
+				areaSlug: NOTIFICATION_AREAS.OVERLAYS,
+				groupID: NOTIFICATION_GROUPS.SETUP_MODALS,
+				viewContexts: [ VIEW_CONTEXT_MAIN_DASHBOARD ],
+				isDismissible: false,
+				checkRequirements: () => new Promise( () => {} ),
+			} );
+
+		// No `waitForRegistry()` here: the setup modals queue never resolves.
+		const { queryByText } = render( <SetupCTAOverlays />, {
+			registry,
+			viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
+		} );
+
+		// The setup CTAs queue resolves, so the overlay would render if the
+		// component did not wait for the setup modals queue.
+		registry
+			.select( CORE_NOTIFICATIONS )
+			.getQueuedNotifications(
+				VIEW_CONTEXT_MAIN_DASHBOARD,
+				NOTIFICATION_GROUPS.SETUP_CTAS
+			);
+		await act( async () => {
+			await untilResolved(
+				registry,
+				CORE_NOTIFICATIONS
+			).getQueuedNotifications(
+				VIEW_CONTEXT_MAIN_DASHBOARD,
+				NOTIFICATION_GROUPS.SETUP_CTAS
+			);
+		} );
+
+		expect(
+			registry
+				.select( CORE_NOTIFICATIONS )
+				.hasFinishedResolution( 'getQueuedNotifications', [
+					VIEW_CONTEXT_MAIN_DASHBOARD,
+					NOTIFICATION_GROUPS.SETUP_MODALS,
+				] )
+		).toBe( false );
 		expect( queryByText( OVERLAY_TEXT ) ).not.toBeInTheDocument();
 	} );
 } );

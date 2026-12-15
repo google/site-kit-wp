@@ -27,6 +27,12 @@ import { SITE_KIT_VIEW_ONLY_CONTEXTS } from '@/js/googlesitekit/constants';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
+import { NOTIFICATION_GROUPS } from '@/js/googlesitekit/notifications/constants';
+import { CORE_NOTIFICATIONS } from '@/js/googlesitekit/notifications/datastore/constants';
+import {
+	isSetupHeaderNotificationFirst,
+	shouldHideSetupCTAs,
+} from '@/js/googlesitekit/notifications/util/setup-cta-visibility';
 import { isURLUsingHTTPS } from '@/js/util/is-url-using-https';
 
 /**
@@ -622,5 +628,64 @@ export function requireHomeURLUsingHTTPS() {
 		await resolveSelect( CORE_SITE ).getSiteInfo();
 
 		return isURLUsingHTTPS( select( CORE_SITE ).getHomeURL() );
+	};
+}
+
+/**
+ * Builds a `checkRequirements` callback that keeps a notification out of the
+ * queue while the setup CTAs are hidden.
+ *
+ * Only notifications in the `SETUP_CTAS` group can use it. It waits for the
+ * `DEFAULT` and `SETUP_MODALS` queues to resolve, so a notification in either
+ * of those groups would leave its queue waiting on itself, and it would never
+ * resolve.
+ *
+ * @since 1.187.0
+ * @since n.e.x.t Also waits for the setup modals queue, and moved to the data requirements.
+ *
+ * @return {function(WPDataRegistry, string): Promise<boolean>} Callback resolving to `true` when the setup CTAs are shown.
+ */
+export function requireSetupCTAsNotHidden() {
+	return async ( { select, resolveSelect }, viewContext ) => {
+		// The selectors `shouldHideSetupCTAs()` reads report `undefined` until
+		// they resolve, which would otherwise read as "nothing to hide" and let
+		// the overlay through on the very load it is meant to stay off.
+		await Promise.all( [
+			resolveSelect( CORE_USER ).getDismissedItems(),
+			resolveSelect( CORE_NOTIFICATIONS ).getQueuedNotifications(
+				viewContext,
+				NOTIFICATION_GROUPS.DEFAULT
+			),
+			resolveSelect( CORE_NOTIFICATIONS ).getQueuedNotifications(
+				viewContext,
+				NOTIFICATION_GROUPS.SETUP_MODALS
+			),
+		] );
+
+		return ! shouldHideSetupCTAs( select, viewContext );
+	};
+}
+
+/**
+ * Builds a `checkRequirements` callback that keeps a notification out of the
+ * queue while a setup notification is first in the header queue.
+ *
+ * Only notifications in the `SETUP_CTAS` and `SETUP_MODALS` groups can use it.
+ * It waits for the `DEFAULT` queue to resolve, so a notification in the
+ * `DEFAULT` group would leave that queue waiting on itself, and it would never
+ * resolve.
+ *
+ * @since n.e.x.t
+ *
+ * @return {function(WPDataRegistry, string): Promise<boolean>} Callback resolving to `true` when no setup notification is first in the header queue.
+ */
+export function requireNoSetupHeaderNotification() {
+	return async ( { select, resolveSelect }, viewContext ) => {
+		await resolveSelect( CORE_NOTIFICATIONS ).getQueuedNotifications(
+			viewContext,
+			NOTIFICATION_GROUPS.DEFAULT
+		);
+
+		return ! isSetupHeaderNotificationFirst( select, viewContext );
 	};
 }

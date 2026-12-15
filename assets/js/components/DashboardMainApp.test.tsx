@@ -26,6 +26,7 @@ import fetchMock from 'fetch-mock';
  */
 import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import { NOTIFICATION_GROUPS } from '@/js/googlesitekit/notifications/constants';
 import { MODULES_SEARCH_CONSOLE } from '@/js/modules/search-console/datastore/constants';
 import { mockCreateComponent } from '@tests/js/mock-component-utils';
 import {
@@ -153,5 +154,41 @@ describe( 'DashboardMainApp', () => {
 
 		expect( getByText( /^DateRangeSelector/ ) ).toBeInTheDocument();
 		expect( queryByText( /^DateRangePicker/ ) ).not.toBeInTheDocument();
+	} );
+
+	describe( 'setup modals', () => {
+		function isSetupModalsRenderer( content: string ) {
+			return (
+				content.startsWith( 'Notifications' ) &&
+				content.includes(
+					`"groupID":"${ NOTIFICATION_GROUPS.SETUP_MODALS }"`
+				)
+			);
+		}
+
+		it( 'should render the setup modals when no tour is running', () => {
+			const { getByText } = render( <DashboardMainApp />, {
+				registry,
+				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
+			} );
+
+			expect( getByText( isSetupModalsRenderer ) ).toBeInTheDocument();
+		} );
+
+		it( 'should not render the setup modals while a tour is running', () => {
+			registry.dispatch( CORE_USER ).receiveCurrentTour( {
+				slug: 'site-goals-tour',
+				steps: [],
+			} );
+
+			const { queryByText } = render( <DashboardMainApp />, {
+				registry,
+				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
+			} );
+
+			expect(
+				queryByText( isSetupModalsRenderer )
+			).not.toBeInTheDocument();
+		} );
 	} );
 } );
