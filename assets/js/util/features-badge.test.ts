@@ -19,6 +19,7 @@
 /**
  * Internal dependencies
  */
+import { mockBroadcastChannel } from '@tests/js/mock-browser-utils';
 import {
 	FEATURE_COUNT_CACHE_KEY,
 	FEATURE_COUNT_CACHE_TTL,
@@ -38,24 +39,16 @@ const fingerprint = {
 	userID: 1,
 };
 const cache = { ...fingerprint, count: 3 };
-const originalBroadcastChannel = global.BroadcastChannel;
 
 describe( 'features badge', () => {
-	const postMessage = jest.fn();
-	const close = jest.fn();
+	const { postMessage, close } = mockBroadcastChannel();
 
 	beforeEach( () => {
-		global.BroadcastChannel = jest.fn( () => ( {
-			postMessage,
-			close,
-		} ) ) as unknown as typeof BroadcastChannel;
-
 		document.body.innerHTML =
 			'<span class="menu-counter googlesitekit-features-badge count-0"><span aria-hidden="true" class="count"></span><span class="screen-reader-text"></span></span>';
 	} );
 
 	afterEach( () => {
-		global.BroadcastChannel = originalBroadcastChannel;
 		document.body.innerHTML = '';
 		jest.clearAllMocks();
 	} );

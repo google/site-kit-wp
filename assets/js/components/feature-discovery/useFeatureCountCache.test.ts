@@ -32,10 +32,8 @@ import {
 	PERMISSION_MANAGE_OPTIONS,
 } from '@/js/googlesitekit/datastore/user/constants';
 import { withConnected } from '@/js/googlesitekit/modules/datastore/__fixtures__';
-import {
-	getFreshFeatureCount,
-	setFeatureCountCache,
-} from '@/js/util/features-badge';
+import * as featuresBadge from '@/js/util/features-badge';
+import { mockBroadcastChannel } from '@tests/js/mock-browser-utils';
 import {
 	act,
 	cleanup,
@@ -48,31 +46,18 @@ import {
 } from '@tests/js/test-utils';
 import useFeatureCountCache from './useFeatureCountCache';
 
-jest.mock( '@/js/util/features-badge', () => ( {
-	getFreshFeatureCount: jest.fn( () => null ),
-	setFeatureCountCache: jest.fn(),
-} ) );
+const setFeatureCountCache = jest.spyOn(
+	featuresBadge,
+	'setFeatureCountCache'
+);
 
 describe( 'useFeatureCountCache', () => {
 	let registry: Registry;
 
+	// `setFeatureCountCache()` broadcasts the update to other tabs.
+	mockBroadcastChannel();
+
 	beforeEach( () => {
-		// Like the real cache, the fresh cached count is the last count written
-		// with the same fingerprint.
-		( getFreshFeatureCount as jest.Mock ).mockImplementation(
-			( { connectedModules, pluginVersion, userID } ) => {
-				const { calls } = ( setFeatureCountCache as jest.Mock ).mock;
-				const cache = calls[ calls.length - 1 ]?.[ 0 ];
-
-				return cache &&
-					cache.userID === userID &&
-					cache.pluginVersion === pluginVersion &&
-					cache.connectedModules.join() === connectedModules.join()
-					? cache.count
-					: null;
-			}
-		);
-
 		registry = createTestRegistry() as Registry;
 
 		provideUserInfo( registry );
@@ -108,7 +93,16 @@ describe( 'useFeatureCountCache', () => {
 	} );
 
 	it( 'should neither calculate nor write the count while the cached count is fresh', () => {
-		( getFreshFeatureCount as jest.Mock ).mockReturnValue( 3 );
+		localStorage.setItem(
+			featuresBadge.FEATURE_COUNT_CACHE_KEY,
+			JSON.stringify( {
+				connectedModules: [ 'search-console' ],
+				count: 3,
+				pluginVersion: global.GOOGLESITEKIT_VERSION,
+				userID: 1,
+				calculatedAt: Date.now(),
+			} )
+		);
 
 		const isEnabled = jest.fn( () => false );
 
@@ -131,11 +125,6 @@ describe( 'useFeatureCountCache', () => {
 			features: [ 'featureDiscoveryHub' ],
 		} );
 
-		expect( getFreshFeatureCount ).toHaveBeenCalledWith( {
-			connectedModules: [ 'search-console' ],
-			pluginVersion: global.GOOGLESITEKIT_VERSION,
-			userID: 1,
-		} );
 		expect( isEnabled ).not.toHaveBeenCalled();
 		expect( setFeatureCountCache ).not.toHaveBeenCalled();
 	} );
