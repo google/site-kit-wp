@@ -51,7 +51,9 @@ import {
 import { AVAILABILITY_SYNC_CACHE_KEY } from '@/js/modules/analytics-4/components/site-goals/notifications/BreakdownNoticeArea';
 import { SITE_GOALS_INTRO_MODAL_BANNER } from '@/js/modules/analytics-4/components/site-goals/notifications/IntroModalBanner';
 import {
+	buildSiteGoalsBreakdownValuesReportOptions,
 	buildSiteGoalsEventCountReportOptions,
+	seedSiteGoalsBreakdownValuesReport,
 	seedSiteGoalsEventCountReport,
 } from '@/js/modules/analytics-4/components/site-goals/test-utils';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
@@ -617,33 +619,16 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 			startDate: getPreviousDate( referenceDate, 90 ),
 			endDate: referenceDate,
 		};
-		const options = {
-			...discoveryDates,
-			dimensions: [ FORM_DIMENSION ],
-			dimensionFilters: {
-				[ FORM_DIMENSION ]: {
-					filterType: 'emptyFilter',
-					notExpression: true,
-				},
-			},
-			metrics: [ { name: 'eventCount' } ],
-			orderby: [ { metric: { metricName: 'eventCount' }, desc: true } ],
-			reportID:
-				'analytics-4_site-goals-breakdown_values_googlesitekit_form_id',
-		};
-
-		registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetReport(
+		seedSiteGoalsBreakdownValuesReport(
+			registry,
+			GOAL_TYPES.LEAD,
+			formIDs,
 			{
-				rows: formIDs.map( ( value, index ) => ( {
-					dimensionValues: [ { value } ],
-					metricValues: [ { value: String( 100 - index ) } ],
-				} ) ),
-			},
-			{ options }
+				eventCounts: formIDs.map( ( _value, index ) =>
+					String( 100 - index )
+				),
+			}
 		);
-		registry
-			.dispatch( MODULES_ANALYTICS_4 )
-			.finishResolution( 'getReport', [ options ] );
 
 		function buildOtherSourcesOptions(
 			optionDates: Record< string, string >,
@@ -2825,25 +2810,14 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
 		seedReadyReports();
 		// The report the form tabs come from is still loading.
-		registry.dispatch( MODULES_ANALYTICS_4 ).startResolution( 'getReport', [
-			{
-				startDate: '2020-06-10',
-				endDate: '2020-09-08',
-				dimensions: [ FORM_DIMENSION ],
-				dimensionFilters: {
-					[ FORM_DIMENSION ]: {
-						filterType: 'emptyFilter',
-						notExpression: true,
-					},
-				},
-				metrics: [ { name: 'eventCount' } ],
-				orderby: [
-					{ metric: { metricName: 'eventCount' }, desc: true },
-				],
-				reportID:
-					'analytics-4_site-goals-breakdown_values_googlesitekit_form_id',
-			},
-		] );
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.startResolution( 'getReport', [
+				buildSiteGoalsBreakdownValuesReportOptions(
+					registry,
+					GOAL_TYPES.LEAD
+				),
+			] );
 		fetchMock.post(
 			new RegExp(
 				'^/google-site-kit/v1/modules/analytics-4/data/conversion-insights'

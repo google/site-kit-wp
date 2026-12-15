@@ -25,13 +25,18 @@ import fetchMock from 'fetch-mock';
  * Internal dependencies
  */
 import { Registry, Select } from 'googlesitekit-data';
+import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import {
+	SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSIONS,
 	SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE,
 	SITE_GOALS_BREAKDOWN_NOTICE,
 } from '@/js/modules/analytics-4/components/site-goals/constants';
 import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
-import { seedSiteGoalsEventCountReport } from '@/js/modules/analytics-4/components/site-goals/test-utils';
+import {
+	seedSiteGoalsBreakdownValuesReport,
+	seedSiteGoalsEventCountReport,
+} from '@/js/modules/analytics-4/components/site-goals/test-utils';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import {
@@ -67,6 +72,7 @@ describe( 'hasGoalTypeBreakdownNotice', () => {
 		availableCustomDimensions?: string[];
 		detectedEvents?: string[];
 		dismissedItems?: string[];
+		conversionTracking?: boolean;
 	}
 
 	const BOTH_WIDGETS: string[] = [ GOAL_TYPES.ECOMMERCE, GOAL_TYPES.LEAD ];
@@ -113,6 +119,7 @@ describe( 'hasGoalTypeBreakdownNotice', () => {
 	 * @param  overrides.availableCustomDimensions The custom dimensions the GA4 property already holds.
 	 * @param  overrides.detectedEvents            The conversion events currently detected.
 	 * @param  overrides.dismissedItems            The dismissed item slugs.
+	 * @param  overrides.conversionTracking        Whether plugin conversion tracking is on.
 	 * @return {void}
 	 */
 	function provideNoticeState( {
@@ -120,10 +127,14 @@ describe( 'hasGoalTypeBreakdownNotice', () => {
 		availableCustomDimensions,
 		detectedEvents,
 		dismissedItems,
+		conversionTracking = true,
 	}: NoticeState = {} ): void {
 		provideActiveWidgets( activeWidgets );
 		provideCustomDimensions( availableCustomDimensions, detectedEvents );
 		provideDismissedItems( dismissedItems );
+		registry.dispatch( CORE_SITE ).receiveGetConversionTrackingSettings( {
+			enabled: conversionTracking,
+		} );
 	}
 
 	beforeEach( () => {
@@ -187,20 +198,76 @@ describe( 'hasGoalTypeBreakdownNotice', () => {
 		expect( hasGoalTypeBreakdownNotice( select, 'lead' ) ).toBe( true );
 	} );
 
-	it( 'returns false for a goal type whose breakdown dimension already exists', () => {
+	it( 'returns false for a goal type whose breakdown is enabled', () => {
+		const ecommerceDimension =
+			SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE[
+				GOAL_TYPES.ECOMMERCE
+			];
+
 		provideNoticeState( {
-			availableCustomDimensions: [
-				SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE[
-					GOAL_TYPES.ECOMMERCE
-				],
-			],
+			availableCustomDimensions: [ ecommerceDimension ],
 		} );
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.receiveIsCustomDimensionGatheringData( {
+				customDimension: ecommerceDimension,
+				gatheringData: false,
+			} );
+		seedSiteGoalsBreakdownValuesReport(
+			registry,
+			GOAL_TYPES.ECOMMERCE,
+			[]
+		);
 
 		expect(
 			hasGoalTypeBreakdownNotice( select, GOAL_TYPES.ECOMMERCE )
 		).toBe( false );
 		expect( hasGoalTypeBreakdownNotice( select, GOAL_TYPES.LEAD ) ).toBe(
 			true
+		);
+	} );
+
+	it( 'returns true when the breakdown dimensions exist and plugin conversion tracking is off', () => {
+		provideNoticeState( {
+			availableCustomDimensions: SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSIONS,
+			conversionTracking: false,
+		} );
+		seedSiteGoalsBreakdownValuesReport(
+			registry,
+			GOAL_TYPES.ECOMMERCE,
+			[]
+		);
+		seedSiteGoalsBreakdownValuesReport( registry, GOAL_TYPES.LEAD, [] );
+
+		expect(
+			hasGoalTypeBreakdownNotice( select, GOAL_TYPES.ECOMMERCE )
+		).toBe( true );
+		expect( hasGoalTypeBreakdownNotice( select, GOAL_TYPES.LEAD ) ).toBe(
+			true
+		);
+	} );
+
+	it( 'returns false for every goal type while the conversion tracking disabled notice shows', () => {
+		provideNoticeState( {
+			availableCustomDimensions: SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSIONS,
+			conversionTracking: false,
+		} );
+		// The online store breakdown has no tabs, while the lead generation one
+		// keeps its tabs, so the conversion tracking disabled notice shows.
+		seedSiteGoalsBreakdownValuesReport(
+			registry,
+			GOAL_TYPES.ECOMMERCE,
+			[]
+		);
+		seedSiteGoalsBreakdownValuesReport( registry, GOAL_TYPES.LEAD, [
+			'5',
+		] );
+
+		expect(
+			hasGoalTypeBreakdownNotice( select, GOAL_TYPES.ECOMMERCE )
+		).toBe( false );
+		expect( hasGoalTypeBreakdownNotice( select, GOAL_TYPES.LEAD ) ).toBe(
+			false
 		);
 	} );
 

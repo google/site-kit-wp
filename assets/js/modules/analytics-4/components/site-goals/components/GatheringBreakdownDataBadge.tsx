@@ -34,9 +34,11 @@ import { Select, useSelect } from 'googlesitekit-data';
 import BadgeWithTooltip from '@/js/components/BadgeWithTooltip';
 import Link from '@/js/components/Link';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
-import { SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE } from '@/js/modules/analytics-4/components/site-goals/constants';
-import { GoalType } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
-import { useIsSiteGoalsBreakdownEnabled } from '@/js/modules/analytics-4/components/site-goals/hooks/useIsSiteGoalsBreakdownEnabled';
+import { SITE_GOALS_BREAKDOWN_STATES } from '@/js/modules/analytics-4/components/site-goals/constants';
+import {
+	GoalType,
+	SiteGoalsBreakdownState,
+} from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 
 interface GatheringBreakdownDataBadgeProps {
@@ -48,31 +50,15 @@ const GatheringBreakdownDataBadge: FC< GatheringBreakdownDataBadgeProps > = ( {
 	goalType,
 	variant = 'panel',
 } ) => {
-	// Gate on this section's own breakdown being enabled, matching the
-	// per-goal-type "New" notice (the ecommerce dimension for the store, the
-	// form dimension for lead generation, plus plugin conversion tracking).
-	const requiredDimension =
-		SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE[ goalType ];
-	const hasBreakdownDimension = useSelect(
+	// Gate on this section's own breakdown state, which covers the goal type's
+	// dimension, plugin conversion tracking and the dimension's data.
+	const breakdownState = useSelect(
 		( select: Select ) =>
-			select( MODULES_ANALYTICS_4 ).hasCustomDimensions(
-				requiredDimension
+			select( MODULES_ANALYTICS_4 ).getSiteGoalsBreakdownState(
+				goalType
 			),
-		[ requiredDimension ]
-	);
-	const isBreakdownEnabled = useIsSiteGoalsBreakdownEnabled(
-		hasBreakdownDimension
-	);
-
-	const isGatheringData = useSelect(
-		( select: Select ) =>
-			isBreakdownEnabled
-				? select(
-						MODULES_ANALYTICS_4
-				  ).areCustomDimensionsGatheringData( [ requiredDimension ] )
-				: undefined,
-		[ isBreakdownEnabled, requiredDimension ]
-	);
+		[ goalType ]
+	) as SiteGoalsBreakdownState | undefined;
 
 	const isSyncing = useSelect(
 		( select: Select ) =>
@@ -88,19 +74,13 @@ const GatheringBreakdownDataBadge: FC< GatheringBreakdownDataBadgeProps > = ( {
 		[]
 	);
 
-	// Avoid a flash while either gating selector is still resolving, or while a
-	// dimensions sync is in flight.
+	// Render only while the breakdown is still gathering data, and not while a
+	// dimensions sync is in flight; the widget transitions to the breakdown view
+	// once enough data accumulates.
 	if (
-		isBreakdownEnabled === undefined ||
-		isGatheringData === undefined ||
+		breakdownState !== SITE_GOALS_BREAKDOWN_STATES.GATHERING_DATA ||
 		isSyncing
 	) {
-		return null;
-	}
-
-	// Render only while the dimension exists but is still gathering data; the
-	// widget transitions to the breakdown view once enough data accumulates.
-	if ( ! isGatheringData ) {
 		return null;
 	}
 

@@ -49,8 +49,8 @@ import {
 	waitForSiteGoalsInsight,
 } from '@/js/modules/analytics-4/components/site-goals/feature-tours/site-goals';
 import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
-import { isSiteGoalsWidgetShowingContent } from '@/js/modules/analytics-4/components/site-goals/utils/isSiteGoalsWidgetShowingContent';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
+import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import { useSiteGoalsSectionReady } from '@/js/modules/analytics-4/hooks/useSiteGoalsSectionReady';
 import { getNavigationalScrollTop } from '@/js/util/scroll';
 import { hasGoalTypeBreakdownNotice } from './hasGoalTypeBreakdownNotice';
@@ -136,13 +136,17 @@ const IntroModal: FC< IntroModalProps > = ( { id, Notification } ) => {
 	// that doesn't render or shows the removal notice.
 	const isEcommerceWidgetShowingContent = useSelect(
 		( select: Select ) =>
-			isSiteGoalsWidgetShowingContent( select, GOAL_TYPES.ECOMMERCE ),
+			select( MODULES_ANALYTICS_4 ).isSiteGoalsWidgetShowingContent(
+				GOAL_TYPES.ECOMMERCE
+			),
 		[]
 	);
 
 	const isLeadWidgetShowingContent = useSelect(
 		( select: Select ) =>
-			isSiteGoalsWidgetShowingContent( select, GOAL_TYPES.LEAD ),
+			select( MODULES_ANALYTICS_4 ).isSiteGoalsWidgetShowingContent(
+				GOAL_TYPES.LEAD
+			),
 		[]
 	);
 

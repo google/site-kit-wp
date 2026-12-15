@@ -25,9 +25,30 @@ import fetchMock from 'fetch-mock';
  * Internal dependencies
  */
 import { Registry } from 'googlesitekit-data';
+import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import {
+	SITE_GOALS_BREAKDOWN_CONFIG_BY_GOAL_TYPE,
+	SITE_GOALS_BREAKDOWN_STATES,
+} from '@/js/modules/analytics-4/components/site-goals/constants';
+import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
+import {
+	buildSiteGoalsBreakdownValuesReportOptions,
+	seedSiteGoalsBreakdownValuesReport,
+	seedSiteGoalsEventCountReport,
+} from '@/js/modules/analytics-4/components/site-goals/test-utils';
+import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { getPreviousDate } from '@/js/util';
-import { createTestRegistry, untilResolved } from '@tests/js/utils';
+import {
+	createTestRegistry,
+	freezeFetch,
+	provideModules,
+	provideSiteInfo,
+	provideUserAuthentication,
+	provideUserCapabilities,
+	untilResolved,
+	waitForDefaultTimeouts,
+} from '@tests/js/utils';
 import { MODULES_ANALYTICS_4 } from './constants';
 import { ReportOptions } from './types';
 
@@ -37,6 +58,17 @@ describe( 'modules/analytics-4 site goals breakdown', () => {
 	const formMetadataEndpoint = new RegExp(
 		'^/google-site-kit/v1/modules/analytics-4/data/form-metadata'
 	);
+	const reportEndpoint = new RegExp(
+		'^/google-site-kit/v1/modules/analytics-4/data/report'
+	);
+	const conversionTrackingEndpoint = new RegExp(
+		'^/google-site-kit/v1/core/site/data/conversion-tracking'
+	);
+	const reportError = {
+		code: 'internal_server_error',
+		message: 'Internal server error',
+		data: { status: 500 },
+	};
 
 	function metadata( title: string | null ) {
 		return { title };
@@ -59,59 +91,10 @@ describe( 'modules/analytics-4 site goals breakdown', () => {
 		return { startDate: getPreviousDate( endDate, 90 ), endDate };
 	}
 
-	function getDiscoveryReportOptions(
-		customDimensionSlug: string,
-		eventNames: string[] = []
-	): ReportOptions {
-		const dates = getDiscoveryDates();
-		const dimension = `customEvent:${ customDimensionSlug }`;
-
-		return {
-			...dates,
-			dimensions: [ dimension ],
-			dimensionFilters: {
-				[ dimension ]: {
-					filterType: 'emptyFilter',
-					notExpression: true,
-				},
-				...( eventNames.length
-					? {
-							eventName: {
-								filterType: 'inListFilter',
-								value: eventNames,
-							},
-					  }
-					: {} ),
-			},
-			metrics: [ { name: 'eventCount' } ],
-			orderby: [ { metric: { metricName: 'eventCount' }, desc: true } ],
-			reportID: `analytics-4_site-goals-breakdown_values_${ customDimensionSlug }`,
-		} as ReportOptions;
-	}
-
-	function seedDiscoveryReport(
-		customDimensionSlug: string,
-		values: string[],
-		eventNames: string[] = []
-	) {
-		const options = getDiscoveryReportOptions(
-			customDimensionSlug,
-			eventNames
-		);
-
-		registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetReport(
-			{
-				rows: values.map( ( value, index ) => ( {
-					dimensionValues: [ { value } ],
-					metricValues: [ { value: String( 100 - index ) } ],
-				} ) ),
-			},
-			{ options }
-		);
-		registry
-			.dispatch( MODULES_ANALYTICS_4 )
-			.finishResolution( 'getReport', [ options ] );
-	}
+	const { customDimension: providerDimension, eventNames: ecommerceEvents } =
+		SITE_GOALS_BREAKDOWN_CONFIG_BY_GOAL_TYPE[ GOAL_TYPES.ECOMMERCE ];
+	const { customDimension: formDimension } =
+		SITE_GOALS_BREAKDOWN_CONFIG_BY_GOAL_TYPE[ GOAL_TYPES.LEAD ];
 
 	beforeEach( () => {
 		registry = createTestRegistry();
@@ -121,89 +104,82 @@ describe( 'modules/analytics-4 site goals breakdown', () => {
 
 	describe( 'getBreakdownValues', () => {
 		it( 'returns distinct non-empty values from the discovery report', async () => {
-			seedDiscoveryReport( 'googlesitekit_event_provider', [
-				'woocommerce',
-				'easy-digital-downloads',
-				'woocommerce',
-				'(not set)',
-				'',
-			] );
+			seedSiteGoalsBreakdownValuesReport(
+				registry,
+				GOAL_TYPES.LEAD,
+				[ '5', '7', '5', '(not set)', '' ],
+				{ eventCounts: [ '100', '99', '98', '97', '96' ] }
+			);
 
 			registry
 				.select( MODULES_ANALYTICS_4 )
-				.getBreakdownValues( 'googlesitekit_event_provider' );
+				.getBreakdownValues( formDimension );
 
-			await resolved().getBreakdownValues(
-				'googlesitekit_event_provider'
-			);
+			await resolved().getBreakdownValues( formDimension );
 
 			expect(
 				registry
 					.select( MODULES_ANALYTICS_4 )
-					.getBreakdownValues( 'googlesitekit_event_provider' )
-			).toEqual( [ 'woocommerce', 'easy-digital-downloads' ] );
+					.getBreakdownValues( formDimension )
+			).toEqual( [ '5', '7' ] );
 		} );
 
 		it( 'returns an empty array when no custom dimension values exist', async () => {
-			seedDiscoveryReport( 'googlesitekit_form_id', [] );
+			seedSiteGoalsBreakdownValuesReport( registry, GOAL_TYPES.LEAD, [] );
 
 			registry
 				.select( MODULES_ANALYTICS_4 )
-				.getBreakdownValues( 'googlesitekit_form_id' );
+				.getBreakdownValues( formDimension );
 
-			await resolved().getBreakdownValues( 'googlesitekit_form_id' );
+			await resolved().getBreakdownValues( formDimension );
 
 			expect(
 				registry
 					.select( MODULES_ANALYTICS_4 )
-					.getBreakdownValues( 'googlesitekit_form_id' )
+					.getBreakdownValues( formDimension )
 			).toEqual( [] );
 		} );
 
 		it( 'scopes the discovered values to the provided event names', async () => {
 			// Discovery scoped to ecommerce events surfaces only those providers.
-			seedDiscoveryReport(
-				'googlesitekit_event_provider',
-				[ 'woocommerce' ],
-				[ 'purchase', 'add_to_cart' ]
+			seedSiteGoalsBreakdownValuesReport(
+				registry,
+				GOAL_TYPES.ECOMMERCE,
+				[ 'woocommerce' ]
 			);
 
 			registry
 				.select( MODULES_ANALYTICS_4 )
-				.getBreakdownValues( 'googlesitekit_event_provider', [
-					'purchase',
-					'add_to_cart',
-				] );
+				.getBreakdownValues( providerDimension, ecommerceEvents );
 
 			await resolved().getBreakdownValues(
-				'googlesitekit_event_provider',
-				[ 'purchase', 'add_to_cart' ]
+				providerDimension,
+				ecommerceEvents
 			);
 
 			expect(
 				registry
 					.select( MODULES_ANALYTICS_4 )
-					.getBreakdownValues( 'googlesitekit_event_provider', [
-						'purchase',
-						'add_to_cart',
-					] )
+					.getBreakdownValues( providerDimension, ecommerceEvents )
 			).toEqual( [ 'woocommerce' ] );
 		} );
 
 		it( 'returns undefined while the report is loading', () => {
-			const options = getDiscoveryReportOptions(
-				'googlesitekit_form_id'
-			);
 			// Mark the report resolution as in progress so the selector returns
 			// undefined without triggering a network request.
 			registry
 				.dispatch( MODULES_ANALYTICS_4 )
-				.startResolution( 'getReport', [ options ] );
+				.startResolution( 'getReport', [
+					buildSiteGoalsBreakdownValuesReportOptions(
+						registry,
+						GOAL_TYPES.LEAD
+					),
+				] );
 
 			expect(
 				registry
 					.select( MODULES_ANALYTICS_4 )
-					.getBreakdownValues( 'googlesitekit_form_id' )
+					.getBreakdownValues( formDimension )
 			).toBeUndefined();
 		} );
 	} );
@@ -213,59 +189,671 @@ describe( 'modules/analytics-4 site goals breakdown', () => {
 			registry
 				.dispatch( MODULES_ANALYTICS_4 )
 				.startResolution( 'getReport', [
-					getDiscoveryReportOptions( 'googlesitekit_form_id' ),
+					buildSiteGoalsBreakdownValuesReportOptions(
+						registry,
+						GOAL_TYPES.LEAD
+					),
 				] );
 
 			expect(
 				registry
 					.select( MODULES_ANALYTICS_4 )
-					.isLoadingBreakdownValues( 'googlesitekit_form_id' )
+					.isLoadingBreakdownValues( formDimension )
 			).toBe( true );
 		} );
 
 		it( 'should return false once the report of breakdown values has loaded', () => {
-			seedDiscoveryReport( 'googlesitekit_form_id', [ '5' ] );
+			seedSiteGoalsBreakdownValuesReport( registry, GOAL_TYPES.LEAD, [
+				'5',
+			] );
 
 			expect(
 				registry
 					.select( MODULES_ANALYTICS_4 )
-					.isLoadingBreakdownValues( 'googlesitekit_form_id' )
+					.isLoadingBreakdownValues( formDimension )
 			).toBe( false );
 		} );
 
 		it( 'should return false when the report of breakdown values fails', async () => {
-			fetchMock.getOnce(
-				new RegExp(
-					'^/google-site-kit/v1/modules/analytics-4/data/report'
-				),
-				{
-					body: {
-						code: 'internal_server_error',
-						message: 'Internal server error',
-						data: { status: 500 },
-					},
-					status: 500,
-				}
-			);
+			fetchMock.getOnce( reportEndpoint, {
+				body: reportError,
+				status: 500,
+			} );
 
 			registry
 				.select( MODULES_ANALYTICS_4 )
-				.getBreakdownValues( 'googlesitekit_form_id' );
+				.getBreakdownValues( formDimension );
 			await resolved().getReport(
-				getDiscoveryReportOptions( 'googlesitekit_form_id' )
+				buildSiteGoalsBreakdownValuesReportOptions(
+					registry,
+					GOAL_TYPES.LEAD
+				)
 			);
 
 			expect( console ).toHaveErrored();
 			expect(
 				registry
 					.select( MODULES_ANALYTICS_4 )
-					.getBreakdownValues( 'googlesitekit_form_id' )
+					.getBreakdownValues( formDimension )
 			).toBeUndefined();
 			expect(
 				registry
 					.select( MODULES_ANALYTICS_4 )
-					.isLoadingBreakdownValues( 'googlesitekit_form_id' )
+					.isLoadingBreakdownValues( formDimension )
 			).toBe( false );
+		} );
+	} );
+
+	describe( 'site goals breakdown state', () => {
+		const allDimensions = [ providerDimension, formDimension ];
+
+		/**
+		 * Stores the state every breakdown check reads: both widgets render and
+		 * show their content, with the given dimensions and conversion tracking
+		 * setting.
+		 *
+		 * @since n.e.x.t
+		 *
+		 * @param {Object}        args                             The state to store.
+		 * @param {Array<string>} [args.availableCustomDimensions] Optional. The custom dimensions the property has. Defaults to both breakdown dimensions.
+		 * @param {boolean}       [args.conversionTracking]        Optional. Whether plugin conversion tracking is on. Defaults to `true`.
+		 * @return {void}
+		 */
+		function provideBreakdownState( {
+			availableCustomDimensions = allDimensions,
+			conversionTracking = true,
+		}: {
+			availableCustomDimensions?: string[];
+			conversionTracking?: boolean;
+		} = {} ) {
+			registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSettings( {
+				propertyID: '12345',
+				availableCustomDimensions,
+				// One detected event per goal type, so both widgets render.
+				detectedEvents: [ 'purchase', 'contact' ],
+			} );
+			registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.receiveGetSiteGoalsSettings( {
+					activeWidgets: [ GOAL_TYPES.ECOMMERCE, GOAL_TYPES.LEAD ],
+				} );
+			registry
+				.dispatch( CORE_SITE )
+				.receiveGetConversionTrackingSettings( {
+					enabled: conversionTracking,
+				} );
+		}
+
+		/**
+		 * Stores whether a breakdown dimension is still gathering data.
+		 *
+		 * @since n.e.x.t
+		 *
+		 * @param {Object}  args                 The gathering data state to store.
+		 * @param {string}  args.customDimension The breakdown dimension.
+		 * @param {boolean} args.gatheringData   Whether it is still gathering data.
+		 * @return {void}
+		 */
+		function provideGatheringData( {
+			customDimension,
+			gatheringData,
+		}: {
+			customDimension: string;
+			gatheringData: boolean;
+		} ) {
+			registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.receiveIsCustomDimensionGatheringData( {
+					customDimension,
+					gatheringData,
+				} );
+		}
+
+		/**
+		 * Checks whether the code under test asked for a goal type's breakdown
+		 * values report.
+		 *
+		 * @since n.e.x.t
+		 *
+		 * @param {string} goalType The goal type whose report to check.
+		 * @return {boolean} Whether the report was requested.
+		 */
+		function hasRequestedBreakdownValues(
+			goalType: typeof GOAL_TYPES.LEAD | typeof GOAL_TYPES.ECOMMERCE
+		) {
+			return registry
+				.select( MODULES_ANALYTICS_4 )
+				.hasStartedResolution( 'getReport', [
+					buildSiteGoalsBreakdownValuesReportOptions(
+						registry,
+						goalType
+					),
+				] );
+		}
+
+		/**
+		 * Marks a goal type's breakdown values report as loading, without
+		 * requesting it.
+		 *
+		 * @since n.e.x.t
+		 *
+		 * @param {string} goalType The goal type whose report to mark.
+		 * @return {void}
+		 */
+		function startLoadingBreakdownValues(
+			goalType: typeof GOAL_TYPES.LEAD | typeof GOAL_TYPES.ECOMMERCE
+		) {
+			registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.startResolution( 'getReport', [
+					buildSiteGoalsBreakdownValuesReportOptions(
+						registry,
+						goalType
+					),
+				] );
+		}
+
+		beforeEach( () => {
+			provideModules( registry, [
+				{
+					slug: MODULE_SLUG_ANALYTICS_4,
+					active: true,
+					connected: true,
+				},
+			] );
+			provideUserAuthentication( registry );
+			provideUserCapabilities( registry );
+		} );
+
+		// Let the resolvers each check starts finish within its own test.
+		afterEach( () => waitForDefaultTimeouts() );
+
+		describe( 'isSiteGoalsBreakdownEnabled', () => {
+			it( 'should return true when the dimension exists and conversion tracking is on', () => {
+				provideBreakdownState();
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.isSiteGoalsBreakdownEnabled( GOAL_TYPES.LEAD )
+				).toBe( true );
+			} );
+
+			it( 'should return false when the dimension exists and conversion tracking is off', () => {
+				provideBreakdownState( { conversionTracking: false } );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.isSiteGoalsBreakdownEnabled( GOAL_TYPES.LEAD )
+				).toBe( false );
+			} );
+
+			it( "should return false when the goal type's dimension is missing", () => {
+				provideBreakdownState( {
+					availableCustomDimensions: [ formDimension ],
+				} );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.isSiteGoalsBreakdownEnabled( GOAL_TYPES.ECOMMERCE )
+				).toBe( false );
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.isSiteGoalsBreakdownEnabled( GOAL_TYPES.LEAD )
+				).toBe( true );
+			} );
+
+			it( 'should return undefined while the conversion tracking setting loads', () => {
+				freezeFetch( conversionTrackingEndpoint );
+				registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSettings( {
+					availableCustomDimensions: allDimensions,
+				} );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.isSiteGoalsBreakdownEnabled( GOAL_TYPES.LEAD )
+				).toBeUndefined();
+			} );
+
+			it( 'should return undefined while the dimensions load', () => {
+				// A signed-out user can't sync the dimensions, so they stay unset.
+				provideUserAuthentication( registry, { authenticated: false } );
+				registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSettings( {
+					availableCustomDimensions: null,
+				} );
+				registry
+					.dispatch( CORE_SITE )
+					.receiveGetConversionTrackingSettings( { enabled: true } );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.isSiteGoalsBreakdownEnabled( GOAL_TYPES.LEAD )
+				).toBeUndefined();
+			} );
+		} );
+
+		describe( 'getSiteGoalsBreakdownTabValues', () => {
+			it( 'should return every value of a goal type without accepted values', () => {
+				provideBreakdownState();
+				seedSiteGoalsBreakdownValuesReport( registry, GOAL_TYPES.LEAD, [
+					'5',
+					'7',
+				] );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getSiteGoalsBreakdownTabValues( GOAL_TYPES.LEAD )
+				).toEqual( [ '5', '7' ] );
+			} );
+
+			it( 'should return only the accepted values of a goal type', () => {
+				provideBreakdownState();
+				seedSiteGoalsBreakdownValuesReport(
+					registry,
+					GOAL_TYPES.ECOMMERCE,
+					[
+						'woocommerce',
+						'unknown-plugin',
+						'easy-digital-downloads',
+					]
+				);
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getSiteGoalsBreakdownTabValues( GOAL_TYPES.ECOMMERCE )
+				).toEqual( [ 'woocommerce', 'easy-digital-downloads' ] );
+			} );
+
+			it( 'should return the values while conversion tracking is off', () => {
+				provideBreakdownState( { conversionTracking: false } );
+				seedSiteGoalsBreakdownValuesReport( registry, GOAL_TYPES.LEAD, [
+					'5',
+				] );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getSiteGoalsBreakdownTabValues( GOAL_TYPES.LEAD )
+				).toEqual( [ '5' ] );
+			} );
+
+			it( 'should return no values without requesting the report when the dimension is missing', () => {
+				provideBreakdownState( { availableCustomDimensions: [] } );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getSiteGoalsBreakdownTabValues( GOAL_TYPES.LEAD )
+				).toEqual( [] );
+				expect( hasRequestedBreakdownValues( GOAL_TYPES.LEAD ) ).toBe(
+					false
+				);
+			} );
+
+			it( "should return no values once the lookup of the property's dimensions finishes without a list", async () => {
+				// A signed-out user can't sync the dimensions, so they stay unset.
+				provideUserAuthentication( registry, { authenticated: false } );
+				registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSettings( {
+					availableCustomDimensions: null,
+				} );
+
+				registry
+					.select( MODULES_ANALYTICS_4 )
+					.getSiteGoalsBreakdownTabValues( GOAL_TYPES.LEAD );
+				await resolved().getAvailableCustomDimensions();
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getSiteGoalsBreakdownTabValues( GOAL_TYPES.LEAD )
+				).toEqual( [] );
+			} );
+
+			it( 'should return undefined while the values report loads', () => {
+				provideBreakdownState();
+				startLoadingBreakdownValues( GOAL_TYPES.LEAD );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getSiteGoalsBreakdownTabValues( GOAL_TYPES.LEAD )
+				).toBeUndefined();
+			} );
+
+			it( 'should return no values when the values report fails', async () => {
+				provideBreakdownState();
+				fetchMock.getOnce( reportEndpoint, {
+					body: reportError,
+					status: 500,
+				} );
+
+				registry
+					.select( MODULES_ANALYTICS_4 )
+					.getSiteGoalsBreakdownTabValues( GOAL_TYPES.LEAD );
+				await resolved().getSiteGoalsBreakdownTabValues(
+					GOAL_TYPES.LEAD
+				);
+
+				expect( console ).toHaveErrored();
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getSiteGoalsBreakdownTabValues( GOAL_TYPES.LEAD )
+				).toEqual( [] );
+			} );
+
+			it( 'should resolve the tab values from the values report', async () => {
+				provideBreakdownState();
+				fetchMock.getOnce( reportEndpoint, {
+					body: {
+						rows: [
+							{
+								dimensionValues: [ { value: '5' } ],
+								metricValues: [ { value: '3' } ],
+							},
+						],
+					},
+				} );
+
+				registry
+					.select( MODULES_ANALYTICS_4 )
+					.getSiteGoalsBreakdownTabValues( GOAL_TYPES.LEAD );
+				await resolved().getSiteGoalsBreakdownTabValues(
+					GOAL_TYPES.LEAD
+				);
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getSiteGoalsBreakdownTabValues( GOAL_TYPES.LEAD )
+				).toEqual( [ '5' ] );
+			} );
+		} );
+
+		describe( 'getSiteGoalsBreakdownState', () => {
+			it( 'should return `unavailable` when the widget shows the removal notice', () => {
+				provideBreakdownState();
+				provideSiteInfo( registry, {
+					hasActiveLeadEventProviders: false,
+				} );
+				seedSiteGoalsEventCountReport( registry, GOAL_TYPES.LEAD, '0' );
+				seedSiteGoalsBreakdownValuesReport( registry, GOAL_TYPES.LEAD, [
+					'5',
+				] );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getSiteGoalsBreakdownState( GOAL_TYPES.LEAD )
+				).toBe( SITE_GOALS_BREAKDOWN_STATES.UNAVAILABLE );
+			} );
+
+			it( 'should return `not_enabled` without requesting the values report when the dimension is missing', () => {
+				provideBreakdownState( { availableCustomDimensions: [] } );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getSiteGoalsBreakdownState( GOAL_TYPES.LEAD )
+				).toBe( SITE_GOALS_BREAKDOWN_STATES.NOT_ENABLED );
+				expect( hasRequestedBreakdownValues( GOAL_TYPES.LEAD ) ).toBe(
+					false
+				);
+			} );
+
+			it( 'should return `not_enabled` when conversion tracking is off and there are no tab values', () => {
+				provideBreakdownState( { conversionTracking: false } );
+				seedSiteGoalsBreakdownValuesReport(
+					registry,
+					GOAL_TYPES.ECOMMERCE,
+					[ 'unknown-plugin' ]
+				);
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getSiteGoalsBreakdownState( GOAL_TYPES.ECOMMERCE )
+				).toBe( SITE_GOALS_BREAKDOWN_STATES.NOT_ENABLED );
+			} );
+
+			it( 'should return `paused` when conversion tracking is off and the tab values are kept', () => {
+				provideBreakdownState( { conversionTracking: false } );
+				seedSiteGoalsBreakdownValuesReport( registry, GOAL_TYPES.LEAD, [
+					'5',
+				] );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getSiteGoalsBreakdownState( GOAL_TYPES.LEAD )
+				).toBe( SITE_GOALS_BREAKDOWN_STATES.PAUSED );
+			} );
+
+			it( 'should return `gathering_data` while the enabled breakdown gathers data, even with tab values', () => {
+				provideBreakdownState();
+				provideGatheringData( {
+					customDimension: formDimension,
+					gatheringData: true,
+				} );
+				seedSiteGoalsBreakdownValuesReport( registry, GOAL_TYPES.LEAD, [
+					'5',
+				] );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getSiteGoalsBreakdownState( GOAL_TYPES.LEAD )
+				).toBe( SITE_GOALS_BREAKDOWN_STATES.GATHERING_DATA );
+			} );
+
+			it( 'should return `active` when the enabled breakdown has tab values', () => {
+				provideBreakdownState();
+				provideGatheringData( {
+					customDimension: formDimension,
+					gatheringData: false,
+				} );
+				seedSiteGoalsBreakdownValuesReport( registry, GOAL_TYPES.LEAD, [
+					'5',
+				] );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getSiteGoalsBreakdownState( GOAL_TYPES.LEAD )
+				).toBe( SITE_GOALS_BREAKDOWN_STATES.ACTIVE );
+			} );
+
+			it( 'should return `no_values` when the enabled breakdown has no tab values yet', () => {
+				provideBreakdownState();
+				provideGatheringData( {
+					customDimension: providerDimension,
+					gatheringData: false,
+				} );
+				seedSiteGoalsBreakdownValuesReport(
+					registry,
+					GOAL_TYPES.ECOMMERCE,
+					[]
+				);
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getSiteGoalsBreakdownState( GOAL_TYPES.ECOMMERCE )
+				).toBe( SITE_GOALS_BREAKDOWN_STATES.NO_VALUES );
+			} );
+
+			it( 'should return undefined while the removal notice check loads', () => {
+				provideBreakdownState();
+				provideSiteInfo( registry, {
+					hasActiveLeadEventProviders: false,
+				} );
+				freezeFetch( reportEndpoint );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getSiteGoalsBreakdownState( GOAL_TYPES.LEAD )
+				).toBeUndefined();
+			} );
+
+			it( 'should return undefined while the gathering data state loads', () => {
+				provideBreakdownState();
+				// Mark the gathering data check as in progress, so it stays
+				// unresolved without requesting its reports.
+				registry
+					.dispatch( MODULES_ANALYTICS_4 )
+					.startResolution( 'isCustomDimensionGatheringData', [
+						formDimension,
+					] );
+				seedSiteGoalsBreakdownValuesReport( registry, GOAL_TYPES.LEAD, [
+					'5',
+				] );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getSiteGoalsBreakdownState( GOAL_TYPES.LEAD )
+				).toBeUndefined();
+			} );
+
+			it( 'should return undefined while the values report loads', () => {
+				provideBreakdownState( { conversionTracking: false } );
+				startLoadingBreakdownValues( GOAL_TYPES.LEAD );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getSiteGoalsBreakdownState( GOAL_TYPES.LEAD )
+				).toBeUndefined();
+			} );
+		} );
+
+		describe( 'shouldShowSiteGoalsConversionTrackingDisabledNotice', () => {
+			it( 'should return true when the breakdown of either goal type is paused', () => {
+				provideBreakdownState( { conversionTracking: false } );
+				seedSiteGoalsBreakdownValuesReport(
+					registry,
+					GOAL_TYPES.ECOMMERCE,
+					[]
+				);
+				seedSiteGoalsBreakdownValuesReport( registry, GOAL_TYPES.LEAD, [
+					'5',
+				] );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.shouldShowSiteGoalsConversionTrackingDisabledNotice()
+				).toBe( true );
+			} );
+
+			it( 'should return false when no breakdown is paused', () => {
+				provideBreakdownState( { conversionTracking: false } );
+				seedSiteGoalsBreakdownValuesReport(
+					registry,
+					GOAL_TYPES.ECOMMERCE,
+					[ 'unknown-plugin' ]
+				);
+				seedSiteGoalsBreakdownValuesReport(
+					registry,
+					GOAL_TYPES.LEAD,
+					[]
+				);
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.shouldShowSiteGoalsConversionTrackingDisabledNotice()
+				).toBe( false );
+			} );
+
+			it( 'should return false when the only paused values belong to a widget that shows the removal notice', () => {
+				provideBreakdownState( { conversionTracking: false } );
+				provideSiteInfo( registry, {
+					hasActiveLeadEventProviders: false,
+				} );
+				seedSiteGoalsEventCountReport( registry, GOAL_TYPES.LEAD, '0' );
+				seedSiteGoalsBreakdownValuesReport(
+					registry,
+					GOAL_TYPES.ECOMMERCE,
+					[]
+				);
+				seedSiteGoalsBreakdownValuesReport( registry, GOAL_TYPES.LEAD, [
+					'5',
+				] );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.shouldShowSiteGoalsConversionTrackingDisabledNotice()
+				).toBe( false );
+			} );
+
+			it( 'should return false without requesting a values report while conversion tracking is on', () => {
+				provideBreakdownState();
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.shouldShowSiteGoalsConversionTrackingDisabledNotice()
+				).toBe( false );
+				expect(
+					hasRequestedBreakdownValues( GOAL_TYPES.ECOMMERCE )
+				).toBe( false );
+				expect( hasRequestedBreakdownValues( GOAL_TYPES.LEAD ) ).toBe(
+					false
+				);
+			} );
+
+			it( 'should return false without loading the breakdown states while neither breakdown dimension exists', () => {
+				registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSettings( {
+					propertyID: '12345',
+					availableCustomDimensions: [],
+				} );
+				registry
+					.dispatch( CORE_SITE )
+					.receiveGetConversionTrackingSettings( { enabled: false } );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.shouldShowSiteGoalsConversionTrackingDisabledNotice()
+				).toBe( false );
+				expect( fetchMock ).not.toHaveFetched();
+			} );
+
+			it( 'should return undefined while the conversion tracking setting loads', () => {
+				freezeFetch( conversionTrackingEndpoint );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.shouldShowSiteGoalsConversionTrackingDisabledNotice()
+				).toBeUndefined();
+			} );
+
+			it( 'should return undefined while a breakdown state loads', () => {
+				provideBreakdownState( { conversionTracking: false } );
+				seedSiteGoalsBreakdownValuesReport(
+					registry,
+					GOAL_TYPES.ECOMMERCE,
+					[]
+				);
+				startLoadingBreakdownValues( GOAL_TYPES.LEAD );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.shouldShowSiteGoalsConversionTrackingDisabledNotice()
+				).toBeUndefined();
+			} );
 		} );
 	} );
 
