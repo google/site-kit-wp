@@ -91,7 +91,8 @@ export default function useFeatureCountCache( {
 			connectedModules !== undefined &&
 			count !== undefined &&
 			userID !== undefined &&
-			// Written only when the count differs from the fresh cached count.
+			// Only update the cache when there is no fresh cached count, or it
+			// differs from this count.
 			getFreshFeatureCount( {
 				connectedModules,
 				pluginVersion,

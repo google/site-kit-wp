@@ -73,8 +73,9 @@ export default function useFeatureDiscoveryNotOpenedSurveyTrigger(): void {
 				return false;
 			}
 
-			// Once the trigger has been sent, checking which features are set
-			// up again would only send more requests.
+			// Once the trigger has been sent, skip `getAvailableFeatures()`. It
+			// checks whether every feature is set up, which can send API
+			// requests, such as for the enhanced measurement settings.
 			if (
 				select( CORE_USER ).isSurveyTimedOut(
 					FDH_NOT_OPENED_SURVEY_TRIGGER_ID

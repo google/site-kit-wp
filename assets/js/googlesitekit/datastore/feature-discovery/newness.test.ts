@@ -529,6 +529,7 @@ describe( 'core/feature-discovery newness', () => {
 				registry.select( CORE_FEATURE_DISCOVERY ).getNewFeatureCount()
 			).toBe( 0 );
 		} );
+
 		it( 'should not check the setup state of features that are not new or are dismissed', () => {
 			provideNewnessState( {
 				dismissedItems: [ getFeatureDismissalKey( 'dismissed' ) ],
