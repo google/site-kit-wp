@@ -88,7 +88,7 @@ export function getFeatureSetupSurveyTriggerID( slug: string ) {
 /**
  * Gets the survey trigger ID for resuming a feature setup.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string} slug Feature slug.
  * @return {string} Survey trigger ID.
@@ -132,7 +132,7 @@ export function getFeatureRelevancyVoteSlug(
  * Only a `setup-flow` setup activates a module, so a feature of any other
  * setup type has none.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Feature|null} feature Feature, or `null` when it is not registered.
  * @return {string|undefined} Module slug, or `undefined` if the feature's setup activates no module.

@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	VIEW_CONTEXT_ENTITY_DASHBOARD,
 	VIEW_CONTEXT_ENTITY_DASHBOARD_VIEW_ONLY,
@@ -58,7 +54,7 @@ import {
 import EntityTypicalTrafficOverviewPanel from './EntityTypicalTrafficOverviewPanel';
 
 describe( 'EntityTypicalTrafficOverviewPanel', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const reportEndpoint = new RegExp(
 		'^/google-site-kit/v1/modules/analytics-4/data/report'
@@ -70,7 +66,7 @@ describe( 'EntityTypicalTrafficOverviewPanel', () => {
 	 * Builds the arguments the panel passes to `getReport` for the totals
 	 * report, over the selected date range.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return {Object} The totals report's arguments.
 	 */
@@ -84,7 +80,7 @@ describe( 'EntityTypicalTrafficOverviewPanel', () => {
 	 * Builds the arguments the panel passes to `getReport` for the daily
 	 * visits report, over the selected date range.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return {Object} The daily visits report's arguments.
 	 */
@@ -105,7 +101,7 @@ describe( 'EntityTypicalTrafficOverviewPanel', () => {
 	/**
 	 * Puts the totals report in the store with the given unique visitors.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {number} uniqueVisitors The unique visitors over the selected range.
 	 * @return {void}
@@ -125,7 +121,7 @@ describe( 'EntityTypicalTrafficOverviewPanel', () => {
 	 * Puts the daily visits report in the store with a row for each day given,
 	 * and the given visits over the whole range in its totals.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {Array.<Array>} days        Each day as `[ YYYYMMDD, visits ]`.
 	 * @param {number}        totalVisits The visits over the selected range.
@@ -151,7 +147,7 @@ describe( 'EntityTypicalTrafficOverviewPanel', () => {
 	 * Puts all five reports in the store, with mock figures for the totals
 	 * and the daily visits.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return {void}
 	 */
@@ -164,7 +160,7 @@ describe( 'EntityTypicalTrafficOverviewPanel', () => {
 	/**
 	 * Renders the panel on the entity dashboard.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {Object} [options] Optional. Options for `render`, in place of the defaults.
 	 * @return {Object} The render result.
@@ -185,7 +181,7 @@ describe( 'EntityTypicalTrafficOverviewPanel', () => {
 	 * `googlesitekit-chart-loading__forced` only when `loaded` is false, so the
 	 * chart count reads that class.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {Element} container The element the panel rendered into.
 	 * @return {Object} The placeholder count for each of the three sections.
@@ -207,7 +203,7 @@ describe( 'EntityTypicalTrafficOverviewPanel', () => {
 	/**
 	 * Gets the labels of the chart's legend, in order.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {Element} container The element the panel rendered into.
 	 * @return {Array.<string>} The labels.
@@ -447,7 +443,7 @@ describe( 'EntityTypicalTrafficOverviewPanel', () => {
 		provideReports();
 
 		const { container, waitForRegistry } = renderPanel( {
-			features: [ 'typicalTraffic', 'trafficInsights' ],
+			features: [ 'typicalTraffic' ],
 		} );
 
 		await waitForRegistry();

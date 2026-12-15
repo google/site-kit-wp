@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { type Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import { VIEW_CONTEXT_MODULE_SETUP } from '@/js/googlesitekit/constants';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import {
@@ -33,7 +33,7 @@ describe( 'DefaultModuleSetup', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 		provideModules( registry );
 	} );
 

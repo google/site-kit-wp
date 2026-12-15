@@ -46,7 +46,7 @@ import { ErrorObject } from '@/js/util/errors';
  * store reads a code it doesn't know from the status, as
  * `getAIInsightErrorCode()` does.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 export const AI_INSIGHT_ERROR_CODES = {
 	/** The request is malformed (400). */
@@ -82,7 +82,7 @@ export type AIInsightErrorCode =
  * The code of an error without one the store knows, by its status, as the
  * service itself codes an error without a code of its own.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 const ERROR_CODES_BY_STATUS: Record< number, AIInsightErrorCode > = {
 	400: AI_INSIGHT_ERROR_CODES.INVALID_ARGUMENT,
@@ -131,7 +131,7 @@ export const AI_INSIGHT_RETRY_INTERVAL = 5 * 1000;
  * asks for less than a second, and a `Retry-After` of 0 must not make the
  * store send requests back to back.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 const AI_INSIGHT_MIN_WAIT = 1000;
 
@@ -150,7 +150,7 @@ export const AI_INSIGHT_OPERATION_LIFETIME = 2 * 60 * 1000;
  * doesn't say how long to wait. It is the `Retry-After` the service sends
  * with a refusal for the rate limit.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 export const AI_INSIGHT_RATE_LIMIT_HOLD = 60;
 
@@ -172,7 +172,7 @@ const RETRIED_SUBMIT_CODES: AIInsightErrorCode[] = [
  * the insight again, once: the operation has expired, or an instance shutdown
  * interrupted it.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 const RESUBMITTED_OPERATION_CODES: AIInsightErrorCode[] = [
 	AI_INSIGHT_ERROR_CODES.NOT_FOUND,
@@ -185,7 +185,7 @@ const RESUBMITTED_OPERATION_CODES: AIInsightErrorCode[] = [
  * refused request alone: the user's allowance and the site's daily allowance
  * count the generations of every insight.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 const QUOTA_ERROR_CODES: AIInsightErrorCode[] = [
 	AI_INSIGHT_ERROR_CODES.RATE_LIMITED,
@@ -200,7 +200,7 @@ const QUOTA_ERROR_CODES: AIInsightErrorCode[] = [
  * wrote to, so the entry has a group of its own rather than one that starts
  * with the name of an insight's datapoint.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 const QUOTA_HOLD_CACHE_KEY = createCacheKey(
 	'modules',
@@ -365,7 +365,7 @@ function sleep( milliseconds: number ): Promise< void > {
  * A `retryAfter` that isn't a number of seconds the store can wait gives the
  * fallback, and the store never waits less than `AI_INSIGHT_MIN_WAIT`.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {*}      retryAfter The `retryAfter` of the answer or the error, if it has one.
  * @param {number} fallback   The time to wait without a usable `retryAfter`, in milliseconds.
@@ -390,11 +390,12 @@ export function getRetryAfterDelay(
  * Gets the status of a failed request.
  *
  * @since 1.193.0
+ * @since n.e.x.t Exported.
  *
  * @param {Object} error The error of the request.
  * @return {(number|undefined)} The status, or `undefined` when the error has none, as a network error doesn't.
  */
-function getErrorStatus( error: ErrorObject ): number | undefined {
+export function getErrorStatus( error: ErrorObject ): number | undefined {
 	const status = error.data?.status;
 
 	return typeof status === 'number' ? status : undefined;
@@ -410,7 +411,7 @@ function getErrorStatus( error: ErrorObject ): number | undefined {
  * code of its own: a 400 is `INVALID_ARGUMENT`, a 429 is `RATE_LIMITED`, a
  * 503 is `SERVICE_BUSY`, and so on.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} [error] The error of the request.
  * @return {(string|undefined)} The code, or `undefined` for an error with neither a code the store knows nor a status it can read, such as a network error.
@@ -436,7 +437,7 @@ export function getAIInsightErrorCode(
 /**
  * Checks whether an error has one of a list of the Site Kit service's codes.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} error The error of the request.
  * @param {Array}  codes The codes.
@@ -545,7 +546,7 @@ export function getFailureLifetime( error: ErrorObject ): number | undefined {
  * the daily cap is then held for an hour, and the user's allowance for
  * `AI_INSIGHT_RATE_LIMIT_HOLD`. No refusal is held for longer than a day.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} error The refusal.
  * @return {number} The time to hold back the requests, in seconds.
@@ -573,7 +574,7 @@ export function getQuotaHoldLifetime( error: ErrorObject ): number {
  * Every tab of the login session shares the entry, so a new tab doesn't send
  * a request that the service would only refuse.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @return {Promise<(Object|undefined)>} The refusal, or `undefined` when no refusal holds back the requests, the entry can't be read, or the API cache is off.
  */
@@ -603,7 +604,7 @@ async function readQuotaHold(): Promise< ErrorObject | undefined > {
  * Holds back the requests for every insight after a refusal for the service's
  * quota, for as long as `getQuotaHoldLifetime()` says.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} error The refusal.
  * @return {Promise} A promise that resolves once the entry is written.

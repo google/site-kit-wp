@@ -16,6 +16,7 @@ use Google\Site_Kit\Modules\Sign_In_With_Google;
 use Google\Site_Kit\Modules\Sign_In_With_Google\Authenticator;
 use Google\Site_Kit\Modules\Sign_In_With_Google\Hashed_User_ID;
 use Google\Site_Kit\Modules\Sign_In_With_Google\Profile_Reader_Interface;
+use Google\Site_Kit\Tests\MethodSpy;
 use Google\Site_Kit\Tests\MutableInput;
 use Google\Site_Kit\Tests\TestCase;
 use Google\Site_Kit\Tests\Two_Factor_Plugin_Trait;
@@ -590,6 +591,60 @@ class AuthenticatorTest extends TestCase {
 		$this->assertFalse( $this->is_connected_to_google_account( $second_user_id ), 'Should leave the user without two-factor unconnected.' );
 	}
 
+	public function test_authenticate_user__fires_user_created_action_once_with_id_of_new_user() {
+		add_filter( 'option_users_can_register', '__return_true' );
+		$spy = new MethodSpy();
+		add_action( 'googlesitekit_sign_in_with_google_user_created', array( $spy, 'callback' ) );
+
+		$this->do_authenticate_user( self::$new_user_payload );
+
+		$this->assertSame(
+			array( 'callback' => array( array( get_current_user_id() ) ) ),
+			$spy->invocations,
+			'Should fire the action once, with the ID of the new user.'
+		);
+	}
+
+	public function test_authenticate_user__fires_user_created_action_after_saving_user_meta_and_before_sending_emails() {
+		add_filter( 'option_users_can_register', '__return_true' );
+		$user_options     = new User_Options( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) );
+		$created_by       = null;
+		$sent_email_count = null;
+		add_action(
+			'googlesitekit_sign_in_with_google_user_created',
+			function ( $user_id ) use ( $user_options, &$created_by, &$sent_email_count ) {
+				$created_by       = get_user_meta( $user_id, $user_options->get_meta_key( Authenticator::CREATED_BY_META_KEY ), true );
+				$sent_email_count = did_action( 'phpmailer_init' );
+			}
+		);
+
+		$this->do_authenticate_user( self::$new_user_payload );
+
+		$this->assertSame( 'sign-in-with-google', $created_by, 'Should mark the account as created by Sign in with Google before the action fires.' );
+		$this->assertSame( 0, $sent_email_count, 'Should send no email before the action fires.' );
+		$this->assertSame( 2, did_action( 'phpmailer_init' ), 'Should email the new user and the site admin after the action fires.' );
+	}
+
+	public function test_authenticate_user__fires_no_user_created_action_for_user_found_by_google_user_id() {
+		$user_id      = $this->factory()->user->create();
+		$user_options = new User_Options( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ), $user_id );
+		$user_options->set( Hashed_User_ID::OPTION, md5( self::$existing_user_payload['sub'] ) );
+
+		$this->do_authenticate_user( self::$existing_user_payload );
+
+		$this->assertSame( $user_id, get_current_user_id(), 'Should sign in the user connected to the Google account.' );
+		$this->assertSame( 0, did_action( 'googlesitekit_sign_in_with_google_user_created' ), 'Should not fire the action for a user found by the Google user ID.' );
+	}
+
+	public function test_authenticate_user__fires_no_user_created_action_for_user_found_by_email_address() {
+		$user_id = $this->factory()->user->create( array( 'user_email' => self::$existing_user_payload['email'] ) );
+
+		$this->do_authenticate_user( self::$existing_user_payload );
+
+		$this->assertSame( $user_id, get_current_user_id(), 'Should sign in the user with the email address of the Google account.' );
+		$this->assertSame( 0, did_action( 'googlesitekit_sign_in_with_google_user_created' ), 'Should not fire the action for a user found by the email address.' );
+	}
+
 	/**
 	 * @group ms-required
 	 */
@@ -648,6 +703,26 @@ class AuthenticatorTest extends TestCase {
 
 		$this->assertEquals( $expected, $actual, 'Should redirect to admin URL after adding existing user to blog.' );
 		$this->assertTrue( is_user_member_of_blog( $user->ID, $blog ), 'Existing user should be added to blog.' );
+	}
+
+	/**
+	 * @group ms-required
+	 */
+	public function test_authenticate_user__fires_no_user_created_action_for_network_user_added_to_site() {
+		if ( ! is_multisite() ) {
+			$this->markTestSkipped( 'This test only runs on multisite.' );
+		}
+
+		add_filter( 'option_users_can_register', '__return_true' );
+		$user_id = $this->factory()->user->create( array( 'user_email' => self::$existing_user_payload['email'] ) );
+		$blog_id = $this->factory()->blog->create();
+		switch_to_blog( $blog_id );
+		$this->assertFalse( is_user_member_of_blog( $user_id, $blog_id ), 'The network user should not be a member of the site before the sign-in.' );
+
+		$this->do_authenticate_user( self::$existing_user_payload );
+
+		$this->assertTrue( is_user_member_of_blog( $user_id, $blog_id ), 'Should add the network user to the site.' );
+		$this->assertSame( 0, did_action( 'googlesitekit_sign_in_with_google_user_created' ), 'Should not fire the action for a network user added to the site.' );
 	}
 
 	/**

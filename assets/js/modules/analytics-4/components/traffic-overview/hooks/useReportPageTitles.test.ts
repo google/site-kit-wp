@@ -19,12 +19,12 @@
 /**
  * WordPress dependencies
  */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
 import { getQueryArg } from '@wordpress/url';
 
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { getTopPostsReportOptions } from '@/js/modules/analytics-4/components/traffic-overview/recent-activity/reportOptions';
 import { createTitlesReport } from '@/js/modules/analytics-4/components/traffic-overview/test-utils';
 import { createTestRegistry, renderHook } from '@tests/js/test-utils';
@@ -32,7 +32,7 @@ import { freezeFetch, waitForDefaultTimeouts } from '@tests/js/utils';
 import { useReportPageTitles } from './useReportPageTitles';
 
 describe( 'useReportPageTitles', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const titlesEndpoint = new RegExp(
 		'^/google-site-kit/v1/modules/analytics-4/data/report'

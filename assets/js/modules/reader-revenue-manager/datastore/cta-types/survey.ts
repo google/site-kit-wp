@@ -262,5 +262,6 @@ function validateSurveyConfig( config: unknown ): void {
 
 export default {
 	type: CTA_TYPES.SURVEY,
+	editPathSegment: 'survey',
 	validateConfig: validateSurveyConfig,
 } as CallToActionTypeHandler< typeof CTA_TYPES.SURVEY >;

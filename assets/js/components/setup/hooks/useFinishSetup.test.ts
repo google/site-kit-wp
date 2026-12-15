@@ -19,8 +19,8 @@
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { MODULE_SLUG_TO_FEATURE_SLUG } from '@/js/components/feature-discovery/constants';
-import { type Registry } from '@/js/googlesitekit-data';
 import { deleteItem, getItem, setItem } from '@/js/googlesitekit/api/cache';
 import { VIEW_CONTEXT_MODULE_SETUP } from '@/js/googlesitekit/constants';
 import * as pendingSetup from '@/js/googlesitekit/feature-discovery/pending-setup';
@@ -53,7 +53,7 @@ describe( 'useFinishSetup', () => {
 	let registry: Registry;
 
 	beforeEach( async () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 		provideSiteInfo( registry );
 		mockTrackEvent.mockClear();
 		await setItem( 'module_setup', {

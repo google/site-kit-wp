@@ -27,7 +27,7 @@ import fetchMock from 'fetch-mock';
 /**
  * Internal dependencies
  */
-import { Registry, Select } from '@/js/googlesitekit-data';
+import { Registry, Select } from 'googlesitekit-data';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
 import { SURVEY_FORM } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/constants';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
@@ -168,7 +168,7 @@ describe( 'StepSurveyQuestions', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		const moduleData = [
 			{

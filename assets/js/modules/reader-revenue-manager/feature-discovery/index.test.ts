@@ -44,9 +44,7 @@ describe( 'Reader Revenue Manager feature discovery', () => {
 		// `registerFeatures()` reads this instance, not the one reloaded by
 		// `createTestRegistryWithFeatures()`.
 		enabledFeatures.add( 'rrmExpressSetup' );
-		registry = createTestRegistryWithFeatures( [
-			'rrmExpressSetup',
-		] ) as Registry;
+		registry = createTestRegistryWithFeatures( [ 'rrmExpressSetup' ] );
 		provideSiteInfo( registry );
 		registerFeatures( createFeatureDiscovery( registry ) );
 	} );
@@ -112,7 +110,7 @@ describe( 'Reader Revenue Manager feature discovery', () => {
 	describe( 'newsletter-signup', () => {
 		it( 'should not be registered unless the `rrmExpressSetup` feature is enabled', () => {
 			enabledFeatures.delete( 'rrmExpressSetup' );
-			registry = createTestRegistryWithFeatures( [] ) as Registry;
+			registry = createTestRegistryWithFeatures( [] );
 			registerFeatures( createFeatureDiscovery( registry ) );
 
 			expect(

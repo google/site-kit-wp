@@ -22,13 +22,9 @@
 import { pdf } from '@react-pdf/renderer';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	VIEW_CONTEXT_MAIN_DASHBOARD,
 	VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY,
@@ -117,7 +113,7 @@ function pdfImplementationWithLayout( layout: unknown ) {
 
 describe( 'PDFExportOrchestrator', () => {
 	const ADMIN_URL = 'http://example.com/wp-admin/';
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 	const OriginalAbortController = global.AbortController;
 	const originalCreateObjectURL = global.URL.createObjectURL;
 	const originalRevokeObjectURL = global.URL.revokeObjectURL;
@@ -1401,7 +1397,7 @@ describe( 'PDFExportOrchestrator', () => {
 				pdf: {
 					Component: NullComponent,
 					getData,
-					isActive: ( select: WPDataRegistry[ 'select' ] ) =>
+					isActive: ( select: Registry[ 'select' ] ) =>
 						( select( CORE_USER ).getConfiguredAudiences()
 							?.length ?? 0 ) >= 2,
 				},

@@ -239,21 +239,20 @@ const StepSurveyCTA: FC< SetupStepProps > = ( { onComplete, onGoBack } ) => {
 						{ description }
 					</P>
 
-					<div className="googlesitekit-rrm-express-setup-step__cta-setup-columns">
-						<div className="googlesitekit-rrm-express-setup-step__cta-setup-fields">
-							<div className="googlesitekit-rrm-express-setup-step__cta-setup-fields-primary">
-								<GeneralDetails />
-								<SurveyText />
-							</div>
-							<div className="googlesitekit-rrm-express-setup-step__cta-setup-fields-secondary">
-								<CTASettingsFormSection
-									note={ __(
-										'You can always change your survey in Publisher Center',
-										'google-site-kit'
-									) }
-								/>
-								<CTAsPlacementFormSection />
-							</div>
+					<div className="googlesitekit-rrm-express-setup-step__cta-setup-columns googlesitekit-rrm-express-setup-step__cta-setup-columns--survey">
+						<div className="googlesitekit-rrm-express-setup-step__cta-setup-fields-primary">
+							<GeneralDetails />
+							<SurveyText />
+						</div>
+
+						<div className="googlesitekit-rrm-express-setup-step__cta-setup-fields-secondary">
+							<CTASettingsFormSection
+								note={ __(
+									'You can always change your survey in Publisher Center',
+									'google-site-kit'
+								) }
+							/>
+							<CTAsPlacementFormSection />
 						</div>
 
 						<CTAPreview>

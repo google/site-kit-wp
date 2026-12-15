@@ -99,7 +99,7 @@ export const selectors = {
 	 * Gets the current user's relevancy vote for a feature.
 	 *
 	 * @since 1.190.0
-	 * @since n.e.x.t Reads the vote with the shared `getVoteFromDismissedItems()`.
+	 * @since 1.194.0 Reads the vote with the shared `getVoteFromDismissedItems()`.
 	 *
 	 * @param {Object} state Data store's state.
 	 * @param {string} slug  Feature slug.

@@ -70,7 +70,7 @@ export interface EntityTrafficReports {
  * which shows one page, reads the page's visits from GA4 reports instead.
  * `useTrafficReport` limits every report to the entity URL.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @return {Object} The totals report, the daily visits report, and the values of each breakdown column, whether the reports have finished, and their errors.
  */

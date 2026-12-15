@@ -17,19 +17,15 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { fireEvent, render } from '@tests/js/test-utils';
 import { createTestRegistry, provideSiteInfo } from '@tests/js/utils';
 import BreakdownErrorNotice from './BreakdownErrorNotice';
 
 describe( 'BreakdownErrorNotice', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const genericError = {
 		code: 'internal_server_error',

@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { EXPRESS_SETUP_SCOPES } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/constants';
 import { mockLocation } from '@tests/js/mock-browser-utils';
@@ -36,7 +36,7 @@ describe( 'useExpressSetupScopes', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 		global.location.href = 'http://example.com/?expressSetup=true';
 		provideUserAuthentication( registry );
 	} );
@@ -104,7 +104,7 @@ describe( 'useExpressSetupScopes', () => {
 	} );
 
 	it( 'should wait for authentication to resolve before requesting scopes', () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 		freezeFetch(
 			new RegExp( '^/google-site-kit/v1/core/user/data/authentication' )
 		);
@@ -116,9 +116,64 @@ describe( 'useExpressSetupScopes', () => {
 		).toBeNull();
 	} );
 
+	describe( 'deferred request', () => {
+		const ADDITIONAL_SCOPES = [ 'extra-scope' ];
+
+		it( 'should not request scopes while the request is deferred', () => {
+			provideUserAuthentication( registry, { grantedScopes: [] } );
+			const dispatch = jest.spyOn(
+				registry.dispatch( CORE_USER ),
+				'setPermissionScopeError'
+			);
+
+			const { result, rerender } = renderHook(
+				() =>
+					useExpressSetupScopes( ADDITIONAL_SCOPES, {
+						isRequestDeferred: true,
+					} ),
+				{ registry }
+			);
+			rerender();
+
+			expect( result.current ).toBeUndefined();
+			expect( dispatch ).not.toHaveBeenCalled();
+		} );
+
+		it( 'should request the base and additional scopes once, in one request, when no longer deferred', () => {
+			provideUserAuthentication( registry, { grantedScopes: [] } );
+			const dispatch = jest.spyOn(
+				registry.dispatch( CORE_USER ),
+				'setPermissionScopeError'
+			);
+
+			let isRequestDeferred = true;
+			const { result, rerender } = renderHook(
+				() =>
+					useExpressSetupScopes( ADDITIONAL_SCOPES, {
+						isRequestDeferred,
+					} ),
+				{ registry }
+			);
+
+			expect( dispatch ).not.toHaveBeenCalled();
+
+			isRequestDeferred = false;
+			rerender();
+			rerender();
+
+			expect( result.current ).toBe( false );
+			expect( dispatch ).toHaveBeenCalledTimes( 1 );
+			expect(
+				registry.select( CORE_USER ).getPermissionScopeError()
+			).toMatchObject( {
+				data: { scopes: [ ...EXPRESS_SETUP_SCOPES, 'extra-scope' ] },
+			} );
+		} );
+	} );
+
 	describe( 'return value', () => {
 		it( 'should return undefined while the granted scopes are loading', () => {
-			registry = createTestRegistry() as Registry;
+			registry = createTestRegistry();
 			freezeFetch(
 				new RegExp(
 					'^/google-site-kit/v1/core/user/data/authentication'

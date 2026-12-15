@@ -19,12 +19,12 @@
 /**
  * WordPress dependencies
  */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
 import { Fragment } from '@wordpress/element';
 
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	VIEW_CONTEXT_MAIN_DASHBOARD,
 	VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY,
@@ -68,7 +68,7 @@ import {
 import SeeAllRecentPostsLink from './SeeAllRecentPostsLink';
 
 describe( 'SeeAllRecentPostsLink', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const postsEndpoint = new RegExp( '^/wp/v2/posts' );
 	const reportEndpoint = new RegExp(

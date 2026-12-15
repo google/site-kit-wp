@@ -22,13 +22,9 @@
 import { ElementType } from 'react';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { getWidgetComponentProps } from '@/js/googlesitekit/widgets/util';
@@ -104,7 +100,7 @@ const ERROR = {
 };
 
 describe( 'LatestContentTable', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const { WidgetReportError } = getWidgetComponentProps(
 		'analyticsModulePopularPagesGA4'
@@ -184,8 +180,8 @@ describe( 'LatestContentTable', () => {
 			'Title',
 			'Pageviews',
 			'Sessions',
-			'Engaged Sessions',
-			'Session Duration',
+			'Engaged sessions',
+			'Session duration',
 		] );
 
 		expect(
@@ -524,8 +520,8 @@ describe( 'LatestContentTable', () => {
 		).toEqual( [
 			'Pageviews',
 			'Sessions',
-			'Engaged Sessions',
-			'Session Duration',
+			'Engaged sessions',
+			'Session duration',
 		] );
 
 		const [ firstRowCells ] = getBodyRowCells( container );

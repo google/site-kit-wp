@@ -19,6 +19,7 @@
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
 import {
 	BREAKPOINT_DESKTOP,
@@ -35,7 +36,7 @@ jest.mock( '@/js/hooks/useBreakpoint', () => ( {
 } ) );
 
 describe( 'OverlayNotification', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 	let anchor: HTMLButtonElement;
 
 	beforeEach( () => {

@@ -19,6 +19,7 @@
 /**
  * External dependencies
  */
+import classnames from 'classnames';
 import { FC } from 'react';
 
 /**
@@ -30,6 +31,9 @@ import { __ } from '@wordpress/i18n';
  * Internal dependencies
  */
 import { Button } from 'googlesitekit-components';
+import { Select, useSelect } from 'googlesitekit-data';
+import Badge from '@/js/components/Badge';
+import { BADGE_SIZES } from '@/js/components/Badge/constants';
 import FeatureCTA from '@/js/components/feature-discovery/FeatureCTA';
 import FeatureRelevancyFeedback from '@/js/components/feature-discovery/FeatureRelevancyFeedback';
 import FeatureSetupRequirementsNotice from '@/js/components/feature-discovery/FeatureSetupRequirementsNotice';
@@ -39,7 +43,13 @@ import {
 } from '@/js/components/Notice/constants';
 import Typography from '@/js/components/Typography';
 import { SIZE_SMALL, TYPE_BODY } from '@/js/components/Typography/constants';
+import {
+	CORE_FEATURE_DISCOVERY,
+	FEATURE_BADGES,
+	FEATURE_BADGE_PROPS,
+} from '@/js/googlesitekit/datastore/feature-discovery/constants';
 import { Feature } from '@/js/googlesitekit/datastore/feature-discovery/types';
+import { BREAKPOINT_SMALL, useBreakpoint } from '@/js/hooks/useBreakpoint';
 import useViewContext from '@/js/hooks/useViewContext';
 
 interface PanelFooterProps {
@@ -54,6 +64,15 @@ const PanelFooter: FC< PanelFooterProps > = ( {
 	onSetupComplete,
 } ) => {
 	const viewContext = useViewContext();
+	const breakpoint = useBreakpoint();
+
+	const isFeatureInProgress = useSelect(
+		( select: Select ) =>
+			select( CORE_FEATURE_DISCOVERY ).isFeatureInProgress(
+				feature.slug
+			),
+		[ feature.slug ]
+	);
 
 	return (
 		<footer className="googlesitekit-feature-details-panel__footer">
@@ -76,7 +95,26 @@ const PanelFooter: FC< PanelFooterProps > = ( {
 				hideIcon
 			/>
 
-			<div className="googlesitekit-feature-details-panel__actions">
+			<div
+				className={ classnames(
+					'googlesitekit-feature-details-panel__actions',
+					{
+						'googlesitekit-feature-details-panel__actions--in-progress':
+							isFeatureInProgress === true,
+					}
+				) }
+			>
+				{ isFeatureInProgress === true && (
+					<Badge
+						{ ...FEATURE_BADGE_PROPS[ FEATURE_BADGES.IN_PROGRESS ] }
+						size={
+							breakpoint === BREAKPOINT_SMALL
+								? BADGE_SIZES.SMALL
+								: BADGE_SIZES.LARGE
+						}
+					/>
+				) }
+
 				{ /* @ts-expect-error - The `Button` component is not typed yet. */ }
 				<Button onClick={ onClose } tertiary>
 					{ __( 'Cancel', 'google-site-kit' ) }

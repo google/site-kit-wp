@@ -79,8 +79,6 @@ export interface TypicalTrafficPDFDataOptions {
 	referenceSiteURL?: string;
 	/** The number of days in the date range. */
 	daysInRange: number;
-	/** Whether the dashboard shows the generated insights, with the `trafficInsights` feature. */
-	insightsEnabled: boolean;
 }
 
 /**
@@ -94,7 +92,7 @@ export interface TypicalTrafficPDFDataOptions {
  * a range that has them. The insight prints only where the panel would ask for
  * it, so a leftover insight never describes figures the PDF doesn't print.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object}      options                      The response, the insight and the date range.
  * @param {Object}      options.benchmarkingResponse The benchmarking response for the date range.
@@ -103,7 +101,6 @@ export interface TypicalTrafficPDFDataOptions {
  * @param {string}      options.latestSelectableDate The last day a date range of the PDF can end on, the day before today, as `YYYY-MM-DD`.
  * @param {string}      [options.referenceSiteURL]   Optional. The site's URL, which a landing page's path is resolved against.
  * @param {number}      options.daysInRange          The number of days in the date range.
- * @param {boolean}     options.insightsEnabled      Whether the dashboard shows the generated insights.
  * @return {Object} The parts of the typical traffic view to print.
  */
 export function getTypicalTrafficPDFData( {
@@ -113,7 +110,6 @@ export function getTypicalTrafficPDFData( {
 	latestSelectableDate,
 	referenceSiteURL,
 	daysInRange,
-	insightsEnabled,
 }: TypicalTrafficPDFDataOptions ): TrafficOverviewTypicalTrafficPDFData {
 	const availability = getTypicalTrafficAvailability( benchmarkingResponse );
 	const {
@@ -153,7 +149,6 @@ export function getTypicalTrafficPDFData( {
 		availabilityNotice: getTypicalTrafficAvailabilityText( availability, {
 			endDate,
 			latestSelectableDate,
-			insightsEnabled,
 		} ),
 		keyFactorsAvailable,
 		driver,

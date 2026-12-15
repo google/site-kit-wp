@@ -19,6 +19,7 @@
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
 import {
 	CORE_USER,
@@ -64,7 +65,7 @@ const authenticationEndpoint = new RegExp(
 describe( 'ExpressSetupCTABanner', () => {
 	mockLocation();
 
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	function renderBanner( {
 		ctaType = EXPRESS_SETUP_CTAS.SURVEY,

@@ -38,7 +38,7 @@ import { SIZE_SMALL, TYPE_BODY } from '@/js/components/Typography/constants';
 /**
  * One thing the chart draws, as the legend lists it.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 export interface TypicalChartLegendItem {
 	/** The name of what the chart draws, such as "Last 28 days traffic". */

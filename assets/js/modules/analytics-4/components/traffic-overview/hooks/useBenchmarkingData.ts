@@ -63,7 +63,7 @@ export interface BenchmarkingData {
  * can view Analytics.
  *
  * @since 1.190.0
- * @since n.e.x.t Added the `isEnabled` option and the `retry` function, and sends no request while a view-only user's role cannot view Analytics.
+ * @since 1.194.0 Added the `isEnabled` option and the `retry` function, and sends no request while a view-only user's role cannot view Analytics.
  *
  * @param {Object}  [options]           Optional. The hook's options.
  * @param {boolean} [options.isEnabled] Optional. Whether the hook requests the response. Default is `true`.

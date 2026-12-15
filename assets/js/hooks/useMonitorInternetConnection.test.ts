@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
 import {
 	actHook as act,
@@ -37,12 +33,12 @@ interface UIStore {
 	getState: () => { isOnline: boolean };
 }
 
-// The registry exposes its stores at runtime, but `WPDataRegistry` doesn't
-// declare them.
+// The registry exposes its stores at runtime, but `Registry` doesn't declare
+// them.
 type RegistryWithStores = { stores: Record< string, { store: UIStore } > };
 
 describe( 'useMonitorInternetConnection', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 	let store: UIStore;
 	let originalNavigatorOnline: boolean;
 

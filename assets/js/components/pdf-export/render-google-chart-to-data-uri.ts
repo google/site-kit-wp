@@ -60,7 +60,7 @@ interface GoogleVisualizationEvents {
  * A column that a `DataTable` takes as an object, such as a column with a
  * role, like `{ type: 'number', role: 'interval' }`.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 export interface GoogleVisualizationColumn {
 	/** The type of the column's values, such as `number`. */

@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	CORE_USER,
 	KM_ANALYTICS_SALES_ENGAGEMENT_RATE,
@@ -43,7 +39,7 @@ import { provideSalesWidgetTestRegistry } from './utils/salesWidgetTestRegistry'
 type WidgetComponentProps = ReturnType< typeof getWidgetComponentProps >;
 
 describe( 'SalesEngagementRateWidget', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 	const widgetProps: WidgetComponentProps = getWidgetComponentProps(
 		KM_ANALYTICS_SALES_ENGAGEMENT_RATE
 	);

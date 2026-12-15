@@ -45,7 +45,7 @@ interface CTA_Type_Handler_Interface {
 	 *
 	 * Used as the update mask field when the configuration is updated.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return string CTA configuration field name.
 	 */

@@ -24,7 +24,7 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
 import { SURVEY_FORM } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/constants';
 import { createPresetQuestionEntry } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/utils';
@@ -97,7 +97,7 @@ export function providePublication(
  * A selected question completes the survey questions step, so the steps after
  * it can open.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @private
  *
  * @param {Registry|WPDataRegistry} registry            Data registry.

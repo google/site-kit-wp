@@ -17,7 +17,7 @@ use WP_Error;
  * which asks for the insight, and `GET:benchmarking-insight`, which reads the
  * operation that generates it.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @access private
  * @ignore
  */
@@ -26,7 +26,7 @@ class Benchmarking_Insight_Reader extends AI_Insight_Reader {
 	/**
 	 * The code of the error for an answer the reader can't read.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const INVALID_RESPONSE_ERROR_CODE = 'invalid_benchmarking_insight_response';
 
@@ -34,7 +34,7 @@ class Benchmarking_Insight_Reader extends AI_Insight_Reader {
 	 * The code of the error for an operation that failed to generate the
 	 * insight.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const FAILED_OPERATION_ERROR_CODE = 'benchmarking_insight_failed';
 
@@ -44,7 +44,7 @@ class Benchmarking_Insight_Reader extends AI_Insight_Reader {
 	 * A field the service sends that isn't listed, such as the `teaser` it no
 	 * longer writes, is left out of the insight.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const INSIGHT_FIELDS = array(
 		'scenario'       => 'scenario',
@@ -61,7 +61,7 @@ class Benchmarking_Insight_Reader extends AI_Insight_Reader {
 	 * null. The service always writes an analysis or a driver, so an insight
 	 * with neither is an answer the reader can't read.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $response The service's answer, or the response of a succeeded operation.
 	 * @return array|WP_Error The insight, with `scenario`, `analysis`, `driver`, `interactionID` and `modelVersion`, or an error with status 500 when it has neither an analysis nor a driver.

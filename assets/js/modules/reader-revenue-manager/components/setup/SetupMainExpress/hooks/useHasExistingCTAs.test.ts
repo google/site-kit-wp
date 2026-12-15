@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { publications } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
 import {
 	EXPRESS_SETUP_CTAS,
@@ -52,7 +48,7 @@ const PUBLICATION_PARAMS = {
 };
 
 describe( 'useHasExistingCTAs', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const newsletterCTA = {
 		name: `organizations/ABCD1234/publications/${ PUBLICATION_ID }/ctas/1`,
@@ -105,6 +101,18 @@ describe( 'useHasExistingCTAs', () => {
 		);
 
 		expect( result.current ).toBe( false );
+	} );
+
+	it( 'returns true when the publication has a survey CTA', () => {
+		receiveCTAs( [ { ...newsletterCTA, type: CTA_TYPES.SURVEY } ] );
+
+		const { result } = renderHook(
+			() =>
+				useHasExistingCTAs( PUBLICATION_ID, EXPRESS_SETUP_CTAS.SURVEY ),
+			{ registry }
+		);
+
+		expect( result.current ).toBe( true );
 	} );
 
 	it( 'returns the result on the first render when the CTAs are already loaded', () => {

@@ -24,13 +24,14 @@ import { FC } from 'react';
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { render } from '@tests/js/test-utils';
 import { createTestRegistry, subscribeUntil } from '@tests/js/utils';
 import whenScopesGranted from './whenScopesGranted';
 
 describe( 'whenScopesGranted', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	const TestComponent: FC = () => {
 		return <div data-testid="component" />;
@@ -43,7 +44,7 @@ describe( 'whenScopesGranted', () => {
 	};
 
 	async function loadScopes(
-		registryReference: ReturnType< typeof createTestRegistry >,
+		registryReference: Registry,
 		scopes: string[] = []
 	) {
 		const coreUserDataEndpointRegExp = new RegExp(

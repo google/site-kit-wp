@@ -25,7 +25,7 @@ import { FC } from 'react';
  * Internal dependencies
  */
 import { Story as StoryType } from '@/js/types/Story';
-import { BADGE_VARIANTS } from './constants';
+import { BADGE_SIZES, BADGE_VARIANTS } from './constants';
 import Badge, { BadgeProps } from './index';
 
 const DEFAULT_ARGS = {
@@ -96,12 +96,23 @@ const VRT_BADGES: BadgeProps[] = [
 	WARNING_ARGS,
 ];
 
+const VRT_SIZES: [ BADGE_SIZES, string ][] = [
+	[ BADGE_SIZES.SMALL, 'Small' ],
+	[ BADGE_SIZES.MEDIUM, 'Medium' ],
+	[ BADGE_SIZES.LARGE, 'Large' ],
+];
+
 const VRTTemplate: FC = () => (
 	<div>
-		{ VRT_BADGES.map( ( badgeProps, index ) => (
-			<p key={ index }>
-				<Badge { ...badgeProps } />
-			</p>
+		{ VRT_SIZES.map( ( [ size, heading ] ) => (
+			<div key={ size }>
+				<h3>{ heading }</h3>
+				{ VRT_BADGES.map( ( badgeProps, index ) => (
+					<p key={ index }>
+						<Badge { ...badgeProps } size={ size } />
+					</p>
+				) ) }
+			</div>
 		) ) }
 	</div>
 );

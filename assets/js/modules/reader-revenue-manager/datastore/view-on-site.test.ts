@@ -22,13 +22,9 @@
 import fetchMock from 'fetch-mock';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	createTestRegistry,
 	provideSiteInfo,
@@ -37,7 +33,7 @@ import {
 import { MODULES_READER_REVENUE_MANAGER } from './constants';
 
 describe( 'modules/reader-revenue-manager view on site URL', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const searchEndpoint = new RegExp( '^/wp/v2/search' );
 

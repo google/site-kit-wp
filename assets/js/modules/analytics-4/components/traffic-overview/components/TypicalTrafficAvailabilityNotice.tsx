@@ -30,33 +30,51 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
+import { Select, useDispatch, useSelect } from 'googlesitekit-data';
 import DocumentationLink from '@/js/components/DocumentationLink';
 import Notice from '@/js/components/Notice';
 import { NOTICE_TYPES } from '@/js/components/Notice/constants';
+import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import { TYPICAL_TRAFFIC_LOW_TRAFFIC_NOTICE_SLUG } from '@/js/modules/analytics-4/components/traffic-overview/constants';
 import { useTypicalTrafficDateRange } from '@/js/modules/analytics-4/components/traffic-overview/hooks/useTypicalTrafficDateRange';
 import {
 	TypicalTrafficAvailability,
 	getTypicalTrafficAvailabilityText,
 } from '@/js/modules/analytics-4/components/traffic-overview/utils';
+import { MONTH_IN_SECONDS } from '@/js/util/dates';
 
 export interface TypicalTrafficAvailabilityNoticeProps {
 	/** Which parts of the typical traffic view the selected date range has, as `getTypicalTrafficAvailability()` reads them. */
 	availability: TypicalTrafficAvailability;
-	/** Whether the panel shows the generated insights, with the `trafficInsights` feature. Without them, a range too long for the insight has nothing to explain. */
-	insightsEnabled?: boolean;
 	/** Whether the panel's figures have arrived. The notice waits for them, so it doesn't show before the sections around it. */
 	loaded?: boolean;
 }
 
 const TypicalTrafficAvailabilityNotice: FC<
 	TypicalTrafficAvailabilityNoticeProps
-> = ( { availability, insightsEnabled = false, loaded = true } ) => {
+> = ( { availability, loaded = true } ) => {
 	// A waiting part's notice says when to check back only for a range that
 	// ends on the last day a range can end on, the last full day. An earlier
 	// range never gains the history it lacks, so the notice asks for one that
 	// ends later.
 	const { endDate, latestDate: latestSelectableDate } =
 		useTypicalTrafficDateRange();
+
+	const { lowTraffic } = availability;
+
+	// Only a site with low traffic has the warning, so only its notice asks
+	// for the dismissed items.
+	const isLowTrafficNoticeDismissed = useSelect(
+		( select: Select ) =>
+			lowTraffic
+				? select( CORE_USER ).isItemDismissed(
+						TYPICAL_TRAFFIC_LOW_TRAFFIC_NOTICE_SLUG
+				  )
+				: false,
+		[ lowTraffic ]
+	);
+
+	const { dismissItem } = useDispatch( CORE_USER );
 
 	if ( ! loaded ) {
 		return null;
@@ -67,14 +85,19 @@ const TypicalTrafficAvailabilityNotice: FC<
 	const text = getTypicalTrafficAvailabilityText( availability, {
 		endDate,
 		latestSelectableDate,
-		insightsEnabled,
 	} );
 
 	if ( ! text ) {
 		return null;
 	}
 
-	if ( availability.lowTraffic ) {
+	if ( lowTraffic ) {
+		// The warning waits for the dismissed items, so a warning the user
+		// has dismissed doesn't show for a moment.
+		if ( isLowTrafficNoticeDismissed !== false ) {
+			return null;
+		}
+
 		// Waiting doesn't bring back what a site with low traffic lacks, so
 		// the design draws its notice as a warning rather than an info
 		// notice.
@@ -90,10 +113,15 @@ const TypicalTrafficAvailabilityNotice: FC<
 						</DocumentationLink>
 					</Fragment>
 				}
-				// The button has no action yet: the notice shows whenever the
-				// site has low traffic.
+				// The warning comes back after 30 days for a site that
+				// still has low traffic, and for one whose traffic drops
+				// again later.
 				dismissButton={ {
 					label: __( 'Got it', 'google-site-kit' ),
+					onClick: () =>
+						dismissItem( TYPICAL_TRAFFIC_LOW_TRAFFIC_NOTICE_SLUG, {
+							expiresInSeconds: MONTH_IN_SECONDS,
+						} ),
 				} }
 			/>
 		);

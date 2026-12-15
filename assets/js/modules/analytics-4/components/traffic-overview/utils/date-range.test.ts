@@ -17,14 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
-import { Select } from 'googlesitekit-data';
+import { Registry, Select } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { createTestRegistry } from '@tests/js/test-utils';
 import {
@@ -48,7 +43,7 @@ describe( 'getTypicalTrafficLatestDate', () => {
 } );
 
 describe( 'selectTypicalTrafficDateRange', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

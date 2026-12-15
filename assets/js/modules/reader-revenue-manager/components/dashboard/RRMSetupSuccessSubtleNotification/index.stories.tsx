@@ -25,6 +25,7 @@ import { ElementType, ReactNode } from 'react';
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { withNotificationComponentProps } from '@/js/googlesitekit/notifications/util/component-props';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
 import {
@@ -35,9 +36,6 @@ import {
 import { provideModuleRegistrations, provideModules } from '@tests/js/utils';
 import WithRegistrySetup from '@tests/js/WithRegistrySetup';
 import RRMSetupSuccessSubtleNotification from '.';
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- `@wordpress/data` is not typed yet.
-type Registry = any;
 
 type Decorator = {
 	(

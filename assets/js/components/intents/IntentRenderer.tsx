@@ -20,6 +20,7 @@
  * External dependencies
  */
 import { FC } from 'react';
+import { useMount } from 'react-use';
 
 /**
  * WordPress dependencies
@@ -76,6 +77,12 @@ const IntentRenderer: FC< IntentRendererProps > = ( { slug, intentCode } ) => {
 		[ slug, intentCode ]
 	) as ErrorObject | undefined;
 
+	useMount( () => {
+		if ( IntentComponent ) {
+			global.document.body.classList.add( 'googlesitekit-setup-flow' );
+		}
+	} );
+
 	if ( ! IntentComponent ) {
 		return <DashboardMainApp />;
 	}
@@ -85,23 +92,25 @@ const IntentRenderer: FC< IntentRendererProps > = ( { slug, intentCode } ) => {
 			<Header>
 				<HelpMenu />
 			</Header>
-			<div className="googlesitekit-page-content">
-				<Grid>
-					<Row>
-						<Cell size={ 12 }>
-							{ isLoadingIntent && <ProgressBar /> }
-							{ /* The intent component shows the error itself, since what the user should do next differs for each type of intent. */ }
-							{ ( intent || intentError ) && (
-								<IntentComponent
-									slug={ slug }
-									intentCode={ intentCode }
-									payload={ intent?.payload }
-									error={ intentError }
-								/>
-							) }
-						</Cell>
-					</Row>
-				</Grid>
+			<div className="googlesitekit-setup googlesitekit-initial-setup">
+				<section className="googlesitekit-setup__wrapper">
+					<Grid>
+						<Row>
+							<Cell size={ 12 }>
+								{ isLoadingIntent && <ProgressBar /> }
+								{ /* The intent component shows the error itself, since what the user should do next differs for each type of intent. */ }
+								{ ( intent || intentError ) && (
+									<IntentComponent
+										slug={ slug }
+										intentCode={ intentCode }
+										payload={ intent?.payload }
+										error={ intentError }
+									/>
+								) }
+							</Cell>
+						</Row>
+					</Grid>
+				</section>
 			</div>
 		</Fragment>
 	);

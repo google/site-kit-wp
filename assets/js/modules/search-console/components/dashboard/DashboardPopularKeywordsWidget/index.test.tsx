@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { getWidgetComponentProps } from '@/js/googlesitekit/widgets/util';
 import { MODULE_SLUG_SEARCH_CONSOLE } from '@/js/modules/search-console/constants';
@@ -38,7 +34,7 @@ import { getPopularKeywordsReportArgs } from './reportOptions';
 import DashboardPopularKeywordsWidget from '.';
 
 describe( 'DashboardPopularKeywordsWidget', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 	const widgetProps = getWidgetComponentProps(
 		'searchConsolePopularKeywords'
 	);

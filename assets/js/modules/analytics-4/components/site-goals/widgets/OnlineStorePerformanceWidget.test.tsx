@@ -20,13 +20,9 @@
 import fetchMock from 'fetch-mock';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { setItem } from '@/js/googlesitekit/api/cache';
 import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
@@ -81,7 +77,7 @@ const mockTrackEvent = jest.spyOn( tracking, 'trackEvent' );
 mockTrackEvent.mockImplementation( () => Promise.resolve() );
 
 describe( 'OnlineStorePerformanceWidget', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const { getObservedElements } = mockIntersectionObserver();
 
@@ -125,7 +121,7 @@ describe( 'OnlineStorePerformanceWidget', () => {
 	 * Adds the Key action sessions report for every ecommerce event with no
 	 * breakdown filter, so no test leaves the Key action in its loading state.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return {void}
 	 */

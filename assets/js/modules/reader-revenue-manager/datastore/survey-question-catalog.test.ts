@@ -22,13 +22,9 @@
 import fetchMock from 'fetch-mock';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { enabledFeatures } from '@/js/features';
 import {
 	createTestRegistry,
@@ -40,7 +36,7 @@ import { MODULES_READER_REVENUE_MANAGER } from './constants';
 import { type SurveyQuestion } from './types';
 
 describe( 'modules/reader-revenue-manager survey question catalog', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const surveyQuestionCatalogEndpoint = new RegExp(
 		'^/google-site-kit/v1/modules/reader-revenue-manager/data/survey-question-catalog'
@@ -92,7 +88,7 @@ describe( 'modules/reader-revenue-manager survey question catalog', () => {
 	/**
 	 * Waits for the catalog of the given publication to resolve.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @private
 	 *
 	 * @param {Object} publication                Publication identifiers.

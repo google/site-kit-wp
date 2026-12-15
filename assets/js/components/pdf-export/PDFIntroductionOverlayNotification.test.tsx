@@ -24,6 +24,7 @@ import { waitFor } from '@testing-library/react';
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { FEATURES_MENU_BUTTON_CLASS } from '@/js/components/FeaturesMenu/constants';
 import Notifications from '@/js/components/notifications/Notifications';
 import {
@@ -60,7 +61,7 @@ describe( 'PDFIntroductionOverlayNotification', () => {
 	const notification =
 		DEFAULT_NOTIFICATIONS[ PDF_INTRODUCTION_OVERLAY_NOTIFICATION ];
 
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

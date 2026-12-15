@@ -46,7 +46,7 @@ import { type SurveyQuestionAnswer } from './SurveyQuestionRow/types';
 /**
  * Gets the local ID of a predefined question.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param  questionID ID of the question in the catalog.
  * @return {string} Local ID of the question.
@@ -58,7 +58,7 @@ export function getPresetQuestionID( questionID: number ): string {
 /**
  * Creates a new local ID for a custom question.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @return {string} Local ID of the question.
  */
@@ -70,7 +70,7 @@ export function createCustomQuestionID(): string {
  * Converts a custom question in the API's shape to the shape the custom
  * question side sheet takes.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param  customQuestion Custom question in the API's shape.
  * @return {Object} Custom question for the side sheet.
@@ -91,7 +91,7 @@ export function toSideSheetQuestion(
  * Converts a custom question from the custom question side sheet to the API's
  * shape.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param  question Custom question from the side sheet.
  * @return {Object} Custom question in the API's shape.
@@ -116,7 +116,7 @@ export function fromSideSheetQuestion(
  * A predefined question that the catalog does not have has no text. Such
  * entries can reach a render before they are removed from the form.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param  entry   Survey form entry.
  * @param  catalog Survey question catalog.
@@ -141,7 +141,7 @@ export function getQuestionText(
  *
  * Custom answers have no API ID, so their index is used.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param  customQuestion Custom question in the API's shape.
  * @return {Array.<Object>} Answers for `SurveyQuestionRow`.
@@ -158,7 +158,7 @@ export function getCustomQuestionAnswers(
 /**
  * Gets the answers of a catalog question as `SurveyQuestionRow` answers.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param  catalogQuestion Catalog question.
  * @return {Array.<Object>} Answers for `SurveyQuestionRow`.
@@ -175,7 +175,7 @@ export function getCatalogQuestionAnswers(
 /**
  * Gets the answers a catalog question offers by default: the first five.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param  catalogQuestion Catalog question.
  * @return {Array.<string>} IDs of the default answers, as strings.
@@ -194,7 +194,7 @@ export function getDefaultPresetAnswerIDs(
  * The chosen answers are kept only when the publisher chooses the answers of
  * the question.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param  catalogQuestion Catalog question.
  * @param  answerIDs       IDs of the chosen answers, as strings.
@@ -314,7 +314,7 @@ export function filterSurveyFormEntriesByCatalog(
 /**
  * Gets the default survey text, shown above the survey questions.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @return {string} Default survey text.
  */
@@ -330,7 +330,7 @@ export function getDefaultSurveyText(): string {
  *
  * A predefined question with chosen answers shows only those answers.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param  entry   Survey form entry.
  * @param  catalog Survey question catalog.
@@ -366,7 +366,7 @@ export function getQuestionAnswerLabels(
 /**
  * Gets the survey configuration of the selected questions and survey text.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param  selectedQuestions Selected survey form entries, in order.
  * @param  surveyText        Optional. Survey text; the default survey text is

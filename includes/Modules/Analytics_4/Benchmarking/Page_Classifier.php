@@ -25,7 +25,7 @@ namespace Google\Site_Kit\Modules\Analytics_4\Benchmarking;
  * site lives under, which is the site's homepage, so it reads that folder as
  * the homepage without a model.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @access private
  * @ignore
  */
@@ -34,14 +34,14 @@ final class Page_Classifier {
 	/**
 	 * The verdict of a page a card may name.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const CONTENT = 'CONTENT';
 
 	/**
 	 * The verdict of the homepage or one of its other addresses.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const HOMEPAGE = 'HOMEPAGE';
 
@@ -49,7 +49,7 @@ final class Page_Classifier {
 	 * The verdict of a page that is no content a reader would recognise, such
 	 * as a feed or a login page.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const NON_CONTENT = 'NON_CONTENT';
 
@@ -57,21 +57,21 @@ final class Page_Classifier {
 	 * The share of the landing pages' visits the root needs for the site to
 	 * have its own front page.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const FRONT_PAGE_SHARE = 0.01;
 
 	/**
 	 * The page keys of the root: the homepage at the top of the site's domain.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const ROOT_KEYS = array( '', '/home', '/index.html' );
 
 	/**
 	 * Whether the site has its own front page, or null when it is not known.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var bool|null
 	 */
 	private $has_front_page;
@@ -80,7 +80,7 @@ final class Page_Classifier {
 	 * The page key of the site's homepage when the site lives under a folder,
 	 * or an empty string for a site at the root of its domain.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var string
 	 */
 	private $home_key;
@@ -88,7 +88,7 @@ final class Page_Classifier {
 	/**
 	 * Constructor.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param bool|null $has_front_page Whether the site has its own front page, as `has_front_page()` tells it, or null when it is not known, which counts as having one.
 	 * @param string    $home_path      Optional. The path of the site's homepage, such as `/blog/` for a site that lives under a folder. Default `/`.
@@ -102,7 +102,7 @@ final class Page_Classifier {
 	 * Tells whether a site has its own front page: the root carries at least
 	 * `FRONT_PAGE_SHARE` of its landing pages' visits.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array  $page_rows The landing page rows, each with `page`, `current` and `previous`.
 	 * @param string $home_path Optional. The path of the site's homepage. Default `/`.
@@ -134,7 +134,7 @@ final class Page_Classifier {
 	 * Gets the key a page's verdict is kept by: its path in lower case without
 	 * a trailing slash, its query and fragment left out.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $url The page's path or URL.
 	 * @return string The key, an empty string for the root.
@@ -146,7 +146,7 @@ final class Page_Classifier {
 	/**
 	 * Gets the path of a landing page, without its query and fragment.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $url The page's path or URL.
 	 * @return string The path, such as `/plant-garlic/`, or an empty string for a URL without one.
@@ -161,7 +161,7 @@ final class Page_Classifier {
 	 * Tells whether a page is the root, the homepage at the top of the site's
 	 * domain.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $url The page's path or URL.
 	 * @return bool True when it is the root.
@@ -173,7 +173,7 @@ final class Page_Classifier {
 	/**
 	 * Gets a page's verdict. The first rule that matches decides it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $url   The page's path or URL.
 	 * @param string $title Optional. The page's title. Default empty string.
@@ -208,7 +208,7 @@ final class Page_Classifier {
 	 * Tells whether a card or a row may name a page: it is a page, not the
 	 * root, and its verdict is `CONTENT`.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $url   The page's path or URL.
 	 * @param string $title Optional. The page's title. Default empty string.
@@ -222,7 +222,7 @@ final class Page_Classifier {
 	 * Tells whether a page is no content a reader would recognise: a sample,
 	 * test, paginated, feed, admin or login page.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $key   The page key.
 	 * @param string $title The page's title, in lower case.

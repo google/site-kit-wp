@@ -13,7 +13,7 @@ namespace Google\Site_Kit\Tests;
 /**
  * Trait for recording the Measurement Protocol requests a test sends.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @access private
  * @ignore
  */
@@ -22,7 +22,7 @@ trait Measurement_Protocol_Requests_Trait {
 	/**
 	 * Each request sent, with its URL and its arguments.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var array
 	 */
 	protected $requests = array();
@@ -30,7 +30,7 @@ trait Measurement_Protocol_Requests_Trait {
 	/**
 	 * Records each request in `$requests`, and answers it with a 204 response, so no request leaves the test.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	protected function capture_requests() {
 		$this->subscribe_to_wp_http_requests(
@@ -51,7 +51,7 @@ trait Measurement_Protocol_Requests_Trait {
 	/**
 	 * Gets the body of the one request sent.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return array Request body, decoded.
 	 */

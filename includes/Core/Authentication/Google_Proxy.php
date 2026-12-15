@@ -37,6 +37,8 @@ class Google_Proxy {
 	const PERMISSIONS_URI          = '/site-management/permissions/';
 	const FEATURES_URI             = '/site-management/features/';
 	const SURVEY_TRIGGER_URI       = '/survey/trigger/';
+	const NOTIFICATIONS_URI        = '/notifications/';
+	const NOTIFICATIONS_MARK_URI   = '/notifications/mark/';
 	const SURVEY_EVENT_URI         = '/survey/event/';
 	const FEEDBACK_URI             = '/feedback/';
 	const SUPPORT_LINK_URI         = '/support';
@@ -62,7 +64,7 @@ class Google_Proxy {
 	/**
 	 * Endpoint of a vote on an AI insight.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const AI_FEEDBACK_URI = '/v1/ai/feedback';
 
@@ -305,7 +307,7 @@ class Google_Proxy {
 	 * @since 1.27.0
 	 * @since 1.192.0 Added the `method` argument.
 	 * @since 1.193.0 The error of a failed response carries the response's `code` as `reason`, and its `Retry-After` header as `retryAfter`, when it has them.
-	 * @since n.e.x.t Added the `return_retry_after` argument, which adds the `Retry-After` header of a successful response to the response as `retryAfter`.
+	 * @since 1.194.0 Added the `return_retry_after` argument, which adds the `Retry-After` header of a successful response to the response as `retryAfter`.
 	 *
 	 * @param string      $uri Endpoint to send the request to.
 	 * @param Credentials $credentials Credentials instance.
@@ -446,7 +448,7 @@ class Google_Proxy {
 	 * Only a number of seconds is read, which is what the service sends. An
 	 * HTTP date, which the header can also hold, is ignored.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $response The response.
 	 * @return int|null The seconds, or null when the response has no numeric `Retry-After` header.
@@ -840,6 +842,61 @@ class Google_Proxy {
 	}
 
 	/**
+	 * Gets the remote notifications for the site from the proxy.
+	 *
+	 * The service accepts only a `GET` here. `request()` leaves the site
+	 * secret out of a `GET`, so it never appears in the URL. It sends the
+	 * access token, when there is one, so the service can tell which user
+	 * the notifications are for.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param Credentials $credentials  Credentials instance.
+	 * @param string      $access_token Access token of the current user, or an empty string without one.
+	 * @return array|WP_Error The response of the proxy, or WP_Error on failure.
+	 */
+	public function get_notifications( Credentials $credentials, $access_token ) {
+		return $this->request(
+			self::NOTIFICATIONS_URI,
+			$credentials,
+			array(
+				'access_token' => $access_token,
+				'method'       => 'GET',
+				'return'       => 'response',
+				'body'         => array(
+					'hl' => get_user_locale(),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Marks a remote notification with the given state on the proxy.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param Credentials $credentials        Credentials instance.
+	 * @param string      $access_token       Access token of the current user, or an empty string without one.
+	 * @param string      $notification_id    Notification ID.
+	 * @param string      $notification_state Notification state, such as `accepted` or `dismissed`.
+	 * @return array|WP_Error The response of the proxy, or WP_Error on failure.
+	 */
+	public function mark_notification( Credentials $credentials, $access_token, $notification_id, $notification_state ) {
+		return $this->request(
+			self::NOTIFICATIONS_MARK_URI,
+			$credentials,
+			array(
+				'access_token' => $access_token,
+				'return'       => 'response',
+				'body'         => array(
+					'notification_id'    => $notification_id,
+					'notification_state' => $notification_state,
+				),
+			)
+		);
+	}
+
+	/**
 	 * Sends feedback to the proxy.
 	 *
 	 * @since 1.192.0
@@ -877,7 +934,7 @@ class Google_Proxy {
 	 * operation, which the answer carries as `retryAfter`.
 	 *
 	 * @since 1.192.0
-	 * @since n.e.x.t Sends the application name as the `User-Agent` header, and returns the `Retry-After` header of the response as `retryAfter`.
+	 * @since 1.194.0 Sends the application name as the `User-Agent` header, and returns the `Retry-After` header of the response as `retryAfter`.
 	 *
 	 * @param Credentials $credentials  Credentials instance.
 	 * @param string      $access_token Access token.
@@ -911,7 +968,7 @@ class Google_Proxy {
 	 * operation, which the answer carries as `retryAfter`.
 	 *
 	 * @since 1.193.0
-	 * @since n.e.x.t Returns the `Retry-After` header of the response as `retryAfter`.
+	 * @since 1.194.0 Returns the `Retry-After` header of the response as `retryAfter`.
 	 *
 	 * @param Credentials $credentials  Credentials instance.
 	 * @param string      $access_token Access token.
@@ -944,7 +1001,7 @@ class Google_Proxy {
 	 *
 	 * @since 1.192.0
 	 * @since 1.193.0 Renamed from `get_benchmarking_insight_operation()`.
-	 * @since n.e.x.t Returns the `Retry-After` header of the response as `retryAfter`.
+	 * @since 1.194.0 Returns the `Retry-After` header of the response as `retryAfter`.
 	 *
 	 * @param Credentials $credentials  Credentials instance.
 	 * @param string      $access_token Access token.
@@ -971,7 +1028,7 @@ class Google_Proxy {
 	 * same value the insight request sends as `hl`, and the time it is sent,
 	 * in UTC, as `client_timestamp`.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param Credentials $credentials  Credentials instance.
 	 * @param string      $access_token Access token.

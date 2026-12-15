@@ -24,14 +24,12 @@ import type { FC } from 'react';
 /**
  * WordPress dependencies
  */
-import { createInterpolateElement } from '@wordpress/element';
+import { createInterpolateElement, useCallback } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
 /**
  * Internal dependencies
  */
-import { SIZE_MEDIUM } from '@/js/components/Typography/constants';
-import P from '@/js/components/Typography/P';
 import {
 	existingCTAStep,
 	publicationPoliciesStep,
@@ -44,18 +42,26 @@ import ExpressSetupLayout from '@/js/modules/reader-revenue-manager/components/s
 import ExpressSetupSteps from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupSteps';
 import {
 	useEditedCTA,
+	useExpressSetupFlowEvents,
 	useExpressSetupScopes,
+	useRecordExpressSetupProgress,
 	useSetupFlow,
 } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks';
+import ObservedStep from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ObservedStep';
 import PublisherCenterLink from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/PublisherCenterLink';
 import { SetupStep } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/types';
 import ViewOnSiteCTA from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ViewOnSiteCTA';
 import { EXPRESS_SETUP_CTAS } from '@/js/modules/reader-revenue-manager/datastore/constants';
+import useSurveyAdditionalScopes from './hooks/useSurveyAdditionalScopes';
+import useSurveyAnalyticsGate from './hooks/useSurveyAnalyticsGate';
 import useSurveyCTAForm from './hooks/useSurveyCTAForm';
 import useSurveyCustomDimensions from './hooks/useSurveyCustomDimensions';
+import StepSetupCompleteSurvey from './StepSetupCompleteSurvey';
 import { surveyCTAStep } from './StepSurveyCTA';
 import { surveyQuestionsStep } from './StepSurveyQuestions';
+import SurveyAnalyticsRequiredNotice from './SurveyAnalyticsRequiredNotice';
 import SurveyCustomDimensionsError from './SurveyCustomDimensionsError';
+import SurveyInsufficientPermissionsNotice from './SurveyInsufficientPermissionsNotice';
 
 const STEPS: SetupStep[] = [
 	publicationSetupStep,
@@ -66,10 +72,23 @@ const STEPS: SetupStep[] = [
 	setupCompleteStep,
 ];
 
+const NO_ADDITIONAL_SCOPES: string[] = [];
+
 const SetupCTASurvey: FC = () => {
-	const hasRequiredScopes = useExpressSetupScopes();
+	const gate = useSurveyAnalyticsGate();
+	const isReady = gate.status === 'ready';
+
+	// Undefined until the gate is ready and the property is checked, so no
+	// scope is requested before the edit scope's need is known, nor at all on
+	// the error screens.
+	const additionalScopes = useSurveyAdditionalScopes( isReady );
+
+	const hasRequiredScopes = useExpressSetupScopes(
+		additionalScopes ?? NO_ADDITIONAL_SCOPES,
+		{ isRequestDeferred: additionalScopes === undefined }
+	);
 	const customDimensionsState = useSurveyCustomDimensions(
-		hasRequiredScopes === true
+		isReady && hasRequiredScopes === true
 	);
 
 	const fillForm = useSurveyCTAForm();
@@ -81,6 +100,30 @@ const SetupCTASurvey: FC = () => {
 		STEPS,
 		EXPRESS_SETUP_CTAS.SURVEY,
 		{ waitForStep: editedCTA === undefined }
+	);
+
+	// Called before the early returns below, so the setup's start is tracked
+	// once the scopes are granted, even when the custom dimensions setup fails.
+	const { trackStepInView, trackStepComplete } = useExpressSetupFlowEvents( {
+		steps: STEPS,
+		currentStep,
+		hasRequiredScopes,
+	} );
+
+	// Returns the tracking promise for the setup complete and existing CTA
+	// steps, which leave the page once it settles. Other steps advance without
+	// waiting for it.
+	const onStepComplete = useCallback( () => {
+		const tracking = trackStepComplete();
+
+		goForward();
+
+		return tracking;
+	}, [ goForward, trackStepComplete ] );
+
+	useRecordExpressSetupProgress(
+		EXPRESS_SETUP_CTAS.SURVEY,
+		currentStep?.slug
 	);
 
 	// Copy this flow overrides on the shared steps, keyed by step slug.
@@ -138,11 +181,7 @@ const SetupCTASurvey: FC = () => {
 		[ setupCompleteStep.slug ]: {
 			title: __( 'Your survey is published!', 'google-site-kit' ),
 			secondaryCTA: <ViewOnSiteCTA />,
-			children: (
-				<P size={ SIZE_MEDIUM }>
-					{ __( 'Survey details placeholder', 'google-site-kit' ) }
-				</P>
-			),
+			children: <StepSetupCompleteSurvey />,
 		},
 	};
 
@@ -150,6 +189,39 @@ const SetupCTASurvey: FC = () => {
 		'We couldn’t set up your survey',
 		'google-site-kit'
 	);
+
+	if ( gate.status === 'analytics-not-connected' ) {
+		return (
+			<ExpressSetupFallback
+				showErrors={ false }
+				errorTitle={ errorTitle }
+			>
+				<SurveyAnalyticsRequiredNotice />
+			</ExpressSetupFallback>
+		);
+	}
+
+	if ( gate.status === 'no-property-access' ) {
+		return (
+			<ExpressSetupFallback
+				showErrors={ false }
+				errorTitle={ errorTitle }
+			>
+				<SurveyInsufficientPermissionsNotice />
+			</ExpressSetupFallback>
+		);
+	}
+
+	if ( gate.status === 'failed' ) {
+		return (
+			<ExpressSetupFallback
+				showErrors={ false }
+				errorTitle={ errorTitle }
+			>
+				<SurveyCustomDimensionsError error={ gate.error } />
+			</ExpressSetupFallback>
+		);
+	}
 
 	if ( customDimensionsState.status === 'failed' ) {
 		return (
@@ -168,6 +240,7 @@ const SetupCTASurvey: FC = () => {
 	// the CTA to edit, if any, has been read. An error reading the CTA is
 	// shown with an action to read it again.
 	if (
+		! isReady ||
 		hasRequiredScopes !== true ||
 		customDimensionsState.status === 'pending' ||
 		editedCTA === undefined
@@ -200,10 +273,16 @@ const SetupCTASurvey: FC = () => {
 			}
 		>
 			{ StepComponent ? (
-				<StepComponent
-					{ ...stepProps[ currentStep.slug ] }
-					onComplete={ goForward }
-				/>
+				// Keyed by step, so each step is observed from when it renders.
+				<ObservedStep
+					key={ currentStep.slug }
+					onInView={ trackStepInView }
+				>
+					<StepComponent
+						{ ...stepProps[ currentStep.slug ] }
+						onComplete={ onStepComplete }
+					/>
+				</ObservedStep>
 			) : null }
 		</ExpressSetupLayout>
 	);
