@@ -125,7 +125,9 @@
 
 // The space between the label of a running spinner button and its spinner.
 // Include it in the running state of a button. The WordPress dashboard widget
-// and the admin bar repeat it, since their resets remove the global rule.
+// and the admin bar include it too, since their stylesheets don't import
+// `_googlesitekit-button-icon.scss`. In the admin bar it also has to win over
+// the WordPress `#wpadminbar * { margin: 0 }` reset.
 @mixin googlesitekit-spinner-button-label-margin {
 
 	&.googlesitekit-button-icon--spinner__before {
