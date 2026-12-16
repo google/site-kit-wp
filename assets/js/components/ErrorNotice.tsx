@@ -60,6 +60,7 @@ export interface ErrorNoticeProps {
 	hideIcon?: boolean;
 	variant?: NOTICE_VARIANTS;
 	scrollIntoView?: boolean;
+	onRetry?: () => void;
 }
 
 const ErrorNotice: FC< ErrorNoticeProps > = ( {
@@ -74,6 +75,7 @@ const ErrorNotice: FC< ErrorNoticeProps > = ( {
 	hideIcon = false,
 	variant,
 	scrollIntoView = false,
+	onRetry,
 } ) => {
 	const dispatch = useDispatch();
 	const noticeRef = useRef< HTMLDivElement >( null );
@@ -94,11 +96,13 @@ const ErrorNotice: FC< ErrorNoticeProps > = ( {
 			return;
 		}
 
+		onRetry?.();
+
 		dispatch( selectorData.storeName ).invalidateResolution(
 			selectorData.name,
 			selectorData.args
 		);
-	}, [ dispatch, selectorData ] );
+	}, [ dispatch, onRetry, selectorData ] );
 
 	useEffect( () => {
 		if ( scrollIntoView ) {
