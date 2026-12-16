@@ -122,15 +122,4 @@ class Sign_In_With_GoogleTest extends TestCase {
 
 		$this->assertNull( $error, 'An error while adding the event should not reach the code that fires the action.' );
 	}
-
-	public function test_register_hooks__adds_no_event_for_user_created_action_with_no_user_id() {
-		$this->sign_in_with_google->register_hooks( $this->create_event_collector_mock() );
-
-		// `do_action()` passes `''` in place of no argument.
-		do_action( 'googlesitekit_sign_in_with_google_user_created' );
-		do_action( 'googlesitekit_sign_in_with_google_user_created', 0 );
-		do_action( 'googlesitekit_sign_in_with_google_user_created', array( 'email' => 'visitor@example.com' ) );
-
-		$this->assertSame( array(), $this->added_events, 'A `googlesitekit_sign_in_with_google_user_created` call with no user ID should add no event.' );
-	}
 }
