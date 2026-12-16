@@ -18,6 +18,7 @@ use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\Accounts;
 use Google\Site_Kit\Tests\Event_Collector_Mock_Trait;
 use Google\Site_Kit\Tests\MutableInput;
 use Google\Site_Kit\Tests\TestCase;
+use Throwable;
 
 /**
  * @group Modules
@@ -128,6 +129,26 @@ class AccountsTest extends TestCase {
 		}
 
 		$this->assertNull( $error, 'An error while adding the event should not reach `wp_insert_user()`.' );
+	}
+
+	public function test_register_hooks__adds_no_event_and_throws_no_error_for_user_register_with_no_arguments() {
+		// WordPress 6.0 and later add `wp_maybe_update_user_counts()` to `user_register`, which
+		// `has_action()` would find with no provider added.
+		remove_all_actions( 'user_register' );
+		$this->accounts->register_hooks( $this->create_event_collector_mock() );
+		$this->assertTrue( has_action( 'user_register' ), 'The provider should add a callback to `user_register`.' );
+		$error = null;
+
+		try {
+			// Fails if the provider reads the argument of `user_register` outside `run_safely()`.
+			// `do_action()` would pass `''` in place of no argument.
+			do_action_ref_array( 'user_register', array() );
+		} catch ( Throwable $thrown ) {
+			$error = $thrown;
+		}
+
+		$this->assertNull( $error, 'A `user_register` call with no arguments should not throw an error.' );
+		$this->assertSame( array(), $this->added_events, 'A `user_register` call with no arguments should add no event.' );
 	}
 
 	public function test_get_debug_data__returns_event_names() {

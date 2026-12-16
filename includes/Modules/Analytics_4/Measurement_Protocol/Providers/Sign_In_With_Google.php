@@ -88,14 +88,6 @@ class Sign_In_With_Google extends Server_Events_Provider {
 	 * @param int             $user_id   User ID of the new account.
 	 */
 	private function add_sign_up( Event_Collector $collector, $user_id ) {
-		$params = array_merge(
-			array(
-				'method'                       => 'google',
-				'googlesitekit_event_provider' => self::SLUG,
-			),
-			$this->get_referer_params()
-		);
-
-		$collector->add( new Event( 'sign_up', $params, "sign_up:user:{$user_id}", 10 ) );
+		$collector->add( new Event( 'sign_up', $this->get_event_params( 'google' ), "sign_up:user:{$user_id}", 10 ) );
 	}
 }
