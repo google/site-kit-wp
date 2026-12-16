@@ -112,6 +112,7 @@ export function dispatchAPIError( error ) {
  * @since 1.5.0
  * @since 1.187.0 Normalizes falsy errors returned by the API fetch implementation.
  * @since 1.194.0 Added the `shared` option.
+ * @since n.e.x.t Logs the status and the details read from a response that isn't valid JSON.
  * @private
  *
  * @param {string}  type                The data to access. One of 'core' or 'modules'.
@@ -216,7 +217,13 @@ export async function siteKitRequest(
 			`datapoint:${ datapoint }`,
 			`type:${ type }`,
 			`identifier:${ identifier }`,
-			`error:"${ error.message }"`
+			`error:"${ error.message }"`,
+			...( error.data?.responseStatus
+				? [ `status:${ error.data.responseStatus }` ]
+				: [] ),
+			...( error.data?.responseDetail
+				? [ `detail:"${ error.data.responseDetail }"` ]
+				: [] )
 		);
 
 		throw error;
