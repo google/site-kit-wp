@@ -14,7 +14,7 @@ A journey is written for a person, not as a form to fill in. It may be a skill o
 -   **What to call the run.** Choose a short name for the report from the journey's title, and a slug of a few lowercase words joined by hyphens for the run ID, for example `rrm-newsletter`.
 -   **The Google accounts it needs**, if any, and what each must be able to do. Give each a short profile name: `main` for the first, then names such as `second-account`. Setting up Site Kit needs one.
 -   **Feature flags** to turn on, and when, if it mentions any.
--   **The steps**, each with what to do and what to expect. Where a step names another skill, such as `site-kit-setup`, follow it.
+-   **The steps**, each with what to do and what to expect.
 -   **What counts as a pass**, if it says, or else the default in `qa-conventions`.
 
 Use the text and choices the journey gives, exactly, so runs can be compared. Where it needs data it does not give, make up clearly fake data that includes the run ID.

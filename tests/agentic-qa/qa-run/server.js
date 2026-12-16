@@ -5,7 +5,8 @@
  * browser, so the agent never needs a shell or to write files itself.
  *
  * It speaks MCP over stdio (newline-delimited JSON-RPC) with no dependencies.
- * Claude Code starts it from the plugin's .mcp.json (or the runner's copy). Diagnostics go to standard error.
+ * Claude Code starts it from the plugin's .mcp.json. Diagnostics go to
+ * standard error.
  *
  * Site Kit by Google, Copyright 2026 Google LLC
  *

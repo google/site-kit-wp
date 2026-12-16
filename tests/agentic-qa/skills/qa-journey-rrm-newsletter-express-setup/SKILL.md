@@ -1,5 +1,5 @@
 ---
-name: journey-rrm-newsletter-express-setup
+name: qa-journey-rrm-newsletter-express-setup
 description: Only run this when someone asks for this journey by name. QA journey - a site owner installs Site Kit on a fresh site, sets it up, then uses Reader Revenue Manager Express Setup to create a new publication and publish a newsletter sign-up form. Creates its own InstaWP site.
 ---
 
@@ -15,13 +15,48 @@ Sam runs a WordPress news site and is new to Reader Revenue Manager. Sam install
 
 One test site and one Google account, which must be able to create Reader Revenue Manager publications: each run creates a new one, named after the run, even if the account already has some. Express Setup is behind the `rrmExpressSetup` feature flag, so turn that on once the site exists. Everything happens on a desktop-sized browser.
 
+## Google sign-in and permission screens
+
+Site Kit sends you to Google whenever it needs you to sign in or to give it more access (the address starts with `accounts.google.com`). The browser is already signed in to the Google test account, so you should only need to choose the account and approve the permissions. Work through whichever of these screens appear, in whatever order Google shows them:
+
+1. **Choose an account:** the list should show exactly one signed-in account, the Google test account: click it. Never click "Use another account" or "Add another account". If more than one account is listed, or none is, stop and log **Blocked**.
+2. **"Site Kit wants access to your Google Account"** (or similar): if there are checkboxes for individual permissions, tick all of them (use **Select all** if it is there). Then click **Continue** (or **Allow**).
+3. **Confirm or sign-in prompts for Site Kit itself** (pages on `sitekit.withgoogle.com`): the step that sent you here says what to click.
+
+Stop and log **Blocked** if Google asks for a password, a code, a phone number, "Verify it's you" or a CAPTCHA. Never type anything into a Google sign-in page: the person running the tests needs to start a new run and sign in again.
+
+**Expect:**
+
+-   After the last Google screen, you are sent back to the test site.
+-   Every permission screen names Site Kit and lists what it will be allowed to do.
+-   No Google error pages (for example "Access blocked" or "Error 400").
+
 ## Steps
 
 Each step says what to do, then what to expect. Check every expectation at the step's checkpoint. Use the text given in the steps exactly, so runs can be compared.
 
 ### 1. Set up Site Kit
 
-Follow `site-kit-setup`.
+You are signed in to WordPress as the administrator.
+
+**Do:**
+
+1. In the WordPress admin menu, click **Site Kit**, then **Dashboard**.
+2. If the Site Kit dashboard shows straight away (with sections like Traffic), Site Kit is already set up. Log the step as **Skipped** with the note "already set up" and go on to step 2.
+3. On the Site Kit splash screen, if there is a ticked checkbox to connect Google Analytics as part of setup, untick it. This journey does not need Analytics.
+4. Click **Sign in with Google**, then work through the Google sign-in and permission screens.
+5. Work through Site Kit's setup steps:
+    1. **Verify site ownership:** click **Verify ownership**.
+    2. **Turn on metrics in your dashboard:** click **Allow metrics**.
+    3. **Set up Search Console:** click **Set up**.
+    4. **Tell us your main goal:** click any answer, then click **Complete setup**.
+6. When the **Welcome to Site Kit** window appears, click **Get started**.
+
+**Expect:**
+
+-   Each setup step shows a clear heading and a single main button, and moves on after you click it.
+-   You end up on the Site Kit dashboard with the welcome window closed.
+-   The dashboard has no error notices.
 
 ### 2. Start Express Setup from the Traffic banner
 
@@ -32,7 +67,7 @@ You are on the Site Kit dashboard as an administrator.
 1. Scroll down with the mouse wheel to the end of the **Traffic** section.
 2. Find the banner titled **Collect reader emails directly on your site**. Check it against **Expect** before clicking anything.
 3. Click **Set up a sign-up form**.
-4. If you are sent to Google, follow `google-oauth-consent`. The first time, Site Kit asks for an extra permission that lets it create things on your behalf.
+4. If you are sent to Google, work through the Google sign-in and permission screens. The first time, Site Kit asks for an extra permission that lets it create things on your behalf.
 
 **Expect,** on the banner:
 
