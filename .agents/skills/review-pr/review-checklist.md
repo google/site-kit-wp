@@ -33,6 +33,7 @@ the file + section when flagging a violation.
 - **Utils** — shared helpers in `assets/js/util/`, not inlined (`utils.md`).
 - **Widgets** — correct context/area registration and component structure (`widgets.md`).
 - **Notifications** — correct area, priority, dismissal (`notifications.md`).
+- **Data requirements** — positive `require*` checks negated with `asyncRequire( false, … )`; combined inline, not wrapped in new `require*` functions; defined next to the store they read; no side effects (`data-requirements.md`).
 - **Feature flags** — defined in `feature-flags.json`; gated via the documented helper (`feature-flags.md`).
 - **Feature tours** — required fields (slug, version, contexts, gaEventCategory); correct steps (`feature-tours.md`).
 - **Event tracking** — correct `trackEvent`/`trackEventOnce` category/label usage (`event-tracking.md`).
