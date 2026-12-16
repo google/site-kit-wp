@@ -47,7 +47,7 @@ class Response_Builder {
 	/**
 	 * The most reports one `GET:batch-report` call takes.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const REPORTS_PER_CALL = 5;
 
@@ -61,7 +61,7 @@ class Response_Builder {
 	 * of them. Each report costs its own quota, so a period with fewer posts
 	 * keeps them in one report.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const POST_PATHS_PER_REPORT = 500;
 
@@ -111,7 +111,7 @@ class Response_Builder {
 	 * @since 1.190.0
 	 * @since 1.191.0 Returns `visits` in place of `visitors`, and each day's count as `visits`.
 	 * @since 1.192.0 `dailyTraffic` changed from the 395 days that end on the end date to the days of the selected period.
-	 * @since n.e.x.t Builds the response without the content report or a report of the posts' visits that fails, and spreads the paths of many posts over several reports.
+	 * @since 1.194.0 Builds the response without the content report or a report of the posts' visits that fails, and spreads the paths of many posts over several reports.
 	 *
 	 * @param string $start_date The start date, as `YYYY-MM-DD`.
 	 * @param string $end_date   The end date, as `YYYY-MM-DD`.
@@ -341,7 +341,7 @@ class Response_Builder {
 	 * breakdowns.
 	 *
 	 * @since 1.190.0
-	 * @since n.e.x.t Gets the daily series and the channel breakdowns alone. See `get_optional_report_requests()` for the others.
+	 * @since 1.194.0 Gets the daily series and the channel breakdowns alone. See `get_optional_report_requests()` for the others.
 	 *
 	 * @param Report_Options $report_options The report options for the selected period.
 	 * @return array Report request options, keyed by `dailyTraffic` or by contextual data key, such as `channelBreakdowns`. The daily series is first.
@@ -371,7 +371,7 @@ class Response_Builder {
 	 * reports as they need, in the order the posts were published, up to the
 	 * reports the second call has room for beside the content report.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param Report_Options $report_options  The report options for the selected period.
 	 * @param string[]       $post_page_paths The page paths of the posts published in the selected period.
@@ -457,7 +457,7 @@ class Response_Builder {
 	 * that Analytics refused, rather than reading a report that isn't there.
 	 *
 	 * @since 1.190.0
-	 * @since n.e.x.t Returns an error for a call that returns fewer reports than it asked for.
+	 * @since 1.194.0 Returns an error for a call that returns fewer reports than it asked for.
 	 *
 	 * @param array $requests The report request options, keyed by what each report is for, such as `dailyTraffic`.
 	 * @return array|WP_Error Report rows, keyed like the requests, or the error of the first failed call.
@@ -511,7 +511,7 @@ class Response_Builder {
 	 * property's quota, whose server errors are few an hour and block every
 	 * request of Site Kit to the property once they run out.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $requests The report request options, keyed by what each report is for, such as `content`.
 	 * @return array Report rows, keyed like the requests, without the reports that failed.
@@ -547,7 +547,7 @@ class Response_Builder {
 	 * Checks whether Analytics refused a call because a report of it is
 	 * invalid, with the `400` status.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param WP_Error $error The error of the call.
 	 * @return bool True if the call was refused as invalid, otherwise false.

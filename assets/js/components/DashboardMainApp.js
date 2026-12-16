@@ -32,7 +32,6 @@ import { Fragment, useEffect, useState } from '@wordpress/element';
  */
 import { useSelect } from 'googlesitekit-data';
 import useFeatureCountCache from '@/js/components/feature-discovery/useFeatureCountCache';
-import { WELCOME_TOUR } from '@/js/feature-tours/constants';
 import {
 	ANCHOR_ID_CONTENT,
 	ANCHOR_ID_KEY_METRICS,
@@ -319,22 +318,18 @@ export default function DashboardMainApp() {
 
 	useMonitorInternetConnection();
 
-	// The welcome tour renders its own overlay, so any queued overlays are
-	// hidden while it runs.
-	const isWelcomeTourActive = useSelect( ( select ) => {
-		const currentTour = select( CORE_USER ).getCurrentTour();
+	// A running tour, such as the welcome tour or the Site Goals tour, renders
+	// its own overlay, so any queued overlays are hidden while it runs.
+	const isTourRunning = useSelect(
+		( select ) => !! select( CORE_USER ).getCurrentTour()
+	);
 
-		return [
-			WELCOME_TOUR.WITHOUT_ANALYTICS,
-			WELCOME_TOUR.WITH_ANALYTICS,
-		].includes( currentTour?.slug );
-	} );
-
-	// The setup modals (Welcome and Site Goals intro) are intentionally
-	// decoupled from `hideSetupCTAs`: unlike the feature-introduction overlays,
-	// they are meant to appear during the initial setup flow (that's when the
-	// Welcome modal shows). They're only hidden while the welcome tour runs.
-	const showSetupModals = ! isWelcomeTourActive;
+	// The setup modals (Welcome, Site Goals intro and the Feature Discovery Hub
+	// callout) are intentionally decoupled from `hideSetupCTAs`: unlike the
+	// feature-introduction overlays, they are meant to appear during the
+	// initial setup flow (that's when the Welcome modal shows). They're only
+	// hidden while a tour runs.
+	const showSetupModals = ! isTourRunning;
 
 	const lastWidgetAnchor = getLastWidgetAnchor( {
 		isMonetizationActive,

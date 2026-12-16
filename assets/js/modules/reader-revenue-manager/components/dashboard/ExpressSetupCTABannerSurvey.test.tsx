@@ -19,6 +19,7 @@
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { CORE_NOTIFICATIONS } from '@/js/googlesitekit/notifications/datastore/constants';
@@ -63,7 +64,7 @@ const ExpressSetupCTABannerSurveyComponent = withNotificationComponentProps(
 describe( 'ExpressSetupCTABannerSurvey', () => {
 	mockLocation();
 
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	function provideAuthentication( grantedScopes: string[] = [] ) {
 		const authentication = {

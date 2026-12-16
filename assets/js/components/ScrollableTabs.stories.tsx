@@ -46,11 +46,7 @@ function Template() {
 			<ScrollableTabs>
 				<TabBar activeIndex={ 0 } handleActiveIndexUpdate={ () => {} }>
 					{ TAB_LABELS.map( ( label ) => (
-						<Tab
-							key={ label }
-							className="mdc-tab--min-width"
-							focusOnActivate={ false }
-						>
+						<Tab key={ label } className="mdc-tab--min-width">
 							<span className="mdc-tab__text-label">
 								{ label }
 							</span>

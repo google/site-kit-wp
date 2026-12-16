@@ -10,7 +10,7 @@
 
 namespace Google\Site_Kit\Modules\Analytics_4\Benchmarking;
 
-use Google\Site_Kit_Dependencies\Normalizer as Normalizer_Polyfill;
+use Google\Site_Kit_Dependencies\Symfony\Polyfill\Intl\Normalizer\Normalizer as Normalizer_Polyfill;
 
 /**
  * Screens the names a key factor card may show: search keywords, sources,
@@ -969,7 +969,7 @@ final class Content_Screen {
 	 * Puts a text in a Unicode normalization form.
 	 *
 	 * Without the intl extension, it uses the polyfill's `Normalizer`, which
-	 * also defines the global `Normalizer` its forms are read from.
+	 * Site Kit's dependencies provide as the global `Normalizer` as well.
 	 *
 	 * @since 1.194.0
 	 *

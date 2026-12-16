@@ -25,8 +25,6 @@ import { useEffect, useRef, useState } from '@wordpress/element';
  * Internal dependencies
  */
 import { Select, useSelect } from 'googlesitekit-data';
-import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
-import { EXPRESS_SETUP_SCOPES } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/constants';
 import {
 	EXPRESS_SETUP_CTAS,
 	EXPRESS_SETUP_STEPS,
@@ -79,9 +77,8 @@ export default function useEditedCTA(
 
 	const hasRequiredScopes: boolean = useSelect(
 		( select: Select ) =>
-			EXPRESS_SETUP_SCOPES.every(
-				( scope ) => select( CORE_USER ).hasScope( scope ) === true
-			),
+			select( MODULES_READER_REVENUE_MANAGER ).hasExpressSetupScopes() ===
+			true,
 		[]
 	);
 

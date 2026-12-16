@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY } from '@/js/googlesitekit/constants';
 import {
 	CORE_USER,
@@ -59,7 +55,7 @@ import {
 import LatestPostPerformance from './LatestPostPerformance';
 
 describe( 'LatestPostPerformance', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	/**
 	 * Gets the title and the label and value of each row of each tile, in
@@ -164,7 +160,7 @@ describe( 'LatestPostPerformance', () => {
 			{
 				title: 'Engagement & outcomes',
 				rows: [
-					[ 'Session Duration', '1m 16s' ],
+					[ 'Session duration', '1m 16s' ],
 					[ 'Engaged sessions', '18' ],
 					[ 'Purchases affected by post', '4' ],
 				],
@@ -358,7 +354,7 @@ describe( 'LatestPostPerformance', () => {
 			{
 				title: 'Engagement & outcomes',
 				rows: [
-					[ 'Session Duration', '1m 16s' ],
+					[ 'Session duration', '1m 16s' ],
 					[ 'Engaged sessions', '18' ],
 					[ 'Purchases affected by post', '4' ],
 				],
@@ -409,7 +405,7 @@ describe( 'LatestPostPerformance', () => {
 
 		expect( queryByText( 'Purchases affected by post' ) ).toBeNull();
 		expect( getTiles( container )[ 2 ].rows ).toEqual( [
-			[ 'Session Duration', '1m 16s' ],
+			[ 'Session duration', '1m 16s' ],
 			[ 'Engaged sessions', '18' ],
 		] );
 	} );
@@ -460,7 +456,7 @@ describe( 'LatestPostPerformance', () => {
 		await waitForRegistry();
 
 		expect( getTiles( container )[ 2 ].rows ).toEqual( [
-			[ 'Session Duration', '1m 16s' ],
+			[ 'Session duration', '1m 16s' ],
 			[ 'Engaged sessions', '18' ],
 			[
 				'Purchases affected by post',
@@ -557,7 +553,7 @@ describe( 'LatestPostPerformance', () => {
 			[ 'Top keyword', 'healthy ice cream' ],
 		] );
 		expect( tiles[ 2 ].rows ).toEqual( [
-			[ 'Session Duration', '1m 16s' ],
+			[ 'Session duration', '1m 16s' ],
 			[ 'Engaged sessions', '18' ],
 			[ 'Purchases affected by post', '4' ],
 		] );
@@ -722,7 +718,7 @@ describe( 'LatestPostPerformance', () => {
 			[ 'Top keyword', 'healthy ice cream' ],
 		] );
 		expect( tiles[ 2 ].rows ).toEqual( [
-			[ 'Session Duration', '1m 16s' ],
+			[ 'Session duration', '1m 16s' ],
 			[ 'Engaged sessions', '18' ],
 			[ 'Purchases affected by post', '4' ],
 		] );
@@ -762,7 +758,7 @@ describe( 'LatestPostPerformance', () => {
 			[ 'Top keyword', 'healthy ice cream' ],
 		] );
 		expect( tiles[ 2 ].rows ).toEqual( [
-			[ 'Session Duration', '1m 16s' ],
+			[ 'Session duration', '1m 16s' ],
 			[ 'Engaged sessions', '18' ],
 			[ 'Purchases affected by post', '4' ],
 		] );

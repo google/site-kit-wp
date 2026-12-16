@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { createBreakdownValues } from '@/js/modules/analytics-4/components/traffic-overview/test-utils';
 import { TrafficBreakdownValue } from '@/js/modules/analytics-4/components/traffic-overview/utils';
 import * as tracking from '@/js/util/tracking';
@@ -75,7 +71,7 @@ const MANY_CHANNELS = createBreakdownValues( [
 ] );
 
 describe( 'TypicalTrafficBreakdown', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

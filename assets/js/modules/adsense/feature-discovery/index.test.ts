@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_FEATURE_DISCOVERY } from '@/js/googlesitekit/datastore/feature-discovery/constants';
 import { createFeatureDiscovery } from '@/js/googlesitekit/feature-discovery';
 import { MODULES_ADSENSE } from '@/js/modules/adsense/datastore/constants';
@@ -31,7 +27,7 @@ import { createTestRegistry } from '@tests/js/utils';
 import { registerFeatures } from './index';
 
 describe( 'AdSense feature discovery registration', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

@@ -21,15 +21,14 @@
  */
 import {
 	EXPRESS_SETUP_CTAS,
-	MANAGE_SCOPE,
-	READONLY_SCOPE,
+	EXPRESS_SETUP_SCOPES,
 } from '@/js/modules/reader-revenue-manager/datastore/constants';
 import {
 	CTA_TYPES,
 	CallToActionType,
 } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 
-export const EXPRESS_SETUP_SCOPES = [ READONLY_SCOPE, MANAGE_SCOPE ];
+export { EXPRESS_SETUP_SCOPES };
 
 export const EXPRESS_SETUP_STEP_UI_KEY = 'express-setup-step';
 
@@ -41,6 +40,12 @@ export const SUPPORT_URL =
 
 // Used by the publication setup step while its create form is shown.
 export const CREATE_PUBLICATION_EVENT_LABEL = 'create-publication';
+
+// The `start_setup` labels, for how the setup started: resuming a CTA from
+// its `ctaID`, with a publication already connected, or with none.
+export const RESUME_DRAFT_EVENT_LABEL = 'resume-draft';
+export const CONNECTED_PUBLICATION_EVENT_LABEL = 'connected-publication';
+export const NO_PUBLICATION_EVENT_LABEL = 'no-publication';
 
 // The CTA type each express setup creates.
 export const EXPRESS_SETUP_CTA_TO_CTA_TYPE: Partial<

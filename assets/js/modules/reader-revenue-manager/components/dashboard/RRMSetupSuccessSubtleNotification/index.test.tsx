@@ -25,6 +25,7 @@ import { mocked } from 'jest-mock';
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
@@ -81,7 +82,7 @@ const NotificationWithComponentProps = withNotificationComponentProps( id )(
 );
 
 describe( 'RRMSetupSuccessSubtleNotification', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	const invalidPublicationOnboardingStates = [ UNSPECIFIED ];
 

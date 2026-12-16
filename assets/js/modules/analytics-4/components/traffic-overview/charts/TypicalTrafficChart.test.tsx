@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import GoogleChart from '@/js/components/GoogleChart';
 import { VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY } from '@/js/googlesitekit/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
@@ -52,7 +48,7 @@ jest.mock( '@/js/components/GoogleChart', () =>
 const mockGoogleChart = jest.mocked( GoogleChart );
 
 describe( 'TypicalTrafficChart', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const dailyTraffic: BenchmarkingDailyTrafficRow[] = [
 		{

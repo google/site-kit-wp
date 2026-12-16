@@ -77,6 +77,24 @@ return array(
 					$contents
 				);
 			}
+			if ( preg_match( '#vendor/symfony/polyfill-[^/]+/(bootstrap(80)?\.php|Resources/stubs/.+\.php)$#', $file_path ) ) {
+				// Symfony polyfills declare global functions and classes, e.g. `str_contains()` and `Normalizer`,
+				// which must stay global. Prefixed code refers to them by their global names, so a polyfill
+				// declared in the prefixed namespace would leave them undefined on PHP versions or hosts that
+				// lack them. The bootstrap files declare the functions and the `Resources/stubs` files declare
+				// the classes, which are loaded through the class map.
+				$contents = preg_replace(
+					'/^namespace ' . preg_quote( $prefix, '/' ) . ';\R/m',
+					'',
+					$contents,
+					1
+				);
+				// Without the namespace, the stubs' relative references to the prefixed polyfill implementations,
+				// e.g. `extends Symfony\Polyfill\Intl\Normalizer\Normalizer`, must be fully qualified.
+				$contents = preg_replace( '/(?<![\\\\\w])Symfony\\\\Polyfill\\\\/', '\\\\' . str_replace( '\\', '\\\\', $prefix ) . '\\\\Symfony\\\\Polyfill\\\\', $contents );
+				// PHP-Scoper aliases each stub class to its global name, which it now already has.
+				$contents = preg_replace( '/^[ \t]*\\\\class_alias\(.*\);\R?/m', '', $contents );
+			}
 			if ( false !== strpos( $file_path, 'phpseclib' ) ) {
 				// phpseclib dynamically constructs FQCNs from partial strings that
 				// PHP-Scoper can't automatically prefix, e.g.:

@@ -24,8 +24,8 @@ import { Fragment, createElement } from '@wordpress/element';
 /**
  * Internal dependencies
  */
+import { Registry, Select } from 'googlesitekit-data';
 import { WHATS_NEW_TAB_PATH } from '@/js/components/feature-discovery/constants';
-import { Registry, Select } from '@/js/googlesitekit-data';
 import { CORE_FEATURE_DISCOVERY } from '@/js/googlesitekit/datastore/feature-discovery/constants';
 import type { Feature } from '@/js/googlesitekit/datastore/feature-discovery/types';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
@@ -58,7 +58,7 @@ describe( 'Analytics feature discovery', () => {
 		let registry: Registry;
 
 		beforeEach( () => {
-			registry = createTestRegistry() as Registry;
+			registry = createTestRegistry();
 
 			registerFeatures( createFeatureDiscovery( registry ) );
 		} );
@@ -84,7 +84,7 @@ describe( 'Analytics feature discovery', () => {
 		}
 
 		beforeEach( () => {
-			registry = createTestRegistry() as Registry;
+			registry = createTestRegistry();
 
 			provideSiteInfo( registry );
 
@@ -185,7 +185,7 @@ describe( 'Analytics feature discovery', () => {
 		}
 
 		beforeEach( () => {
-			registry = createTestRegistry() as Registry;
+			registry = createTestRegistry();
 
 			provideModules( registry, [
 				{
@@ -467,7 +467,7 @@ describe( 'Analytics feature discovery', () => {
 		let registry: Registry;
 
 		beforeEach( () => {
-			registry = createTestRegistry() as Registry;
+			registry = createTestRegistry();
 
 			provideSiteInfo( registry );
 

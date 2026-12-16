@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY } from '@/js/googlesitekit/constants';
 import {
 	CORE_USER,
@@ -44,7 +40,7 @@ import {
 import { useBenchmarkingData } from './useBenchmarkingData';
 
 describe( 'useBenchmarkingData', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const benchmarkingEndpoint = new RegExp(
 		'^/google-site-kit/v1/modules/analytics-4/data/benchmarking-data'

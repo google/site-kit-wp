@@ -122,6 +122,33 @@ class PluginTest extends TestCase {
 		$this->assertArrayHasKey( '/' . REST_Routes::REST_ROOT . '/core/user/data/user-input-settings', $routes, 'REST API should register the user-input-settings endpoint' );
 	}
 
+	public function test_register__registers_the_date_picker_usage_route_with_the_datePicker_flag() {
+		$this->enable_feature( 'datePicker' );
+		remove_all_filters( 'googlesitekit_rest_routes' );
+		remove_all_actions( 'init' );
+
+		$plugin = new Plugin( GOOGLESITEKIT_PLUGIN_MAIN_FILE );
+		$plugin->register();
+		do_action( 'init' );
+		$this->register_rest_routes();
+
+		$routes = rest_get_server()->get_routes();
+		$this->assertArrayHasKey( '/' . REST_Routes::REST_ROOT . '/core/site/data/date-picker-usage', $routes, 'The date picker usage route should be registered when the `datePicker` flag is enabled.' );
+	}
+
+	public function test_register__does_not_register_the_date_picker_usage_route_without_the_datePicker_flag() {
+		remove_all_filters( 'googlesitekit_rest_routes' );
+		remove_all_actions( 'init' );
+
+		$plugin = new Plugin( GOOGLESITEKIT_PLUGIN_MAIN_FILE );
+		$plugin->register();
+		do_action( 'init' );
+		$this->register_rest_routes();
+
+		$routes = rest_get_server()->get_routes();
+		$this->assertArrayNotHasKey( '/' . REST_Routes::REST_ROOT . '/core/site/data/date-picker-usage', $routes, 'The date picker usage route should not be registered when the `datePicker` flag is disabled.' );
+	}
+
 	public function test_register__registers_the_intent_routes() {
 		remove_all_filters( 'googlesitekit_rest_routes' );
 		remove_all_actions( 'init' );

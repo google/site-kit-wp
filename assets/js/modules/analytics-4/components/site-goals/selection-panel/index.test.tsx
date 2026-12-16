@@ -24,6 +24,7 @@ import fetchMock from 'fetch-mock';
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { setItem } from '@/js/googlesitekit/api/cache';
 import { snapshotAllStores } from '@/js/googlesitekit/data/create-snapshot-store';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
@@ -78,7 +79,7 @@ jest.mock( '@/js/googlesitekit/data/create-snapshot-store', () => ( {
 } ) );
 
 describe( 'SiteGoalsSelectionPanel', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 	const ecommerceGoalDriverCheckboxSelector =
 		'input[id^="site-goals-selection-"]:not([id^="site-goals-selection-visitor-engagement-"])[id$="-ecommerce"]';
 

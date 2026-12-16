@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import { VIEW_CONTEXT_MODULE_SETUP } from '@/js/googlesitekit/constants';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
 import { publications } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
@@ -46,7 +46,7 @@ describe( 'StepPublicationSetup', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		provideSiteInfo( registry );
 
@@ -328,6 +328,91 @@ describe( 'StepPublicationSetup', () => {
 				'create-publication'
 			);
 			expect( mockTrackEvent ).toHaveBeenCalledTimes( 2 );
+		} );
+
+		describe( 'when saving the settings fails after creating a publication', () => {
+			mockBrowserScrolling();
+
+			const createPublicationEndpoint = new RegExp(
+				'^/google-site-kit/v1/modules/reader-revenue-manager/data/create-publication'
+			);
+			const settingsEndpoint = new RegExp(
+				'^/google-site-kit/v1/modules/reader-revenue-manager/data/settings'
+			);
+			const publicationsEndpoint = new RegExp(
+				'^/google-site-kit/v1/modules/reader-revenue-manager/data/publications'
+			);
+
+			it( 'should track `step_error` once, on the connect form it switches to', async () => {
+				provideSiteInfo( registry, { siteLocale: 'en-US' } );
+
+				registry
+					.dispatch( MODULES_READER_REVENUE_MANAGER )
+					.receiveGetSettings( {
+						postTypes: [ 'post' ],
+						snippetMode: 'post_types',
+					} );
+
+				providePublications( registry, [] );
+
+				fetchMock.postOnce( createPublicationEndpoint, {
+					body: publications[ 0 ],
+					status: 200,
+				} );
+				fetchMock.postOnce( settingsEndpoint, {
+					body: {
+						code: 'internal_server_error',
+						message: 'Internal server error',
+						data: { status: 500 },
+					},
+					status: 500,
+				} );
+				fetchMock.getOnce( publicationsEndpoint, {
+					body: [ publications[ 0 ] ],
+					status: 200,
+				} );
+
+				const { getByRole, findByRole, getByText } = render(
+					<StepPublicationSetup onComplete={ () => {} } />,
+					{
+						registry,
+						viewContext: VIEW_CONTEXT_MODULE_SETUP,
+					}
+				);
+
+				fireEvent.click( getByRole( 'checkbox' ) );
+				fireEvent.click(
+					getByRole( 'button', { name: 'Create publication' } )
+				);
+
+				await findByRole( 'button', {
+					name: 'Connect existing publication',
+				} );
+
+				await waitFor( () => {
+					expect(
+						getByText( /Internal server error/ )
+					).toBeInTheDocument();
+				} );
+
+				await waitFor( () => {
+					expect( mockTrackEvent ).toHaveBeenCalledWith(
+						eventCategory,
+						'step_error',
+						'connect-publication'
+					);
+				} );
+
+				const stepErrorCalls = mockTrackEvent.mock.calls.filter(
+					( [ , action ] ) => action === 'step_error'
+				);
+
+				expect( stepErrorCalls ).toEqual( [
+					[ eventCategory, 'step_error', 'connect-publication' ],
+				] );
+
+				expect( console ).toHaveErrored();
+			} );
 		} );
 	} );
 } );

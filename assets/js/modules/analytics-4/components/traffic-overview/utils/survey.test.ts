@@ -17,11 +17,6 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
 import { Registry, Select } from 'googlesitekit-data';
@@ -65,7 +60,7 @@ describe( 'startTimerOnce', () => {
 	}
 
 	beforeEach( () => {
-		registry = createTestRegistry() as unknown as Registry;
+		registry = createTestRegistry();
 	} );
 
 	it( 'should load the expirable items, then start the timer when the user does not have it', async () => {
@@ -155,7 +150,7 @@ describe( 'selectZeroInteractionTrigger', () => {
 
 	const postsEndpoint = new RegExp( '^/wp/v2/posts' );
 
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	function visitCount( count: number ) {
 		return {

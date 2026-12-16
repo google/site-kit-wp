@@ -14,6 +14,7 @@ JavaScript (`docs/context/js/`):
 - `component-conventions.md` — React component structure and conventions.
 - `hooks.md` — custom hooks and usage patterns.
 - `jsdoc.md` — required JSDoc format and `@since` tagging.
+- `syntax-conventions.md` — syntax conventions, such as regular expressions that match a path.
 - `module-architecture.md` — module registration and structure.
 - `widgets.md` — the widget API and registration.
 - `utils.md` — shared utilities.
