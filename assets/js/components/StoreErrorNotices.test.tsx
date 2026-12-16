@@ -21,7 +21,10 @@
  */
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
-import { ERROR_REASON_INSUFFICIENT_PERMISSIONS } from '@/js/util/errors';
+import {
+	ERROR_REASON_INSUFFICIENT_PERMISSIONS,
+	getInvalidJSONResponseError,
+} from '@/js/util/errors';
 import { mockBrowserScrolling } from '@tests/js/mock-browser-utils';
 import {
 	createTestRegistry,
@@ -73,6 +76,35 @@ describe( 'StoreErrorNotices', () => {
 		).toBeInTheDocument();
 		expect( queryByText( 'Error:' ) ).not.toBeInTheDocument();
 		expect( queryByText( '(Please try again.)' ) ).not.toBeInTheDocument();
+	} );
+
+	it( 'should show "The server provided an invalid response" and no text from the response for an `invalid_json` error', async () => {
+		await registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.setErrorForSelector(
+				getInvalidJSONResponseError(
+					{ status: 510, statusText: 'Not Extended' },
+					'<title>Access denied by security policy</title><p><a href="https://example.com/modsec/?domain=example.com">deactivate</a></p>'
+				),
+				'getSettings',
+				[]
+			);
+
+		const { container, getByText } = render(
+			<StoreErrorNotices
+				moduleSlug={ MODULE_SLUG_ANALYTICS_4 }
+				storeName={ MODULES_ANALYTICS_4 }
+			/>,
+			{ registry }
+		);
+
+		expect(
+			getByText(
+				'Error: The server provided an invalid response (Please try again.)'
+			)
+		).toBeInTheDocument();
+		expect( container ).not.toHaveTextContent( 'Access denied' );
+		expect( container ).not.toHaveTextContent( 'example.com' );
 	} );
 
 	describe( 'scrollIntoView', () => {
