@@ -363,4 +363,47 @@ describe( 'EnableAutoUpdateBannerNotification', () => {
 			);
 		} );
 	} );
+
+	it( 'should show "The server provided an invalid response" and no text from the response when admin-ajax answers with an HTML page', async () => {
+		// This test uses a registry of its own, because an error left in the shared
+		// registry would replace the banner in the other tests.
+		const errorRegistry = createTestRegistry();
+
+		provideSiteInfo( errorRegistry, {
+			changePluginAutoUpdatesCapacity: true,
+			pluginBasename: 'google-site-kit/google-site-kit.php',
+		} );
+		errorRegistry.dispatch( CORE_USER ).receiveGetNonces( {
+			updates: '751b9198d2',
+		} );
+		provideUserCapabilities( errorRegistry, {
+			googlesitekit_update_plugins: true,
+		} );
+
+		global.ajaxurl = 'admin-ajax.php';
+
+		fetchMock.postOnce( /^\/admin-ajax.php/, {
+			body: '<html><head><title>Access denied by security policy</title></head><body><p><a href="https://example.com/modsec/?domain=example.com">deactivate</a></p></body></html>',
+			headers: { 'Content-Type': 'text/html' },
+			status: 510,
+		} );
+
+		const { container, findByText } = render(
+			<EnableAutoUpdateBannerNotificationComponent />,
+			{
+				registry: errorRegistry,
+			}
+		);
+
+		fireEvent.click( await findByText( 'Enable auto-updates' ) );
+
+		expect(
+			await findByText(
+				'Error: The server provided an invalid response (Please try again.)'
+			)
+		).toBeInTheDocument();
+		expect( container ).not.toHaveTextContent( '<html' );
+		expect( container ).not.toHaveTextContent( 'Access denied' );
+		expect( container ).not.toHaveTextContent( 'example.com' );
+	} );
 } );
