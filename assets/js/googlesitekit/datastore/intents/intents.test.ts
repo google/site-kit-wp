@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	createTestRegistry,
 	freezeFetch,
@@ -33,7 +29,7 @@ import {
 import { CORE_INTENTS } from './constants';
 
 describe( 'core/intents', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

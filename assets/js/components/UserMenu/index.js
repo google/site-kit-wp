@@ -228,7 +228,7 @@ export default function UserMenu() {
 						<MenuItem
 							id="manage-sites"
 							icon={ <ManageSitesIcon width="24" /> }
-							label={ __( 'Manage Sites', 'google-site-kit' ) }
+							label={ __( 'Manage sites', 'google-site-kit' ) }
 							itemClassName="googlesitekit-user-menu__item"
 							iconClassName="googlesitekit-user-menu__item-icon"
 							labelClassName="googlesitekit-user-menu__item-label"

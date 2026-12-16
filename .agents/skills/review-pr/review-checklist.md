@@ -26,6 +26,7 @@ the file + section when flagging a violation.
 - **Import order** — external → WordPress → internal, with comment separators (`component-conventions.md`).
 - **Component conventions** — PropTypes, named exports, license file header (`component-conventions.md`).
 - **JSDoc** — file header present; utilities/hooks documented with `@since`/`@param`/`@return` (`jsdoc.md`).
+- **Regular expressions** — a regular expression that matches a path uses `new RegExp()` with a string, apart from the exceptions the doc lists (`syntax-conventions.md`).
 - **State management** — correct `@wordpress/data` selectors/resolvers/actions; no direct store mutation (`state-management.md`).
 - **Module architecture** — files placed per module structure (`module-architecture.md`).
 - **Hooks** — global hooks in `assets/js/hooks/`; `use` prefix (`hooks.md`).

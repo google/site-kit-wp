@@ -17,18 +17,14 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { createTestRegistry } from '@tests/js/utils';
 import { MODULES_ANALYTICS_4 } from './constants';
 
 describe( 'modules/analytics-4 ui', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

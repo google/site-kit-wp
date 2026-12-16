@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { publications } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
 import { CTA_TYPES } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 import { providePublication } from '@/js/modules/reader-revenue-manager/utils/test-utils';
@@ -42,7 +38,7 @@ const PUBLICATION_ID = publications[ 0 ].publicationId;
 describe( 'CTAEditLink', () => {
 	mockLocation();
 
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

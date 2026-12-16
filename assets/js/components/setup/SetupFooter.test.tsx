@@ -20,7 +20,6 @@
  * Internal dependencies
  */
 import Modules from 'googlesitekit-modules';
-import { type Registry } from '@/js/googlesitekit-data';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import { mockLocation } from '@tests/js/mock-browser-utils';
 import {
@@ -48,7 +47,7 @@ describe( 'SetupFooter', () => {
 	}: {
 		onCompleteSetup?: OnCompleteSetupCallback;
 	} = {} ) {
-		const registry = createTestRegistry() as Registry;
+		const registry = createTestRegistry();
 
 		registry.registerStore(
 			storeName,

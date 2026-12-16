@@ -31,6 +31,8 @@ import {
 	NOTIFICATION_AREAS,
 	NOTIFICATION_GROUPS,
 } from '@/js/googlesitekit/notifications/constants';
+import { CORE_NOTIFICATIONS } from '@/js/googlesitekit/notifications/datastore/constants';
+import useViewContext from '@/js/hooks/useViewContext';
 
 const SetupCTAOverlays: FC = () => {
 	// A running tour draws its own overlay, so anything queued here would land
@@ -41,7 +43,36 @@ const SetupCTAOverlays: FC = () => {
 		[]
 	);
 
-	if ( isTourRunning ) {
+	// The setup modals, such as the Feature Discovery Hub callout, go first, so
+	// a setup CTA overlay never shows alongside one. The overlays also wait
+	// while that queue is still resolving: it reads as empty while it fills.
+	const viewContext = useViewContext();
+	const hasQueuedSetupModal = useSelect(
+		( select: Select ) => {
+			const args = [ viewContext, NOTIFICATION_GROUPS.SETUP_MODALS ];
+
+			if (
+				select( CORE_NOTIFICATIONS ).getQueuedNotifications( ...args )
+					?.length > 0
+			) {
+				return true;
+			}
+
+			if (
+				! select( CORE_NOTIFICATIONS ).hasFinishedResolution(
+					'getQueuedNotifications',
+					args
+				)
+			) {
+				return undefined;
+			}
+
+			return false;
+		},
+		[ viewContext ]
+	);
+
+	if ( isTourRunning || hasQueuedSetupModal !== false ) {
 		return null;
 	}
 

@@ -108,6 +108,7 @@ Read **only** what the issue touches. Map:
 | Feature flags | `feature-flags.md` |
 | `trackEvent` / `trackEventOnce` | `event-tracking.md` |
 | JSDoc on utilities/hooks | `jsdoc.md` |
+| A regular expression in any JavaScript or TypeScript file | `syntax-conventions.md` |
 | Storybook stories | `storybook.md` |
 | Jest tests | `tests.md` |
 

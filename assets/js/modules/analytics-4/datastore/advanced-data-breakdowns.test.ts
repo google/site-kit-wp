@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	createTestRegistry,
 	subscribeUntil,
@@ -31,7 +27,7 @@ import {
 import { MODULES_ANALYTICS_4, PROPERTY_CREATE } from './constants';
 
 describe( 'modules/analytics-4 advanced data breakdowns', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const propertyID = '123456789';
 	const otherPropertyID = '987654321';

@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
 import { RECENT_ACTIVITY_INTERACTION_TIMER } from '@/js/modules/analytics-4/components/traffic-overview/constants';
 import {
@@ -35,7 +31,7 @@ import { act, createTestRegistry, renderHook } from '@tests/js/test-utils';
 import { useTrackPostLinkClick } from './useTrackPostLinkClick';
 
 describe( 'useTrackPostLinkClick', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const mockTrackEvent = jest.spyOn( tracking, 'trackEvent' );
 	mockTrackEvent.mockImplementation( () => Promise.resolve() );

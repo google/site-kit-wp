@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import {
 	CORE_FEATURE_DISCOVERY,
 	FEATURE_CATEGORIES,
@@ -32,7 +32,8 @@ import {
 	PERMISSION_MANAGE_OPTIONS,
 } from '@/js/googlesitekit/datastore/user/constants';
 import { withConnected } from '@/js/googlesitekit/modules/datastore/__fixtures__';
-import { setFeatureCountCache } from '@/js/util/features-badge';
+import * as featuresBadge from '@/js/util/features-badge';
+import { mockBroadcastChannel } from '@tests/js/mock-browser-utils';
 import {
 	act,
 	cleanup,
@@ -45,15 +46,19 @@ import {
 } from '@tests/js/test-utils';
 import useFeatureCountCache from './useFeatureCountCache';
 
-jest.mock( '@/js/util/features-badge', () => ( {
-	setFeatureCountCache: jest.fn(),
-} ) );
+const setFeatureCountCache = jest.spyOn(
+	featuresBadge,
+	'setFeatureCountCache'
+);
 
 describe( 'useFeatureCountCache', () => {
 	let registry: Registry;
 
+	// `setFeatureCountCache()` broadcasts the update to other tabs.
+	mockBroadcastChannel();
+
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		provideUserInfo( registry );
 		provideUserCapabilities( registry );
@@ -87,6 +92,43 @@ describe( 'useFeatureCountCache', () => {
 		jest.clearAllMocks();
 	} );
 
+	it( 'should neither calculate nor write the count while the cached count is fresh', () => {
+		localStorage.setItem(
+			featuresBadge.FEATURE_COUNT_CACHE_KEY,
+			JSON.stringify( {
+				connectedModules: [ 'search-console' ],
+				count: 3,
+				pluginVersion: global.GOOGLESITEKIT_VERSION,
+				userID: 1,
+				calculatedAt: Date.now(),
+			} )
+		);
+
+		const isEnabled = jest.fn( () => false );
+
+		registry
+			.dispatch( CORE_FEATURE_DISCOVERY )
+			.registerFeature( 'spy-feature', {
+				title: 'Spy feature',
+				shortDescription: 'A test feature.',
+				effort: FEATURE_EFFORTS.LOW,
+				goalCategories: [ FEATURE_CATEGORIES.AUDIENCE ],
+				addedInVersion: '1.187.0',
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					isEnabled,
+				},
+			} );
+
+		renderHook( useFeatureCountCache, {
+			registry,
+			features: [ 'featureDiscoveryHub' ],
+		} );
+
+		expect( isEnabled ).not.toHaveBeenCalled();
+		expect( setFeatureCountCache ).not.toHaveBeenCalled();
+	} );
+
 	it( 'should cache the available count and connected module slugs', () => {
 		renderHook( useFeatureCountCache, {
 			registry,
@@ -98,6 +140,7 @@ describe( 'useFeatureCountCache', () => {
 			count: 1,
 			pluginVersion: global.GOOGLESITEKIT_VERSION,
 			userID: 1,
+			calculatedAt: expect.any( Number ),
 		} );
 	} );
 
@@ -171,7 +214,7 @@ describe( 'useFeatureCountCache', () => {
 	} );
 
 	it( 'should wait for module data to become available', async () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		provideUserInfo( registry );
 		provideUserCapabilities( registry );
@@ -201,11 +244,12 @@ describe( 'useFeatureCountCache', () => {
 			count: 0,
 			pluginVersion: global.GOOGLESITEKIT_VERSION,
 			userID: 1,
+			calculatedAt: expect.any( Number ),
 		} );
 	} );
 
 	it( 'should wait for feature newness data to become available', async () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		provideUserInfo( registry );
 		provideUserCapabilities( registry );
@@ -237,6 +281,7 @@ describe( 'useFeatureCountCache', () => {
 			count: 0,
 			pluginVersion: global.GOOGLESITEKIT_VERSION,
 			userID: 1,
+			calculatedAt: expect.any( Number ),
 		} );
 	} );
 

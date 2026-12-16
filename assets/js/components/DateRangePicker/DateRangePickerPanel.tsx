@@ -20,7 +20,14 @@
  * External dependencies
  */
 import FocusTrap from 'focus-trap-react';
-import { CSSProperties, FC, RefObject, useRef } from 'react';
+import {
+	CSSProperties,
+	FC,
+	RefObject,
+	useCallback,
+	useRef,
+	useState,
+} from 'react';
 import { useClickAway } from 'react-use';
 
 /**
@@ -35,10 +42,13 @@ import { ESCAPE } from '@wordpress/keycodes';
 import { Button } from '@/js/googlesitekit-components';
 import { useKeyCodesInside } from '@/js/hooks/useKeyCodesInside';
 import {
+	DATE_RANGE_PICKER_MONTH_OPTION_CLASS,
 	DATE_RANGE_PICKER_PANEL_ID,
 	DATE_RANGE_PICKER_PANEL_MIN_HEIGHT,
 	DATE_RANGE_PICKER_PANEL_WIDTH,
 } from './constants';
+import DateFields from './DateFields';
+import PresetRail from './PresetRail';
 
 interface DateRangePickerPanelProps {
 	anchorTop: number;
@@ -58,10 +68,39 @@ const DateRangePickerPanel: FC< DateRangePickerPanelProps > = ( {
 	onClose,
 } ) => {
 	const panelRef = useRef< HTMLDivElement >( null );
+	const [ focusTrapContainers, setFocusTrapContainers ] = useState<
+		HTMLElement[] | undefined // eslint-disable-line sitekit/acronym-case -- Native DOM type name.
+	>();
+
+	// The month select's menu is rendered at the end of the document, outside
+	// the panel, so it joins the focus trap as a second container. The menu is
+	// mounted after the panel, so it is looked up when focus moves in the panel,
+	// which happens before the menu can open.
+	const addMonthMenuToFocusTrap = useCallback( () => {
+		if ( focusTrapContainers ) {
+			return;
+		}
+
+		const monthMenu = document
+			.querySelector( `.${ DATE_RANGE_PICKER_MONTH_OPTION_CLASS }` )
+			// eslint-disable-next-line sitekit/acronym-case -- Native DOM type name.
+			?.closest< HTMLElement >( '.mdc-select__menu' );
+
+		if ( panelRef.current && monthMenu ) {
+			setFocusTrapContainers( [ panelRef.current, monthMenu ] );
+		}
+	}, [ focusTrapContainers ] );
 
 	useClickAway( panelRef, ( event ) => {
-		// Pressing the trigger toggles the panel, so leave that to its own handler.
-		if ( triggerWrapperRef.current?.contains( event.target as Node ) ) {
+		const target = event.target as Element;
+
+		// Pressing the trigger toggles the panel, so leave that to its own
+		// handler. Choosing a month happens in the month select's menu, which
+		// is outside the panel.
+		if (
+			triggerWrapperRef.current?.contains( target ) ||
+			target.closest?.( '.mdc-select__menu' )
+		) {
 			return;
 		}
 
@@ -72,6 +111,7 @@ const DateRangePickerPanel: FC< DateRangePickerPanelProps > = ( {
 
 	return (
 		<FocusTrap
+			containerElements={ focusTrapContainers }
 			focusTrapOptions={ {
 				allowOutsideClick: () => true,
 				fallbackFocus: () => panelRef.current || document.body,
@@ -80,6 +120,7 @@ const DateRangePickerPanel: FC< DateRangePickerPanelProps > = ( {
 			<div
 				ref={ panelRef }
 				id={ DATE_RANGE_PICKER_PANEL_ID }
+				onFocus={ addMonthMenuToFocusTrap }
 				className="googlesitekit-date-range-picker__panel"
 				role="dialog"
 				aria-modal="true"
@@ -94,8 +135,11 @@ const DateRangePickerPanel: FC< DateRangePickerPanelProps > = ( {
 					} as CSSProperties
 				}
 			>
-				<div className="googlesitekit-date-range-picker__rail" />
+				<div className="googlesitekit-date-range-picker__rail">
+					<PresetRail />
+				</div>
 				<div className="googlesitekit-date-range-picker__calendar-pane">
+					<DateFields />
 					<div className="googlesitekit-date-range-picker__calendar" />
 					<div className="googlesitekit-date-range-picker__footer">
 						{ /* @ts-expect-error - The `Button` component is not typed yet. */ }

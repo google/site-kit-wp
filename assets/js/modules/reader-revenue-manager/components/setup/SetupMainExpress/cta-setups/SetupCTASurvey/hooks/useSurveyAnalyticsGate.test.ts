@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import {
 	createTestRegistry,
@@ -38,7 +34,7 @@ const checkAccessEndpoint = new RegExp(
 );
 
 describe( 'useSurveyAnalyticsGate', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	function provideAnalyticsModule( active: boolean, connected: boolean ) {
 		provideModules( registry, [

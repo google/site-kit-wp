@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	VIEW_CONTEXT_ENTITY_DASHBOARD,
 	VIEW_CONTEXT_MAIN_DASHBOARD,
@@ -76,7 +72,7 @@ import {
 import TrafficOverviewWidget from './TrafficOverviewWidget';
 
 describe( 'TrafficOverviewWidget', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const widgetComponentProps = getWidgetComponentProps(
 		TRAFFIC_OVERVIEW_WIDGET_SLUG

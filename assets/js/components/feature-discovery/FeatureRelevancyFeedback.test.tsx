@@ -42,7 +42,7 @@ describe( 'FeatureRelevancyFeedback', () => {
 	let triggerSurvey: jest.SpyInstance;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		jest.spyOn(
 			registry.select( CORE_FEATURE_DISCOVERY ),
