@@ -29,6 +29,7 @@ import apiFetch, {
 import createDedupeMiddleware, {
 	logDuplicate,
 } from '@/js/googlesitekit/api/middleware/deduplication';
+import errorResponseMiddleware from '@/js/googlesitekit/api/middleware/error-response';
 import createPreloadingMiddleware from './googlesitekit/api/middleware/preloading.js';
 
 declare module '@wordpress/api-fetch' {
@@ -52,6 +53,19 @@ apiFetch.preloadingMiddleware = createPreloadingMiddleware(
 	preloadedData
 ) as APIFetchMiddleware; // @TODO Remove this when `createPreloadingMiddleware` is properly typed.
 
+// `use()` puts each middleware in front of the ones added before it, so the
+// middlewares added below run first and this one runs after all of them. It
+// sends every request on with `parse` set to `false` and reads the body itself,
+// so its place matters in three ways:
+// - It runs after the preloading middleware, which answers from preloaded data
+//   only when `parse` isn't `false`, so preloaded requests aren't sent again.
+// - It runs after the deduplication middleware, which gives one promise to
+//   identical requests sent at the same time. A body can only be read once, so
+//   each of those requests would otherwise try to read the same body.
+// - The fetch-all middleware of WordPress, which runs after this one, doesn't
+//   split a request with `per_page=-1` into pages when `parse` is `false`. No
+//   Site Kit request uses `per_page=-1`.
+apiFetch.use( errorResponseMiddleware );
 apiFetch.use( apiFetch.nonceMiddleware );
 apiFetch.use( apiFetch.mediaUploadMiddleware );
 apiFetch.use( apiFetch.rootURLMiddleware );
