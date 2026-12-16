@@ -63,6 +63,7 @@
   "include": [
     "assets",
     "scripts/design-doc",
+    "scripts/release-approvals",
     "storybook",
     "tests/e2e",
     "tests/js",
