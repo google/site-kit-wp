@@ -11,6 +11,8 @@
 namespace Google\Site_Kit\Tests\Core\Tracking;
 
 use Google\Site_Kit\Context;
+use Google\Site_Kit\Core\Admin\Screen;
+use Google\Site_Kit\Core\Admin\Screens;
 use Google\Site_Kit\Core\Tracking\Tracking;
 use Google\Site_Kit\Core\Tracking\Tracking_Consent;
 use Google\Site_Kit\Tests\TestCase;
@@ -19,13 +21,6 @@ use Google\Site_Kit\Tests\TestCase;
  * @group tracking
  */
 class TrackingTest extends TestCase {
-
-	public function tear_down() {
-		// Some tests set the current hook suffix, which must not carry over to other tests.
-		unset( $GLOBALS['hook_suffix'] );
-
-		parent::tear_down();
-	}
 
 	public function test_register() {
 		$tracking_consent_mock = $this->getTrackingConsentMock( array( 'register', 'get' ) );
@@ -42,18 +37,36 @@ class TrackingTest extends TestCase {
 		$this->assertEquals( Tracking::TRACKING_ID, $tracking_data['trackingID'], 'Inline tracking data should include correct trackingID.' );
 	}
 
-	public function test_inline_tracking_data__null_hook_suffix() {
-		$tracking = new Tracking( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) );
-		$this->force_set_property( $tracking, 'consent', $this->getTrackingConsentMock( array( 'register', 'get' ) ) );
+	/**
+	 * @dataProvider data_hook_suffix
+	 *
+	 * @param string|null $hook_suffix              Current hook suffix.
+	 * @param bool        $expected_site_kit_screen Expected `isSiteKitScreen` value.
+	 */
+	public function test_inline_tracking_data__is_site_kit_screen( $hook_suffix, $expected_site_kit_screen ) {
+		$context = new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE );
+		$screens = new Screens( $context );
+		$this->force_set_property(
+			$screens,
+			'screens',
+			array( 'toplevel_page_googlesitekit-dashboard' => new Screen( 'googlesitekit-dashboard', array( 'title' => 'Dashboard' ) ) )
+		);
+		$tracking = new Tracking( $context, null, $screens );
 		remove_all_filters( 'googlesitekit_inline_tracking_data' );
 		$tracking->register();
 
-		// WordPress does not set the global hook suffix on the front end.
-		$GLOBALS['hook_suffix'] = null;
+		$GLOBALS['hook_suffix'] = $hook_suffix;
 
 		$tracking_data = apply_filters( 'googlesitekit_inline_tracking_data', array() );
 
-		$this->assertFalse( $tracking_data['isSiteKitScreen'], 'isSiteKitScreen should be false when the hook suffix is null.' );
+		$this->assertSame( $expected_site_kit_screen, $tracking_data['isSiteKitScreen'], 'isSiteKitScreen should match the current screen.' );
+	}
+
+	public function data_hook_suffix() {
+		return array(
+			'front end (null)' => array( null, false ),
+			'Site Kit screen'  => array( 'toplevel_page_googlesitekit-dashboard', true ),
+		);
 	}
 
 	public function test_is_active() {
