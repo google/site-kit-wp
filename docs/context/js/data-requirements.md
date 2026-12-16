@@ -92,12 +92,8 @@ Callers always call the factory, also when it takes no arguments: `requireIsAuth
   boolean, where any truthy value means the condition holds, such as an error object or a message
   string (`requireAuthError()`, `requireSetupError()`). Do not use `!!` on a selector that returns
   a boolean.
-- **Take the expected value as an argument** when the selector returns a value instead of a
-  boolean. For example, `requireScope( scope )`, `requirePaymentOption( option )`,
-  `requirePublicationOnboardingState( state )`. Do not write one data requirement per value.
-- **Do not pass `undefined` as the expected value.** `requireX( undefined )` returns `true` when
-  the data is not known, which breaks the positive-assertion rule. To require that the data is
-  known, see [The Unknown State](#the-unknown-state).
+- **Write one flexible data requirement, not one per subject or value.** Take the subject and the
+  expected value as arguments. See [Arguments](#arguments).
 - **Check one condition.** A data requirement reads one selector, or the minimum set of selectors
   needed for one condition. If you want to check two conditions, write two data requirements and
   combine them where they are used.
@@ -109,6 +105,51 @@ Callers always call the factory, also when it takes no arguments: `requireIsAuth
   dispatches actions, saves settings or changes state in any other way. The combinators stop early,
   so a side effect in a check runs or does not run depending on the order and the results of other
   checks.
+
+### Arguments
+
+A data requirement takes as arguments everything that varies between callers, so that one data
+requirement covers every module, item or value that the selector supports. These are guidelines
+for the shape of the arguments. Choose the form that reads most clearly at the call site, as long
+as the data requirement still follows the
+[Rules for a Data Requirement](#rules-for-a-data-requirement).
+
+- **Take the subject as an argument.** When the selector takes a module slug, an item ID, a scope
+  or another key, the data requirement takes it too. Write `requireModuleConnected( slug )`, not
+  `requireAnalyticsConnected()`. Write `requireItemDismissed( item )`, not one data requirement
+  per item.
+- **Take the expected value as an argument** when the selector returns a value instead of a
+  boolean. For example, `requirePaymentOption( option )` and
+  `requirePublicationOnboardingState( state )`. Do not write one data requirement per value, such
+  as `requirePublicationOnboardingComplete()`.
+- **Name the data requirement after the property, not the value.** The name comes from the
+  selector: `getPublicationOnboardingState()` gives `requirePublicationOnboardingState( state )`.
+- **Start with one expected value.** The check compares the selector's result to that value with
+  `===`. To accept a few values, combine one check per value with `asyncRequireAny()`:
+
+  ```js
+  asyncRequireAny(
+  	requirePaymentOption( 'noPayment' ),
+  	requirePaymentOption( '' )
+  ),
+  ```
+
+  The resolver only fetches the data once. Each extra check waits for the cached resolution and
+  calls the selector again.
+- **Accept a set of values when that is a clean fit**, for example when callers usually pass a
+  named constant that lists the values. `requireContentPolicyState( states )` takes an array such
+  as `EXTREME_POLICY_VIOLATION_STATES` and checks the current state with `.includes()`. Give the
+  argument a plural name. The other rules still apply: the check returns `true` only when the
+  current value is known and in the set, and the set does not contain `undefined`.
+- **Do not add an expected value to a boolean selector.** A data requirement for a selector that
+  returns a boolean takes no expected value. Write `requireModuleConnected( slug )` and negate it
+  with `asyncRequire( false, … )`. Do not write `requireModuleConnected( slug, false )`.
+- **Prefer required arguments.** An optional last argument fits well when leaving it out means
+  "is set". For example, `requireQueryArg( name )` requires the query argument to be present with
+  a truthy value, and `requireQueryArg( name, value )` requires it to equal `value`.
+- **Do not pass `undefined` as the expected value.** `requireX( undefined )` returns `true` when
+  the data is not known, which breaks the positive-assertion rule. To require that the data is
+  known, see [The Unknown State](#the-unknown-state).
 
 ### The Unknown State
 
