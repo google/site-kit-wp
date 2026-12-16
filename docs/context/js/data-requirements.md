@@ -6,7 +6,7 @@ combining data requirements with the `asyncRequire*` combinators, instead of wri
 inline. This doc describes how to write a data requirement, where to put it, and how to combine
 data requirements.
 
-## Where `checkRequirements` takes data requirements
+## Where `checkRequirements` Takes Data Requirements
 
 These callers accept a `checkRequirements` callback that resolves to a boolean, so they accept a
 combination of data requirements:
@@ -36,10 +36,11 @@ different contract: it receives only `select`, runs synchronously, and returns
 - Each combinator passes all of its arguments, including `viewContext`, to every check.
 - Each combinator returns a check, so combinators nest.
 - `asyncRequireAll` only fails on the value `false`. A check that returns `undefined`, `null` or
-  any other value passes. This is why every data requirement must return a real boolean (see
-  [Rules for a data requirement](#rules-for-a-data-requirement)).
-- The notifications queue treats the final result as truthy or falsy, so a top-level `undefined`
-  fails there. The same `undefined` inside `asyncRequireAll` passes.
+  any other value passes. `asyncRequireAny` only passes on the value `true`. A check that returns
+  any other truthy value fails. This is why every data requirement must return a real boolean (see
+  [Rules for a Data Requirement](#rules-for-a-data-requirement)).
+- The notifications queue and feature tours treat the final result as truthy or falsy, so a
+  top-level `undefined` fails there. The same `undefined` inside `asyncRequireAll` passes.
 - Use `asyncRequire( false, check )` to negate a check. This is the only negation in the system.
 
 ## Writing a Data Requirement
@@ -73,7 +74,7 @@ export function requireCapability( capability: string ): DataRequirement {
 Callers always call the factory, also when it takes no arguments: `requireIsAuthenticated()`, not
 `requireIsAuthenticated`.
 
-### Rules for a data requirement
+### Rules for a Data Requirement
 
 - **Assert a positive condition.** The name says what must be true, and the check returns `true`
   only when that condition is known to be true. Do not write a negated version of a data
@@ -84,12 +85,19 @@ Callers always call the factory, also when it takes no arguments: `requireIsAuth
   `requireScope()`, `isWebDataStreamUnavailable()` gives `requireWebDataStreamUnavailable()`. Do
   not wrap `isConsentModeEnabled()` as `requireConsentModeDisabled()`; write
   `requireConsentModeEnabled()` and negate it.
-- **Return a real boolean.** Compare with `true === select( … ).isX()`, so that `undefined` (data
-  not known) returns `false`. For a value that is not a boolean, compare it to the expected value
-  with `===`, or use an explicit test such as `.length > 0` or `.includes()`.
+- **Return a real boolean.** For a selector that returns a boolean, compare with
+  `true === select( … ).isX()`, so that `undefined` (data not known) returns `false`. For a value
+  that is not a boolean, compare it to the expected value with `===`, or use an explicit test such
+  as `.length > 0` or `.includes()`. Use `!!` only for an "is set" check on a value that is not a
+  boolean, where any truthy value means the condition holds, such as an error object or a message
+  string (`requireAuthError()`, `requireSetupError()`). Do not use `!!` on a selector that returns
+  a boolean.
 - **Take the expected value as an argument** when the selector returns a value instead of a
   boolean. For example, `requireScope( scope )`, `requirePaymentOption( option )`,
   `requirePublicationOnboardingState( state )`. Do not write one data requirement per value.
+- **Do not pass `undefined` as the expected value.** `requireX( undefined )` returns `true` when
+  the data is not known, which breaks the positive-assertion rule. To require that the data is
+  known, see [The Unknown State](#the-unknown-state).
 - **Check one condition.** A data requirement reads one selector, or the minimum set of selectors
   needed for one condition. If you want to check two conditions, write two data requirements and
   combine them where they are used.
@@ -102,7 +110,7 @@ Callers always call the factory, also when it takes no arguments: `requireIsAuth
   so a side effect in a check runs or does not run depending on the order and the results of other
   checks.
 
-### The unknown state
+### The Unknown State
 
 A positive data requirement returns `false` when the data is not known. Its negation,
 `asyncRequire( false, requireX() )`, therefore returns `true` when the data is not known. Because
@@ -112,6 +120,10 @@ request failed or the input is not valid, for example a module slug that is not 
 When a negated check must not pass in that case, put a check before it in `asyncRequireAll` that
 fails in that case. For example, `requireCanActivateModule( slug )` fails for a module that is not
 registered. Do not add a negated data requirement to handle it.
+
+When a combination must require that a value is known, use a positive check. Pass each known value
+to a value-matching data requirement inside `asyncRequireAny()`, or add a positive data requirement
+for that condition. Do not negate a value-matching data requirement called with `undefined`.
 
 ### TypeScript
 
@@ -153,14 +165,14 @@ There are only two locations:
 
 | Location | For a data requirement that… |
 |----------|------------------------------|
-| `assets/js/googlesitekit/data-requirements/index.js` | Reads only core stores (`CORE_USER`, `CORE_SITE`, `CORE_MODULES`, `CORE_FEATURE_DISCOVERY`, `CORE_NOTIFICATIONS`, …), the URL or the view context. |
+| `assets/js/googlesitekit/data-requirements/index` | Reads only core stores (`CORE_USER`, `CORE_SITE`, `CORE_MODULES`, `CORE_FEATURE_DISCOVERY`, `CORE_NOTIFICATIONS`, …), the URL or the view context. |
 | `assets/js/modules/<module>/data-requirements/index` | Reads the store of that module (`MODULES_ANALYTICS_4`, `MODULES_ADSENSE`, …). |
 
 - Export every data requirement. Do not define one privately in a notifications file, a
   `register-defaults.js` file or a `util/` file, and do not add a third location.
 - Add tests to the `index.test` file next to the data requirement.
 
-### Deciding the location
+### Deciding the Location
 
 When the table does not give a clear answer, apply these rules in order and stop at the first one
 that matches:
@@ -218,19 +230,24 @@ checkRequirements: asyncRequireAll(
 
 ## Examples
 
-### Core notifications
+### Core Notifications
 
 **Location**: `assets/js/googlesitekit/notifications/register-defaults.js`
 
 The `authentication-error-gte` notification combines core data requirements inline, and uses
 `asyncRequire( false, requireScope( … ) )` to require that a scope is missing.
 
-### Module data requirements
+### Module Data Requirements
 
 **Location**: `assets/js/modules/reader-revenue-manager/data-requirements/index.js`
 
 `requirePaymentOption( option )` and `requirePublicationOnboardingState( state )` take the expected
-value as an argument. The notifications in
-`assets/js/modules/reader-revenue-manager/notifications/index.js` combine them with core data
-requirements, and negate `requirePublicationOnboardingState( undefined )` to require that the
-onboarding state is known.
+value as an argument.
+
+### Module Notifications
+
+**Location**: `assets/js/modules/analytics-4/notifications/index.js`
+
+The `enhanced-measurement-notification` notification combines core data requirements with
+`requireEnhancedMeasurementEnabled()` from `analytics-4` inline. It negates data requirements with
+`asyncRequire( false, … )` and has a comment that explains why the legacy item must not be dismissed.
