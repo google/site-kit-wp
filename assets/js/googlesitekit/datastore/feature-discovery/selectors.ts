@@ -281,41 +281,49 @@ export const selectors = {
 	),
 
 	/**
-	 * Gets the features that are available to show.
+	 * Determines whether a feature is available to show.
 	 *
 	 * A feature is available while it is not set up, its prerequisite modules
 	 * are connected, and its own `checkRequirements()` passes. A feature that
 	 * was just set up without leaving the hub stays available while its success
 	 * notice is shown, so that the notice keeps the feature's place in the list.
 	 *
-	 * @since 1.186.0
+	 * @since 1.194.0
 	 *
-	 * @return {Array.<Object>} Available features, in registration order.
+	 * @param {Object} state Data store's state.
+	 * @param {string} slug  Feature's slug.
+	 * @return {boolean} Whether the feature is available, which is `false` for a feature that is not registered or whose state has not loaded.
 	 */
-	getAvailableFeatures: createRegistrySelector(
-		( select: Select ) => (): Feature[] => {
-			const {
-				getFeatures,
-				isFeatureConnected,
-				isFeaturePrerequisiteMet,
-			} = select( CORE_FEATURE_DISCOVERY );
+	isFeatureAvailable: createRegistrySelector(
+		( select: Select ) =>
+			( state: FeatureDiscoveryState, slug: string ): boolean => {
+				const feature = select( CORE_FEATURE_DISCOVERY ).getFeature(
+					slug
+				);
 
-			const succeededFeatures: string[] =
-				select( CORE_UI ).getValue( SUCCEEDED_FEATURES_UI_KEY ) || [];
+				if ( ! feature ) {
+					return false;
+				}
 
-			return getFeatures().filter( ( feature: Feature ) => {
-				const isConnected = isFeatureConnected( feature.slug );
+				const { isFeatureConnected, isFeaturePrerequisiteMet } = select(
+					CORE_FEATURE_DISCOVERY
+				);
+
+				const isConnected = isFeatureConnected( slug );
 
 				// A set-up feature is kept only while its success notice shows.
+				const succeededFeatures: string[] =
+					select( CORE_UI ).getValue( SUCCEEDED_FEATURES_UI_KEY ) ||
+					[];
+
 				const isShowingSuccess =
-					isConnected === true &&
-					succeededFeatures.includes( feature.slug );
+					isConnected === true && succeededFeatures.includes( slug );
 
 				if ( isConnected !== false && ! isShowingSuccess ) {
 					return false;
 				}
 
-				if ( isFeaturePrerequisiteMet( feature.slug ) !== true ) {
+				if ( isFeaturePrerequisiteMet( slug ) !== true ) {
 					return false;
 				}
 
@@ -329,7 +337,26 @@ export const selectors = {
 				}
 
 				return true;
-			} );
+			}
+	),
+
+	/**
+	 * Gets the features that are available to show.
+	 *
+	 * @since 1.186.0
+	 * @since 1.194.0 Uses `isFeatureAvailable()` for each feature.
+	 *
+	 * @return {Array.<Object>} Available features, in registration order.
+	 */
+	getAvailableFeatures: createRegistrySelector(
+		( select: Select ) => (): Feature[] => {
+			const { getFeatures, isFeatureAvailable } = select(
+				CORE_FEATURE_DISCOVERY
+			);
+
+			return getFeatures().filter( ( feature: Feature ) =>
+				isFeatureAvailable( feature.slug )
+			);
 		}
 	),
 

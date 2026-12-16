@@ -25,7 +25,6 @@ import Dialog, {
 	DialogTitle,
 } from '@material/react-dialog';
 import { Option } from '@material/react-select';
-import Tab from '@material/react-tab';
 import TabBar from '@material/react-tab-bar';
 
 /**
@@ -43,6 +42,7 @@ import Radio from './Radio';
 import Select from './Select';
 import SpinnerButton, { SPINNER_POSITION } from './SpinnerButton';
 import Switch from './Switch';
+import Tab from './Tab';
 import TextField, { HelperText } from './TextField';
 import Tooltip from './Tooltip';
 

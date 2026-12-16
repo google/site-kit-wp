@@ -37,7 +37,6 @@ import { __, sprintf } from '@wordpress/i18n';
  */
 import { Select, useDispatch, useSelect } from 'googlesitekit-data';
 import DocumentationLink from '@/js/components/DocumentationLink';
-import StoreErrorNotices from '@/js/components/StoreErrorNotices';
 import { SIZE_MEDIUM } from '@/js/components/Typography/constants';
 import P from '@/js/components/Typography/P';
 import {
@@ -46,8 +45,8 @@ import {
 	PublicationSelect,
 } from '@/js/modules/reader-revenue-manager/components/common';
 import ExpressSetupStepActions from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupStepActions';
+import ExpressSetupStepErrorNotices from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupStepErrorNotices';
 import useExpressSetupTrackEvent from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks/useExpressSetupTrackEvent';
-import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
 import {
 	EXPRESS_SETUP_STEPS,
 	MODULES_READER_REVENUE_MANAGER,
@@ -210,12 +209,7 @@ const ConnectPublication: FC< ConnectPublicationProps > = ( {
 					{ __( 'Connect your publication', 'google-site-kit' ) }
 				</ExpressSetupStepHeadline>
 
-				<StoreErrorNotices
-					moduleSlug={ MODULE_SLUG_READER_REVENUE_MANAGER }
-					storeName={ MODULES_READER_REVENUE_MANAGER }
-					scrollIntoView
-					hasButton
-				/>
+				<ExpressSetupStepErrorNotices scrollIntoView hasButton />
 
 				<P
 					className="googlesitekit-rrm-express-setup-step__description"

@@ -61,9 +61,9 @@ class Accounts extends Server_Events_Provider {
 	 * @param Event_Collector $collector Collector of the request's server-side events.
 	 */
 	public function register_hooks( Event_Collector $collector ) {
-		add_action(
+		$this->add_action_safely(
 			'user_register',
-			fn ( $user_id ) => $this->run_safely( fn () => $this->add_event( $collector, $user_id ) )
+			fn ( $user_id ) => $this->add_event( $collector, $user_id )
 		);
 	}
 
@@ -76,14 +76,7 @@ class Accounts extends Server_Events_Provider {
 	 * @param int             $user_id   User ID of the new account.
 	 */
 	private function add_event( Event_Collector $collector, $user_id ) {
-		$params = array_merge(
-			array(
-				'method'                       => 'wordpress',
-				'googlesitekit_event_provider' => self::SLUG,
-			),
-			$this->get_referer_params()
-		);
-
-		$collector->add( new Event( 'sign_up', $params, "sign_up:user:{$user_id}" ) );
+		// phpcs:ignore WordPress.WP.CapitalPDangit.MisspelledInText -- The value of the `method` param, not the product name.
+		$collector->add( new Event( 'sign_up', $this->get_event_params( 'wordpress' ), "sign_up:user:{$user_id}" ) );
 	}
 }

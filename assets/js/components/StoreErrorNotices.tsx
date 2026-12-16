@@ -41,6 +41,7 @@ export interface StoreErrorNoticesProps {
 	moduleSlug?: string;
 	scrollIntoView?: boolean;
 	storeName: string;
+	onRetry?: () => void;
 }
 
 const StoreErrorNotices: FC< StoreErrorNoticesProps > = ( {
@@ -48,6 +49,7 @@ const StoreErrorNotices: FC< StoreErrorNoticesProps > = ( {
 	moduleSlug,
 	scrollIntoView = false,
 	storeName,
+	onRetry,
 } ) => {
 	const errors = useSelect(
 		( select: Select ): { message?: string }[] =>
@@ -103,6 +105,7 @@ const StoreErrorNotices: FC< StoreErrorNoticesProps > = ( {
 							noPrefix={ isInsufficientPermissions }
 							skipRetryMessage={ isInsufficientPermissions }
 							scrollIntoView={ scrollIntoView && key === 0 }
+							onRetry={ onRetry }
 						/>
 					);
 				} ) }

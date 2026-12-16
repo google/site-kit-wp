@@ -21,15 +21,14 @@
  */
 import {
 	EXPRESS_SETUP_CTAS,
-	MANAGE_SCOPE,
-	READONLY_SCOPE,
+	EXPRESS_SETUP_SCOPES,
 } from '@/js/modules/reader-revenue-manager/datastore/constants';
 import {
 	CTA_TYPES,
 	CallToActionType,
 } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 
-export const EXPRESS_SETUP_SCOPES = [ READONLY_SCOPE, MANAGE_SCOPE ];
+export { EXPRESS_SETUP_SCOPES };
 
 export const EXPRESS_SETUP_STEP_UI_KEY = 'express-setup-step';
 
