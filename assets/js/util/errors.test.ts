@@ -544,6 +544,18 @@ Please contact the support team  and inform them of the time the error occurred,
 			).toBe( 'ModSecurity' );
 		} );
 
+		it( 'should leave the style rules out of the text of a page that has no title or heading', () => {
+			expect(
+				getInvalidJSONResponseError(
+					{ status: 403, statusText: 'Forbidden' },
+					'<html><body><p>Blocked by the firewall.</p><style>p { color: red; }</style></body></html>'
+				).data
+			).toEqual( {
+				responseStatus: 403,
+				responseDetail: 'Blocked by the firewall.',
+			} );
+		} );
+
 		it( 'should leave `responseDetail` unset when the body and the status text are empty', () => {
 			expect(
 				getInvalidJSONResponseError(

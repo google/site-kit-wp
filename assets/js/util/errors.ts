@@ -264,8 +264,11 @@ export function getInvalidJSONResponseError(
 	// `DOMParser` doesn't run the scripts of the page or load its images.
 	const page = new DOMParser().parseFromString( body, 'text/html' );
 
-	// The code of a script isn't text that a reader of the page sees.
-	page.querySelectorAll( 'script' ).forEach( ( script ) => script.remove() );
+	// The code of a script or a style sheet isn't text that a reader of the
+	// page sees.
+	page.querySelectorAll( 'script, style' ).forEach( ( element ) =>
+		element.remove()
+	);
 
 	// Only this text is cut to 200 characters. The deactivation URL is added
 	// after it in full, because a cut URL can't be opened.
