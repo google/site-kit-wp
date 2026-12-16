@@ -47,6 +47,7 @@ import SelectedQuestionsPane from '@/js/modules/reader-revenue-manager/component
 import { SelectedSurveyQuestion } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/SelectedQuestionsPane/types';
 import { getQuestionText } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/utils';
 import ExpressSetupStepActions from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupStepActions';
+import useExpressSetupTrackEvent from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks/useExpressSetupTrackEvent';
 import {
 	SetupStep,
 	SetupStepProps,
@@ -77,6 +78,7 @@ const StepSurveyQuestions: FC< SetupStepProps > = ( {
 	const [ isSubmitting, setIsSubmitting ] = useState( false );
 
 	const saveSurveyQuestions = useSaveSurveyQuestions();
+	const trackEvent = useExpressSetupTrackEvent();
 
 	const catalog = useSelect(
 		( select: Select ): CatalogQuestion[] | undefined =>
@@ -137,11 +139,19 @@ const StepSurveyQuestions: FC< SetupStepProps > = ( {
 
 	function addQuestion( entry: IdentifiedSurveyQuestion ) {
 		setSelectedQuestions( [ ...selectedQuestions, entry ] );
+		trackEvent(
+			'click_add_question',
+			EXPRESS_SETUP_STEPS.SURVEY_QUESTIONS
+		);
 	}
 
 	function removeQuestion( id: string ) {
 		setSelectedQuestions(
 			selectedQuestions.filter( ( entry ) => entry.id !== id )
+		);
+		trackEvent(
+			'click_remove_question',
+			EXPRESS_SETUP_STEPS.SURVEY_QUESTIONS
 		);
 	}
 
