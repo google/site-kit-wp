@@ -145,7 +145,6 @@ final class Source_Classifier {
 	 */
 	const INTERNAL_HOST_PARTS = array(
 		'corp.google.com',
-		'.internal',
 		'art-analytics.appspot.com',
 		'tagassistant.google.com',
 		'sandbox',
@@ -197,6 +196,15 @@ final class Source_Classifier {
 	 * @since n.e.x.t
 	 */
 	const STAGING_LABELS = array( 'dev', 'stage', 'staging', 'test', 'preview' );
+
+	/**
+	 * The suffix of the internal hosts, which hides a source that ends with
+	 * it, such as `wiki.example.internal`, but not one that only has a label
+	 * starting with `internal`, such as `blog.internalcomms.io`.
+	 *
+	 * @since n.e.x.t
+	 */
+	const INTERNAL_HOST_SUFFIX = '.internal';
 
 	/**
 	 * The loopback addresses, which hide a source that is one of them.
@@ -460,6 +468,10 @@ final class Source_Classifier {
 					return true;
 				}
 			}
+		}
+
+		if ( substr( $name, -strlen( self::INTERNAL_HOST_SUFFIX ) ) === self::INTERNAL_HOST_SUFFIX ) {
+			return true;
 		}
 
 		foreach ( self::HOSTING_DOMAINS as $domain ) {

@@ -1354,7 +1354,7 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 			).toHaveTextContent( '0' );
 			expect(
 				getAllByText(
-					'No data to display: your site hasn’t received any visitors yet'
+					'No data to display: your site hasn’t received any visits yet'
 				)
 			).toHaveLength( 3 );
 			expect(

@@ -1066,7 +1066,7 @@ class Response_BuilderTest extends TestCase {
 	}
 
 	public function test_build__has_last_years_visits_when_the_first_day_of_last_years_compare_period_has_no_visit() {
-		$this->enable_feature( 'trafficInsights' );
+		$this->enable_feature( 'typicalTraffic' );
 
 		// `2025-07-23`, the 8th day, is the first day of last year's compare
 		// period. The site had visits the week before it.

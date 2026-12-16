@@ -38,10 +38,10 @@ describe( 'PublishedPostDots', () => {
 					{ date: '2025-01-14', title: 'Eat ice cream every day' },
 				],
 				postCount: 1,
+				startDate: '2025-01-14',
 				x: 140,
 				y: 145,
 			},
-			startDate: '2025-01-14',
 			endDate: '2025-01-14',
 		},
 		{
@@ -53,10 +53,10 @@ describe( 'PublishedPostDots', () => {
 					},
 				],
 				postCount: 4,
+				startDate: '2025-01-15',
 				x: 150,
 				y: 186,
 			},
-			startDate: '2025-01-15',
 			endDate: '2025-01-16',
 		},
 	];
@@ -163,6 +163,42 @@ describe( 'PublishedPostDots', () => {
 		expect( handle.current?.getNext( first ) ).toBeUndefined();
 	} );
 
+	it( 'should keep each button, its focus, and the open tooltip over it when the chart is drawn again and moves the dots', () => {
+		const { getAllByRole, dots: handle } = renderDots();
+
+		act( () => handle.current?.show( dots ) );
+
+		const [ first, second ] = getAllByRole(
+			'button'
+		) as HTMLButtonElement[];
+
+		act( () => second.focus() );
+		act( () => handle.current?.setOpenGroup( dots[ 1 ].group ) );
+
+		// The chart is drawn again at a new size, which moves every dot.
+		act( () =>
+			handle.current?.show(
+				dots.map( ( dot ) => ( {
+					...dot,
+					group: {
+						...dot.group,
+						x: dot.group.x * 2,
+						y: dot.group.y + 10,
+					},
+				} ) )
+			)
+		);
+
+		const buttons = getAllByRole( 'button' );
+
+		expect( buttons[ 0 ] ).toBe( first );
+		expect( buttons[ 1 ] ).toBe( second );
+		expect( second ).toHaveFocus();
+		expect( second ).toHaveStyle( { left: '300px', top: '196px' } );
+		expect( second ).toHaveAttribute( 'aria-expanded', 'true' );
+		expect( first ).not.toHaveAttribute( 'aria-expanded' );
+	} );
+
 	it( 'should tell that each button opens a dialog', () => {
 		const { getAllByRole, dots: handle } = renderDots();
 
@@ -190,8 +226,8 @@ describe( 'PublishedPostDots', () => {
 
 		const [ first, second ] = getAllByRole( 'button' );
 
-		// The pointer opens the tooltip with a group of its own, at the
-		// position of the second dot.
+		// The pointer opens the tooltip with a group of its own, for the
+		// second dot's group.
 		act( () => handle.current?.setOpenGroup( { ...dots[ 1 ].group } ) );
 
 		expect( first ).not.toHaveAttribute( 'aria-expanded' );

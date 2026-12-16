@@ -63,6 +63,8 @@ export interface PublishedPostTooltipGroup {
 	posts: PublishedPost[];
 	/** The number of posts of the group, which can be more than `posts` lists. */
 	postCount: number;
+	/** The first day the group's posts were published on, as `YYYY-MM-DD`, which tells the group apart from the others. */
+	startDate: string;
 	/** How far the middle of the group's dot is from the left edge of the chart, in pixels. */
 	x: number;
 	/** How far the middle of the group's dot is from the top edge of the chart, in pixels. */

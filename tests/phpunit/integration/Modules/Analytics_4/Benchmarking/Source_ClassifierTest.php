@@ -65,6 +65,8 @@ class Source_ClassifierTest extends TestCase {
 			'`ngrok.com`'                     => array( 'ngrok.com', $site, 'ngrok.com' ),
 			'a host starting with `dev`'      => array( 'devblogs.microsoft.com', $site, 'devblogs.microsoft.com' ),
 			'Microsoft Teams\' CDN host'      => array( 'statics.teams.cdn.office.net', $site, 'Microsoft Teams' ),
+			// Only a host ending in `.internal` is internal.
+			'a label like `internalcomms`'    => array( 'blog.internalcomms.io', $site, 'blog.internalcomms.io' ),
 		);
 	}
 
@@ -120,7 +122,7 @@ class Source_ClassifierTest extends TestCase {
 			'a localtunnel host'           => array( 'example.localtunnel.me' ),
 			'a local host with a port'     => array( 'brander.docker.localhost:8000' ),
 			'a loopback address'           => array( '127.0.0.1' ),
-			'an internal domain in a host' => array( 'wiki.internal.example.com' ),
+			'an internal host'             => array( 'wiki.example.internal' ),
 			'a Site Kit test site'         => array( 'site-kit-dev-example.com' ),
 			'a release test site'          => array( 'reltest-example.com' ),
 			'a CDN'                        => array( 'd1.cloudfront.net' ),

@@ -46,6 +46,7 @@ describe( 'PublishedPostTooltip', () => {
 			},
 		],
 		postCount: 1,
+		startDate: '2025-01-15',
 		x: 120,
 		y: 80,
 	};
@@ -298,6 +299,7 @@ describe( 'PublishedPostTooltip', () => {
 					{ date: '2025-01-16', title: 'Eat ice cream every day' },
 				],
 				postCount: 1,
+				startDate: '2025-01-16',
 				x: 160,
 				y: 60,
 			} )
@@ -476,6 +478,7 @@ describe( 'PublishedPostTooltip', () => {
 						},
 					],
 					postCount: 1,
+					startDate: '2025-01-16',
 					x: 160,
 					y: 60,
 				} )
@@ -521,6 +524,7 @@ describe( 'PublishedPostTooltip', () => {
 						},
 					],
 					postCount: 1,
+					startDate: '2025-01-16',
 					x: 160,
 					y: 60,
 				} )

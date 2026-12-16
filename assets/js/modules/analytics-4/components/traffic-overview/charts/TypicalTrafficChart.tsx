@@ -243,6 +243,7 @@ const TypicalTrafficChart: FC< TypicalTrafficChartProps > = ( {
 		postTooltipRef.current?.show( {
 			posts: day.publishedPosts.posts,
 			postCount: day.publishedPosts.postCount,
+			startDate: day.publishedPosts.startDate,
 			x: chartLayout.getXLocation( day.date ),
 			// The line plots against the second value axis.
 			y: chartLayout.getYLocation( day.visits, 1 ),
@@ -264,11 +265,11 @@ const TypicalTrafficChart: FC< TypicalTrafficChartProps > = ( {
 							group: {
 								posts: group.posts,
 								postCount: group.postCount,
+								startDate: group.startDate,
 								x: chartLayout.getXLocation( date ),
 								// The line plots against the second value axis.
 								y: chartLayout.getYLocation( visits, 1 ),
 							},
-							startDate: group.startDate,
 							endDate: group.endDate,
 					  }
 					: []

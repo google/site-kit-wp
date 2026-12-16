@@ -37,10 +37,8 @@ import { formatDate, numFmt } from '@/js/util';
 import type { PublishedPostTooltipGroup } from './PublishedPostTooltip';
 
 export interface PublishedPostDot {
-	/** The group of posts the dot marks, as its tooltip shows them, with the position of the dot. */
+	/** The group of posts the dot marks, as its tooltip shows them, with the first day they were published on and the position of the dot. */
 	group: PublishedPostTooltipGroup;
-	/** The first day the group's posts were published on, as `YYYY-MM-DD`. */
-	startDate: string;
 	/** The last day the group's posts were published on, as `YYYY-MM-DD`. */
 	endDate: string;
 }
@@ -77,8 +75,7 @@ export interface PublishedPostDotsProps {
  */
 function getDotName( dot: PublishedPostDot ): string {
 	const {
-		group: { postCount },
-		startDate,
+		group: { postCount, startDate },
 		endDate,
 	} = dot;
 
@@ -113,7 +110,9 @@ function getDotName( dot: PublishedPostDot ): string {
 // The buttons let the keyboard open the tooltip of a dot, which the pointer
 // opens by moving onto the dot. They keep the positions of the dots in their
 // own state, as the post counts do: a render of the chart would make Google
-// Charts draw it again, and so place them again.
+// Charts draw it again, and so place them again. They are keyed by their
+// group's first day rather than by their position, so a button keeps its
+// focus when the chart is drawn again at a new size and moves its dot.
 const PublishedPostDots = forwardRef<
 	PublishedPostDotsHandle,
 	PublishedPostDotsProps
@@ -149,16 +148,15 @@ const PublishedPostDots = forwardRef<
 			{ dots.map( ( dot, index ) => {
 				const { group } = dot;
 				const size = 2 * getPublishedPostsDotRadius( group.postCount );
-				// The tooltip is open over the dot at its group's position,
-				// whether the keyboard or the pointer opened it.
-				const isOpen =
-					openGroup?.x === group.x && openGroup?.y === group.y;
+				// The tooltip is open over the dot of its group, whether the
+				// keyboard or the pointer opened it.
+				const isOpen = openGroup?.startDate === group.startDate;
 
 				return (
 					// The pointer passes through the button to the dot, so only
 					// the keyboard uses it, and its focus ring shows on the dot.
 					<button
-						key={ `${ group.x },${ group.y }` }
+						key={ group.startDate }
 						ref={ ( button ) => {
 							buttonsRef.current[ index ] = button;
 						} }
