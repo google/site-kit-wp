@@ -225,14 +225,15 @@ abstract class Server_Events_Provider {
 	 * @param string   $hook_name     Name of the action.
 	 * @param callable $callback      Callback that takes the action's arguments.
 	 * @param int      $accepted_args Optional. Number of arguments the callback takes. Default 1.
+	 * @param int      $priority      Optional. Priority of the callback. Default 10.
 	 */
-	protected function add_action_safely( $hook_name, callable $callback, $accepted_args = 1 ) {
+	protected function add_action_safely( $hook_name, callable $callback, $accepted_args = 1, $priority = 10 ) {
 		add_action(
 			$hook_name,
 			// A plugin can fire the action with fewer arguments than the callback takes, and PHP then throws an
 			// `ArgumentCountError`. The arguments reach the callback inside `run_safely()`, so that error is caught.
 			fn ( ...$args ) => $this->run_safely( fn () => $callback( ...$args ) ),
-			10,
+			$priority,
 			$accepted_args
 		);
 	}
