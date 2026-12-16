@@ -79,7 +79,6 @@ function DeviceSizeTabBar( {
 						key={ `google-sitekit-device-size-tab-key-${ index }` }
 						aria-label={ label }
 						disabled={ disabled }
-						focusOnActivate={ false }
 					>
 						{ icon }
 					</Tab>

@@ -225,7 +225,6 @@ const FeatureDiscoveryApp: FC = () => {
 											<Tab
 												aria-controls={ panelID }
 												className="googlesitekit-feature-discovery__tab"
-												focusOnActivate={ false }
 												id={ tabID }
 												key={ path }
 												// @ts-expect-error Tab does not type the props forwarded to Link.
