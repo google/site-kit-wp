@@ -16,8 +16,9 @@ The conventions below apply throughout a design doc, whichever section you are w
 a specific feature requires lives in that feature's introduction and the sources it names, not
 in this skill. [reference.md](reference.md), next to this file, holds material needed only for
 some tasks: setting up the workspace, fetching the template, examples and feature documents,
-self-check commands, and Google Docs export. Read it when the workspace, template or examples
-are missing, when finishing a pass, or when preparing the doc for review.
+self-check commands, Google Docs export, and editing the doc in Google Docs. Read it when the
+workspace, template or examples are missing, when finishing a pass, when preparing the doc for
+review, or when changing it during review.
 
 ## Workspace
 
@@ -393,4 +394,7 @@ fixed shape, but when a doc runs long, these can help:
     (grep for stale references) so the doc never contradicts itself.
   - Reviewer feedback arrives as inline `[COMMENT: …]` markers: apply the change and delete
     the marker.
+- **Once the doc is in review, change only what the feedback needs.** Each change is more for
+  reviewers to check, so leave unrelated wording alone, and rewrite only the words a decision
+  changes. Then [make the same change in Google Docs](reference.md#editing-the-doc-in-google-docs).
 
