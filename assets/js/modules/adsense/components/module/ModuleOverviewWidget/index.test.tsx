@@ -20,12 +20,14 @@
  * Internal dependencies
  */
 import { Registry } from 'googlesitekit-data';
+import GoogleChart from '@/js/components/GoogleChart';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { getWidgetComponentProps } from '@/js/googlesitekit/widgets/util';
 import { MODULE_SLUG_ADSENSE } from '@/js/modules/adsense/constants';
 import { MODULES_ADSENSE } from '@/js/modules/adsense/datastore/constants';
 import {
 	createTestRegistry,
+	fireEvent,
 	muteFetch,
 	provideModules,
 	provideSiteInfo,
@@ -40,6 +42,14 @@ import {
 	getPreviousRangeChartArgs,
 } from './reportOptions';
 import ModuleOverviewWidget from '.';
+
+jest.mock( '@/js/components/GoogleChart', () =>
+	jest
+		.requireActual( '@tests/js/mock-google-chart-utils' )
+		.mockGoogleChartModule()
+);
+
+const mockGoogleChart = jest.mocked( GoogleChart );
 
 const METRIC_HEADERS = [
 	{
@@ -192,6 +202,10 @@ describe( 'ModuleOverviewWidget', () => {
 		);
 	} );
 
+	afterEach( () => {
+		mockGoogleChart.mockClear();
+	} );
+
 	// This test guards the move of the report args into `reportOptions.ts`.
 	// The dashboard widget must keep requesting the same four reports it did
 	// when the args were inlined, so the dashboard and PDF report stay in sync.
@@ -251,5 +265,83 @@ describe( 'ModuleOverviewWidget', () => {
 		expect(
 			queryByText( /Data error in AdSense/i )
 		).not.toBeInTheDocument();
+	} );
+	describe( 'with no data in either date range', () => {
+		beforeEach( () => {
+			const dates = registry
+				.select( CORE_USER )
+				.getDateRangeDates( { compare: true } );
+			const zeroTotals = [ 0, 0, 0, 0 ];
+
+			registry.dispatch( MODULES_ADSENSE ).receiveGetReport(
+				buildTotalsReport( {
+					startDate: dates.startDate,
+					endDate: dates.endDate,
+					totals: zeroTotals,
+				} ),
+				{ options: getCurrentRangeArgs( dates ) }
+			);
+			registry.dispatch( MODULES_ADSENSE ).receiveGetReport(
+				buildTotalsReport( {
+					startDate: dates.compareStartDate,
+					endDate: dates.compareEndDate,
+					totals: zeroTotals,
+				} ),
+				{ options: getPreviousRangeArgs( dates ) }
+			);
+			registry.dispatch( MODULES_ADSENSE ).receiveGetReport(
+				buildChartReport( {
+					days: CURRENT_RANGE_DAYS,
+					dailyValues: zeroTotals,
+					totals: zeroTotals,
+				} ),
+				{ options: getCurrentRangeChartArgs( dates ) }
+			);
+			registry.dispatch( MODULES_ADSENSE ).receiveGetReport(
+				buildChartReport( {
+					days: PREVIOUS_RANGE_DAYS,
+					dailyValues: zeroTotals,
+					totals: zeroTotals,
+				} ),
+				{ options: getPreviousRangeChartArgs( dates ) }
+			);
+		} );
+
+		/**
+		 * Reads the vertical axis maximum the chart last received.
+		 *
+		 * @since n.e.x.t
+		 *
+		 * @return The `vAxis.viewWindow.max` option of the last chart render.
+		 */
+		function getLastChartAxisMax() {
+			const { calls } = mockGoogleChart.mock;
+
+			return calls[ calls.length - 1 ][ 0 ].options.vAxis.viewWindow.max;
+		}
+
+		it( 'should set the Page CTR chart vertical axis maximum to 1, which shows as 100%', async () => {
+			const { getByRole, waitForRegistry } = render(
+				<ModuleOverviewWidget { ...widgetComponentProps } />,
+				{ registry }
+			);
+
+			await waitForRegistry();
+
+			fireEvent.click( getByRole( 'button', { name: 'Page CTR' } ) );
+
+			expect( getLastChartAxisMax() ).toBe( 1 );
+		} );
+
+		it( 'should keep the Earnings chart vertical axis maximum at 100', async () => {
+			const { waitForRegistry } = render(
+				<ModuleOverviewWidget { ...widgetComponentProps } />,
+				{ registry }
+			);
+
+			await waitForRegistry();
+
+			expect( getLastChartAxisMax() ).toBe( 100 );
+		} );
 	} );
 } );
