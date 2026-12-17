@@ -50,11 +50,13 @@ import AudienceMetricIconTopContent from '@/svg/icons/audience-metric-icon-top-c
 import AudienceMetricIconVisitors from '@/svg/icons/audience-metric-icon-visitors.svg?pdf';
 import AudienceMetricIconVisitsPerVisitor from '@/svg/icons/audience-metric-icon-visits-per-visitor.svg?pdf';
 import ChevronRight from '@/svg/icons/chevron-right.svg?pdf';
+import MagnifyingGlassChart from '@/svg/icons/magnifying-glass-chart.svg?pdf';
 import NavContentIcon from '@/svg/icons/nav-content-icon.svg?pdf';
 import NavKeyMetricsIcon from '@/svg/icons/nav-key-metrics-icon.svg?pdf';
 import NavMonetizationIcon from '@/svg/icons/nav-monetization-icon.svg?pdf';
 import NavSpeedIcon from '@/svg/icons/nav-speed-icon.svg?pdf';
 import NavTrafficIcon from '@/svg/icons/nav-traffic-icon.svg?pdf';
+import Sparkle from '@/svg/icons/sparkle.svg?pdf';
 import StarFill from '@/svg/icons/star-fill.svg?pdf';
 import { scalePDFValue } from './pdf-scale';
 import { PDF_COLORS } from './pdf-theme';
@@ -166,6 +168,11 @@ export const PDFStarFill = createPDFIcon( StarFill, PDF_COLORS.VIOLET_V_600 );
 export const PDFChevronRight = createPDFIcon(
 	ChevronRight,
 	PDF_COLORS.CONTENT_SECONDARY
+);
+export const PDFSparkleIcon = createPDFIcon( Sparkle, PDF_COLORS.BLUE_B_500 );
+export const PDFMagnifyingGlassChartIcon = createPDFIcon(
+	MagnifyingGlassChart,
+	PDF_COLORS.BLUE_B_500
 );
 
 /**

@@ -19,9 +19,11 @@
 /**
  * Internal dependencies
  */
+import { EDIT_SCOPE } from '@/js/modules/analytics-4/datastore/constants';
 import {
 	EXPRESS_SETUP_CTAS,
 	EXPRESS_SETUP_SCOPES,
+	ExpressSetupCTAType,
 } from '@/js/modules/reader-revenue-manager/datastore/constants';
 import {
 	CTA_TYPES,
@@ -29,6 +31,17 @@ import {
 } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 
 export { EXPRESS_SETUP_SCOPES };
+
+// The scopes each express setup asks for up front, beyond
+// `EXPRESS_SETUP_SCOPES`. The survey records its responses in Analytics, so
+// it may need to edit the property's custom dimensions.
+export const EXPRESS_SETUP_ADDITIONAL_SCOPES: Record<
+	ExpressSetupCTAType,
+	string[]
+> = {
+	[ EXPRESS_SETUP_CTAS.NEWSLETTER_SIGNUP ]: [],
+	[ EXPRESS_SETUP_CTAS.SURVEY ]: [ EDIT_SCOPE ],
+};
 
 export const EXPRESS_SETUP_STEP_UI_KEY = 'express-setup-step';
 

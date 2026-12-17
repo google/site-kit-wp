@@ -21,6 +21,7 @@
  */
 import { Registry } from 'googlesitekit-data';
 import { VIEW_CONTEXT_MODULE_SETUP } from '@/js/googlesitekit/constants';
+import { CORE_FEATURE_DISCOVERY } from '@/js/googlesitekit/datastore/feature-discovery/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
@@ -1670,6 +1671,66 @@ describe( 'SetupCTASurvey', () => {
 					{ [ `survey:${ CTA_ID }` ]: expect.any( Number ) },
 				] );
 			} );
+		} );
+	} );
+	describe( 'resetting the incomplete setup reminder', () => {
+		let resetReminder: jest.SpyInstance;
+
+		beforeEach( () => {
+			resetReminder = jest
+				.spyOn(
+					registry.dispatch( CORE_FEATURE_DISCOVERY ),
+					'resetIncompleteSetupReminder'
+				)
+				.mockResolvedValue( undefined );
+		} );
+
+		afterEach( () => {
+			resetReminder.mockRestore();
+		} );
+
+		it.each( Object.entries( STEP_CONTENT ) )(
+			'should reset only for an incomplete step: %s',
+			async ( step, content ) => {
+				global.location.href = `http://example.com/?cta=survey&step=${ step }`;
+
+				if ( step === 'terms-of-service' ) {
+					connectPublication( registry, publicationWithoutTerms );
+				} else if ( step !== 'connect-publication' ) {
+					connectPublication( registry, completePublication );
+				}
+
+				if ( STEPS_AFTER_SURVEY_QUESTIONS.includes( step ) ) {
+					provideSelectedSurveyQuestions( registry );
+				}
+
+				const { findByText } = render( <SetupCTASurvey />, {
+					registry,
+				} );
+
+				expect( await findByText( content ) ).toBeInTheDocument();
+
+				if ( step === 'setup-complete' ) {
+					expect( resetReminder ).not.toHaveBeenCalled();
+				} else {
+					expect( resetReminder ).toHaveBeenCalledWith( 'survey' );
+				}
+			}
+		);
+
+		it( 'should not reset before the initial step resolves', async () => {
+			global.location.href = `http://example.com/?cta=survey&ctaID=${ CTA_ID }`;
+
+			connectPublication( registry, completePublication );
+			freezeFetch( ctaEndpoint );
+
+			render( <SetupCTASurvey />, { registry } );
+
+			await waitFor( () => {
+				expect( fetchMock ).toHaveFetched( ctaEndpoint );
+			} );
+
+			expect( resetReminder ).not.toHaveBeenCalled();
 		} );
 	} );
 } );

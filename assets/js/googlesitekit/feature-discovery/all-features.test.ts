@@ -34,7 +34,7 @@ import { createTestRegistry } from '@tests/js/utils';
 import { registerDefaults } from './register-defaults';
 
 // Feature flags that gate features, so that every feature is registered.
-const FEATURE_FLAGS = [ 'rrmExpressSetup' ];
+const FEATURE_FLAGS = [ 'rrmExpressSetup', 'rrmSurveyCTA' ];
 
 const MODULES_DIR = path.join( __dirname, '../../modules' );
 
@@ -87,6 +87,7 @@ describe( 'all Feature Discovery features', () => {
 			expect.arrayContaining( [
 				'dashboard-sharing',
 				'newsletter-signup',
+				'survey',
 				'visitor-groups',
 			] )
 		);
