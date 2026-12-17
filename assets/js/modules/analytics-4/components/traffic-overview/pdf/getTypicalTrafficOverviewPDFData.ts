@@ -43,7 +43,6 @@ import {
 	getTypicalBreakdownReportArgs,
 } from '@/js/modules/analytics-4/components/traffic-overview/typicalReportOptions';
 import {
-	TYPICAL_TRAFFIC_CHART_OPTIONS,
 	TrafficBreakdownRow,
 	getBreakdownValuesFromReport,
 	getMetricValue,
@@ -79,7 +78,12 @@ export type { TrafficBreakdownRow };
  * each side.
  */
 const LINE_CHART_WIDTH = 1085;
-const LINE_CHART_HEIGHT = 133;
+
+/**
+ * The chart's height in the Figma design: the gridlines, and the date labels
+ * below them.
+ */
+const LINE_CHART_HEIGHT = 252;
 
 /**
  * How many times bigger than its display size the line chart renders, so the
@@ -87,8 +91,30 @@ const LINE_CHART_HEIGHT = 133;
  */
 const LINE_CHART_SCALE_FACTOR = 2;
 
+/**
+ * Converts a Figma length to the rendered pixels the chart's options are in.
+ *
+ * @since n.e.x.t
+ *
+ * @param {number} value A length in the Figma design.
+ * @return {number} The length in rendered pixels.
+ */
+function toChartPixels( value: number ): number {
+	return value * LINE_CHART_SCALE_FACTOR;
+}
+
 /** A column of the typical traffic range: a bound of the band behind the line. */
 const TYPICAL_TRAFFIC_RANGE_COLUMN = { type: 'number', role: 'interval' };
+
+/**
+ * The band's color: `VIOLET_V_50` at the dashboard's 50% opacity, over white.
+ *
+ * `getImageURI()` draws a series' intervals over its line and strokes their
+ * edges, which neither the dashboard nor the design does. So the band is
+ * opaque, where an edge stroke in the same color cannot show, and it belongs to
+ * a hidden copy of the visits series, so the visible line is drawn after it.
+ */
+const TYPICAL_TRAFFIC_RANGE_COLOR = '#f1e8ff';
 
 export interface TypicalTrafficOverviewPDFData {
 	/** The figures, the daily traffic, the typical traffic view and the breakdown rows, or `null` when the export is canceled. */
@@ -166,8 +192,9 @@ function getLineChartPoints(
  * Builds the Google Charts `DataTable` for the visits line chart.
  *
  * The table has the "Day" and "Visits" columns of the dashboard chart's table,
- * which `getTypicalTrafficChartData()` builds, and the two interval columns of the
- * typical traffic range when the chart draws the band.
+ * which `getTypicalTrafficChartData()` builds. When the chart draws the band,
+ * the two interval columns of the typical traffic range follow, then the
+ * visits again for the line drawn over the band.
  *
  * @since 1.194.0
  *
@@ -194,6 +221,7 @@ function buildLineChartDataTable(
 	if ( hasBand ) {
 		dataTable.addColumn( TYPICAL_TRAFFIC_RANGE_COLUMN );
 		dataTable.addColumn( TYPICAL_TRAFFIC_RANGE_COLUMN );
+		dataTable.addColumn( 'number', __( 'Visits', 'google-site-kit' ) );
 	}
 
 	dataTable.addRows(
@@ -204,6 +232,7 @@ function buildLineChartDataTable(
 						value,
 						typicalRange?.min ?? null,
 						typicalRange?.max ?? null,
+						value,
 				  ]
 				: [ date, value ]
 		)
@@ -226,8 +255,8 @@ function getLineChartOptions(
 	points: LineChartPoint[],
 	{ hasBand }: LineChartParts
 ): object {
-	const fontSize = 14;
-	const chartAreaLeft = 8;
+	const fontSize = toChartPixels( 10 );
+	const chartAreaLeft = 0;
 	// The band can reach above the busiest day, so the axis fits it too.
 	const maxValue = points.reduce(
 		( highest, { value, typicalRange } ) =>
@@ -235,6 +264,11 @@ function getLineChartOptions(
 		0
 	);
 	const valueAxisGutter = getValueAxisGutter( maxValue, fontSize );
+	const line = {
+		color: PDF_COLORS.VIOLET_V_600,
+		lineWidth: toChartPixels( 3 ),
+		targetAxisIndex: 1,
+	};
 
 	return {
 		curveType: 'function',
@@ -245,8 +279,8 @@ function getLineChartOptions(
 		chartArea: {
 			left: chartAreaLeft,
 			right: valueAxisGutter,
-			top: 16,
-			bottom: 28,
+			top: toChartPixels( 8 ),
+			bottom: toChartPixels( 20 ),
 		},
 		legend: {
 			position: 'none',
@@ -261,22 +295,35 @@ function getLineChartOptions(
 				fontName: 'Google Sans Text',
 				fontSize,
 			},
+			// Without a view window, Google Charts pads the axis so the first
+			// and last labels fit, and the line stops short of the gridlines'
+			// ends. The design runs the line from one end to the other.
+			...( points.length > 1
+				? {
+						viewWindow: {
+							min: points[ 0 ].date,
+							max: points[ points.length - 1 ].date,
+						},
+				  }
+				: {} ),
 			ticks: pickDateTicks(
 				points.map( ( { date } ) => date ),
 				LINE_CHART_WIDTH * LINE_CHART_SCALE_FACTOR -
 					chartAreaLeft -
 					valueAxisGutter,
-				fontSize
+				fontSize,
+				5
 			),
 		},
 		vAxis: {
 			format: getValueAxisFormat( maxValue ),
+			baselineColor: PDF_COLORS.NEUTRAL_N_400,
 			gridlines: {
 				color: PDF_COLORS.SURFACES_SURFACE_1,
+				count: 5,
 			},
-			lineWidth: 3,
 			minorGridlines: {
-				color: PDF_COLORS.SURFACES_SURFACE,
+				count: 0,
 			},
 			minValue: 0,
 			textPosition: 'out',
@@ -292,16 +339,25 @@ function getLineChartOptions(
 				...( maxValue > 0 ? {} : { max: 100 } ),
 			},
 		},
-		series: {
-			0: {
-				color: PDF_COLORS.VIOLET_V_600,
-				lineWidth: 4,
-				targetAxisIndex: 1,
-			},
-		},
-		// The band behind the line, in the dashboard chart's color and opacity.
+		series: hasBand
+			? {
+					0: {
+						color: TYPICAL_TRAFFIC_RANGE_COLOR,
+						lineWidth: 0,
+						targetAxisIndex: 1,
+					},
+					1: line,
+			  }
+			: { 0: line },
 		...( hasBand
-			? { intervals: TYPICAL_TRAFFIC_CHART_OPTIONS.intervals }
+			? {
+					intervals: {
+						style: 'area',
+						color: TYPICAL_TRAFFIC_RANGE_COLOR,
+						fillOpacity: 1,
+						lineWidth: 0,
+					},
+			  }
 			: {} ),
 		focusTarget: 'category',
 	};

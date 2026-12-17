@@ -121,6 +121,39 @@ describe( 'pickDateTicks', () => {
 		] );
 	} );
 
+	it( 'should label no more than the given number of dates, splitting a week into equal parts', () => {
+		const dates = Array.from(
+			{ length: 7 },
+			( _date, index ) => new Date( 2026, 6, 1 + index )
+		);
+
+		expect(
+			pickDateTicks( dates, 1918, 28, 5 ).map( ( { f } ) => f )
+		).toEqual( [ 'Jul 1', 'Jul 3', 'Jul 5', 'Jul 7' ] );
+	} );
+
+	it( 'should label no more than the given number of dates when no step splits them into equal parts', () => {
+		const dates = Array.from(
+			{ length: 28 },
+			( _date, index ) => new Date( 2026, 6, 1 + index )
+		);
+
+		expect(
+			pickDateTicks( dates, 1918, 28, 5 ).map( ( { f } ) => f )
+		).toEqual( [ 'Jul 1', 'Jul 10', 'Jul 19', 'Jul 28' ] );
+	} );
+
+	it( 'should label no more than the given number of dates over 90 days, when no step splits them into equal parts', () => {
+		const dates = Array.from(
+			{ length: 90 },
+			( _date, index ) => new Date( 2026, 8, 18 + index )
+		);
+
+		expect(
+			pickDateTicks( dates, 1918, 28, 5 ).map( ( { f } ) => f )
+		).toHaveLength( 5 );
+	} );
+
 	it( 'should write each label in the `MMM d` pattern of the dashboard charts', () => {
 		pickDateTicks( [ new Date( 2026, 6, 1 ) ], 1918, 28 );
 
