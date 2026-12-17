@@ -644,7 +644,7 @@ describe( 'StepSurveyCTA', () => {
 		} );
 	} );
 
-	describe( '"Save draft"', () => {
+	describe( '"Save draft" button', () => {
 		const dismissItemEndpoint = new RegExp(
 			'^/google-site-kit/v1/core/user/data/dismiss-item'
 		);

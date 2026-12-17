@@ -200,8 +200,8 @@ DraftSaved.storyName = 'Draft Saved';
 DraftSaved.args = {
 	formValues: filledFormValues,
 	setupRegistry: ( registry ) => {
-		// A draft can only be saved for the first time on the survey questions
-		// step, so this step always shows the shorter confirmation.
+		// Dismiss the item, so that the story shows the confirmation for a
+		// later save.
 		registry
 			.dispatch( CORE_USER )
 			.receiveGetDismissedItems( [

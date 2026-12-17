@@ -1,5 +1,5 @@
 /**
- * Reader Revenue Manager express setup step actions.
+ * Reader Revenue Manager express setup step actions notice.
  *
  * Site Kit by Google, Copyright 2026 Google LLC
  *

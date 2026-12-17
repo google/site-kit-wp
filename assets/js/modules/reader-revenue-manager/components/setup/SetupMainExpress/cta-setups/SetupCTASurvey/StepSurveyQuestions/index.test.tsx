@@ -855,7 +855,7 @@ describe( 'StepSurveyQuestions', () => {
 			expect( getPaneQuestions() ).toEqual( [ ageQuestion.label ] );
 		} );
 
-		describe( '"Save draft"', () => {
+		describe( '"Save draft" button', () => {
 			function getSaveDraftButton() {
 				return screen.getByRole( 'button', { name: 'Save draft' } );
 			}
