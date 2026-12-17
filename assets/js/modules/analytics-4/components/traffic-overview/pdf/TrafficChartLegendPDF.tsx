@@ -25,7 +25,7 @@ import { FC } from 'react';
 /**
  * WordPress dependencies
  */
-import { __, _n, sprintf } from '@wordpress/i18n';
+import { __ } from '@wordpress/i18n';
 
 /**
  * Internal dependencies
@@ -34,7 +34,10 @@ import { createPDFStyles } from '@/js/components/pdf-export/pdf-scale';
 import { PDF_COLORS } from '@/js/components/pdf-export/pdf-theme';
 import PDFBadge from '@/js/components/pdf-export/shared-react-pdf-components/PDFBadge';
 import PDFTypography from '@/js/components/pdf-export/shared-react-pdf-components/PDFTypography';
-import { getTypicalTrafficLegendItem } from '@/js/modules/analytics-4/components/traffic-overview/utils';
+import {
+	getTrafficLegendItem,
+	getTypicalTrafficLegendItem,
+} from '@/js/modules/analytics-4/components/traffic-overview/utils';
 
 const styles = createPDFStyles( {
 	legend: {
@@ -87,16 +90,7 @@ const TrafficChartLegendPDF: FC< TrafficChartLegendPDFProps > = ( {
 			<View style={ styles.item }>
 				<View style={ styles.lineSwatch } />
 				<PDFTypography type="body" size="small" style={ styles.label }>
-					{ sprintf(
-						/* translators: %d: the number of days in the selected date range, such as "28" */
-						_n(
-							'Visits in the last %d day',
-							'Visits in the last %d days',
-							dayCount,
-							'google-site-kit'
-						),
-						dayCount
-					) }
+					{ getTrafficLegendItem( dayCount ).label }
 				</PDFTypography>
 			</View>
 			{ hasTypicalTrafficRange && (

@@ -173,7 +173,7 @@ describe( 'Typical Traffic Overview PDF', () => {
 			/>
 		);
 
-		expect( texts ).toContain( 'Visits in the last 28 days' );
+		expect( texts ).toContain( 'Last 28 days traffic' );
 		expect( texts ).toContain( 'Typical traffic range' );
 		expect( texts ).toContain( 'Beta' );
 	} );
@@ -194,7 +194,7 @@ describe( 'Typical Traffic Overview PDF', () => {
 			/>
 		);
 
-		expect( texts ).toContain( 'Visits in the last 28 days' );
+		expect( texts ).toContain( 'Last 28 days traffic' );
 		expect( texts ).not.toContain( 'Typical traffic range' );
 	} );
 
@@ -203,7 +203,7 @@ describe( 'Typical Traffic Overview PDF', () => {
 			<TypicalTrafficOverviewPDF data={ DEFAULT_REPORTS } />
 		);
 
-		expect( texts.join( ' ' ) ).not.toContain( 'Visits in the last' );
+		expect( texts.join( ' ' ) ).not.toMatch( /Last \d+ days? traffic/ );
 	} );
 
 	it( 'should render no legend when there are no days of traffic', () => {
@@ -214,7 +214,7 @@ describe( 'Typical Traffic Overview PDF', () => {
 			/>
 		);
 
-		expect( texts.join( ' ' ) ).not.toContain( 'Visits in the last' );
+		expect( texts.join( ' ' ) ).not.toMatch( /Last \d+ days? traffic/ );
 	} );
 
 	it( 'renders the Total visits tile without a chart when the chart image is missing', () => {

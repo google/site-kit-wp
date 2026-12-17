@@ -23,7 +23,7 @@ import { renderPDFText } from '@/js/components/pdf-export/test-utils';
 import TrafficChartLegendPDF from './TrafficChartLegendPDF';
 
 describe( 'TrafficChartLegendPDF', () => {
-	it( 'should show "Visits in the last 28 days" for 28 days', () => {
+	it( 'should show "Last 28 days traffic" for 28 days', () => {
 		const texts = renderPDFText(
 			<TrafficChartLegendPDF
 				dayCount={ 28 }
@@ -31,10 +31,10 @@ describe( 'TrafficChartLegendPDF', () => {
 			/>
 		);
 
-		expect( texts ).toEqual( [ 'Visits in the last 28 days' ] );
+		expect( texts ).toEqual( [ 'Last 28 days traffic' ] );
 	} );
 
-	it( 'should show "Visits in the last 1 day" for 1 day', () => {
+	it( 'should show "Last 1 day traffic" for 1 day', () => {
 		const texts = renderPDFText(
 			<TrafficChartLegendPDF
 				dayCount={ 1 }
@@ -42,7 +42,7 @@ describe( 'TrafficChartLegendPDF', () => {
 			/>
 		);
 
-		expect( texts ).toEqual( [ 'Visits in the last 1 day' ] );
+		expect( texts ).toEqual( [ 'Last 1 day traffic' ] );
 	} );
 
 	it( 'should show "Typical traffic range" and "Beta" when the chart draws the band', () => {
@@ -51,7 +51,7 @@ describe( 'TrafficChartLegendPDF', () => {
 		);
 
 		expect( texts ).toEqual( [
-			'Visits in the last 28 days',
+			'Last 28 days traffic',
 			'Typical traffic range',
 			'Beta',
 		] );
