@@ -145,6 +145,14 @@ function unique( numbers: number[] ): number[] {
 	return [ ...new Set( numbers ) ].sort( ( a, b ) => a - b );
 }
 
+function isSameIssues( first: number[], second: number[] ): boolean {
+	const [ a, b ] = [ unique( first ), unique( second ) ];
+	return (
+		a.length === b.length &&
+		a.every( ( number, index ) => number === b[ index ] )
+	);
+}
+
 function getBodyIssues( body: string ): number[] {
 	const numbers: number[] = [];
 
@@ -250,7 +258,7 @@ function reportPull( pull: PullFile ) {
 				hints || 'no issue in body or branch'
 			})`
 		);
-	} else if ( pull.issues !== pull.linkedIssues ) {
+	} else if ( ! isSameIssues( pull.issues, pull.linkedIssues ) ) {
 		console.log(
 			`MISMATCH: ${ pull.number } is linked to #${ pull.linkedIssues.join(
 				', #'
@@ -380,11 +388,22 @@ for ( let index = 0; index < numbers.length; index += BATCH_SIZE ) {
 
 	// `gh` exits with 1 when any alias fails, but stdout still holds the
 	// other items, so the exit code alone isn't used.
-	const { stdout, stderr } = spawnSync(
+	const { stdout, stderr, error } = spawnSync(
 		'gh',
 		[ 'api', 'graphql', '-f', `query=${ query }` ],
 		{ encoding: 'utf8', env: GH_ENV, maxBuffer: 64 * 1024 * 1024 }
 	);
+
+	// `gh` didn't run, or its output overflowed `maxBuffer`.
+	if ( error ) {
+		console.log(
+			`ERROR: batch ${ batch.join( ' ' ) }: couldn't run gh: ${
+				error.message
+			}`
+		);
+		failed = true;
+		continue;
+	}
 
 	let response: GraphQLResponse;
 	try {
