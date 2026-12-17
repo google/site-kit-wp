@@ -24,12 +24,12 @@ import type { ElementType, ReactNode } from 'react';
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	CONTENT_POLICY_STATES,
 	MODULES_READER_REVENUE_MANAGER,
 	PUBLICATION_ONBOARDING_STATES,
 } from '@/js/modules/reader-revenue-manager/datastore/constants';
-import { createTestRegistry } from '@tests/js/utils';
 import WithRegistrySetup from '@tests/js/WithRegistrySetup';
 import PolicyViolationSettingsNotice from './PolicyViolationSettingsNotice';
 
@@ -42,8 +42,6 @@ const {
 } = CONTENT_POLICY_STATES;
 
 const POLICY_INFO_URL = 'https://publishercenter.google.com/policy';
-
-type Registry = ReturnType< typeof createTestRegistry >;
 
 type Decorator = {
 	(

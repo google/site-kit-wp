@@ -17,14 +17,10 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
 import { get } from 'googlesitekit-api';
+import { Registry } from 'googlesitekit-data';
 import { VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY } from '@/js/googlesitekit/constants';
 import { PERMISSION_READ_SHARED_MODULE_DATA } from '@/js/googlesitekit/datastore/user/constants';
 import { getMetaCapabilityPropertyName } from '@/js/googlesitekit/datastore/util/permissions';
@@ -54,7 +50,7 @@ jest.mock( 'googlesitekit-api', () =>
 );
 
 describe( 'FreshMetricsRow', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 	let dateNowSpy: jest.SpyInstance;
 
 	const analyticsReportEndpoint = new RegExp(

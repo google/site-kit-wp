@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	RECENT_ACTIVITY_INTERACTION_TIMER,
 	RECENT_ACTIVITY_TAB_OPENED_TIMER,
@@ -44,7 +40,7 @@ describe( 'useRecordRecentActivityTabOpen', () => {
 		'^/google-site-kit/v1/core/user/data/expirable-items'
 	);
 
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	function render() {
 		return renderHook( () => useRecordRecentActivityTabOpen(), {

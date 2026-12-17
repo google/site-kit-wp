@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	CORE_USER,
 	KM_ANALYTICS_TOP_TRAFFIC_CHANNELS_DRIVING_FORM_COMPLETION_RATE,
@@ -44,7 +40,7 @@ import {
 import { provideLeadsWidgetTestRegistry } from './utils/leadsWidgetTestRegistry';
 
 describe( 'TopTrafficChannelsDrivingFormCompletionRateWidget', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const widgetProps = getWidgetComponentProps(
 		KM_ANALYTICS_TOP_TRAFFIC_CHANNELS_DRIVING_FORM_COMPLETION_RATE

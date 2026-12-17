@@ -24,7 +24,7 @@ import { HashRouter } from 'react-router-dom';
 /**
  * Internal dependencies
  */
-import { Select, useSelect } from 'googlesitekit-data';
+import { Registry, Select, useSelect } from 'googlesitekit-data';
 import { SETTINGS_DIALOG } from '@/js/components/dashboard-sharing/DashboardSharingSettings/constants';
 import { USER_SETTINGS_SELECTION_PANEL_OPENED_KEY } from '@/js/components/email-reporting/constants';
 import { FDH_OPENED_NO_INTERACTION_SURVEY_TRIGGER_ID } from '@/js/components/feature-discovery/constants';
@@ -110,7 +110,7 @@ jest.mock(
 		}
 );
 
-function provideHeader( registry: ReturnType< typeof createTestRegistry > ) {
+function provideHeader( registry: Registry ) {
 	provideModules( registry );
 	provideSiteInfo( registry );
 	provideUserAuthentication( registry );
@@ -139,9 +139,7 @@ describe( 'FeatureDiscoveryApp', () => {
 
 	async function renderApp(
 		pathname = '/whats-new',
-		setupRegistry?: (
-			registry: ReturnType< typeof createTestRegistry >
-		) => void
+		setupRegistry?: ( registry: Registry ) => void
 	) {
 		const registry = createTestRegistry();
 
@@ -373,10 +371,7 @@ describe( 'FeatureDiscoveryApp', () => {
 			return `test-connected-${ slug }`;
 		}
 
-		function provideTestFeatures(
-			registry: ReturnType< typeof createTestRegistry >,
-			slugs: string[]
-		) {
+		function provideTestFeatures( registry: Registry, slugs: string[] ) {
 			provideFeatures(
 				registry,
 				slugs.map( ( slug ) => ( {
@@ -396,7 +391,7 @@ describe( 'FeatureDiscoveryApp', () => {
 		}
 
 		function setConnected(
-			registry: ReturnType< typeof createTestRegistry >,
+			registry: Registry,
 			slug: string,
 			isConnected: boolean
 		) {
@@ -407,9 +402,7 @@ describe( 'FeatureDiscoveryApp', () => {
 			} );
 		}
 
-		function getSucceededFeatures(
-			registry: ReturnType< typeof createTestRegistry >
-		) {
+		function getSucceededFeatures( registry: Registry ) {
 			return registry
 				.select( CORE_UI )
 				.getValue( SUCCEEDED_FEATURES_UI_KEY );

@@ -14,11 +14,13 @@ JavaScript (`docs/context/js/`):
 - `component-conventions.md` — React component structure and conventions.
 - `hooks.md` — custom hooks and usage patterns.
 - `jsdoc.md` — required JSDoc format and `@since` tagging.
+- `syntax-conventions.md` — syntax conventions, such as regular expressions that match a path.
 - `module-architecture.md` — module registration and structure.
 - `widgets.md` — the widget API and registration.
 - `utils.md` — shared utilities.
 - `feature-flags.md`, `feature-tours.md` — feature gating and tours.
 - `notifications.md`, `event-tracking.md` — notifications and analytics events.
+- `data-requirements.md` — `require*` data requirements and how `checkRequirements` combines them.
 - `tests.md`, `storybook.md` — JS test and Storybook conventions.
 
 PHP (`docs/context/php/`):

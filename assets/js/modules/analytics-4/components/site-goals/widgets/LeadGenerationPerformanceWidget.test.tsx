@@ -20,13 +20,9 @@
 import fetchMock from 'fetch-mock';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { setItem } from '@/js/googlesitekit/api/cache';
 import {
 	VIEW_CONTEXT_MAIN_DASHBOARD,
@@ -56,6 +52,7 @@ import { AVAILABILITY_SYNC_CACHE_KEY } from '@/js/modules/analytics-4/components
 import { SITE_GOALS_INTRO_MODAL_BANNER } from '@/js/modules/analytics-4/components/site-goals/notifications/IntroModalBanner';
 import {
 	buildSiteGoalsEventCountReportOptions,
+	conversionInsightsEndpoint,
 	seedSiteGoalsEventCountReport,
 } from '@/js/modules/analytics-4/components/site-goals/test-utils';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
@@ -90,7 +87,7 @@ const mockTrackEvent = jest.spyOn( tracking, 'trackEvent' );
 mockTrackEvent.mockImplementation( () => Promise.resolve() );
 
 describe( 'LeadGenerationPerformanceWidget', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const { getObservedElements } = mockIntersectionObserver();
 
@@ -2848,12 +2845,7 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 					'analytics-4_site-goals-breakdown_values_googlesitekit_form_id',
 			},
 		] );
-		fetchMock.post(
-			new RegExp(
-				'^/google-site-kit/v1/modules/analytics-4/data/conversion-insights'
-			),
-			{ body: {}, status: 200 }
-		);
+		fetchMock.post( conversionInsightsEndpoint, { body: {}, status: 200 } );
 
 		const { container, getByRole, waitForRegistry } = render(
 			<LeadGenerationPerformanceWidget { ...widgetProps } />,
@@ -2873,11 +2865,7 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 		).not.toHaveTextContent(
 			/This section contains data created using AI/
 		);
-		expect( fetchMock ).not.toHaveFetched(
-			new RegExp(
-				'^/google-site-kit/v1/modules/analytics-4/data/conversion-insights'
-			)
-		);
+		expect( fetchMock ).not.toHaveFetched( conversionInsightsEndpoint );
 	} );
 
 	it( 'should render the insight of the open form tab and the AI disclosure line when the `siteGoalsInsights` feature flag is enabled', async () => {

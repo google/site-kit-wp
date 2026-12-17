@@ -35,6 +35,15 @@
 		}
 	}
 
+	// Once the feedback is complete, the thumbs take no more clicks, and show
+	// no hover state that would suggest they do.
+	.googlesitekit-thumbs-feedback--complete {
+		> .googlesitekit-thumbs-feedback__button {
+			cursor: default;
+			pointer-events: none;
+		}
+	}
+
 	// Keep an end-aligned feedback menu above the thumbs, as the start-aligned
 	// one is, rather than over them.
 	.googlesitekit-thumbs-feedback .googlesitekit-feedback-menu--top-end {

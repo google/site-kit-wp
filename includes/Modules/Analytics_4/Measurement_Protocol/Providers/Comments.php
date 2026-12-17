@@ -63,13 +63,9 @@ class Comments extends Server_Events_Provider {
 	 * @param Event_Collector $collector Collector of the request's server-side events.
 	 */
 	public function register_hooks( Event_Collector $collector ) {
-		add_action(
+		$this->add_action_safely(
 			'comment_post',
-			// A plugin can fire `comment_post` with fewer than three arguments, and PHP then throws an
-			// `ArgumentCountError`. The arguments reach `add_events()` inside `run_safely()`, so that error is
-			// caught and the request does not end in an error page.
-			fn ( ...$args ) => $this->run_safely( fn () => $this->add_events( $collector, ...$args ) ),
-			10,
+			fn ( $comment_id, $comment_approved, $commentdata ) => $this->add_events( $collector, $comment_id, $comment_approved, $commentdata ),
 			3
 		);
 	}

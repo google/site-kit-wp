@@ -38,7 +38,7 @@ describe( 'core/feature-discovery relevancy', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 	} );
 
 	describe( 'getFeatureRelevancyVote', () => {
@@ -161,7 +161,7 @@ describe( 'core/feature-discovery relevancy', () => {
 		);
 
 		it( 'should wait for the initial dismissed items request before saving a vote', async () => {
-			registry = createTestRegistry() as Registry;
+			registry = createTestRegistry();
 
 			let resolveItems!: ( items: string[] ) => void;
 

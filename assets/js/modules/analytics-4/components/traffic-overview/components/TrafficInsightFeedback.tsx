@@ -24,7 +24,7 @@ import { FC } from 'react';
 /**
  * WordPress dependencies
  */
-import { useCallback } from '@wordpress/element';
+import { useCallback, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
 /**
@@ -127,6 +127,13 @@ const TrafficInsightFeedback: FC< TrafficInsightFeedbackProps > = ( {
 		[ interactionID, part ]
 	);
 
+	// The generation the user is voting on with these thumbs, from the
+	// vote until the thank-you message closes. The thumbs show for it while
+	// the user picks a reason and reads the message.
+	const [ votingInteractionID, setVotingInteractionID ] = useState<
+		string | null
+	>( null );
+
 	const { voteOnBenchmarkingInsight } = useDispatch( MODULES_ANALYTICS_4 );
 
 	// `Menu` builds its MDC menu again whenever its `onSelected` callback
@@ -140,8 +147,8 @@ const TrafficInsightFeedback: FC< TrafficInsightFeedbackProps > = ( {
 
 			// The Site Kit service accepts only its own code for the reason,
 			// which is the option's value in capitals, such as `TOO_OBVIOUS`
-			// for `too_obvious`. The store sends one reason for the vote, so
-			// picking a reason again sends nothing.
+			// for `too_obvious`. The store sends one reason for each vote it
+			// sends, so picking a reason again sends nothing.
 			voteOnBenchmarkingInsight(
 				insight,
 				part,
@@ -158,8 +165,17 @@ const TrafficInsightFeedback: FC< TrafficInsightFeedbackProps > = ( {
 	// generation that wrote the text by the insight's `interactionID` and
 	// `scenario`, and refuses a vote without them. The thumbs wait for the
 	// dismissed items, which keep the user's vote, so they never show no
-	// vote first and the kept one a moment later.
-	if ( isViewOnly || ! interactionID || ! scenario || vote === undefined ) {
+	// vote first and the kept one a moment later. Once the user votes, the
+	// thumbs stay for the reason menu and the thank-you message, and hide
+	// when the message closes. A vote kept from an earlier load hides them
+	// until it expires, two days later, and the user can vote again.
+	if (
+		isViewOnly ||
+		! interactionID ||
+		! scenario ||
+		vote === undefined ||
+		( vote !== null && votingInteractionID !== interactionID )
+	) {
 		return null;
 	}
 
@@ -172,9 +188,16 @@ const TrafficInsightFeedback: FC< TrafficInsightFeedbackProps > = ( {
 			part
 		);
 
-		// The store sends one vote on each part of the insight, so voting
-		// again sends nothing to the Site Kit service.
+		setVotingInteractionID( interactionID );
+
+		// The store sends a vote only when its direction differs from the
+		// current one, so the same thumb again sends nothing to the Site Kit
+		// service, and the other thumb changes the vote.
 		voteOnBenchmarkingInsight( insight, part, direction );
+	}
+
+	function handleFeedbackMessageClose() {
+		setVotingInteractionID( null );
 	}
 
 	return (
@@ -209,6 +232,7 @@ const TrafficInsightFeedback: FC< TrafficInsightFeedbackProps > = ( {
 				popperPlacement="bottom-end"
 				onSelectFeedback={ handleSelectFeedback }
 				onVote={ handleVote }
+				onFeedbackMessageClose={ handleFeedbackMessageClose }
 				voteDirection={ vote }
 			/>
 		</div>

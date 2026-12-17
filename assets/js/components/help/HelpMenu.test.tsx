@@ -19,6 +19,7 @@
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { useWelcomeTour } from '@/js/feature-tours/hooks/useWelcomeTour';
 import { getWelcomeTour } from '@/js/feature-tours/welcome';
 import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
@@ -57,9 +58,7 @@ const mockWelcomeTour = getWelcomeTour( {
 	isKeyMetricsWidgetPresent: false,
 } );
 
-function provideFeatureTourMenuItemData(
-	registry: ReturnType< typeof createTestRegistry >
-) {
+function provideFeatureTourMenuItemData( registry: Registry ) {
 	provideGatheringDataState( registry, {
 		[ MODULE_SLUG_SEARCH_CONSOLE ]: false,
 	} );
@@ -71,7 +70,7 @@ function provideFeatureTourMenuItemData(
 }
 
 describe( 'HelpMenu', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

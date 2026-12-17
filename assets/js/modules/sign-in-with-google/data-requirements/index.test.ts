@@ -28,9 +28,7 @@ describe( 'sign-in-with-google data requirements', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		// The runtime registry has `resolveSelect`, which the
-		// `@wordpress/data` registry type it is created from omits.
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 	} );
 
 	describe( 'requireCompatibilityCheckErrors', () => {

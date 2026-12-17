@@ -19,6 +19,7 @@
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { withNotificationComponentProps } from '@/js/googlesitekit/notifications/util/component-props';
@@ -55,13 +56,11 @@ const {
 const POLICY_INFO_URL = 'https://example.com/policy-info';
 
 interface NotificationWithCheckRequirements {
-	checkRequirements: (
-		registry: ReturnType< typeof createTestRegistry >
-	) => Promise< boolean >;
+	checkRequirements: ( registry: Registry ) => Promise< boolean >;
 }
 
 describe( 'PolicyViolationNotification', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	const moderateHighNotification = NOTIFICATIONS[
 		RRM_POLICY_VIOLATION_MODERATE_HIGH_NOTIFICATION_ID

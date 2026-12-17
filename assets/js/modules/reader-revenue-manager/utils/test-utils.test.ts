@@ -17,7 +17,7 @@
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
 import { SURVEY_FORM } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/constants';
 import {
@@ -42,7 +42,7 @@ describe( 'test utilities', () => {
 		let registry: Registry;
 
 		beforeEach( () => {
-			registry = createTestRegistry() as Registry;
+			registry = createTestRegistry();
 		} );
 
 		it( 'should provide publications', () => {
@@ -72,7 +72,7 @@ describe( 'test utilities', () => {
 		let registry: Registry;
 
 		beforeEach( () => {
-			registry = createTestRegistry() as Registry;
+			registry = createTestRegistry();
 		} );
 
 		it( 'should provide a publication', () => {
@@ -122,7 +122,7 @@ describe( 'test utilities', () => {
 		}
 
 		beforeEach( () => {
-			registry = createTestRegistry() as Registry;
+			registry = createTestRegistry();
 		} );
 
 		it( 'should select the first catalog question by default', () => {

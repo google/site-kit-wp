@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { publications } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
 import { MODULES_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/datastore/constants';
 import {
@@ -52,7 +48,7 @@ const PUBLICATION_PARAMS = {
 describe( 'useHasPreExistingCTAs', () => {
 	mockLocation();
 
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const ctasEndpoint = new RegExp(
 		'^/google-site-kit/v1/modules/reader-revenue-manager/data/ctas'

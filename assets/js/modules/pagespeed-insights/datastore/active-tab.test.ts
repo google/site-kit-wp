@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { createTestRegistry } from '@tests/js/utils';
 import {
 	MODULES_PAGESPEED_INSIGHTS,
@@ -32,7 +28,7 @@ import {
 } from './constants';
 
 describe( 'modules/pagespeed-insights active-tab store', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

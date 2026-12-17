@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { stringToDate } from '@/js/util';
 import {
@@ -35,7 +31,7 @@ import { provideTimezone } from '@tests/js/utils';
 import { useFreshDataDateRange } from './useFreshDataDateRange';
 
 describe( 'useFreshDataDateRange', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
 import { actHook, createTestRegistry, renderHook } from '@tests/js/test-utils';
 import useFormValue from './useFormValue';
@@ -33,7 +29,7 @@ import useFormValue from './useFormValue';
 const missingArgument = undefined as unknown as string;
 
 describe( 'useFormValue', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

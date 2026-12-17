@@ -96,7 +96,6 @@ const BreakdownTabs: FC< BreakdownTabsProps > = ( {
 						// Without `aria-label`, the tab takes its name from its content,
 						// which includes the info icon named by the tooltip text.
 						aria-label={ tab.label }
-						focusOnActivate={ false }
 					>
 						<span className="mdc-tab__text-label">
 							{ tab.label }

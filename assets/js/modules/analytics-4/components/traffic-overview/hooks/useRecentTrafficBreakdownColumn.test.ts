@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import {
 	getTopChannelsReportOptions,
@@ -43,7 +39,7 @@ import { createWaitForRegistry, waitForDefaultTimeouts } from '@tests/js/utils';
 import { useRecentTrafficBreakdownColumn } from './useRecentTrafficBreakdownColumn';
 
 describe( 'useRecentTrafficBreakdownColumn', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const reportEndpoint = new RegExp(
 		'^/google-site-kit/v1/modules/analytics-4/data/report'

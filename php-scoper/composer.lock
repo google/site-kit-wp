@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9220d1d05461c9171221aa8ece710d6b",
+    "content-hash": "91d519c328bd043cff249024e5712ee0",
     "packages": [
         {
             "name": "fidry/console",
@@ -249,7 +249,7 @@
             "version": "dev-master",
             "source": {
                 "type": "git",
-                "url": "https://github.com/JetBrains/phpstorm-stubs",
+                "url": "https://github.com/JetBrains/phpstorm-stubs.git",
                 "reference": "5f24d7aef6ada9de9a894ce899345b3054d6c639"
             },
             "dist": {
@@ -1853,7 +1853,7 @@
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
-        "composer-plugin-api": ">=2.9.0"
+        "composer-plugin-api": ">=2.11.0"
     },
     "platform-dev": {},
     "platform-overrides": {

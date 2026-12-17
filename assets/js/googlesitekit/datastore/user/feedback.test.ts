@@ -17,20 +17,16 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { feedbackEndpoint } from '@tests/js/mock-feedback-endpoint';
 import { createTestRegistry, provideUserCapabilities } from '@tests/js/utils';
 import { CORE_USER, PERMISSION_AUTHENTICATE } from './constants';
 import { Feedback } from './feedback';
 
 describe( 'core/user feedback', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();
