@@ -345,7 +345,7 @@ export default function AccountCreate( { className } ) {
 			<div className="googlesitekit-setup-module__inputs">
 				<EnhancedMeasurementSwitch
 					formName={ FORM_ACCOUNT_CREATE }
-					className="googlesitekit-margin-bottom-0"
+					className="sk:mb-0!"
 				/>
 
 				<SetupPluginConversionTrackingNotice

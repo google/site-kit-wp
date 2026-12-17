@@ -44,7 +44,7 @@ module.exports = ( mode, ANALYZE ) => ( {
 		'reader-revenue-manager/block-editor-plugin/index':
 			'./blocks/reader-revenue-manager/block-editor-plugin/index.js',
 		'reader-revenue-manager/block-editor-plugin/editor-styles':
-			'./blocks/reader-revenue-manager/block-editor-plugin/editor-styles.scss',
+			'./blocks/reader-revenue-manager/block-editor-plugin/editor-styles.css',
 		// Reader Revenue Manager blocks.
 		'reader-revenue-manager/contribute-with-google/index':
 			'./blocks/reader-revenue-manager/contribute-with-google/index.js',
@@ -55,11 +55,11 @@ module.exports = ( mode, ANALYZE ) => ( {
 		'reader-revenue-manager/subscribe-with-google/non-site-kit-user':
 			'./blocks/reader-revenue-manager/subscribe-with-google/non-site-kit-user.js',
 		'reader-revenue-manager/common/editor-styles':
-			'./blocks/reader-revenue-manager/common/editor-styles.scss',
+			'./blocks/reader-revenue-manager/common/editor-styles.css',
 		// Sign in with Google block.
 		'sign-in-with-google/index': './blocks/sign-in-with-google/index.js',
 		'sign-in-with-google/editor-styles':
-			'./blocks/sign-in-with-google/editor-styles.scss',
+			'./blocks/sign-in-with-google/editor-styles.css',
 	},
 	externals: gutenbergExternals,
 	output: {
@@ -71,7 +71,7 @@ module.exports = ( mode, ANALYZE ) => ( {
 		rules: [
 			...createRules( mode ),
 			{
-				test: /\.scss$/,
+				test: /\.css$/,
 				use: [
 					MiniCssExtractPlugin.loader,
 					'css-loader',
@@ -80,20 +80,6 @@ module.exports = ( mode, ANALYZE ) => ( {
 						options: {
 							postcssOptions: {
 								config: rootDir + '/assets/postcss.config.js',
-							},
-						},
-					},
-					{
-						loader: 'sass-loader',
-						options: {
-							implementation: require( 'sass' ),
-							sassOptions: {
-								includePaths: [ 'node_modules' ],
-								quietDeps: true,
-								fatalDeprecations: [
-									'slash-div',
-									'global-builtin',
-								],
 							},
 						},
 					},

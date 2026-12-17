@@ -1,0 +1,118 @@
+/**
+ * CTA styles.
+ *
+ * Site Kit by Google, Copyright 2021 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+ * This rule consistently errors regardless of order of selectors because of
+ * child selectors using `&`. Disabling this rule as it isn't helpful here and
+ * we need overrides to deal with WordPress' very broad
+ * `#dashboard-widgets .inside h3` selector.
+ */
+/* stylelint-disable no-descending-specificity */
+
+.googlesitekit-plugin .googlesitekit-cta,
+/* Override to deal with WordPress dashboard default styles. */
+#dashboard-widgets .inside .googlesitekit-plugin .googlesitekit-cta {
+	background-color: --theme(--color-surfaces-surface-1);
+	border-radius: --theme(--radius-lg);
+	font-size: --theme(--text-body-md);
+	grid-column: span 3;
+	grid-row: span 3;
+	height: 100%;
+	letter-spacing: --theme(--tracking-s);
+	line-height: --theme(--leading-body-md);
+	padding: --theme(--spacing-grid-gap-phone);
+	width: 100%;
+
+	@variant desktop {
+		padding: --theme(--spacing-grid-gap-desktop);
+	}
+}
+
+.googlesitekit-wp-dashboard .googlesitekit-plugin .googlesitekit-cta--error,
+.googlesitekit-wp-dashboard #dashboard-widgets .inside .googlesitekit-plugin .googlesitekit-cta--error {
+	background-color: --theme(--color-surfaces-surface);
+}
+
+.googlesitekit-plugin .googlesitekit-cta,
+#dashboard-widgets .inside .googlesitekit-plugin .googlesitekit-cta {
+	.googlesitekit-adminbar-modules & {
+		padding: --theme(--spacing-grid-gap-phone);
+	}
+
+	.googlesitekit-wp-dashboard & {
+		background-color: --theme(--color-surfaces-surface-1);
+		box-sizing: border-box;
+		height: auto;
+		margin-top: 12px;
+		padding: 12px;
+	}
+
+	/* Title. */
+	.googlesitekit-wp-dashboard .googlesitekit-wp-dashboard-stats__cta & {
+		margin-top: 0;
+	}
+
+	.googlesitekit-cta__title {
+		color: --theme(--color-surfaces-on-surface);
+		font-weight: --theme(--font-weight-medium);
+		margin: 0 0 5px;
+	}
+
+	.googlesitekit-adminbar-modules .googlesitekit-cta__title {
+		font-weight: --theme(--font-weight-bold);
+		letter-spacing: --theme(--tracking-m);
+	}
+
+	.googlesitekit-cta__description {
+		color: --theme(--color-surfaces-on-surface);
+		margin: 0 0 20px;
+
+		p:first-child {
+			margin-top: 0;
+		}
+	}
+
+	&.googlesitekit-cta--error {
+		background-color: --theme(--color-utility-error-container);
+
+		a,
+		.googlesitekit-cta__title {
+			color: --theme(--color-utility-on-error-container);
+		}
+
+		.googlesitekit-cta__description {
+			color: --theme(--color-utility-on-error-container);
+			word-break: break-word;
+		}
+
+		.mdc-button:not(:disabled) {
+			background-color: --theme(--color-utility-error);
+			color: --theme(--color-utility-on-error);
+		}
+	}
+
+	*:last-child {
+		margin-bottom: 0;
+	}
+}
+
+.googlesitekit-wp-dashboard {
+	.googlesitekit-cta--error {
+		margin-top: 12px;
+	}
+}

@@ -301,10 +301,7 @@ export default function SettingsView() {
 					</P>
 
 					{ hasExistingTag && (
-						<P
-							className="googlesitekit-margin-bottom-0"
-							size={ SIZE_SMALL }
-						>
+						<P className="sk:mb-0!" size={ SIZE_SMALL }>
 							{ __(
 								'Placing two tags at the same time is not recommended.',
 								'google-site-kit'

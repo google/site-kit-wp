@@ -162,7 +162,8 @@ Follow the conventions you loaded in Step 3. In addition:
   `tests/phpunit/integration/`.
 - **Storybook.** Add a `*.stories.js` or `*.stories.tsx` next to any new UI component (and update VRT
   reference images where relevant — see `tests/vrt/README.md`).
-- **Styles.** Put SCSS under `assets/sass/`.
+- **Styles.** Put CSS under `assets/css/`, written for Tailwind CSS v4 (see
+  `docs/context/js/styles.md`): theme tokens with `--theme()`, breakpoints with `@variant`.
 - **Feature flags.** Gate not-yet-shippable work behind a flag in `feature-flags.json`
   (see `docs/context/js/feature-flags.md`).
 - Cover every Implementation Brief checkbox and Acceptance criterion. Implement the
@@ -188,16 +189,16 @@ Run, and fix anything that fails:
 - **Tests** — run the **specific** test files you touched, not the whole suite:
   - JS: `npm -w tests/js run test:js -- <path/to/file.test.js>`
   - PHP: `composer test -- --filter <TestClassName>`
-- **Visual check (any change that affects rendering)** — for SCSS, layout, spacing,
+- **Visual check (any change that affects rendering)** — for CSS, layout, spacing,
   alignment, or responsive rules, **render the change and look at it** before declaring it
   done. Lint and build passing do **not** prove visual correctness, and a change that looks
   like a trivial value tweak in the brief can still be visually wrong. Prefer the Storybook
   story at the affected viewport(s); if no dev server is running, build a throwaway HTML
   reproduction using the **real computed values** (typography from
-  `assets/sass/components/global/_googlesitekit-typography.scss`, breakpoints/sizes from
-  `assets/sass/config/`) and open it in the browser. For responsive / `@media` changes,
-  check **both sides** of every breakpoint you touch (the breakpoint variables, such as
-  `$bp-tablet`, are defined in `assets/sass/config/_variables.scss`). A mobile-only rule is
+  `assets/css/components/global/googlesitekit-typography.css`, breakpoints/sizes from
+  `assets/css/tailwind/theme.css`) and open it in the browser. For responsive / `@media` changes,
+  check **both sides** of every breakpoint you touch (the breakpoints, such as
+  `--breakpoint-tablet`, are defined in `assets/css/tailwind/theme.css` and `variants.css`). A mobile-only rule is
   invisible at desktop width, so look at the change at a width on each side. Confirm that
   the VRT viewports in `tests/vrt/README.md` cover both sides too. Re-check the exact state
   described in the issue (e.g. the badge *next to the title*, not just the component in

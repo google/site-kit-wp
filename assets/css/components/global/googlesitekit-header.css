@@ -1,0 +1,436 @@
+/**
+ * Header styles.
+ *
+ * Site Kit by Google, Copyright 2021 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+.googlesitekit-plugin {
+
+	.googlesitekit-subheader {
+		background-color: --theme(--color-surfaces-surface);
+		position: relative;
+		z-index: 11;
+
+		&:not(:empty) {
+			border-bottom: 1px solid --theme(--color-utility-divider);
+		}
+	}
+
+	.googlesitekit-header {
+
+		@apply sk:inner-padding;
+		background-color: --theme(--color-surfaces-surface);
+		left: 0;
+		position: sticky;
+		right: 0;
+		top: 0;
+		transition: box-shadow --theme(--duration-default) ease-in-out;
+		z-index: --theme(--z-index-sk-header);
+
+		.wp-responsive-open & {
+			margin-left: -18px;
+			padding-left: 28px;
+		}
+
+		body.googlesitekit-showing-feature-tour &,
+		body.googlesitekit-showing-tooltip & {
+			position: static;
+		}
+
+		body.admin-bar & {
+
+			@variant non-mobile {
+				top: 46px;
+			}
+
+			@variant wp-admin-bar-tablet {
+				top: 32px;
+			}
+		}
+
+		.googlesitekit-header__logo {
+			/* prevent the logo from wrapping towards the tablet and mobile breakpoints */
+			min-width: 150px;
+
+			@variant xsmall-only {
+				min-width: 100px;
+			}
+		}
+
+		.googlesitekit-header__logo-link {
+			display: inline-block;
+		}
+
+		.googlesitekit-header__button {
+			align-items: center;
+			background-color: transparent;
+			cursor: pointer;
+			display: flex;
+			font-size: --theme(--text-body-sm);
+			letter-spacing: --theme(--tracking-xs);
+			margin-right: -8px;
+			padding: 8px;
+			transition: background-color --theme(--duration-default) ease-in-out, color --theme(--duration-default) ease-in-out;
+
+			&:hover {
+				background-color: --theme(--color-content-primary);
+				color: --theme(--color-base);
+				text-decoration: none;
+			}
+
+			svg {
+				fill: currentColor;
+				margin-left: calc(--theme(--spacing-grid-gap-phone) * 0.5);
+			}
+		}
+
+		.googlesitekit-dropdown-menu {
+			display: inline-block;
+
+			.mdc-button__icon {
+				margin-right: 12px;
+			}
+
+			.mdc-button__account {
+				margin-right: 0;
+			}
+
+			.mdc-button__icon,
+			.mdc-button__icon--image {
+				/* increase default button image size */
+				height: 28px;
+				width: 28px;
+			}
+
+			.mdc-button__label {
+				font-weight: --theme(--font-weight-normal);
+			}
+
+			.mdc-list-item {
+				&:hover {
+					&::before {
+						background-color: --theme(--color-interactive-tertiary-hover);
+						opacity: 1;
+						transition: none;
+					}
+				}
+			}
+		}
+	}
+
+	/*
+	 * Also styles the view-only menu's list items (was `@extend .mdc-list-item`
+	 * in `googlesitekit-view-only-menu.css`).
+	 */
+	.googlesitekit-header .googlesitekit-dropdown-menu .googlesitekit-view-only-menu .googlesitekit-view-only-menu__list-item:hover::before,
+	.googlesitekit-view-only-menu .googlesitekit-header .googlesitekit-dropdown-menu .googlesitekit-view-only-menu__list-item:hover::before {
+		background-color: --theme(--color-interactive-tertiary-hover);
+		opacity: 1;
+		transition: none;
+	}
+
+	.googlesitekit-header {
+
+		.googlesitekit-date-range-selector {
+
+			@variant mobile-only {
+
+				background: none;
+			}
+
+			svg {
+				margin-right: 0;
+
+				@variant tablet {
+					margin-right: calc(--theme(--spacing-grid-gap-phone) * 0.5);
+				}
+			}
+
+			.mdc-button--dropdown {
+				color: --theme(--color-surfaces-on-surface-variant);
+				padding-right: --theme(--spacing-grid-gap-desktop);
+
+				/*
+				 * The caret belongs to the label; while the label is hidden the
+				 * button is icon-only, so the caret hides with it.
+				 */
+				@variant non-wp-admin-bar-desktop {
+					background-image: none;
+					padding-right: 8px;
+				}
+
+				@variant mobile-only {
+					background: none;
+					margin-right: 0;
+					padding-right: 8px;
+				}
+
+				&:hover {
+					background-color: unset;
+					color: --theme(--color-surfaces-on-surface);
+
+					&::before {
+						background-color: --theme(--color-interactive-tertiary-hover);
+						opacity: 1;
+						transition: none;
+					}
+				}
+
+				svg {
+
+					@variant mobile-only {
+						margin-right: 0;
+					}
+				}
+			}
+
+			.mdc-menu-surface {
+				right: 0;
+			}
+
+			/*
+			 * The icon margin above is for the trigger, not for the clear
+			 * buttons in the date range picker's date fields.
+			 */
+			.googlesitekit-date-range-picker__date-field-clear svg {
+				margin-right: 0;
+			}
+		}
+
+		.googlesitekit-dropdown-menu.googlesitekit-dropdown-menu__icon-menu {
+			.mdc-button--dropdown {
+				&:hover {
+					background-color: unset;
+					color: --theme(--color-surfaces-on-surface);
+
+					&::before {
+						background-color: --theme(--color-interactive-tertiary-hover);
+						opacity: 1;
+						transition: none;
+					}
+				}
+			}
+		}
+
+		.googlesitekit-header__children {
+			align-items: center;
+			display: flex;
+			gap: --theme(--spacing-grid-gap-phone);
+			justify-content: flex-end;
+
+			@variant desktop {
+				gap: --theme(--spacing-grid-gap-desktop);
+			}
+
+			/*
+			 * When the row runs out of space the icon buttons must keep their
+			 * size rather than being crushed by flex shrinking.
+			 */
+			> .mdc-button,
+			> .googlesitekit-dropdown-menu {
+				flex-shrink: 0;
+			}
+
+			div > button > .mdc-button__label {
+				display: none;
+
+				/* One pixel above `--breakpoint-wp-admin-bar-tablet` (783px). */
+				@media (min-width: 784px) {
+					display: inline-block;
+				}
+			}
+
+			/*
+			 * The date range picker panel sits inside the header, so keep its
+			 * footer button labels visible.
+			 */
+			.googlesitekit-date-range-picker__footer .mdc-button__label {
+				display: inline-block;
+			}
+		}
+	}
+
+	/*
+	 * The date range picker panel is positioned under its trigger, so it stays
+	 * with the sticky header.
+	 */
+
+	.googlesitekit-date-range-picker__panel {
+		background-color: --theme(--color-surfaces-surface);
+		border-radius: --theme(--radius-lg);
+
+		box-shadow: --theme(--shadow-elevation-3);
+		display: flex;
+		left: var(--googlesitekit-date-picker-panel-left, 0);
+		min-height: var(--googlesitekit-date-picker-panel-min-height);
+		overflow: hidden;
+		position: absolute;
+		top: var(--googlesitekit-date-picker-panel-top, 0);
+		width: var(--googlesitekit-date-picker-panel-width);
+		z-index: calc(--theme(--z-index-sk-header) + 1);
+
+		&:focus {
+			outline: 0;
+		}
+	}
+
+	.googlesitekit-date-range-picker__rail {
+		border-right: 1px solid --theme(--color-utility-divider);
+		flex: 0 0 210px;
+	}
+
+	.googlesitekit-date-range-picker__rail-section {
+		border-bottom: 1px solid --theme(--color-utility-divider);
+		display: flex;
+		flex-direction: column;
+		padding: 16px 0;
+
+		&:first-child {
+			padding-top: 8px;
+		}
+
+		&:last-child {
+			border-bottom: 0;
+		}
+	}
+
+	.googlesitekit-date-range-picker__rail-item {
+		align-items: center;
+		background-color: transparent;
+		border: 0;
+		border-radius: 0;
+		box-sizing: border-box;
+		color: --theme(--color-surfaces-on-surface);
+		display: flex;
+		height: 40px;
+		margin: 0;
+		padding: 10px 20px;
+		text-align: left;
+		width: 100%;
+
+		&:not(.googlesitekit-date-range-picker__rail-item--static) {
+			cursor: pointer;
+
+			&:hover {
+				background-color: --theme(--color-utility-divider);
+				text-decoration: none;
+			}
+
+			&:focus {
+				outline: 0;
+			}
+
+			&:focus-visible {
+				outline: 2px solid --theme(--color-content-primary);
+				outline-offset: -2px;
+			}
+		}
+
+		&.googlesitekit-date-range-picker__rail-item--active,
+		&.googlesitekit-date-range-picker__rail-item--active:hover {
+			background-color: --theme(--color-content-primary-container);
+		}
+	}
+
+	.googlesitekit-date-range-picker__month-select-wrapper {
+		padding: 10px 20px 16px;
+
+		.mdc-select {
+			height: 52px;
+			width: 100%;
+		}
+
+		.mdc-select__selected-text {
+			height: 52px;
+			letter-spacing: --theme(--tracking-s);
+			line-height: --theme(--leading-body-md);
+			padding-bottom: 16px;
+			padding-top: 16px;
+		}
+
+		.mdc-select__dropdown-icon {
+			top: 14px;
+		}
+	}
+
+	.googlesitekit-date-range-picker__date-fields {
+		align-items: center;
+		display: flex;
+		gap: 12px;
+		padding: 20px 24px 0;
+	}
+
+	.googlesitekit-date-range-picker__date-field {
+		flex: 0 0 180px;
+
+		.mdc-text-field {
+			height: 48px;
+			width: 100%;
+		}
+
+		.mdc-text-field__input {
+			letter-spacing: --theme(--tracking-s);
+		}
+
+		.mdc-text-field:not(.mdc-text-field--focused) .mdc-floating-label {
+			color: --theme(--color-surfaces-on-surface-variant);
+		}
+	}
+
+	.googlesitekit-date-range-picker__date-field-clear {
+		align-items: center;
+		background-color: transparent;
+		border: 0;
+		border-radius: --theme(--radius-circle);
+		color: --theme(--color-surfaces-on-surface-variant);
+		cursor: pointer;
+		display: flex;
+		height: 24px;
+		justify-content: center;
+		padding: 0;
+
+		/* Center the button in the 48px field; MDC's offset assumes a 56px field. */
+		top: 12px;
+		width: 24px;
+
+		&:hover {
+			background-color: --theme(--color-utility-divider);
+		}
+	}
+
+	.googlesitekit-date-range-picker__date-fields-separator {
+		color: --theme(--color-surfaces-on-surface-variant);
+		font-size: --theme(--text-body-md);
+	}
+
+	.googlesitekit-date-range-picker__calendar-pane {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+		min-width: 0;
+	}
+
+	.googlesitekit-date-range-picker__calendar {
+		flex: 1 1 auto;
+	}
+
+	.googlesitekit-date-range-picker__footer {
+		align-items: center;
+		display: flex;
+		gap: calc(--theme(--spacing-grid-gap-phone) * 0.5);
+		justify-content: flex-end;
+		padding: --theme(--spacing-grid-gap-phone);
+	}
+}

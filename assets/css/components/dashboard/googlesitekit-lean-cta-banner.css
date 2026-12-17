@@ -1,0 +1,99 @@
+/**
+ * Audience Segmentation ConnectAnalyticsCTAWidget styles.
+ *
+ * Site Kit by Google, Copyright 2024 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+.googlesitekit-plugin {
+
+	.googlesitekit-lean-cta-banner {
+		display: flex;
+		flex-direction: column;
+
+		@variant non-tablet {
+			align-items: center;
+			flex: 1;
+			flex-direction: row;
+			padding-inline: 36px;
+		}
+
+		.googlesitekit-lean-cta-banner__body {
+			display: flex;
+			flex-direction: column;
+			padding-block: 20px;
+			padding-inline: --theme(--spacing-grid-gap-phone);
+
+			@variant non-mobile {
+				align-items: center;
+				flex-direction: row;
+				padding-inline: --theme(--spacing-grid-gap-desktop);
+			}
+
+			@variant non-tablet {
+				flex: 0 1 auto;
+				margin-right: --theme(--spacing-grid-gap-desktop);
+				padding: 0;
+			}
+
+			.googlesitekit-lean-cta-banner__body-icon {
+				display: flex;
+				margin-bottom: 6px;
+
+				@variant non-mobile {
+					justify-content: right;
+					margin-bottom: 0;
+				}
+			}
+
+			.googlesitekit-lean-cta-banner__body-content {
+
+				p {
+					margin: 0 0 4px;
+				}
+
+				@variant non-mobile {
+					margin-left: 20px;
+				}
+
+				@variant non-tablet {
+					margin-left: --theme(--spacing-grid-gap-desktop);
+				}
+			}
+		}
+
+		.googlesitekit-lean-cta-banner__graphic {
+			display: flex;
+			justify-content: center;
+			padding-inline: --theme(--spacing-grid-gap-desktop);
+
+			svg {
+				max-height: 128px;
+			}
+
+			@variant non-mobile {
+				padding-inline: 0;
+
+				svg {
+					height: 150px;
+					max-height: unset;
+				}
+			}
+
+			@variant non-tablet {
+				flex: 1 1 auto;
+			}
+		}
+	}
+}

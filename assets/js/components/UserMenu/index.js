@@ -166,7 +166,7 @@ export default function UserMenu() {
 				<Button
 					disabled={ isAutoCreatingCustomDimensionsForAudience }
 					ref={ menuButtonRef }
-					className="googlesitekit-header__dropdown mdc-button--dropdown googlesitekit-border-radius-round--tablet googlesitekit-border-radius-round--phone googlesitekit-border-radius-round googlesitekit-button-icon"
+					className="googlesitekit-header__dropdown mdc-button--dropdown sk:rounded-circle googlesitekit-button-icon"
 					onClick={ handleMenu }
 					icon={
 						!! userPicture && (

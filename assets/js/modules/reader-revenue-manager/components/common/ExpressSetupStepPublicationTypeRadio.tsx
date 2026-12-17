@@ -60,7 +60,7 @@ const ExpressSetupStepPublicationTypeRadio: FC<
 			</Typography>
 			<Typography
 				as="div"
-				className="googlesitekit-color--surfaces-on-background-variant"
+				className="sk:text-surfaces-on-background-variant"
 				id={ descriptionID }
 				size={ SIZE_SMALL }
 				type={ TYPE_BODY }

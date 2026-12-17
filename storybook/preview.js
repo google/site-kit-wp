@@ -26,13 +26,13 @@ import { useFirstMountState, useUnmount } from 'react-use';
 /**
  * Internal dependencies
  */
-import '../assets/sass/wpdashboard.scss';
-import '../assets/sass/adminbar.scss';
-import '../assets/sass/admin.scss';
-import './assets/sass/wp-admin.scss';
-import './assets/sass/blocks.scss';
-import './assets/sass/stories/tokens.scss';
-import './assets/sass/stories/type-scale.scss';
+import '../assets/css/wpdashboard.css';
+import '../assets/css/adminbar.css';
+import '../assets/css/admin.css';
+import './assets/css/wp-admin.css';
+import './assets/css/blocks.css';
+import './assets/css/stories/tokens.css';
+import './assets/css/stories/type-scale.css';
 // Ensure all globals are set up before any other imports are run.
 import './polyfill-globals';
 import { setUsingCache } from 'googlesitekit-api';

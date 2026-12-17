@@ -1,0 +1,41 @@
+.googlesitekit-wizard-progress {
+
+	@apply sk:inner-padding;
+	background-color: --theme(--color-surfaces-surface);
+
+	@variant tablet {
+		border-bottom: 1px solid --theme(--color-utility-divider);
+	}
+
+	.googlesitekit-wizard-progress__subtitle {
+		margin: 10px 0 17px;
+	}
+
+	.googlesitekit-wizard-progress__title {
+		margin: 0 0 10px;
+
+		@variant tablet {
+			margin: 0 0 30px;
+		}
+	}
+
+	.googlesitekit-wizard-progress__description {
+		font-size: --theme(--text-body-sm);
+		letter-spacing: --theme(--tracking-xs);
+		line-height: --theme(--leading-body-sm);
+		margin: 0 0 10px;
+
+		@variant tablet {
+			margin: 0 0 30px;
+		}
+	}
+
+	.googlesitekit-wizard-progress__steps {
+		display: flex;
+		padding: --theme(--spacing-grid-gap-phone);
+
+		@variant desktop {
+			padding: --theme(--spacing-grid-gap-desktop) 0 0 0;
+		}
+	}
+}

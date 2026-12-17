@@ -1,0 +1,142 @@
+/**
+ * Overlay card styles.
+ *
+ * Site Kit by Google, Copyright 2025 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+.googlesitekit-overlay-card {
+	background-color: --theme(--color-surfaces-surface);
+	border-radius: --theme(--radius-lg);
+	display: flex;
+	flex-direction: column;
+	margin: --theme(--spacing-grid-gap-phone);
+
+	@variant tablet {
+		bottom: calc(--theme(--spacing-grid-gap-desktop) * 1.5);
+		box-shadow: --theme(--shadow-elevation-3);
+		inset-inline-end: calc(--theme(--spacing-grid-gap-desktop) * 1.5);
+		margin: 0;
+		max-width: 348px;
+		position: fixed;
+		z-index: --theme(--z-index-sk-overlay-notification);
+	}
+
+	@variant xxlarge {
+		inset-inline-end: calc((100vw - --theme(--page-content-max-width)) / 2);
+	}
+
+	@variant xxxlarge {
+		inset-inline-end: calc((100vw - --theme(--page-content-max-width)) / 2 - (--theme(--spacing-grid-gap-desktop)));
+	}
+
+	.googlesitekit-overlay-card__graphic {
+		overflow: hidden;
+		text-align: center;
+
+		svg {
+			display: block;
+			height: auto;
+			max-width: 100%;
+		}
+	}
+
+	.googlesitekit-overlay-card__body {
+		color: --theme(--color-surfaces-on-surface);
+		padding: --theme(--spacing-grid-gap-phone);
+
+		.googlesitekit-overlay-card__badge {
+			margin-bottom: 8px;
+		}
+
+		.googlesitekit-overlay-card__title {
+			margin: 0 0 10px;
+		}
+
+		.googlesitekit-overlay-card__description {
+			margin: 0;
+		}
+
+		@variant tablet {
+			padding: --theme(--spacing-grid-gap-desktop);
+
+			.googlesitekit-overlay-card__title {
+				margin: 0 0 5px;
+			}
+		}
+	}
+
+	.googlesitekit-overlay-card__actions {
+		align-items: center;
+		display: flex;
+		flex-direction: row-reverse;
+		gap: 8px;
+		justify-content: flex-end;
+		padding: --theme(--spacing-grid-gap-phone);
+		padding-top: 0;
+
+		@variant tablet {
+			flex-direction: row;
+			padding: --theme(--spacing-grid-gap-desktop);
+			padding-top: 0;
+		}
+
+		.mdc-button--raised {
+			gap: 0 6px;
+		}
+	}
+}
+
+/*
+ * The drop-shadow wraps the card and the caret as one shape; the anchored
+ * card's own box-shadow is disabled so the two shadows don't stack.
+ */
+.googlesitekit-popper.googlesitekit-popper--overlay-notification {
+	background-color: transparent;
+	border-radius: 0;
+	box-shadow: none;
+	filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.25));
+	padding: 0;
+}
+
+.googlesitekit-popper--overlay-notification .googlesitekit-popper__arrow {
+	color: --theme(--color-white);
+}
+
+.googlesitekit-popper-root.googlesitekit-popper-root--overlay-notification {
+	z-index: --theme(--z-index-sk-anchored-overlay-notification);
+}
+
+.folded .googlesitekit-overlay-card {
+	@variant xxlarge {
+		inset-inline-end: calc((100vw - --theme(--page-content-max-width) + 124px) / 2);
+	}
+
+	@variant xxxlarge {
+		inset-inline-end: calc((100vw - --theme(--page-content-max-width) + 124px) / 2 - (--theme(--spacing-grid-gap-desktop)));
+	}
+}
+
+/*
+ * `relative` (not `static`) so the card paints after the popper caret and
+ * hides the caret's drop shadow along its base, leaving it on the edges only.
+ */
+.googlesitekit-overlay-card.googlesitekit-overlay-card--anchored {
+	@variant tablet {
+		bottom: auto;
+		box-shadow: none;
+		inset-inline-end: auto;
+		position: relative;
+	}
+}

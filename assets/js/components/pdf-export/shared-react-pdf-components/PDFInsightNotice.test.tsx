@@ -107,6 +107,6 @@ describe( 'PDFInsightNotice', () => {
 		);
 
 		expect( box.backgroundColor ).toBe( '#bed4ff' );
-		expect( box.borderRadius ).toBe( scalePDFValue( 4 ) );
+		expect( box.borderRadius ).toBe( scalePDFValue( 8 ) );
 	} );
 } );

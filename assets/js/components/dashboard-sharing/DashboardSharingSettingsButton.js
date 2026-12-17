@@ -64,7 +64,7 @@ export default function DashboardSharingSettingsButton() {
 		<Fragment>
 			<Button
 				aria-label={ __( 'Open sharing settings', 'google-site-kit' ) }
-				className="googlesitekit-sharing-settings__button googlesitekit-header__dropdown googlesitekit-border-radius-round googlesitekit-button-icon"
+				className="googlesitekit-sharing-settings__button googlesitekit-header__dropdown sk:rounded-circle googlesitekit-button-icon"
 				onClick={ openDialog }
 				icon={ <ShareIcon width={ 20 } height={ 20 } /> }
 				tooltipEnterDelayInMS={ 500 }

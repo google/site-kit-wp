@@ -1,0 +1,222 @@
+/**
+ * User Input module styles.
+ *
+ * Site Kit by Google, Copyright 2021 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+.googlesitekit-plugin {
+
+	.googlesitekit-user-input {
+		margin-bottom: 30px;
+	}
+
+	.googlesitekit-user-input__header {
+		padding-bottom: 30px;
+		padding-top: 30px;
+
+		.mdc-layout-grid__inner {
+			align-items: center;
+		}
+	}
+
+	.googlesitekit-user-input__heading {
+		color: --theme(--color-surfaces-on-surface);
+		font-family: --theme(--font-secondary);
+		font-size: --theme(--text-headline-md);
+		font-weight: --theme(--font-weight-normal);
+		line-height: --theme(--leading-headline-md);
+	}
+
+	.googlesitekit-user-input__subtitle {
+		color: --theme(--color-surfaces-on-surface-variant);
+		font-size: --theme(--text-title-sm);
+		line-height: --theme(--leading-title-sm);
+	}
+
+	.googlesitekit-user-input__content {
+		padding: 0;
+
+		.mdc-linear-progress__buffer {
+			background-color: --theme(--color-progress-bg);
+		}
+	}
+
+	.googlesitekit-user-input__congrats {
+		background-color: --theme(--color-surfaces-surface);
+		margin: -10px;
+		padding: 35px;
+
+		h1 {
+			margin-bottom: 0;
+		}
+	}
+
+	.googlesitekit-user-input__note {
+		color: --theme(--color-surfaces-on-surface-variant);
+		font-size: --theme(--text-body-sm);
+		letter-spacing: --theme(--tracking-xs);
+		line-height: --theme(--leading-body-sm);
+		margin: 0;
+	}
+
+	.googlesitekit-user-input__error {
+		background-color: --theme(--color-utility-error-container);
+		bottom: 77px;
+		color: --theme(--color-utility-on-error-container);
+		display: flex;
+		gap: 7px;
+		left: 0;
+		margin: 42px 0 0;
+		padding: 1px 30px;
+		position: fixed;
+		right: 0;
+
+		.googlesitekit-error-text {
+			color: --theme(--color-utility-on-error-container);
+			font-weight: --theme(--font-weight-medium);
+		}
+
+		@variant wp-admin-bar-tablet {
+			left: 160px;
+		}
+
+		@variant desktop {
+			bottom: 97px;
+			left: 160px;
+			padding: 1px 40px;
+		}
+	}
+
+	.googlesitekit-user-input__footer {
+		align-items: center;
+		background-color: --theme(--color-surfaces-surface);
+		border-top: 1px solid --theme(--color-utility-divider);
+		bottom: 0;
+		display: flex;
+		flex-direction: column;
+		flex-direction: row-reverse;
+		justify-content: space-between;
+		left: 0;
+		margin: 42px 0 0;
+		padding: 18px 14px;
+		position: fixed;
+		right: 0;
+		z-index: 1; /* Required to prevent the WordPress version number from appearing over this section. */
+
+		@variant wp-admin-bar-tablet {
+			left: 160px;
+		}
+
+		@variant desktop {
+			left: 160px;
+			padding: 23px 24px;
+		}
+	}
+
+	.googlesitekit-user-input__footer-nav {
+		column-gap: 4px;
+		display: flex;
+	}
+
+	.googlesitekit-user-input__footer-cancel {
+		border: none;
+		padding: 0;
+	}
+
+	.googlesitekit-user-input__select-options-wrapper {
+		grid-row: span 2;
+
+		@variant desktop {
+			grid-column-start: 9;
+		}
+		@variant xxxlarge {
+			grid-column-start: 7;
+			padding-left: 60px;
+		}
+	}
+
+	p.googlesitekit-user-input__select-instruction {
+		color: --theme(--color-surfaces-on-surface);
+		margin: 0;
+		padding-bottom: 15px;
+
+		@variant tablet {
+			color: --theme(--color-surfaces-on-surface-variant);
+		}
+	}
+
+	.googlesitekit-user-input__author {
+
+		p {
+			color: --theme(--color-surfaces-on-surface-variant);
+			margin: 0 0 3px;
+		}
+
+		.googlesitekit-user-input__author-info {
+			align-items: center;
+			color: --theme(--color-surfaces-on-surface-variant);
+			display: flex;
+			font-size: --theme(--text-body-sm);
+			letter-spacing: --theme(--tracking-xs);
+			margin-top: 4px;
+
+			img {
+				border-radius: --theme(--radius-circle);
+				height: 24px;
+				margin-right: 8px;
+				width: 24px;
+			}
+		}
+	}
+}
+
+/* Adapt the fixed position bar based on the folded state of the WordPress menu */
+.sb-show-main .googlesitekit-plugin .googlesitekit-user-input__footer,
+.sb-show-main .googlesitekit-plugin .googlesitekit-user-input__error {
+	left: 0;
+}
+.auto-fold .googlesitekit-plugin .googlesitekit-user-input__footer {
+	@variant wp-admin-bar-tablet {
+		left: 36px;
+	}
+	@variant desktop {
+		left: 160px;
+		padding: 23px 24px;
+	}
+}
+
+/* Also styles `.googlesitekit-user-input__preview` (was @extend in googlesitekit-user-input-preview). */
+.folded .googlesitekit-plugin .googlesitekit-user-input__question .googlesitekit-user-input__footer,
+.folded .googlesitekit-plugin .googlesitekit-user-input__preview .googlesitekit-user-input__footer {
+	@variant wp-admin-bar-tablet {
+		left: 36px;
+	}
+}
+.auto-fold .googlesitekit-plugin .googlesitekit-user-input__error {
+	@variant wp-admin-bar-tablet {
+		left: 36px;
+	}
+	@variant desktop {
+		left: 160px;
+	}
+}
+
+/* Also styles `.googlesitekit-user-input__preview` (was @extend in googlesitekit-user-input-preview). */
+.folded .googlesitekit-plugin .googlesitekit-user-input__question .googlesitekit-user-input__error,
+.folded .googlesitekit-plugin .googlesitekit-user-input__preview .googlesitekit-user-input__error {
+	@variant wp-admin-bar-tablet {
+		left: 36px;
+	}
+}

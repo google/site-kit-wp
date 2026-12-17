@@ -1,0 +1,96 @@
+.googlesitekit-wizard-step {
+
+	@apply sk:inner-padding;
+	background-color: --theme(--color-surfaces-surface);
+	overflow: hidden;
+	padding-bottom: --theme(--spacing-grid-gap-phone);
+	padding-top: --theme(--spacing-grid-gap-phone);
+
+	@variant desktop {
+		padding-bottom: --theme(--spacing-grid-gap-desktop);
+		padding-top: --theme(--spacing-grid-gap-desktop);
+	}
+
+	.googlesitekit-wizard-step__title {
+		margin: 0 0 10px;
+	}
+
+	.googlesitekit-wizard-step__text {
+		margin: 0;
+	}
+
+	.googlesitekit-wizard-step__subtitle {
+		margin: --theme(--spacing-grid-gap-phone) 0 0 0;
+
+		@variant desktop {
+			margin-top: --theme(--spacing-grid-gap-desktop);
+		}
+	}
+
+	.googlesitekit-wizard-step__inputs {
+		align-items: center;
+		display: flex;
+		flex-wrap: wrap;
+		margin: 0;
+
+		> div {
+			margin: --theme(--spacing-grid-gap-phone) --theme(--spacing-grid-gap-phone) --theme(--spacing-grid-gap-phone) 0;
+
+			@variant desktop {
+				margin: --theme(--spacing-grid-gap-desktop) --theme(--spacing-grid-gap-desktop) --theme(--spacing-grid-gap-desktop) 0;
+			}
+		}
+
+		> .googlesitekit-setup-module__input {
+			margin: 1em 0;
+		}
+	}
+
+	.googlesitekit-wizard-step__inputs--multiline {
+		display: block;
+	}
+
+	.googlesitekit-wizard-step__inputs--multiline > div {
+		margin: 0;
+		width: 100%;
+	}
+
+	.googlesitekit-wizard-step__action {
+		margin-top: --theme(--spacing-grid-gap-phone);
+
+		@variant desktop {
+			margin-top: --theme(--spacing-grid-gap-desktop);
+		}
+	}
+
+	.googlesitekit-wizard-step__action--justify {
+		align-items: center;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		margin-top: 0;
+
+		> *:first-child {
+			margin-right: --theme(--spacing-grid-gap-phone);
+			margin-top: --theme(--spacing-grid-gap-phone);
+
+			@variant desktop {
+				margin-right: --theme(--spacing-grid-gap-desktop);
+				margin-top: --theme(--spacing-grid-gap-desktop);
+			}
+		}
+
+		> *:last-child {
+			flex: 0 0 auto;
+			margin-top: --theme(--spacing-grid-gap-phone);
+
+			@variant desktop {
+				margin-top: --theme(--spacing-grid-gap-desktop);
+			}
+		}
+	}
+
+	.googlesitekit-wizard-step__back {
+		margin-left: 8px;
+	}
+}

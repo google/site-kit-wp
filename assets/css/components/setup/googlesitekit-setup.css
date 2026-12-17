@@ -1,0 +1,262 @@
+/**
+ * Setup styles.
+ *
+ * Site Kit by Google, Copyright 2021 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+.googlesitekit-plugin {
+
+	.googlesitekit-setup {
+
+		@apply sk:inner-padding;
+		padding-top: 10px;
+
+		.googlesitekit-layout {
+			overflow: hidden;
+		}
+
+		.googlesitekit-opt-in {
+			margin-bottom: 8px;
+			margin-top: 8px;
+		}
+
+		.googlesitekit-setup__step {
+			border-bottom: 1px solid --theme(--color-utility-divider);
+			margin-bottom: --theme(--spacing-grid-gap-phone);
+			padding-bottom: --theme(--spacing-grid-gap-phone);
+
+			@variant desktop {
+				margin-bottom: --theme(--spacing-grid-gap-desktop);
+				padding-bottom: --theme(--spacing-grid-gap-desktop);
+			}
+
+			&:last-child {
+				border-bottom: none;
+				margin-bottom: 0;
+				padding-bottom: 0;
+			}
+		}
+
+		.googlesitekit-setup__title {
+			display: inline-block;
+			margin: 0.67em 0;
+		}
+
+		.googlesitekit-setup__notice {
+			font-weight: 500;
+		}
+
+		.googlesitekit-setup__description + .googlesitekit-setup__notice {
+			margin-top: 1em;
+		}
+
+		.googlesitekit-setup__notice-text {
+			display: inline-block;
+			margin-left: 5px;
+			vertical-align: middle;
+		}
+
+		.googlesitekit-setup__footer {
+			border-top: 1px solid --theme(--color-utility-divider);
+		}
+
+		.googlesitekit-setup__splash {
+			border-bottom: 1px solid --theme(--color-utility-divider);
+			padding-left: 10px;
+			padding-right: 10px;
+		}
+
+		.googlesitekit-setup__step-hint {
+			display: flex;
+			gap: 4px;
+			margin: 13px 0 12px;
+			padding: 0 8px;
+
+			p {
+				color: --theme(--color-surfaces-on-surface-variant);
+				margin: 0;
+			}
+
+			.googlesitekit-info-tooltip {
+				color: --theme(--color-content-secondary);
+				display: flex;
+			}
+		}
+	}
+
+	.googlesitekit-setup-compat {
+		max-width: 60rem;
+	}
+
+	.googlesitekit-start-setup-wrap {
+		display: flex;
+	}
+
+	.googlesitekit-start-setup {
+		margin-right: calc(--theme(--spacing-grid-gap-phone) * 0.5);
+	}
+
+	.googlesitekit-start-setup + .googlesitekit-cta-link {
+		margin-left: calc(--theme(--spacing-grid-gap-phone) * 0.5);
+	}
+
+	.googlesitekit-setup__wrapper {
+		background-color: --theme(--color-surfaces-surface);
+		border-radius: --theme(--radius-lg);
+
+		.googlesitekit-setup__intro-title {
+			color: --theme(--color-surfaces-on-surface);
+			margin: 0 0 17px;
+		}
+	}
+
+	.googlesitekit-setup__notifications {
+
+		.googlesitekit-notice-container {
+			inline-size: auto;
+			margin: --theme(--spacing-grid-gap-phone) --theme(--spacing-grid-gap-phone) 0;
+
+			@variant non-mobile {
+				margin: --theme(--spacing-grid-gap-desktop) --theme(--spacing-grid-gap-desktop) 0;
+			}
+
+			@variant desktop {
+				margin: 0 10px 0 0;
+			}
+		}
+	}
+
+	.googlesitekit-initial-setup {
+		display: flex;
+		flex-direction: column;
+		min-height: calc(100vh - 118px); /* 46px admin bar + 72px header */
+		padding: 0;
+
+		@variant wp-admin-bar-tablet {
+			margin-bottom: 40px; /* Reserved space for the footer. */
+			min-height: calc(100vh - 160px); /* 32px admin bar + 88px header + 40px WP footer */
+		}
+
+		> .googlesitekit-layout {
+			flex-grow: 1;
+		}
+
+		.googlesitekit-setup__wrapper {
+			border-radius: 0;
+			flex-grow: 1;
+		}
+	}
+
+	.googlesitekit-setup__warning {
+		align-items: center;
+		display: flex;
+
+		svg {
+			color: --theme(--color-utility-warning);
+			width: 34px;
+		}
+
+		div {
+			flex: 1;
+			margin: 0 0 0 --theme(--spacing-grid-gap-desktop);
+		}
+	}
+
+	/* feature: user-input */
+	.googlesitekit-setup__content {
+		margin: 0 auto;
+		max-width: --theme(--max-width-setup-content);
+		padding: 2rem 0;
+
+		@variant non-tablet {
+			max-width: none;
+			padding: 0;
+		}
+
+		.googlesitekit-setup__description {
+			margin: 0;
+		}
+
+		.googlesitekit-opt-in {
+			margin: 2rem 0;
+		}
+	}
+
+	.googlesitekit-setup-analytics-notice {
+		background-color: --theme(--color-setup-analytics-notice-bg);
+		border-radius: --theme(--radius-lg);
+		display: flex;
+		flex-direction: column-reverse;
+		margin: 24px 0 0;
+		padding: 16px;
+
+		@variant tablet {
+			padding: 24px;
+		}
+
+		@variant xlarge {
+			align-items: center;
+			flex-flow: row nowrap;
+		}
+
+		label {
+			color: --theme(--color-surfaces-on-surface);
+			font-size: --theme(--text-body-lg);
+			letter-spacing: --theme(--tracking-m);
+			line-height: --theme(--leading-body-lg);
+			padding-top: 8px;
+		}
+
+		.mdc-form-field {
+			align-items: flex-start;
+		}
+	}
+
+	.googlesitekit-setup-analytics-notice__icon {
+		margin: 0 0 24px;
+
+		@variant xlarge {
+			margin: 0;
+			padding-left: 24px;
+		}
+
+		svg {
+			display: block;
+			margin: 0 auto;
+			max-width: 378px;
+			width: 100%;
+
+			@variant xlarge {
+				margin: 0;
+				width: 378px;
+			}
+		}
+	}
+}
+
+.googlesitekit-tooltip.MuiTooltip-tooltip.googlesitekit-setup__step-hint-tooltip {
+	max-width: 220px;
+}
+
+body.googlesitekit-setup-flow {
+
+	#wpbody-content {
+		padding-bottom: 0;
+	}
+
+	.googlesitekit-page {
+		background-color: --theme(--color-surfaces-background);
+	}
+}

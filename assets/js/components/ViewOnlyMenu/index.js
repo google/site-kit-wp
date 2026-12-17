@@ -92,7 +92,7 @@ export default function ViewOnlyMenu() {
 			) }
 		>
 			<Button
-				className="googlesitekit-header__dropdown mdc-button--dropdown googlesitekit-border-radius-round--phone googlesitekit-button-icon"
+				className="googlesitekit-header__dropdown mdc-button--dropdown sk:mobile-only:rounded-circle googlesitekit-button-icon"
 				onClick={ toggleMenu }
 				icon={
 					<span className="mdc-button__icon" aria-hidden="true">

@@ -30,7 +30,7 @@ import SiteKitLogoIcon from '@/svg/graphics/logo-sitekit.svg';
 import VisuallyHidden from './VisuallyHidden';
 
 function Logo() {
-	// Must match `$width-xsmall` in `assets/sass/config/_variables.scss`.
+	// Must match the `xsmall-only` variant in `assets/css/tailwind/variants.css`.
 	const isXSmallWindow = useWindowWidth() < 450;
 
 	return (

@@ -1,0 +1,94 @@
+/**
+ * Widget tab bar styles.
+ *
+ * Site Kit by Google, Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+.googlesitekit-plugin {
+	.googlesitekit-widget-tab-bar {
+		position: relative;
+
+		&::after {
+			border-bottom: 1px solid --theme(--color-utility-divider);
+			bottom: 0;
+			content: "";
+			display: block;
+			left: 0;
+			position: absolute;
+			width: 100%;
+			z-index: 0;
+		}
+
+		.mdc-tab-bar {
+			position: relative;
+			z-index: 1;
+		}
+
+		/* Align the first tab with the MDC layout grid margin at each size. */
+		@variant mdc-desktop {
+
+			.mdc-tab-scroller__scroll-content {
+				padding-left: var(--mdc-layout-grid-margin-desktop, 24px);
+			}
+		}
+
+		@variant mdc-tablet {
+
+			.mdc-tab-scroller__scroll-content {
+				padding-left: var(--mdc-layout-grid-margin-tablet, 16px);
+			}
+		}
+
+		@variant mdc-phone {
+
+			.mdc-tab-scroller__scroll-content {
+				padding-left: var(--mdc-layout-grid-margin-phone, 16px);
+			}
+		}
+
+		.mdc-tab {
+			height: 54px;
+			padding: 0 28px;
+		}
+
+		.mdc-tab .mdc-tab__content {
+			height: 52px;
+		}
+
+		.mdc-tab .mdc-tab__text-label {
+			color: --theme(--color-surfaces-on-surface-variant);
+			font-size: --theme(--text-body-md);
+			font-weight: --theme(--font-weight-normal);
+			letter-spacing: --theme(--tracking-s);
+			line-height: 20px;
+
+			/*
+			 * Material draws the label of a tab that is not selected at 60%
+			 * opacity, but the design draws it at 100%.
+			 */
+			opacity: 1;
+		}
+
+		.mdc-tab--active .mdc-tab__text-label {
+			color: --theme(--color-content-primary);
+			font-weight: --theme(--font-weight-medium);
+			letter-spacing: 0;
+		}
+
+		.mdc-tab .googlesitekit-badge {
+			margin-left: 10px;
+		}
+	}
+}

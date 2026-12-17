@@ -1,0 +1,89 @@
+/**
+ * Widget Area styles.
+ *
+ * Site Kit by Google, Copyright 2021 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+.googlesitekit-widget-area--composite .googlesitekit-widget-area-widgets {
+	background: --theme(--color-surfaces-surface);
+}
+
+.googlesitekit-widget-area-header {
+	/*
+	 * Use the existing MDC grid margins (--mdc-layout-grid-margin-phone,
+	 * --mdc-layout-grid-margin-desktop, etc.) for the margins between the
+	 * widget header and body, falling back to the MDC default margin for each
+	 * grid size.
+	 */
+	@variant mdc-desktop {
+		margin-bottom: 24px;
+		margin-bottom: var(--mdc-layout-grid-margin-desktop, 24px);
+	}
+
+	@variant mdc-tablet {
+		margin-bottom: 16px;
+		margin-bottom: var(--mdc-layout-grid-margin-tablet, 16px);
+	}
+
+	@variant mdc-phone {
+		margin-bottom: 16px;
+		margin-bottom: var(--mdc-layout-grid-margin-phone, 16px);
+	}
+
+	.googlesitekit-widget-area-header__title {
+		color: --theme(--color-surfaces-on-surface);
+		font-weight: --theme(--font-weight-medium);
+		margin: 0 0 0.125rem;
+	}
+
+	.googlesitekit-widget-area-header__subtitle {
+		color: --theme(--color-surfaces-on-surface);
+		display: flex;
+		flex-grow: 1;
+		justify-content: space-between;
+		margin: 0;
+
+		@variant tablet {
+			display: block;
+		}
+
+		.googlesitekit-new-badge {
+			height: 24px;
+			margin-left: 14px;
+		}
+	}
+
+	.googlesitekit-widget-area-header__details {
+		align-items: flex-start;
+		display: flex;
+		justify-content: space-between;
+	}
+
+	.googlesitekit-widget-area__cta-link {
+		align-items: center;
+		display: flex;
+		font-size: --theme(--text-label-md);
+		font-weight: --theme(--font-weight-medium);
+		line-height: --theme(--leading-label-md);
+		padding-left: 6px; /* Tweak the padding to ensure the link is aligned in its focus state. */
+		white-space: nowrap;
+	}
+}
+
+.googlesitekit-widget-area-footer__cta {
+	font-size: --theme(--text-label-md);
+	font-weight: --theme(--font-weight-medium);
+	margin: 12px 0;
+}

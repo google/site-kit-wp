@@ -1,0 +1,166 @@
+/**
+ * Adminbar styles.
+ *
+ * Site Kit by Google, Copyright 2021 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/* Unscoped: keeps cells as direct grid items even where #wpadminbar is absent (e.g. Storybook). */
+.googlesitekit-adminbar__widgets-pair {
+	display: contents;
+}
+
+#wpadminbar {
+
+	&.nojs {
+
+		.googlesitekit-noscript {
+			border-left: 4px solid --theme(--color-selective-yellow);
+			display: none;
+			left: 0;
+			position: absolute;
+			top: 32px;
+			width: 100%;
+		}
+
+		.googlesitekit-wp-adminbar:hover {
+
+			.googlesitekit-noscript {
+				display: block;
+			}
+		}
+	}
+
+	.googlesitekit-plugin.ab-sub-wrapper {
+		left: 0;
+		width: 100%;
+	}
+
+	.googlesitekit-plugin .googlesitekit-adminbar {
+		background: --theme(--color-surfaces-surface);
+		box-shadow: --theme(--shadow-elevation-2);
+		color: --theme(--color-black);
+		left: 0;
+		padding: 0;
+		position: absolute;
+		right: 0;
+		top: 46px;
+		z-index: 9999;
+
+		@variant wp-admin-bar-tablet {
+			top: 32px;
+		}
+
+		&.--has-error {
+			display: none;
+		}
+
+		.googlesitekit-adminbar__subtitle {
+			color: --theme(--color-surfaces-on-surface-variant);
+			font-size: --theme(--text-body-lg);
+			letter-spacing: --theme(--tracking-m);
+		}
+
+		.googlesitekit-adminbar__title {
+			color: --theme(--color-surfaces-on-surface);
+			font-family: --theme(--font-secondary);
+			font-size: --theme(--text-title-lg);
+			font-weight: --theme(--font-weight-medium);
+			margin: 5px 0 0;
+
+			.googlesitekit-adminbar__title--date-range {
+				color: --theme(--color-surfaces-on-surface-variant);
+				font-size: --theme(--text-body-md);
+				letter-spacing: --theme(--tracking-s);
+			}
+		}
+
+		.googlesitekit-adminbar__link {
+			display: none;
+		}
+
+		.googlesitekit-data-block__datapoint--resize {
+			font-size: inherit;
+		}
+
+		@variant mdc-phone {
+
+			.mdc-layout-grid__cell--span-2-phone {
+				display: flex;
+
+				/* Fill the cell whether it holds a data block, or its loading/error state. */
+				> * {
+					flex: 1;
+				}
+
+				.googlesitekit-data-block {
+					display: flex;
+					flex-direction: column;
+				}
+
+				.googlesitekit-data-block__title {
+					/* Keep a long title wrapping within its own column instead of overlapping the next one. */
+					overflow-wrap: anywhere;
+				}
+			}
+
+			/* Collapse zero-change space when neither pair widget has a real value. */
+			.googlesitekit-adminbar__widgets-pair:not(:has(.googlesitekit-data-block__change:not(.googlesitekit-data-block__change--no-change))) {
+
+				.googlesitekit-data-block__change--no-change {
+					display: none;
+				}
+			}
+		}
+	}
+
+	/* Handle links on mobile. */
+	&:not(.mobile) .googlesitekit-plugin .googlesitekit-adminbar {
+		.googlesitekit-adminbar__link {
+			display: inline-block;
+		}
+
+		.googlesitekit-adminbar__link--mobile {
+			display: none;
+		}
+	}
+
+	&.mobile .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-adminbar__link {
+		display: none;
+
+		@variant desktop {
+			display: inline-block;
+		}
+	}
+
+	&.mobile .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-adminbar__link--mobile {
+		display: inline-block;
+		padding-left: --theme(--spacing-grid-gap-phone);
+		position: relative;
+		top: calc(--theme(--spacing-grid-gap-phone) * -1);
+
+		@variant desktop {
+			display: none;
+		}
+	}
+
+	/* Prevents menu from closing on mobile. */
+	&.mobile .googlesitekit-plugin .googlesitekit-adminbar .mdc-layout-grid {
+		pointer-events: none;
+
+		@variant desktop {
+			pointer-events: auto;
+		}
+	}
+}

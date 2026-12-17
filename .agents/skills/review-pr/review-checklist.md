@@ -78,8 +78,8 @@ the file + section when flagging a violation.
   the diff. Verify the exact state the issue describes (the element in its real context,
   e.g. badge *next to the title*), not just the component in isolation.
 - Responsive / `@media` changes are checked on **both sides** of each breakpoint they
-  touch (breakpoint variables such as `$bp-tablet` are defined in
-  `assets/sass/config/_variables.scss`). A rule gated below a breakpoint is verified at a width
+  touch (breakpoints such as `--breakpoint-tablet` are defined in
+  `assets/css/tailwind/theme.css` and `variants.css`). A rule gated below a breakpoint is verified at a width
   below it.
 - For UI changes, add/update Storybook stories and the corresponding VRT reference images (run
   `npm run test:visualtest -- --grep "<story label>"` to check just that story, and

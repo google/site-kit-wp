@@ -1,0 +1,258 @@
+/**
+ * components/global/googlesitekit-analytics-cta.css rules for other selectors.
+ *
+ * Site Kit by Google, Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+ * Styles for the components the admin bar shows, scoped to the admin bar so they win over WordPress's `#wpadminbar *` reset.
+ *
+ * These are the rules of `components/global/googlesitekit-analytics-cta.css` that
+ * also apply to the selectors below, in the same order, imported right after
+ * it. Sass generated them with `@extend`; keep them in step with that file.
+ */
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-analytics-cta .googlesitekit-adminbar .mdc-button,
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-analytics-cta .mdc-button {
+	margin-top: var(--cta-analytics-gap-narrow);
+	width: 100%;
+}
+
+@media (min-width: 960px) {
+	#wpadminbar .googlesitekit-plugin .googlesitekit-analytics-cta .googlesitekit-adminbar .mdc-button,
+	#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-analytics-cta .mdc-button {
+		width: auto;
+	}
+}
+
+@media (min-width: 1440px) {
+	#wpadminbar .googlesitekit-plugin .googlesitekit-analytics-cta .googlesitekit-adminbar .mdc-button,
+	#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-analytics-cta .mdc-button {
+		margin-top: var(--cta-analytics-gap);
+	}
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta {
+	align-items: flex-start;
+	background-color: --theme(--color-surfaces-background);
+	border-radius: 16px;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 16px 24px;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__top {
+	align-items: center;
+	display: flex;
+	gap: --theme(--text-body-md);
+	width: 100%;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__icon {
+	display: flex;
+	flex-shrink: 0;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__description {
+	color: --theme(--color-surfaces-on-surface);
+	flex: 1;
+	font-family: --theme(--font-primary);
+	font-size: --theme(--text-body-md);
+	font-weight: --theme(--font-weight-normal);
+	letter-spacing: --theme(--tracking-s);
+	line-height: --theme(--leading-body-md);
+	margin: 0;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__description a {
+	color: --theme(--color-surfaces-on-surface);
+	text-decoration: underline;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__title {
+	color: --theme(--color-surfaces-on-surface);
+	margin: 0 0 4px;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions {
+	align-items: center;
+	display: flex;
+	flex-direction: column-reverse;
+	gap: 10px;
+	width: 100%;
+}
+
+@media (min-width: 960px) {
+	#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions {
+		align-self: flex-end;
+		flex-direction: row;
+		width: auto;
+	}
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .mdc-button,
+#wpadminbar .googlesitekit-plugin .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-adminbar .mdc-button {
+	border-radius: --theme(--radius-full);
+	margin: 0;
+	min-height: 32px;
+	padding: 6px 16px;
+	width: 100%;
+}
+
+@media (min-width: 960px) {
+	#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .mdc-button,
+	#wpadminbar .googlesitekit-plugin .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-adminbar .mdc-button {
+		width: auto;
+	}
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--secondary {
+	color: --theme(--color-surfaces-on-surface);
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--secondary:not(:disabled) {
+	background-color: transparent;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta.googlesitekit-activate-analytics-cta--error .googlesitekit-plugin .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--secondary,
+.googlesitekit-activate-analytics-cta--error #wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--secondary,
+#wpadminbar .googlesitekit-activate-analytics-cta--error .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--secondary {
+	color: --theme(--color-utility-on-error-container);
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--secondary:hover:not(:disabled) {
+	background-color: --theme(--color-interactive-tertiary-hover);
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--secondary:active:not(:disabled),
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--secondary:focus:not(:disabled) {
+	background-color: --theme(--color-interactive-tertiary-focus);
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--primary:not(:disabled) {
+	background-color: --theme(--color-surfaces-on-surface);
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--primary:not(:disabled) {
+	color: --theme(--color-base);
+	color: var(--mdc-theme-text-primary-on-dark, white);
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--primary::before,
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--primary::after {
+	background-color: --theme(--color-surfaces-surface);
+}
+
+@supports not (-ms-ime-align: auto) {
+	#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--primary::before,
+	#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--primary::after {
+		background-color: var(--mdc-theme-text-primary-on-dark, white);
+	}
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--primary:hover::before {
+	opacity: 0.08;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--primary:not(.mdc-ripple-upgraded):focus::before,
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--primary.mdc-ripple-upgraded--background-focused::before {
+	transition-duration: 75ms;
+	opacity: 0.24;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--primary:not(.mdc-ripple-upgraded)::after {
+	transition: opacity 150ms linear;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--primary:not(.mdc-ripple-upgraded):active::after {
+	transition-duration: 75ms;
+	opacity: 0.24;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--primary.mdc-ripple-upgraded {
+	--mdc-ripple-fg-opacity: 0.24;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta--error.googlesitekit-activate-analytics-cta {
+	background-color: --theme(--color-utility-error-container);
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta--error.googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__title,
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta--error.googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__description {
+	color: --theme(--color-utility-on-error-container);
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta--error.googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__title {
+	font-size: --theme(--text-body-md);
+	font-weight: --theme(--font-weight-medium);
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta--error.googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--secondary.googlesitekit-activate-analytics-cta__dismiss-button--error {
+	color: --theme(--color-utility-on-error-container);
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta--error.googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--secondary:hover:not(:disabled) {
+	background-color: rgba(122, 30, 0, 0.08);
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta--error.googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--secondary:active:not(:disabled),
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta--error.googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--secondary:focus:not(:disabled) {
+	background-color: rgba(122, 30, 0, 0.12);
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta--error.googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--primary:not(:disabled) {
+	background-color: --theme(--color-utility-on-error-container);
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta--error.googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--primary:not(:disabled) {
+	color: --theme(--color-base);
+	color: var(--mdc-theme-text-primary-on-dark, white);
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta--error.googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--primary::before,
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta--error.googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--primary::after {
+	background-color: --theme(--color-surfaces-surface);
+}
+
+@supports not (-ms-ime-align: auto) {
+	#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta--error.googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--primary::before,
+	#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta--error.googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--primary::after {
+		background-color: var(--mdc-theme-text-primary-on-dark, white);
+	}
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta--error.googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--primary:hover::before {
+	opacity: 0.08;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta--error.googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--primary:not(.mdc-ripple-upgraded):focus::before,
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta--error.googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--primary.mdc-ripple-upgraded--background-focused::before {
+	transition-duration: 75ms;
+	opacity: 0.24;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta--error.googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--primary:not(.mdc-ripple-upgraded)::after {
+	transition: opacity 150ms linear;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta--error.googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--primary:not(.mdc-ripple-upgraded):active::after {
+	transition-duration: 75ms;
+	opacity: 0.24;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta--error.googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--primary.mdc-ripple-upgraded {
+	--mdc-ripple-fg-opacity: 0.24;
+}

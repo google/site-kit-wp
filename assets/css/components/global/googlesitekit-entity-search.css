@@ -1,0 +1,206 @@
+/**
+ * EntitySearchInput styles.
+ *
+ * Site Kit by Google, Copyright 2021 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+.googlesitekit-plugin {
+
+	.googlesitekit-entity-search {
+		background-color: --theme(--color-surfaces-surface);
+		position: relative;
+
+		.googlesitekit-entity-search__actions {
+			position: absolute;
+			right: 17px;
+			top: 50%;
+			transform: translateY(-50%);
+			z-index: 3;
+
+			@variant desktop {
+				right: 2px;
+			}
+
+			svg {
+				color: --theme(--color-surfaces-on-surface-variant);
+			}
+		}
+
+		.googlesitekit-entity-search__close {
+			height: 30px;
+			width: 30px;
+
+			@variant non-desktop {
+				border-radius: --theme(--radius-circle);
+			}
+		}
+
+		.googlesitekit-entity-search__loading {
+			border-radius: 0 0 --theme(--radius-lg) --theme(--radius-lg);
+			bottom: -4px;
+			position: absolute;
+			right: 4px;
+			width: calc(100% - 8px);
+			z-index: 4;
+
+			@variant wp-admin-bar-tablet {
+				bottom: -4px;
+				left: 0;
+				margin: 0 auto;
+				right: 0;
+				width: calc(100% - 25px);
+			}
+		}
+
+		.autocomplete__wrapper {
+			margin: 0;
+		}
+
+		.autocomplete__input {
+			border: none;
+			border-radius: --theme(--radius-full);
+			font-size: --theme(--text-body-md);
+			height: 34px;
+			letter-spacing: --theme(--tracking-s);
+			margin: 0;
+			padding: 0 32px 0 0;
+
+			@variant wp-admin-bar-tablet {
+				border: 1px solid --theme(--color-utility-outline);
+				padding: 0 32px 0 16px;
+			}
+
+			&:hover {
+				border-color: --theme(--color-surfaces-on-surface);
+			}
+
+			&:focus {
+				border-color: --theme(--color-content-primary);
+				border-width: 2px;
+			}
+		}
+
+		.autocomplete__menu {
+			background-color: --theme(--color-surfaces-surface);
+			border-radius: --theme(--radius-lg);
+
+			box-shadow: --theme(--shadow-elevation-2);
+			margin-left: -12px;
+			overflow: hidden;
+			padding: 0;
+			top: calc(100% + 14px);
+			width: calc(100% + 24px);
+
+			@variant wp-admin-bar-tablet {
+				margin: 0;
+				top: calc(100% + 1px);
+				width: 100%;
+			}
+		}
+
+		.autocomplete__option {
+			color: --theme(--color-surfaces-on-surface);
+			font-size: --theme(--text-body-md);
+			letter-spacing: --theme(--tracking-s);
+			line-height: 1;
+
+			&:first-child {
+				border-radius: --theme(--radius-lg) --theme(--radius-lg) 0 0;
+			}
+
+			&:last-child {
+				border-radius: 0 0 --theme(--radius-lg) --theme(--radius-lg);
+			}
+		}
+
+		.autocomplete__option--focused,
+		.autocomplete__option:hover,
+		.autocomplete__option[data-highlighted] {
+			background-color: --theme(--color-interactive-tertiary-hover);
+			cursor: pointer;
+			opacity: 1;
+			transition: none;
+		}
+
+		/* Removes hover effect for `No results found` */
+		.autocomplete__option--no-results,
+		.autocomplete__option--no-results:hover,
+		.autocomplete__option--no-results[data-highlighted] {
+			background: none;
+			cursor: default;
+		}
+
+		.mdc-button__label {
+			/*
+			 * The label truncates rather than wrapping when the crowded header
+			 * squeezes it; a zero line height would clip the truncated text.
+			 */
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+
+			@variant tablet {
+				line-height: 1;
+			}
+
+			+ svg {
+
+				@variant tablet {
+					margin-left: 8px;
+				}
+			}
+		}
+
+		.mdc-button {
+			color: --theme(--color-surfaces-on-surface-variant);
+			letter-spacing: 0.3px;
+			min-width: auto;
+			outline: none;
+			text-transform: none;
+
+			&:hover,
+			&:active,
+			&:focus {
+				background-color: unset;
+				color: rgba(0, 0, 0, 0.87);
+				text-decoration: none;
+
+				&::before,
+				&::after {
+					background-color: --theme(--color-interactive-tertiary-hover);
+					opacity: 1;
+					transition: none;
+				}
+			}
+		}
+	}
+
+	.googlesitekit-entity-search--is-open {
+		flex: 1;
+
+		@variant non-wp-admin-bar-desktop {
+			align-items: center;
+			display: flex;
+			left: 0;
+			margin: 0;
+			max-height: 68px;
+			padding: 14px 16px;
+			position: absolute;
+			right: 0;
+			top: 0;
+			z-index: 1;
+		}
+	}
+}

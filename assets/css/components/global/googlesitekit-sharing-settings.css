@@ -1,0 +1,420 @@
+/**
+ * Dashboard Sharing Settings styles.
+ *
+ * Site Kit by Google, Copyright 2021 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+.googlesitekit-plugin {
+
+	.googlesitekit-sharing-settings__button {
+
+		&.mdc-button {
+			background-color: transparent;
+			box-shadow: none;
+			color: --theme(--color-surfaces-on-surface-variant);
+
+			&:focus,
+			&:hover {
+				background-color: --theme(--color-interactive-tertiary-hover);
+				color: rgba(0, 0, 0, 0.87);
+
+				&::after {
+					background-color: rgba(0, 0, 0, 0.87);
+				}
+			}
+
+			&:hover {
+
+				&::before {
+					opacity: 0.04;
+				}
+			}
+		}
+	}
+
+	.googlesitekit-sharing-settings-dialog {
+
+		.googlesitekit-dialog__content {
+			padding-bottom: 0;
+		}
+
+		.googlesitekit-dialog__footer {
+
+			@variant mobile-only {
+				border-color: transparent;
+				box-shadow: none;
+				padding: 0;
+			}
+		}
+	}
+
+	.googlesitekit-user-role-select {
+		align-items: center;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 12px;
+		position: relative;
+
+		&:hover {
+			&::before {
+				background-color: --theme(--color-interactive-tertiary-hover);
+				opacity: 1;
+			}
+		}
+	}
+
+	.googlesitekit-user-role-select__button {
+		border: 1px solid --theme(--color-content-primary);
+		border-radius: --theme(--radius-circle);
+		box-shadow: none;
+		color: --theme(--color-content-primary);
+		display: flex;
+		height: 48px;
+		min-height: auto;
+		min-width: auto;
+		padding: 0;
+		width: 48px;
+
+		@variant tablet {
+			height: 28px;
+			width: 28px;
+		}
+
+		&:not(:disabled) {
+			background-color: --theme(--color-surfaces-surface);
+			color: --theme(--color-content-primary);
+		}
+
+		& svg {
+			fill: --theme(--color-content-primary);
+
+			@variant tablet {
+				height: 14px;
+				width: 14px;
+			}
+		}
+	}
+
+	.googlesitekit-user-role-select--open {
+		align-items: flex-start;
+		row-gap: 8px;
+	}
+
+	.googlesitekit-dashboard-sharing-settings {
+		color: --theme(--color-surfaces-on-surface);
+		font-size: --theme(--text-title-sm);
+		line-height: --theme(--leading-title-sm);
+	}
+
+	.googlesitekit-dashboard-sharing-settings__header {
+		align-items: flex-start;
+		font-family: --theme(--font-secondary);
+		font-size: --theme(--text-title-sm);
+		font-weight: --theme(--font-weight-bold);
+		line-height: --theme(--leading-title-sm);
+	}
+
+	.googlesitekit-dashboard-sharing-settings__column--product {
+		flex: 0 0 50%;
+
+		svg {
+
+			@variant non-desktop {
+				height: 28px;
+				width: 28px;
+			}
+		}
+	}
+
+	.googlesitekit-user-role-select__current-roles {
+		color: --theme(--color-surfaces-on-surface);
+		display: block;
+		font-size: --theme(--text-title-sm);
+		line-height: --theme(--leading-title-sm);
+
+		@variant tablet {
+			flex: 1;
+		}
+	}
+
+	.googlesitekit-user-role-select__add-roles {
+		display: block;
+
+		button {
+			color: --theme(--color-jumbo);
+			font-size: --theme(--text-title-sm);
+			font-weight: 400;
+			line-height: --theme(--leading-title-sm);
+		}
+	}
+
+	.googlesitekit-dashboard-sharing-settings__column--view {
+		flex: 1 1 30%;
+		position: relative;
+
+		@variant tablet {
+			align-items: center;
+			display: flex;
+			flex: 1 1 45%;
+		}
+	}
+
+	.googlesitekit-dashboard-sharing-settings__row {
+		display: flex;
+		flex-wrap: nowrap;
+		gap: 16px;
+		position: relative;
+	}
+
+	.googlesitekit-dashboard-sharing-settings__row--disabled {
+
+		&::after {
+			background-color: rgba(255, 255, 255, 0.6);
+			content: "";
+			display: block;
+			height: 100%;
+			left: 0;
+			position: absolute;
+			top: 0;
+			width: 100%;
+			z-index: 1;
+		}
+	}
+
+	.googlesitekit-dashboard-sharing-settings__row--editing {
+		flex-direction: column;
+
+		@variant tablet {
+			align-items: flex-start;
+			flex-direction: row;
+		}
+
+		.googlesitekit-dashboard-sharing-settings__column--product {
+			min-height: 48px;
+
+			@variant tablet {
+				min-height: 28px;
+			}
+		}
+	}
+
+	.googlesitekit-dashboard-sharing-settings__module {
+		border-bottom: 1px solid --theme(--color-utility-divider);
+		padding: 16px 0;
+
+		&:last-child {
+			border-bottom: 0;
+		}
+
+		.googlesitekit-dashboard-sharing-settings__column--product {
+			align-items: center;
+			display: flex;
+			flex-flow: row nowrap;
+			gap: 12px;
+
+			@variant desktop {
+				align-items: center;
+				flex-flow: row nowrap;
+				gap: 16px;
+			}
+		}
+	}
+
+	.googlesitekit-dashboard-sharing-settings__module-name {
+		flex: 1;
+	}
+
+	p.googlesitekit-dashboard-sharing-settings__note {
+		color: --theme(--color-boulder);
+		margin: 0;
+	}
+
+	.googlesitekit-dashboard-sharing-settings__select {
+		height: 48px;
+		width: 100%;
+
+		@variant tablet {
+			height: 30px;
+		}
+
+		.mdc-select__selected-text {
+			min-width: 100px;
+
+			@variant tablet {
+				min-width: 140px;
+			}
+		}
+
+		.mdc-select__native-control {
+			appearance: none;
+			background: none;
+			font-size: --theme(--text-title-sm);
+			height: 48px !important;
+			padding-bottom: 0;
+			padding-top: 0;
+
+			@variant tablet {
+				height: 30px !important;
+				min-height: 30px;
+			}
+		}
+
+		.mdc-select__dropdown-icon {
+			bottom: auto;
+			top: 50%;
+			transform: translateY(-50%);
+		}
+	}
+
+	.googlesitekit-dashboard-sharing-settings__column--manage {
+		flex: 1 1 45%;
+
+		@variant tablet {
+			align-items: center;
+			display: flex;
+			flex: 0 0 30%;
+		}
+
+		.googlesitekit-dashboard-sharing-settings__note {
+			align-items: flex-end;
+			display: flex;
+			flex-wrap: wrap;
+
+			span:not(.googlesitekit-dashboard-sharing-settings__tooltip-icon) {
+				width: 100%;
+
+				@variant tablet {
+					margin-right: 4px;
+					width: auto;
+				}
+			}
+
+			svg {
+				fill: --theme(--color-boulder);
+			}
+		}
+
+		.googlesitekit-dashboard-sharing-settings__tooltip-icon {
+			display: block;
+			height: 18px;
+			line-height: 1;
+			margin: 0 0 0 4px;
+		}
+	}
+
+	.googlesitekit-dashboard-sharing-settings__footer {
+		display: flex;
+		flex-basis: 100%;
+		flex-direction: column;
+		gap: 24px;
+		width: 100%;
+
+		@variant tablet {
+			align-items: center;
+			display: flex;
+			flex-direction: row;
+			gap: 32px;
+			justify-content: flex-end;
+			width: auto;
+		}
+	}
+
+	.googlesitekit-dashboard-sharing-settings__footer-notice {
+		margin: -0.625rem 0;
+
+		@variant tablet {
+			/*
+			 * The error notice is an `inline-size` container, so its text gives it
+			 * no width. Starting this wrapper at full width lets it shrink to the
+			 * space next to the buttons. `flex: 1` would give it only half of the
+			 * footer, as `__footer-actions` has `flex: 1` too.
+			 */
+			flex-basis: 100%;
+		}
+
+		@variant mobile-only {
+			padding: 16px 16px 0;
+		}
+	}
+
+	.googlesitekit-dashboard-sharing-settings__footer-actions {
+		align-items: center;
+		display: flex;
+		flex: 1;
+		flex-direction: row;
+		gap: 32px;
+		justify-content: flex-end;
+
+		@variant mobile-only {
+			box-shadow: 0 -1px 4px 2px rgba(60, 64, 67, 0.15);
+			padding: 16px;
+		}
+	}
+
+	.googlesitekit-dashboard-sharing-settings__footer-actions-right {
+		align-items: center;
+		display: flex;
+		flex: 1;
+		flex-direction: row;
+		gap: 32px;
+		grid-gap: 32px;
+		justify-content: flex-end;
+	}
+
+	p.googlesitekit-dashboard-sharing-settings__notice {
+		background-color: --theme(--color-surfaces-surface-2);
+		border-radius: --theme(--radius-sm);
+		color: --theme(--color-surfaces-on-surface);
+		margin: 0;
+		padding: 12px 24px;
+		width: 100%;
+
+		@variant tablet {
+			padding: 8px;
+		}
+
+		&:empty {
+			display: none;
+		}
+	}
+
+	.googlesitekit-user-role-select__chipset {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		padding: 0;
+
+		@variant tablet {
+			flex: 1;
+			gap: 10px;
+		}
+	}
+
+	.googlesitekit-dashboard-sharing-settings--has-multiple-admins {
+
+		.googlesitekit-dashboard-sharing-settings__column--product {
+			align-items: flex-start;
+			flex-basis: 25%;
+			flex-direction: column;
+			max-width: 25%;
+
+			@variant tablet {
+				align-items: center;
+				flex-direction: row;
+				max-width: none;
+			}
+		}
+	}
+}

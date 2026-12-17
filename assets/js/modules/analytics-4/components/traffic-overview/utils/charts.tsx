@@ -48,19 +48,19 @@ import {
 } from '@/js/util';
 import { hasTypicalTrafficRange as hasTypicalTrafficRangeOnEveryDay } from './typical-traffic';
 
-/** The hex value of `$c-neutral-n-500`, the Sass token for an axis label. */
+/** The hex value of `--color-neutral-n-500`, the theme token for an axis label. */
 const AXIS_LABEL_COLOR = '#6c726e';
 
-/** The hex value of `$c-violet-v-600`, the Sass token for the chart's line. */
+/** The hex value of `--color-violet-v-600`, the theme token for the chart's line. */
 export const TRAFFIC_CHART_LINE_COLOR = '#462083';
 
 /**
- * The hex value of `$c-violet-v-50`, the Sass token for the typical traffic
+ * The hex value of `--color-violet-v-50`, the theme token for the typical traffic
  * range. The widget's stylesheet finds the band in the chart by this fill.
  */
 export const TYPICAL_TRAFFIC_RANGE_COLOR = '#e3d1ff';
 
-/** The hex value of `$c-violet-v-200`, the Sass token for a published post's dot. */
+/** The hex value of `--color-violet-v-200`, the theme token for a published post's dot. */
 export const PUBLISHED_POST_COLOR = '#a983e6';
 
 /**
@@ -126,7 +126,7 @@ export const TRAFFIC_CHART_OPTIONS = {
 		position: 'none',
 	},
 	hAxis: {
-		// The hex value of `$c-neutral-n-200`, the Sass token for the gray line
+		// The hex value of `--color-neutral-n-200`, the theme token for the gray line
 		// along the right edge of the chart area.
 		baselineColor: '#b8bdb9',
 		format: 'MMM d',
@@ -148,10 +148,10 @@ export const TRAFFIC_CHART_OPTIONS = {
 		},
 	},
 	vAxis: {
-		// The hex value of `$c-neutral-n-400`, the Sass token for the baseline.
+		// The hex value of `--color-neutral-n-400`, the theme token for the baseline.
 		baselineColor: '#7b807d',
 		gridlines: {
-			// The hex value of `$c-neutral-n-50`, the Sass token for a gridline.
+			// The hex value of `--color-neutral-n-50`, the theme token for a gridline.
 			color: '#ebeef0',
 		},
 		lineWidth: 3,
@@ -213,7 +213,7 @@ export const TYPICAL_TRAFFIC_CHART_OPTIONS = {
 		position: 'none',
 	},
 	hAxis: {
-		// The hex value of `$c-neutral-n-200`, the Sass token for the gray line
+		// The hex value of `--color-neutral-n-200`, the theme token for the gray line
 		// along the right edge of the chart area.
 		baselineColor: '#b8bdb9',
 		format: 'MMM d',
@@ -235,10 +235,10 @@ export const TYPICAL_TRAFFIC_CHART_OPTIONS = {
 		},
 	},
 	vAxis: {
-		// The hex value of `$c-neutral-n-400`, the Sass token for the baseline.
+		// The hex value of `--color-neutral-n-400`, the theme token for the baseline.
 		baselineColor: '#7b807d',
 		gridlines: {
-			// The hex value of `$c-neutral-n-50`, the Sass token for a gridline.
+			// The hex value of `--color-neutral-n-50`, the theme token for a gridline.
 			color: '#ebeef0',
 		},
 		minorGridlines: {

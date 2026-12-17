@@ -41,7 +41,7 @@ export default function SetupPluginConversionTrackingNotice( {
 		<p
 			className={ classnames(
 				className,
-				'googlesitekit-color--surfaces-on-background-variant googlesitekit-plugin-conversion-tracking-notice'
+				'sk:text-surfaces-on-background-variant googlesitekit-plugin-conversion-tracking-notice'
 			) }
 		>
 			{ message }

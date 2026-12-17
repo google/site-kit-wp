@@ -10,14 +10,14 @@ exports[`HelpMenu should render the "Get help with AdSense" menu item when AdSen
       aria-expanded="false"
       aria-haspopup="menu"
       aria-label="Help"
-      class="mdc-button googlesitekit-header__dropdown googlesitekit-border-radius-round googlesitekit-button-icon googlesitekit-help-menu__button mdc-button--dropdown"
+      class="mdc-button googlesitekit-header__dropdown sk:rounded-circle googlesitekit-button-icon googlesitekit-help-menu__button mdc-button--dropdown"
       target="_self"
       title="Help"
     >
       <svg />
     </button>
     <div
-      class="mdc-menu mdc-menu-surface googlesitekit-width-auto googlesitekit-help-menu"
+      class="mdc-menu mdc-menu-surface sk:w-auto googlesitekit-help-menu"
     >
       <ul
         aria-hidden="true"
@@ -174,14 +174,14 @@ exports[`HelpMenu should render the correct menu items 1`] = `
       aria-expanded="false"
       aria-haspopup="menu"
       aria-label="Help"
-      class="mdc-button googlesitekit-header__dropdown googlesitekit-border-radius-round googlesitekit-button-icon googlesitekit-help-menu__button mdc-button--dropdown"
+      class="mdc-button googlesitekit-header__dropdown sk:rounded-circle googlesitekit-button-icon googlesitekit-help-menu__button mdc-button--dropdown"
       target="_self"
       title="Help"
     >
       <svg />
     </button>
     <div
-      class="mdc-menu mdc-menu-surface googlesitekit-width-auto googlesitekit-help-menu"
+      class="mdc-menu mdc-menu-surface sk:w-auto googlesitekit-help-menu"
     >
       <ul
         aria-hidden="true"

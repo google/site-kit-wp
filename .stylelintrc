@@ -1,35 +1,66 @@
 {
 	"extends": [
 		"@wordpress/stylelint-config",
-		"stylelint-config-standard-scss"
+		"stylelint-config-standard"
 	],
 	"plugins": [
-		"stylelint-declaration-strict-value",
-		"stylelint-order",
-		"stylelint-scss"
+		"stylelint-order"
 	],
 	"rules": {
 		"shorthand-property-no-redundant-values": null,
 		"declaration-empty-line-before": null,
-		"scss/no-global-function-names": null,
-		"scss/dollar-variable-empty-line-before": null,
-		"scss/at-extend-no-missing-placeholder": null,
-		"scss/dollar-variable-pattern": null,
 		"color-function-notation": null,
 		"alpha-value-notation": null,
 		"rule-empty-line-before": null,
 		"at-rule-empty-line-before": null,
-		"at-rule-no-unknown": null,
+		"at-rule-no-unknown": [
+			true,
+			{
+				"ignoreAtRules": [
+					"theme",
+					"apply",
+					"utility",
+					"variant",
+					"custom-variant",
+					"source",
+					"tailwind",
+					"reference"
+				]
+			}
+		],
+		"function-no-unknown": [
+			true,
+			{
+				"ignoreFunctions": [
+					"--theme",
+					"--spacing",
+					"--value",
+					"--modifier"
+				]
+			}
+		],
+		"import-notation": "string",
 		"declaration-property-unit-allowed-list": null,
 		"function-url-quotes": "always",
 		"selector-class-pattern": null,
+		"custom-property-pattern": null,
+		"keyframes-name-pattern": null,
 		"order/properties-alphabetical-order": true,
 		"value-keyword-case": [
 			"lower",
 			{
-				"ignoreKeywords": [ "/([A-Z])/" ]
+				"ignoreKeywords": [
+					"/([A-Z])/"
+				]
 			}
 		],
-		"selector-nested-pattern": "^(?!&__|&--|&-|&_).*"
+		"selector-nested-pattern": "^(?!&__|&--|&-|&_).*",
+		"media-query-no-invalid": null,
+		"media-feature-range-notation": null,
+		"no-duplicate-selectors": null,
+		"custom-property-no-missing-var-function": null,
+		"no-descending-specificity": null,
+		"selector-not-notation": null,
+		"number-max-precision": null
 	}
 }

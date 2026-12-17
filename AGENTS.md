@@ -38,6 +38,7 @@ only for a rule that must hold even when the skill does not run.
 -   **Data**: WordPress data stores in `assets/js/googlesitekit/data/`
 -   **Modules**: `assets/js/modules/{module}/` with `components/`, `datastore/`, `utils/`
 -   **Build**: Webpack multi-entry with code splitting
+-   **Styles**: Tailwind CSS v4 in `assets/css/` (prefix `sk:`, tokens in `assets/css/tailwind/theme.css`); see `docs/context/js/styles.md`
 
 ## Development Commands
 

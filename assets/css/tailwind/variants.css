@@ -1,0 +1,42 @@
+/**
+ * Custom variants.
+ *
+ * Site Kit by Google, Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+ * Min-width breakpoints come from the theme's `--breakpoint-*` tokens, for
+ * example `sk:tablet:flex` or `@variant tablet { ... }`. The variants below
+ * cover the max-width and range media queries Site Kit uses. Prefer them over
+ * Tailwind's generated `max-*` variants, which exclude the breakpoint itself
+ * (`width < 600px`) where these include it.
+ */
+
+/* Phones: up to $bp-mobileOnly. */
+@custom-variant mobile-only (@media (max-width: 599px));
+
+/* Small phones: up to $bp-xsmallOnly. */
+@custom-variant xsmall-only (@media (max-width: 449px));
+
+/* Phones and tablets: up to and including $bp-desktop. */
+@custom-variant non-desktop (@media (max-width: 960px));
+
+/* Up to and including $bp-wpAdminBarTablet, where the WordPress admin bar is tall. */
+@custom-variant non-wp-admin-bar-desktop (@media (max-width: 783px));
+
+/* Material Design Components layout grid ranges (`mdc-layout-grid-media-query`). */
+@custom-variant mdc-phone (@media (max-width: 600px));
+@custom-variant mdc-tablet (@media (min-width: 601px) and (max-width: 960px));
+@custom-variant mdc-desktop (@media (min-width: 961px));

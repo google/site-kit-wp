@@ -1,0 +1,283 @@
+/**
+ * TourTooltip component styles.
+ *
+ * Site Kit by Google, Copyright 2021 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+ * Only override global Joyride styles when a Site Kit tour is active
+ * as there is no other way to scope the selectors using Joyride.
+ */
+.googlesitekit-showing-feature-tour {
+
+	.react-joyride__overlay {
+		mix-blend-mode: multiply !important;
+	}
+
+	.react-joyride__spotlight {
+		/*
+		 * Ideally the border-radius would vary by the size of the spotlight element
+		 * so we use the average radius here.
+		 */
+		border-radius: --theme(--radius-lg) !important; /* Override uncustomizable inline style. */
+	}
+}
+
+.googlesitekit-tooltip-body {
+	box-sizing: border-box;
+	max-width: 332px;
+	padding: 32px --theme(--spacing-grid-gap-phone) 0;
+}
+
+.googlesitekit-tooltip-title {
+	color: --theme(--color-content-on-primary);
+	font-weight: --theme(--font-weight-medium);
+	margin-bottom: 8px;
+	margin-top: 0;
+}
+.googlesitekit-tooltip-content {
+	color: --theme(--color-content-on-primary);
+}
+
+.googlesitekit-tooltip-buttons {
+	line-height: 1em;
+}
+
+/* The `:not(:disabled)` selector was added by `@extend .googlesitekit-tooltip-button`. */
+.googlesitekit-tooltip-button,
+.googlesitekit-tooltip-button:not(:disabled) {
+	color: --theme(--color-white);
+	height: auto;
+	letter-spacing: normal;
+	line-height: 1em;
+	min-width: initial;
+	padding: 0;
+	text-transform: none;
+}
+
+.googlesitekit-tooltip-close {
+	height: auto;
+	min-width: auto;
+	padding: 0;
+	position: absolute;
+	right: 29px;
+	top: 29px;
+
+	&:focus {
+		outline: none;
+	}
+
+	&:focus-visible {
+		outline: --theme(--focus-ring-width) solid --theme(--color-interactive-inverse-focus);
+		outline-offset: --theme(--focus-ring-offset);
+	}
+
+	.mdc-button__label {
+		display: none;
+	}
+}
+
+.mdc-card__actions.googlesitekit-tooltip-actions {
+	align-items: center;
+	display: flex;
+	justify-content: space-between;
+	padding: 12px 24px 18px;
+	text-align: right;
+}
+
+/*
+ * Style the tooltip to appear in a modal style on mobile and tablet designs.
+ * This class is set within the Joyride component based on the breakpoint.
+ */
+.googlesitekit-tour-tooltip__modal_step {
+	max-width: 352px;
+	width: calc(100vw - 64px);
+
+	.googlesitekit-tooltip-body {
+		max-width: 100%;
+		padding: 16px 16px 0;
+	}
+
+	.googlesitekit-tooltip-title {
+		margin-bottom: 10px;
+	}
+
+	.googlesitekit-tooltip-close {
+		display: none;
+	}
+
+	.googlesitekit-tooltip-actions {
+		padding: 0 16px;
+	}
+}
+
+.googlesitekit-tour-tooltip {
+
+	.googlesitekit-tooltip-card {
+		--mdc-theme-surface: --theme(--color-content-primary);
+		border-radius: --theme(--radius-sm);
+		box-shadow: none;
+		color: --theme(--color-content-on-primary);
+		position: relative;
+
+		a {
+			color: --theme(--color-content-on-primary);
+			text-decoration: underline;
+
+			&:active,
+			&:hover,
+			&:visited {
+				color: --theme(--color-content-on-primary);
+			}
+
+			&:focus {
+				box-shadow: none;
+				outline: none;
+			}
+
+			&:focus-visible {
+				outline: --theme(--focus-ring-width) solid --theme(--color-interactive-inverse-focus);
+				outline-offset: --theme(--focus-ring-offset);
+			}
+		}
+
+		svg {
+			color: --theme(--color-content-on-primary);
+		}
+	}
+
+	.googlesitekit-tooltip-title {
+		font-family: --theme(--font-primary);
+		font-size: --theme(--text-title-md);
+		letter-spacing: --theme(--tracking-xxs);
+		line-height: --theme(--leading-title-md);
+	}
+
+	.googlesitekit-tooltip-content {
+		font-family: --theme(--font-primary);
+		font-size: --theme(--text-body-sm);
+		font-weight: --theme(--font-weight-normal);
+		letter-spacing: --theme(--tracking-xs);
+		line-height: --theme(--leading-body-sm);
+	}
+
+	.googlesitekit-tooltip-close {
+		right: --theme(--spacing-grid-gap-phone);
+		top: --theme(--spacing-grid-gap-phone);
+	}
+
+	.googlesitekit-tooltip-button {
+		border-radius: --theme(--radius-full);
+		line-height: --theme(--leading-label-md);
+		padding: 6px --theme(--spacing-grid-gap-phone);
+
+		&:not(:first-of-type) {
+			margin-left: 10px;
+		}
+
+		/* Tertiary button (Back) states. */
+		&:hover {
+			background-color: --theme(--color-site-kit-sk-400);
+		}
+
+		&:focus {
+			background-color: --theme(--color-site-kit-sk-300);
+			outline: none;
+		}
+
+		&:active {
+			background-color: --theme(--color-site-kit-sk-400);
+		}
+	}
+
+	.googlesitekit-tooltip-button--primary {
+		background-color: --theme(--color-site-kit-sk-50);
+		box-shadow: none;
+		color: --theme(--color-content-on-primary-container);
+
+		&:hover {
+			background-color: --theme(--color-site-kit-sk-100);
+		}
+
+		&:focus {
+			background-color: --theme(--color-site-kit-sk-200);
+		}
+
+		&:active {
+			background-color: --theme(--color-site-kit-sk-100);
+		}
+	}
+
+	.googlesitekit-tooltip-steps {
+		font-family: --theme(--font-primary);
+		font-size: --theme(--text-body-sm);
+		font-weight: --theme(--font-weight-normal);
+		letter-spacing: --theme(--tracking-xs);
+		line-height: --theme(--leading-body-sm);
+		margin: 0;
+	}
+
+	.googlesitekit-tooltip-actions {
+		padding: --theme(--spacing-grid-gap-phone);
+	}
+
+	&.googlesitekit-tour-tooltip--no-title {
+
+		.googlesitekit-tooltip-body {
+			max-width: 223px;
+		}
+
+		.googlesitekit-tooltip-content {
+			font-size: --theme(--text-body-md);
+		}
+
+		.googlesitekit-tooltip-button {
+			background-color: transparent;
+			color: --theme(--color-content-on-primary);
+		}
+
+		.googlesitekit-tooltip-actions {
+			padding: 0 --theme(--spacing-grid-gap-phone);
+		}
+	}
+
+}
+
+/*
+ * Fix AdminMenuTooltip jumping on scroll by using fixed positioning.
+ * !important is required to override Joyride's inline styles.
+ */
+#react-joyride-step-0:has(.googlesitekit-tour-tooltip__fixed-settings-tooltip) > div.__floater {
+	left: 170px !important;
+	position: fixed !important;
+	top: 113px !important;
+	transform: none !important;
+}
+
+/* !important is required to override Joyride's inline styles. */
+.folded #react-joyride-step-0:has(.googlesitekit-tour-tooltip__fixed-settings-tooltip) > div.__floater {
+	left: 46px !important;
+	top: 46px !important;
+}
+
+/*
+ * Fix the arrow alignment to make it consistent to allow fixed positioning
+ * to align reliably.
+ * !important is required to override Joyride's inline styles.
+ */
+#react-joyride-step-0:has(.googlesitekit-tour-tooltip__fixed-settings-tooltip) div.__floater__arrow > span {
+	margin-top: 42px !important;
+	top: 0 !important;
+}

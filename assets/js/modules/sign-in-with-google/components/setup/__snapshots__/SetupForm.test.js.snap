@@ -33,7 +33,7 @@ exports[`SetupForm should render existing client ID message when there is an exi
         </a>
       </p>
       <p
-        class="googlesitekit-typography googlesitekit-setup-module__step-description googlesitekit-margin-bottom-0 googlesitekit-typography--body googlesitekit-typography--medium"
+        class="googlesitekit-typography googlesitekit-setup-module__step-description sk:mb-0! googlesitekit-typography--body googlesitekit-typography--medium"
       >
         Add your client ID here to complete setup:
       </p>
@@ -141,7 +141,7 @@ exports[`SetupForm should render the form correctly 1`] = `
         </a>
       </p>
       <p
-        class="googlesitekit-typography googlesitekit-setup-module__step-description googlesitekit-margin-bottom-0 googlesitekit-typography--body googlesitekit-typography--medium"
+        class="googlesitekit-typography googlesitekit-setup-module__step-description sk:mb-0! googlesitekit-typography--body googlesitekit-typography--medium"
       >
         Add your client ID here to complete setup:
       </p>
@@ -239,7 +239,7 @@ exports[`SetupForm should render the one tap and show next to comments toggles w
         </a>
       </p>
       <p
-        class="googlesitekit-typography googlesitekit-setup-module__step-description googlesitekit-margin-bottom-0 googlesitekit-typography--body googlesitekit-typography--medium"
+        class="googlesitekit-typography googlesitekit-setup-module__step-description sk:mb-0! googlesitekit-typography--body googlesitekit-typography--medium"
       >
         Add your client ID here to complete setup:
       </p>

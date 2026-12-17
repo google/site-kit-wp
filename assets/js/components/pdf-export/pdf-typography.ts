@@ -25,10 +25,10 @@ import { PDF_FONT_FAMILY_DISPLAY, PDF_FONT_FAMILY_TEXT } from './pdf-theme';
 /**
  * The typography in pixels, before the page scale.
  *
- * `@react-pdf` can't read the dashboard's CSS, so each entry copies
- * `$typography-settings` and `$typography-font-families` from
- * `assets/sass/components/global/_googlesitekit-typography.scss`. The PDF
- * text then reads the same as the dashboard.
+ * `@react-pdf` can't read the dashboard's CSS, so each entry copies the
+ * type scale from `assets/css/components/global/googlesitekit-typography.css`
+ * (the `typography-*` utilities in `assets/css/tailwind/utilities.css`). The
+ * PDF text then reads the same as the dashboard.
  */
 const UNSCALED_TYPOGRAPHY = {
 	display: {

@@ -1,0 +1,327 @@
+/**
+ * Settings module styles.
+ *
+ * Site Kit by Google, Copyright 2021 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+.googlesitekit-plugin {
+
+	.googlesitekit-settings-module {
+		border-bottom: 1px solid --theme(--color-utility-divider);
+		position: relative;
+
+		.googlesitekit-settings-module__status {
+			align-items: center;
+			color: --theme(--color-surfaces-on-surface);
+			display: flex;
+			margin: 0;
+			text-align: right;
+		}
+
+		.googlesitekit-settings-module__status--not-connected {
+			color: --theme(--color-utility-warning);
+		}
+
+		.googlesitekit-settings-module__status-icon {
+			align-items: center;
+			background-color: --theme(--color-utility-success);
+			border-radius: --theme(--radius-circle);
+			color: --theme(--color-white);
+			display: flex;
+			height: 19px;
+			justify-content: center;
+			margin-left: --theme(--spacing-grid-gap-phone);
+			width: 19px;
+		}
+
+		.googlesitekit-settings-module__status-icon--not-connected,
+		.googlesitekit-settings-module__status-icon--warning {
+			background-color: --theme(--color-surfaces-surface);
+			color: --theme(--color-selective-yellow);
+		}
+
+		.googlesitekit-settings-module__content {
+			border-top: 1px solid --theme(--color-utility-divider);
+			display: none;
+
+			.mdc-layout-grid__cell {
+				font-size: --theme(--text-body-md);
+				letter-spacing: --theme(--tracking-s);
+				line-height: --theme(--leading-body-md);
+			}
+		}
+
+		.googlesitekit-settings-module__content--open {
+			border: none;
+			display: block;
+			margin-top: -10px; /* Remove some default duplicated <Grid> padding gap between header and content */
+		}
+
+		.googlesitekit-settings-module__heading {
+			align-items: center;
+			display: flex;
+			flex-wrap: wrap;
+			row-gap: 12px;
+		}
+
+		.googlesitekit-settings-module__title {
+			align-items: center;
+			display: flex;
+			margin: 0;
+		}
+
+		.googlesitekit-settings-module__heading-icon {
+			height: auto;
+			margin-right: --theme(--spacing-grid-gap-phone);
+			width: 40px;
+		}
+
+		.googlesitekit-settings-module__heading-badges {
+			align-items: center;
+			display: flex;
+			flex-wrap: wrap;
+			row-gap: 12px;
+		}
+
+		.googlesitekit-settings-module__footer-cancel {
+			margin-left: calc(--theme(--spacing-grid-gap-phone) * 0.5);
+		}
+
+		.googlesitekit-settings-module__meta-header {
+			margin: 0 0 8px;
+		}
+
+		.googlesitekit-settings-module__fields-group {
+			border-bottom: 1px solid --theme(--color-utility-divider);
+			margin-bottom: 1em;
+
+			&:last-child,
+			&:has(+ .googlesitekit-module-settings-group) {
+				border-bottom: none;
+				margin-bottom: 0;
+			}
+		}
+
+		.googlesitekit-settings-module__fields-group--read-only {
+			border: none;
+
+			& > span {
+				font-size: --theme(--text-body-md);
+				letter-spacing: --theme(--tracking-s);
+				line-height: --theme(--leading-body-md);
+			}
+
+			.mdc-text-field-helper-text {
+				color: --theme(--color-surfaces-on-surface-variant);
+			}
+		}
+
+		.googlesitekit-settings-module__fields-group--no-border {
+			border: none;
+		}
+
+		.googlesitekit-settings-module__fields-group-title {
+			font-size: --theme(--text-title-sm);
+			font-weight: --theme(--font-weight-medium);
+		}
+
+		.googlesitekit-settings-module__meta-items {
+			align-items: stretch;
+			display: flex;
+			flex-wrap: wrap;
+			margin: 0;
+		}
+
+		.googlesitekit-settings-module__meta-select {
+			margin: 0 --theme(--spacing-grid-gap-phone) --theme(--spacing-grid-gap-phone) 0;
+
+			@variant desktop {
+				margin: 0 --theme(--spacing-grid-gap-desktop) --theme(--spacing-grid-gap-desktop) 0;
+			}
+		}
+
+		.googlesitekit-settings-module__meta-item {
+			margin: 0 calc(--theme(--spacing-grid-gap-phone) * 2) --theme(--spacing-grid-gap-phone) 0;
+			width: 100%;
+
+			@variant tablet {
+				width: auto;
+			}
+
+			@variant desktop {
+				margin: 0 calc(--theme(--spacing-grid-gap-desktop) * 2) --theme(--spacing-grid-gap-desktop) 0;
+			}
+
+			.googlesitekit-settings-module__meta-item-type {
+				color: --theme(--color-surfaces-on-surface);
+				margin: 0 0 8px;
+			}
+
+			.googlesitekit-settings-module__meta-item-data {
+				color: --theme(--color-surfaces-on-surface);
+				margin: 0;
+				overflow: hidden;
+				text-overflow: ellipsis;
+
+				.mdc-linear-progress {
+					margin: 8px 0;
+				}
+			}
+
+			.googlesitekit-settings-module__meta-item-data--wrap {
+				word-break: break-all;
+			}
+
+			.googlesitekit-settings-module__meta-item-info {
+				color: --theme(--color-surfaces-on-surface-variant);
+				font-size: 0.75rem;
+			}
+		}
+
+		.googlesitekit-settings-module__meta-item--data-only {
+			align-items: flex-end;
+			display: flex;
+		}
+
+		.googlesitekit-settings-module__meta-item--nomargin {
+			margin: 0;
+		}
+
+		.googlesitekit-setup-module--analytics .googlesitekit-settings-module__meta-item--data-only {
+			margin-top: calc(--theme(--spacing-grid-gap-phone) * -1);
+
+			@variant tablet {
+				margin-top: 0;
+			}
+		}
+
+		.googlesitekit-settings-module__inline-items {
+			display: flex;
+			flex-wrap: wrap;
+		}
+
+		.googlesitekit-settings-module__inline-item {
+			margin: 0 1rem 0 0;
+		}
+
+		.googlesitekit-settings-module__edit-button-icon {
+
+			svg {
+				color: --theme(--color-cornflower-blue);
+			}
+		}
+
+		.googlesitekit-settings-module__remove-button-icon {
+			color: --theme(--color-cinnabar);
+		}
+
+		.googlesitekit-settings-module__remove-button {
+			align-items: center;
+			display: flex;
+		}
+
+		.googlesitekit-settings-module__error {
+			background-color: --theme(--color-utility-error);
+			color: --theme(--color-base);
+			font-weight: --theme(--font-weight-bold);
+		}
+
+		.googlesitekit-settings-module__apikey-cancel {
+			font-size: --theme(--text-body-sm);
+			letter-spacing: --theme(--tracking-xs);
+			margin-left: 24px;
+		}
+
+		.googlesitekit-settings-module__header {
+			cursor: pointer;
+			display: block;
+			padding: 0 calc(--theme(--spacing-grid-gap-phone) * 2) 0 0;
+			position: relative;
+			width: 100%;
+
+			&:hover {
+				text-decoration: none;
+			}
+
+			&:focus {
+				outline-offset: 0;
+			}
+
+			.googlesitekit-icon-wrapper {
+				height: 20px;
+				justify-content: center;
+				position: absolute;
+				right: --theme(--spacing-grid-gap-phone);
+				top: 50%;
+				transform: translateY(-50%);
+				width: 20px;
+
+				svg {
+					color: --theme(--color-surfaces-on-surface-variant);
+					height: 8px;
+					width: 12px;
+				}
+			}
+
+			.mdc-button {
+				color: --theme(--color-surfaces-inverse-on-surface);
+			}
+
+			.mdc-button:disabled {
+				background-color: --theme(--color-interactive-disable-container);
+				color: --theme(--color-interactive-on-disable-container);
+			}
+
+			.googlesitekit-settings-module__status {
+
+				p {
+					margin: 8px 0;
+				}
+			}
+
+			.googlesitekit-settings-module__status--not-connected {
+
+				.mdc-button {
+					margin: -1.5px 0;
+				}
+			}
+
+			.googlesitekit-settings-module__status--loading {
+				align-items: center;
+				display: flex;
+				min-width: 150px;
+				padding: 0.5px 0;
+			}
+		}
+
+		.googlesitekit-settings-module__header--open {
+
+			.googlesitekit-icon-wrapper {
+				transform: translateY(-50%) rotate(180deg);
+			}
+		}
+	}
+
+	.googlesitekit-settings-module--active {
+
+		.googlesitekit-overlay {
+			background: rgba(203, 208, 211, 0.75);
+		}
+	}
+
+	.googlesitekit-settings-module--error {
+		border: 3px solid --theme(--color-utility-error);
+	}
+}

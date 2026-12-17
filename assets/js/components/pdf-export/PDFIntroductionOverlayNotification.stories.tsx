@@ -34,7 +34,7 @@ function Template() {
 			<div style={ { display: 'flex', justifyContent: 'flex-end' } }>
 				<button
 					aria-label="Download PDF report"
-					className="googlesitekit-pdf-download__button googlesitekit-border-radius-round googlesitekit-button-icon"
+					className="googlesitekit-pdf-download__button sk:rounded-circle googlesitekit-button-icon"
 				>
 					<DownloadIcon width={ 20 } height={ 20 } />
 				</button>

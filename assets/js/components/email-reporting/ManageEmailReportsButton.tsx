@@ -86,7 +86,7 @@ const ManageEmailReportsButton: FC = () => {
 		<Button
 			aria-label={ __( 'Manage email reports', 'google-site-kit' ) }
 			// @ts-expect-error - The `Button` component is not typed yet.
-			className={ `${ MANAGE_EMAIL_REPORTS_BUTTON_CLASS } googlesitekit-header__dropdown googlesitekit-border-radius-round googlesitekit-button-icon` }
+			className={ `${ MANAGE_EMAIL_REPORTS_BUTTON_CLASS } googlesitekit-header__dropdown sk:rounded-circle googlesitekit-button-icon` }
 			onClick={ openPanel }
 			icon={ <EmailReportIcon width={ 20 } height={ 20 } /> }
 			tooltipEnterDelayInMS={ 500 }

@@ -87,7 +87,7 @@ export default function SettingsControls( props ) {
 
 			<AnalyticsSettingsNotice
 				hasModuleAccess={ hasModuleAccess }
-				className="googlesitekit-margin-top-0"
+				className="sk:mt-0!"
 			/>
 
 			{ propertyID && (

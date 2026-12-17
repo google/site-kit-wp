@@ -1,0 +1,107 @@
+/**
+ * User Input questions styles.
+ *
+ * Site Kit by Google, Copyright 2021 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+.googlesitekit-plugin {
+	/* Also styles the preview (was @extend in googlesitekit-user-input-preview). */
+	.googlesitekit-user-input__question,
+	.googlesitekit-user-input__preview {
+		background-color: --theme(--color-surfaces-surface);
+		border-radius: 0 0 --theme(--radius-xl) --theme(--radius-xl);
+	}
+
+	.googlesitekit-user-input__question-progress {
+
+		padding: 0 17px 5px;
+
+		@variant desktop {
+			padding: 0 24px 10px;
+		}
+	}
+
+	.googlesitekit-user-input__question-contents {
+		padding: 17px;
+		position: relative;
+
+		@variant desktop {
+			padding: 28px 24px;
+		}
+	}
+
+	/*
+	 * Used for the header questions X/Y number.
+	 * Also styles the preview subheader (was @extend in googlesitekit-user-input-preview).
+	 */
+	.googlesitekit-user-input__question-number,
+	p.googlesitekit-user-input__preview-subheader {
+		color: --theme(--color-surfaces-on-surface-variant);
+		margin-bottom: 10px;
+	}
+
+	.googlesitekit-user-input__question-instructions {
+		display: flex;
+		flex-direction: column;
+
+		@variant xxxlarge {
+			padding-right: 60px;
+		}
+
+		h1 {
+			color: --theme(--color-surfaces-on-surface);
+			font-size: --theme(--text-title-sm);
+			font-weight: --theme(--font-weight-medium);
+			line-height: --theme(--leading-title-lg);
+			margin: 0 0 14px;
+
+			@variant desktop {
+				font-size: --theme(--text-headline-lg);
+				font-weight: --theme(--font-weight-normal);
+				line-height: --theme(--leading-title-md);
+				margin: 0 0 16px;
+			}
+		}
+
+		.googlesitekit-user-input__question-instructions--description {
+			color: --theme(--color-surfaces-on-surface);
+			margin: 0 0 1em;
+
+			@variant desktop {
+				margin: 0 0 25px;
+			}
+		}
+	}
+
+	.googlesitekit-user-input__question-info {
+		p {
+			color: --theme(--color-surfaces-on-surface-variant);
+			margin: 0 0 3px;
+		}
+	}
+
+	p.googlesitekit-user-input__question-notice {
+		color: --theme(--color-surfaces-on-surface-variant);
+		margin: 0 0 1em;
+
+		@variant desktop {
+			margin: 0 0 16px;
+		}
+	}
+
+	.googlesitekit-user-input__question--progress {
+		margin: 0 auto;
+	}
+}

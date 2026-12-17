@@ -30,11 +30,11 @@ const { rootDir, manifestArgs } = require( '../../webpack/common' );
 module.exports = ( mode ) => ( {
 	name: 'Plugin CSS',
 	entry: {
-		'googlesitekit-admin-css': './sass/admin.scss',
-		'googlesitekit-adminbar-css': './sass/adminbar.scss',
-		'googlesitekit-wp-dashboard-css': './sass/wpdashboard.scss',
+		'googlesitekit-admin-css': './css/admin.css',
+		'googlesitekit-adminbar-css': './css/adminbar.css',
+		'googlesitekit-wp-dashboard-css': './css/wpdashboard.css',
 		'googlesitekit-authorize-application-css':
-			'./sass/authorize-application.scss',
+			'./css/authorize-application.css',
 	},
 	output: {
 		path: rootDir + '/dist',
@@ -42,7 +42,7 @@ module.exports = ( mode ) => ( {
 	module: {
 		rules: [
 			{
-				test: /\.scss$/,
+				test: /\.css$/,
 				use: [
 					MiniCssExtractPlugin.loader,
 					'css-loader',
@@ -51,20 +51,6 @@ module.exports = ( mode ) => ( {
 						options: {
 							postcssOptions: {
 								config: rootDir + '/assets/postcss.config.js',
-							},
-						},
-					},
-					{
-						loader: 'sass-loader',
-						options: {
-							implementation: require( 'sass' ),
-							sassOptions: {
-								includePaths: [ rootDir + '/node_modules' ],
-								quietDeps: true,
-								fatalDeprecations: [
-									'slash-div',
-									'global-builtin',
-								],
 							},
 						},
 					},
