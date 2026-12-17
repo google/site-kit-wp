@@ -24,7 +24,7 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
-import type { Registry, Select } from 'googlesitekit-data';
+import type { Select } from 'googlesitekit-data';
 import { isFeatureEnabled } from '@/js/features';
 import {
 	FEATURE_CATEGORIES,
@@ -34,14 +34,9 @@ import {
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import type { FeatureDiscoveryAPI } from '@/js/googlesitekit/feature-discovery/types';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
-import { EXPRESS_SETUP_SCOPES } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/constants';
+import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
-import {
-	EXPRESS_SETUP_CTAS,
-	MODULES_READER_REVENUE_MANAGER,
-} from '@/js/modules/reader-revenue-manager/datastore/constants';
-import type { ConfiguredCTA } from '@/js/modules/reader-revenue-manager/datastore/types';
-import { getLocale } from '@/js/util';
+import { EXPRESS_SETUP_CTAS } from '@/js/modules/reader-revenue-manager/datastore/constants';
 import contributionPromptScreenshotURL from '@/svg/screenshots/reader-revenue-manager-contribution-prompt.svg?path';
 import customCTAScreenshotURL from '@/svg/screenshots/reader-revenue-manager-custom-cta.svg?path';
 import newReaderPaywallScreenshotURL from '@/svg/screenshots/reader-revenue-manager-new-reader-paywall.svg?path';
@@ -51,10 +46,19 @@ import paywalledContentScreenshotURL from '@/svg/screenshots/reader-revenue-mana
 import readerRegistrationScreenshotURL from '@/svg/screenshots/reader-revenue-manager-reader-registration.svg?path';
 import registeredReadersScreenshotURL from '@/svg/screenshots/reader-revenue-manager-registered-readers.svg?path';
 import surveyPromptScreenshotURL from '@/svg/screenshots/reader-revenue-manager-survey-prompt.svg?path';
-import { FEATURE_SLUG_NEWSLETTER_SIGNUP } from './constants';
-
-const NEWSLETTER_SIGNUP_DOCUMENTATION_HASH =
-	'zippy=%2Ccreate-a-newsletter-sign-up-form:~:text=Create%20a%20newsletter%20sign%2Dup%20form';
+import surveySetupScreenshotURL from '@/svg/screenshots/reader-revenue-manager-survey-setup.svg?path';
+import {
+	FEATURE_SLUG_NEWSLETTER_SIGNUP,
+	FEATURE_SLUG_SURVEY,
+} from './constants';
+import {
+	createResolveReminderRequirements,
+	getExpressSetupDocumentationURL,
+	getExpressSetupResumeURL,
+	getExpressSetupURL,
+	isExpressSetupEnabled,
+	isExpressSetupInProgress,
+} from './utils';
 
 /**
  * Registers Reader Revenue Manager module features in the Feature Discovery catalog.
@@ -234,14 +238,6 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 
 	// Newsletter sign-up sub-feature (only if rrmExpressSetup feature flag is enabled).
 	if ( isFeatureEnabled( 'rrmExpressSetup' ) ) {
-		const newsletterSignupReauthOptions = {
-			additionalScopes: EXPRESS_SETUP_SCOPES,
-			redirectQueryArgs: {
-				cta: EXPRESS_SETUP_CTAS.NEWSLETTER_SIGNUP,
-				expressSetup: 'true',
-			},
-		};
-
 		registerFeature( FEATURE_SLUG_NEWSLETTER_SIGNUP, {
 			name: __( 'Newsletter sign-up form', 'google-site-kit' ),
 			moduleSlug: MODULE_SLUG_READER_REVENUE_MANAGER,
@@ -302,13 +298,10 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 				},
 				requirements: {
 					documentationURL: ( select: Select ) =>
-						select( CORE_SITE ).getGoogleSupportURL( {
-							path: '/news/publisher-center/answer/12813936',
-							// The anchor text only exists in the English help page.
-							hash: getLocale().startsWith( 'en' )
-								? NEWSLETTER_SIGNUP_DOCUMENTATION_HASH
-								: undefined,
-						} ),
+						getExpressSetupDocumentationURL(
+							select,
+							EXPRESS_SETUP_CTAS.NEWSLETTER_SIGNUP
+						),
 					serviceRequirements: __(
 						'A supported email service provider (e.g., Mailchimp, Substack, etc.) is required for the collected email data to be sent',
 						'google-site-kit'
@@ -380,63 +373,25 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 				),
 				moduleSlug: MODULE_SLUG_READER_REVENUE_MANAGER,
 				getSetupURL: ( select: Select ) =>
-					select( MODULES_READER_REVENUE_MANAGER ).getAdminReauthURL(
-						newsletterSignupReauthOptions
+					getExpressSetupURL(
+						select,
+						EXPRESS_SETUP_CTAS.NEWSLETTER_SIGNUP
 					),
 				getResumeURL: ( select: Select ) =>
-					select( MODULES_READER_REVENUE_MANAGER ).getAdminReauthURL(
-						newsletterSignupReauthOptions
+					getExpressSetupResumeURL(
+						select,
+						EXPRESS_SETUP_CTAS.NEWSLETTER_SIGNUP
 					),
-				isInProgress: ( select: Select ) => {
-					const isModuleActive = select(
-						CORE_MODULES
-					).isModuleActive( MODULE_SLUG_READER_REVENUE_MANAGER );
-
-					if ( isModuleActive !== true ) {
-						return isModuleActive;
-					}
-
-					const userSettings = select(
-						MODULES_READER_REVENUE_MANAGER
-					).getUserSettings();
-
-					if ( userSettings === undefined ) {
-						return undefined;
-					}
-
-					const { lastActionedExpressSetups = {} } = userSettings;
-
-					return (
-						`${ EXPRESS_SETUP_CTAS.NEWSLETTER_SIGNUP }:new` in
-						lastActionedExpressSetups
-					);
-				},
-				// Connecting RRM doesn't mean a newsletter form exists, so
-				// completion is based on the publication's configured CTAs.
-				isEnabled: ( select: Select ) => {
-					const isModuleActive = select(
-						CORE_MODULES
-					).isModuleActive( MODULE_SLUG_READER_REVENUE_MANAGER );
-
-					if ( isModuleActive !== true ) {
-						return isModuleActive;
-					}
-
-					const configuredCTAs = select(
-						MODULES_READER_REVENUE_MANAGER
-					).getConfiguredCTAs() as
-						| Record< string, ConfiguredCTA >
-						| undefined;
-
-					if ( configuredCTAs === undefined ) {
-						return undefined;
-					}
-
-					return Object.values( configuredCTAs ).some(
-						( { type } ) =>
-							type === EXPRESS_SETUP_CTAS.NEWSLETTER_SIGNUP
-					);
-				},
+				isInProgress: ( select: Select ) =>
+					isExpressSetupInProgress(
+						select,
+						EXPRESS_SETUP_CTAS.NEWSLETTER_SIGNUP
+					),
+				isEnabled: ( select: Select ) =>
+					isExpressSetupEnabled(
+						select,
+						EXPRESS_SETUP_CTAS.NEWSLETTER_SIGNUP
+					),
 			},
 			incompleteSetupReminder: {
 				title: __(
@@ -451,39 +406,184 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 					'You can always complete your sign-up form setup from the “Add features” page',
 					'google-site-kit'
 				),
-				resolveRequirements: async ( {
-					select,
-					resolveSelect,
-				}: Registry ) => {
-					await resolveSelect( CORE_MODULES ).getModules();
-
-					const isModuleActive = select(
-						CORE_MODULES
-					).isModuleActive( MODULE_SLUG_READER_REVENUE_MANAGER );
-
-					if ( ! isModuleActive ) {
-						return;
-					}
-
-					const resolveAdminReauthURL = resolveSelect(
-						MODULES_READER_REVENUE_MANAGER
-					).getAdminReauthURL( newsletterSignupReauthOptions );
-
-					const resolveSettings = resolveSelect(
-						MODULES_READER_REVENUE_MANAGER
-					).getSettings();
-
-					const resolveUserSettings = resolveSelect(
-						MODULES_READER_REVENUE_MANAGER
-					).getUserSettings();
-
-					await Promise.all( [
-						resolveAdminReauthURL,
-						resolveSettings,
-						resolveUserSettings,
-					] );
-				},
+				resolveRequirements: createResolveReminderRequirements(
+					EXPRESS_SETUP_CTAS.NEWSLETTER_SIGNUP
+				),
 			},
 		} );
+
+		if ( isFeatureEnabled( 'rrmSurveyCTA' ) ) {
+			registerFeature( FEATURE_SLUG_SURVEY, {
+				name: __( 'Survey', 'google-site-kit' ),
+				moduleSlug: MODULE_SLUG_READER_REVENUE_MANAGER,
+				prerequisiteModules: [ MODULE_SLUG_ANALYTICS_4 ],
+				checkRequirements: ( select: Select ) =>
+					select( CORE_MODULES ).hasModuleAccess(
+						MODULE_SLUG_ANALYTICS_4
+					),
+				title: __(
+					'Add custom surveys to your site',
+					'google-site-kit'
+				),
+				shortDescription: __(
+					'Surveys provide privacy-safe reader data to help you tailor your content strategy and serve more relevant ads',
+					'google-site-kit'
+				),
+				detail: {
+					description: {
+						whatIs: __(
+							'Reader Revenue Manager surveys allow you to deploy quick, discreet questionnaires directly on your site, helping you gather valuable first-party feedback. This process helps you identify reader interests, preferences, and pain points, providing the evidence you need to refine your editorial strategy and deliver exactly what your audience is looking for. Understanding what your audience wants is the key to creating successful content.',
+							'google-site-kit'
+						),
+						whyUseHeading: __(
+							'Why use surveys?',
+							'google-site-kit'
+						),
+						whyUseList: [
+							{
+								term: __(
+									'Valuable insights',
+									'google-site-kit'
+								),
+								description: __(
+									'Get direct feedback on what your audience actually wants',
+									'google-site-kit'
+								),
+							},
+							{
+								term: __(
+									'Data-driven strategy',
+									'google-site-kit'
+								),
+								description: __(
+									'Align your editorial calendar with reader interests',
+									'google-site-kit'
+								),
+							},
+							{
+								term: __( 'Build loyalty', 'google-site-kit' ),
+								description: __(
+									'Make readers feel heard and invested in your publication’s future',
+									'google-site-kit'
+								),
+							},
+						],
+					},
+					requirements: {
+						documentationURL: ( select: Select ) =>
+							getExpressSetupDocumentationURL(
+								select,
+								EXPRESS_SETUP_CTAS.SURVEY
+							),
+						serviceRequirements: __(
+							'Requires that you have an Ads or Analytics account to leverage the data for audience segmentation',
+							'google-site-kit'
+						),
+						setupList: [
+							__(
+								'Create a new Publisher Center publication or use an existing publication',
+								'google-site-kit'
+							),
+							__( 'Set up a survey', 'google-site-kit' ),
+							__(
+								'Your survey for Reader Revenue Manager is set up',
+								'google-site-kit'
+							),
+						],
+					},
+					screenshots: [
+						{
+							src: surveySetupScreenshotURL,
+							alt: __(
+								'Screenshot of the Reader Revenue Manager survey setup in Site Kit, with custom and predefined questions to choose from and a list of the questions selected for the survey',
+								'google-site-kit'
+							),
+							width: 620,
+							height: 532,
+						},
+						{
+							src: surveyPromptScreenshotURL,
+							alt: __(
+								'Screenshot of a Reader Revenue Manager survey prompt over a page, asking readers a multiple choice question about themselves',
+								'google-site-kit'
+							),
+							width: 620,
+							height: 483,
+						},
+					],
+				},
+				successNotice: {
+					title: __(
+						'Success! Your survey by Reader Revenue Manager is set up',
+						'google-site-kit'
+					),
+					description: __(
+						'You can always update your survey settings in Publisher Center',
+						'google-site-kit'
+					),
+					cta: {
+						label: __(
+							'Go to Publisher Center',
+							'google-site-kit'
+						),
+						getURL: ( select ) =>
+							select( CORE_MODULES ).getDetailsLinkURL(
+								MODULE_SLUG_READER_REVENUE_MANAGER
+							),
+						external: true,
+					},
+					dismissLabel: __( 'Got it', 'google-site-kit' ),
+				},
+				effort: FEATURE_EFFORTS.HIGH,
+				goalCategories: [
+					FEATURE_CATEGORIES.AUDIENCE,
+					FEATURE_CATEGORIES.ENGAGEMENT,
+				],
+				addedInVersion: '1.195.0',
+				setup: {
+					type: FEATURE_SETUP_TYPES.SETUP_FLOW,
+					ctaLabel: __( 'Set up a survey', 'google-site-kit' ),
+					resumeCTALabel: __(
+						'Complete survey setup',
+						'google-site-kit'
+					),
+					moduleSlug: MODULE_SLUG_READER_REVENUE_MANAGER,
+					getSetupURL: ( select: Select ) =>
+						getExpressSetupURL( select, EXPRESS_SETUP_CTAS.SURVEY ),
+					getResumeURL: ( select: Select ) =>
+						getExpressSetupResumeURL(
+							select,
+							EXPRESS_SETUP_CTAS.SURVEY
+						),
+					isInProgress: ( select: Select ) =>
+						isExpressSetupInProgress(
+							select,
+							EXPRESS_SETUP_CTAS.SURVEY
+						),
+					isEnabled: ( select: Select ) =>
+						isExpressSetupEnabled(
+							select,
+							EXPRESS_SETUP_CTAS.SURVEY
+						),
+				},
+				incompleteSetupReminder: {
+					title: __(
+						'Almost there! Finish your reader survey',
+						'google-site-kit'
+					),
+					description: __(
+						'Complete setup to make it live and start collecting feedback from your audience',
+						'google-site-kit'
+					),
+					tooltip: __(
+						'You can always complete your survey setup from the “Add features” page',
+						'google-site-kit'
+					),
+					resolveRequirements: createResolveReminderRequirements(
+						EXPRESS_SETUP_CTAS.SURVEY
+					),
+				},
+			} );
+		}
 	}
 }
