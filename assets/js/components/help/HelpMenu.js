@@ -176,14 +176,14 @@ export default function HelpMenu( { children, showFeatureTour = false } ) {
 				aria-expanded={ menuOpen }
 				aria-label={ __( 'Help', 'google-site-kit' ) }
 				aria-haspopup="menu"
-				className={ `googlesitekit-header__dropdown googlesitekit-border-radius-round googlesitekit-button-icon ${ HELP_MENU_BUTTON_CLASS } mdc-button--dropdown` }
+				className={ `googlesitekit-header__dropdown sk:rounded-circle googlesitekit-button-icon ${ HELP_MENU_BUTTON_CLASS } mdc-button--dropdown` }
 				icon={ <HelpIcon width="20" height="20" /> }
 				onClick={ handleMenu }
 				tooltipEnterDelayInMS={ 500 }
 				text
 			/>
 			<Menu
-				className="googlesitekit-width-auto googlesitekit-help-menu"
+				className="sk:w-auto googlesitekit-help-menu"
 				menuOpen={ menuOpen }
 				id="googlesitekit-help-menu"
 				onSelected={ handleMenuSelected }

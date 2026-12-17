@@ -1,0 +1,140 @@
+/**
+ * DashboardNavigation styles.
+ *
+ * Site Kit by Google, Copyright 2021 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+.googlesitekit-plugin {
+
+	.googlesitekit-navigation {
+		background-color: --theme(--color-base);
+		border-bottom: 1px solid --theme(--color-utility-divider);
+		justify-content: center;
+		left: 0;
+		padding: 12px 0;
+		position: sticky;
+		right: 0;
+		top: 68px;
+		z-index: 10;
+
+		&::before {
+			content: "";
+			display: block;
+			height: 3px;
+			left: 0;
+			opacity: 1;
+			position: absolute;
+			top: -3px;
+			transition: opacity 0s;
+			width: 100%;
+		}
+
+		body.googlesitekit-showing-feature-tour &,
+		body.googlesitekit-showing-tooltip & {
+			position: static;
+		}
+
+		body.admin-bar & {
+
+			@variant non-mobile {
+				top: 114px;
+			}
+
+			@variant wp-admin-bar-tablet {
+				top: 100px;
+			}
+
+			@variant non-tablet {
+				top: 116px;
+			}
+		}
+
+		.mdc-chip {
+			background-color: --theme(--color-base);
+			border: 1px solid --theme(--color-surfaces-inverse-on-surface);
+			border-radius: --theme(--radius-lg);
+			color: --theme(--color-surfaces-on-surface);
+			font-size: --theme(--text-title-sm);
+			letter-spacing: --theme(--tracking-xs);
+			line-height: 1;
+			padding: 11px 14px 11px 19px;
+
+			@variant mobile-only {
+				padding: 5px 10px 5px 12px;
+			}
+
+			@variant tablet {
+				margin: 4px 12px;
+			}
+
+			&::before {
+				background: none;
+			}
+
+			&:hover {
+				&::before {
+					background-color: --theme(--color-interactive-tertiary-hover);
+					opacity: 1;
+					transition: none;
+				}
+			}
+
+			.mdc-chip__icon {
+				border-radius: 0;
+				height: auto;
+				margin-right: 6px;
+				width: auto;
+
+				@variant mobile-only {
+					display: none;
+				}
+			}
+		}
+
+		.mdc-chip--selected {
+			color: --theme(--color-content-primary);
+		}
+	}
+
+	.googlesitekit-navigation--is-sticky {
+		border-bottom: 1px solid --theme(--color-utility-divider);
+
+		+ .googlesitekit-entity-header {
+			border-bottom: 1px solid --theme(--color-utility-divider);
+		}
+	}
+
+	.googlesitekit-navigation--entityDashboard {
+		border-bottom: 1px solid --theme(--color-utility-divider);
+		border-radius: 0;
+	}
+
+	.googlesitekit-plugin--has-scrolled & {
+
+		.googlesitekit-header--has-subheader {
+
+			+ .googlesitekit-subheader {
+
+				+ .googlesitekit-navigation--is-sticky {
+
+					&::before {
+						opacity: 0;
+						transition: opacity --theme(--duration-speed-1) ease-out;
+					}
+				}
+			}
+		}
+	}
+}

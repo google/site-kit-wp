@@ -1,0 +1,152 @@
+/**
+ * vendor/material/mdc-linear-progress.css rules for other selectors.
+ *
+ * Site Kit by Google, Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+ * Styles for the components the admin bar shows, scoped to the admin bar so they win over WordPress's `#wpadminbar *` reset.
+ *
+ * These are the rules of `vendor/material/mdc-linear-progress.css` that
+ * also apply to the selectors below, in the same order, imported right after
+ * it. Sass generated them with `@extend`; keep them in step with that file.
+ */
+
+#wpadminbar .googlesitekit-adminbar .mdc-linear-progress {
+	position: relative;
+	width: 100%;
+	height: 4px;
+	transform: translateZ(0);
+	transition: opacity 250ms 0ms cubic-bezier(0.4, 0, 0.6, 1);
+	overflow: hidden;
+}
+
+#wpadminbar .googlesitekit-adminbar .mdc-linear-progress__bar {
+	position: absolute;
+	width: 100%;
+	height: 100%;
+	animation: none;
+	transform-origin: top left;
+	transition: transform 250ms 0ms cubic-bezier(0.4, 0, 0.6, 1);
+}
+
+#wpadminbar .googlesitekit-adminbar .mdc-linear-progress__bar-inner {
+	display: inline-block;
+	position: absolute;
+	width: 100%;
+	height: 100%;
+	animation: none;
+}
+
+#wpadminbar .googlesitekit-adminbar .mdc-linear-progress__buffering-dots {
+	position: absolute;
+	width: 100%;
+	height: 100%;
+	animation: buffering 250ms infinite linear;
+	background-repeat: repeat-x;
+	background-size: 10px 4px;
+}
+
+#wpadminbar .googlesitekit-adminbar .mdc-linear-progress__buffer {
+	position: absolute;
+	width: 100%;
+	height: 100%;
+	transform-origin: top left;
+	transition: transform 250ms 0ms cubic-bezier(0.4, 0, 0.6, 1);
+}
+
+#wpadminbar .googlesitekit-adminbar .mdc-linear-progress__primary-bar {
+	transform: scaleX(0);
+}
+
+#wpadminbar .googlesitekit-adminbar .mdc-linear-progress__secondary-bar {
+	visibility: hidden;
+}
+
+.mdc-linear-progress--indeterminate #wpadminbar .googlesitekit-adminbar .mdc-linear-progress__bar,
+#wpadminbar .googlesitekit-adminbar .mdc-linear-progress--indeterminate .mdc-linear-progress__bar {
+	transition: none;
+}
+
+.mdc-linear-progress--indeterminate #wpadminbar .googlesitekit-adminbar .mdc-linear-progress__primary-bar,
+#wpadminbar .googlesitekit-adminbar .mdc-linear-progress--indeterminate .mdc-linear-progress__primary-bar {
+	left: -145.166611%;
+	animation: primary-indeterminate-translate 2s infinite linear;
+}
+
+.mdc-linear-progress--indeterminate #wpadminbar .googlesitekit-adminbar .mdc-linear-progress__primary-bar > .mdc-linear-progress__bar-inner,
+#wpadminbar .googlesitekit-adminbar .mdc-linear-progress--indeterminate .mdc-linear-progress__primary-bar > .mdc-linear-progress__bar-inner {
+	animation: primary-indeterminate-scale 2s infinite linear;
+}
+
+.mdc-linear-progress--indeterminate #wpadminbar .googlesitekit-adminbar .mdc-linear-progress__secondary-bar,
+#wpadminbar .googlesitekit-adminbar .mdc-linear-progress--indeterminate .mdc-linear-progress__secondary-bar {
+	left: -54.888891%;
+	animation: secondary-indeterminate-translate 2s infinite linear;
+	visibility: visible;
+}
+
+.mdc-linear-progress--indeterminate #wpadminbar .googlesitekit-adminbar .mdc-linear-progress__secondary-bar > .mdc-linear-progress__bar-inner,
+#wpadminbar .googlesitekit-adminbar .mdc-linear-progress--indeterminate .mdc-linear-progress__secondary-bar > .mdc-linear-progress__bar-inner {
+	animation: secondary-indeterminate-scale 2s infinite linear;
+}
+
+.mdc-linear-progress--reversed #wpadminbar .googlesitekit-adminbar .mdc-linear-progress__bar,
+#wpadminbar .googlesitekit-adminbar .mdc-linear-progress--reversed .mdc-linear-progress__bar,
+.mdc-linear-progress--reversed #wpadminbar .googlesitekit-adminbar .mdc-linear-progress__buffer,
+#wpadminbar .googlesitekit-adminbar .mdc-linear-progress--reversed .mdc-linear-progress__buffer {
+	right: 0;
+	transform-origin: center right;
+}
+
+.mdc-linear-progress--reversed #wpadminbar .googlesitekit-adminbar .mdc-linear-progress__primary-bar,
+#wpadminbar .googlesitekit-adminbar .mdc-linear-progress--reversed .mdc-linear-progress__primary-bar {
+	animation-name: primary-indeterminate-translate-reverse;
+}
+
+.mdc-linear-progress--reversed #wpadminbar .googlesitekit-adminbar .mdc-linear-progress__secondary-bar,
+#wpadminbar .googlesitekit-adminbar .mdc-linear-progress--reversed .mdc-linear-progress__secondary-bar {
+	animation-name: secondary-indeterminate-translate-reverse;
+}
+
+.mdc-linear-progress--reversed #wpadminbar .googlesitekit-adminbar .mdc-linear-progress__buffering-dots,
+#wpadminbar .googlesitekit-adminbar .mdc-linear-progress--reversed .mdc-linear-progress__buffering-dots {
+	animation: buffering-reverse 250ms infinite linear;
+}
+
+#wpadminbar .googlesitekit-adminbar .mdc-linear-progress__bar-inner {
+	background-color: #3c7251;
+	background-color: var(--mdc-theme-primary, #3c7251);
+}
+
+#wpadminbar .googlesitekit-adminbar .mdc-linear-progress__buffering-dots {
+	background-image: url("data:image/svg+xml,%3Csvg version='1.1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' x='0px' y='0px' enable-background='new 0 0 5 2' xml:space='preserve' viewBox='0 0 5 2' preserveAspectRatio='none slice'%3E%3Ccircle cx='1' cy='1' r='1' fill='%23e6e6e6'/%3E%3C/svg%3E");
+}
+
+#wpadminbar .googlesitekit-adminbar .mdc-linear-progress__buffer {
+	background-color: #e6e6e6;
+}
+
+.mdc-linear-progress--indeterminate.mdc-linear-progress--reversed #wpadminbar .googlesitekit-adminbar .mdc-linear-progress__primary-bar,
+#wpadminbar .googlesitekit-adminbar .mdc-linear-progress--indeterminate.mdc-linear-progress--reversed .mdc-linear-progress__primary-bar {
+	right: -145.166611%;
+	left: auto;
+}
+
+.mdc-linear-progress--indeterminate.mdc-linear-progress--reversed #wpadminbar .googlesitekit-adminbar .mdc-linear-progress__secondary-bar,
+#wpadminbar .googlesitekit-adminbar .mdc-linear-progress--indeterminate.mdc-linear-progress--reversed .mdc-linear-progress__secondary-bar {
+	right: -54.888891%;
+	left: auto;
+}

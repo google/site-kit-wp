@@ -43,10 +43,10 @@ import TourTooltip from './TourTooltip';
 /** For available options, see: {@link https://github.com/gilbarbara/react-joyride/blob/3e08384415a831b20ce21c8423b6c271ad419fbf/src/styles.js}. */
 export const joyrideStyles = {
 	options: {
-		arrowColor: '#3c7251', // $c-content-primary
-		backgroundColor: '#3c7251', // $c-content-primary
+		arrowColor: '#3c7251', // --color-content-primary
+		backgroundColor: '#3c7251', // --color-content-primary
 		overlayColor: 'rgba(0, 0, 0, 0.25)',
-		textColor: '#fff', // $c-content-on-primary
+		textColor: '#fff', // --color-content-on-primary
 		zIndex: 20000,
 	},
 	spotlight: {

@@ -1,0 +1,485 @@
+/**
+ * vendor/material/mdc-layout-grid.css rules for other selectors.
+ *
+ * Site Kit by Google, Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+ * Styles for the components the admin bar shows, scoped to the admin bar so they win over WordPress's `#wpadminbar *` reset.
+ *
+ * These are the rules of `vendor/material/mdc-layout-grid.css` that
+ * also apply to the selectors below, in the same order, imported right after
+ * it. Sass generated them with `@extend`; keep them in step with that file.
+ */
+
+@media (min-width: 961px) {
+	#wpadminbar.nojs .googlesitekit-noscript .mdc-layout-grid,
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid {
+		box-sizing: border-box;
+		margin: 0 auto;
+		padding: 24px;
+		padding: var(--mdc-layout-grid-margin-desktop, 24px);
+	}
+}
+
+@media (min-width: 601px) and (max-width: 960px) {
+	#wpadminbar.nojs .googlesitekit-noscript .mdc-layout-grid,
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid {
+		box-sizing: border-box;
+		margin: 0 auto;
+		padding: 16px;
+		padding: var(--mdc-layout-grid-margin-tablet, 16px);
+	}
+}
+
+@media (max-width: 600px) {
+	#wpadminbar.nojs .googlesitekit-noscript .mdc-layout-grid,
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid {
+		box-sizing: border-box;
+		margin: 0 auto;
+		padding: 16px;
+		padding: var(--mdc-layout-grid-margin-phone, 16px);
+	}
+}
+
+@media (min-width: 961px) {
+	#wpadminbar.nojs .googlesitekit-noscript .mdc-layout-grid__inner,
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__inner {
+		display: flex;
+		flex-flow: row wrap;
+		align-items: stretch;
+		margin: -12px;
+		margin: calc(var(--mdc-layout-grid-gutter-desktop, 24px) / 2 * -1);
+	}
+}
+
+@media (min-width: 961px) {
+	@supports (display: grid) {
+		#wpadminbar.nojs .googlesitekit-noscript .mdc-layout-grid__inner,
+		#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__inner {
+			display: grid;
+			margin: 0;
+			grid-gap: 24px;
+			grid-gap: var(--mdc-layout-grid-gutter-desktop, 24px);
+			grid-template-columns: repeat(12, minmax(0, 1fr));
+		}
+	}
+}
+
+@media (min-width: 601px) and (max-width: 960px) {
+	#wpadminbar.nojs .googlesitekit-noscript .mdc-layout-grid__inner,
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__inner {
+		display: flex;
+		flex-flow: row wrap;
+		align-items: stretch;
+		margin: -8px;
+		margin: calc(var(--mdc-layout-grid-gutter-tablet, 16px) / 2 * -1);
+	}
+}
+
+@media (min-width: 601px) and (max-width: 960px) {
+	@supports (display: grid) {
+		#wpadminbar.nojs .googlesitekit-noscript .mdc-layout-grid__inner,
+		#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__inner {
+			display: grid;
+			margin: 0;
+			grid-gap: 16px;
+			grid-gap: var(--mdc-layout-grid-gutter-tablet, 16px);
+			grid-template-columns: repeat(8, minmax(0, 1fr));
+		}
+	}
+}
+
+@media (max-width: 600px) {
+	#wpadminbar.nojs .googlesitekit-noscript .mdc-layout-grid__inner,
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__inner {
+		display: flex;
+		flex-flow: row wrap;
+		align-items: stretch;
+		margin: -8px;
+		margin: calc(var(--mdc-layout-grid-gutter-phone, 16px) / 2 * -1);
+	}
+}
+
+@media (max-width: 600px) {
+	@supports (display: grid) {
+		#wpadminbar.nojs .googlesitekit-noscript .mdc-layout-grid__inner,
+		#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__inner {
+			display: grid;
+			margin: 0;
+			grid-gap: 16px;
+			grid-gap: var(--mdc-layout-grid-gutter-phone, 16px);
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+}
+
+@media (min-width: 961px) {
+	#wpadminbar.nojs .googlesitekit-noscript .mdc-layout-grid__cell,
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell {
+		width: calc(33.3333333333% - 24px);
+		width: calc(33.3333333333% - var(--mdc-layout-grid-gutter-desktop, 24px));
+	}
+}
+
+@media (min-width: 961px) {
+	@supports (display: grid) {
+		#wpadminbar.nojs .googlesitekit-noscript .mdc-layout-grid__cell,
+		#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell {
+			width: auto;
+			grid-column-end: span 4;
+		}
+	}
+}
+
+@media (min-width: 961px) {
+	#wpadminbar.nojs .googlesitekit-noscript .mdc-layout-grid__cell,
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell {
+		box-sizing: border-box;
+		margin: 12px;
+		margin: calc(var(--mdc-layout-grid-gutter-desktop, 24px) / 2);
+	}
+}
+
+@media (min-width: 961px) {
+	@supports (display: grid) {
+		#wpadminbar.nojs .googlesitekit-noscript .mdc-layout-grid__cell,
+		#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell {
+			margin: 0;
+		}
+	}
+}
+
+@media (min-width: 961px) {
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-2 {
+		width: calc(16.6666666667% - 24px);
+		width: calc(16.6666666667% - var(--mdc-layout-grid-gutter-desktop, 24px));
+	}
+}
+
+@media (min-width: 961px) {
+	@supports (display: grid) {
+		#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-2 {
+			width: auto;
+			grid-column-end: span 2;
+		}
+	}
+}
+
+@media (min-width: 961px) {
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-3,
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-3-desktop {
+		width: calc(25% - 24px);
+		width: calc(25% - var(--mdc-layout-grid-gutter-desktop, 24px));
+	}
+}
+
+@media (min-width: 961px) {
+	@supports (display: grid) {
+		#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-3,
+		#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-3-desktop {
+			width: auto;
+			grid-column-end: span 3;
+		}
+	}
+}
+
+@media (min-width: 961px) {
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-4 {
+		width: calc(33.3333333333% - 24px);
+		width: calc(33.3333333333% - var(--mdc-layout-grid-gutter-desktop, 24px));
+	}
+}
+
+@media (min-width: 961px) {
+	@supports (display: grid) {
+		#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-4 {
+			width: auto;
+			grid-column-end: span 4;
+		}
+	}
+}
+
+@media (min-width: 961px) {
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-6-desktop {
+		width: calc(50% - 24px);
+		width: calc(50% - var(--mdc-layout-grid-gutter-desktop, 24px));
+	}
+}
+
+@media (min-width: 961px) {
+	@supports (display: grid) {
+		#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-6-desktop {
+			width: auto;
+			grid-column-end: span 6;
+		}
+	}
+}
+
+@media (min-width: 961px) {
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-7,
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-7-desktop {
+		width: calc(58.3333333333% - 24px);
+		width: calc(58.3333333333% - var(--mdc-layout-grid-gutter-desktop, 24px));
+	}
+}
+
+@media (min-width: 961px) {
+	@supports (display: grid) {
+		#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-7,
+		#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-7-desktop {
+			width: auto;
+			grid-column-end: span 7;
+		}
+	}
+}
+
+@media (min-width: 601px) and (max-width: 960px) {
+	#wpadminbar.nojs .googlesitekit-noscript .mdc-layout-grid__cell,
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell {
+		width: calc(50% - 16px);
+		width: calc(50% - var(--mdc-layout-grid-gutter-tablet, 16px));
+	}
+}
+
+@media (min-width: 601px) and (max-width: 960px) {
+	@supports (display: grid) {
+		#wpadminbar.nojs .googlesitekit-noscript .mdc-layout-grid__cell,
+		#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell {
+			width: auto;
+			grid-column-end: span 4;
+		}
+	}
+}
+
+@media (min-width: 601px) and (max-width: 960px) {
+	#wpadminbar.nojs .googlesitekit-noscript .mdc-layout-grid__cell,
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell {
+		box-sizing: border-box;
+		margin: 8px;
+		margin: calc(var(--mdc-layout-grid-gutter-tablet, 16px) / 2);
+	}
+}
+
+@media (min-width: 601px) and (max-width: 960px) {
+	@supports (display: grid) {
+		#wpadminbar.nojs .googlesitekit-noscript .mdc-layout-grid__cell,
+		#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell {
+			margin: 0;
+		}
+	}
+}
+
+@media (min-width: 601px) and (max-width: 960px) {
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-2,
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-2-tablet {
+		width: calc(25% - 16px);
+		width: calc(25% - var(--mdc-layout-grid-gutter-tablet, 16px));
+	}
+}
+
+@media (min-width: 601px) and (max-width: 960px) {
+	@supports (display: grid) {
+		#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-2,
+		#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-2-tablet {
+			width: auto;
+			grid-column-end: span 2;
+		}
+	}
+}
+
+@media (min-width: 601px) and (max-width: 960px) {
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-3 {
+		width: calc(37.5% - 16px);
+		width: calc(37.5% - var(--mdc-layout-grid-gutter-tablet, 16px));
+	}
+}
+
+@media (min-width: 601px) and (max-width: 960px) {
+	@supports (display: grid) {
+		#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-3 {
+			width: auto;
+			grid-column-end: span 3;
+		}
+	}
+}
+
+@media (min-width: 601px) and (max-width: 960px) {
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-4,
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-4-tablet {
+		width: calc(50% - 16px);
+		width: calc(50% - var(--mdc-layout-grid-gutter-tablet, 16px));
+	}
+}
+
+@media (min-width: 601px) and (max-width: 960px) {
+	@supports (display: grid) {
+		#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-4,
+		#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-4-tablet {
+			width: auto;
+			grid-column-end: span 4;
+		}
+	}
+}
+
+@media (min-width: 601px) and (max-width: 960px) {
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-7 {
+		width: calc(87.5% - 16px);
+		width: calc(87.5% - var(--mdc-layout-grid-gutter-tablet, 16px));
+	}
+}
+
+@media (min-width: 601px) and (max-width: 960px) {
+	@supports (display: grid) {
+		#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-7 {
+			width: auto;
+			grid-column-end: span 7;
+		}
+	}
+}
+
+@media (min-width: 601px) and (max-width: 960px) {
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-8-tablet {
+		width: calc(100% - 16px);
+		width: calc(100% - var(--mdc-layout-grid-gutter-tablet, 16px));
+	}
+}
+
+@media (min-width: 601px) and (max-width: 960px) {
+	@supports (display: grid) {
+		#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-8-tablet {
+			width: auto;
+			grid-column-end: span 8;
+		}
+	}
+}
+
+@media (min-width: 601px) and (max-width: 960px) {
+	#wpadminbar.nojs .googlesitekit-noscript .mdc-layout-grid__cell {
+		width: calc(100% - 16px);
+		width: calc(100% - var(--mdc-layout-grid-gutter-tablet, 16px));
+	}
+}
+
+@media (min-width: 601px) and (max-width: 960px) {
+	@supports (display: grid) {
+		#wpadminbar.nojs .googlesitekit-noscript .mdc-layout-grid__cell {
+			width: auto;
+			grid-column-end: span 8;
+		}
+	}
+}
+
+@media (max-width: 600px) {
+	#wpadminbar.nojs .googlesitekit-noscript .mdc-layout-grid__cell,
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell {
+		width: calc(100% - 16px);
+		width: calc(100% - var(--mdc-layout-grid-gutter-phone, 16px));
+	}
+}
+
+@media (max-width: 600px) {
+	@supports (display: grid) {
+		#wpadminbar.nojs .googlesitekit-noscript .mdc-layout-grid__cell,
+		#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell {
+			width: auto;
+			grid-column-end: span 4;
+		}
+	}
+}
+
+@media (max-width: 600px) {
+	#wpadminbar.nojs .googlesitekit-noscript .mdc-layout-grid__cell,
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell {
+		box-sizing: border-box;
+		margin: 8px;
+		margin: calc(var(--mdc-layout-grid-gutter-phone, 16px) / 2);
+	}
+}
+
+@media (max-width: 600px) {
+	@supports (display: grid) {
+		#wpadminbar.nojs .googlesitekit-noscript .mdc-layout-grid__cell,
+		#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell {
+			margin: 0;
+		}
+	}
+}
+
+@media (max-width: 600px) {
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-2,
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-2-phone {
+		width: calc(50% - 16px);
+		width: calc(50% - var(--mdc-layout-grid-gutter-phone, 16px));
+	}
+}
+
+@media (max-width: 600px) {
+	@supports (display: grid) {
+		#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-2,
+		#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-2-phone {
+			width: auto;
+			grid-column-end: span 2;
+		}
+	}
+}
+
+@media (max-width: 600px) {
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-3 {
+		width: calc(75% - 16px);
+		width: calc(75% - var(--mdc-layout-grid-gutter-phone, 16px));
+	}
+}
+
+@media (max-width: 600px) {
+	@supports (display: grid) {
+		#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-3 {
+			width: auto;
+			grid-column-end: span 3;
+		}
+	}
+}
+
+@media (max-width: 600px) {
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-4 {
+		width: calc(100% - 16px);
+		width: calc(100% - var(--mdc-layout-grid-gutter-phone, 16px));
+	}
+}
+
+@media (max-width: 600px) {
+	@supports (display: grid) {
+		#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-4 {
+			width: auto;
+			grid-column-end: span 4;
+		}
+	}
+}
+
+@media (max-width: 600px) {
+	#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-7 {
+		width: calc(100% - 16px);
+		width: calc(100% - var(--mdc-layout-grid-gutter-phone, 16px));
+	}
+}
+
+@media (max-width: 600px) {
+	@supports (display: grid) {
+		#wpadminbar .googlesitekit-adminbar .mdc-layout-grid__cell--span-7 {
+			width: auto;
+			grid-column-end: span 4;
+		}
+	}
+}

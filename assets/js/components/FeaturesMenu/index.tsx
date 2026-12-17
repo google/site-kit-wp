@@ -155,7 +155,7 @@ const FeaturesMenu: FC< FeaturesMenuProps > = ( { hidePDFItem = false } ) => {
 					aria-label={ __( 'Features', 'google-site-kit' ) }
 					aria-haspopup="menu"
 					// @ts-expect-error - The `Button` component is not typed yet.
-					className={ `googlesitekit-header__dropdown googlesitekit-border-radius-round googlesitekit-button-icon ${ FEATURES_MENU_BUTTON_CLASS } mdc-button--dropdown` }
+					className={ `googlesitekit-header__dropdown sk:rounded-circle googlesitekit-button-icon ${ FEATURES_MENU_BUTTON_CLASS } mdc-button--dropdown` }
 					icon={ <MoreVerticalIcon width="20" height="20" /> }
 					onClick={ handleMenu }
 					tooltipEnterDelayInMS={ 500 }
@@ -164,7 +164,7 @@ const FeaturesMenu: FC< FeaturesMenuProps > = ( { hidePDFItem = false } ) => {
 				{
 					// @ts-expect-error - The `Menu` component is not typed yet.
 					<Menu
-						className="googlesitekit-width-auto googlesitekit-features-menu__menu"
+						className="sk:w-auto googlesitekit-features-menu__menu"
 						menuOpen={ menuOpen }
 						id="googlesitekit-features-menu"
 						onSelected={ handleMenuSelected }

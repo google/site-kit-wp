@@ -1,0 +1,153 @@
+/**
+ * Typography styles.
+ *
+ * Site Kit by Google, Copyright 2025 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+.googlesitekit-plugin {
+
+	.googlesitekit-typography {
+
+		&.googlesitekit-typography--display {
+			font-family: --theme(--font-secondary);
+
+			&.googlesitekit-typography--small {
+				font-size: --theme(--text-display-sm);
+				font-weight: --theme(--font-weight-normal);
+				letter-spacing: 0;
+				line-height: --theme(--leading-display-sm);
+			}
+
+			&.googlesitekit-typography--medium {
+				font-size: --theme(--text-display-md);
+				font-weight: --theme(--font-weight-normal);
+				letter-spacing: 0;
+				line-height: --theme(--leading-display-md);
+			}
+
+			&.googlesitekit-typography--large {
+				font-size: --theme(--text-display-lg);
+				font-weight: --theme(--font-weight-normal);
+				letter-spacing: calc(--theme(--tracking-s) * -1);
+				line-height: --theme(--leading-display-lg);
+			}
+		}
+
+		&.googlesitekit-typography--headline {
+			font-family: --theme(--font-secondary);
+
+			&.googlesitekit-typography--small {
+				font-size: --theme(--text-headline-sm);
+				font-weight: --theme(--font-weight-normal);
+				letter-spacing: 0;
+				line-height: --theme(--leading-headline-sm);
+			}
+
+			&.googlesitekit-typography--medium {
+				font-size: --theme(--text-headline-md);
+				font-weight: --theme(--font-weight-normal);
+				letter-spacing: 0;
+				line-height: --theme(--leading-headline-md);
+			}
+
+			&.googlesitekit-typography--large {
+				font-size: --theme(--text-headline-lg);
+				font-weight: --theme(--font-weight-normal);
+				letter-spacing: 0;
+				line-height: --theme(--leading-headline-lg);
+			}
+		}
+
+		&.googlesitekit-typography--title {
+			font-family: --theme(--font-primary);
+
+			&.googlesitekit-typography--small {
+				font-size: --theme(--text-title-sm);
+				font-weight: --theme(--font-weight-medium);
+				letter-spacing: calc(--theme(--tracking-xxs) * -1);
+				line-height: --theme(--leading-title-sm);
+			}
+
+			&.googlesitekit-typography--medium {
+				font-size: --theme(--text-title-md);
+				font-weight: --theme(--font-weight-medium);
+				letter-spacing: --theme(--tracking-xxs);
+				line-height: --theme(--leading-title-md);
+			}
+
+			&.googlesitekit-typography--large {
+				font-size: --theme(--text-title-lg);
+				font-weight: --theme(--font-weight-medium);
+				letter-spacing: 0;
+				line-height: --theme(--leading-title-lg);
+			}
+		}
+
+		&.googlesitekit-typography--body {
+			font-family: --theme(--font-primary);
+
+			&.googlesitekit-typography--small {
+				font-size: --theme(--text-body-sm);
+				font-weight: --theme(--font-weight-normal);
+				letter-spacing: --theme(--tracking-xs);
+				line-height: --theme(--leading-body-sm);
+			}
+
+			&.googlesitekit-typography--medium {
+				font-size: --theme(--text-body-md);
+				font-weight: --theme(--font-weight-normal);
+				letter-spacing: --theme(--tracking-s);
+				line-height: --theme(--leading-body-md);
+			}
+
+			&.googlesitekit-typography--large {
+				font-size: --theme(--text-body-lg);
+				font-weight: --theme(--font-weight-normal);
+				letter-spacing: --theme(--tracking-m);
+				line-height: --theme(--leading-body-lg);
+			}
+		}
+
+		&.googlesitekit-typography--label {
+			font-family: --theme(--font-primary);
+
+			&.googlesitekit-typography--small {
+				font-size: --theme(--text-label-sm);
+				font-weight: --theme(--font-weight-medium);
+				letter-spacing: --theme(--tracking-xs);
+				line-height: --theme(--leading-label-sm);
+			}
+
+			&.googlesitekit-typography--medium {
+				font-size: --theme(--text-label-md);
+				font-weight: --theme(--font-weight-medium);
+				letter-spacing: 0;
+				line-height: --theme(--leading-label-md);
+			}
+
+			&.googlesitekit-typography--large {
+				font-size: --theme(--text-label-lg);
+				font-weight: --theme(--font-weight-medium);
+				letter-spacing: 0;
+				line-height: --theme(--leading-label-lg);
+			}
+		}
+	}
+
+	/* Two consecutive body elements should have only one margin in between. */
+	.googlesitekit-typography--body + .googlesitekit-typography--body {
+		margin-top: 0;
+	}
+}

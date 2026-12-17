@@ -213,7 +213,7 @@ export default function UserInputPreviewGroup( {
 				</LoadingWrapper>
 				<LoadingWrapper
 					loading={ loading }
-					className="googlesitekit-margin-left-auto"
+					className="sk:ml-auto"
 					width="60px"
 					height="26px"
 				>

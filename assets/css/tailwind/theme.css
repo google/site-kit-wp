@@ -1,0 +1,627 @@
+/**
+ * Site Kit design tokens, as a Tailwind CSS theme.
+ *
+ * Site Kit by Google, Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+ * Every token is available as a utility (for example `sk:text-content-primary`,
+ * `sk:rounded-xs`) and in CSS as `--theme(--color-content-primary)`, which
+ * compiles to `var(--sk-color-content-primary)`. Tailwind's default palette,
+ * type scale, radii and breakpoints are removed so only Site Kit's tokens can
+ * be used.
+ */
+
+@theme {
+	/* Remove Tailwind's defaults for the namespaces Site Kit defines. */
+	--color-*: initial;
+	--font-*: initial;
+	--text-*: initial;
+	--leading-*: initial;
+	--tracking-*: initial;
+	--radius-*: initial;
+	--shadow-*: initial;
+	--breakpoint-*: initial;
+	--container-*: initial;
+
+	/* Spacing: `sk:p-4` is 16px. Pixel based, like the rest of Site Kit's CSS. */
+	--spacing: 4px;
+
+	/* Elevation. */
+	--shadow-elevation-3: 0 1.25px 5px 0 rgba(0, 0, 0, 0.19), 0 0.33px 1.5px 0 rgba(0, 0, 0, 0.039);
+
+	/*
+	 * Breakpoints (min-width). Each is a variant, for example `sk:tablet:flex`
+	 * or `@variant tablet { ... }` in CSS. See variants.css for max-width and
+	 * range variants.
+	 */
+	--breakpoint-tablet: 600px; /* $bp-tablet */
+	--breakpoint-non-mobile: 601px; /* $bp-nonMobile */
+	--breakpoint-wp-admin-bar-tablet: 783px; /* $bp-wpAdminBarTablet */
+	--breakpoint-wpdb1: 800px; /* $bp-wpdb1 */
+	--breakpoint-desktop: 960px; /* $bp-desktop */
+	--breakpoint-non-tablet: 961px; /* $bp-nonTablet */
+	--breakpoint-xlarge: 1280px; /* $bp-xlarge */
+	--breakpoint-wpdb2: 1300px; /* $bp-wpdb2 */
+	--breakpoint-xxlarge: 1440px; /* $bp-xxlarge */
+	--breakpoint-xxxlarge: 1500px; /* $bp-xxxlarge */
+	--breakpoint-wpdb3: 1500px; /* $bp-wpdb3 */
+	--breakpoint-wpdb4: 2200px; /* $bp-wpdb4 */
+
+	/* WordPress core palette, for use outside Site Kit screens. */
+	--color-wp-white: #fff;
+	--color-wp-black: #000;
+	--color-wp-gray-0: #f6f7f7;
+	--color-wp-gray-2: #f0f0f1;
+	--color-wp-gray-5: #dcdcde;
+	--color-wp-gray-10: #c3c4c7;
+	--color-wp-gray-20: #a7aaad;
+	--color-wp-gray-30: #8c8f94;
+	--color-wp-gray-40: #787c82;
+	--color-wp-gray-50: #646970;
+	--color-wp-gray-60: #50575e;
+	--color-wp-gray-70: #3c434a;
+	--color-wp-gray-80: #2c3338;
+	--color-wp-gray-90: #1d2327;
+	--color-wp-gray-100: #101517;
+	--color-wp-blue-0: #f0f6fc;
+	--color-wp-blue-5: #c5d9ed;
+	--color-wp-blue-10: #9ec2e6;
+	--color-wp-blue-20: #72aee6;
+	--color-wp-blue-30: #4f94d4;
+	--color-wp-blue-40: #3582c4;
+	--color-wp-blue-50: #2271b1;
+	--color-wp-blue-60: #135e96;
+	--color-wp-blue-70: #0a4b78;
+	--color-wp-blue-80: #043959;
+	--color-wp-blue-90: #01263a;
+	--color-wp-blue-100: #00131c;
+	--color-wp-red-0: #fcf0f1;
+	--color-wp-red-5: #facfd2;
+	--color-wp-red-10: #ffabaf;
+	--color-wp-red-20: #ff8085;
+	--color-wp-red-30: #f86368;
+	--color-wp-red-40: #e65054;
+	--color-wp-red-50: #d63638;
+	--color-wp-red-60: #b32d2e;
+	--color-wp-red-70: #8a2424;
+	--color-wp-red-80: #691c1c;
+	--color-wp-red-90: #451313;
+	--color-wp-red-100: #240a0a;
+	--color-wp-yellow-0: #fcf9e8;
+	--color-wp-yellow-5: #f5e6ab;
+	--color-wp-yellow-10: #f2d675;
+	--color-wp-yellow-20: #f0c33c;
+	--color-wp-yellow-30: #dba617;
+	--color-wp-yellow-40: #bd8600;
+	--color-wp-yellow-50: #996800;
+	--color-wp-yellow-60: #755100;
+	--color-wp-yellow-70: #614200;
+	--color-wp-yellow-80: #4a3200;
+	--color-wp-yellow-90: #362400;
+	--color-wp-yellow-100: #211600;
+	--color-wp-green-0: #edfaef;
+	--color-wp-green-5: #b8e6bf;
+	--color-wp-green-10: #68de7c;
+	--color-wp-green-20: #1ed14b;
+	--color-wp-green-30: #00ba37;
+	--color-wp-green-40: #00a32a;
+	--color-wp-green-50: #008a20;
+	--color-wp-green-60: #007017;
+	--color-wp-green-70: #005c12;
+	--color-wp-green-80: #00450c;
+	--color-wp-green-90: #003008;
+	--color-wp-green-100: #001c05;
+
+	/* Color scheme */
+	--color-site-kit-sk-0: #fff;
+	--color-site-kit-sk-10: #f1fff7;
+	--color-site-kit-sk-50: #d0fbe1;
+	--color-site-kit-sk-100: #b8e5ca;
+	--color-site-kit-sk-200: #93c9a8;
+	--color-site-kit-sk-300: #77ad8c;
+	--color-site-kit-sk-400: #5c9271;
+	--color-site-kit-sk-500: #3c7251;
+	--color-site-kit-sk-600: #265c3b;
+	--color-site-kit-sk-700: #144a29;
+	--color-site-kit-sk-800: #033918;
+	--color-site-kit-sk-900: #00220d;
+	--color-site-kit-sk-1000: #000;
+	--color-neutral-n-0: #fff;
+	--color-neutral-n-10: #f3f5f7;
+	--color-neutral-n-50: #ebeef0;
+	--color-neutral-n-66: #dee3e5;
+	--color-neutral-n-100: #cbd0d3;
+	--color-neutral-n-200: #b8bdb9;
+	--color-neutral-n-300: #999f9b;
+	--color-neutral-n-400: #7b807d;
+	--color-neutral-n-500: #6c726e;
+	--color-neutral-n-600: #464b48;
+	--color-neutral-n-700: #333935;
+	--color-neutral-n-800: #232824;
+	--color-neutral-n-900: #161b18;
+	--color-neutral-n-1000: #000;
+	--color-teal-t-0: #fff;
+	--color-teal-t-10: #eff;
+	--color-teal-t-50: #c1ffff;
+	--color-teal-t-100: #9cebeb;
+	--color-teal-t-200: #6fd3d3;
+	--color-teal-t-300: #4bbbbb;
+	--color-teal-t-400: #2f9f9f;
+	--color-teal-t-500: #108080;
+	--color-teal-t-600: #066;
+	--color-teal-t-700: #004c4c;
+	--color-teal-t-800: #003434;
+	--color-teal-t-900: #001e1e;
+	--color-teal-t-1000: #000;
+	--color-red-r-0: #fff;
+	--color-red-r-10: #fff8f6;
+	--color-red-r-50: #ffded3;
+	--color-red-r-100: #ffc2ae;
+	--color-red-r-200: #ff9b7a;
+	--color-red-r-300: #e77d5b;
+	--color-red-r-400: #cc6240;
+	--color-red-r-500: #ac4220;
+	--color-red-r-600: #962c0a;
+	--color-red-r-700: #7a1e00;
+	--color-red-r-800: #531400;
+	--color-red-r-900: #300c00;
+	--color-red-r-1000: #000;
+	--color-pink-p-0: #fff;
+	--color-pink-p-10: #fff7fd;
+	--color-pink-p-50: #ffd7f6;
+	--color-pink-p-100: #ffb6ef;
+	--color-pink-p-200: #ee92da;
+	--color-pink-p-300: #d276be;
+	--color-pink-p-400: #b75ba2;
+	--color-pink-p-500: #973b82;
+	--color-pink-p-600: #80256d;
+	--color-pink-p-700: #6f135b;
+	--color-pink-p-800: #5d0149;
+	--color-pink-p-900: #38002c;
+	--color-pink-p-1000: #000;
+	--color-green-g-0: #fff;
+	--color-green-g-10: #f5ffef;
+	--color-green-g-50: #d8ffc0;
+	--color-green-g-100: #bae79f;
+	--color-green-g-200: #9dca82;
+	--color-green-g-300: #81ae66;
+	--color-green-g-400: #66934b;
+	--color-green-g-500: #46732b;
+	--color-green-g-600: #305d15;
+	--color-green-g-700: #1f4c04;
+	--color-green-g-800: #133400;
+	--color-green-g-900: #0c1f00;
+	--color-green-g-1000: #000;
+	--color-blue-b-0: #fff;
+	--color-blue-b-10: #f8faff;
+	--color-blue-b-50: #dce8ff;
+	--color-blue-b-100: #bed4ff;
+	--color-blue-b-200: #9bb8f0;
+	--color-blue-b-300: #7f9cd4;
+	--color-blue-b-400: #6380b8;
+	--color-blue-b-500: #446199;
+	--color-blue-b-600: #2d4a82;
+	--color-blue-b-700: #1b3870;
+	--color-blue-b-800: #0a275f;
+	--color-blue-b-900: #001745;
+	--color-blue-b-1000: #000;
+	--color-yellow-y-0: #fff;
+	--color-yellow-y-10: #fffaef;
+	--color-yellow-y-50: #ffe4b1;
+	--color-yellow-y-100: #fece72;
+	--color-yellow-y-200: #e1b155;
+	--color-yellow-y-300: #c59539;
+	--color-yellow-y-400: #aa7a1e;
+	--color-yellow-y-500: #895a00;
+	--color-yellow-y-600: #684500;
+	--color-yellow-y-700: #4e3300;
+	--color-yellow-y-800: #352300;
+	--color-yellow-y-900: #1f1400;
+	--color-yellow-y-1000: #000;
+	--color-violet-v-0: #fff;
+	--color-violet-v-10: #fbf9ff;
+	--color-violet-v-50: #e3d1ff;
+	--color-violet-v-100: #c4a0ff;
+	--color-violet-v-200: #a983e6;
+	--color-violet-v-300: #8e68cb;
+	--color-violet-v-400: #6e48ab;
+	--color-violet-v-500: #573195;
+	--color-violet-v-600: #462083;
+	--color-violet-v-700: #340e71;
+	--color-violet-v-800: #340e71;
+	--color-violet-v-900: #24005f;
+	--color-violet-v-1000: #000;
+
+	/* Color tokens */
+	--color-surfaces-on-background: --theme(--color-neutral-n-900);
+	--color-surfaces-on-background-variant: --theme(--color-neutral-n-500);
+	--color-surfaces-background: --theme(--color-neutral-n-10);
+	--color-surfaces-on-surface: --theme(--color-neutral-n-900);
+	--color-surfaces-on-surface-variant: --theme(--color-neutral-n-500);
+	--color-surfaces-surface: --theme(--color-neutral-n-0);
+	--color-surfaces-surface-1: --theme(--color-neutral-n-50);
+	--color-surfaces-surface-2: --theme(--color-neutral-n-100);
+	--color-surfaces-inverse-on-surface: --theme(--color-neutral-n-50);
+	--color-surfaces-inverse-surface: --theme(--color-neutral-n-900);
+	--color-content-on-primary: --theme(--color-site-kit-sk-0);
+	--color-content-primary: --theme(--color-site-kit-sk-500);
+	--color-content-on-primary-container: --theme(--color-site-kit-sk-600);
+	--color-content-primary-container: --theme(--color-site-kit-sk-100);
+	--color-content-on-secondary: --theme(--color-teal-t-0);
+	--color-content-secondary: --theme(--color-teal-t-500);
+	--color-content-on-secondary-container: --theme(--color-teal-t-600);
+	--color-content-secondary-container: --theme(--color-teal-t-50);
+	--color-content-on-tertiary-container: #225858;
+	--color-content-tertiary-container: #d5f6f6;
+	--color-utility-on-error: --theme(--color-red-r-0);
+	--color-utility-error: --theme(--color-red-r-500);
+	--color-utility-on-error-container: --theme(--color-red-r-700);
+	--color-utility-error-container: --theme(--color-red-r-50);
+	--color-utility-on-success: --theme(--color-green-g-0);
+	--color-utility-success: --theme(--color-green-g-500);
+	--color-utility-on-success-container: --theme(--color-green-g-700);
+	--color-utility-success-container: --theme(--color-green-g-100);
+	--color-utility-on-warning: --theme(--color-yellow-y-0);
+	--color-utility-warning: --theme(--color-yellow-y-500);
+	--color-utility-on-warning-container: --theme(--color-yellow-y-700);
+	--color-utility-warning-container: --theme(--color-yellow-y-50);
+	--color-badge-announcement-background: --theme(--color-violet-v-50);
+	--color-badge-announcement-text: --theme(--color-violet-v-500);
+	--color-badge-recommendation-background: --theme(--color-blue-b-50);
+	--color-badge-recommendation-text: --theme(--color-blue-b-500);
+	--color-badge-cost-background: --theme(--color-site-kit-sk-50);
+	--color-badge-cost-text: --theme(--color-site-kit-sk-500);
+	--color-badge-experimental-background: --theme(--color-pink-p-50);
+	--color-badge-experimental-text: --theme(--color-pink-p-500);
+	--color-badge-warning-background: --theme(--color-yellow-y-50);
+	--color-badge-warning-text: --theme(--color-yellow-y-700);
+	--color-utility-divider: --theme(--color-neutral-n-50);
+	--color-utility-divider-1: --theme(--color-neutral-n-100);
+	--color-utility-outline: --theme(--color-neutral-n-200);
+	--color-interactive-focus: --theme(--color-neutral-n-1000);
+	--color-interactive-inverse-focus: --theme(--color-neutral-n-0);
+	--color-interactive-on-disable-container: rgba(3, 14, 7, 0.32);
+	--color-interactive-disable-container: rgba(8, 42, 65, 0.08);
+	--color-interactive-inverse-on-disable-container: rgba(255, 255, 255, 0.4);
+	--color-interactive-inverse-disable-container: rgba(255, 255, 255, 0.12);
+	--color-interactive-primary-hover: rgba(0, 34, 13, 0.24);
+	--color-interactive-primary-focus: rgba(0, 34, 13, 0.48);
+	--color-interactive-primary-press: rgba(0, 34, 13, 0.32);
+	--color-interactive-secondary-hover: rgba(22, 27, 24, 0.16);
+	--color-interactive-secondary-focus: rgba(22, 27, 24, 0.36);
+	--color-interactive-secondary-press: rgba(22, 27, 24, 0.24);
+	--color-interactive-tertiary-hover: rgba(22, 27, 24, 0.08);
+	--color-interactive-tertiary-focus: rgba(22, 27, 24, 0.26);
+	--color-interactive-tertiary-press: rgba(22, 27, 24, 0.16);
+	--color-interactive-callout-primary-hover: rgba(147, 201, 168, 0.6);
+	--color-interactive-callout-primary-focus: --theme(--color-site-kit-sk-200);
+	--color-interactive-callout-primary-disabled: rgba(38, 92, 59, 0.4);
+	--color-interactive-callout-warning-hover: rgba(225, 177, 85, 0.6);
+	--color-interactive-callout-warning-focus: --theme(--color-yellow-y-200);
+	--color-interactive-callout-warning-disabled: rgba(78, 51, 0, 0.4);
+	--color-interactive-callout-error-hover: rgba(255, 194, 174, 0.6);
+	--color-interactive-callout-error-focus: --theme(--color-red-r-100);
+	--color-interactive-callout-error-disabled: rgba(122, 30, 0, 0.4);
+	--color-interactive-callout-new-hover: rgba(169, 131, 230, 0.6);
+	--color-interactive-callout-new-focus: --theme(--color-violet-v-200);
+
+	/* Custom color not from palette. */
+	--color-content-primary-hover: #2e5f41;
+	--color-grey-g-700: #5f6368;
+	--color-grey-g-800: #3c4043;
+	--color-grey-g-900: #202124;
+
+	/* Font sizes */
+	--text-display-lg: 58px;
+	--text-display-lg--line-height: --theme(--leading-display-lg);
+	--text-display-md: 46px;
+	--text-display-md--line-height: --theme(--leading-display-md);
+	--text-display-sm: 38px;
+	--text-display-sm--line-height: --theme(--leading-display-sm);
+	--text-headline-lg: 32px;
+	--text-headline-lg--line-height: --theme(--leading-headline-lg);
+	--text-headline-md: 28px;
+	--text-headline-md--line-height: --theme(--leading-headline-md);
+	--text-headline-sm: 22px;
+	--text-headline-sm--line-height: --theme(--leading-headline-sm);
+	--text-title-lg: 18px;
+	--text-title-lg--line-height: --theme(--leading-title-lg);
+	--text-title-md: 16px;
+	--text-title-md--line-height: --theme(--leading-title-md);
+	--text-title-sm: 14px;
+	--text-title-sm--line-height: --theme(--leading-title-sm);
+	--text-label-lg: 16px;
+	--text-label-lg--line-height: --theme(--leading-label-lg);
+	--text-label-md: 14px;
+	--text-label-md--line-height: --theme(--leading-label-md);
+	--text-label-sm: 12px;
+	--text-label-sm--line-height: --theme(--leading-label-sm);
+	--text-body-lg: 16px;
+	--text-body-lg--line-height: --theme(--leading-body-lg);
+	--text-body-md: 14px;
+	--text-body-md--line-height: --theme(--leading-body-md);
+	--text-body-sm: 12px;
+	--text-body-sm--line-height: --theme(--leading-body-sm);
+	--text-link-lg: 16px;
+	--text-link-lg--line-height: --theme(--leading-link-lg);
+	--text-link-md: 14px;
+	--text-link-md--line-height: --theme(--leading-link-md);
+	--text-link-sm: 12px;
+	--text-link-sm--line-height: --theme(--leading-link-sm);
+
+	/* Line heights */
+	--leading-display-lg: 1.1;
+	--leading-display-md: 1.13;
+	--leading-display-sm: 1.158;
+	--leading-headline-lg: 1.25;
+	--leading-headline-md: 1.286;
+	--leading-headline-sm: 1.27;
+	--leading-title-lg: 1.33;
+	--leading-title-md: 1.25;
+	--leading-title-sm: 1.14;
+	--leading-label-lg: 1.5;
+	--leading-label-md: 1.43;
+	--leading-label-sm: 1.33;
+	--leading-body-lg: 1.5;
+	--leading-body-md: 1.43;
+	--leading-body-sm: 1.33;
+	--leading-link-lg: 1.5;
+	--leading-link-md: 1.43;
+	--leading-link-sm: 1.33;
+
+	/* Border radiuses */
+	--radius-xxs: 4px;
+	--radius-xs: 8px;
+	--radius-sm: 16px;
+	--radius-md: 24px;
+	--radius-lg: 100px;
+	--radius-circle: 50%;
+
+	/* Letter spacing */
+	--tracking-xxs: 0.1px;
+	--tracking-xs: 0.2px;
+	--tracking-s: 0.25px;
+	--tracking-m: 0.5px;
+
+	/* Legacy named colors (names from http://chir.ag/projects/name-that-color/). */
+	--color-white: #fff;
+	--color-alabaster: #f8fafb;
+	--color-mercury: #ebeef0;
+	--color-silver: #b8bdb9;
+	--color-silver-2: #cbd0d3;
+	--color-header-gray: #f8fafb;
+	--color-athens-gray: #edf0f4;
+	--color-jumbo: #999f9b; /* 3.82 contrast */
+	--color-gray-cx: #7b807d;
+	--color-device-icon-gray: #5f6561;
+	--color-scarpa-flow: #5f6561;
+	--color-cape-cod: #333935;
+	--color-nearblack: #232824;
+	--color-black: #000;
+	--color-cornflower-blue: #6380b8; /* 3.56 contrast */
+	--color-royal-blue: #446199; /* 4.5 contrast */
+	--color-denim: #7f9cd4;
+	--color-allports: #6380b8;
+	--color-cerulean: #9bb8f0;
+	--color-deep-sky-blue: #bed4ff;
+	--color-picton-blue: #6380b8;
+	--color-scooter: #bed4ff;
+	--color-golden-rod-yellow: #ffe4b1;
+	--color-selective-yellow: #fece72;
+	--color-yellow-900: #e77d5b;
+	--color-sun: #e1b155;
+	--color-orange-roughy: #cc6240;
+	--color-valencia: #ac4220;
+	--color-cinnabar: #cc6240;
+	--color-red-600: #ac4220;
+	--color-rangitoto: #232824;
+	--color-chateau-green: #88b146;
+	--color-elm: #5c9271;
+	--color-green-700: #4d760b;
+	--color-purple-heart: #6e48ab;
+	--color-jewel: #395d00;
+	--color-mango-tango: #e77d5b;
+	--color-thunderbird: #ac4220;
+	--color-solitude: #f8faff;
+	--color-heather: #b8bdb9;
+	--color-gallery: #ededed;
+	--color-porcelain: #ebeef0;
+	--color-pumice: #c4c7c5;
+	--color-vivid-blue: #1a73e8;
+	--color-fiord: #1b3870;
+	--color-iron: #dadce0;
+	--color-shark: #232824;
+	--color-oslo-gray: #7b807d;
+	--color-jordy-blue: #7f9cd4;
+	--color-pizazz: #fece72;
+	--color-tundora: #464b48;
+	--color-davys-grey: #5b5b61;
+	--color-aqua-haze: #ebeef0;
+	--color-salomie-40: rgba(255, 220, 130, 0.4);
+	--color-mine-shaft: #333;
+	--color-boulder: #757575;
+	--color-mariner: #3367d6;
+	--color-woodsmoke: #131418;
+
+	/* PageSpeed Insights colors */
+	--color-pagespeed-fast: --theme(--color-utility-success);
+	--color-pagespeed-average: --theme(--color-utility-warning);
+	--color-pagespeed-slow: --theme(--color-utility-error);
+	--color-base: --theme(--color-white);
+	--color-primary: --theme(--color-surfaces-on-surface);
+	--color-secondary: --theme(--color-cape-cod);
+	--color-tertiary: --theme(--color-scarpa-flow);
+	--color-brand: --theme(--color-royal-blue);
+	--color-highlight: --theme(--color-cornflower-blue);
+	--color-subtle: --theme(--color-jumbo);
+	--color-link: --theme(--color-content-secondary);
+	--color-link-wpdb: #2271b1;
+	--color-link-wpdb-hover: #135e96;
+	--color-input: --theme(--color-royal-blue);
+	--color-disabled: --theme(--color-silver);
+	--color-required: --theme(--color-valencia);
+	--color-error: --theme(--color-utility-error);
+	--color-warning: --theme(--color-utility-warning);
+	--color-success: --theme(--color-utility-success);
+	--color-wp-notice: --theme(--color-orange-roughy);
+	--color-wp-notice-alt: --theme(--color-deep-sky-blue);
+	--color-background: --theme(--color-mercury);
+	--color-background-subtle: --theme(--color-surfaces-surface-1);
+	--color-background-brand: --theme(--color-royal-blue);
+	--color-background-notice: --theme(--color-golden-rod-yellow);
+	--color-background-notice-warning: --theme(--color-golden-rod-yellow);
+	--color-background-notice-info: --theme(--color-surfaces-surface-1);
+	--color-background-notice-suggestion: --theme(--color-solitude);
+	--color-border: --theme(--color-boulder);
+	--color-border-light: --theme(--color-surfaces-inverse-on-surface);
+	--color-border-medium: --theme(--color-silver);
+	--color-border-brand: --theme(--color-royal-blue);
+	--color-border-notice-info-hover: --theme(--color-jordy-blue);
+	--color-text-notice: rgba(0, 0, 0, 0.7);
+	--color-text-notice-warning: rgba(0, 0, 0, 0.7);
+	--color-text-notice-info: --theme(--color-surfaces-on-surface);
+	--color-text-notice-suggestion: --theme(--color-denim);
+	--color-text-notice-info-selected-text: --theme(--color-surfaces-on-surface);
+	--color-icon-notice: --theme(--color-sun);
+	--color-icon-notice-warning: --theme(--color-sun);
+	--color-icon-notice-info: --theme(--color-denim);
+	--color-icon-notice-suggestion: --theme(--color-denim);
+	--color-chart-1: --theme(--color-cornflower-blue);
+	--color-chart-2: --theme(--color-teal-t-300);
+	--color-chart-3: --theme(--color-elm);
+	--color-chart-4: --theme(--color-purple-heart);
+	--color-progress-bg: --theme(--color-solitude);
+	--color-user-input-options: --theme(--color-cape-cod);
+	--color-user-input-note: --theme(--color-device-icon-gray);
+	--color-user-input-placeholder: --theme(--color-heather);
+	--color-user-input-color: --theme(--color-content-on-primary-container);
+
+	/* Badge */
+	--color-badge-background: --theme(--color-alabaster);
+	--color-badge-text: --theme(--color-cape-cod);
+	--color-splash-analytics-recommended-badge-bg: --theme(--color-site-kit-sk-10);
+
+	/* Entity Search */
+	--color-entity-search-button: --theme(--color-surfaces-on-surface-variant);
+	--color-entity-search-input-border: --theme(--color-utility-outline);
+	--color-entity-search-autocomplete-options: --theme(--color-surfaces-on-surface);
+	--color-entity-search-autocomplete-bg-hover: --theme(--color-interactive-secondary-hover);
+
+	/* Setup Analytics Notice */
+	--color-setup-analytics-notice-bg: --theme(--color-alabaster);
+	--color-setup-analytics-notice-text: --theme(--color-cape-cod);
+
+	/* Analytics CTAs */
+	--color-search-funnel-analytics-cta-bg: --theme(--color-surfaces-surface-1);
+	--color-search-funnel-analytics-cta-icon: --theme(--color-silver-2);
+
+	/* Overlay */
+	--color-overlay: rgba(0, 0, 0, 0.6);
+
+	/* Google MDC Theme Overrides */
+	--color-mdc-theme-primary: --theme(--color-content-primary);
+	--color-mdc-theme-secondary: --theme(--color-brand);
+	--color-mdc-theme-on-primary: --theme(--color-base);
+	--color-mdc-theme-on-secondary: --theme(--color-base);
+
+	/* Fonts */
+	--font-primary: "Google Sans Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+	--font-secondary: "Google Sans Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+	/* Font weights */
+	--font-weight-light: 300;
+	--font-weight-normal: 400;
+	--font-weight-medium: 500;
+	--font-weight-semi-bold: 600;
+	--font-weight-bold: 700;
+
+	/* Transitions */
+	--duration-default: 0.2s;
+	--duration-speed-1: 0.1s;
+	--duration-speed-2: 0.3s;
+	--duration-speed-3: 0.5s;
+	--duration-speed-4: 1s;
+
+	/* Padding Variables */
+	--spacing-grid-gap-phone: 16px;
+	--spacing-grid-gap-desktop: 24px;
+
+	/* Width Variables (breakpoints) */
+	--page-content-max-width: 1366px;
+
+	/* Container widths (for container queries) */
+	--container-width-desktop: 800px;
+
+	/* Custom max width for setup content */
+	--max-width-setup-content: 465px;
+
+	/* Google MDC Layout Grid Overrides */
+	--mdc-button-min-height: 40px;
+	--mdc-button-callout-min-height: 32px;
+	--font-mdc-typography: --theme(--font-primary);
+	--color-mdc-text-field-error: --theme(--color-utility-error);
+	--color-mdc-text-field-placeholder-ink-color: --theme(--color-interactive-on-disable-container);
+	--color-mdc-text-field-label: --theme(--color-interactive-on-disable-container);
+	--mdc-switch-label-margin-left: 10px;
+
+	/* Custom max width for settings notice content */
+	--max-width-settings-notice-content: 1098px;
+
+	/* Ensures header does not interfere with important wp dashboard menu elements. */
+	--z-index-sk-side-sheet: 10000;
+	--z-index-sk-side-sheet-overlay: 9990;
+	--z-index-sk-anchored-overlay-notification: 9985;
+	--z-index-sk-header: 9980;
+	--z-index-sk-overlay-notification: 9970;
+	--z-index-sk-popper: 9;
+	--z-index-sk-notice-snackbar: 9;
+
+	/* Start Authorize Application screen specific styles. */
+	--color-authorize-application-background: --theme(--color-base);
+	--color-authorize-application-sys-light-primary: #0b57d0;
+	--color-authorize-application-sys-light-on-primary: --theme(--color-base);
+	--color-authorize-application-sys-light-on-surface: #1f1f1f;
+	--color-authorize-application-sys-light-outline: #747775;
+	--color-authorize-application-code-background: --theme(--color-gallery);
+	--color-authorize-application-divider: --theme(--color-pumice);
+	--color-authorize-application-brand-color: --theme(--color-vivid-blue);
+	--text-authorize-application-headline-sm: 24px;
+	--text-authorize-application-headline-sm--line-height: --theme(--leading-authorize-application-headline-sm);
+	--text-authorize-application-title-lg: 18px;
+	--text-authorize-application-title-lg--line-height: --theme(--leading-authorize-application-title-lg);
+	--text-authorize-application-label-lg: 14px;
+	--text-authorize-application-label-lg--line-height: --theme(--leading-authorize-application-label-lg);
+	--text-authorize-application-label-md: 12px;
+	--text-authorize-application-label-md--line-height: --theme(--leading-authorize-application-label-md);
+	--text-authorize-application-body-md: 14px;
+	--text-authorize-application-body-md--line-height: --theme(--leading-authorize-application-body-md);
+	--text-authorize-application-footer-lg: 16px;
+	--leading-authorize-application-headline-sm: 32px;
+	--leading-authorize-application-title-lg: 24px;
+	--leading-authorize-application-label-lg: 20px;
+	--leading-authorize-application-label-md: 16px;
+	--leading-authorize-application-body-md: 20px;
+
+	/* Start Reader Revenue Manager block editor specific styles. */
+	--color-reader-revenue-manager-button-background: --theme(--color-base);
+	--color-reader-revenue-manager-button-border: --theme(--color-iron);
+	--color-reader-revenue-manager-button-text: --theme(--color-vivid-blue);
+	--font-reader-revenue-manager-button: "Google Sans", Roboto-Regular, sans-serif, arial;
+
+	/* Setup CTA specific styles. */
+	--spacing-cta-gap-phone: 4px;
+	--spacing-cta-gap-tablet: 10px;
+}

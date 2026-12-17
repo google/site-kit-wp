@@ -1,0 +1,232 @@
+/**
+ * User List styles.
+ *
+ * Shared between the "Invite others to subscribe" and "Subscribed users"
+ * tabs: the search input, the scrollable list, and the row shape (including
+ * its loading skeleton, and success/error states).
+ *
+ * Site Kit by Google, Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+.googlesitekit-plugin {
+
+	.googlesitekit-user-search-input {
+		margin-bottom: 6px;
+		position: relative;
+	}
+
+	.googlesitekit-user-search-input__input {
+		border: 1px solid --theme(--color-utility-outline);
+		border-radius: --theme(--spacing-grid-gap-phone);
+		font-family: --theme(--font-primary);
+		font-size: --theme(--text-body-sm);
+		height: 32px;
+		letter-spacing: --theme(--tracking-s);
+		min-height: 32px;
+		padding: 0 36px 0 --theme(--spacing-grid-gap-phone);
+		width: calc(100% - 1px);
+
+		&::placeholder {
+			color: --theme(--color-surfaces-on-surface-variant);
+		}
+
+		&:focus {
+			border-color: --theme(--color-content-primary);
+			border-width: 2px;
+			box-shadow: none;
+			outline: none;
+		}
+	}
+
+	.googlesitekit-user-search-input__clear {
+		align-items: center;
+		background-color: --theme(--color-surfaces-surface-1);
+		border-radius: 50%;
+		color: --theme(--color-surfaces-on-background-variant);
+		cursor: pointer;
+		display: flex;
+		height: 20px;
+		justify-content: center;
+		position: absolute;
+		right: 6px;
+		top: 6px;
+		width: 20px;
+
+		&:hover {
+			color: --theme(--color-surfaces-on-surface);
+		}
+	}
+
+	.googlesitekit-user-list {
+		flex: 1 1 auto;
+		min-height: 0;
+		overflow-y: auto;
+	}
+
+	.googlesitekit-user-list__empty {
+		align-items: center;
+		color: --theme(--color-surfaces-on-surface-variant);
+		display: flex;
+		font-size: --theme(--text-body-sm);
+		gap: 8px;
+		padding: --theme(--spacing-grid-gap-phone) 0;
+
+		.googlesitekit-info-tooltip {
+			color: --theme(--color-content-secondary);
+			flex-shrink: 0;
+			height: 18px;
+		}
+	}
+
+	.googlesitekit-user-row {
+		align-items: center;
+		display: flex;
+		justify-content: space-between;
+		padding: 12px 0;
+
+		/*
+		 * Below tablet, stack the action under the name/email instead of
+		 * squeezing it into the same row, matching the mobile designs.
+		 */
+		@variant mobile-only {
+			align-items: flex-start;
+			flex-direction: column;
+			row-gap: 6px;
+		}
+
+		&:not(:last-child) {
+			border-bottom: 1px solid --theme(--color-utility-divider);
+		}
+	}
+
+	.googlesitekit-user-row__info {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 6px;
+		min-width: 0;
+
+		@variant mobile-only {
+			gap: 1px;
+		}
+	}
+
+	.googlesitekit-user-row__name {
+		color: --theme(--color-surfaces-on-surface);
+		font-size: --theme(--text-body-md);
+		font-weight: 500;
+		word-break: break-word;
+	}
+
+	.googlesitekit-user-row__role {
+		color: --theme(--color-surfaces-on-surface-variant);
+		font-size: --theme(--text-body-md);
+		font-weight: 400;
+		margin-left: 4px;
+	}
+
+	.googlesitekit-user-row__email {
+		color: --theme(--color-surfaces-on-surface);
+		font-size: --theme(--text-body-sm);
+		word-break: break-word;
+
+		@variant mobile-only {
+			font-size: 12px;
+		}
+	}
+
+	.googlesitekit-user-row__action {
+		flex-shrink: 0;
+		margin-left: --theme(--spacing-grid-gap-phone);
+
+		@variant mobile-only {
+			margin-left: 0;
+		}
+
+		.mdc-button {
+			color: --theme(--color-content-secondary);
+			gap: 4px;
+			white-space: nowrap;
+
+			/*
+			 * Strip the button's own box on mobile so it sits flush with the
+			 * name and email above it, as its own line in the stacked row.
+			 */
+			@variant mobile-only {
+				height: auto;
+				min-height: 0;
+				padding: 0;
+			}
+		}
+
+		.googlesitekit-user-row__unsubscribe-button {
+			color: --theme(--color-error);
+		}
+	}
+
+	.googlesitekit-user-row__success {
+		align-items: center;
+		color: --theme(--color-surfaces-on-surface-variant);
+		display: flex;
+		font-size: --theme(--text-body-md);
+		gap: 4px;
+		padding: 8px --theme(--spacing-grid-gap-phone);
+
+		svg {
+			stroke: currentColor;
+		}
+	}
+
+	.googlesitekit-user-row__unsubscribed {
+		align-items: center;
+		color: --theme(--color-surfaces-on-surface-variant);
+		display: flex;
+		font-size: --theme(--text-body-md);
+		gap: 4px;
+	}
+
+	.googlesitekit-user-row__dismiss {
+		align-items: center;
+		background: none;
+		border: none;
+		color: --theme(--color-surfaces-on-surface-variant);
+		cursor: pointer;
+		display: flex;
+		padding: 4px;
+
+		&:hover {
+			color: --theme(--color-surfaces-on-surface);
+		}
+	}
+
+	.googlesitekit-user-row__error {
+		background-color: --theme(--color-utility-error-container);
+		border-radius: 4px;
+		color: --theme(--color-utility-on-error-container);
+		font-size: --theme(--text-body-sm);
+		padding: 4px 8px;
+
+		a,
+		.googlesitekit-cta-link {
+			color: inherit;
+			cursor: pointer;
+			text-decoration: underline;
+
+			&:hover {
+				text-decoration: none;
+			}
+		}
+	}
+}

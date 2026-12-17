@@ -1,0 +1,337 @@
+/**
+ * Site Kit by Google, Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+.googlesitekit-plugin {
+
+	.googlesitekit-widget--analyticsOnlineStorePerformance,
+	.googlesitekit-widget--analyticsLeadGenerationPerformance {
+
+		.googlesitekit-widget__header {
+			border-bottom: 0;
+		}
+
+		.googlesitekit-widget__body {
+			padding-top: 6px;
+
+			/*
+			 * The desktop grid gap repeats what the layout grid already sets. The
+			 * extra 30px lines the sections up with the widget title, which the
+			 * chevron indents: 4px padding, 4px margin, 12px chevron, 10px gap.
+			 */
+			@variant non-tablet {
+				padding-left: calc(--theme(--spacing-grid-gap-desktop) + 30px);
+			}
+		}
+
+		/*
+		 * When the whole widget fails, its report error notice needs the
+		 * standard top space, not the tight 6px the tiles use.
+		 */
+		.googlesitekit-widget__body:has(> .googlesitekit-cta--error) {
+			padding-top: --theme(--spacing-grid-gap-phone);
+
+			@variant tablet {
+				padding-top: --theme(--spacing-grid-gap-desktop);
+			}
+		}
+
+		.googlesitekit-widget__header .googlesitekit-widget__header-inner {
+			/*
+			 * The toggle button holds the chevron and title, so it needs
+			 * the same layout as the row.
+			 */
+			&,
+			.googlesitekit-widget__header-toggle {
+				@variant tablet {
+					align-items: center;
+					display: flex;
+					gap: 10px;
+				}
+			}
+
+			/*
+			 * The row's gap already adds the space before the title
+			 * (the flex `gap: 10px` this rule sets). IconWrapper's inline
+			 * `margin-right: 10px` would move the title 10px right of
+			 * the edge the sections align to. Only `!important`
+			 * overrides an inline style.
+			 */
+			.googlesitekit-icon-wrapper {
+				@variant tablet {
+					margin-right: 0 !important;
+				}
+			}
+
+			.googlesitekit-badge {
+				margin-top: 10px;
+
+				@variant tablet {
+					margin-top: 0;
+				}
+			}
+		}
+	}
+
+	.googlesitekit-site-goals-tiles-group {
+
+		.googlesitekit-site-goals-change-drivers-cta {
+			white-space: nowrap;
+		}
+
+		.googlesitekit-site-goals-change-drivers-cta.googlesitekit-cta-link.googlesitekit-cta-link--link-button {
+			color: --theme(--color-content-secondary);
+			padding: 0 4px 0 2px;
+
+			.googlesitekit-icon-wrapper {
+				margin-right: 0 !important; /* To override the inline set margin. */
+			}
+		}
+	}
+
+	.googlesitekit-notice-container:has(
+			.googlesitekit-site-goals-breakdown-notice
+		),
+	.googlesitekit-notice-container:has(
+			.googlesitekit-site-goals-event-provider-deactivated-notice
+		) {
+		margin: 34px 0;
+	}
+
+	.googlesitekit-site-goals-breakdown-notice {
+		padding: --theme(--spacing-grid-gap-phone) --theme(--spacing-grid-gap-desktop);
+
+		@variant tablet {
+			padding: 14px --theme(--spacing-grid-gap-desktop);
+		}
+	}
+
+	.googlesitekit-site-goals-breakdown-notice .googlesitekit-notice__content {
+		font-size: --theme(--text-label-md);
+		line-height: --theme(--leading-label-md);
+	}
+
+	.googlesitekit-site-goals-removal-error-notice {
+		margin-top: --theme(--spacing-grid-gap-phone);
+	}
+
+	.googlesitekit-site-goals-other-sources-notice {
+		margin-bottom: 24px;
+	}
+
+	.googlesitekit-site-goals-breakdown-tabs {
+		margin-bottom: 18px;
+		position: relative;
+
+		@variant tablet {
+			margin-bottom: 34px;
+		}
+
+		&::after {
+			border-bottom: 1px solid --theme(--color-utility-divider);
+			bottom: 0.5px;
+			content: " ";
+			display: block;
+			left: 0;
+			position: absolute;
+			width: 100%;
+			z-index: 0;
+		}
+
+		.mdc-tab-bar {
+			position: relative;
+			z-index: 1;
+		}
+
+		.mdc-tab {
+			border-radius: 8px 8px 0 0;
+			color: --theme(--color-surfaces-on-background-variant);
+			font-size: --theme(--text-body-md);
+			letter-spacing: 0.25px;
+			line-height: 20px;
+
+			/*
+			 * Drop pointer events on the tab itself so the info tooltip inside can
+			 * be hovered (the tab button/ripple would otherwise capture them);
+			 * re-enabled on the content below, mirroring the audience tiles tabs.
+			 */
+			pointer-events: none;
+			transition: background-color 0.2s ease-in-out;
+
+			&:hover {
+				background-color: --theme(--color-site-kit-sk-10);
+			}
+
+			.mdc-tab__ripple::before,
+			.mdc-tab__ripple::after {
+				background-color: transparent;
+			}
+
+			.mdc-tab__content {
+				pointer-events: auto;
+			}
+
+			.googlesitekit-info-tooltip {
+				color: --theme(--color-neutral-n-500);
+				height: 16px;
+				margin-left: 4px;
+			}
+		}
+	}
+
+	.googlesitekit-site-goals-goal-drivers-group {
+		.googlesitekit-site-goals-tiles-group__tiles {
+			display: block;
+		}
+
+		.googlesitekit-site-goals-goal-drivers-section__tiles {
+			display: grid;
+			gap: 8px;
+			grid-template-columns: 1fr;
+
+			@variant non-mobile {
+				align-items: start;
+				gap: 36px 42px;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+			}
+
+			@variant desktop {
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+			}
+		}
+
+		.googlesitekit-site-goals-goal-drivers-section__tile {
+			min-height: 81px;
+			min-width: 0;
+
+			/*
+			 * The 19px left padding is the tile content offset: the 9px indicator
+			 * dot plus its 10px gap (see the tiles styles).
+			 */
+			padding: 8px 0 8px 19px;
+			position: relative;
+
+			@variant tablet {
+				height: 100%;
+			}
+
+			/*
+			 * The tile connector: a 2px line down the tile's left edge, centered
+			 * in the 9px dot ((9px - 2px) / 2 = 3.5px), and the dot itself 12px
+			 * from the tile's top. Both sit inside the tile's own box.
+			 */
+			&::before {
+				background: --theme(--color-utility-divider);
+				bottom: 0;
+				content: "";
+				left: 3.5px;
+				position: absolute;
+				top: 0;
+				width: 2px;
+			}
+
+			&::after {
+				background: --theme(--color-utility-divider);
+				border-radius: 50%;
+				content: "";
+				height: 9px;
+				left: 0;
+				position: absolute;
+				top: 12px;
+				width: 9px;
+			}
+
+			&.googlesitekit-site-goals-goal-drivers-section__tile--empty {
+				display: none;
+				padding: 0;
+
+				@variant tablet {
+					display: block;
+				}
+
+				&::before,
+				&::after {
+					display: none;
+				}
+			}
+		}
+
+		.googlesitekit-site-goals-goal-drivers-section__show-more.googlesitekit-cta-link {
+			color: --theme(--color-content-secondary);
+			display: block;
+			font-size: --theme(--text-label-sm);
+			font-weight: --theme(--font-weight-medium);
+			letter-spacing: --theme(--tracking-xs);
+			line-height: 16px;
+			margin-top: 18px;
+			width: fit-content;
+		}
+
+		.googlesitekit-site-goals-goal-drivers-section__show-more.googlesitekit-cta-link.googlesitekit-cta-link--link-button {
+			padding-left: 0;
+			padding-right: 0;
+
+			&:focus,
+			&:focus-visible {
+				background-color: transparent;
+			}
+		}
+
+		.googlesitekit-site-goals-tiles-group__footer-cta {
+			margin-top: 10px;
+		}
+	}
+
+	.googlesitekit-table-tile {
+
+		.googlesitekit-table-tile__custom-dimensions-missing-title,
+		.googlesitekit-table-tile__custom-dimensions-missing-description {
+
+			&.googlesitekit-typography {
+				font-weight: --theme(--font-weight-normal);
+			}
+		}
+
+		.googlesitekit-table-tile__custom-dimensions-missing-title {
+			color: --theme(--color-surfaces-on-surface);
+			margin: 0 0 8px;
+		}
+
+		.googlesitekit-table-tile__custom-dimensions-missing-description {
+			color: --theme(--color-surfaces-on-surface);
+			margin: 0 0 16px;
+		}
+
+		.googlesitekit-table-tile__custom-dimensions-missing-button {
+			background-color: --theme(--color-utility-error);
+			color: --theme(--color-white);
+			font-size: --theme(--text-label-md);
+			font-weight: --theme(--font-weight-medium);
+			line-height: --theme(--leading-label-md);
+			padding: 6px 16px;
+
+			&:hover,
+			&:focus {
+				background-color: --theme(--color-utility-error);
+				color: --theme(--color-white);
+			}
+
+			&:disabled {
+				cursor: default;
+				opacity: 0.6;
+			}
+		}
+	}
+}

@@ -49,7 +49,7 @@ export default function DetailsPermaLinks( { title, path, serviceURL } ) {
 	return (
 		<Fragment>
 			<Link
-				className="googlesitekit-font-weight-medium"
+				className="sk:font-medium"
 				href={ serviceURL || detailsURL }
 				external={ !! serviceURL }
 				hideExternalIndicator
@@ -58,10 +58,7 @@ export default function DetailsPermaLinks( { title, path, serviceURL } ) {
 			</Link>
 
 			<Link
-				className={ classnames(
-					'googlesitekit-display-block',
-					'googlesitekit-overflow-wrap-break-word'
-				) }
+				className={ classnames( 'sk:block', 'sk:wrap-break-word' ) }
 				href={ permaLink }
 				target="_blank" // No external styling.
 				small

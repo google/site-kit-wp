@@ -121,7 +121,7 @@ export default function SettingsCardConsentMode() {
 						<Cell
 							size={ 12 }
 							className={ classNames( {
-								'googlesitekit-overflow-hidden': isLoading,
+								'sk:overflow-hidden': isLoading,
 							} ) }
 						>
 							<ConsentModeSwitch loading={ isLoading } />

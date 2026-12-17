@@ -197,7 +197,7 @@ export default function SetupForm() {
 					) }
 				</P>
 				<P
-					className="googlesitekit-setup-module__step-description googlesitekit-margin-bottom-0"
+					className="googlesitekit-setup-module__step-description sk:mb-0!"
 					size={ SIZE_MEDIUM }
 				>
 					{ __(

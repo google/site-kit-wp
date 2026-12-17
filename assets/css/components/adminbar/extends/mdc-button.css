@@ -1,0 +1,123 @@
+/**
+ * vendor/mdc-button.css rules for other selectors.
+ *
+ * Site Kit by Google, Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+ * Styles for the components the admin bar shows, scoped to the admin bar so they win over WordPress's `#wpadminbar *` reset.
+ *
+ * These are the rules of `vendor/mdc-button.css` that
+ * also apply to the selectors below, in the same order, imported right after
+ * it. Sass generated them with `@extend`; keep them in step with that file.
+ */
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .mdc-button:not(:disabled) {
+	color: #3c7251;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .mdc-button {
+	box-shadow: none;
+	font-weight: --theme(--font-weight-medium);
+	text-transform: none;
+}
+
+@media (max-width: 960px) {
+	#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .mdc-button {
+		min-width: auto;
+	}
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .mdc-button .mdc-button__icon--image {
+	border-radius: 50%;
+	display: block;
+	height: 18px;
+	width: 18px;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .mdc-button .mdc-button__trailing-icon {
+	margin-left: 8px;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .mdc-button--raised:not(:disabled) {
+	background-color: #3c7251;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .mdc-button--raised:not(:disabled) {
+	color: white;
+	color: var(--mdc-theme-text-primary-on-dark, white);
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .mdc-button--raised::before,
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .mdc-button--raised::after {
+	background-color: white;
+}
+
+@supports not (-ms-ime-align: auto) {
+	#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .mdc-button--raised::before,
+	#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .mdc-button--raised::after {
+		background-color: var(--mdc-theme-text-primary-on-dark, white);
+	}
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .mdc-button--raised:hover::before {
+	opacity: 0.08;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .mdc-button--raised:not(.mdc-ripple-upgraded):focus::before,
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .mdc-ripple-upgraded--background-focused.mdc-button--raised::before {
+	transition-duration: 75ms;
+	opacity: 0.24;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .mdc-button--raised:not(.mdc-ripple-upgraded)::after {
+	transition: opacity 150ms linear;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .mdc-button--raised:not(.mdc-ripple-upgraded):active::after {
+	transition-duration: 75ms;
+	opacity: 0.24;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .mdc-ripple-upgraded.mdc-button--raised {
+	--mdc-ripple-fg-opacity: 0.24;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .mdc-button--raised {
+	border-radius: --theme(--radius-lg);
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .mdc-button--dense.mdc-button--raised {
+	border-radius: --theme(--radius-lg);
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .mdc-button--raised {
+	box-shadow: none;
+	font-family: --theme(--font-primary);
+	height: auto;
+	letter-spacing: normal;
+	min-height: --theme(--mdc-button-min-height);
+	padding-bottom: 8px;
+	padding-top: 8px;
+	text-align: center;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .mdc-button--raised:hover {
+	text-decoration: none;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .mdc-button--raised:focus {
+	outline: none;
+}

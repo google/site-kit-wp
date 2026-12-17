@@ -1,0 +1,64 @@
+/**
+ * User Feedback Modal styles.
+ *
+ * Site Kit by Google, Copyright 2021 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+.googlesitekit-portal-survey {
+	bottom: 24px;
+	position: fixed;
+	right: 24px;
+	z-index: 99999;
+
+	@variant xsmall-only {
+		bottom: 0;
+		right: 0;
+	}
+
+	@variant xlarge {
+		bottom: 34px;
+		right: 34px;
+	}
+
+	@media (min-width: --theme(--page-content-max-width)) {
+		right: calc((100vw - --theme(--page-content-max-width)) / 2 - 47px);
+	}
+
+	@media (max-width: --theme(--breakpoint-xxxlarge)) {
+		right: 32px;
+	}
+
+	@media (max-width: --theme(--breakpoint-non-tablet)) {
+		right: 26px;
+	}
+}
+
+.folded .googlesitekit-portal-survey {
+	@variant wp-admin-bar-tablet {
+		right: calc((100vw - --theme(--page-content-max-width)) / 2 + 16px);
+	}
+
+	@media (min-width: --theme(--page-content-max-width)) {
+		right: calc((100vw - --theme(--page-content-max-width)) / 2 + 16px);
+	}
+
+	@media (max-width: --theme(--breakpoint-xxxlarge)) {
+		right: 32px;
+	}
+
+	@media (max-width: --theme(--breakpoint-non-tablet)) {
+		right: 26px;
+	}
+}

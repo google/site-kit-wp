@@ -1,0 +1,131 @@
+/**
+ * components/global/googlesitekit-cta-link.css rules for other selectors.
+ *
+ * Site Kit by Google, Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+ * Styles for the components the admin bar shows, scoped to the admin bar so they win over WordPress's `#wpadminbar *` reset.
+ *
+ * These are the rules of `components/global/googlesitekit-cta-link.css` that
+ * also apply to the selectors below, in the same order, imported right after
+ * it. Sass generated them with `@extend`; keep them in step with that file.
+ */
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-cta-link {
+	align-items: center;
+	cursor: pointer;
+	display: inline-flex;
+	font-family: inherit;
+	font-size: inherit;
+	font-weight: inherit;
+	padding: 0;
+	text-align: left;
+	text-decoration: none;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-cta-link svg {
+	fill: currentColor;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-cta-link:hover svg {
+	fill: currentColor;
+}
+
+.googlesitekit-page #wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-cta-link,
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-page .googlesitekit-cta-link {
+	color: #108080;
+}
+
+.googlesitekit-page #wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-cta-link:hover,
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-page .googlesitekit-cta-link:hover {
+	color: #108080;
+	text-decoration: underline;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-cta-link--secondary.googlesitekit-cta-link {
+	color: #108080;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-cta-link--secondary.googlesitekit-cta-link svg {
+	fill: currentColor;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-cta-link--secondary.googlesitekit-cta-link:hover {
+	color: #108080;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-cta-link--secondary.googlesitekit-cta-link:hover svg {
+	fill: currentColor;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-cta-link--caps.googlesitekit-cta-link {
+	text-transform: uppercase;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-cta-link--danger.googlesitekit-cta-link {
+	color: --theme(--color-error);
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-cta-link--small.googlesitekit-cta-link {
+	font-size: --theme(--text-body-sm);
+	letter-spacing: --theme(--tracking-xs);
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-cta-link--standalone.googlesitekit-cta-link {
+	display: flex;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-cta-link--inverse.googlesitekit-cta-link {
+	color: --theme(--color-content-on-primary);
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-cta-link--inverse.googlesitekit-cta-link:hover {
+	color: --theme(--color-content-on-primary);
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-cta-link--disabled.googlesitekit-cta-link {
+	color: --theme(--color-disabled);
+	cursor: default;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-cta-link--danger.googlesitekit-cta-link:hover {
+	color: --theme(--color-error);
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-cta-link--disabled.googlesitekit-cta-link:hover {
+	color: --theme(--color-disabled);
+	text-decoration: none;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-cta-link--no-flex.googlesitekit-cta-link {
+	display: inline;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar button.googlesitekit-cta-link {
+	color: --theme(--color-content-primary);
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar button.googlesitekit-cta-link svg {
+	fill: currentColor;
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar button.googlesitekit-cta-link:hover {
+	color: --theme(--color-content-primary-hover);
+}
+
+#wpadminbar .googlesitekit-plugin .googlesitekit-adminbar button.googlesitekit-cta-link:hover svg {
+	fill: currentColor;
+}

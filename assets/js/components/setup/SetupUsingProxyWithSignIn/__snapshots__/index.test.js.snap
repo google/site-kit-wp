@@ -57,7 +57,7 @@ exports[`SetupUsingProxyWithSignIn should have only the initial stub segment in 
               aria-expanded="false"
               aria-haspopup="menu"
               aria-label="Account"
-              class="mdc-button googlesitekit-header__dropdown mdc-button--dropdown googlesitekit-border-radius-round--tablet googlesitekit-border-radius-round--phone googlesitekit-border-radius-round googlesitekit-button-icon"
+              class="mdc-button googlesitekit-header__dropdown mdc-button--dropdown sk:rounded-circle googlesitekit-button-icon"
               target="_self"
             >
               <i
@@ -447,7 +447,7 @@ exports[`SetupUsingProxyWithSignIn should not render the Activate Analytics noti
               aria-expanded="false"
               aria-haspopup="menu"
               aria-label="Account"
-              class="mdc-button googlesitekit-header__dropdown mdc-button--dropdown googlesitekit-border-radius-round--tablet googlesitekit-border-radius-round--phone googlesitekit-border-radius-round googlesitekit-button-icon"
+              class="mdc-button googlesitekit-header__dropdown mdc-button--dropdown sk:rounded-circle googlesitekit-button-icon"
               target="_self"
             >
               <i
@@ -757,7 +757,7 @@ exports[`SetupUsingProxyWithSignIn should not render the Analytics checkbox when
               aria-expanded="false"
               aria-haspopup="menu"
               aria-label="Account"
-              class="mdc-button googlesitekit-header__dropdown mdc-button--dropdown googlesitekit-border-radius-round--tablet googlesitekit-border-radius-round--phone googlesitekit-border-radius-round googlesitekit-button-icon"
+              class="mdc-button googlesitekit-header__dropdown mdc-button--dropdown sk:rounded-circle googlesitekit-button-icon"
               target="_self"
             >
               <i
@@ -1067,7 +1067,7 @@ exports[`SetupUsingProxyWithSignIn should render the progress indicator 1`] = `
               aria-expanded="false"
               aria-haspopup="menu"
               aria-label="Account"
-              class="mdc-button googlesitekit-header__dropdown mdc-button--dropdown googlesitekit-border-radius-round--tablet googlesitekit-border-radius-round--phone googlesitekit-border-radius-round googlesitekit-button-icon"
+              class="mdc-button googlesitekit-header__dropdown mdc-button--dropdown sk:rounded-circle googlesitekit-button-icon"
               target="_self"
             >
               <i
@@ -1457,7 +1457,7 @@ exports[`SetupUsingProxyWithSignIn should render the setup page correctly 1`] = 
               aria-expanded="false"
               aria-haspopup="menu"
               aria-label="Account"
-              class="mdc-button googlesitekit-header__dropdown mdc-button--dropdown googlesitekit-border-radius-round--tablet googlesitekit-border-radius-round--phone googlesitekit-border-radius-round googlesitekit-button-icon"
+              class="mdc-button googlesitekit-header__dropdown mdc-button--dropdown sk:rounded-circle googlesitekit-button-icon"
               target="_self"
             >
               <i
@@ -1847,7 +1847,7 @@ exports[`SetupUsingProxyWithSignIn should render the setup page with the Analyti
               aria-expanded="false"
               aria-haspopup="menu"
               aria-label="Account"
-              class="mdc-button googlesitekit-header__dropdown mdc-button--dropdown googlesitekit-border-radius-round--tablet googlesitekit-border-radius-round--phone googlesitekit-border-radius-round googlesitekit-button-icon"
+              class="mdc-button googlesitekit-header__dropdown mdc-button--dropdown sk:rounded-circle googlesitekit-button-icon"
               target="_self"
             >
               <i
@@ -2237,7 +2237,7 @@ exports[`SetupUsingProxyWithSignIn should render the setup page, including the A
               aria-expanded="false"
               aria-haspopup="menu"
               aria-label="Account"
-              class="mdc-button googlesitekit-header__dropdown mdc-button--dropdown googlesitekit-border-radius-round--tablet googlesitekit-border-radius-round--phone googlesitekit-border-radius-round googlesitekit-button-icon"
+              class="mdc-button googlesitekit-header__dropdown mdc-button--dropdown sk:rounded-circle googlesitekit-button-icon"
               target="_self"
             >
               <i

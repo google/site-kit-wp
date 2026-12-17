@@ -1,0 +1,84 @@
+/**
+ * WordPress Dashboard stylesheet.
+ *
+ * Site Kit by Google, Copyright 2021 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+ * Tailwind CSS: Site Kit's theme, variants and utilities.
+ */
+@import "./tailwind.css";
+
+/*
+ * Material Design
+ */
+
+/* Material Imports */
+@import "./vendor/material/mdc-button.css";
+
+/* Material Modifications */
+@import "./vendor/mdc-button.css";
+@import "./vendor/mui-circular-progress.css";
+
+/*
+ * Top-level Cascade Items
+ */
+
+/* Don't load defaults for non-Site Kit screens */
+
+/*
+ * Components
+ */
+
+/* Global */
+@import "./components/global/googlesitekit-typography.css";
+@import "./components/global/googlesitekit-analytics-cta.css";
+@import "./components/global/googlesitekit-change-arrow.css";
+@import "./components/global/googlesitekit-cta.css";
+@import "./components/global/googlesitekit-cta-link.css";
+@import "./components/global/googlesitekit-data-block.css";
+@import "./components/global/googlesitekit-error-text.css";
+@import "./components/global/googlesitekit-gathering-data-notice.css";
+@import "./components/global/googlesitekit-generic-error-handler-actions.css";
+@import "./components/global/googlesitekit-icon-wrapper.css";
+@import "./components/global/googlesitekit-logo.css";
+@import "./components/global/googlesitekit-preview-block.css";
+@import "./components/global/googlesitekit-preview-table.css";
+@import "./components/global/googlesitekit-source-link.css";
+@import "./components/global/googlesitekit-table.css";
+@import "./components/global/googlesitekit-table-overflow.css";
+@import "./components/global/googlesitekit-chart.css";
+
+/* WP Dashboard & Metaboxes */
+@import "./components/wp-dashboard/googlesitekit-search-console-widget.css";
+@import "./components/wp-dashboard/googlesitekit-unique-visitors-chart-widget.css";
+@import "./components/wp-dashboard/googlesitekit-wp-dashboard.css";
+@import "./components/wp-dashboard/googlesitekit-wp-dashboard-stats.css";
+@import "./components/wp-dashboard/googlesitekit-pointers.css";
+
+/* Charts */
+@import "./components/dashboard/googlesitekit-dashboard-charts.css";
+
+/*
+ * Utilities used in markup, for example `sk:mt-0!`. Scoped to
+ * `.googlesitekit-plugin` so they win over component styles of the same
+ * specificity, and never apply outside Site Kit's markup.
+ */
+@source "../js/**/*.{js,ts,tsx}";
+@source not "../js/**/*.test.{js,ts,tsx}";
+
+.googlesitekit-plugin {
+	@tailwind utilities source(none);
+}

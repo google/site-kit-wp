@@ -1,0 +1,231 @@
+/**
+ * Color tokens stories stylesheet.
+ *
+ * Site Kit by Google, Copyright 2023 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+@import "../../../../assets/css/tailwind.css";
+
+.googlesitekit-story--tokens {
+	background: #fff;
+
+	.googlesitekit-color-token-row {
+		display: flex;
+	}
+
+	.googlesitekit-color-token-column {
+		flex: 1;
+	}
+
+	.googlesitekit-color-token {
+		background-color: var(--token-color);
+		color: var(--token-text-color, #000);
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		padding: 12px;
+
+		p {
+			margin: 0;
+		}
+	}
+
+	.googlesitekit-color-token--reference {
+		align-self: flex-end;
+	}
+
+	/**
+	 * Surfaces tokens
+	 */
+	.googlesitekit-color-token--surfaces-on-background {
+		--token-color: --theme(--color-surfaces-on-background);
+		--token-text-color: #fff;
+	}
+
+	.googlesitekit-color-token--surfaces-on-background-variant {
+		--token-color: --theme(--color-surfaces-on-background-variant);
+		--token-text-color: #fff;
+	}
+	.googlesitekit-color-token--surfaces-background {
+		--token-color: --theme(--color-surfaces-background);
+	}
+	.googlesitekit-color-token--surfaces-on-surface {
+		--token-color: --theme(--color-surfaces-on-surface);
+		--token-text-color: #fff;
+	}
+	.googlesitekit-color-token--surfaces-on-surface-variant {
+		--token-color: --theme(--color-surfaces-on-surface-variant);
+		--token-text-color: #fff;
+	}
+	.googlesitekit-color-token--surfaces-surface {
+		--token-color: --theme(--color-surfaces-surface);
+	}
+	.googlesitekit-color-token--surfaces-surface-1 {
+		--token-color: --theme(--color-surfaces-surface-1);
+	}
+	.googlesitekit-color-token--surfaces-surface-2 {
+		--token-color: --theme(--color-surfaces-surface-2);
+	}
+	.googlesitekit-color-token--surfaces-inverse-on-surface {
+		--token-color: --theme(--color-surfaces-inverse-on-surface);
+	}
+	.googlesitekit-color-token--surfaces-inverse-surface {
+		--token-color: --theme(--color-surfaces-inverse-surface);
+		--token-text-color: #fff;
+	}
+
+	/**
+	 * Content tokens
+	 */
+	.googlesitekit-color-token--content-on-primary {
+		--token-color: --theme(--color-content-on-primary);
+	}
+	.googlesitekit-color-token--content-primary {
+		--token-color: --theme(--color-content-primary);
+		--token-text-color: #fff;
+	}
+	.googlesitekit-color-token--content-on-primary-container {
+		--token-color: --theme(--color-content-on-primary-container);
+		--token-text-color: #fff;
+	}
+	.googlesitekit-color-token--content-primary-container {
+		--token-color: --theme(--color-content-primary-container);
+	}
+
+	/**
+	 * Content secondary tokens
+	 */
+	.googlesitekit-color-token--content-on-secondary {
+		--token-color: --theme(--color-content-on-secondary);
+	}
+	.googlesitekit-color-token--content-secondary {
+		--token-color: --theme(--color-content-secondary);
+		--token-text-color: #fff;
+	}
+	.googlesitekit-color-token--content-on-secondary-container {
+		--token-color: --theme(--color-content-on-secondary-container);
+		--token-text-color: #fff;
+	}
+	.googlesitekit-color-token--content-secondary-container {
+		--token-color: --theme(--color-content-secondary-container);
+	}
+
+	/**
+	 * Utility error tokens
+	 */
+	.googlesitekit-color-token--utility-on-error {
+		--token-color: --theme(--color-utility-on-error);
+	}
+	.googlesitekit-color-token--utility-error {
+		--token-color: --theme(--color-utility-error);
+		--token-text-color: #fff;
+	}
+	.googlesitekit-color-token--utility-on-error-container {
+		--token-color: --theme(--color-utility-on-error-container);
+		--token-text-color: #fff;
+	}
+	.googlesitekit-color-token--utility-error-container {
+		--token-color: --theme(--color-utility-error-container);
+		--token-text-color: --theme(--color-utility-on-error-container);
+	}
+
+	/**
+	 * Utility success tokens
+	 */
+	.googlesitekit-color-token--utility-on-success {
+		--token-color: --theme(--color-utility-on-success);
+	}
+	.googlesitekit-color-token--utility-success {
+		--token-color: --theme(--color-utility-success);
+		--token-text-color: #fff;
+	}
+	.googlesitekit-color-token--utility-on-success-container {
+		--token-color: --theme(--color-utility-on-success-container);
+		--token-text-color: #fff;
+	}
+	.googlesitekit-color-token--utility-success-container {
+		--token-color: --theme(--color-utility-success-container);
+		--token-text-color: --theme(--color-utility-on-success-container);
+	}
+
+	/**
+	 * Utility warning tokens
+	 */
+	.googlesitekit-color-token--utility-on-warning {
+		--token-color: --theme(--color-utility-on-warning);
+	}
+	.googlesitekit-color-token--utility-warning {
+		--token-color: --theme(--color-utility-warning);
+		--token-text-color: #fff;
+	}
+	.googlesitekit-color-token--utility-on-warning-container {
+		--token-color: --theme(--color-utility-on-warning-container);
+		--token-text-color: #fff;
+	}
+	.googlesitekit-color-token--utility-warning-container {
+		--token-color: --theme(--color-utility-warning-container);
+		--token-text-color: --theme(--color-utility-on-warning-container);
+	}
+
+	/**
+	 * Interactive tokens
+	 */
+	.googlesitekit-color-token--interactive-primary-hover {
+		--token-color: --theme(--color-interactive-primary-hover);
+	}
+	.googlesitekit-color-token--interactive-primary-focus {
+		--token-color: --theme(--color-interactive-primary-focus);
+	}
+	.googlesitekit-color-token--interactive-primary-press {
+		--token-color: --theme(--color-interactive-primary-press);
+	}
+	.googlesitekit-color-token--interactive-secondary-hover {
+		--token-color: --theme(--color-interactive-secondary-hover);
+	}
+	.googlesitekit-color-token--interactive-secondary-focus {
+		--token-color: --theme(--color-interactive-secondary-focus);
+	}
+	.googlesitekit-color-token--interactive-secondary-press {
+		--token-color: --theme(--color-interactive-secondary-press);
+	}
+	.googlesitekit-color-token--interactive-tertiary-hover {
+		--token-color: --theme(--color-interactive-tertiary-hover);
+	}
+	.googlesitekit-color-token--interactive-tertiary-focus {
+		--token-color: --theme(--color-interactive-tertiary-focus);
+	}
+	.googlesitekit-color-token--interactive-tertiary-press {
+		--token-color: --theme(--color-interactive-tertiary-press);
+	}
+	.googlesitekit-color-token--interactive-on-disable-container {
+		--token-color: --theme(--color-interactive-on-disable-container);
+	}
+	.googlesitekit-color-token--interactive-disable-container {
+		--token-color: --theme(--color-interactive-disable-container);
+	}
+	.googlesitekit-color-token--interactive-inverse-on-disable-container {
+		--token-color: --theme(--color-interactive-inverse-on-disable-container);
+	}
+	.googlesitekit-color-token--interactive-inverse-disable-container {
+		--token-color: --theme(--color-interactive-inverse-disable-container);
+	}
+	.googlesitekit-color-token--interactive-focus {
+		--token-color: --theme(--color-interactive-focus);
+		--token-text-color: #fff;
+	}
+	.googlesitekit-color-token--interactive-inverse-focus {
+		--token-color: --theme(--color-interactive-inverse-focus);
+	}
+}

@@ -1,0 +1,84 @@
+/**
+ * Opt-in styles.
+ *
+ * Site Kit by Google, Copyright 2021 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+.googlesitekit-opt-in {
+	position: relative;
+
+	.mdc-form-field {
+		position: relative;
+
+		label {
+			font-size: --theme(--text-body-sm);
+			letter-spacing: --theme(--tracking-xs);
+			line-height: --theme(--leading-body-sm);
+		}
+	}
+
+	span {
+
+		@variant desktop {
+			display: block;
+		}
+	}
+}
+
+.googlesitekit-opt-in--layout-stacked {
+
+	.mdc-checkbox {
+		margin-left: -7px;
+	}
+
+	.mdc-form-field {
+
+		label {
+			color: --theme(--color-surfaces-on-surface);
+			display: block;
+			font-size: --theme(--text-body-md);
+			font-weight: --theme(--font-weight-normal);
+			letter-spacing: --theme(--tracking-s);
+			line-height: --theme(--leading-body-md);
+		}
+	}
+
+	.googlesitekit-opt-in__description {
+		color: --theme(--color-surfaces-on-background-variant);
+		display: block;
+		font-size: --theme(--text-body-md);
+		font-weight: --theme(--font-weight-normal);
+		letter-spacing: --theme(--tracking-s);
+		line-height: --theme(--leading-body-md);
+		margin-top: 2px;
+	}
+}
+
+.googlesitekit-opt-in--border {
+	border-top: 1px solid --theme(--color-border-medium);
+	padding-top: --theme(--spacing-grid-gap-phone);
+
+	@variant desktop {
+		padding-top: --theme(--spacing-grid-gap-desktop);
+	}
+}
+
+.googlesitekit-opt-in--align-top .mdc-form-field {
+	align-items: flex-start;
+}
+
+.googlesitekit-opt-in--align-top .mdc-checkbox {
+	margin-top: 0;
+}

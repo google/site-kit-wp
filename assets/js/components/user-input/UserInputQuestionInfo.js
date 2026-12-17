@@ -83,7 +83,7 @@ export default function UserInputQuestionInfo( { slug, questionNumber } ) {
 					</P>
 				) }
 
-				<UserInputQuestionNotice className="googlesitekit-non-desktop-display-none" />
+				<UserInputQuestionNotice className="sk:non-desktop:hidden" />
 			</Cell>
 			<Cell
 				className="googlesitekit-user-input__question-info"
@@ -92,7 +92,7 @@ export default function UserInputQuestionInfo( { slug, questionNumber } ) {
 				smSize={ 4 }
 				smOrder={ 3 }
 			>
-				<UserInputQuestionNotice className="googlesitekit-desktop-display-none " />
+				<UserInputQuestionNotice className="sk:desktop:hidden" />
 
 				{ scope === 'site' && hasMultipleUser && (
 					<P size={ SIZE_SMALL }>

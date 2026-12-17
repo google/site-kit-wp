@@ -1,0 +1,38 @@
+/**
+ * GA4 styles.
+ *
+ * Site Kit by Google, Copyright 2022 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+@import "./googlesitekit-ai-insight.css";
+@import "./googlesitekit-analytics-settings-module.css";
+@import "./googlesitekit-analytics-setup-module.css";
+@import "./googlesitekit-tiles.css";
+@import "./googlesitekit-site-goals.css";
+@import "./site-goals/googlesitekit-site-goals-insight-notice.css";
+@import "./site-goals/googlesitekit-site-goals-selection-panel.css";
+@import "./site-goals/googlesitekit-site-goals-tour.css";
+@import "./audience-segmentation/googlesitekit-audience-segmentation-tile.css";
+@import "./audience-segmentation/googlesitekit-audience-segmentation-tile-loading.css";
+@import "./audience-segmentation/googlesitekit-audience-segmentation-tile-error.css";
+@import "./audience-segmentation/googlesitekit-audience-segmentation-tile-placeholder.css";
+@import "./audience-segmentation/googlesitekit-audience-segmentation-info-notice.css";
+@import "./audience-segmentation/googlesitekit-audience-segmentation-error.css";
+@import "./audience-segmentation/googlesitekit-audience-tiles.css";
+@import "./audience-segmentation/googlesitekit-no-audience-banner.css";
+@import "./audience-segmentation/googlesitekit-audience-widget-area.css";
+@import "./audience-segmentation/googlesitekit-partial-data-notice.css";
+@import "./audience-segmentation/googlesitekit-audience-selection-panel.css";
+@import "./audience-segmentation/googlesitekit-audience-segmentation-back-notice.css";

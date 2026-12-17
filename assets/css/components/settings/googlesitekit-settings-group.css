@@ -1,0 +1,66 @@
+/**
+ * Settings groupstyles.
+ *
+ * Site Kit by Google, Copyright 2024 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+.googlesitekit-plugin {
+
+	.googlesitekit-module-settings-group {
+		background-color: --theme(--color-surfaces-background);
+		border-radius: --theme(--radius-xs);
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+		padding: --theme(--spacing-grid-gap-desktop) --theme(--spacing-grid-gap-phone);
+
+		@variant tablet {
+			padding: --theme(--spacing-grid-gap-desktop);
+		}
+
+		.googlesitekit-typography:where(:not(.googlesitekit-badge)) {
+			font-size: --theme(--text-title-md);
+			line-height: --theme(--leading-title-md);
+			margin: 0;
+		}
+
+		.googlesitekit-module-settings-group__switch {
+			display: flex;
+
+			.mdc-switch {
+				top: 3px;
+			}
+		}
+
+		.googlesitekit-google-tag-gateway-toggle__switch-badge {
+			position: relative;
+			top: -2px;
+		}
+
+		.googlesitekit-module-settings-group__helper-text {
+			color: --theme(--color-surfaces-on-surface-variant);
+			flex-basis: 100%;
+			margin: 6px 0 0 calc(32px + --theme(--mdc-switch-label-margin-left));
+		}
+
+		.googlesitekit-analytics-enable-enhanced-measurement--loading {
+			padding-top: 11px;
+		}
+
+		.googlesitekit-analytics-enable-enhanced-measurement__progress--settings-edit {
+			margin-bottom: 12px;
+		}
+	}
+}

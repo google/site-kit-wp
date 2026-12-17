@@ -37,8 +37,8 @@
 		"lint:js": "eslint --no-eslintrc --config .eslintrc.json --ignore-path .eslintignore --ext js,jsx,ts,tsx .",
 		"lint:js-fix": "eslint --no-eslintrc --config .eslintrc.json --ignore-path .eslintignore --ext js,jsx,ts,tsx --fix \"**/*.{js,jsx,ts,tsx,.yml,.yaml}\"",
 		"lint:js:files": "eslint --no-eslintrc --config .eslintrc.json --ignore-path .eslintignore",
-		"lint:css": "stylelint ./assets/sass ./storybook/assets/sass",
-		"lint:css-fix": "stylelint ./assets/sass ./storybook/assets/sass --fix",
+		"lint:css": "stylelint \"assets/css/**/*.css\" \"assets/blocks/**/*.css\" \"storybook/assets/css/**/*.css\"",
+		"lint:css-fix": "stylelint \"assets/css/**/*.css\" \"assets/blocks/**/*.css\" \"storybook/assets/css/**/*.css\" --fix",
 		"env:start": "npm run -w tests/e2e start",
 		"env:stop": "npm run -w tests/e2e stop",
 		"env:reset-site": "npm run -w tests/e2e reset-site",
@@ -73,10 +73,13 @@
 			"eslint --config .eslintrc.staged.json",
 			"npm run typecheck-staged"
 		],
-		"assets/sass/**/*.scss": [
+		"assets/css/**/*.css": [
 			"stylelint"
 		],
-		"storybook/assets/sass/**/*.scss": [
+		"assets/blocks/**/*.css": [
+			"stylelint"
+		],
+		"storybook/assets/css/**/*.css": [
 			"stylelint"
 		],
 		"*.php": [
@@ -148,10 +151,8 @@
 		"semver-compare": "^1.0.0",
 		"semver-regex": "^3.1.4",
 		"stylelint": "^16.0.0",
-		"stylelint-config-standard-scss": "^12.0.0",
-		"stylelint-declaration-strict-value": "^1.9.0",
+		"stylelint-config-standard": "^35.0.0",
 		"stylelint-order": "^6.0.0",
-		"stylelint-scss": "^6.0.0",
 		"tsc-files": "^1.1.4",
 		"typescript": "^6.0.3",
 		"webpack-cli": "^7.0.2"

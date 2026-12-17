@@ -1,0 +1,300 @@
+/**
+ * Audience Selection Panel styles.
+ *
+ * Site Kit by Google, Copyright 2024 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+.googlesitekit-plugin {
+
+	.googlesitekit-audience-selection-panel {
+
+		.googlesitekit-audience-selection-panel__content {
+			overflow: hidden;
+		}
+
+		.googlesitekit-selection-panel-items {
+			flex: 1 1 auto;
+			min-height: 0;
+			overflow-y: auto;
+		}
+
+		.googlesitekit-selection-box {
+
+			.googlesitekit-badge-with-tooltip {
+				padding: 4px 10px;
+			}
+		}
+
+		.googlesitekit-audience-selection-panel__learn-more {
+			color: --theme(--color-surfaces-on-surface-variant);
+			font-size: --theme(--text-body-sm);
+			letter-spacing: --theme(--tracking-xs);
+			line-height: --theme(--leading-body-sm);
+			margin-top: auto;
+			padding: calc(--theme(--spacing-grid-gap-phone) + 4px) --theme(--spacing-grid-gap-desktop);
+		}
+
+		.googlesitekit-selection-panel-footer {
+			margin: 0;
+		}
+
+		.googlesitekit-audience-selection-panel__error-notice {
+			align-items: anchor-center;
+			column-gap: --theme(--spacing-grid-gap-phone);
+			display: flex;
+			flex-direction: row;
+			justify-content: space-between;
+			padding: --theme(--spacing-cta-gap-tablet) --theme(--spacing-grid-gap-desktop);
+
+			.googlesitekit-notice__content {
+				width: 100%;
+
+				@media (max-width: --theme(--breakpoint-tablet)) {
+					width: 150%;
+				}
+
+				@variant tablet {
+					flex: 1;
+				}
+			}
+
+			.googlesitekit-notice__action {
+
+				@variant tablet {
+					justify-content: normal;
+					width: auto;
+				}
+			}
+
+			.googlesitekit-report-error-actions {
+				align-items: end;
+				flex-direction: column;
+			}
+		}
+
+		.googlesitekit-audience-selection-panel__add-group-notice {
+			background-color: --theme(--color-surfaces-background);
+			margin: calc(--theme(--spacing-cta-gap-tablet) * 0.5) --theme(--spacing-grid-gap-desktop);
+			padding: --theme(--spacing-grid-gap-phone) calc(--theme(--spacing-cta-gap-tablet) * 2);
+
+			@variant xsmall-only {
+				padding: --theme(--spacing-grid-gap-phone);
+			}
+
+			.googlesitekit-audience-segmentation-info-notice__body {
+				flex-wrap: nowrap;
+				grid-gap: 0 30px;
+
+				@variant xsmall-only {
+					flex-wrap: wrap;
+				}
+
+				p {
+					margin: 0;
+				}
+			}
+
+			svg {
+				height: 22px;
+				width: 22px;
+			}
+
+			.googlesitekit-audience-segmentation-info-notice__dismiss {
+				color: --theme(--color-surfaces-on-surface);
+			}
+		}
+
+		.googlesitekit-audience-selection-panel__audience-creation-notice {
+			background-color: --theme(--color-surfaces-background);
+			border-radius: --theme(--radius-xs);
+			margin: 5px --theme(--spacing-grid-gap-desktop);
+			padding: 20px;
+
+			.googlesitekit-notice__content {
+				flex: 1 1 0;
+			}
+
+			.googlesitekit-notice__action {
+				justify-content: normal;
+				width: auto;
+			}
+
+			.googlesitekit-notice {
+				align-items: center;
+				flex-direction: row;
+				margin-top: 18px;
+			}
+		}
+
+		p.googlesitekit-audience-selection-panel__audience-creation-notice-title {
+			color: --theme(--color-surfaces-on-surface-variant);
+			margin: 0;
+		}
+
+		.googlesitekit-audience-selection-panel__audience-creation-notice-body {
+			display: flex;
+			flex-direction: column;
+			justify-content: space-between;
+		}
+
+		.googlesitekit-audience-selection-panel__audience-creation-notice-audience {
+			display: flex;
+			justify-content: space-between;
+			margin-bottom: 12px;
+			padding-top: 5px;
+
+			& + .googlesitekit-audience-selection-panel__audience-creation-notice-audience {
+				border-top: 1px solid --theme(--color-utility-divider-1);
+				padding-top: 12px;
+			}
+		}
+
+		.googlesitekit-audience-selection-panel__audience-creation-notice-audience-details {
+			h3 {
+				color: --theme(--color-surfaces-on-background);
+				font-family: --theme(--font-primary);
+				font-size: --theme(--text-label-md);
+				font-weight: --theme(--font-weight-medium);
+				line-height: --theme(--leading-label-md);
+				margin-bottom: 1px;
+				margin-top: 7px;
+			}
+		}
+
+		p.googlesitekit-audience-selection-panel__audience-creation-notice-audience-description {
+			color: --theme(--color-surfaces-on-surface);
+			font-family: --theme(--font-primary);
+			margin: 0;
+		}
+
+		.googlesitekit-audience-selection-panel__audience-creation-notice-audience-button {
+			align-items: center;
+			display: flex;
+
+			.mdc-button {
+				background-color: --theme(--color-surfaces-inverse-surface);
+				min-height: 32px;
+				padding: 6px 16px;
+			}
+		}
+
+		.googlesitekit-audience-selection-panel__audience-creation-notice-dismiss {
+			margin-top: 14px;
+			text-align: right;
+
+			.googlesitekit-cta-link {
+				color: --theme(--color-surfaces-on-surface);
+				font-weight: 500;
+			}
+		}
+	}
+
+	.googlesitekit-audience-selection-panel__success-notice {
+		align-items: center;
+		background-color: --theme(--color-content-primary-container);
+		color: --theme(--color-content-on-primary-container);
+		display: flex;
+		gap: 10px;
+		justify-content: flex-start;
+		padding: 10px --theme(--spacing-grid-gap-desktop);
+	}
+
+	p.googlesitekit-audience-selection-panel__success-notice-message {
+		color: inherit;
+		margin: 0;
+	}
+
+	.googlesitekit-audience-selection-panel__success-notice-icon {
+		height: 24px;
+		width: 24px;
+	}
+
+	.googlesitekit-audience-selection-panel__success-notice-actions {
+		margin-left: auto;
+
+		.mdc-button--tertiary {
+			margin: 0 auto;
+			min-height: 32px;
+			padding: 6px --theme(--spacing-grid-gap-phone);
+			white-space: nowrap;
+
+			@apply sk:mdc-button-ink-content-on-primary-container;
+
+			&:hover {
+				/* MDC filled button: `--color-site-kit-sk-200` at 60% opacity. */
+				&:not(:disabled) {
+					background-color: rgba(147, 201, 168, 0.6);
+				}
+
+				@apply sk:mdc-button-on-light;
+				@apply sk:mdc-button-ink-content-on-primary-container;
+			}
+
+			/*
+			 * The `mdc-button-filled-site-kit-sk-200`, `mdc-button-on-light` and
+			 * `mdc-button-ink-content-on-primary-container` utilities, written
+			 * out: in a rule that holds nothing but `@apply`, Tailwind wraps a
+			 * selector list in `:is()`, which would change the output.
+			 */
+			&:active,
+			&:focus {
+				&:not(:disabled) {
+					background-color: --theme(--color-site-kit-sk-200);
+					color: rgba(0, 0, 0, 0.87);
+					color: var(--mdc-theme-text-primary-on-light, rgba(0, 0, 0, 0.87));
+				}
+
+				&::before,
+				&::after {
+					background-color: rgba(0, 0, 0, 0.87);
+				}
+
+				@supports not (-ms-ime-align: auto) {
+					&::before,
+					&::after {
+						background-color: var(--mdc-theme-text-primary-on-light, rgba(0, 0, 0, 0.87));
+					}
+				}
+
+				&:hover::before {
+					opacity: 0.04;
+				}
+
+				&:not(.mdc-ripple-upgraded):focus::before,
+				&.mdc-ripple-upgraded--background-focused::before {
+					opacity: 0.12;
+					transition-duration: 75ms;
+				}
+
+				&:not(.mdc-ripple-upgraded)::after {
+					transition: opacity 150ms linear;
+				}
+
+				&:not(.mdc-ripple-upgraded):active::after {
+					opacity: 0.12;
+					transition-duration: 75ms;
+				}
+
+				&.mdc-ripple-upgraded {
+					--mdc-ripple-fg-opacity: 0.12;
+				}
+
+				&:not(:disabled) {
+					color: --theme(--color-content-on-primary-container);
+				}
+			}
+		}
+	}
+}

@@ -120,8 +120,13 @@ module.exports = {
 			} ),
 		];
 
+		// Replace Storybook's own CSS rule: Site Kit's CSS goes through
+		// Tailwind CSS and the rest of the plugin's PostCSS setup.
+		config.module.rules = config.module.rules.filter(
+			( rule ) => ! ( rule.test && rule.test.test( 'file.css' ) )
+		);
 		config.module.rules.push( {
-			test: /\.scss$/,
+			test: /\.css$/,
 			use: [
 				MiniCssExtractPlugin.loader,
 				'css-loader',
@@ -130,24 +135,6 @@ module.exports = {
 					options: {
 						postcssOptions: {
 							config: rootDir + '/assets/postcss.config.js',
-						},
-					},
-				},
-				{
-					loader: 'sass-loader',
-					options: {
-						implementation: require( 'sass' ),
-						additionalData: `$wp-version: "${ process.env.npm_package_config_storybook_wordpress_version }";`,
-						sassOptions: {
-							includePaths: [
-								path.resolve( rootDir, 'node_modules/' ),
-								path.resolve( rootDir, 'assets/node_modules/' ),
-							],
-							quietDeps: true,
-							fatalDeprecations: [
-								'slash-div',
-								'global-builtin',
-							],
 						},
 					},
 				},

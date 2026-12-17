@@ -1,0 +1,134 @@
+/**
+ * Base styles.
+ *
+ * Site Kit by Google, Copyright 2021 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+:root {
+	--reach-combobox: 1;
+}
+
+/* .googlesitekit-plugin will always wrap all
+ * of our content, so the properties below will act as defaults.
+ */
+
+.googlesitekit-plugin {
+	color: --theme(--color-primary);
+	font-family: --theme(--font-primary);
+	font-size: --theme(--text-body-md);
+	line-height: --theme(--leading-body-md);
+
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+
+	svg {
+		color: inherit;
+	}
+
+	svg:not(:root) {
+		overflow: hidden;
+	}
+
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
+		color: --theme(--color-primary);
+	}
+
+	.googlesitekit-subheading-1 {
+		font-family: --theme(--font-secondary);
+		font-size: --theme(--text-title-sm);
+		font-weight: --theme(--font-weight-bold);
+		line-height: --theme(--leading-title-sm);
+	}
+
+	.googlesitekit-subheading-2 {
+		font-family: --theme(--font-primary);
+		font-size: --theme(--text-body-sm);
+		font-weight: --theme(--font-weight-medium);
+		letter-spacing: --theme(--tracking-xs);
+		line-height: --theme(--leading-body-sm);
+	}
+
+	.googlesitekit-nodata {
+		display: none;
+	}
+
+	legend,
+	p:not([class*="mdc-"]) {
+		font-size: --theme(--text-body-md);
+		letter-spacing: --theme(--tracking-s);
+	}
+
+	a {
+		color: --theme(--color-link);
+		text-decoration: none;
+
+		&:hover {
+			color: --theme(--color-link);
+			text-decoration: underline;
+		}
+
+		&:focus {
+			box-shadow: none;
+			outline: 1px dotted --theme(--color-interactive-focus);
+			outline-offset: 3px;
+		}
+	}
+
+	button {
+		background: none;
+		border: none;
+		border-radius: --theme(--radius-lg);
+		color: --theme(--color-link);
+		text-decoration: none;
+
+		&:hover {
+			text-decoration: underline;
+		}
+
+		&:focus {
+			outline: 1px dotted --theme(--color-interactive-focus);
+			outline-offset: 6px;
+		}
+	}
+
+	legend {
+		line-height: 1.5;
+		margin: 1em 0;
+	}
+
+	.screen-reader-only {
+
+		@apply sk:screen-reader-only;
+	}
+
+	.hidden-on-mobile {
+
+		@variant mobile-only {
+			display: none;
+		}
+	}
+}
+
+.googlesitekit-hidden {
+	display: none !important;
+}

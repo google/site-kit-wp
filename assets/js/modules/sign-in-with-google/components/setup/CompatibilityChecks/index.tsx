@@ -57,7 +57,7 @@ const CompatibilityChecks: FC = () => {
 		isFetchingGetCompatibilityChecks
 	) {
 		return (
-			<div className="googlesitekit-margin-bottom-1rem">
+			<div className="sk:mb-[1rem]!">
 				<small>
 					{ __( 'Checking Compatibility…', 'google-site-kit' ) }
 				</small>

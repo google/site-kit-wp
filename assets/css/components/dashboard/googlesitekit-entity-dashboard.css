@@ -1,0 +1,43 @@
+/**
+ * Dashboard single URL styles.
+ *
+ * Site Kit by Google, Copyright 2021 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+.googlesitekit-entity-dashboard {
+
+	.googlesitekit-entity-dashboard__heading {
+		margin: 10px 0 0;
+	}
+
+	.googlesitekit-entity-dashboard__entity-header {
+		/* Use the same spacing as is used in layout grids (MDC's default gutters as fallbacks). */
+		@variant mdc-desktop {
+			margin-top: var(--mdc-layout-grid-gutter-desktop, 24px);
+		}
+
+		@variant mdc-tablet {
+			margin-top: var(--mdc-layout-grid-gutter-tablet, 16px);
+		}
+
+		@variant mdc-phone {
+			margin-top: var(--mdc-layout-grid-gutter-phone, 16px);
+		}
+	}
+
+	.googlesitekit-entity-dashboard__title {
+		margin: 0 0 10px;
+	}
+}

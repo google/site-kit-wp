@@ -1,0 +1,114 @@
+/**
+ * Type scale stories stylesheet.
+ *
+ * Site Kit by Google, Copyright 2023 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+@import "../../../../assets/css/tailwind.css";
+
+.googlesitekit-story--type-scale {
+	.googlesitekit-type-scale {
+		font-family: var(--type-scale-f);
+
+		.googlesitekit-widget__body {
+			display: flex;
+			flex-direction: column;
+			gap: 24px;
+		}
+
+		h2,
+		p {
+			margin: 0;
+		}
+
+		p.lg {
+			font-size: var(--type-scale-fs-lg);
+			line-height: var(--type-scale-lh-lg);
+		}
+		p.md {
+			font-size: var(--type-scale-fs-md);
+			line-height: var(--type-scale-lh-md);
+		}
+		p.sm {
+			font-size: var(--type-scale-fs-sm);
+			line-height: var(--type-scale-lh-sm);
+		}
+	}
+
+	.googlesitekit-type-scale--display {
+		--type-scale-f: --theme(--font-secondary);
+		--type-scale-fs-lg: --theme(--text-display-lg);
+		--type-scale-lh-lg: --theme(--leading-display-lg);
+		--type-scale-fs-md: --theme(--text-display-md);
+		--type-scale-lh-md: --theme(--leading-display-md);
+		--type-scale-fs-sm: --theme(--text-display-sm);
+		--type-scale-lh-sm: --theme(--leading-display-sm);
+	}
+
+	.googlesitekit-type-scale--headline {
+		--type-scale-f: --theme(--font-secondary);
+		--type-scale-fs-lg: --theme(--text-headline-lg);
+		--type-scale-lh-lg: --theme(--leading-headline-lg);
+		--type-scale-fs-md: --theme(--text-headline-md);
+		--type-scale-lh-md: --theme(--leading-headline-md);
+		--type-scale-fs-sm: --theme(--text-headline-sm);
+		--type-scale-lh-sm: --theme(--leading-headline-sm);
+	}
+
+	.googlesitekit-type-scale--title {
+		--type-scale-f: --theme(--font-primary);
+		--type-scale-fs-lg: --theme(--text-title-lg);
+		--type-scale-lh-lg: --theme(--leading-title-lg);
+		--type-scale-fs-md: --theme(--text-title-md);
+		--type-scale-lh-md: --theme(--leading-title-md);
+		--type-scale-fs-sm: --theme(--text-title-sm);
+		--type-scale-lh-sm: --theme(--leading-title-sm);
+	}
+
+	.googlesitekit-type-scale--label {
+		--type-scale-f: --theme(--font-primary);
+		--type-scale-fs-lg: --theme(--text-label-lg);
+		--type-scale-lh-lg: --theme(--leading-label-lg);
+		--type-scale-fs-md: --theme(--text-label-md);
+		--type-scale-lh-md: --theme(--leading-label-md);
+		--type-scale-fs-sm: --theme(--text-label-sm);
+		--type-scale-lh-sm: --theme(--leading-label-sm);
+	}
+
+	.googlesitekit-type-scale--body {
+		--type-scale-f: --theme(--font-primary);
+		--type-scale-fs-lg: --theme(--text-body-lg);
+		--type-scale-lh-lg: --theme(--leading-body-lg);
+		--type-scale-fs-md: --theme(--text-body-md);
+		--type-scale-lh-md: --theme(--leading-body-md);
+		--type-scale-fs-sm: --theme(--text-body-sm);
+		--type-scale-lh-sm: --theme(--leading-body-sm);
+	}
+
+	.googlesitekit-type-scale--link {
+		--type-scale-f: --theme(--font-primary);
+		--type-scale-fs-lg: --theme(--text-link-lg);
+		--type-scale-lh-lg: --theme(--leading-link-lg);
+		--type-scale-fs-md: --theme(--text-link-md);
+		--type-scale-lh-md: --theme(--leading-link-md);
+		--type-scale-fs-sm: --theme(--text-link-sm);
+		--type-scale-lh-sm: --theme(--leading-link-sm);
+
+		p {
+			color: --theme(--color-content-secondary);
+			text-decoration: underline;
+		}
+	}
+}

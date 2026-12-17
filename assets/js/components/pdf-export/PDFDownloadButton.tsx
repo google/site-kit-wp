@@ -65,7 +65,7 @@ const PDFDownloadButton: FC = () => {
 		<Button
 			aria-label={ __( 'Download PDF report', 'google-site-kit' ) }
 			// @ts-expect-error - The `Button` component is not typed yet.
-			className={ `${ PDF_DOWNLOAD_BUTTON_CLASS } googlesitekit-header__dropdown googlesitekit-border-radius-round googlesitekit-button-icon` }
+			className={ `${ PDF_DOWNLOAD_BUTTON_CLASS } googlesitekit-header__dropdown sk:rounded-circle googlesitekit-button-icon` }
 			onClick={ togglePanel }
 			icon={ <DownloadIcon width={ 20 } height={ 20 } /> }
 			tooltipEnterDelayInMS={ 500 }

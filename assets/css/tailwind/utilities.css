@@ -1,0 +1,313 @@
+/**
+ * Custom utilities.
+ *
+ * Site Kit by Google, Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+ * Site Kit's own utilities, available as classes (for example
+ * `sk:screen-reader-only`) and with `@apply` in CSS. They replace the Sass
+ * mixins Site Kit used before Tailwind.
+ */
+
+/* Visually hidden, but read by screen readers. */
+@utility screen-reader-only {
+	clip: rect(1px, 1px, 1px, 1px);
+	height: 1px;
+	overflow: hidden;
+	position: absolute !important;
+	width: 1px;
+}
+
+/* Hides an element's text, for elements that show an image instead. */
+@utility replace-text {
+	overflow: hidden;
+	text-indent: -9999px;
+}
+
+@utility clearfix {
+	&::after {
+		clear: both;
+		content: "";
+		display: block;
+	}
+}
+
+/* Centers an absolutely positioned element vertically. */
+@utility vertical-align {
+	position: absolute;
+	top: 50%;
+	transform: translateY(-50%);
+}
+
+/* Centers an absolutely positioned element horizontally. */
+@utility horizontal-align {
+	left: 50%;
+	position: absolute;
+	transform: translateX(-50%);
+}
+
+/* Centers an absolutely positioned element both ways. */
+@utility vh-align {
+	left: 50%;
+	position: absolute;
+	top: 50%;
+	transform: translate(-50%, -50%);
+}
+
+/* The horizontal padding of Site Kit's inner content from tablet up. */
+@utility inner-padding {
+	@media (min-width: 600px) {
+		padding-left: 10px;
+		padding-right: 10px;
+	}
+}
+
+/*
+ * Typography: the type scale as one utility per style, for example
+ * `sk:typography-body-medium`. Sets the family, size, weight, letter spacing
+ * and line height together.
+ */
+@utility typography-display-small {
+	font-family: --theme(--font-secondary);
+	font-size: --theme(--text-display-sm);
+	font-weight: --theme(--font-weight-normal);
+	letter-spacing: 0;
+	line-height: --theme(--leading-display-sm);
+}
+
+@utility typography-display-medium {
+	font-family: --theme(--font-secondary);
+	font-size: --theme(--text-display-md);
+	font-weight: --theme(--font-weight-normal);
+	letter-spacing: 0;
+	line-height: --theme(--leading-display-md);
+}
+
+@utility typography-display-large {
+	font-family: --theme(--font-secondary);
+	font-size: --theme(--text-display-lg);
+	font-weight: --theme(--font-weight-normal);
+	letter-spacing: calc(--theme(--tracking-s) * -1);
+	line-height: --theme(--leading-display-lg);
+}
+
+@utility typography-headline-small {
+	font-family: --theme(--font-secondary);
+	font-size: --theme(--text-headline-sm);
+	font-weight: --theme(--font-weight-normal);
+	letter-spacing: 0;
+	line-height: --theme(--leading-headline-sm);
+}
+
+@utility typography-headline-medium {
+	font-family: --theme(--font-secondary);
+	font-size: --theme(--text-headline-md);
+	font-weight: --theme(--font-weight-normal);
+	letter-spacing: 0;
+	line-height: --theme(--leading-headline-md);
+}
+
+@utility typography-headline-large {
+	font-family: --theme(--font-secondary);
+	font-size: --theme(--text-headline-lg);
+	font-weight: --theme(--font-weight-normal);
+	letter-spacing: 0;
+	line-height: --theme(--leading-headline-lg);
+}
+
+@utility typography-title-small {
+	font-family: --theme(--font-primary);
+	font-size: --theme(--text-title-sm);
+	font-weight: --theme(--font-weight-medium);
+	letter-spacing: calc(--theme(--tracking-xxs) * -1);
+	line-height: --theme(--leading-title-sm);
+}
+
+@utility typography-title-medium {
+	font-family: --theme(--font-primary);
+	font-size: --theme(--text-title-md);
+	font-weight: --theme(--font-weight-medium);
+	letter-spacing: --theme(--tracking-xxs);
+	line-height: --theme(--leading-title-md);
+}
+
+@utility typography-title-large {
+	font-family: --theme(--font-primary);
+	font-size: --theme(--text-title-lg);
+	font-weight: --theme(--font-weight-medium);
+	letter-spacing: 0;
+	line-height: --theme(--leading-title-lg);
+}
+
+@utility typography-body-small {
+	font-family: --theme(--font-primary);
+	font-size: --theme(--text-body-sm);
+	font-weight: --theme(--font-weight-normal);
+	letter-spacing: --theme(--tracking-xs);
+	line-height: --theme(--leading-body-sm);
+}
+
+@utility typography-body-medium {
+	font-family: --theme(--font-primary);
+	font-size: --theme(--text-body-md);
+	font-weight: --theme(--font-weight-normal);
+	letter-spacing: --theme(--tracking-s);
+	line-height: --theme(--leading-body-md);
+}
+
+@utility typography-body-large {
+	font-family: --theme(--font-primary);
+	font-size: --theme(--text-body-lg);
+	font-weight: --theme(--font-weight-normal);
+	letter-spacing: --theme(--tracking-m);
+	line-height: --theme(--leading-body-lg);
+}
+
+@utility typography-label-small {
+	font-family: --theme(--font-primary);
+	font-size: --theme(--text-label-sm);
+	font-weight: --theme(--font-weight-medium);
+	letter-spacing: --theme(--tracking-xs);
+	line-height: --theme(--leading-label-sm);
+}
+
+@utility typography-label-medium {
+	font-family: --theme(--font-primary);
+	font-size: --theme(--text-label-md);
+	font-weight: --theme(--font-weight-medium);
+	letter-spacing: 0;
+	line-height: --theme(--leading-label-md);
+}
+
+@utility typography-label-large {
+	font-family: --theme(--font-primary);
+	font-size: --theme(--text-label-lg);
+	font-weight: --theme(--font-weight-medium);
+	letter-spacing: 0;
+	line-height: --theme(--leading-label-lg);
+}
+
+/*
+ * Material Design Components (MDC) button colors. These replace MDC's Sass
+ * mixins, which can't be used without Sass.
+ *
+ * - `mdc-button-ink-<color>`: the text color (`mdc-button-ink-color`).
+ * - `mdc-button-filled-<color>`: the container color
+ *   (`mdc-button-filled-accessible`, together with one of the two below).
+ * - `mdc-button-on-dark` / `mdc-button-on-light`: the text and ripple colors
+ *   MDC picks for a dark or light container.
+ */
+@utility mdc-button-ink-* {
+	&:not(:disabled) {
+		color: --value(--color-*);
+	}
+}
+
+@utility mdc-button-filled-* {
+	&:not(:disabled) {
+		background-color: --value(--color-*);
+	}
+}
+
+@utility mdc-button-on-dark {
+	&:not(:disabled) {
+		color: #fff;
+		color: var(--mdc-theme-text-primary-on-dark, #fff);
+	}
+
+	&::before,
+	&::after {
+		background-color: #fff;
+	}
+
+	@supports not (-ms-ime-align: auto) {
+		&::before,
+		&::after {
+			background-color: var(--mdc-theme-text-primary-on-dark, #fff);
+		}
+	}
+
+	&:hover::before {
+		opacity: 0.08;
+	}
+
+	&:not(.mdc-ripple-upgraded):focus::before,
+	&.mdc-ripple-upgraded--background-focused::before {
+		opacity: 0.24;
+		transition-duration: 75ms;
+	}
+
+	&:not(.mdc-ripple-upgraded)::after {
+		transition: opacity 150ms linear;
+	}
+
+	&:not(.mdc-ripple-upgraded):active::after {
+		opacity: 0.24;
+		transition-duration: 75ms;
+	}
+
+	&.mdc-ripple-upgraded {
+		--mdc-ripple-fg-opacity: 0.24;
+	}
+}
+
+@utility mdc-button-on-light {
+	&:not(:disabled) {
+		color: rgba(0, 0, 0, 0.87);
+		color: var(--mdc-theme-text-primary-on-light, rgba(0, 0, 0, 0.87));
+	}
+
+	&::before,
+	&::after {
+		background-color: rgba(0, 0, 0, 0.87);
+	}
+
+	@supports not (-ms-ime-align: auto) {
+		&::before,
+		&::after {
+			background-color: var(--mdc-theme-text-primary-on-light, rgba(0, 0, 0, 0.87));
+		}
+	}
+
+	&:hover::before {
+		opacity: 0.04;
+	}
+
+	&:not(.mdc-ripple-upgraded):focus::before,
+	&.mdc-ripple-upgraded--background-focused::before {
+		opacity: 0.12;
+		transition-duration: 75ms;
+	}
+
+	&:not(.mdc-ripple-upgraded)::after {
+		transition: opacity 150ms linear;
+	}
+
+	&:not(.mdc-ripple-upgraded):active::after {
+		opacity: 0.12;
+		transition-duration: 75ms;
+	}
+
+	&.mdc-ripple-upgraded {
+		--mdc-ripple-fg-opacity: 0.12;
+	}
+}
+
+/* The small MDC button size (`googlesitekit-mdc-button-small`). */
+@utility mdc-button-small {
+	min-block-size: 32px;
+	padding-block: 6px;
+}

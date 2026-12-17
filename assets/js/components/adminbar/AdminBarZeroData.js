@@ -24,7 +24,7 @@ import { __ } from '@wordpress/i18n';
 function AdminBarZeroData() {
 	return (
 		<div>
-			<div className="googlesitekit-adminbar__subtitle googlesitekit-font-weight-bold">
+			<div className="googlesitekit-adminbar__subtitle sk:font-bold!">
 				{ __( 'No data available yet', 'google-site-kit' ) }
 			</div>
 			<div className="googlesitekit-adminbar__subtitle">

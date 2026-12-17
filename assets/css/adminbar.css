@@ -1,0 +1,79 @@
+/**
+ * Admin bar stylesheet.
+ *
+ * Site Kit by Google, Copyright 2021 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+ * Tailwind CSS: Site Kit's theme, variants and utilities.
+ */
+@import "./tailwind.css";
+
+/*
+ * Top-level Cascade Items
+ */
+@import "./base/defaults.css";
+
+/* Material Imports */
+@import "./vendor/material/mdc-button.css";
+@import "./components/adminbar/extends/material-mdc-button.css";
+@import "./vendor/material/mdc-layout-grid.css";
+@import "./components/adminbar/extends/material-mdc-layout-grid.css";
+@import "./vendor/material/mdc-linear-progress.css";
+@import "./components/adminbar/extends/material-mdc-linear-progress.css";
+
+/* Material Modifications */
+@import "./vendor/mdc-button.css";
+@import "./components/adminbar/extends/mdc-button.css";
+@import "./vendor/mdc-linear-progress.css";
+@import "./components/adminbar/extends/mdc-linear-progress.css";
+@import "./vendor/mui-circular-progress.css";
+
+/*
+ * Components
+ */
+
+/* Adminbar */
+@import "./components/adminbar/googlesitekit-adminbar-overrides.css";
+@import "./components/adminbar/googlesitekit-adminbar.css";
+@import "./components/adminbar/googlesitekit-wp-adminbar.css";
+
+/* Global */
+@import "./components/global/googlesitekit-analytics-cta.css";
+@import "./components/adminbar/extends/googlesitekit-analytics-cta.css";
+@import "./components/global/googlesitekit-change-arrow.css";
+@import "./components/global/googlesitekit-cta.css";
+@import "./components/adminbar/extends/googlesitekit-cta.css";
+@import "./components/global/googlesitekit-cta-link.css";
+@import "./components/adminbar/extends/googlesitekit-cta-link.css";
+@import "./components/global/googlesitekit-data-block.css";
+@import "./components/adminbar/extends/googlesitekit-data-block.css";
+@import "./components/global/googlesitekit-error-text.css";
+@import "./components/global/googlesitekit-gathering-data-notice.css";
+@import "./components/global/googlesitekit-icon-wrapper.css";
+@import "./components/global/googlesitekit-preview-block.css";
+@import "./components/global/googlesitekit-noscript.css";
+
+/*
+ * Utilities used in markup, for example `sk:mt-0!`. Scoped to
+ * `.googlesitekit-plugin` so they win over component styles of the same
+ * specificity, and never apply outside Site Kit's markup.
+ */
+@source "../js/**/*.{js,ts,tsx}";
+@source not "../js/**/*.test.{js,ts,tsx}";
+
+.googlesitekit-plugin {
+	@tailwind utilities source(none);
+}

@@ -139,7 +139,7 @@ const DateRangePicker: FC = () => {
 					'mdc-button--dropdown',
 					'googlesitekit-header__dropdown',
 					'googlesitekit-header__date-range-selector-menu',
-					'googlesitekit-border-radius-round--phone',
+					'sk:mobile-only:rounded-circle',
 					'googlesitekit-button-icon--phone'
 				) }
 				onClick={ handleToggle }

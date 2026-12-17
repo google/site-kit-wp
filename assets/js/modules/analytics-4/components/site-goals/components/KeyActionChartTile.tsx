@@ -46,10 +46,10 @@ import getKeyActionChartReportOptions, {
 	KeyActionChartReportArgs,
 } from './getKeyActionChartReportOptions';
 
-/** The area under the line, from the `$c-blue-b-50` Sass variable. */
+/** The area under the line, from the `--color-blue-b-50` theme token. */
 const CHART_AREA_COLOR = '#dce8ff';
 
-/** The line, from the `$c-blue-b-300` Sass variable. */
+/** The line, from the `--color-blue-b-300` theme token. */
 const CHART_LINE_COLOR = '#7f9cd4';
 
 const CHART_HEIGHT = 48;

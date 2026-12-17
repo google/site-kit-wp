@@ -149,7 +149,7 @@ function EntitySearchInput() {
 	return (
 		<div className="googlesitekit-entity-search">
 			<Button
-				className="googlesitekit-border-radius-round--phone googlesitekit-button-icon--phone"
+				className="sk:mobile-only:rounded-circle googlesitekit-button-icon--phone"
 				onClick={ onOpen }
 				ref={ buttonRef }
 				title={ __( 'Search', 'google-site-kit' ) }

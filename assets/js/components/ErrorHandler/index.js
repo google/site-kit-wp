@@ -95,7 +95,7 @@ class ErrorHandler extends Component {
 							message={ error.message }
 							componentStack={ componentStack }
 						/>
-						<pre className="googlesitekit-overflow-auto">
+						<pre className="sk:overflow-auto">
 							{ error.message }
 							{ componentStack }
 						</pre>

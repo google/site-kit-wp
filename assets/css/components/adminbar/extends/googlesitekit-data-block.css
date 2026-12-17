@@ -1,0 +1,191 @@
+/**
+ * components/global/googlesitekit-data-block.css rules for other selectors.
+ *
+ * Site Kit by Google, Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+ * Styles for the components the admin bar shows, scoped to the admin bar so they win over WordPress's `#wpadminbar *` reset.
+ *
+ * These are the rules of `components/global/googlesitekit-data-block.css` that
+ * also apply to the selectors below, in the same order, imported right after
+ * it. Sass generated them with `@extend`; keep them in step with that file.
+ */
+
+#wpadminbar .googlesitekit-adminbar .googlesitekit-data-block {
+	position: relative;
+	text-align: left;
+}
+
+.post-php #wpadminbar .googlesitekit-adminbar .googlesitekit-data-block,
+#wpadminbar .googlesitekit-adminbar .post-php .googlesitekit-data-block {
+	min-width: 150px;
+}
+
+.googlesitekit-wp-dashboard #wpadminbar .googlesitekit-adminbar .googlesitekit-data-block,
+#wpadminbar .googlesitekit-adminbar .googlesitekit-wp-dashboard .googlesitekit-data-block {
+	padding-top: --theme(--text-body-sm);
+}
+
+#wpadminbar .googlesitekit-adminbar .googlesitekit-data-block .googlesitekit-data-block__title,
+.googlesitekit-data-block #wpadminbar .googlesitekit-adminbar .googlesitekit-data-block__title {
+	align-items: flex-start;
+	color: --theme(--color-surfaces-on-surface-variant);
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	font-family: --theme(--font-secondary);
+	font-weight: --theme(--font-weight-bold);
+	justify-content: flex-start;
+	margin: 0 0 12px;
+	row-gap: 8px;
+}
+
+#wpadminbar .googlesitekit-adminbar .googlesitekit-data-block .googlesitekit-data-block__title .googlesitekit-new-badge,
+.googlesitekit-data-block #wpadminbar .googlesitekit-adminbar .googlesitekit-data-block__title .googlesitekit-new-badge {
+	margin-left: 0;
+}
+
+#wpadminbar .googlesitekit-adminbar .googlesitekit-data-block--button.googlesitekit-data-block .googlesitekit-data-block__title,
+.googlesitekit-data-block.googlesitekit-data-block--button #wpadminbar .googlesitekit-adminbar .googlesitekit-data-block__title {
+	align-items: center;
+}
+
+#wpadminbar .googlesitekit-adminbar .googlesitekit-data-block .googlesitekit-data-block__title {
+	font-size: 16px;
+	font-weight: --theme(--font-weight-bold);
+	letter-spacing: --theme(--tracking-m);
+	margin-bottom: 5px;
+}
+
+#wpadminbar .googlesitekit-adminbar .googlesitekit-data-block .googlesitekit-data-block__title-inner {
+	align-items: center;
+	display: flex;
+	flex: 1;
+}
+
+#wpadminbar .googlesitekit-adminbar .googlesitekit-data-block .googlesitekit-data-block__title-datapoint-wrapper {
+	display: flex;
+	flex: 1;
+	flex-flow: column;
+}
+
+#wpadminbar .googlesitekit-adminbar .googlesitekit-data-block .googlesitekit-data-block__datapoint,
+.googlesitekit-data-block #wpadminbar .googlesitekit-adminbar .googlesitekit-data-block__datapoint {
+	color: --theme(--color-surfaces-on-surface);
+	font-family: --theme(--font-secondary);
+	font-size: --theme(--text-display-md);
+	font-weight: --theme(--font-weight-medium);
+	line-height: --theme(--leading-display-md);
+	margin: 0;
+	text-wrap: nowrap;
+}
+
+#wpadminbar .googlesitekit-adminbar .googlesitekit-data-block .googlesitekit-data-block__datapoint {
+	display: inline-block;
+	font-family: --theme(--font-secondary);
+	font-size: --theme(--text-display-sm);
+	line-height: --theme(--leading-display-sm);
+	margin-right: 5px;
+}
+
+.googlesitekit-wp-dashboard #wpadminbar .googlesitekit-adminbar .googlesitekit-data-block .googlesitekit-data-block__datapoint,
+#wpadminbar .googlesitekit-adminbar .googlesitekit-wp-dashboard .googlesitekit-data-block .googlesitekit-data-block__datapoint,
+.googlesitekit-wp-dashboard .googlesitekit-data-block #wpadminbar .googlesitekit-adminbar .googlesitekit-data-block__datapoint {
+	font-size: --theme(--text-headline-lg);
+}
+
+#wpadminbar .googlesitekit-adminbar .googlesitekit-data-block .googlesitekit-data-block__change,
+.googlesitekit-data-block #wpadminbar .googlesitekit-adminbar .googlesitekit-data-block__change {
+	color: --theme(--color-surfaces-on-surface-variant);
+	font-size: --theme(--text-body-sm);
+	letter-spacing: --theme(--tracking-xs);
+	line-height: 1;
+	margin-top: 16px;
+	text-transform: none;
+}
+
+#wpadminbar .googlesitekit-adminbar .googlesitekit-data-block .googlesitekit-data-block__change {
+	display: inline-block;
+	font-size: 16px;
+	letter-spacing: --theme(--tracking-m);
+	margin-top: 0;
+}
+
+.googlesitekit-wp-dashboard #wpadminbar .googlesitekit-adminbar .googlesitekit-data-block .googlesitekit-data-block__change,
+#wpadminbar .googlesitekit-adminbar .googlesitekit-wp-dashboard .googlesitekit-data-block .googlesitekit-data-block__change,
+.googlesitekit-wp-dashboard .googlesitekit-data-block #wpadminbar .googlesitekit-adminbar .googlesitekit-data-block__change {
+	margin-top: 10px;
+}
+
+#wpadminbar .googlesitekit-adminbar .googlesitekit-data-block .googlesitekit-data-block__change--no-change {
+	visibility: hidden;
+}
+
+#wpadminbar .googlesitekit-adminbar .googlesitekit-data-block .googlesitekit-data-block__sparkline,
+.googlesitekit-data-block #wpadminbar .googlesitekit-adminbar .googlesitekit-data-block__sparkline {
+	margin-top: 8px;
+	max-width: 150px;
+}
+
+#wpadminbar .googlesitekit-adminbar .googlesitekit-data-block .googlesitekit-data-block__sparkline {
+	display: none;
+}
+
+#wpadminbar .googlesitekit-adminbar .googlesitekit-data-block .googlesitekit-data-block__arrow,
+.googlesitekit-data-block #wpadminbar .googlesitekit-adminbar .googlesitekit-data-block__arrow {
+	display: inline-block;
+	line-height: 1;
+	margin-right: 2px;
+	vertical-align: baseline;
+}
+
+#wpadminbar .googlesitekit-adminbar .googlesitekit-data-block .googlesitekit-data-block__arrow--reverse {
+	transform: rotate(180deg);
+}
+
+#wpadminbar .googlesitekit-adminbar .googlesitekit-data-block .googlesitekit-data-block__value,
+.googlesitekit-data-block #wpadminbar .googlesitekit-adminbar .googlesitekit-data-block__value {
+	color: --theme(--color-surfaces-on-surface-variant);
+	display: inline-block;
+	font-size: --theme(--text-body-sm);
+	font-weight: --theme(--font-weight-medium);
+	letter-spacing: --theme(--tracking-xs);
+	line-height: --theme(--leading-body-sm);
+	text-transform: none;
+}
+
+#wpadminbar .googlesitekit-adminbar .googlesitekit-data-block .googlesitekit-data-block__value {
+	font-size: 16px;
+	font-weight: --theme(--font-weight-normal);
+	letter-spacing: --theme(--tracking-m);
+}
+
+#wpadminbar .googlesitekit-adminbar .googlesitekit-data-block .googlesitekit-data-block__source {
+	font-size: --theme(--text-body-sm);
+	letter-spacing: --theme(--tracking-xs);
+	margin-top: 8px;
+}
+
+@media (min-width: 960px) {
+	#wpadminbar .googlesitekit-adminbar .googlesitekit-data-block .googlesitekit-data-block__source {
+		margin-top: --theme(--text-body-sm);
+	}
+}
+
+.googlesitekit-data-block--button #wpadminbar .googlesitekit-adminbar .googlesitekit-data-block__sparkline,
+#wpadminbar .googlesitekit-adminbar .googlesitekit-data-block--button .googlesitekit-data-block__sparkline {
+	margin: 8px auto 0 auto;
+}

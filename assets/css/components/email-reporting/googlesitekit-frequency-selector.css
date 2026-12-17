@@ -1,0 +1,117 @@
+/**
+ * Frequency selector styles.
+ *
+ * Site Kit by Google, Copyright 2025 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+h3.googlesitekit-frequency-selector-title {
+	color: --theme(--color-surfaces-on-surface-variant);
+}
+
+.googlesitekit-frequency-selector__badge-row {
+	display: grid;
+	gap: --theme(--spacing-grid-gap-phone);
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	margin-bottom: 8px;
+}
+
+.googlesitekit-frequency-selector__current-subscription {
+	background-color: --theme(--color-surfaces-surface);
+	border-radius: 4px;
+	color: --theme(--color-surfaces-on-surface-variant);
+	display: flex;
+	flex-direction: column;
+	margin-bottom: --theme(--spacing-grid-gap-phone);
+	padding: 6px 0;
+	text-align: center;
+	width: 100%;
+
+	@variant non-mobile {
+		background-color: --theme(--color-blue-b-50);
+		color: --theme(--color-blue-b-500);
+		margin: 0;
+	}
+}
+
+/* Increase specificity to override body-small typography font weight. */
+.googlesitekit-typography.googlesitekit-typography--body.googlesitekit-typography--small.googlesitekit-frequency-selector__current-subscription-label {
+	font-weight: --theme(--font-weight-medium);
+}
+
+.googlesitekit-frequency-selector__current-subscription--selected {
+	background-color: --theme(--color-site-kit-sk-10);
+	color: --theme(--color-site-kit-sk-500);
+}
+
+.googlesitekit-frequency-selector {
+	display: grid;
+	gap: 10px;
+	grid-template-columns: 1fr;
+
+	@variant non-mobile {
+		gap: --theme(--spacing-grid-gap-phone);
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.googlesitekit-frequency-selector__card {
+		background: --theme(--color-surfaces-surface-1);
+		border-radius: 8px;
+		color: --theme(--color-surfaces-on-surface);
+		cursor: pointer;
+		padding: calc(--theme(--spacing-grid-gap-phone) - 4px) --theme(--spacing-grid-gap-phone);
+
+		/* Apply system default focus styles for accessibility. */
+		&:focus-visible {
+			outline: medium auto currentColor;
+			outline: medium auto invert;
+			outline: 5px auto -webkit-focus-ring-color;
+		}
+	}
+
+	.googlesitekit-frequency-selector__label {
+		min-width: 75px;
+	}
+
+	.googlesitekit-frequency-selector__content {
+		display: flex;
+		gap: 12px;
+
+		@variant non-mobile {
+			flex-direction: column;
+			gap: 4px;
+		}
+	}
+
+	.googlesitekit-frequency-selector__period {
+		@variant non-mobile {
+			border-bottom: 1px solid --theme(--color-utility-divider-1);
+			padding: 8px 0;
+		}
+	}
+
+	.googlesitekit-frequency-selector__description {
+		@variant non-mobile {
+			padding: 8px 0;
+		}
+	}
+
+	.googlesitekit-frequency-selector__card--selected {
+		background: --theme(--color-content-primary-container);
+
+		.googlesitekit-frequency-selector__period {
+			border-color: --theme(--color-site-kit-sk-200);
+		}
+	}
+}

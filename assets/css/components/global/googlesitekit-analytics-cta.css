@@ -1,0 +1,236 @@
+/**
+ * Analytics CTA styles.
+ *
+ * Site Kit by Google, Copyright 2022 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+.googlesitekit-plugin {
+
+	.googlesitekit-analytics-cta {
+		--cta-analytics-gap: --theme(--spacing-grid-gap-phone);
+		--cta-analytics-gap-narrow: calc(var(--cta-analytics-gap) / 2);
+
+		background-color: --theme(--color-search-funnel-analytics-cta-bg);
+		display: flex;
+		flex-direction: column;
+		gap: var(--cta-analytics-gap);
+		padding: var(--cta-analytics-gap);
+
+		@variant xxlarge {
+			--cta-analytics-gap: --theme(--spacing-grid-gap-desktop);
+
+			flex-direction: row-reverse;
+		}
+
+		.googlesitekit-analytics-cta--description {
+			margin: 0;
+		}
+
+		.mdc-button {
+			margin-top: var(--cta-analytics-gap-narrow);
+			width: 100%;
+
+			@variant desktop {
+				width: auto;
+			}
+
+			@variant xxlarge {
+				margin-top: var(--cta-analytics-gap);
+			}
+		}
+
+		.googlesitekit-cta--activate-analytics,
+		.googlesitekit-analytics-cta__preview-graphs {
+			display: flex;
+			gap: var(--cta-analytics-gap);
+		}
+
+		.googlesitekit-analytics-cta__preview-graph {
+			background-color: --theme(--color-base);
+			border-radius: 4px;
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			padding: var(--cta-analytics-gap-narrow);
+		}
+
+		#dashboard-widgets & h3.googlesitekit-analytics-cta__preview-graph--title,
+		.googlesitekit-analytics-cta__preview-graph--title {
+			color: --theme(--color-secondary);
+			font-size: --theme(--text-body-sm);
+			font-weight: --theme(--font-weight-medium);
+			letter-spacing: --theme(--tracking-xs);
+			margin: 0 0 auto;
+			padding-bottom: var(--cta-analytics-gap-narrow);
+		}
+
+		.googlesitekit-analytics-cta__preview-graph--icons {
+			align-items: center;
+			color: --theme(--color-silver-2);
+			display: flex;
+			gap: 4px;
+			padding-top: var(--cta-analytics-gap-narrow);
+		}
+
+		.googlesitekit-analytics-cta__preview-graph--up-arrow {
+			height: 12px;
+		}
+
+		.googlesitekit-analytics-cta__preview-graph--bar {
+			background-color: --theme(--color-search-funnel-analytics-cta-icon);
+			border-radius: 5px;
+			height: 8px;
+			width: 24px;
+		}
+
+		.googlesitekit-analytics-cta__preview-graphs,
+		.googlesitekit-analytics-cta__details {
+
+			@variant xxlarge {
+				flex: 1;
+			}
+		}
+	}
+
+	/* Setup Flow Refresh styles */
+	.googlesitekit-activate-analytics-cta {
+		align-items: flex-start;
+		background-color: --theme(--color-surfaces-background);
+		border-radius: --theme(--radius-sm);
+		display: flex;
+		flex-direction: column;
+		gap: --theme(--spacing-grid-gap-phone);
+		padding: --theme(--spacing-grid-gap-phone) --theme(--spacing-grid-gap-desktop);
+
+		.googlesitekit-activate-analytics-cta__top {
+			align-items: center;
+			display: flex;
+			gap: 14px;
+			width: 100%;
+		}
+
+		.googlesitekit-activate-analytics-cta__icon {
+			display: flex;
+			flex-shrink: 0;
+		}
+
+		.googlesitekit-activate-analytics-cta__description {
+			color: --theme(--color-surfaces-on-surface);
+			flex: 1;
+			font-family: --theme(--font-primary);
+			font-size: --theme(--text-body-md);
+			font-weight: --theme(--font-weight-normal);
+			letter-spacing: --theme(--tracking-s);
+			line-height: --theme(--leading-body-md);
+			margin: 0;
+
+			a {
+				color: --theme(--color-surfaces-on-surface);
+				text-decoration: underline;
+			}
+		}
+
+		.googlesitekit-activate-analytics-cta__title {
+			color: --theme(--color-surfaces-on-surface);
+			margin: 0 0 4px;
+		}
+
+		.googlesitekit-activate-analytics-cta__actions {
+			align-items: center;
+			display: flex;
+			flex-direction: column-reverse;
+			gap: 10px;
+			width: 100%;
+
+			@variant desktop {
+				align-self: flex-end;
+				flex-direction: row;
+				width: auto;
+			}
+
+			.mdc-button {
+				border-radius: --theme(--radius-lg);
+				margin: 0;
+				min-height: 32px;
+				padding: 6px --theme(--spacing-grid-gap-phone);
+				width: 100%;
+
+				@variant desktop {
+					width: auto;
+				}
+			}
+
+			.googlesitekit-activate-analytics-cta__button--secondary {
+				color: --theme(--color-surfaces-on-surface);
+
+				&:not(:disabled) {
+					background-color: transparent;
+				}
+
+				.googlesitekit-activate-analytics-cta--error & {
+					color: --theme(--color-utility-on-error-container);
+				}
+
+				&:hover:not(:disabled) {
+					background-color: --theme(--color-interactive-tertiary-hover);
+				}
+
+				&:active:not(:disabled),
+				&:focus:not(:disabled) {
+					background-color: --theme(--color-interactive-tertiary-focus);
+				}
+			}
+
+			.googlesitekit-activate-analytics-cta__button--primary {
+				@apply sk:mdc-button-filled-surfaces-on-surface sk:mdc-button-on-dark;
+			}
+		}
+
+		&.googlesitekit-activate-analytics-cta--error {
+			background-color: --theme(--color-utility-error-container);
+
+			.googlesitekit-activate-analytics-cta__title,
+			.googlesitekit-activate-analytics-cta__description {
+				color: --theme(--color-utility-on-error-container);
+			}
+
+			.googlesitekit-activate-analytics-cta__title {
+				font-size: --theme(--text-body-md);
+				font-weight: --theme(--font-weight-medium);
+			}
+
+			.googlesitekit-activate-analytics-cta__actions {
+				.googlesitekit-activate-analytics-cta__button--secondary {
+					&.googlesitekit-activate-analytics-cta__dismiss-button--error {
+						color: --theme(--color-utility-on-error-container);
+					}
+
+					&:hover:not(:disabled) {
+						background-color: rgba(122, 30, 0, 0.08);
+					}
+
+					&:active:not(:disabled),
+					&:focus:not(:disabled) {
+						background-color: rgba(122, 30, 0, 0.12);
+					}
+				}
+
+				.googlesitekit-activate-analytics-cta__button--primary {
+					@apply sk:mdc-button-filled-utility-on-error-container sk:mdc-button-on-dark;
+				}
+			}
+		}
+	}
+}

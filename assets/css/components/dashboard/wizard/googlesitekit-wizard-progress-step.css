@@ -1,0 +1,155 @@
+.googlesitekit-plugin {
+
+	.googlesitekit-wizard-progress-step {
+		display: none;
+		flex: 1;
+		flex-wrap: nowrap;
+		text-align: center;
+
+		@variant tablet {
+			display: block;
+			margin-bottom: 40px;
+		}
+
+		.googlesitekit-wizard-progress-step__number-wrapper {
+			position: relative;
+
+			/* Gray Line */
+			&::before {
+
+				@apply sk:vertical-align;
+				background-color: --theme(--color-border-light);
+				content: "";
+				display: block;
+				height: 2px;
+				left: calc(--theme(--spacing-grid-gap-phone) * -1);
+				right: calc(--theme(--spacing-grid-gap-phone) * -1);
+
+				@variant desktop {
+					left: calc(--theme(--spacing-grid-gap-desktop) * -1);
+					right: calc(--theme(--spacing-grid-gap-desktop) * -1);
+				}
+			}
+		}
+
+		.googlesitekit-wizard-progress-step__number {
+			background-color: --theme(--color-background);
+			border: 15px solid --theme(--color-base);
+			border-radius: 50%;
+			color: --theme(--color-secondary);
+			font-size: --theme(--text-body-md);
+			height: 54px;
+			letter-spacing: --theme(--tracking-s);
+			line-height: --theme(--leading-body-md);
+			margin: 0 auto;
+			position: relative;
+			width: 54px;
+			z-index: 2;
+		}
+
+		.googlesitekit-wizard-progress-step__number--inprogress {
+			background-color: --theme(--color-background-brand);
+			color: --theme(--color-base);
+		}
+
+		.googlesitekit-wizard-progress-step__number--warning {
+			background-color: --theme(--color-warning);
+			color: --theme(--color-base);
+
+			svg {
+				color: --theme(--color-white);
+			}
+		}
+
+		.googlesitekit-wizard-progress-step__number--error {
+			background-color: --theme(--color-error);
+			color: --theme(--color-base);
+
+			svg {
+				color: --theme(--color-white);
+			}
+		}
+
+		.googlesitekit-wizard-progress-step__number--completed {
+			background-color: --theme(--color-success);
+			color: --theme(--color-base);
+
+			svg {
+				color: --theme(--color-white);
+			}
+		}
+
+		.googlesitekit-wizard-progress-step__number-text--warning,
+		.googlesitekit-wizard-progress-step__number-text--error,
+		.googlesitekit-wizard-progress-step__number-text--completed {
+
+			@apply sk:screen-reader-only;
+		}
+
+		.googlesitekit-wizard-progress-step__number-icon {
+			align-items: center;
+			display: flex;
+			height: 100%;
+			justify-content: center;
+		}
+
+		.googlesitekit-wizard-progress-step__text {
+			color: --theme(--color-tertiary);
+			margin: 0;
+
+			&.googlesitekit-typography {
+				font-weight: --theme(--font-weight-medium);
+			}
+
+			span {
+				color: --theme(--color-error);
+				display: inline-block;
+				margin-left: 5px;
+			}
+		}
+	}
+
+	.googlesitekit-wizard-progress-step--current {
+		display: block;
+	}
+
+	/* Hide Line on First & Last Step */
+	.googlesitekit-wizard-progress-step--1 .googlesitekit-wizard-progress-step__number-wrapper::after,
+	.googlesitekit-wizard-progress-step--completeSetup .googlesitekit-wizard-progress-step__number-wrapper::after {
+
+		@variant tablet {
+
+			@apply sk:vertical-align;
+			background-color: --theme(--color-base);
+			content: "";
+			display: block;
+			height: 4px;
+		}
+	}
+
+	/* First Step */
+	.googlesitekit-wizard-progress-step--1 .googlesitekit-wizard-progress-step__number-wrapper::after {
+
+		@variant tablet {
+			left: calc(--theme(--spacing-grid-gap-phone) * -1);
+			right: 50%;
+		}
+
+		@variant desktop {
+			left: calc(--theme(--spacing-grid-gap-desktop) * -1);
+		}
+	}
+
+	/* Last Step */
+	.googlesitekit-wizard-progress-step--completeSetup .googlesitekit-wizard-progress-step__number-wrapper::after {
+
+		@variant tablet {
+			left: 50%;
+			right: calc(--theme(--spacing-grid-gap-phone) * -1);
+		}
+
+		@variant desktop {
+			right: calc(--theme(--spacing-grid-gap-desktop) * -1);
+		}
+	}
+}
