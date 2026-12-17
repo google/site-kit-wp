@@ -1721,6 +1721,41 @@ class Content_EventsTest extends TestCase {
 		$this->assertSame( $expected_word_count, $config['wordCount'], 'A space split should count an HTML entity as the character it stands for, never as a word of its own.' );
 	}
 
+	/**
+	 * Replaces the provider under test with one whose ICU can't create a word
+	 * splitter.
+	 *
+	 * @param bool $throws Whether creating the word splitter throws `IntlException`
+	 *                     instead of returning `null`.
+	 */
+	private function use_provider_with_failing_intl( $throws ) {
+		$this->content_events = new Content_Events_With_Failing_Intl( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ), $throws );
+	}
+
+	public function test_measure_content__keeps_the_english_word_count_and_estimate_when_intl_returns_no_word_splitter() {
+		// Without `intl`, the provider returns before it creates a word splitter,
+		// and this test would pass without the fix.
+		$this->skip_without_intl();
+		$this->use_provider_with_failing_intl( false );
+
+		$config = $this->measure_as_post_content( 'The quick brown fox jumps over the lazy dog.' );
+
+		$this->assertSame( 9, $config['wordCount'], 'English should count the same when ICU returns no word splitter.' );
+		$this->assertSame( 2, $config['estimatedReadTimeSeconds'], 'The reading time for an English post should come from its word count when ICU returns no word splitter.' );
+	}
+
+	public function test_measure_content__keeps_the_english_word_count_and_estimate_when_intl_throws_creating_the_word_splitter() {
+		// Without `intl`, the provider returns before it creates a word splitter,
+		// and this test would pass without the fix.
+		$this->skip_without_intl();
+		$this->use_provider_with_failing_intl( true );
+
+		$config = $this->measure_as_post_content( 'The quick brown fox jumps over the lazy dog.' );
+
+		$this->assertSame( 9, $config['wordCount'], 'English should count the same when ICU throws while it creates the word splitter.' );
+		$this->assertSame( 2, $config['estimatedReadTimeSeconds'], 'The reading time for an English post should come from its word count when ICU throws while it creates the word splitter.' );
+	}
+
 	public function test_conversion_event_enumerations__report_no_content_events() {
 		$conversion_tracking = new Conversion_Tracking( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) );
 
