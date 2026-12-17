@@ -30,14 +30,14 @@
 			padding: --theme(--spacing-grid-gap-phone);
 
 			&:focus {
-				border-radius: 16px;
+				border-radius: --theme(--radius-lg);
 				outline: 1px dotted --theme(--color-black);
 			}
 		}
 
 		.googlesitekit-km-add-metric-cta-tile__icon {
 			background-color: --theme(--color-surfaces-surface-1);
-			border-radius: 50%;
+			border-radius: --theme(--radius-circle);
 			color: --theme(--color-neutral-n-500);
 			height: calc(--theme(--spacing-grid-gap-phone) * 3);
 			margin: 0 auto;

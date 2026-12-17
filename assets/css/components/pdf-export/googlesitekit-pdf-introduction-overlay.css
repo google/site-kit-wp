@@ -27,7 +27,7 @@
 	 */
 	aspect-ratio: 296 / 182;
 	background: linear-gradient(180deg, #bae6cb 0%, #f0fff6 100%);
-	border-radius: 0 0 --theme(--radius-sm) --theme(--radius-sm);
+	border-radius: 0 0 --theme(--radius-lg) --theme(--radius-lg);
 	box-sizing: border-box;
 	display: block;
 	height: auto;
@@ -37,7 +37,7 @@
 
 .googlesitekit-pdf-introduction-overlay .googlesitekit-overlay-card__graphic {
 	background: linear-gradient(180deg, #bae6cb 0%, #f0fff6 100%);
-	border-radius: 0 0 --theme(--radius-sm) --theme(--radius-sm);
+	border-radius: 0 0 --theme(--radius-lg) --theme(--radius-lg);
 	order: 1;
 	padding: 12px 26px 0;
 }

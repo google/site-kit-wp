@@ -28,7 +28,7 @@
 		&.googlesitekit-chip {
 			background-color: --theme(--color-surfaces-surface-1);
 			border: none;
-			border-radius: --theme(--radius-lg);
+			border-radius: --theme(--radius-full);
 			flex-direction: row;
 			padding: 6px 26px;
 

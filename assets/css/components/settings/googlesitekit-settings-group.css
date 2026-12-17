@@ -20,7 +20,7 @@
 
 	.googlesitekit-module-settings-group {
 		background-color: --theme(--color-surfaces-background);
-		border-radius: --theme(--radius-xs);
+		border-radius: --theme(--radius-sm);
 		display: flex;
 		flex-direction: column;
 		gap: 20px;

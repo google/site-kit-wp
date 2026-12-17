@@ -40,7 +40,7 @@
 	.googlesitekit-pagespeed-widget__header {
 		align-items: flex-end;
 		border-bottom: 1px solid --theme(--color-utility-divider);
-		border-radius: --theme(--radius-sm) --theme(--radius-sm) 0 0;
+		border-radius: --theme(--radius-lg) --theme(--radius-lg) 0 0;
 		display: flex;
 		justify-content: space-between;
 
@@ -208,8 +208,8 @@
 		}
 
 		.googlesitekit-accordion {
-			border-top-left-radius: --theme(--radius-sm);
-			border-top-right-radius: --theme(--radius-sm);
+			border-top-left-radius: --theme(--radius-lg);
+			border-top-right-radius: --theme(--radius-lg);
 			color: --theme(--color-black);
 
 			& + .googlesitekit-accordion {
@@ -217,8 +217,8 @@
 			}
 
 			&:last-of-type {
-				border-bottom-left-radius: --theme(--radius-sm);
-				border-bottom-right-radius: --theme(--radius-sm);
+				border-bottom-left-radius: --theme(--radius-lg);
+				border-bottom-right-radius: --theme(--radius-lg);
 			}
 		}
 

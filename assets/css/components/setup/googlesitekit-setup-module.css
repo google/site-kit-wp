@@ -80,7 +80,7 @@
 		}
 
 		.googlesitekit-setup-module__user-image {
-			border-radius: 50%;
+			border-radius: --theme(--radius-circle);
 			height: 32px;
 			margin-right: 10px;
 			width: 32px;
@@ -173,7 +173,7 @@
 
 		.googlesitekit-setup-module__list-wrapper {
 			background: --theme(--color-background-subtle);
-			border-radius: --theme(--radius-sm);
+			border-radius: --theme(--radius-lg);
 			margin: --theme(--spacing-grid-gap-phone) 0 0 0;
 			padding: --theme(--spacing-grid-gap-phone);
 

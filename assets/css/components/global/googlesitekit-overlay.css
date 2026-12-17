@@ -31,7 +31,7 @@
 	.googlesitekit-overlay__icon {
 		align-items: center;
 		background: --theme(--color-background-subtle);
-		border-radius: 50%;
+		border-radius: --theme(--radius-circle);
 		display: flex;
 		height: 60px;
 		justify-content: center;

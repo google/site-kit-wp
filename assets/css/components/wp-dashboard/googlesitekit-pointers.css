@@ -20,7 +20,7 @@
 	align-items: center;
 	background-color: --theme(--color-white);
 	border: none;
-	border-radius: 50%;
+	border-radius: --theme(--radius-circle);
 	display: flex;
 	justify-content: center;
 	position: absolute;

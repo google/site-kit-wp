@@ -48,7 +48,7 @@
 
 	.googlesitekit-user-menu {
 		background-color: --theme(--color-surfaces-background);
-		border-radius: --theme(--radius-md);
+		border-radius: --theme(--radius-xl);
 		max-width: 335px;
 		width: calc(100vw - 32px);
 
@@ -104,7 +104,7 @@
 	.googlesitekit-user-menu__details {
 		align-items: center;
 		background-color: --theme(--color-surfaces-surface);
-		border-radius: --theme(--radius-md);
+		border-radius: --theme(--radius-xl);
 		column-gap: 14px;
 		display: flex;
 		padding: 16px;
@@ -113,7 +113,7 @@
 
 	.googlesitekit-user-menu__details-avatar {
 		border: 1px solid rgba(32, 33, 36, 0.13);
-		border-radius: 50%;
+		border-radius: --theme(--radius-circle);
 		height: 64px;
 		width: 64px;
 	}

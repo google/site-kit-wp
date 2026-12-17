@@ -20,7 +20,7 @@
 
 	.googlesitekit-change-badge {
 		background-color: --theme(--color-green-g-50);
-		border-radius: --theme(--radius-xxs);
+		border-radius: --theme(--radius-xs);
 		color: --theme(--color-green-g-700);
 		font: --theme(--font-primary);
 		font-size: --theme(--text-label-sm);

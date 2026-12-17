@@ -18,7 +18,7 @@
 
 .googlesitekit-audience-segmentation-partial-data-notice {
 	background-color: --theme(--color-utility-warning-container);
-	border-radius: --theme(--radius-xs);
+	border-radius: --theme(--radius-sm);
 	color: --theme(--color-utility-on-warning-container);
 	display: flex;
 	font-size: --theme(--text-body-sm);

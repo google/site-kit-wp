@@ -19,7 +19,7 @@
 .googlesitekit-subtle-notification {
 	align-items: flex-start;
 	background-color: --theme(--color-content-primary-container);
-	border-radius: --theme(--radius-sm);
+	border-radius: --theme(--radius-lg);
 	color: --theme(--color-content-on-primary-container);
 	display: flex;
 	flex-direction: column;

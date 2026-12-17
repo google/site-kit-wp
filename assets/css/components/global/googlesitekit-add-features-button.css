@@ -82,7 +82,7 @@
 	/* The white ring keeps the dot legible where it overlaps the pill's border. */
 	.googlesitekit-add-features-button__new-indicator {
 		background-color: --theme(--color-red-r-400);
-		border-radius: 50%;
+		border-radius: --theme(--radius-circle);
 		box-shadow: 0 0 0 3px --theme(--color-white);
 		height: 8px;
 		inset-block-start: 0;

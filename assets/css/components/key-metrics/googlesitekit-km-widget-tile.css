@@ -76,7 +76,7 @@
 		}
 
 		.googlesitekit-change-badge {
-			border-radius: 4px;
+			border-radius: --theme(--radius-xs);
 		}
 	}
 

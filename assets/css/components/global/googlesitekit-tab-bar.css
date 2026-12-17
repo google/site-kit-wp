@@ -42,7 +42,7 @@
 			&:first-child {
 
 				@variant tablet {
-					border-radius: --theme(--radius-sm) 0 0 --theme(--radius-sm);
+					border-radius: --theme(--radius-lg) 0 0 --theme(--radius-lg);
 					overflow: hidden;
 				}
 			}
@@ -50,7 +50,7 @@
 			&:last-child {
 
 				@variant tablet {
-					border-radius: 0 --theme(--radius-sm) --theme(--radius-sm) 0;
+					border-radius: 0 --theme(--radius-lg) --theme(--radius-lg) 0;
 					overflow: hidden;
 				}
 			}

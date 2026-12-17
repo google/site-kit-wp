@@ -37,7 +37,7 @@
 		.googlesitekit-settings-module__status-icon {
 			align-items: center;
 			background-color: --theme(--color-utility-success);
-			border-radius: 50%;
+			border-radius: --theme(--radius-circle);
 			color: --theme(--color-white);
 			display: flex;
 			height: 19px;

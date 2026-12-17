@@ -87,7 +87,7 @@
 
 	.googlesitekit-ads-conversion-tracking-intent__step-marker {
 		align-items: center;
-		border-radius: 50%;
+		border-radius: --theme(--radius-circle);
 		display: flex;
 		flex-shrink: 0;
 		height: 24px;
@@ -97,7 +97,7 @@
 
 		&::after {
 			background-color: --theme(--color-site-kit-sk-200);
-			border-radius: 50%;
+			border-radius: --theme(--radius-circle);
 			content: "";
 			height: 15px;
 			width: 15px;
@@ -131,7 +131,7 @@
 	.googlesitekit-ads-conversion-tracking-intent__tag {
 		align-items: center;
 		border: 1px solid --theme(--color-iron);
-		border-radius: --theme(--radius-xs);
+		border-radius: --theme(--radius-sm);
 		display: flex;
 		gap: 12px;
 		max-width: 400px;

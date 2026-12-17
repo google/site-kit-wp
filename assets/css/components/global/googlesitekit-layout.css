@@ -43,7 +43,7 @@
 	}
 
 	&.googlesitekit-layout--rounded {
-		border-radius: --theme(--radius-md);
+		border-radius: --theme(--radius-xl);
 	}
 }
 

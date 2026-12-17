@@ -20,7 +20,7 @@
 
 	.googlesitekit-rrm-selected-questions-pane {
 		background: --theme(--color-site-kit-sk-10);
-		border-radius: --theme(--radius-xs);
+		border-radius: --theme(--radius-sm);
 		display: flex;
 		flex-direction: column;
 		gap: 12px;

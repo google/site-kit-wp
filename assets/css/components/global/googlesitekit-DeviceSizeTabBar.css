@@ -18,7 +18,7 @@
 
 .googlesitekit-device-size-tab-bar {
 
-	border-radius: --theme(--radius-lg);
+	border-radius: --theme(--radius-full);
 	overflow: hidden;
 	width: auto;
 
@@ -31,11 +31,11 @@
 			width: 56px;
 
 			&:first-child {
-				border-radius: --theme(--radius-lg) 0 0 --theme(--radius-lg);
+				border-radius: --theme(--radius-full) 0 0 --theme(--radius-full);
 			}
 
 			&:last-child {
-				border-radius: 0 --theme(--radius-lg) --theme(--radius-lg) 0;
+				border-radius: 0 --theme(--radius-full) --theme(--radius-full) 0;
 			}
 
 			svg {

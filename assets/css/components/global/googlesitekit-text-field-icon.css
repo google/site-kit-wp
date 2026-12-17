@@ -20,7 +20,7 @@
 	.googlesitekit-text-field-icon--warning,
 	.googlesitekit-text-field-icon--error {
 		align-items: center;
-		border-radius: 50%;
+		border-radius: --theme(--radius-circle);
 		display: flex;
 		height: 22px;
 		justify-content: center;

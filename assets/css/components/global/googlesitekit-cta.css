@@ -28,7 +28,7 @@
 /* Override to deal with WordPress dashboard default styles. */
 #dashboard-widgets .inside .googlesitekit-plugin .googlesitekit-cta {
 	background-color: --theme(--color-surfaces-surface-1);
-	border-radius: --theme(--radius-sm);
+	border-radius: --theme(--radius-lg);
 	font-size: --theme(--text-body-md);
 	grid-column: span 3;
 	grid-row: span 3;

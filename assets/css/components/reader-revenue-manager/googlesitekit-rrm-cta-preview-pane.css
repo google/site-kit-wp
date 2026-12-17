@@ -54,7 +54,7 @@
 	}
 
 	.googlesitekit-rrm-cta-preview-pane__radio {
-		border-radius: 50%;
+		border-radius: --theme(--radius-circle);
 		inline-size: 12px;
 	}
 
@@ -121,7 +121,7 @@
 
 	.googlesitekit-rrm-cta-preview-pane__survey {
 		background: --theme(--color-surfaces-background);
-		border-radius: --theme(--radius-xs);
+		border-radius: --theme(--radius-sm);
 		display: grid;
 		gap: 4px;
 		padding: 10px;

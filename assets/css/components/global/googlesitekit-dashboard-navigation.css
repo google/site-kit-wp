@@ -64,7 +64,7 @@
 		.mdc-chip {
 			background-color: --theme(--color-base);
 			border: 1px solid --theme(--color-surfaces-inverse-on-surface);
-			border-radius: --theme(--radius-lg);
+			border-radius: --theme(--radius-full);
 			color: --theme(--color-surfaces-on-surface);
 			font-size: --theme(--text-title-sm);
 			letter-spacing: --theme(--tracking-xs);

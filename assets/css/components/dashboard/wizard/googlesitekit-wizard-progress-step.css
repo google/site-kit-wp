@@ -35,7 +35,7 @@
 		.googlesitekit-wizard-progress-step__number {
 			background-color: --theme(--color-background);
 			border: 15px solid --theme(--color-base);
-			border-radius: 50%;
+			border-radius: --theme(--radius-circle);
 			color: --theme(--color-secondary);
 			font-size: --theme(--text-body-md);
 			height: 54px;

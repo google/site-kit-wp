@@ -18,7 +18,7 @@
 
 /*
  * Every token is available as a utility (for example `sk:text-content-primary`,
- * `sk:rounded-xs`) and in CSS as `--theme(--color-content-primary)`, which
+ * `sk:rounded-sm`) and in CSS as `--theme(--color-content-primary)`, which
  * compiles to `var(--sk-color-content-primary)`. Tailwind's default palette,
  * type scale, radii and breakpoints are removed so only Site Kit's tokens can
  * be used.
@@ -382,13 +382,16 @@
 	--leading-link-md: 1.43;
 	--leading-link-sm: 1.33;
 
-	/* Border radiuses */
-	--radius-xxs: 4px;
-	--radius-xs: 8px;
-	--radius-sm: 16px;
-	--radius-md: 24px;
-	--radius-lg: 100px;
-	--radius-circle: 50%;
+	/*
+	 * Shape (border radius), named after the Material Design 3 shape scale.
+	 * M3's medium (12px) isn't used. Site Kit's extra-large is 24px (M3: 28px).
+	 */
+	--radius-xs: 4px; /* Extra small: badges, menus, tooltips, inputs. */
+	--radius-sm: 8px; /* Small: nested surfaces, small cards. */
+	--radius-lg: 16px; /* Large: cards, widgets, notices. */
+	--radius-xl: 24px; /* Extra large: dialogs, page sections, banners. */
+	--radius-full: 100px; /* Full: buttons and chips (pills). */
+	--radius-circle: 50%; /* Full, for square elements: icon buttons, avatars, dots. */
 
 	/* Letter spacing */
 	--tracking-xxs: 0.1px;

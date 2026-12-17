@@ -147,7 +147,7 @@
 
 		.googlesitekit-sign-in-with-google__preview {
 			background-color: --theme(--color-neutral-n-100);
-			border-radius: 4px;
+			border-radius: --theme(--radius-xs);
 			display: flex;
 			flex-direction: column;
 			height: 145px;

@@ -18,7 +18,7 @@
 
 .googlesitekit-progress-segments {
 	background-color: --theme(--color-white);
-	border-radius: 4px;
+	border-radius: --theme(--radius-xs);
 	display: flex;
 	gap: 4px;
 	height: 8px;

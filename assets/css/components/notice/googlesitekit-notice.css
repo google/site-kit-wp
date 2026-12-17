@@ -25,7 +25,7 @@
 	/* Narrow notice layout. */
 	align-items: flex-start;
 	background-color: --theme(--color-content-primary-container);
-	border-radius: --theme(--radius-sm);
+	border-radius: --theme(--radius-lg);
 	color: --theme(--color-content-on-primary-container);
 	display: flex;
 	flex-direction: column;
@@ -89,7 +89,7 @@
 	}
 
 	.mdc-button {
-		border-radius: --theme(--radius-lg);
+		border-radius: --theme(--radius-full);
 		margin: 0 auto;
 		min-height: 32px;
 		padding: 6px --theme(--spacing-grid-gap-phone);
@@ -148,7 +148,7 @@
 
 	&.googlesitekit-notice--compact,
 	&.googlesitekit-notice--small {
-		border-radius: --theme(--radius-xs);
+		border-radius: --theme(--radius-sm);
 		padding: calc(--theme(--spacing-grid-gap-phone) * 0.5) --theme(--spacing-grid-gap-phone);
 	}
 
@@ -767,7 +767,7 @@
 	}
 
 	&.googlesitekit-notice--snackbar {
-		border-radius: --theme(--radius-xs);
+		border-radius: --theme(--radius-sm);
 		bottom: 23px;
 		gap: 6px;
 		left: --theme(--spacing-grid-gap-phone);

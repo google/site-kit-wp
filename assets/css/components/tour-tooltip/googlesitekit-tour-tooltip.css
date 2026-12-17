@@ -31,7 +31,7 @@
 		 * Ideally the border-radius would vary by the size of the spotlight element
 		 * so we use the average radius here.
 		 */
-		border-radius: --theme(--radius-sm) !important; /* Override uncustomizable inline style. */
+		border-radius: --theme(--radius-lg) !important; /* Override uncustomizable inline style. */
 	}
 }
 
@@ -123,7 +123,7 @@
 
 	.googlesitekit-tooltip-card {
 		--mdc-theme-surface: --theme(--color-content-primary);
-		border-radius: 8px;
+		border-radius: --theme(--radius-sm);
 		box-shadow: none;
 		color: --theme(--color-content-on-primary);
 		position: relative;
@@ -171,7 +171,7 @@
 	}
 
 	.googlesitekit-tooltip-button {
-		border-radius: --theme(--radius-lg);
+		border-radius: --theme(--radius-full);
 		line-height: --theme(--leading-label-md);
 		padding: 6px --theme(--spacing-grid-gap-phone);
 

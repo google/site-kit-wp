@@ -117,7 +117,7 @@
 
 					.googlesitekit-notice {
 						align-items: center;
-						border-radius: --theme(--radius-xs);
+						border-radius: --theme(--radius-sm);
 						flex-direction: row;
 						min-block-size: 56px;
 						padding-block: 0;

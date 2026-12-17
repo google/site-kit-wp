@@ -33,7 +33,7 @@
 	}
 
 	.googlesitekit-settings-meta__avatar {
-		border-radius: 50%;
+		border-radius: --theme(--radius-circle);
 		height: 64px;
 		margin-right: --theme(--spacing-grid-gap-phone);
 		width: 64px;

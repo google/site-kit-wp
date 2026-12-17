@@ -96,7 +96,7 @@
 			button {
 
 				&.mdc-button--tertiary {
-					border-radius: 100px;
+					border-radius: --theme(--radius-full);
 
 					> svg {
 						margin-left: 5px;

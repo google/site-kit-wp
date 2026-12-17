@@ -32,7 +32,7 @@
 
 	.autocomplete__input {
 		border-color: --theme(--color-border-medium);
-		border-radius: 4px;
+		border-radius: --theme(--radius-xs);
 		color: --theme(--color-primary);
 		font-size: --theme(--text-body-md);
 		font-weight: 400;
@@ -69,7 +69,7 @@
 
 .autocomplete__menu {
 	background-color: --theme(--color-background-brand);
-	border-radius: 4px;
+	border-radius: --theme(--radius-xs);
 	font-family: --theme(--font-primary);
 	left: 1px;
 	line-height: 1.5rem;

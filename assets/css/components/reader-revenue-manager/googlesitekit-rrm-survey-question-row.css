@@ -56,7 +56,7 @@
 	.googlesitekit-rrm-survey-question-row__expand {
 		align-items: center;
 		appearance: none;
-		border-radius: --theme(--radius-xxs);
+		border-radius: --theme(--radius-xs);
 		color: inherit;
 		display: flex;
 		gap: var(--googlesitekit-rrm-survey-question-row-gap-inline);

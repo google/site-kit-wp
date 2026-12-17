@@ -20,7 +20,7 @@
 
 	.googlesitekit-rrm-cta-preview {
 		background-color: --theme(--color-surfaces-background);
-		border-radius: --theme(--radius-xs);
+		border-radius: --theme(--radius-sm);
 		display: grid;
 		gap: 16px;
 		max-inline-size: 320px;
@@ -34,7 +34,7 @@
 		.mdc-tab-bar {
 			background-color: --theme(--color-surfaces-background);
 			border: 1px solid --theme(--color-neutral-n-200);
-			border-radius: 100px;
+			border-radius: --theme(--radius-full);
 			max-width: 180px;
 			width: 100%;
 
@@ -79,23 +79,23 @@
 				}
 
 				&:first-child {
-					border-bottom-left-radius: 100px;
-					border-top-left-radius: 100px;
+					border-bottom-left-radius: --theme(--radius-full);
+					border-top-left-radius: --theme(--radius-full);
 
 					.mdc-tab__content {
-						border-bottom-left-radius: 100px;
-						border-top-left-radius: 100px;
+						border-bottom-left-radius: --theme(--radius-full);
+						border-top-left-radius: --theme(--radius-full);
 					}
 				}
 
 				&:last-child {
-					border-bottom-right-radius: 100px;
+					border-bottom-right-radius: --theme(--radius-full);
 					border-left: 1px solid --theme(--color-neutral-n-200);
-					border-top-right-radius: 100px;
+					border-top-right-radius: --theme(--radius-full);
 
 					.mdc-tab__content {
-						border-bottom-right-radius: 100px;
-						border-top-right-radius: 100px;
+						border-bottom-right-radius: --theme(--radius-full);
+						border-top-right-radius: --theme(--radius-full);
 					}
 				}
 			}
@@ -140,7 +140,7 @@
 
 	.googlesitekit-rrm-cta-preview__panel-card {
 		background: --theme(--color-surfaces-surface);
-		border-radius: --theme(--radius-xxs);
+		border-radius: --theme(--radius-xs);
 		padding: 16px;
 		position: relative;
 	}
@@ -160,7 +160,7 @@
 		}
 
 		.googlesitekit-rrm-cta-preview__panel-card {
-			border-radius: --theme(--radius-sm);
+			border-radius: --theme(--radius-lg);
 			box-shadow: 0 4px 8px rgba(3, 55, 23, 0.4);
 		}
 	}

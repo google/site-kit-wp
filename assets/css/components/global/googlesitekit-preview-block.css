@@ -45,7 +45,7 @@
 }
 
 .googlesitekit-preview-block__wrapper--circle {
-	border-radius: 50%;
+	border-radius: --theme(--radius-circle);
 }
 
 @keyframes googlesitekit-pulse {

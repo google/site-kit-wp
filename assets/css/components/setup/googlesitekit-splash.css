@@ -102,7 +102,7 @@
 
 		.googlesitekit-setup__analytics-opt-in-wrapper {
 			background-color: --theme(--color-surfaces-background);
-			border-radius: --theme(--radius-sm);
+			border-radius: --theme(--radius-lg);
 			margin-top: --theme(--spacing-grid-gap-desktop);
 			padding: --theme(--spacing-grid-gap-desktop);
 

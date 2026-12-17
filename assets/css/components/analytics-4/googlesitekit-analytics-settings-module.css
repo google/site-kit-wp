@@ -124,7 +124,7 @@
 	.googlesitekit-settings-measurement-row__icon {
 		align-items: center;
 		background-color: --theme(--color-violet-v-50);
-		border-radius: 50%;
+		border-radius: --theme(--radius-circle);
 		color: --theme(--color-violet-v-600);
 		display: flex;
 		flex-shrink: 0;

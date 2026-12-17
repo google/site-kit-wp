@@ -19,20 +19,20 @@
 .googlesitekit-plugin {
 
 	.googlesitekit-border-radius-round {
-		border-radius: 50%;
+		border-radius: --theme(--radius-circle);
 	}
 
 	.googlesitekit-border-radius-round--tablet {
 
 		@media (min-width: --theme(--breakpoint-tablet)) and (max-width: --theme(--breakpoint-wp-admin-bar-tablet)) {
-			border-radius: 50%;
+			border-radius: --theme(--radius-circle);
 		}
 	}
 
 	.googlesitekit-border-radius-round--phone {
 
 		@variant mobile-only {
-			border-radius: 50%;
+			border-radius: --theme(--radius-circle);
 		}
 	}
 }

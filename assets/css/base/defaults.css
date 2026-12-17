@@ -97,7 +97,7 @@
 	button {
 		background: none;
 		border: none;
-		border-radius: --theme(--radius-lg);
+		border-radius: --theme(--radius-full);
 		color: --theme(--color-link);
 		text-decoration: none;
 

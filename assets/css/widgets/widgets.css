@@ -19,7 +19,7 @@
 .googlesitekit-plugin {
 	.googlesitekit-widget {
 		background: --theme(--color-base);
-		border-radius: --theme(--radius-sm);
+		border-radius: --theme(--radius-lg);
 		display: flex;
 		flex-direction: column;
 		height: 100%;

@@ -20,7 +20,7 @@
 
 	.googlesitekit-survey {
 		background-color: --theme(--color-white);
-		border-radius: 8px;
+		border-radius: --theme(--radius-sm);
 
 		/*
 		 * The following is the same shadow used by surveys in
@@ -123,7 +123,7 @@
 
 		.mdc-button:not(:disabled) {
 			background-color: transparent;
-			border-radius: 50%;
+			border-radius: --theme(--radius-circle);
 			box-shadow: none;
 			color: --theme(--color-device-icon-gray);
 			height: 50px;

@@ -70,7 +70,7 @@
 		}
 
 		.googlesitekit-key-metrics-setup__error--inline {
-			border-radius: --theme(--radius-sm);
+			border-radius: --theme(--radius-lg);
 			position: initial;
 
 			& + .googlesitekit-key-metrics-setup__footer {

@@ -60,7 +60,7 @@ the token doesn't exist:
 ```css
 .googlesitekit-badge {
 	background-color: --theme(--color-surfaces-surface-1);
-	border-radius: --theme(--radius-xxs);
+	border-radius: --theme(--radius-xs);
 	font-size: --theme(--text-body-sm);
 }
 ```
@@ -73,7 +73,7 @@ the token doesn't exist:
 | Line height | `--leading-body-md` | `sk:leading-body-md` |
 | Letter spacing | `--tracking-s` | `sk:tracking-s` |
 | Font weight | `--font-weight-medium` | `sk:font-medium` |
-| Radius | `--radius-xs` | `sk:rounded-xs` |
+| Radius | `--radius-sm` | `sk:rounded-sm` |
 | Spacing | `--spacing` is `4px` | `sk:p-4` is 16px, `sk:mt-1.5` is 6px |
 
 Use the semantic color tokens (`--color-surfaces-*`, `--color-content-*`, `--color-utility-*`,

@@ -53,7 +53,7 @@
 	.googlesitekit-user-search-input__clear {
 		align-items: center;
 		background-color: --theme(--color-surfaces-surface-1);
-		border-radius: 50%;
+		border-radius: --theme(--radius-circle);
 		color: --theme(--color-surfaces-on-background-variant);
 		cursor: pointer;
 		display: flex;
@@ -213,7 +213,7 @@
 
 	.googlesitekit-user-row__error {
 		background-color: --theme(--color-utility-error-container);
-		border-radius: 4px;
+		border-radius: --theme(--radius-xs);
 		color: --theme(--color-utility-on-error-container);
 		font-size: --theme(--text-body-sm);
 		padding: 4px 8px;

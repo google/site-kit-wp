@@ -1,7 +1,7 @@
 .googlesitekit-audience-segmentation-info-notice {
 	align-items: center;
 	background-color: --theme(--color-surfaces-surface);
-	border-radius: --theme(--radius-sm);
+	border-radius: --theme(--radius-lg);
 	display: flex;
 	gap: 20px;
 	justify-content: space-between;

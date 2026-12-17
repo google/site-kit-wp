@@ -54,7 +54,7 @@
 
 		.googlesitekit-icon-wrapper {
 			align-items: center;
-			border-radius: 50%;
+			border-radius: --theme(--radius-circle);
 			display: flex;
 			height: 19px;
 			justify-content: center;

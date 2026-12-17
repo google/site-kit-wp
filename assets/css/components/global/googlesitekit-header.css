@@ -269,7 +269,7 @@
 
 	.googlesitekit-date-range-picker__panel {
 		background-color: --theme(--color-base);
-		border-radius: --theme(--radius-sm);
+		border-radius: --theme(--radius-lg);
 
 		box-shadow: --theme(--shadow-elevation-3);
 		display: flex;
@@ -393,7 +393,7 @@
 		align-items: center;
 		background-color: transparent;
 		border: 0;
-		border-radius: 50%;
+		border-radius: --theme(--radius-circle);
 		color: --theme(--color-surfaces-on-surface-variant);
 		cursor: pointer;
 		display: flex;

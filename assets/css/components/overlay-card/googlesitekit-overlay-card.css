@@ -18,7 +18,7 @@
 
 .googlesitekit-overlay-card {
 	background-color: --theme(--color-white);
-	border-radius: --theme(--radius-sm);
+	border-radius: --theme(--radius-lg);
 	display: flex;
 	flex-direction: column;
 	margin: --theme(--spacing-grid-gap-phone);

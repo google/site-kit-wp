@@ -89,7 +89,7 @@
 		.googlesitekit-chip-tab-group__chip-item-new-dot {
 			align-items: center;
 			background-color: #fff;
-			border-radius: 50%;
+			border-radius: --theme(--radius-circle);
 			display: flex;
 			height: 10px;
 			justify-content: center;
@@ -100,7 +100,7 @@
 
 			&::after {
 				background-color: --theme(--color-violet-v-500);
-				border-radius: 50%;
+				border-radius: --theme(--radius-circle);
 				content: "";
 				display: block;
 				height: 6px;

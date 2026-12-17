@@ -28,13 +28,13 @@
 .googlesitekit-plugin {
 
 	.googlesitekit-widget.googlesitekit-widget-audience-tiles {
-		border-radius: --theme(--radius-sm);
+		border-radius: --theme(--radius-lg);
 
 		.googlesitekit-widget-audience-tiles__tabs {
 			.mdc-tab-scroller {
 				/* Fix ripple escaping the curved corners of the widget. */
-				border-top-left-radius: --theme(--radius-sm);
-				border-top-right-radius: --theme(--radius-sm);
+				border-top-left-radius: --theme(--radius-lg);
+				border-top-right-radius: --theme(--radius-lg);
 
 				.mdc-tab-scroller__scroll-content {
 					.mdc-tab {

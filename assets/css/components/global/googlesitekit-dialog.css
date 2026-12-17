@@ -50,7 +50,7 @@
 			width: 100%;
 
 			@variant tablet {
-				border-radius: --theme(--radius-md);
+				border-radius: --theme(--radius-xl);
 				height: auto;
 			}
 		}
@@ -104,7 +104,7 @@
 			span {
 				align-items: center;
 				background-color: --theme(--color-utility-success);
-				border-radius: 50%;
+				border-radius: --theme(--radius-circle);
 				color: --theme(--color-white);
 				display: flex;
 				height: 36px;
@@ -161,7 +161,7 @@
 			}
 
 			.mdc-dialog__surface {
-				border-radius: --theme(--radius-md);
+				border-radius: --theme(--radius-xl);
 				max-height: calc(100vh - 32px);
 			}
 		}

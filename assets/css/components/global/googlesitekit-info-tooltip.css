@@ -17,7 +17,7 @@
  */
 
 .googlesitekit-tooltip.MuiTooltip-tooltip.googlesitekit-info-tooltip__content {
-	border-radius: --theme(--radius-xs);
+	border-radius: --theme(--radius-sm);
 	font-family: --theme(--font-primary);
 	font-size: --theme(--text-body-sm);
 	font-weight: --theme(--font-weight-normal);

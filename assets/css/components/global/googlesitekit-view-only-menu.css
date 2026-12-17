@@ -75,7 +75,7 @@
 		.googlesitekit-view-only-menu__description {
 			.googlesitekit-view-only-menu__badge {
 				background-color: --theme(--color-blue-b-50);
-				border-radius: 16px;
+				border-radius: --theme(--radius-lg);
 				color: --theme(--color-blue-b-500);
 				display: inline-block;
 				font-size: --theme(--text-body-md);

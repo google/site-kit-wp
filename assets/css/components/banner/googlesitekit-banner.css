@@ -164,7 +164,7 @@
 }
 
 .googlesitekit-banner--setup-cta {
-	border-radius: --theme(--radius-md);
+	border-radius: --theme(--radius-xl);
 }
 
 .googlesitekit-banner__progress-bar {
@@ -193,7 +193,7 @@
 	--googlesitekit-banner-express-setup-cta-gap-m: 10px;
 	--googlesitekit-banner-express-setup-cta-gap-l: 10px;
 
-	border-radius: --theme(--radius-sm);
+	border-radius: --theme(--radius-lg);
 	overflow: hidden;
 
 	@variant non-tablet {

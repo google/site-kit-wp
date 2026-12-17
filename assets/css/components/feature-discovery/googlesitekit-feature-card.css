@@ -51,7 +51,7 @@
 	.googlesitekit-feature-card__dot {
 		aspect-ratio: 1;
 		background: --theme(--color-red-r-400);
-		border-radius: 50%;
+		border-radius: --theme(--radius-circle);
 		display: block;
 		inline-size: var(--googlesitekit-feature-card-dot-size);
 		opacity: 0;

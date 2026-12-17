@@ -29,7 +29,7 @@ h3.googlesitekit-frequency-selector-title {
 
 .googlesitekit-frequency-selector__current-subscription {
 	background-color: --theme(--color-surfaces-surface);
-	border-radius: 4px;
+	border-radius: --theme(--radius-xs);
 	color: --theme(--color-surfaces-on-surface-variant);
 	display: flex;
 	flex-direction: column;
@@ -67,7 +67,7 @@ h3.googlesitekit-frequency-selector-title {
 
 	.googlesitekit-frequency-selector__card {
 		background: --theme(--color-surfaces-surface-1);
-		border-radius: 8px;
+		border-radius: --theme(--radius-sm);
 		color: --theme(--color-surfaces-on-surface);
 		cursor: pointer;
 		padding: calc(--theme(--spacing-grid-gap-phone) - 4px) --theme(--spacing-grid-gap-phone);

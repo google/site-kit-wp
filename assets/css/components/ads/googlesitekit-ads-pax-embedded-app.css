@@ -26,7 +26,7 @@
 			}
 
 			.mdc-card.card {
-				border-radius: --theme(--radius-sm);
+				border-radius: --theme(--radius-lg);
 				box-shadow: none;
 				margin-top: 0;
 				max-width: unset;

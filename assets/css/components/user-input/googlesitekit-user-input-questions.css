@@ -21,7 +21,7 @@
 	.googlesitekit-user-input__question,
 	.googlesitekit-user-input__preview {
 		background-color: --theme(--color-white);
-		border-radius: 0 0 --theme(--radius-md) --theme(--radius-md);
+		border-radius: 0 0 --theme(--radius-xl) --theme(--radius-xl);
 	}
 
 	.googlesitekit-user-input__question-progress {

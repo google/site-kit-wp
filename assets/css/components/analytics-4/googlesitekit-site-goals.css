@@ -156,7 +156,7 @@
 		}
 
 		.mdc-tab {
-			border-radius: 8px 8px 0 0;
+			border-radius: --theme(--radius-sm) --theme(--radius-sm) 0 0;
 			color: --theme(--color-surfaces-on-background-variant);
 			font-size: --theme(--text-body-md);
 			letter-spacing: 0.25px;
@@ -244,7 +244,7 @@
 
 			&::after {
 				background: --theme(--color-utility-divider);
-				border-radius: 50%;
+				border-radius: --theme(--radius-circle);
 				content: "";
 				height: 9px;
 				left: 0;

@@ -85,7 +85,7 @@
 	.googlesitekit-user-input__preview-answer {
 		align-items: center;
 		background-color: --theme(--color-content-primary-container);
-		border-radius: --theme(--radius-md);
+		border-radius: --theme(--radius-xl);
 		color: --theme(--color-surfaces-on-surface);
 		display: flex;
 		font-family: --theme(--font-secondary);
@@ -258,7 +258,7 @@
 				}
 
 				&:last-child::after {
-					border-radius: 0 0 24px 24px;
+					border-radius: 0 0 --theme(--radius-xl) --theme(--radius-xl);
 
 					@variant mdc-desktop {
 						height: calc(100% + 24px);

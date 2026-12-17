@@ -20,7 +20,7 @@
 	.googlesitekit-audience-segmentation-tile-error {
 		background-color: --theme(--color-content-on-primary);
 		border: 2px solid --theme(--color-utility-error);
-		border-radius: --theme(--radius-sm);
+		border-radius: --theme(--radius-lg);
 		padding: 155px 0;
 
 		.googlesitekit-audience-segmentation-tile-error__container {

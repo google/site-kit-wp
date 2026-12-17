@@ -43,12 +43,12 @@
 			width: 30px;
 
 			@variant non-desktop {
-				border-radius: 50%;
+				border-radius: --theme(--radius-circle);
 			}
 		}
 
 		.googlesitekit-entity-search__loading {
-			border-radius: 0 0 --theme(--radius-sm) --theme(--radius-sm);
+			border-radius: 0 0 --theme(--radius-lg) --theme(--radius-lg);
 			bottom: -4px;
 			position: absolute;
 			right: 4px;
@@ -70,7 +70,7 @@
 
 		.autocomplete__input {
 			border: none;
-			border-radius: --theme(--radius-lg);
+			border-radius: --theme(--radius-full);
 			font-size: --theme(--text-body-md);
 			height: 34px;
 			letter-spacing: --theme(--tracking-s);
@@ -94,7 +94,7 @@
 
 		.autocomplete__menu {
 			background-color: --theme(--color-surfaces-surface);
-			border-radius: --theme(--radius-sm);
+			border-radius: --theme(--radius-lg);
 
 			box-shadow: --theme(--shadow-elevation-3);
 			margin-left: -12px;
@@ -117,11 +117,11 @@
 			line-height: 1;
 
 			&:first-child {
-				border-radius: --theme(--radius-sm) --theme(--radius-sm) 0 0;
+				border-radius: --theme(--radius-lg) --theme(--radius-lg) 0 0;
 			}
 
 			&:last-child {
-				border-radius: 0 0 --theme(--radius-sm) --theme(--radius-sm);
+				border-radius: 0 0 --theme(--radius-lg) --theme(--radius-lg);
 			}
 		}
 

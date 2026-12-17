@@ -34,7 +34,7 @@
 	}
 
 	.googlesitekit-pdf-report-progress-snackbar__progress {
-		border-radius: --theme(--radius-lg);
+		border-radius: --theme(--radius-full);
 		left: --theme(--spacing-grid-gap-phone);
 		position: absolute;
 		top: 14px;
@@ -47,7 +47,7 @@
 		/* Bar color (was the MDC `mdc-linear-progress-bar-color` mixin). */
 		.mdc-linear-progress__bar-inner {
 			background-color: --theme(--color-site-kit-sk-400);
-			border-radius: --theme(--radius-lg);
+			border-radius: --theme(--radius-full);
 		}
 
 		/*

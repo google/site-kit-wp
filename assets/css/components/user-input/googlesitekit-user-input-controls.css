@@ -50,7 +50,7 @@
 
 	.googlesitekit-user-input__text-options {
 		border: 2px solid --theme(--color-jumbo);
-		border-radius: 4px;
+		border-radius: --theme(--radius-xs);
 		margin: 13px 0 8px;
 		padding: 0 12px;
 
@@ -95,7 +95,7 @@
 	.googlesitekit-user-input__text-option {
 		align-items: center;
 		background-color: --theme(--color-content-primary-container);
-		border-radius: --theme(--radius-xs);
+		border-radius: --theme(--radius-sm);
 		color: --theme(--color-content-on-primary-container);
 		display: inline-flex;
 		font-size: --theme(--text-body-md);
@@ -106,7 +106,7 @@
 		white-space: nowrap;
 
 		button {
-			border-radius: 100px;
+			border-radius: --theme(--radius-full);
 			margin: 0;
 			min-width: 35px;
 			padding: 0 12px;

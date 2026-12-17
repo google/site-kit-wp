@@ -19,7 +19,7 @@
 .googlesitekit-toast-notice {
 	animation: toast-fade-in 250ms ease-in-out, toast-fade-out 250ms ease-in-out 5.25s;
 	animation-fill-mode: forwards;
-	border-radius: --theme(--radius-xs);
+	border-radius: --theme(--radius-sm);
 	bottom: --theme(--spacing-grid-gap-phone);
 	left: --theme(--spacing-grid-gap-phone);
 	position: fixed;

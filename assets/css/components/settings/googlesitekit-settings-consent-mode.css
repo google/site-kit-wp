@@ -34,7 +34,7 @@
 
 		.googlesitekit-settings-consent-mode-requirement {
 			border: 1px solid --theme(--color-utility-divider);
-			border-radius: --theme(--radius-xs);
+			border-radius: --theme(--radius-sm);
 			display: flex;
 			flex-direction: column;
 			height: 100%;

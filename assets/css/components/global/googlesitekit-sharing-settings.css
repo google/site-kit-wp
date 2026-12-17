@@ -77,7 +77,7 @@
 
 	.googlesitekit-user-role-select__button {
 		border: 1px solid --theme(--color-content-primary);
-		border-radius: 50%;
+		border-radius: --theme(--radius-circle);
 		box-shadow: none;
 		color: --theme(--color-content-primary);
 		display: flex;
@@ -375,7 +375,7 @@
 
 	p.googlesitekit-dashboard-sharing-settings__notice {
 		background-color: --theme(--color-surfaces-surface-2);
-		border-radius: --theme(--radius-xs);
+		border-radius: --theme(--radius-sm);
 		color: --theme(--color-surfaces-on-surface);
 		margin: 0;
 		padding: 12px 24px;

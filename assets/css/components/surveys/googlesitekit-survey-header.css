@@ -54,7 +54,7 @@
 
 		.mdc-button:not(:disabled) {
 			background-color: transparent;
-			border-radius: 50%;
+			border-radius: --theme(--radius-circle);
 			box-shadow: none;
 			height: 40px;
 			min-width: 40px;

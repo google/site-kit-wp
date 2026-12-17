@@ -118,7 +118,7 @@
 
 		.googlesitekit-audience-selection-panel__audience-creation-notice {
 			background-color: --theme(--color-surfaces-background);
-			border-radius: --theme(--radius-xs);
+			border-radius: --theme(--radius-sm);
 			margin: 5px --theme(--spacing-grid-gap-desktop);
 			padding: 20px;
 

@@ -33,7 +33,7 @@
 	.googlesitekit-site-goals-insight-notice {
 		align-items: flex-start;
 		background-color: --theme(--color-blue-b-50);
-		border-radius: --theme(--radius-xxs);
+		border-radius: --theme(--radius-xs);
 		box-sizing: border-box;
 		display: flex;
 
@@ -104,7 +104,7 @@
 
 	.googlesitekit-site-goals-insight-notice__icon {
 		background-color: --theme(--color-blue-b-100);
-		border-radius: 50%;
+		border-radius: --theme(--radius-circle);
 
 		/* Makes a 30px circle around the 18px icon. */
 		padding: 6px;

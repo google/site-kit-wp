@@ -23,7 +23,7 @@
 		align-items: center;
 		background-color: --theme(--color-white);
 		border: 0;
-		border-radius: 50%;
+		border-radius: --theme(--radius-circle);
 		color: --theme(--color-surfaces-on-background);
 		cursor: pointer;
 		display: flex;

@@ -55,7 +55,7 @@
 
 .googlesitekit-popper {
 	background-color: --theme(--color-surfaces-on-surface);
-	border-radius: 4px;
+	border-radius: --theme(--radius-xs);
 	box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 	font-weight: --theme(--font-weight-normal);
 	letter-spacing: --theme(--tracking-xs);
