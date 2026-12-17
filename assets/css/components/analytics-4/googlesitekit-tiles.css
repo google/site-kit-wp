@@ -117,7 +117,7 @@
 			margin-bottom: 6px;
 
 			.googlesitekit-info-tooltip {
-				color: --theme(--color-neutral-n-500);
+				color: --theme(--color-surfaces-on-surface-variant);
 				height: 16px;
 			}
 		}
@@ -147,7 +147,7 @@
 		}
 
 		.googlesitekit-site-goals-tile__header-label.googlesitekit-typography {
-			color: --theme(--color-surfaces-on-background-variant);
+			color: --theme(--color-surfaces-on-surface-variant);
 			letter-spacing: --theme(--tracking-s);
 			line-height: 20px;
 			margin: 0;
@@ -192,7 +192,7 @@
 		}
 
 		.googlesitekit-site-goals-tile__subtext {
-			color: --theme(--color-surfaces-on-background-variant);
+			color: --theme(--color-surfaces-on-surface-variant);
 			margin: 1px 0 0;
 		}
 
@@ -213,7 +213,7 @@
 		}
 
 		.googlesitekit-site-goals-tile__comparison-label {
-			color: --theme(--color-surfaces-on-background-variant);
+			color: --theme(--color-surfaces-on-surface-variant);
 			margin: 2px 0 0;
 			text-align: right;
 		}

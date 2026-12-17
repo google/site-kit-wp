@@ -56,7 +56,7 @@
 	}
 
 	.googlesitekit-opt-in__description {
-		color: --theme(--color-surfaces-on-background-variant);
+		color: --theme(--color-surfaces-on-surface-variant);
 		display: block;
 		font-size: --theme(--text-body-md);
 		font-weight: --theme(--font-weight-normal);
@@ -67,7 +67,7 @@
 }
 
 .googlesitekit-opt-in--border {
-	border-top: 1px solid --theme(--color-border-medium);
+	border-top: 1px solid --theme(--color-utility-outline);
 	padding-top: --theme(--spacing-grid-gap-phone);
 
 	@variant desktop {

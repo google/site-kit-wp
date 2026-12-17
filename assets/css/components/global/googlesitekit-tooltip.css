@@ -25,7 +25,7 @@
 
 	&.MuiTooltip-tooltip {
 		background-color: --theme(--color-surfaces-inverse-surface);
-		border-radius: 32px;
+		border-radius: --theme(--radius-sm);
 		color: --theme(--color-surfaces-inverse-on-surface);
 		font-family: --theme(--font-primary);
 		font-size: --theme(--text-body-md);

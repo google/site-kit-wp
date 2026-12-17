@@ -18,7 +18,7 @@
 
 .googlesitekit-badge {
 	--googlesitekit-badge-background-color: --theme(--color-surfaces-surface-1);
-	--googlesitekit-badge-text-color: --theme(--color-badge-text);
+	--googlesitekit-badge-text-color: --theme(--color-surfaces-on-surface);
 
 	background-color: var(--googlesitekit-badge-background-color);
 	border-radius: --theme(--radius-xs);

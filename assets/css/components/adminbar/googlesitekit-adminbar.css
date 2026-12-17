@@ -48,8 +48,8 @@
 	}
 
 	.googlesitekit-plugin .googlesitekit-adminbar {
-		background: --theme(--color-base);
-		box-shadow: --theme(--shadow-elevation-3);
+		background: --theme(--color-surfaces-surface);
+		box-shadow: --theme(--shadow-elevation-2);
 		color: --theme(--color-black);
 		left: 0;
 		padding: 0;
@@ -73,7 +73,7 @@
 		}
 
 		.googlesitekit-adminbar__title {
-			color: --theme(--color-secondary);
+			color: --theme(--color-surfaces-on-surface);
 			font-family: --theme(--font-secondary);
 			font-size: --theme(--text-title-lg);
 			font-weight: --theme(--font-weight-medium);

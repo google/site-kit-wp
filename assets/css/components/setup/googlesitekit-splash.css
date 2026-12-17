@@ -88,7 +88,7 @@
 			}
 
 			label {
-				color: --theme(--color-surfaces-on-background-variant);
+				color: --theme(--color-surfaces-on-surface-variant);
 
 				> span {
 					display: inline;
@@ -138,7 +138,7 @@
 			}
 
 			.mdc-checkbox__description {
-				color: --theme(--color-neutral-n-900);
+				color: --theme(--color-surfaces-on-surface);
 				font-size: --theme(--text-label-md);
 			}
 

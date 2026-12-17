@@ -18,7 +18,7 @@
 			&::before {
 
 				@apply sk:vertical-align;
-				background-color: --theme(--color-border-light);
+				background-color: --theme(--color-utility-divider);
 				content: "";
 				display: block;
 				height: 2px;
@@ -33,10 +33,10 @@
 		}
 
 		.googlesitekit-wizard-progress-step__number {
-			background-color: --theme(--color-background);
+			background-color: --theme(--color-surfaces-surface-1);
 			border: 15px solid --theme(--color-base);
 			border-radius: --theme(--radius-circle);
-			color: --theme(--color-secondary);
+			color: --theme(--color-surfaces-on-surface);
 			font-size: --theme(--text-body-md);
 			height: 54px;
 			letter-spacing: --theme(--tracking-s);
@@ -48,12 +48,12 @@
 		}
 
 		.googlesitekit-wizard-progress-step__number--inprogress {
-			background-color: --theme(--color-background-brand);
+			background-color: --theme(--color-content-primary);
 			color: --theme(--color-base);
 		}
 
 		.googlesitekit-wizard-progress-step__number--warning {
-			background-color: --theme(--color-warning);
+			background-color: --theme(--color-utility-warning);
 			color: --theme(--color-base);
 
 			svg {
@@ -62,7 +62,7 @@
 		}
 
 		.googlesitekit-wizard-progress-step__number--error {
-			background-color: --theme(--color-error);
+			background-color: --theme(--color-utility-error);
 			color: --theme(--color-base);
 
 			svg {
@@ -71,7 +71,7 @@
 		}
 
 		.googlesitekit-wizard-progress-step__number--completed {
-			background-color: --theme(--color-success);
+			background-color: --theme(--color-utility-success);
 			color: --theme(--color-base);
 
 			svg {
@@ -94,7 +94,7 @@
 		}
 
 		.googlesitekit-wizard-progress-step__text {
-			color: --theme(--color-tertiary);
+			color: --theme(--color-surfaces-on-surface-variant);
 			margin: 0;
 
 			&.googlesitekit-typography {
@@ -102,7 +102,7 @@
 			}
 
 			span {
-				color: --theme(--color-error);
+				color: --theme(--color-utility-error);
 				display: inline-block;
 				margin-left: 5px;
 			}
@@ -120,7 +120,7 @@
 		@variant tablet {
 
 			@apply sk:vertical-align;
-			background-color: --theme(--color-base);
+			background-color: --theme(--color-surfaces-surface);
 			content: "";
 			display: block;
 			height: 4px;

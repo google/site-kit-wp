@@ -17,7 +17,7 @@
  */
 
 .googlesitekit-module-recovery-errors {
-	color: --theme(--color-error);
+	color: --theme(--color-utility-error);
 
 	ul {
 		list-style: disc;

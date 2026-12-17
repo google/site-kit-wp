@@ -17,8 +17,8 @@
  */
 
 .googlesitekit-signin-box {
-	background-color: --theme(--color-base);
-	border-color: --theme(--color-border-medium);
+	background-color: --theme(--color-surfaces-surface);
+	border-color: --theme(--color-utility-outline);
 	display: block;
 	margin: 20px auto;
 	padding: 20px;

@@ -64,7 +64,7 @@
 					width: 100%;
 
 					.mdc-tab__text-label {
-						color: --theme(--color-neutral-n-500);
+						color: --theme(--color-surfaces-on-surface-variant);
 					}
 				}
 
@@ -166,6 +166,6 @@
 	}
 
 	.googlesitekit-rrm-cta-preview__footer {
-		color: --theme(--color-surfaces-on-background-variant);
+		color: --theme(--color-surfaces-on-surface-variant);
 	}
 }

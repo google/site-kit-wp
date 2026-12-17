@@ -37,7 +37,7 @@
 		top: -12px;
 
 		svg {
-			fill: --theme(--color-device-icon-gray);
+			fill: --theme(--color-surfaces-on-surface-variant);
 		}
 	}
 
@@ -64,7 +64,7 @@
 
 			&:hover,
 			&:focus {
-				background-color: --theme(--color-porcelain);
+				background-color: --theme(--color-utility-divider);
 			}
 		}
 

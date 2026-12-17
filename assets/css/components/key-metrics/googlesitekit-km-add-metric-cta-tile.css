@@ -31,14 +31,19 @@
 
 			&:focus {
 				border-radius: --theme(--radius-lg);
-				outline: 1px dotted --theme(--color-black);
+				outline: none;
+			}
+
+			&:focus-visible {
+				outline: --theme(--focus-ring-width) solid --theme(--color-interactive-focus);
+				outline-offset: --theme(--focus-ring-offset);
 			}
 		}
 
 		.googlesitekit-km-add-metric-cta-tile__icon {
 			background-color: --theme(--color-surfaces-surface-1);
 			border-radius: --theme(--radius-circle);
-			color: --theme(--color-neutral-n-500);
+			color: --theme(--color-surfaces-on-surface-variant);
 			height: calc(--theme(--spacing-grid-gap-phone) * 3);
 			margin: 0 auto;
 			padding: --theme(--spacing-grid-gap-phone);
@@ -46,7 +51,7 @@
 		}
 
 		.googlesitekit-km-add-metric-cta-tile__text {
-			color: --theme(--color-surfaces-on-background-variant);
+			color: --theme(--color-surfaces-on-surface-variant);
 			margin: 7px 0 0;
 
 			&.googlesitekit-typography {

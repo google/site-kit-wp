@@ -119,6 +119,57 @@ Site Kit's own utilities, in `assets/css/tailwind/utilities.css`, replace the fo
 and work both in markup and with `@apply` in CSS: `sk:screen-reader-only`, `sk:typography-body-medium`
 (the full type scale), `sk:mdc-button-ink-<color>`, `sk:mdc-button-filled-<color>`, and others.
 
+## Consistency rules
+
+Site Kit follows Material Design 3 (M3). Use these instead of one-off values.
+
+### Shape
+
+| Token | Value | Use |
+|---|---|---|
+| `--radius-xs` | 4px | Badges, labels, inline code |
+| `--radius-sm` | 8px | Surfaces nested in a card, panel or dialog; inline notices; tooltips and popovers; text fields |
+| `--radius-lg` | 16px | Cards, widgets, notices, banners, menus |
+| `--radius-xl` | 24px | Dialogs, page-level containers |
+| `--radius-full` | pill | Buttons, chips, search fields, progress tracks |
+| `--radius-circle` | 50% | Icon buttons, avatars, dots, step markers |
+
+A surface nested in another is at least one step smaller than its container.
+
+### Buttons
+
+Every `.mdc-button` is a pill and sets its own type (`--text-label-md`, `--leading-label-md`,
+weight 500, normal tracking), so a button is the same height whether it renders a `<button>` or
+an `<a>`, wherever it is. Disabled buttons use `--color-interactive-on-disable-container`
+(label) and `--color-interactive-disable-container` (filled container).
+
+### Links
+
+The Link component (`.googlesitekit-cta-link`) is `--color-link` with an underline on hover,
+whether it renders an `<a>` or a `<button>`. On dark or tinted surfaces use `inverse`: it takes
+the surface's text color and is always underlined. Disabled links use
+`--color-interactive-on-disable-container`; danger links `--color-utility-error`.
+
+### Focus
+
+Interactive elements show the M3 focus ring on `:focus-visible`: a 3px outline 2px outside the
+element (`--focus-ring-width`, `--focus-ring-offset`) in `--color-interactive-focus`, or
+`--color-interactive-inverse-focus` on dark surfaces. The `sk:focus-ring` and
+`sk:focus-ring-inverse` utilities apply it.
+
+### Elevation
+
+`--shadow-elevation-1` to `-3` are M3's levels: menus and popovers use level 2; dialogs, the
+date range picker and floating cards level 3; cards and buttons have no shadow.
+
+### Color
+
+Use the semantic tokens for a role, not a palette step or a legacy name: `--color-surfaces-on-surface`
+(text), `--color-surfaces-on-surface-variant` (secondary text and icons), `--color-utility-divider`
+(dividers), `--color-utility-outline` (borders), `--color-utility-error`/`-warning`/`-success`,
+`--color-content-primary` (brand and primary actions). Material Design Components read
+`--mdc-theme-*` properties, which `base/defaults.css` sets from these tokens.
+
 ## Writing CSS
 
 - Plain CSS, nested where it helps. Write full class names: `&__element` and `&--modifier`

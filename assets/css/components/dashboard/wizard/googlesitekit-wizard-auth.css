@@ -1,5 +1,5 @@
 .googlesitekit-wizard-auth {
-	border-bottom: 1px solid --theme(--color-border-light);
+	border-bottom: 1px solid --theme(--color-utility-divider);
 	display: flex;
 	padding-bottom: 40px;
 

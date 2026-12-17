@@ -74,7 +74,7 @@
 				}
 
 				p {
-					color: --theme(--color-surfaces-on-background-variant);
+					color: --theme(--color-surfaces-on-surface-variant);
 					letter-spacing: --theme(--tracking-xs);
 					margin: 4px 0 0;
 				}
@@ -147,7 +147,7 @@
 
 		.googlesitekit-sign-in-with-google__preview {
 			background-color: --theme(--color-neutral-n-100);
-			border-radius: --theme(--radius-xs);
+			border-radius: --theme(--radius-sm);
 			display: flex;
 			flex-direction: column;
 			height: 145px;

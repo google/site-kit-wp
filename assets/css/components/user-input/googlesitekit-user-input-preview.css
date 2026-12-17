@@ -85,7 +85,7 @@
 	.googlesitekit-user-input__preview-answer {
 		align-items: center;
 		background-color: --theme(--color-content-primary-container);
-		border-radius: --theme(--radius-xl);
+		border-radius: --theme(--radius-full);
 		color: --theme(--color-surfaces-on-surface);
 		display: flex;
 		font-family: --theme(--font-secondary);
@@ -124,7 +124,7 @@
 		}
 
 		p {
-			color: --theme(--color-grey-g-900);
+			color: --theme(--color-surfaces-on-surface);
 			font-family: --theme(--font-primary);
 			font-weight: --theme(--font-weight-medium);
 			margin: 0;
@@ -192,7 +192,7 @@
 		display: flex;
 
 		.googlesitekit-cta-link {
-			color: --theme(--color-surfaces-on-background-variant);
+			color: --theme(--color-surfaces-on-surface-variant);
 		}
 	}
 

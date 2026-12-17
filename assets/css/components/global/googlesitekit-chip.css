@@ -21,7 +21,7 @@
 	.googlesitekit-chip {
 		background-color: transparent;
 		border: 1px solid --theme(--color-utility-outline);
-		border-radius: --theme(--radius-sm);
+		border-radius: --theme(--radius-full);
 		color: --theme(--color-surfaces-on-surface);
 		flex-direction: row-reverse;
 		font-size: --theme(--text-body-sm);

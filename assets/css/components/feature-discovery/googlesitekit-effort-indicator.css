@@ -28,7 +28,7 @@
 
 	.googlesitekit-effort-indicator__icons {
 		align-items: center;
-		color: --theme(--color-surfaces-on-background-variant);
+		color: --theme(--color-surfaces-on-surface-variant);
 		display: flex;
 		gap: 1px;
 		padding-block: 2px;
@@ -44,6 +44,6 @@
 	}
 
 	.googlesitekit-feature-card .googlesitekit-effort-indicator__label {
-		color: --theme(--color-surfaces-on-background-variant);
+		color: --theme(--color-surfaces-on-surface-variant);
 	}
 }

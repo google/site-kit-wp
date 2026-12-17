@@ -66,7 +66,7 @@
 	.googlesitekit-page-header__status--connected {
 
 		.googlesitekit-icon-wrapper {
-			background-color: --theme(--color-success);
+			background-color: --theme(--color-utility-success);
 			color: --theme(--color-white);
 		}
 	}
@@ -74,7 +74,7 @@
 	.googlesitekit-page-header__status--not-connected {
 
 		.googlesitekit-icon-wrapper {
-			background-color: --theme(--color-warning);
+			background-color: --theme(--color-utility-warning);
 			color: --theme(--color-white);
 		}
 	}

@@ -20,7 +20,7 @@
 	.googlesitekit-settings-consent-mode {
 		.googlesitekit-settings-consent-mode-switch__enabled-notice,
 		.googlesitekit-settings-consent-mode-requirements__description {
-			color: --theme(--color-surfaces-on-background-variant);
+			color: --theme(--color-surfaces-on-surface-variant);
 		}
 
 		.googlesitekit-settings-consent-mode-switch-description,

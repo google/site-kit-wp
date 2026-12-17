@@ -9,7 +9,7 @@
 	}
 
 	.googlesitekit-wizard__asterisk {
-		color: --theme(--color-required);
+		color: --theme(--color-utility-error);
 	}
 
 	.googlesitekit-wizard__asterisk--space {
@@ -17,7 +17,7 @@
 	}
 
 	.googlesitekit-wizard__error-text {
-		color: --theme(--color-error);
+		color: --theme(--color-utility-error);
 		font-weight: 500;
 	}
 }

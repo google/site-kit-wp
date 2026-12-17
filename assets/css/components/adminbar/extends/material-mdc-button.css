@@ -72,11 +72,11 @@
 }
 
 #wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .mdc-button {
-	border-radius: 4px;
+	border-radius: --theme(--radius-full);
 }
 
 #wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .mdc-button--dense.mdc-button {
-	border-radius: 4px;
+	border-radius: --theme(--radius-full);
 }
 
 #wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .mdc-button:not(:disabled) {

@@ -31,9 +31,9 @@
 	}
 
 	.autocomplete__input {
-		border-color: --theme(--color-border-medium);
+		border-color: --theme(--color-utility-outline);
 		border-radius: --theme(--radius-xs);
-		color: --theme(--color-primary);
+		color: --theme(--color-surfaces-on-surface);
 		font-size: --theme(--text-body-md);
 		font-weight: 400;
 		height: 48px;
@@ -68,7 +68,7 @@
 }
 
 .autocomplete__menu {
-	background-color: --theme(--color-background-brand);
+	background-color: --theme(--color-content-primary);
 	border-radius: --theme(--radius-xs);
 	font-family: --theme(--font-primary);
 	left: 1px;

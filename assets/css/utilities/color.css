@@ -19,6 +19,6 @@
 .googlesitekit-plugin {
 
 	.googlesitekit-color--surfaces-on-background-variant {
-		color: --theme(--color-surfaces-on-background-variant);
+		color: --theme(--color-surfaces-on-surface-variant);
 	}
 }

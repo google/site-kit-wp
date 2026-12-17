@@ -24,7 +24,7 @@
 	}
 
 	.googlesitekit-dashboard-module-header__title {
-		color: --theme(--color-tertiary);
+		color: --theme(--color-surfaces-on-surface-variant);
 		margin: 0;
 	}
 

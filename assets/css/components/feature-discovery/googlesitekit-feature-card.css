@@ -88,7 +88,7 @@
 	}
 
 	.googlesitekit-feature-card__dismiss {
-		color: --theme(--color-surfaces-on-background-variant);
+		color: --theme(--color-surfaces-on-surface-variant);
 		padding: 2px;
 
 		svg {

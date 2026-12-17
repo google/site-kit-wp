@@ -89,11 +89,11 @@
 		.googlesitekit-setup-module--adsense__stage-caption--current--leave {
 
 			h4 {
-				color: --theme(--color-brand);
+				color: --theme(--color-content-primary);
 			}
 
 			p {
-				color: --theme(--color-secondary);
+				color: --theme(--color-surfaces-on-surface);
 			}
 		}
 
@@ -101,7 +101,7 @@
 			opacity: 1;
 
 			.googlesitekit-setup-module--adsense__stage-caption-indicator {
-				background-color: --theme(--color-brand);
+				background-color: --theme(--color-content-primary);
 			}
 		}
 
@@ -113,7 +113,7 @@
 				 * Provide a solid background color for the animated "progress
 				 * bar" aspect of the stage indicator.
 				 */
-				background-image: linear-gradient(0deg, --theme(--color-brand) 0%, --theme(--color-brand) 100%);
+				background-image: linear-gradient(0deg, --theme(--color-content-primary) 0%, --theme(--color-content-primary) 100%);
 				background-repeat: no-repeat;
 			}
 		}
@@ -265,7 +265,7 @@
 				width: 26px;
 
 				&.googlesitekit-setup-module--adsense__stage-indicator--current--static {
-					background-color: --theme(--color-brand);
+					background-color: --theme(--color-content-primary);
 				}
 
 				&.googlesitekit-setup-module--adsense__stage-indicator--current--enter,
@@ -274,7 +274,7 @@
 					 * Provide a solid background color for the animated "progress
 					 * bar" aspect of the stage indicator.
 					 */
-					background-image: linear-gradient(0deg, --theme(--color-brand) 0%, --theme(--color-brand) 100%);
+					background-image: linear-gradient(0deg, --theme(--color-content-primary) 0%, --theme(--color-content-primary) 100%);
 					background-repeat: no-repeat;
 				}
 

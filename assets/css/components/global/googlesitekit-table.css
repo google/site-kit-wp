@@ -42,7 +42,7 @@
 	}
 
 	.googlesitekit-table__head-row {
-		border-bottom: 1px solid --theme(--color-border-light);
+		border-bottom: 1px solid --theme(--color-utility-divider);
 	}
 
 	.googlesitekit-table__head-item {
@@ -131,7 +131,7 @@
 	}
 
 	.googlesitekit-table__body-row {
-		border-bottom: 1px solid --theme(--color-border-light);
+		border-bottom: 1px solid --theme(--color-utility-divider);
 	}
 
 	.googlesitekit-table__body-row--no-data {

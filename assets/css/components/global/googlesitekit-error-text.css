@@ -17,12 +17,12 @@
  */
 
 .googlesitekit-error-text {
-	color: --theme(--color-error);
+	color: --theme(--color-utility-error);
 	font-weight: 500;
 }
 
 .googlesitekit-error-retry-text {
-	color: --theme(--color-error);
+	color: --theme(--color-utility-error);
 	margin-left: 1rem;
 }
 

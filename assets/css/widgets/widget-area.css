@@ -17,7 +17,7 @@
  */
 
 .googlesitekit-widget-area--composite .googlesitekit-widget-area-widgets {
-	background: --theme(--color-base);
+	background: --theme(--color-surfaces-surface);
 }
 
 .googlesitekit-widget-area-header {
@@ -43,13 +43,13 @@
 	}
 
 	.googlesitekit-widget-area-header__title {
-		color: --theme(--color-surfaces-on-background);
+		color: --theme(--color-surfaces-on-surface);
 		font-weight: --theme(--font-weight-medium);
 		margin: 0 0 0.125rem;
 	}
 
 	.googlesitekit-widget-area-header__subtitle {
-		color: --theme(--color-surfaces-on-background);
+		color: --theme(--color-surfaces-on-surface);
 		display: flex;
 		flex-grow: 1;
 		justify-content: space-between;

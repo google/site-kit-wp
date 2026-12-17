@@ -130,7 +130,7 @@
 	}
 
 	.googlesitekit-rrm-survey-question-row__note {
-		color: --theme(--color-surfaces-on-background-variant);
+		color: --theme(--color-surfaces-on-surface-variant);
 		margin: 0;
 		padding-block-start: 14px;
 		padding-inline-end: 30px;

@@ -20,7 +20,7 @@
 
 	.googlesitekit-ads-conversion-tracking-intent {
 		align-items: flex-start;
-		color: --theme(--color-grey-g-900);
+		color: --theme(--color-surfaces-on-surface);
 		display: flex;
 		gap: 26px;
 		padding-top: 8px;
@@ -42,7 +42,7 @@
 
 	.googlesitekit-ads-conversion-tracking-intent__title,
 	.googlesitekit-ads-conversion-tracking-intent__step-title {
-		color: --theme(--color-grey-g-900);
+		color: --theme(--color-surfaces-on-surface);
 		margin: 0;
 	}
 
@@ -143,7 +143,7 @@
 	.googlesitekit-ads-conversion-tracking-intent__tag-logo {
 		align-items: center;
 		background-color: --theme(--color-surfaces-surface);
-		border-radius: 10px;
+		border-radius: --theme(--radius-sm);
 		display: flex;
 		flex-shrink: 0;
 		height: 36px;
@@ -164,13 +164,13 @@
 	}
 
 	.googlesitekit-ads-conversion-tracking-intent__tag-name {
-		color: --theme(--color-grey-g-800);
+		color: --theme(--color-surfaces-on-surface);
 		margin: 0;
 	}
 
 	.googlesitekit-ads-conversion-tracking-intent__tag-id,
 	.googlesitekit-ads-conversion-tracking-intent__note {
-		color: --theme(--color-grey-g-700);
+		color: --theme(--color-surfaces-on-surface-variant);
 		margin: 0;
 	}
 

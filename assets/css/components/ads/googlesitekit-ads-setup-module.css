@@ -78,7 +78,7 @@
 			}
 
 			.divider-line {
-				background: --theme(--color-mercury);
+				background: --theme(--color-utility-divider);
 				height: 1px;
 				position: absolute;
 				width: 100%;
@@ -92,8 +92,8 @@
 			}
 
 			.divider-label {
-				background-color: --theme(--color-white);
-				color: --theme(--color-neutral-n-500);
+				background-color: --theme(--color-surfaces-surface);
+				color: --theme(--color-surfaces-on-surface-variant);
 				display: block;
 				font-size: 12px;
 				padding: 6px 20px;

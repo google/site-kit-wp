@@ -149,7 +149,7 @@
 
 	.googlesitekit-feature-details-panel__relevancy {
 		align-items: center;
-		color: --theme(--color-surfaces-on-background-variant);
+		color: --theme(--color-surfaces-on-surface-variant);
 		display: flex;
 		gap: var(--googlesitekit-feature-details-panel-padding-s);
 		padding-block: var(--googlesitekit-feature-details-panel-padding-s);

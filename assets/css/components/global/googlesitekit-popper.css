@@ -55,8 +55,8 @@
 
 .googlesitekit-popper {
 	background-color: --theme(--color-surfaces-on-surface);
-	border-radius: --theme(--radius-xs);
-	box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+	border-radius: --theme(--radius-sm);
+	box-shadow: --theme(--shadow-elevation-2);
 	font-weight: --theme(--font-weight-normal);
 	letter-spacing: --theme(--tracking-xs);
 	padding: 12px 16px;
@@ -76,7 +76,12 @@
 
 		&:focus {
 			color: --theme(--color-white);
-			outline: 1px dotted --theme(--color-interactive-inverse-focus);
+			outline: none;
+		}
+
+		&:focus-visible {
+			outline: --theme(--focus-ring-width) solid --theme(--color-interactive-inverse-focus);
+			outline-offset: --theme(--focus-ring-offset);
 		}
 	}
 }

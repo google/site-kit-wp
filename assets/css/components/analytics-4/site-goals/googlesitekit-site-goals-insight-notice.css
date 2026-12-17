@@ -33,7 +33,7 @@
 	.googlesitekit-site-goals-insight-notice {
 		align-items: flex-start;
 		background-color: --theme(--color-blue-b-50);
-		border-radius: --theme(--radius-xs);
+		border-radius: --theme(--radius-sm);
 		box-sizing: border-box;
 		display: flex;
 

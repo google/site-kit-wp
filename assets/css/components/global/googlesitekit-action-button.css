@@ -28,7 +28,7 @@
 		appearance: none;
 		background: none;
 		border: 0;
-		border-radius: --theme(--radius-xs);
+		border-radius: --theme(--radius-circle);
 		box-shadow: none;
 		color: currentcolor;
 		cursor: pointer;

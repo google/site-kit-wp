@@ -61,14 +61,14 @@
 		.googlesitekit-visualization-tooltip--up {
 
 			em {
-				color: --theme(--color-success);
+				color: --theme(--color-utility-success);
 			}
 		}
 
 		.googlesitekit-visualization-tooltip--down {
 
 			em {
-				color: --theme(--color-error);
+				color: --theme(--color-utility-error);
 			}
 		}
 	}

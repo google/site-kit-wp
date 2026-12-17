@@ -45,7 +45,7 @@
 
 .googlesitekit-wp-dashboard .googlesitekit-plugin .googlesitekit-cta--error,
 .googlesitekit-wp-dashboard #dashboard-widgets .inside .googlesitekit-plugin .googlesitekit-cta--error {
-	background-color: --theme(--color-base);
+	background-color: --theme(--color-surfaces-surface);
 }
 
 .googlesitekit-plugin .googlesitekit-cta,

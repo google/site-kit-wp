@@ -23,7 +23,7 @@
 		.googlesitekit-text-field-conversion-tracking-id-prefix {
 
 			&.mdc-text-field__icon {
-				color: --theme(--color-surfaces-on-background);
+				color: --theme(--color-surfaces-on-surface);
 				left: 20px;
 				top: 17.5px;
 			}

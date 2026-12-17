@@ -19,7 +19,7 @@
 .googlesitekit-plugin {
 
 	.googlesitekit-settings-module {
-		border-bottom: 1px solid --theme(--color-border-light);
+		border-bottom: 1px solid --theme(--color-utility-divider);
 		position: relative;
 
 		.googlesitekit-settings-module__status {
@@ -48,7 +48,7 @@
 
 		.googlesitekit-settings-module__status-icon--not-connected,
 		.googlesitekit-settings-module__status-icon--warning {
-			background-color: --theme(--color-white);
+			background-color: --theme(--color-surfaces-surface);
 			color: --theme(--color-selective-yellow);
 		}
 
@@ -104,7 +104,7 @@
 		}
 
 		.googlesitekit-settings-module__fields-group {
-			border-bottom: 1px solid --theme(--color-mercury);
+			border-bottom: 1px solid --theme(--color-utility-divider);
 			margin-bottom: 1em;
 
 			&:last-child,
@@ -124,7 +124,7 @@
 			}
 
 			.mdc-text-field-helper-text {
-				color: --theme(--color-surfaces-on-background-variant);
+				color: --theme(--color-surfaces-on-surface-variant);
 			}
 		}
 
@@ -165,7 +165,7 @@
 			}
 
 			.googlesitekit-settings-module__meta-item-type {
-				color: --theme(--color-primary);
+				color: --theme(--color-surfaces-on-surface);
 				margin: 0 0 8px;
 			}
 
@@ -185,7 +185,7 @@
 			}
 
 			.googlesitekit-settings-module__meta-item-info {
-				color: --theme(--color-user-input-note);
+				color: --theme(--color-surfaces-on-surface-variant);
 				font-size: 0.75rem;
 			}
 		}
@@ -233,7 +233,7 @@
 		}
 
 		.googlesitekit-settings-module__error {
-			background-color: --theme(--color-error);
+			background-color: --theme(--color-utility-error);
 			color: --theme(--color-base);
 			font-weight: --theme(--font-weight-bold);
 		}
@@ -269,7 +269,7 @@
 				width: 20px;
 
 				svg {
-					color: --theme(--color-davys-grey);
+					color: --theme(--color-surfaces-on-surface-variant);
 					height: 8px;
 					width: 12px;
 				}
@@ -322,6 +322,6 @@
 	}
 
 	.googlesitekit-settings-module--error {
-		border: 3px solid --theme(--color-error);
+		border: 3px solid --theme(--color-utility-error);
 	}
 }

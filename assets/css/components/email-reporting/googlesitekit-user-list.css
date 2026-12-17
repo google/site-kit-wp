@@ -29,7 +29,7 @@
 
 	.googlesitekit-user-search-input__input {
 		border: 1px solid --theme(--color-utility-outline);
-		border-radius: --theme(--spacing-grid-gap-phone);
+		border-radius: --theme(--radius-full);
 		font-family: --theme(--font-primary);
 		font-size: --theme(--text-body-sm);
 		height: 32px;
@@ -54,7 +54,7 @@
 		align-items: center;
 		background-color: --theme(--color-surfaces-surface-1);
 		border-radius: --theme(--radius-circle);
-		color: --theme(--color-surfaces-on-background-variant);
+		color: --theme(--color-surfaces-on-surface-variant);
 		cursor: pointer;
 		display: flex;
 		height: 20px;
@@ -172,7 +172,7 @@
 		}
 
 		.googlesitekit-user-row__unsubscribe-button {
-			color: --theme(--color-error);
+			color: --theme(--color-utility-error);
 		}
 	}
 

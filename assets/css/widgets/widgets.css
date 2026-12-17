@@ -18,7 +18,7 @@
 
 .googlesitekit-plugin {
 	.googlesitekit-widget {
-		background: --theme(--color-base);
+		background: --theme(--color-surfaces-surface);
 		border-radius: --theme(--radius-lg);
 		display: flex;
 		flex-direction: column;
@@ -68,7 +68,7 @@
 	 * Widget header styles.
 	 */
 	.googlesitekit-widget__header {
-		border-bottom: 1px solid --theme(--color-border-light);
+		border-bottom: 1px solid --theme(--color-utility-divider);
 
 		@variant tablet {
 			display: flex;
@@ -156,7 +156,7 @@
 	 * Widget footer styles.
 	 */
 	.googlesitekit-widget__footer {
-		border-top: 1px solid --theme(--color-border-light);
+		border-top: 1px solid --theme(--color-utility-divider);
 	}
 
 	.googlesitekit-widget--hidden-footer .googlesitekit-widget__footer {

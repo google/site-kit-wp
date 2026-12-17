@@ -19,7 +19,7 @@
 .googlesitekit-plugin {
 
 	.googlesitekit-navigation {
-		background-color: --theme(--color-base);
+		background-color: --theme(--color-surfaces-surface);
 		border-bottom: 1px solid --theme(--color-utility-divider);
 		justify-content: center;
 		left: 0;
@@ -62,7 +62,7 @@
 		}
 
 		.mdc-chip {
-			background-color: --theme(--color-base);
+			background-color: --theme(--color-surfaces-surface);
 			border: 1px solid --theme(--color-surfaces-inverse-on-surface);
 			border-radius: --theme(--radius-full);
 			color: --theme(--color-surfaces-on-surface);

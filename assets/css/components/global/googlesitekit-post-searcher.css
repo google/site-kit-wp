@@ -23,8 +23,8 @@
 	width: 100%;
 
 	.googlesitekit-post-searcher__label {
-		background-color: --theme(--color-base);
-		color: --theme(--color-tertiary);
+		background-color: --theme(--color-surfaces-surface);
+		color: --theme(--color-surfaces-on-surface-variant);
 		font-size: --theme(--text-body-sm);
 		left: 12px;
 		letter-spacing: --theme(--tracking-xs);

@@ -21,7 +21,7 @@
 	.googlesitekit-km-connect-ga4-cta {
 
 		.googlesitekit-banner__title {
-			color: --theme(--color-red-r-500);
+			color: --theme(--color-utility-error);
 		}
 
 		.googlesitekit-banner__content {

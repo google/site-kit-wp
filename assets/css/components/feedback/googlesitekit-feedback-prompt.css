@@ -49,6 +49,6 @@
 	}
 
 	.googlesitekit-feedback-prompt__question {
-		color: --theme(--color-surfaces-on-background-variant);
+		color: --theme(--color-surfaces-on-surface-variant);
 	}
 }

@@ -87,7 +87,7 @@
 
 				&.mdc-button--tertiary {
 					.MuiCircularProgress-colorPrimary {
-						color: --theme(--color-neutral-n-500);
+						color: --theme(--color-surfaces-on-surface-variant);
 					}
 				}
 			}
@@ -96,7 +96,6 @@
 			button {
 
 				&.mdc-button--tertiary {
-					border-radius: --theme(--radius-full);
 
 					> svg {
 						margin-left: 5px;

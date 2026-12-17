@@ -28,8 +28,8 @@
 			z-index: 99;
 
 			.googlesitekit-selection-panel-footer {
-				background: --theme(--color-white);
-				border-top: 1px solid --theme(--color-mercury);
+				background: --theme(--color-surfaces-surface);
+				border-top: 1px solid --theme(--color-utility-divider);
 				bottom: 0;
 				padding: 24px 36px;
 				position: static;

@@ -28,11 +28,11 @@
 			}
 
 			.googlesitekit-user-input__select-option {
-				border-bottom: 1px solid --theme(--color-mercury);
+				border-bottom: 1px solid --theme(--color-utility-divider);
 			}
 
 			.googlesitekit-user-input__select-option:first-child {
-				border-top: 1px solid --theme(--color-mercury);
+				border-top: 1px solid --theme(--color-utility-divider);
 			}
 		}
 
@@ -95,7 +95,7 @@
 		}
 
 		p {
-			color: --theme(--color-surfaces-on-background-variant);
+			color: --theme(--color-surfaces-on-surface-variant);
 		}
 	}
 

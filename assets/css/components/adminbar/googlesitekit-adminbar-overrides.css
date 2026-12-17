@@ -36,7 +36,7 @@
 		/* Progress Bar */
 		.mdc-linear-progress {
 			.mdc-linear-progress__bar-inner {
-				background-color: --theme(--color-background-brand);
+				background-color: --theme(--color-content-primary);
 			}
 
 			margin: calc(--theme(--spacing-grid-gap-phone) * 2) 0;

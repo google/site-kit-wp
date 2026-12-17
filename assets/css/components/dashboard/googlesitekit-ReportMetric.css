@@ -45,15 +45,15 @@
 }
 
 .googlesitekit-pagespeed-report-metric--fast {
-	color: --theme(--color-pagespeed-fast);
+	color: --theme(--color-utility-success);
 }
 
 .googlesitekit-pagespeed-report-metric--average {
-	color: --theme(--color-pagespeed-average);
+	color: --theme(--color-utility-warning);
 }
 
 .googlesitekit-pagespeed-report-metric--slow {
-	color: --theme(--color-pagespeed-slow);
+	color: --theme(--color-utility-error);
 }
 
 .googlesitekit-pagespeed-report-metric__title {
@@ -78,7 +78,7 @@
 }
 
 .googlesitekit-pagespeed-report-metric__hint-text {
-	color: --theme(--color-surfaces-on-background-variant);
+	color: --theme(--color-surfaces-on-surface-variant);
 	letter-spacing: --theme(--tracking-s);
 	line-height: --theme(--leading-body-lg);
 	margin-top: 0.5em;

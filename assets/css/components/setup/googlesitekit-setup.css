@@ -33,7 +33,7 @@
 		}
 
 		.googlesitekit-setup__step {
-			border-bottom: 1px solid --theme(--color-border-light);
+			border-bottom: 1px solid --theme(--color-utility-divider);
 			margin-bottom: --theme(--spacing-grid-gap-phone);
 			padding-bottom: --theme(--spacing-grid-gap-phone);
 
@@ -69,11 +69,11 @@
 		}
 
 		.googlesitekit-setup__footer {
-			border-top: 1px solid --theme(--color-border-light);
+			border-top: 1px solid --theme(--color-utility-divider);
 		}
 
 		.googlesitekit-setup__splash {
-			border-bottom: 1px solid --theme(--color-border-light);
+			border-bottom: 1px solid --theme(--color-utility-divider);
 			padding-left: 10px;
 			padding-right: 10px;
 		}
@@ -85,7 +85,7 @@
 			padding: 0 8px;
 
 			p {
-				color: --theme(--color-surfaces-on-background-variant);
+				color: --theme(--color-surfaces-on-surface-variant);
 				margin: 0;
 			}
 
@@ -113,11 +113,11 @@
 	}
 
 	.googlesitekit-setup__wrapper {
-		background-color: --theme(--color-base);
+		background-color: --theme(--color-surfaces-surface);
 		border-radius: --theme(--radius-lg);
 
 		.googlesitekit-setup__intro-title {
-			color: --theme(--color-primary);
+			color: --theme(--color-surfaces-on-surface);
 			margin: 0 0 17px;
 		}
 	}
@@ -164,7 +164,7 @@
 		display: flex;
 
 		svg {
-			color: --theme(--color-warning);
+			color: --theme(--color-utility-warning);
 			width: 34px;
 		}
 
@@ -212,7 +212,7 @@
 		}
 
 		label {
-			color: --theme(--color-setup-analytics-notice-text);
+			color: --theme(--color-surfaces-on-surface);
 			font-size: --theme(--text-body-lg);
 			letter-spacing: --theme(--tracking-m);
 			line-height: --theme(--leading-body-lg);

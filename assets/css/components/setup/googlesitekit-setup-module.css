@@ -172,7 +172,7 @@
 		}
 
 		.googlesitekit-setup-module__list-wrapper {
-			background: --theme(--color-background-subtle);
+			background: --theme(--color-surfaces-surface-1);
 			border-radius: --theme(--radius-lg);
 			margin: --theme(--spacing-grid-gap-phone) 0 0 0;
 			padding: --theme(--spacing-grid-gap-phone);

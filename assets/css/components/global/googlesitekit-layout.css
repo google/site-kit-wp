@@ -17,10 +17,10 @@
  */
 
 .googlesitekit-layout {
-	background: --theme(--color-base);
+	background: --theme(--color-surfaces-surface);
 
 	.googlesitekit-layout__header {
-		border-bottom: 1px solid --theme(--color-border-light);
+		border-bottom: 1px solid --theme(--color-utility-divider);
 		font-size: --theme(--text-body-lg);
 		letter-spacing: --theme(--tracking-m);
 	}
@@ -33,7 +33,7 @@
 	}
 
 	.googlesitekit-layout__footer {
-		border-top: 1px solid --theme(--color-border-light);
+		border-top: 1px solid --theme(--color-utility-divider);
 		font-size: --theme(--text-body-sm);
 		letter-spacing: --theme(--tracking-xs);
 	}

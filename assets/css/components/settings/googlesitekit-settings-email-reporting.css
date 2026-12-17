@@ -30,7 +30,7 @@
 				line-height: 25px;
 				padding-right: 35px;
 				.googlesitekit-settings-email-reporting__label-description {
-					color: --theme(--color-surfaces-on-background-variant);
+					color: --theme(--color-surfaces-on-surface-variant);
 					text-wrap: wrap;
 				}
 			}

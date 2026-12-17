@@ -43,7 +43,7 @@
 			background-color: --theme(--color-red-r-10);
 
 			.googlesitekit-banner__cta:not(:disabled) {
-				background-color: --theme(--color-red-r-500);
+				background-color: --theme(--color-utility-error);
 			}
 		}
 

@@ -25,6 +25,7 @@
  */
 
 #wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-cta-link {
+	color: --theme(--color-link);
 	align-items: center;
 	cursor: pointer;
 	display: inline-flex;
@@ -76,7 +77,7 @@
 }
 
 #wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-cta-link--danger.googlesitekit-cta-link {
-	color: --theme(--color-error);
+	color: --theme(--color-utility-error);
 }
 
 #wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-cta-link--small.googlesitekit-cta-link {
@@ -89,24 +90,25 @@
 }
 
 #wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-cta-link--inverse.googlesitekit-cta-link {
-	color: --theme(--color-content-on-primary);
+	color: inherit;
+	text-decoration: underline;
 }
 
 #wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-cta-link--inverse.googlesitekit-cta-link:hover {
-	color: --theme(--color-content-on-primary);
+	color: inherit;
 }
 
 #wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-cta-link--disabled.googlesitekit-cta-link {
-	color: --theme(--color-disabled);
+	color: --theme(--color-interactive-on-disable-container);
 	cursor: default;
 }
 
 #wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-cta-link--danger.googlesitekit-cta-link:hover {
-	color: --theme(--color-error);
+	color: --theme(--color-utility-error);
 }
 
 #wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-cta-link--disabled.googlesitekit-cta-link:hover {
-	color: --theme(--color-disabled);
+	color: --theme(--color-interactive-on-disable-container);
 	text-decoration: none;
 }
 
@@ -115,7 +117,7 @@
 }
 
 #wpadminbar .googlesitekit-plugin .googlesitekit-adminbar button.googlesitekit-cta-link {
-	color: --theme(--color-content-primary);
+	color: --theme(--color-link);
 }
 
 #wpadminbar .googlesitekit-plugin .googlesitekit-adminbar button.googlesitekit-cta-link svg {
@@ -123,7 +125,7 @@
 }
 
 #wpadminbar .googlesitekit-plugin .googlesitekit-adminbar button.googlesitekit-cta-link:hover {
-	color: --theme(--color-content-primary-hover);
+	color: --theme(--color-link);
 }
 
 #wpadminbar .googlesitekit-plugin .googlesitekit-adminbar button.googlesitekit-cta-link:hover svg {

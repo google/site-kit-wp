@@ -30,7 +30,7 @@
 		}
 
 		.googlesitekit-info-tooltip {
-			color: --theme(--color-neutral-n-500);
+			color: --theme(--color-surfaces-on-surface-variant);
 			height: 16px;
 		}
 
@@ -45,7 +45,7 @@
 		 * medium weight would otherwise win over the regular weight set here.
 		 */
 		.googlesitekit-km-widget-tile__title.googlesitekit-typography {
-			color: --theme(--color-surfaces-on-background-variant);
+			color: --theme(--color-surfaces-on-surface-variant);
 			flex: 1;
 			font-weight: --theme(--font-weight-normal);
 			line-height: 16px;
@@ -207,7 +207,7 @@
 		height: 100%;
 
 		.googlesitekit-cta--error {
-			background: --theme(--color-white);
+			background: --theme(--color-surfaces-surface);
 			border: 2px solid --theme(--color-utility-on-error-container);
 			padding: 14px;
 
@@ -222,12 +222,12 @@
 				flex-basis: 50%;
 
 				svg {
-					color: --theme(--color-neutral-n-500);
+					color: --theme(--color-surfaces-on-surface-variant);
 				}
 			}
 
 			.googlesitekit-cta__header_text {
-				color: --theme(--color-surfaces-on-background-variant);
+				color: --theme(--color-surfaces-on-surface-variant);
 
 				/* Override the Typography styles to match the CTA tile style. */
 				font-weight: --theme(--font-weight-normal);
@@ -236,7 +236,7 @@
 			}
 
 			.googlesitekit-cta__title {
-				color: --theme(--color-surfaces-on-background);
+				color: --theme(--color-surfaces-on-surface);
 				font-family: --theme(--font-primary);
 				font-size: 18px;
 				font-weight: --theme(--font-weight-normal);
@@ -254,7 +254,7 @@
 				}
 
 				.googlesitekit-error-retry-text {
-					color: --theme(--color-surfaces-on-background);
+					color: --theme(--color-surfaces-on-surface);
 					flex: 1;
 					margin: 0;
 					margin-right: 14px;

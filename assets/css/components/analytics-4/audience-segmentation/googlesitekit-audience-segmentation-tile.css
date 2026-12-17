@@ -32,7 +32,7 @@
 			width: 100%;
 
 			.googlesitekit-info-tooltip {
-				color: --theme(--color-neutral-n-500);
+				color: --theme(--color-surfaces-on-surface-variant);
 			}
 
 			.googlesitekit-audience-segmentation-tile__header-title {
@@ -69,7 +69,7 @@
 
 			.googlesitekit-audience-segmentation-tile-metric__icon {
 				align-items: center;
-				color: --theme(--color-neutral-n-500);
+				color: --theme(--color-surfaces-on-surface-variant);
 				display: flex;
 				margin-right: 4px;
 				min-width: 36px;

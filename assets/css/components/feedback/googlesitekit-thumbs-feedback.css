@@ -79,7 +79,12 @@
 		&:focus {
 			background-color: transparent;
 			color: --theme(--color-white);
-			outline: 1px dotted --theme(--color-interactive-inverse-focus);
+			outline: none;
+		}
+
+		&:focus-visible {
+			outline: --theme(--focus-ring-width) solid --theme(--color-interactive-inverse-focus);
+			outline-offset: --theme(--focus-ring-offset);
 		}
 
 		&::before,

@@ -20,7 +20,7 @@
 
 	@apply sk:inner-padding;
 
-	background-color: --theme(--color-base);
+	background-color: --theme(--color-surfaces-surface);
 	margin: 5px 20px 5px 0;
 }
 

@@ -57,7 +57,7 @@
 		.mdc-text-field--outlined {
 
 			.mdc-floating-label {
-				color: --theme(--color-surfaces-on-background-variant);
+				color: --theme(--color-surfaces-on-surface-variant);
 			}
 		}
 	}

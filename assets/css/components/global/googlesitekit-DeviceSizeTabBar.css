@@ -39,7 +39,7 @@
 			}
 
 			svg {
-				color: --theme(--color-device-icon-gray);
+				color: --theme(--color-surfaces-on-surface-variant);
 			}
 
 			&.mdc-tab--active {

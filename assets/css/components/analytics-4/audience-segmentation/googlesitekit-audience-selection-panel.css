@@ -163,7 +163,7 @@
 
 		.googlesitekit-audience-selection-panel__audience-creation-notice-audience-details {
 			h3 {
-				color: --theme(--color-surfaces-on-background);
+				color: --theme(--color-surfaces-on-surface);
 				font-family: --theme(--font-primary);
 				font-size: --theme(--text-label-md);
 				font-weight: --theme(--font-weight-medium);

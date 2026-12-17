@@ -164,7 +164,7 @@
 }
 
 .googlesitekit-banner--setup-cta {
-	border-radius: --theme(--radius-xl);
+	border-radius: --theme(--radius-lg);
 }
 
 .googlesitekit-banner__progress-bar {

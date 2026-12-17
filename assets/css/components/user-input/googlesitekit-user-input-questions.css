@@ -20,7 +20,7 @@
 	/* Also styles the preview (was @extend in googlesitekit-user-input-preview). */
 	.googlesitekit-user-input__question,
 	.googlesitekit-user-input__preview {
-		background-color: --theme(--color-white);
+		background-color: --theme(--color-surfaces-surface);
 		border-radius: 0 0 --theme(--radius-xl) --theme(--radius-xl);
 	}
 

@@ -87,7 +87,7 @@
 		}
 
 		.googlesitekit-traffic-overview__total-visitors-comparison {
-			color: --theme(--color-surfaces-on-background-variant);
+			color: --theme(--color-surfaces-on-surface-variant);
 			margin: 0;
 		}
 
@@ -336,7 +336,7 @@
 		}
 
 		.googlesitekit-traffic-overview__total-visits-comparison {
-			color: --theme(--color-surfaces-on-background-variant);
+			color: --theme(--color-surfaces-on-surface-variant);
 			margin: 0;
 		}
 
@@ -448,7 +448,7 @@
 
 		.googlesitekit-traffic-overview__post-tooltip-heading.googlesitekit-typography,
 		.googlesitekit-traffic-overview__post-tooltip-more.googlesitekit-typography {
-			color: --theme(--color-surfaces-on-background);
+			color: --theme(--color-surfaces-on-surface);
 			margin: 0;
 		}
 
@@ -475,7 +475,7 @@
 		}
 
 		.googlesitekit-traffic-overview__post-tooltip-date.googlesitekit-typography {
-			color: --theme(--color-surfaces-on-background-variant);
+			color: --theme(--color-surfaces-on-surface-variant);
 			white-space: nowrap;
 		}
 
@@ -494,7 +494,7 @@
 		}
 
 		span.googlesitekit-traffic-overview__post-tooltip-title {
-			color: --theme(--color-surfaces-on-background);
+			color: --theme(--color-surfaces-on-surface);
 		}
 
 		.googlesitekit-traffic-overview__post-tooltip-caret {
@@ -558,7 +558,7 @@
 		}
 
 		.googlesitekit-traffic-overview__chart-legend-item .googlesitekit-info-tooltip {
-			color: --theme(--color-surfaces-on-background-variant);
+			color: --theme(--color-surfaces-on-surface-variant);
 			display: inline-flex;
 		}
 
@@ -621,7 +621,7 @@
 			 * centers the 16px icon on the title's 20px line.
 			 */
 			.googlesitekit-info-tooltip {
-				color: --theme(--color-surfaces-on-background-variant);
+				color: --theme(--color-surfaces-on-surface-variant);
 				display: inline-flex;
 				height: 16px;
 				margin-inline: 6px -22px;
@@ -944,7 +944,7 @@
 		}
 
 		.googlesitekit-traffic-overview__breakdown-column-gathering-data {
-			color: --theme(--color-surfaces-on-background-variant);
+			color: --theme(--color-surfaces-on-surface-variant);
 			margin: 0;
 		}
 
@@ -1012,7 +1012,7 @@
 		 */
 		.googlesitekit-traffic-overview__insight-notice-content {
 			background-color: --theme(--color-blue-b-50);
-			border-radius: --theme(--radius-xs);
+			border-radius: --theme(--radius-sm);
 			color: --theme(--color-blue-b-700);
 			display: flex;
 			flex-direction: column;
@@ -1148,7 +1148,7 @@
 
 		.googlesitekit-traffic-overview__insight-notice-content {
 			background-color: --theme(--color-blue-b-50);
-			border-radius: --theme(--radius-xs);
+			border-radius: --theme(--radius-sm);
 			color: --theme(--color-blue-b-700);
 			display: flex;
 			flex-direction: column;
@@ -1474,7 +1474,7 @@
 			 * Without this height, the icon's line box would be taller.
 			 */
 			.googlesitekit-info-tooltip {
-				color: --theme(--color-surfaces-on-background-variant);
+				color: --theme(--color-surfaces-on-surface-variant);
 				height: 16px;
 			}
 		}

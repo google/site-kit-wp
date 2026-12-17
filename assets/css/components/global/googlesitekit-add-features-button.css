@@ -31,7 +31,7 @@
 		align-items: center;
 		background: linear-gradient(180deg, --theme(--color-white) 10.94%, --theme(--color-site-kit-sk-50) 120.31%);
 		border: 1px solid --theme(--color-site-kit-sk-100);
-		border-radius: 30px;
+		border-radius: --theme(--radius-full);
 		box-sizing: border-box;
 		color: --theme(--color-content-on-primary-container);
 		display: flex;

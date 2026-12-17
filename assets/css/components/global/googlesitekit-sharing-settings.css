@@ -93,7 +93,7 @@
 		}
 
 		&:not(:disabled) {
-			background-color: --theme(--color-white);
+			background-color: --theme(--color-surfaces-surface);
 			color: --theme(--color-content-primary);
 		}
 
@@ -139,7 +139,7 @@
 	}
 
 	.googlesitekit-user-role-select__current-roles {
-		color: --theme(--color-cape-cod);
+		color: --theme(--color-surfaces-on-surface);
 		display: block;
 		font-size: --theme(--text-title-sm);
 		line-height: --theme(--leading-title-sm);
@@ -211,7 +211,7 @@
 	}
 
 	.googlesitekit-dashboard-sharing-settings__module {
-		border-bottom: 1px solid --theme(--color-mercury);
+		border-bottom: 1px solid --theme(--color-utility-divider);
 		padding: 16px 0;
 
 		&:last-child {

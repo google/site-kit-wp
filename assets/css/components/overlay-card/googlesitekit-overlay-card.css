@@ -17,7 +17,7 @@
  */
 
 .googlesitekit-overlay-card {
-	background-color: --theme(--color-white);
+	background-color: --theme(--color-surfaces-surface);
 	border-radius: --theme(--radius-lg);
 	display: flex;
 	flex-direction: column;
@@ -25,7 +25,7 @@
 
 	@variant tablet {
 		bottom: calc(--theme(--spacing-grid-gap-desktop) * 1.5);
-		box-shadow: 0 8px --theme(--spacing-grid-gap-desktop) 0 rgba(0, 0, 0, 0.25);
+		box-shadow: --theme(--shadow-elevation-3);
 		inset-inline-end: calc(--theme(--spacing-grid-gap-desktop) * 1.5);
 		margin: 0;
 		max-width: 348px;

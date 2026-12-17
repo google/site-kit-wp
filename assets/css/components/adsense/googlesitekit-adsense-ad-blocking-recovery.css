@@ -26,7 +26,7 @@
 	}
 
 	.googlesitekit-ad-blocking-recovery__footer {
-		border-top: 1px solid --theme(--color-mercury);
+		border-top: 1px solid --theme(--color-utility-divider);
 		display: flex;
 		flex-direction: column;
 		justify-content: space-between;
@@ -52,7 +52,7 @@
 	}
 
 	.googlesitekit-ad-blocking-recovery__footer-cancel button {
-		color: --theme(--color-surfaces-on-background-variant);
+		color: --theme(--color-surfaces-on-surface-variant);
 	}
 
 	.googlesitekit-settings-module__ad-blocking-recovery-toggles {

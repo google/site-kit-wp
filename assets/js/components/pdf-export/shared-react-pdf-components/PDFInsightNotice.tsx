@@ -35,7 +35,7 @@ const styles = createPDFStyles( {
 	box: {
 		alignItems: 'center',
 		backgroundColor: PDF_COLORS.BLUE_B_50,
-		borderRadius: 4,
+		borderRadius: 8,
 		flexDirection: 'row',
 		// Figma draws the box 72 high for a message of one or two lines, and a
 		// longer message makes the box taller instead of overflowing it.

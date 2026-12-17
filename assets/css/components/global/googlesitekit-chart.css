@@ -27,7 +27,7 @@
 	}
 
 	.googlesitekit-chart__date-marker-line {
-		border-left: 1px dashed --theme(--color-woodsmoke);
+		border-left: 1px dashed --theme(--color-surfaces-on-surface);
 		height: 100%;
 		left: 0;
 

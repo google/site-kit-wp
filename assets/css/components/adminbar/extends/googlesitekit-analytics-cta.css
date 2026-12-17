@@ -153,7 +153,7 @@
 
 #wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--primary::before,
 #wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--primary::after {
-	background-color: --theme(--color-base);
+	background-color: --theme(--color-surfaces-surface);
 }
 
 @supports not (-ms-ime-align: auto) {
@@ -224,7 +224,7 @@
 
 #wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta--error.googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--primary::before,
 #wpadminbar .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-activate-analytics-cta--error.googlesitekit-activate-analytics-cta .googlesitekit-activate-analytics-cta__actions .googlesitekit-activate-analytics-cta__button--primary::after {
-	background-color: --theme(--color-base);
+	background-color: --theme(--color-surfaces-surface);
 }
 
 @supports not (-ms-ime-align: auto) {

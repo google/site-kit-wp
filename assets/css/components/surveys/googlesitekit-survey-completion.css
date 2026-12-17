@@ -21,7 +21,7 @@
 	.googlesitekit-survey__completion {
 
 		.googlesitekit-survey__body {
-			color: --theme(--color-scarpa-flow);
+			color: --theme(--color-surfaces-on-surface-variant);
 			font-family: --theme(--font-primary);
 			font-size: --theme(--text-body-sm);
 			font-weight: --theme(--font-weight-normal);

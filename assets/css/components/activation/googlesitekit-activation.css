@@ -40,7 +40,7 @@
 		padding-left: 0;
 
 		.googlesitekit-activation__auto-updates-label {
-			color: --theme(--color-surfaces-on-background-variant);
+			color: --theme(--color-surfaces-on-surface-variant);
 			font-size: --theme(--text-body-sm);
 		}
 

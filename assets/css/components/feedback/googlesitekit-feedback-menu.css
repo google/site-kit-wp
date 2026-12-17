@@ -135,7 +135,7 @@
 	}
 
 	.googlesitekit-feedback-menu__notice {
-		color: --theme(--color-surfaces-on-background-variant);
+		color: --theme(--color-surfaces-on-surface-variant);
 		margin-block: 0 12px;
 
 		/*

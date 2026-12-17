@@ -39,8 +39,17 @@
 	/* Spacing: `sk:p-4` is 16px. Pixel based, like the rest of Site Kit's CSS. */
 	--spacing: 4px;
 
-	/* Elevation. */
-	--shadow-elevation-3: 0 1.25px 5px 0 rgba(0, 0, 0, 0.19), 0 0.33px 1.5px 0 rgba(0, 0, 0, 0.039);
+	/* Focus indicator (Material Design 3): a 3px ring, 2px outside the element. */
+	--focus-ring-width: 3px;
+	--focus-ring-offset: 2px;
+
+	/*
+	 * Elevation: Material Design 3 levels (level 0 is no shadow).
+	 * Level 2: menus and popovers. Level 3: dialogs and floating cards.
+	 */
+	--shadow-elevation-1: 0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
+	--shadow-elevation-2: 0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
+	--shadow-elevation-3: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 4px 8px 3px rgba(0, 0, 0, 0.15);
 
 	/*
 	 * Breakpoints (min-width). Each is a variant, for example `sk:tablet:flex`
@@ -514,7 +523,7 @@
 
 	/* Badge */
 	--color-badge-background: --theme(--color-alabaster);
-	--color-badge-text: --theme(--color-cape-cod);
+	--color-badge-text: --theme(--color-surfaces-on-surface);
 	--color-splash-analytics-recommended-badge-bg: --theme(--color-site-kit-sk-10);
 
 	/* Entity Search */

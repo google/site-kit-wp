@@ -37,7 +37,7 @@
 		}
 
 		label {
-			color: --theme(--color-surfaces-on-background);
+			color: --theme(--color-surfaces-on-surface);
 			font-size: --theme(--text-body-md);
 			letter-spacing: --theme(--tracking-s);
 			line-height: --theme(--leading-body-md);
@@ -45,7 +45,7 @@
 	}
 
 	.googlesitekit-user-input__select-option:not(:last-child) {
-		border-bottom: 1px solid --theme(--color-mercury);
+		border-bottom: 1px solid --theme(--color-utility-divider);
 	}
 
 	.googlesitekit-user-input__text-options {
@@ -148,7 +148,7 @@
 			}
 
 			&.googlesitekit-cta-link {
-				color: --theme(--color-surfaces-on-background-variant);
+				color: --theme(--color-surfaces-on-surface-variant);
 			}
 
 			/* "Complete setup" becomes "Complete" on mobile screens. */

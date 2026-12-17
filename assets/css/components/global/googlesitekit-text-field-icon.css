@@ -33,10 +33,10 @@
 	}
 
 	.googlesitekit-text-field-icon--warning {
-		background-color: --theme(--color-warning);
+		background-color: --theme(--color-utility-warning);
 	}
 
 	.googlesitekit-text-field-icon--error {
-		background-color: --theme(--color-error);
+		background-color: --theme(--color-utility-error);
 	}
 }

@@ -19,7 +19,7 @@
 .googlesitekit-plugin {
 
 	.googlesitekit-subheader {
-		background-color: --theme(--color-base);
+		background-color: --theme(--color-surfaces-surface);
 		position: relative;
 		z-index: 11;
 
@@ -31,7 +31,7 @@
 	.googlesitekit-header {
 
 		@apply sk:inner-padding;
-		background-color: --theme(--color-base);
+		background-color: --theme(--color-surfaces-surface);
 		left: 0;
 		position: sticky;
 		right: 0;
@@ -85,7 +85,7 @@
 			transition: background-color --theme(--duration-default) ease-in-out, color --theme(--duration-default) ease-in-out;
 
 			&:hover {
-				background-color: --theme(--color-background-brand);
+				background-color: --theme(--color-content-primary);
 				color: --theme(--color-base);
 				text-decoration: none;
 			}
@@ -179,7 +179,7 @@
 
 				&:hover {
 					background-color: unset;
-					color: --theme(--color-neutral-n-900);
+					color: --theme(--color-surfaces-on-surface);
 
 					&::before {
 						background-color: --theme(--color-interactive-tertiary-hover);
@@ -213,7 +213,7 @@
 			.mdc-button--dropdown {
 				&:hover {
 					background-color: unset;
-					color: --theme(--color-neutral-n-900);
+					color: --theme(--color-surfaces-on-surface);
 
 					&::before {
 						background-color: --theme(--color-interactive-tertiary-hover);
@@ -268,7 +268,7 @@
 	 */
 
 	.googlesitekit-date-range-picker__panel {
-		background-color: --theme(--color-base);
+		background-color: --theme(--color-surfaces-surface);
 		border-radius: --theme(--radius-lg);
 
 		box-shadow: --theme(--shadow-elevation-3);

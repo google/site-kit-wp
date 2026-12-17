@@ -19,7 +19,7 @@
 .googlesitekit-plugin {
 
 	.googlesitekit-settings-connect-module {
-		border: 1px solid --theme(--color-border-light);
+		border: 1px solid --theme(--color-utility-divider);
 		border-radius: --theme(--radius-sm);
 		height: 100%;
 		padding: --theme(--spacing-grid-gap-phone);

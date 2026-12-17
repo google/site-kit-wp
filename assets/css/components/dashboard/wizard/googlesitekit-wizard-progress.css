@@ -1,10 +1,10 @@
 .googlesitekit-wizard-progress {
 
 	@apply sk:inner-padding;
-	background-color: --theme(--color-base);
+	background-color: --theme(--color-surfaces-surface);
 
 	@variant tablet {
-		border-bottom: 1px solid --theme(--color-border-light);
+		border-bottom: 1px solid --theme(--color-utility-divider);
 	}
 
 	.googlesitekit-wizard-progress__subtitle {

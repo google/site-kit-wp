@@ -18,7 +18,7 @@
 
 .googlesitekit-pointer-cta--dismiss {
 	align-items: center;
-	background-color: --theme(--color-white);
+	background-color: --theme(--color-surfaces-surface);
 	border: none;
 	border-radius: --theme(--radius-circle);
 	display: flex;

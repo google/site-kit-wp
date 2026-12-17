@@ -89,7 +89,6 @@
 	}
 
 	.mdc-button {
-		border-radius: --theme(--radius-full);
 		margin: 0 auto;
 		min-height: 32px;
 		padding: 6px --theme(--spacing-grid-gap-phone);
@@ -367,7 +366,7 @@
 		background-color: --theme(--color-surfaces-surface);
 
 		.googlesitekit-notice__icon {
-			color: --theme(--color-surfaces-on-background-variant);
+			color: --theme(--color-surfaces-on-surface-variant);
 		}
 	}
 

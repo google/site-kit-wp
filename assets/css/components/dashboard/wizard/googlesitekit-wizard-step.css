@@ -1,7 +1,7 @@
 .googlesitekit-wizard-step {
 
 	@apply sk:inner-padding;
-	background-color: --theme(--color-base);
+	background-color: --theme(--color-surfaces-surface);
 	overflow: hidden;
 	padding-bottom: --theme(--spacing-grid-gap-phone);
 	padding-top: --theme(--spacing-grid-gap-phone);

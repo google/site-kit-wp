@@ -48,7 +48,7 @@
 
 	.googlesitekit-user-menu {
 		background-color: --theme(--color-surfaces-background);
-		border-radius: --theme(--radius-xl);
+		border-radius: --theme(--radius-lg);
 		max-width: 335px;
 		width: calc(100vw - 32px);
 
@@ -104,7 +104,7 @@
 	.googlesitekit-user-menu__details {
 		align-items: center;
 		background-color: --theme(--color-surfaces-surface);
-		border-radius: --theme(--radius-xl);
+		border-radius: --theme(--radius-sm);
 		column-gap: 14px;
 		display: flex;
 		padding: 16px;

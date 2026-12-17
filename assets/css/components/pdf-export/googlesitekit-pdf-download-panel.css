@@ -17,7 +17,7 @@
  */
 
 .googlesitekit-plugin .googlesitekit-pdf-download-panel {
-	color: --theme(--color-surfaces-on-background-variant);
+	color: --theme(--color-surfaces-on-surface-variant);
 }
 
 .googlesitekit-plugin .googlesitekit-pdf-download-panel .googlesitekit-selection-panel-header {

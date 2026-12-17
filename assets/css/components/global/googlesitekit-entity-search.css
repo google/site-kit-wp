@@ -19,7 +19,7 @@
 .googlesitekit-plugin {
 
 	.googlesitekit-entity-search {
-		background-color: --theme(--color-white);
+		background-color: --theme(--color-surfaces-surface);
 		position: relative;
 
 		.googlesitekit-entity-search__actions {
@@ -34,7 +34,7 @@
 			}
 
 			svg {
-				color: --theme(--color-device-icon-gray);
+				color: --theme(--color-surfaces-on-surface-variant);
 			}
 		}
 
@@ -78,12 +78,12 @@
 			padding: 0 32px 0 0;
 
 			@variant wp-admin-bar-tablet {
-				border: 1px solid --theme(--color-entity-search-input-border);
+				border: 1px solid --theme(--color-utility-outline);
 				padding: 0 32px 0 16px;
 			}
 
 			&:hover {
-				border-color: --theme(--color-surfaces-on-background);
+				border-color: --theme(--color-surfaces-on-surface);
 			}
 
 			&:focus {
@@ -96,7 +96,7 @@
 			background-color: --theme(--color-surfaces-surface);
 			border-radius: --theme(--radius-lg);
 
-			box-shadow: --theme(--shadow-elevation-3);
+			box-shadow: --theme(--shadow-elevation-2);
 			margin-left: -12px;
 			overflow: hidden;
 			padding: 0;
@@ -111,7 +111,7 @@
 		}
 
 		.autocomplete__option {
-			color: --theme(--color-entity-search-autocomplete-options);
+			color: --theme(--color-surfaces-on-surface);
 			font-size: --theme(--text-body-md);
 			letter-spacing: --theme(--tracking-s);
 			line-height: 1;
@@ -164,7 +164,7 @@
 		}
 
 		.mdc-button {
-			color: --theme(--color-entity-search-button);
+			color: --theme(--color-surfaces-on-surface-variant);
 			letter-spacing: 0.3px;
 			min-width: auto;
 			outline: none;

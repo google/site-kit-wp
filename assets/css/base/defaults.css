@@ -25,7 +25,22 @@
  */
 
 .googlesitekit-plugin {
-	color: --theme(--color-primary);
+	/*
+	 * Material Design Components read their colors from these properties;
+	 * without them, the compiled MDC CSS falls back to its own defaults
+	 * (a legacy blue, Material 2's red).
+	 */
+	--mdc-theme-primary: --theme(--color-content-primary);
+	--mdc-theme-secondary: --theme(--color-content-primary);
+	--mdc-theme-error: --theme(--color-utility-error);
+	--mdc-theme-on-primary: --theme(--color-content-on-primary);
+	--mdc-theme-surface: --theme(--color-surfaces-surface);
+	--mdc-theme-on-surface: --theme(--color-surfaces-on-surface);
+	--mdc-theme-text-primary-on-background: --theme(--color-surfaces-on-surface);
+	--mdc-theme-text-secondary-on-background: --theme(--color-surfaces-on-surface-variant);
+	--mdc-theme-text-disabled-on-background: --theme(--color-interactive-on-disable-container);
+
+	color: --theme(--color-surfaces-on-surface);
 	font-family: --theme(--font-primary);
 	font-size: --theme(--text-body-md);
 	line-height: --theme(--leading-body-md);
@@ -50,7 +65,7 @@
 	h4,
 	h5,
 	h6 {
-		color: --theme(--color-primary);
+		color: --theme(--color-surfaces-on-surface);
 	}
 
 	.googlesitekit-subheading-1 {
@@ -89,8 +104,12 @@
 
 		&:focus {
 			box-shadow: none;
-			outline: 1px dotted --theme(--color-interactive-focus);
-			outline-offset: 3px;
+			outline: none;
+		}
+
+		&:focus-visible {
+			outline: --theme(--focus-ring-width) solid --theme(--color-interactive-focus);
+			outline-offset: --theme(--focus-ring-offset);
 		}
 	}
 
@@ -106,8 +125,12 @@
 		}
 
 		&:focus {
-			outline: 1px dotted --theme(--color-interactive-focus);
-			outline-offset: 6px;
+			outline: none;
+		}
+
+		&:focus-visible {
+			outline: --theme(--focus-ring-width) solid --theme(--color-interactive-focus);
+			outline-offset: --theme(--focus-ring-offset);
 		}
 	}
 

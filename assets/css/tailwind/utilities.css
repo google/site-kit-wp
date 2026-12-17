@@ -45,6 +45,21 @@
 	}
 }
 
+/*
+ * The focus indicator (Material Design 3): use on `:focus-visible`, for
+ * example `sk:focus-visible:focus-ring`. `focus-ring-inverse` is for dark
+ * surfaces.
+ */
+@utility focus-ring {
+	outline: --theme(--focus-ring-width) solid --theme(--color-interactive-focus);
+	outline-offset: --theme(--focus-ring-offset);
+}
+
+@utility focus-ring-inverse {
+	outline: --theme(--focus-ring-width) solid --theme(--color-interactive-inverse-focus);
+	outline-offset: --theme(--focus-ring-offset);
+}
+
 /* Centers an absolutely positioned element vertically. */
 @utility vertical-align {
 	position: absolute;

@@ -16,13 +16,13 @@
 		}
 
 		& > label {
-			color: --theme(--color-user-input-note);
+			color: --theme(--color-surfaces-on-surface-variant);
 			font-size: 0.75rem;
 			margin-top: 0.625rem;
 			padding: 0;
 
 			span {
-				color: --theme(--color-surfaces-on-background);
+				color: --theme(--color-surfaces-on-surface);
 				display: block;
 				font-size: 0.875rem;
 				margin-bottom: 0.125rem;
@@ -47,8 +47,8 @@
 					align-items: center;
 					background-color: --theme(--color-surfaces-surface);
 					border: 0.375rem solid --theme(--color-surfaces-surface);
-					border-radius: 0.5625rem;
-					color: --theme(--color-surfaces-on-background);
+					border-radius: --theme(--radius-sm);
+					color: --theme(--color-surfaces-on-surface);
 					display: flex;
 					justify-content: center;
 					min-height: 12.1875rem;
@@ -61,7 +61,7 @@
 
 				&::after {
 					border: 0.0625rem solid --theme(--color-jumbo);
-					border-radius: 0.5625rem;
+					border-radius: --theme(--radius-sm);
 					content: "";
 					height: 100%;
 					left: 0;
@@ -86,7 +86,7 @@
 
 				&::after {
 					background-color: --theme(--color-surfaces-surface-2);
-					border-radius: 0.5625rem;
+					border-radius: --theme(--radius-sm);
 					content: "";
 					height: calc(100% + 0.75rem);
 					left: 50%;
@@ -112,7 +112,7 @@
 
 				&::after {
 					background-color: --theme(--color-interactive-primary-press);
-					border-radius: 0.5625rem;
+					border-radius: --theme(--radius-sm);
 					content: "";
 					height: 100%;
 					opacity: 1;

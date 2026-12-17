@@ -73,8 +73,12 @@
 			width: 24px;
 
 			&:focus {
-				outline: 1px dotted --theme(--color-cornflower-blue);
-				outline-offset: 3px;
+				outline: none;
+			}
+
+			&:focus-visible {
+				outline: --theme(--focus-ring-width) solid --theme(--color-interactive-focus);
+				outline-offset: --theme(--focus-ring-offset);
 			}
 
 			.mdc-button__label {

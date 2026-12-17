@@ -25,7 +25,7 @@
 	.googlesitekit-wp-dashboard {
 
 		.googlesitekit-wp-dashboard__cta {
-			border-bottom: 1px solid --theme(--color-border-light);
+			border-bottom: 1px solid --theme(--color-utility-divider);
 			margin: 0 -12px;
 			padding: 0 12px 12px;
 		}

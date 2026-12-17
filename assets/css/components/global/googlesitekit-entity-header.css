@@ -81,7 +81,7 @@
 
 			&:hover {
 				background-color: --theme(--color-interactive-tertiary-hover);
-				color: --theme(--color-surfaces-on-background);
+				color: --theme(--color-surfaces-on-surface);
 				text-decoration: none;
 
 				&::before {

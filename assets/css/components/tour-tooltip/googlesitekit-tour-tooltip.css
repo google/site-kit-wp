@@ -76,8 +76,12 @@
 	top: 29px;
 
 	&:focus {
-		outline: 1px dotted --theme(--color-interactive-inverse-focus);
-		outline-offset: 6px;
+		outline: none;
+	}
+
+	&:focus-visible {
+		outline: --theme(--focus-ring-width) solid --theme(--color-interactive-inverse-focus);
+		outline-offset: --theme(--focus-ring-offset);
 	}
 
 	.mdc-button__label {
@@ -140,8 +144,12 @@
 
 			&:focus {
 				box-shadow: none;
-				outline: 1px dotted --theme(--color-interactive-inverse-focus);
-				outline-offset: 3px;
+				outline: none;
+			}
+
+			&:focus-visible {
+				outline: --theme(--focus-ring-width) solid --theme(--color-interactive-inverse-focus);
+				outline-offset: --theme(--focus-ring-offset);
 			}
 		}
 

@@ -22,7 +22,7 @@
 		.googlesitekit-chip-tab-group__chip-item,
 		.googlesitekit-chip-tab-group__tab-items .mdc-tab {
 			background-color: --theme(--color-neutral-n-50);
-			color: --theme(--color-neutral-n-900);
+			color: --theme(--color-surfaces-on-surface);
 			font-size: --theme(--text-label-sm);
 			font-weight: --theme(--font-weight-medium);
 			min-height: 28px;
@@ -137,7 +137,7 @@
 
 		.googlesitekit-chip-tab-group__chip-item-svg__suggested {
 			path {
-				fill: --theme(--color-neutral-n-900);
+				fill: --theme(--color-surfaces-on-surface);
 			}
 		}
 
@@ -184,7 +184,7 @@
 				svg {
 
 					path {
-						fill: --theme(--color-neutral-n-900);
+						fill: --theme(--color-surfaces-on-surface);
 					}
 				}
 			}

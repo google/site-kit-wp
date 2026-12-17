@@ -58,7 +58,7 @@
 	}
 
 	p.googlesitekit-audience-segmentation-tile-placeholder__description {
-		color: --theme(--color-surfaces-on-background-variant);
+		color: --theme(--color-surfaces-on-surface-variant);
 		margin: 0;
 
 		.googlesitekit-cta-link {

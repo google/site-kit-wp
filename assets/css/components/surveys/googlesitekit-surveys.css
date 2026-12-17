@@ -19,7 +19,7 @@
 .googlesitekit-plugin {
 
 	.googlesitekit-survey {
-		background-color: --theme(--color-white);
+		background-color: --theme(--color-surfaces-surface);
 		border-radius: --theme(--radius-sm);
 
 		/*
@@ -125,7 +125,7 @@
 			background-color: transparent;
 			border-radius: --theme(--radius-circle);
 			box-shadow: none;
-			color: --theme(--color-device-icon-gray);
+			color: --theme(--color-surfaces-on-surface-variant);
 			height: 50px;
 			min-width: 50px;
 			padding: 0;
@@ -134,7 +134,7 @@
 
 			&:hover,
 			&:focus {
-				background-color: --theme(--color-porcelain);
+				background-color: --theme(--color-utility-divider);
 			}
 		}
 	}

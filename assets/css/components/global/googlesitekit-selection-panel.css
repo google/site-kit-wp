@@ -138,7 +138,7 @@
 		}
 
 		.googlesitekit-selection-panel-item-error {
-			color: --theme(--color-red-600);
+			color: --theme(--color-utility-error);
 			padding-top: 10px;
 		}
 

@@ -22,7 +22,7 @@
 		--cta-analytics-gap: --theme(--spacing-grid-gap-phone);
 		--cta-analytics-gap-narrow: calc(var(--cta-analytics-gap) / 2);
 
-		background-color: --theme(--color-search-funnel-analytics-cta-bg);
+		background-color: --theme(--color-surfaces-surface-1);
 		display: flex;
 		flex-direction: column;
 		gap: var(--cta-analytics-gap);
@@ -58,7 +58,7 @@
 		}
 
 		.googlesitekit-analytics-cta__preview-graph {
-			background-color: --theme(--color-base);
+			background-color: --theme(--color-surfaces-surface);
 			border-radius: --theme(--radius-xs);
 			display: flex;
 			flex: 1;
@@ -68,7 +68,7 @@
 
 		#dashboard-widgets & h3.googlesitekit-analytics-cta__preview-graph--title,
 		.googlesitekit-analytics-cta__preview-graph--title {
-			color: --theme(--color-secondary);
+			color: --theme(--color-surfaces-on-surface);
 			font-size: --theme(--text-body-sm);
 			font-weight: --theme(--font-weight-medium);
 			letter-spacing: --theme(--tracking-xs);
@@ -161,7 +161,6 @@
 			}
 
 			.mdc-button {
-				border-radius: --theme(--radius-full);
 				margin: 0;
 				min-height: 32px;
 				padding: 6px --theme(--spacing-grid-gap-phone);

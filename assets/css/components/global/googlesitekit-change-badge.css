@@ -41,7 +41,7 @@
 
 		&.googlesitekit-change-badge--zero {
 			background-color: --theme(--color-surfaces-inverse-on-surface);
-			color: --theme(--color-neutral-n-700);
+			color: --theme(--color-surfaces-on-surface);
 		}
 	}
 }

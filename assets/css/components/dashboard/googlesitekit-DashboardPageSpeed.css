@@ -155,7 +155,7 @@
 		justify-content: space-between;
 
 		.googlesitekit-error-text p {
-			color: --theme(--color-error);
+			color: --theme(--color-utility-error);
 		}
 	}
 

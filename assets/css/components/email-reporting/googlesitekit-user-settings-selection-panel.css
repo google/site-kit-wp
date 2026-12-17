@@ -19,7 +19,7 @@
 .googlesitekit-plugin {
 
 	.googlesitekit-user-settings-selection-panel {
-		color: --theme(--color-surfaces-on-background-variant);
+		color: --theme(--color-surfaces-on-surface-variant);
 
 		.googlesitekit-user-settings-selection__panel-content {
 			display: flex;

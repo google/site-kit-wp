@@ -26,7 +26,7 @@
 
 	.googlesitekit-feature-service-identity__icon {
 		background: --theme(--color-neutral-n-10);
-		border-radius: 10px;
+		border-radius: --theme(--radius-sm);
 		display: block;
 		padding: 6px;
 	}

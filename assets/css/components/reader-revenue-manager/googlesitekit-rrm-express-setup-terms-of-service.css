@@ -19,7 +19,7 @@
 
 	.googlesitekit-rrm-express-setup-terms-of-service {
 		background: --theme(--color-surfaces-background);
-		border-radius: --theme(--radius-xs);
+		border-radius: --theme(--radius-sm);
 		display: grid;
 		gap: 1lh;
 		max-block-size: 338px;
