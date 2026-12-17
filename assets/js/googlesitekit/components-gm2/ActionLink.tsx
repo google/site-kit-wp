@@ -43,6 +43,7 @@ import {
 	SIZE_SMALL,
 	TYPE_LABEL,
 } from '@/js/components/Typography/constants';
+import CircularProgress from '@/js/googlesitekit/components-gm2/CircularProgress';
 
 export type ActionLinkVariant = 'destructive';
 
@@ -53,7 +54,9 @@ export type ActionLinkIconPosition = 'start' | 'end';
 interface ActionLinkOwnProps {
 	icon?: ReactNode;
 	iconPosition?: ActionLinkIconPosition;
+	isSaving?: boolean;
 	size?: ActionLinkSize;
+	spinnerPosition?: ActionLinkIconPosition;
 	variant?: ActionLinkVariant;
 }
 
@@ -67,6 +70,8 @@ export type ActionLinkProps = ActionLinkButtonProps | ActionLinkAnchorProps;
 
 type ActionLinkElement = HTMLButtonElement | HTMLAnchorElement;
 
+const spinner = <CircularProgress color="inherit" size="1em" />;
+
 const ActionLink: FC< ActionLinkProps & RefAttributes< ActionLinkElement > > =
 	forwardRef< ActionLinkElement, ActionLinkProps >(
 		(
@@ -75,7 +80,9 @@ const ActionLink: FC< ActionLinkProps & RefAttributes< ActionLinkElement > > =
 				className,
 				icon,
 				iconPosition = 'start',
+				isSaving = false,
 				size,
+				spinnerPosition = 'end',
 				variant,
 				...props
 			},
@@ -100,17 +107,17 @@ const ActionLink: FC< ActionLinkProps & RefAttributes< ActionLinkElement > > =
 					type={ isLink ? undefined : 'button' }
 					{ ...props }
 				>
-					{ iconPosition === 'start' && icon }
-					{ children && (
-						<Typography
-							className="mdc-button__label"
-							type={ TYPE_LABEL }
-							size={ size === 'small' ? SIZE_SMALL : SIZE_MEDIUM }
-						>
-							{ children }
-						</Typography>
-					) }
-					{ iconPosition === 'end' && icon }
+					<Typography
+						className="mdc-button__label"
+						type={ TYPE_LABEL }
+						size={ size === 'small' ? SIZE_SMALL : SIZE_MEDIUM }
+					>
+						{ isSaving && spinnerPosition === 'start' && spinner }
+						{ iconPosition === 'start' && icon }
+						{ children }
+						{ iconPosition === 'end' && icon }
+						{ isSaving && spinnerPosition === 'end' && spinner }
+					</Typography>
 				</Tag>
 			);
 		}

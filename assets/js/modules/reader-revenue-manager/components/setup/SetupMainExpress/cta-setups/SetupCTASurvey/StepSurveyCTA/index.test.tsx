@@ -664,6 +664,10 @@ describe( 'StepSurveyCTA', () => {
 				body: savedCTA,
 				status: 200,
 			} );
+			fetchMock.getOnce( publicationEndpoint, {
+				body: testPublication,
+				status: 200,
+			} );
 			fetchMock.getOnce( ctasEndpoint, {
 				body: [ savedCTA ],
 				status: 200,
@@ -703,6 +707,8 @@ describe( 'StepSurveyCTA', () => {
 					},
 				},
 			} );
+			expect( fetchMock ).toHaveFetched( publicationEndpoint );
+			expect( fetchMock ).toHaveFetched( ctasEndpoint );
 			expect( fetchMock ).not.toHaveFetched( settingsEndpoint );
 			expect(
 				registry

@@ -169,9 +169,14 @@ describe( 'ExpressSetupStepActions', () => {
 		expect(
 			getByRole( 'button', { name: 'Next' } ).contains( spinners[ 0 ] )
 		).toBe( true );
+		expect(
+			getByRole( 'button', { name: 'Save draft' } ).querySelector(
+				'[role="progressbar"]'
+			)
+		).not.toBeInTheDocument();
 	} );
 
-	it( 'disables every action, without a spinner, while saving a draft', () => {
+	it( 'disables every action, and shows the spinner on "Save draft" only, while saving a draft', () => {
 		const { container, getByRole } = render(
 			<ExpressSetupStepActions
 				label="Next"
@@ -188,6 +193,11 @@ describe( 'ExpressSetupStepActions', () => {
 		expect(
 			container.querySelector( spinnerSelector )
 		).not.toBeInTheDocument();
+		expect(
+			getByRole( 'button', { name: 'Save draft' } ).contains(
+				getByRole( 'progressbar' )
+			)
+		).toBe( true );
 	} );
 
 	describe( 'notice', () => {

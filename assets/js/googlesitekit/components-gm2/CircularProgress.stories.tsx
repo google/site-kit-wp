@@ -15,11 +15,16 @@
  */
 
 /**
+ * External dependencies
+ */
+import { ComponentProps } from 'react';
+
+/**
  * Internal dependencies
  */
 import CircularProgress from './CircularProgress';
 
-function Template( args ) {
+function Template( args: ComponentProps< typeof CircularProgress > ) {
 	return <CircularProgress { ...args } />;
 }
 

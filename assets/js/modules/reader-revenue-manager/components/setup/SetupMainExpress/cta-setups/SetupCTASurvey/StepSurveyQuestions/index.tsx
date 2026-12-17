@@ -91,8 +91,12 @@ const StepSurveyQuestions: FC< SetupStepProps > = ( {
 	const [ expandedID, setExpandedID ] = useState< string >();
 	const [ isSubmitting, setIsSubmitting ] = useState( false );
 
-	const { canSaveDraft, isSavingDraft, draftSavedNoticeProps, onSaveDraft } =
-		useSaveSurveyDraft( draftValues );
+	const {
+		draftSavedNoticeProps,
+		hasUnsavedChanges,
+		isSavingDraft,
+		onSaveDraft,
+	} = useSaveSurveyDraft( draftValues );
 
 	const saveSurveyQuestions = useSaveSurveyQuestions();
 
@@ -275,7 +279,7 @@ const StepSurveyQuestions: FC< SetupStepProps > = ( {
 
 				<ExpressSetupStepActions
 					canGoForward={ canGoForward }
-					canSaveDraft={ canSaveDraft }
+					canSaveDraft={ hasUnsavedChanges }
 					isGoingForward={ isSubmitting }
 					isSavingDraft={ isSavingDraft }
 					label={ __( 'Next', 'google-site-kit' ) }

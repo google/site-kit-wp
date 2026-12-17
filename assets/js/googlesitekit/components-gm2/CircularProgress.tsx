@@ -19,8 +19,6 @@
 /**
  * External dependencies
  */
-import { CircularProgress as MuiCircularProgress } from '@material-ui/core';
+import { CircularProgress } from '@material-ui/core';
 
-export default function CircularProgress( props ) {
-	return <MuiCircularProgress { ...props } />;
-}
+export default CircularProgress;

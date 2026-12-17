@@ -230,12 +230,15 @@
 		@include mdc-button-ink-color( $c-content-secondary );
 		@include mdc-states-base-color( transparent );
 
-		align-items: center;
 		block-size: auto;
-		display: inline-flex;
-		gap: 6px;
 		min-block-size: $mdc-button-action-link-min-height;
 		padding: 6px 12px;
+
+		.mdc-button__label {
+			align-items: center;
+			display: flex;
+			gap: 6px;
+		}
 
 		.mdc-button__icon,
 		.mdc-button__trailing-icon {

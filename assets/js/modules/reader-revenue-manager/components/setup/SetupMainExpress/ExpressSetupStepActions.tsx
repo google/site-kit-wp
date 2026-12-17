@@ -79,6 +79,7 @@ const ExpressSetupStepActions: FC< ExpressSetupStepActionsProps > = ( {
 					<div className="googlesitekit-rrm-express-setup-step-actions__save-draft">
 						<ActionLink
 							disabled={ isBusy || ! canSaveDraft }
+							isSaving={ isSavingDraft }
 							onClick={ onSaveDraft }
 						>
 							{ __( 'Save draft', 'google-site-kit' ) }

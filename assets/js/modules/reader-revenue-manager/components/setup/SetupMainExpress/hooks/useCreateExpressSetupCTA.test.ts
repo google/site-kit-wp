@@ -118,6 +118,27 @@ describe( 'useCreateExpressSetupCTA', () => {
 		expect( refreshExpressSetupSettings ).toHaveBeenCalledTimes( 1 );
 	} );
 
+	it.each( [
+		[ 'no options', undefined, {} ],
+		[
+			'the given options',
+			{ saveSettings: false },
+			{ saveSettings: false },
+		],
+	] )(
+		'should pass %s to useRefreshExpressSetupSettings',
+		( _, options, expected ) => {
+			renderHook( () => useCreateExpressSetupCTA( options ), {
+				registry,
+				features: [ 'rrmExpressSetup' ],
+			} );
+
+			expect( useRefreshExpressSetupSettings ).toHaveBeenCalledWith(
+				expected
+			);
+		}
+	);
+
 	it( 'should resolve to the created CTA', async () => {
 		mockSuccessfulRequests();
 

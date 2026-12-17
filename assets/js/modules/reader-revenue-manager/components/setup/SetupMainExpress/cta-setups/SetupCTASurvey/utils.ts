@@ -37,7 +37,6 @@ import {
 	type IdentifiedSurveyQuestion,
 	type SurveyConfig,
 	type SurveyConfigResponse,
-	type SurveyQuestion,
 	type SurveyQuestionResponse,
 } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 import { type SurveyQuestion as CatalogQuestion } from '@/js/modules/reader-revenue-manager/datastore/types';
@@ -386,47 +385,6 @@ export function getSurveyConfig(
 }
 
 /**
- * Normalizes a survey question for comparison.
- *
- * The `id` the API sets on a custom question is left out, as are empty
- * optional fields, which the API and the survey form leave out alike.
- *
- * @since n.e.x.t
- *
- * @param  question Survey question, as the API returns it or as it is sent.
- * @return {Object} Normalized survey question.
- */
-function normalizeSurveyQuestion(
-	question: SurveyQuestionResponse
-): SurveyQuestion {
-	if ( question.customQuestion ) {
-		const { displayText, categoryLabel, answerChoices } =
-			question.customQuestion;
-
-		return {
-			customQuestion: {
-				...( displayText ? { displayText } : {} ),
-				...( categoryLabel ? { categoryLabel } : {} ),
-				answerChoices: ( answerChoices || [] ).map(
-					( { displayText: answerText } ) => ( {
-						displayText: answerText,
-					} )
-				),
-			},
-		};
-	}
-
-	const { questionId, answerIds } = question.presetQuestion;
-
-	return {
-		presetQuestion: {
-			questionId,
-			...( answerIds?.length ? { answerIds } : {} ),
-		},
-	};
-}
-
-/**
  * Checks whether a survey configuration differs from the one last saved.
  *
  * The survey text and the questions, in order, are compared. The `id` the API
@@ -449,7 +407,11 @@ export function hasSurveyConfigChanged(
 	}
 
 	return ! isEqual(
-		( savedConfig?.questions || [] ).map( normalizeSurveyQuestion ),
-		config.questions.map( normalizeSurveyQuestion )
+		( savedConfig?.questions || [] ).map(
+			( question ) => toSurveyFormEntry( question ).question
+		),
+		config.questions.map(
+			( question ) => toSurveyFormEntry( question ).question
+		)
 	);
 }

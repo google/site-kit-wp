@@ -119,8 +119,10 @@ describe( 'useUpdateExpressSetupCTA', () => {
 		} );
 	}
 
-	function renderUpdateHook() {
-		return renderHook( () => useUpdateExpressSetupCTA(), {
+	function renderUpdateHook(
+		options?: Parameters< typeof useUpdateExpressSetupCTA >[ 0 ]
+	) {
+		return renderHook( () => useUpdateExpressSetupCTA( options ), {
 			registry,
 			features: [ 'rrmExpressSetup', 'rrmSurveyCTA' ],
 		} );
@@ -136,6 +138,24 @@ describe( 'useUpdateExpressSetupCTA', () => {
 		expect( fetchMock ).toHaveFetchedTimes( 1, updateCTAEndpoint );
 		expect( refreshExpressSetupSettings ).toHaveBeenCalledTimes( 1 );
 	} );
+
+	it.each( [
+		[ 'no options', undefined, {} ],
+		[
+			'the given options',
+			{ saveSettings: false },
+			{ saveSettings: false },
+		],
+	] )(
+		'should pass %s to useRefreshExpressSetupSettings',
+		( _, options, expected ) => {
+			renderUpdateHook( options );
+
+			expect( useRefreshExpressSetupSettings ).toHaveBeenCalledWith(
+				expected
+			);
+		}
+	);
 
 	it( 'should resolve to the updated CTA', async () => {
 		mockSuccessfulRequests();

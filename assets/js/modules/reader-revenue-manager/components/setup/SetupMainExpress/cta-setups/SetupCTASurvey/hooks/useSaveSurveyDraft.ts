@@ -32,6 +32,7 @@ import { ExpressSetupStepActionsNoticeProps } from '@/js/modules/reader-revenue-
 import {
 	useCTAID,
 	useCreateExpressSetupCTA,
+	useUpdateExpressSetupCTA,
 } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks';
 import { RRM_SURVEY_DRAFT_SAVED_NOTICE_DISMISSED_KEY } from '@/js/modules/reader-revenue-manager/constants';
 import { MODULES_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/datastore/constants';
@@ -51,8 +52,8 @@ export interface SurveyDraftValues {
 }
 
 interface SaveSurveyDraft {
-	canSaveDraft: boolean;
 	draftSavedNoticeProps?: ExpressSetupStepActionsNoticeProps;
+	hasUnsavedChanges: boolean;
 	isSavingDraft: boolean;
 	onSaveDraft?: () => Promise< void >;
 }
@@ -85,29 +86,40 @@ function matchesSavedCTA( cta: CTA, values: SurveyDraftValues ): boolean {
  * Gets what a survey step needs to render "Save draft" and the notice shown
  * after a save.
  *
- * "Save draft" can be used once the values have survey text, and a display
- * name when they include one, and differ from the CTA as last saved.
+ * The values have unsaved changes when there is no `ctaID` query arg yet, or
+ * when they differ from the CTA as last saved. Whether the form's fields are
+ * complete enough to save is for the step to decide.
  *
  * Without a `ctaID` query arg, saving creates the survey CTA as a draft, which
  * sets the `ctaID` query arg. With one, it updates that CTA with the given
- * values, leaving its state unchanged, and loads the CTAs again without saving
- * the settings, so the placement settings stay unsaved.
+ * values, leaving its state unchanged. Either way the publication and CTAs are
+ * loaded again without saving the settings, so the placement settings stay
+ * unsaved.
  *
  * @since n.e.x.t
  *
  * @param  values Values to save: the survey configuration, and the
  *                display name when the step changes it.
- * @return {Object} "Save draft" state, its callback, and the notice state.
+ * @return {Object} Whether the values have unsaved changes, the "Save draft"
+ *                   state and callback, and the notice state.
  */
 export default function useSaveSurveyDraft(
 	values: SurveyDraftValues
 ): SaveSurveyDraft {
-	const createExpressSetupCTA = useCreateExpressSetupCTA();
+	// Saving a draft must not save the settings, which hold the placement.
+	const createExpressSetupCTA = useCreateExpressSetupCTA( {
+		saveSettings: false,
+	} );
+
+	const updateExpressSetupCTA = useUpdateExpressSetupCTA( {
+		saveSettings: false,
+	} );
 
 	const [ ctaID ] = useCTAID();
 
-	const { clearActionErrors, clearSelectorErrors, refreshCTAs, updateCTA } =
-		useDispatch( MODULES_READER_REVENUE_MANAGER );
+	const { clearActionErrors, clearSelectorErrors } = useDispatch(
+		MODULES_READER_REVENUE_MANAGER
+	);
 
 	const { dismissItem } = useDispatch( CORE_USER );
 
@@ -119,11 +131,6 @@ export default function useSaveSurveyDraft(
 
 	// Identifies each notice shown, so each save shows a new one.
 	const noticeCountRef = useRef( 0 );
-
-	// Whether this hook has shown the notice for a first save. The dismissed
-	// item that records it is saved after the notice is shown, so a save made
-	// before that finishes would otherwise show it again.
-	const hasShownFirstSaveNoticeRef = useRef( false );
 
 	const savedCTA: CTA | null | undefined = useSelect(
 		( select: Select ) =>
@@ -141,15 +148,10 @@ export default function useSaveSurveyDraft(
 		[]
 	);
 
-	// A draft needs survey text, and a display name when the step sets one.
-	const hasRequiredFields =
-		!! values.config.customMessage?.trim() &&
-		( values.displayName === undefined || !! values.displayName.trim() );
-
-	// While a CTA with a `ctaID` loads, it is treated as unchanged.
-	const isUnchanged = ctaID
-		? ! savedCTA || matchesSavedCTA( savedCTA, values )
-		: false;
+	// While a CTA with a `ctaID` loads, the values are treated as saved.
+	const hasUnsavedChanges = ctaID
+		? !! savedCTA && ! matchesSavedCTA( savedCTA, values )
+		: true;
 
 	const dismissNotice = useCallback(
 		() => setDraftSavedNoticeProps( undefined ),
@@ -167,7 +169,7 @@ export default function useSaveSurveyDraft(
 		let error: unknown;
 
 		if ( ctaID ) {
-			( { error } = await updateCTA( {
+			( { error } = await updateExpressSetupCTA( {
 				ctaID,
 				data: {
 					...data,
@@ -176,20 +178,15 @@ export default function useSaveSurveyDraft(
 					} ),
 				},
 			} ) );
-
-			if ( ! error ) {
-				await refreshCTAs();
-			}
 		} else {
 			( { error } = await createExpressSetupCTA( {
 				data: { ...data, state: CTA_STATES.DRAFT },
 			} ) );
 		}
 
-		setIsSavingDraft( false );
-
 		// The error is shown on the step in place of a notice.
 		if ( error ) {
+			setIsSavingDraft( false );
 			setDraftSavedNoticeProps( undefined );
 			return;
 		}
@@ -197,10 +194,14 @@ export default function useSaveSurveyDraft(
 		clearActionErrors();
 		clearSelectorErrors();
 
-		const isFirstSave =
-			! isNoticeDismissed && ! hasShownFirstSaveNoticeRef.current;
+		const isFirstSave = ! isNoticeDismissed;
 
-		hasShownFirstSaveNoticeRef.current = true;
+		if ( isFirstSave ) {
+			await dismissItem( RRM_SURVEY_DRAFT_SAVED_NOTICE_DISMISSED_KEY );
+		}
+
+		setIsSavingDraft( false );
+
 		noticeCountRef.current += 1;
 
 		setDraftSavedNoticeProps( {
@@ -220,10 +221,6 @@ export default function useSaveSurveyDraft(
 			},
 			title: __( 'Your draft was saved', 'google-site-kit' ),
 		} );
-
-		if ( isFirstSave ) {
-			await dismissItem( RRM_SURVEY_DRAFT_SAVED_NOTICE_DISMISSED_KEY );
-		}
 	}, [
 		clearActionErrors,
 		clearSelectorErrors,
@@ -232,15 +229,14 @@ export default function useSaveSurveyDraft(
 		dismissItem,
 		dismissNotice,
 		isNoticeDismissed,
-		refreshCTAs,
-		updateCTA,
+		updateExpressSetupCTA,
 		values,
 	] );
 
 	const isDraft = savedCTA?.state !== CTA_STATES.ACTIVE;
 
 	return {
-		canSaveDraft: hasRequiredFields && ! isUnchanged,
+		hasUnsavedChanges,
 		isSavingDraft,
 		onSaveDraft: isDraft ? saveDraft : undefined,
 		draftSavedNoticeProps,

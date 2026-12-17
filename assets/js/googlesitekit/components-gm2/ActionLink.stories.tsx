@@ -105,6 +105,13 @@ Disabled.args = {
 	disabled: true,
 };
 
+export const Saving = Template.bind( {} ) as Story< Props >;
+Saving.storyName = 'Saving';
+Saving.args = {
+	children: 'Action link',
+	isSaving: true,
+};
+
 // The grid uses buttons, as only a button can be disabled.
 const VRT_ROWS: [ string, Partial< ActionLinkButtonProps > ][] = [
 	[ 'Default', {} ],
@@ -122,6 +129,15 @@ const VRT_ROWS: [ string, Partial< ActionLinkButtonProps > ][] = [
 	],
 	[ 'Medium', { size: 'medium' } ],
 	[ 'Small', { size: 'small' } ],
+	[ 'Saving', { isSaving: true } ],
+	[
+		'Saving with leading spinner',
+		{ isSaving: true, spinnerPosition: 'start' },
+	],
+	[
+		'Saving with icon',
+		{ isSaving: true, icon: plusIcon, iconPosition: 'end' },
+	],
 ];
 
 const VRT_STATES: [ string, Partial< ActionLinkButtonProps > ][] = [

@@ -135,21 +135,20 @@ const StepSurveyCTA: FC< SetupStepProps > = ( { onComplete, onGoBack } ) => {
 		[]
 	);
 
-	// The header is sent as entered, without the default survey text, so that
-	// "Save draft" is disabled while it is empty.
 	const draftValues = useMemo(
 		() => ( {
 			displayName: ( displayName || '' ).trim(),
-			config: {
-				...getSurveyConfig( selectedQuestions || [], surveyText ),
-				customMessage: ( surveyText || '' ).trim(),
-			},
+			config: getSurveyConfig( selectedQuestions || [], surveyText ),
 		} ),
 		[ displayName, selectedQuestions, surveyText ]
 	);
 
-	const { canSaveDraft, isSavingDraft, draftSavedNoticeProps, onSaveDraft } =
-		useSaveSurveyDraft( draftValues );
+	const {
+		draftSavedNoticeProps,
+		hasUnsavedChanges,
+		isSavingDraft,
+		onSaveDraft,
+	} = useSaveSurveyDraft( draftValues );
 
 	const publishChanges = useCallback( async () => {
 		if ( ! updateCTAParams ) {
@@ -276,7 +275,7 @@ const StepSurveyCTA: FC< SetupStepProps > = ( { onComplete, onGoBack } ) => {
 
 				<ExpressSetupStepActions
 					canGoForward={ canGoForward }
-					canSaveDraft={ canSaveDraft }
+					canSaveDraft={ hasRequiredFields && hasUnsavedChanges }
 					isGoingForward={ isSubmitting || isDoingSubmitChanges }
 					isSavingDraft={ isSavingDraft }
 					label={ __( 'Publish to your site', 'google-site-kit' ) }

@@ -114,36 +114,131 @@ describe( 'ActionLink', () => {
 			}
 		);
 
-		it( 'should not render a label without children', () => {
-			const { container } = render( <ActionLink /> );
+		it( 'should render the label without children', () => {
+			const { container } = render(
+				<ActionLink icon={ <svg data-testid="icon" /> } />
+			);
 
-			expect(
-				container.querySelector( '.mdc-button__label' )
-			).not.toBeInTheDocument();
+			const label = container.querySelector( '.mdc-button__label' );
+
+			expect( label ).toBeInTheDocument();
+			expect( label?.querySelector( 'svg' ) ).toBeInTheDocument();
 		} );
 	} );
 
 	it.each< [ string, ActionLinkProps[ 'iconPosition' ], string[] ] >( [
-		[ 'at the start by default', undefined, [ 'svg', 'SPAN' ] ],
-		[ 'at the start', 'start', [ 'svg', 'SPAN' ] ],
-		[ 'at the end', 'end', [ 'SPAN', 'svg' ] ],
-	] )( 'should render the icon %s', ( _, iconPosition, expectedTags ) => {
-		const { getByRole } = render(
-			<ActionLink
-				icon={ <svg data-testid="icon" /> }
-				iconPosition={ iconPosition }
-			>
-				Save draft
-			</ActionLink>
+		[ 'at the start by default', undefined, [ 'svg', '#text' ] ],
+		[ 'at the start', 'start', [ 'svg', '#text' ] ],
+		[ 'at the end', 'end', [ '#text', 'svg' ] ],
+	] )(
+		'should render the icon %s within the label',
+		( _, iconPosition, expectedNodes ) => {
+			const { getByRole } = render(
+				<ActionLink
+					icon={ <svg data-testid="icon" /> }
+					iconPosition={ iconPosition }
+				>
+					Save draft
+				</ActionLink>
+			);
+
+			const button = getByRole( 'button', { name: 'Save draft' } );
+
+			expect( button.children ).toHaveLength( 1 );
+
+			const label = button.children[ 0 ];
+
+			expect( label ).toHaveClass( 'mdc-button__label' );
+
+			expect(
+				Array.from( label.childNodes ).map( ( node ) => node.nodeName )
+			).toEqual( expectedNodes );
+		}
+	);
+
+	describe( 'saving state', () => {
+		it( 'should not render a progress indicator by default', () => {
+			const { queryByRole } = render(
+				<ActionLink>Save draft</ActionLink>
+			);
+
+			expect( queryByRole( 'progressbar' ) ).not.toBeInTheDocument();
+		} );
+
+		it.each<
+			[
+				string,
+				Pick< ActionLinkProps, 'iconPosition' | 'spinnerPosition' >,
+				string[]
+			]
+		>( [
+			[
+				'at the end by default',
+				{},
+				[ 'icon', 'Save draft', 'progressbar' ],
+			],
+			[
+				'at the end',
+				{ spinnerPosition: 'end' },
+				[ 'icon', 'Save draft', 'progressbar' ],
+			],
+			[
+				'at the start',
+				{ spinnerPosition: 'start' },
+				[ 'progressbar', 'icon', 'Save draft' ],
+			],
+			[
+				'at the end after an end icon',
+				{ iconPosition: 'end', spinnerPosition: 'end' },
+				[ 'Save draft', 'icon', 'progressbar' ],
+			],
+			[
+				'at the start before an end icon',
+				{ iconPosition: 'end', spinnerPosition: 'start' },
+				[ 'progressbar', 'Save draft', 'icon' ],
+			],
+		] )(
+			'should render the progress indicator %s within the label',
+			( _, props, expectedOrder ) => {
+				const { getByRole } = render(
+					<ActionLink
+						icon={ <svg data-testid="icon" /> }
+						isSaving
+						{ ...props }
+					>
+						Save draft
+					</ActionLink>
+				);
+
+				const label = getByRole( 'button', { name: 'Save draft' } )
+					.children[ 0 ];
+
+				expect( label ).toHaveClass( 'mdc-button__label' );
+
+				expect(
+					Array.from( label.childNodes ).map( ( node ) => {
+						if ( node.nodeType === Node.TEXT_NODE ) {
+							return node.textContent;
+						}
+
+						const element = node as Element;
+
+						return (
+							element.getAttribute( 'role' ) ||
+							element.getAttribute( 'data-testid' )
+						);
+					} )
+				).toEqual( expectedOrder );
+			}
 		);
 
-		const children = Array.from(
-			getByRole( 'button', { name: 'Save draft' } ).children
-		);
+		it( 'should not render a progress indicator for spinnerPosition when not saving', () => {
+			const { queryByRole } = render(
+				<ActionLink spinnerPosition="start">Save draft</ActionLink>
+			);
 
-		expect( children.map( ( child ) => child.tagName ) ).toEqual(
-			expectedTags
-		);
+			expect( queryByRole( 'progressbar' ) ).not.toBeInTheDocument();
+		} );
 	} );
 
 	it.each< [ string, ActionLinkProps, string ] >( [
