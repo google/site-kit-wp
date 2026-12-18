@@ -11,6 +11,8 @@
 namespace Google\Site_Kit\Tests\Core\Tracking;
 
 use Google\Site_Kit\Context;
+use Google\Site_Kit\Core\Admin\Screen;
+use Google\Site_Kit\Core\Admin\Screens;
 use Google\Site_Kit\Core\Tracking\Tracking;
 use Google\Site_Kit\Core\Tracking\Tracking_Consent;
 use Google\Site_Kit\Tests\TestCase;
@@ -33,6 +35,38 @@ class TrackingTest extends TestCase {
 		$tracking_data = apply_filters( 'googlesitekit_inline_tracking_data', array() );
 		$this->assertArrayHasKey( 'trackingEnabled', $tracking_data, 'Inline tracking data should include trackingEnabled.' );
 		$this->assertEquals( Tracking::TRACKING_ID, $tracking_data['trackingID'], 'Inline tracking data should include correct trackingID.' );
+	}
+
+	/**
+	 * @dataProvider data_hook_suffix
+	 *
+	 * @param string|null $hook_suffix              Current hook suffix.
+	 * @param bool        $expected_site_kit_screen Expected `isSiteKitScreen` value.
+	 */
+	public function test_inline_tracking_data__is_site_kit_screen( $hook_suffix, $expected_site_kit_screen ) {
+		$context = new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE );
+		$screens = new Screens( $context );
+		$this->force_set_property(
+			$screens,
+			'screens',
+			array( 'toplevel_page_googlesitekit-dashboard' => new Screen( 'googlesitekit-dashboard', array( 'title' => 'Dashboard' ) ) )
+		);
+		$tracking = new Tracking( $context, null, $screens );
+		remove_all_filters( 'googlesitekit_inline_tracking_data' );
+		$tracking->register();
+
+		$GLOBALS['hook_suffix'] = $hook_suffix;
+
+		$tracking_data = apply_filters( 'googlesitekit_inline_tracking_data', array() );
+
+		$this->assertSame( $expected_site_kit_screen, $tracking_data['isSiteKitScreen'], 'isSiteKitScreen should match the current screen.' );
+	}
+
+	public function data_hook_suffix() {
+		return array(
+			'front end (null)' => array( null, false ),
+			'Site Kit screen'  => array( 'toplevel_page_googlesitekit-dashboard', true ),
+		);
 	}
 
 	public function test_is_active() {
