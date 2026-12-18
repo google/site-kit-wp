@@ -14,6 +14,8 @@ namespace Google\Site_Kit\Tests;
 
 use Closure;
 use Google\Site_Kit\Context;
+use Google\Site_Kit\Core\DI\Container_Builder;
+use Google\Site_Kit\Core\DI\DI_Container;
 use Google\Site_Kit\Core\Util\Feature_Flags;
 use Google\Site_Kit\Core\Util\Input;
 use Google\Site_Kit\Tests\Exception\RedirectException;
@@ -92,10 +94,34 @@ class TestCase extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Enables a feature.
+	 * Boots only the given service providers, the way `Plugin` boots all of them.
 	 *
-	 * @param string $feature Feature to enable.
-	 * @return Closure Function to reset the enabled state.
+	 * Meant for the isolated config, where Site Kit is loaded but not booted.
+	 * `WP_UnitTestCase` restores hooks after each test, so whatever is booted
+	 * here is undone automatically.
+	 *
+	 * @param array $providers Service provider class names.
+	 * @param array $overrides Optional. Creators keyed by entry ID, e.g. fakes for boundaries.
+	 * @return DI_Container The built container.
+	 */
+	protected function boot( array $providers, array $overrides = array() ): DI_Container {
+		$builder   = new Container_Builder( $providers );
+		$container = $builder->build( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ), $overrides );
+
+		foreach ( $builder->get_providers() as $provider ) {
+			foreach ( array_merge( $provider->get_plugin_load_services(), $provider->get_init_services() ) as $id ) {
+				$container->get( $id )->register();
+			}
+		}
+
+		return $container;
+	}
+
+	/**
+	 * Enables a feature flag for the current test.
+	 *
+	 * @param string $feature Feature name.
+	 * @return Closure Callback that disables the feature again.
 	 */
 	protected function enable_feature( $feature ) {
 		$enable_callback = function ( $enabled, $feature_name ) use ( $feature ) {

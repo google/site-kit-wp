@@ -1,0 +1,32 @@
+<phpunit
+        bootstrap="tests/phpunit/bootstrap.php"
+        backupGlobals="false"
+        processIsolation="false"
+        colors="true"
+        convertDeprecationsToExceptions="true">
+    <!--
+        Integration tests that don't depend on the plugin booted at bootstrap.
+        Site Kit is loaded but not booted; a test boots the providers it needs with TestCase::boot().
+        Move a directory here (and exclude it in phpunit.xml.dist) once its tests pass without the boot.
+    -->
+    <testsuites>
+        <testsuite name="Site Kit Isolated Tests">
+            <directory suffix=".php">./tests/phpunit/integration/Core/Storage</directory>
+            <directory suffix=".php">./tests/phpunit/integration/Core/Golinks</directory>
+            <directory suffix=".php">./tests/phpunit/integration/Core/DI</directory>
+        </testsuite>
+    </testsuites>
+    <groups>
+        <exclude>
+            <group>ms-required</group>
+        </exclude>
+    </groups>
+    <php>
+        <ini name="error_reporting" value="32767" />
+        <ini name="display_errors" value="1" />
+        <ini name="display_startup_errors" value="1" />
+        <const name="GOOGLESITEKIT_TESTS" value="1" />
+        <const name="GOOGLESITEKIT_TESTS_SKIP_BOOT" value="1" />
+        <const name="WP_HTTP_BLOCK_EXTERNAL" value="1" />
+    </php>
+</phpunit>

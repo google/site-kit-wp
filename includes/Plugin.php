@@ -436,6 +436,11 @@ final class Plugin {
 			return false;
 		}
 
+		// The isolated PHPUnit config loads Site Kit without booting it; each test boots what it needs.
+		if ( defined( 'GOOGLESITEKIT_TESTS_SKIP_BOOT' ) && GOOGLESITEKIT_TESTS_SKIP_BOOT ) {
+			return false;
+		}
+
 		if ( file_exists( GOOGLESITEKIT_PLUGIN_DIR_PATH . 'dist/config.php' ) ) {
 			$config = include GOOGLESITEKIT_PLUGIN_DIR_PATH . 'dist/config.php';
 			Feature_Flags::set_features( (array) $config['features'] );

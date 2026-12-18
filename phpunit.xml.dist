@@ -7,6 +7,10 @@
     <testsuites>
         <testsuite name="Site Kit Test Suite">
             <directory suffix=".php">./tests/phpunit/integration</directory>
+            <!-- These run in phpunit.isolated.xml, without the plugin booted at bootstrap. -->
+            <exclude>./tests/phpunit/integration/Core/Storage</exclude>
+            <exclude>./tests/phpunit/integration/Core/Golinks</exclude>
+            <exclude>./tests/phpunit/integration/Core/DI</exclude>
         </testsuite>
     </testsuites>
     <groups>
