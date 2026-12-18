@@ -6,6 +6,8 @@
  * @copyright 2026 Google LLC
  * @license   https://www.apache.org/licenses/LICENSE-2.0 Apache License 2.0
  * @link      https://sitekit.withgoogle.com
+ *
+ * phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exceptions here are developer-facing programming errors, never output. Escaping would tie this WordPress-free class to WordPress.
  */
 
 namespace Google\Site_Kit\Core\DI;
@@ -126,10 +128,10 @@ final class DI_Container {
 	public function replace( string $id, $creator ): void {
 		$this->assert_not_sealed( $id );
 		if ( ! isset( $this->entries[ $id ] ) ) {
-			throw new Not_Found_Exception( sprintf( 'Cannot replace "%s": no such entry.', esc_html( $id ) ) );
+			throw new Not_Found_Exception( sprintf( 'Cannot replace "%s": no such entry.', $id ) );
 		}
 		if ( isset( $this->instances[ $id ] ) ) {
-			throw new Container_Exception( sprintf( 'Cannot replace "%s": its shared instance was already built.', esc_html( $id ) ) );
+			throw new Container_Exception( sprintf( 'Cannot replace "%s": its shared instance was already built.', $id ) );
 		}
 		$type = self::TYPE_VALUE === $this->entries[ $id ]['type'] ? self::TYPE_SERVICE : $this->entries[ $id ]['type'];
 
@@ -154,7 +156,7 @@ final class DI_Container {
 			return $this->instances[ $id ];
 		}
 		if ( ! isset( $this->entries[ $id ] ) ) {
-			throw new Not_Found_Exception( sprintf( 'No container entry "%s".', esc_html( $id ) ) );
+			throw new Not_Found_Exception( sprintf( 'No container entry "%s".', $id ) );
 		}
 
 		$entry = $this->entries[ $id ];
@@ -194,7 +196,7 @@ final class DI_Container {
 	 */
 	public function get_type( string $id ): string {
 		if ( ! isset( $this->entries[ $id ] ) ) {
-			throw new Not_Found_Exception( sprintf( 'No container entry "%s".', esc_html( $id ) ) );
+			throw new Not_Found_Exception( sprintf( 'No container entry "%s".', $id ) );
 		}
 		return $this->entries[ $id ]['type'];
 	}
@@ -241,7 +243,7 @@ final class DI_Container {
 	private function add( string $id, array $entry ): void {
 		$this->assert_not_sealed( $id );
 		if ( isset( $this->entries[ $id ] ) ) {
-			throw new Container_Exception( sprintf( 'Container entry "%s" is already registered.', esc_html( $id ) ) );
+			throw new Container_Exception( sprintf( 'Container entry "%s" is already registered.', $id ) );
 		}
 		$this->entries[ $id ] = $entry;
 	}
@@ -257,7 +259,6 @@ final class DI_Container {
 	 */
 	private function create( string $id, callable $creator ) {
 		if ( in_array( $id, $this->resolving, true ) ) {
-			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing programming error; the path must stay readable.
 			throw new Container_Exception( sprintf( 'Circular dependency: %s -> %s', implode( ' -> ', $this->resolving ), $id ) );
 		}
 
@@ -267,7 +268,7 @@ final class DI_Container {
 		} catch ( Container_Exception $e ) {
 			throw $e;
 		} catch ( Throwable $e ) {
-			throw new Container_Exception( sprintf( 'Creating "%s" failed: %s', esc_html( $id ), esc_html( $e->getMessage() ) ), 0, $e ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The previous exception is passed through, not output.
+			throw new Container_Exception( sprintf( 'Creating "%s" failed: %s', $id, $e->getMessage() ), 0, $e );
 		} finally {
 			array_pop( $this->resolving );
 		}
@@ -291,7 +292,7 @@ final class DI_Container {
 		if ( is_callable( $creator ) ) {
 			return $creator;
 		}
-		throw new Container_Exception( sprintf( 'The creator for "%s" is neither callable nor an existing class.', esc_html( $id ) ) );
+		throw new Container_Exception( sprintf( 'The creator for "%s" is neither callable nor an existing class.', $id ) );
 	}
 
 	/**
@@ -303,7 +304,7 @@ final class DI_Container {
 	 */
 	private function assert_not_sealed( string $id ): void {
 		if ( $this->sealed ) {
-			throw new Container_Exception( sprintf( 'Cannot change "%s": the container is sealed.', esc_html( $id ) ) );
+			throw new Container_Exception( sprintf( 'Cannot change "%s": the container is sealed.', $id ) );
 		}
 	}
 }

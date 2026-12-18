@@ -1,0 +1,18 @@
+<phpunit
+        bootstrap="tests/phpunit/unit/bootstrap.php"
+        backupGlobals="false"
+        processIsolation="false"
+        colors="true"
+        convertDeprecationsToExceptions="true">
+    <testsuites>
+        <testsuite name="Site Kit Unit Tests">
+            <directory suffix="Test.php">./tests/phpunit/unit</directory>
+        </testsuite>
+    </testsuites>
+    <php>
+        <ini name="error_reporting" value="32767" />
+        <ini name="display_errors" value="1" />
+        <ini name="display_startup_errors" value="1" />
+        <const name="GOOGLESITEKIT_TESTS" value="1" />
+    </php>
+</phpunit>

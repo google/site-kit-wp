@@ -8,12 +8,12 @@
  * @link      https://sitekit.withgoogle.com
  */
 
-namespace Google\Site_Kit\Tests\Modules\Analytics_4\Benchmarking;
+namespace Google\Site_Kit\Tests\Unit\Modules\Analytics_4\Benchmarking;
 
 use DateTimeImmutable;
 use DateTimeZone;
 use Google\Site_Kit\Modules\Analytics_4\Benchmarking\Period_Baseline;
-use Google\Site_Kit\Tests\TestCase;
+use Google\Site_Kit\Tests\Unit\TestCase;
 
 /**
  * @group Analytics_4
