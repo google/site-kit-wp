@@ -17,6 +17,11 @@
  */
 
 /**
+ * WordPress dependencies
+ */
+import { useEffect, useState } from '@wordpress/element';
+
+/**
  * Internal dependencies
  */
 import { Select, useInViewSelect, useSelect } from 'googlesitekit-data';
@@ -32,6 +37,20 @@ import {
 	DecodedBenchmarkingResponse,
 } from '@/js/modules/analytics-4/utils/benchmarking/types';
 import { useTypicalTrafficDateRange } from './useTypicalTrafficDateRange';
+
+/**
+ * How long a date range the user selects stays selected before the hook asks
+ * for its insight, in milliseconds.
+ *
+ * Each insight the service generates costs a generation from the user's rate
+ * limit, so a user who clicks through several date ranges doesn't spend it on
+ * the ranges they only pass through. The wait runs while the benchmarking
+ * response loads, so it delays the insight only when the response arrives
+ * sooner.
+ *
+ * @since n.e.x.t
+ */
+export const BENCHMARKING_INSIGHT_REQUEST_DELAY = 3000;
 
 export interface BenchmarkingInsightOptions {
 	/** Whether the hook requests the insight. Default is `true`. */
@@ -60,10 +79,16 @@ export interface BenchmarkingInsightResult {
  * hook reports is a site the Site Kit service has no record of, for which the
  * panel offers a reset of Site Kit.
  *
+ * The hook asks for the insight of the date range selected when it mounts
+ * at once. After the user selects another date range, it asks once the range
+ * has stayed selected for `BENCHMARKING_INSIGHT_REQUEST_DELAY`, unless the
+ * store already has its insight.
+ *
  * On a view-only dashboard, the hook sends no request until the user's role
  * can view Analytics.
  *
  * @since 1.194.0
+ * @since n.e.x.t Waits for a newly selected date range to stay selected before requesting its insight.
  *
  * @param {Object}  [options]           Optional. The hook's options.
  * @param {boolean} [options.isEnabled] Optional. Whether the hook requests the insight. Default is `true`.
@@ -78,6 +103,37 @@ export function useBenchmarkingInsight( {
 
 	// The typical traffic view ends its ranges on the last full day.
 	const { startDate, endDate } = useTypicalTrafficDateRange();
+	const dateRangeKey = `${ startDate }::${ endDate }`;
+
+	// The date range the hook may ask for the insight of: the range selected
+	// when it mounts, then each range that stays selected long enough.
+	const [ settledDateRangeKey, setSettledDateRangeKey ] =
+		useState( dateRangeKey );
+
+	useEffect( () => {
+		const timeout =
+			settledDateRangeKey === dateRangeKey
+				? undefined
+				: setTimeout(
+						() => setSettledDateRangeKey( dateRangeKey ),
+						BENCHMARKING_INSIGHT_REQUEST_DELAY
+				  );
+
+		return () => clearTimeout( timeout );
+	}, [ dateRangeKey, settledDateRangeKey ] );
+
+	// An insight the store has already resolved costs no request.
+	const hasResolvedInsight = useSelect(
+		( select: Select ) =>
+			select( MODULES_ANALYTICS_4 ).hasFinishedResolution(
+				'getBenchmarkingInsight',
+				[ startDate, endDate ]
+			),
+		[ startDate, endDate ]
+	);
+
+	const canRequestInsight =
+		settledDateRangeKey === dateRangeKey || hasResolvedInsight;
 
 	// On a view-only dashboard, `canViewSharedAnalytics4` reads `undefined`
 	// until the user's capabilities load. Neither `undefined` nor `false`
@@ -107,27 +163,28 @@ export function useBenchmarkingInsight( {
 	);
 
 	const hasBenchmarkingResponse = benchmarkingResponse !== undefined;
+	const shouldSelectInsight = hasBenchmarkingResponse && canRequestInsight;
 
 	const insight = useInViewSelect< BenchmarkingInsight | null | undefined >(
 		( select: Select ) =>
-			hasBenchmarkingResponse
+			shouldSelectInsight
 				? select( MODULES_ANALYTICS_4 ).getBenchmarkingInsight(
 						startDate,
 						endDate
 				  )
 				: undefined,
-		[ hasBenchmarkingResponse, startDate, endDate ]
+		[ shouldSelectInsight, startDate, endDate ]
 	);
 
 	const insightError = useSelect(
 		( select: Select ) =>
-			hasBenchmarkingResponse
+			shouldSelectInsight
 				? select( MODULES_ANALYTICS_4 ).getErrorForSelector(
 						'getBenchmarkingInsight',
 						[ startDate, endDate ]
 				  )
 				: undefined,
-		[ hasBenchmarkingResponse, startDate, endDate ]
+		[ shouldSelectInsight, startDate, endDate ]
 	);
 
 	// The insight loads after the user's capabilities and the benchmarking
