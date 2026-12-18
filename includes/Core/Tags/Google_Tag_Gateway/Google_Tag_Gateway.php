@@ -12,6 +12,7 @@
 
 namespace Google\Site_Kit\Core\Tags\Google_Tag_Gateway;
 
+use Google\Site_Kit\Core\Contracts\Registerable;
 use Google\Site_Kit\Context;
 use Google\Site_Kit\Core\Modules\Module_With_Debug_Fields;
 use Google\Site_Kit\Core\Storage\Options;
@@ -28,7 +29,7 @@ use Google\Site_Kit\Core\Util\Method_Proxy_Trait;
  * @access private
  * @ignore
  */
-class Google_Tag_Gateway implements Module_With_Debug_Fields, Provides_Feature_Metrics {
+class Google_Tag_Gateway implements Registerable, Module_With_Debug_Fields, Provides_Feature_Metrics {
 	use Method_Proxy_Trait;
 	use Feature_Metrics_Trait;
 

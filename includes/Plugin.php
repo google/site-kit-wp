@@ -61,6 +61,60 @@ final class Plugin {
 	}
 
 	/**
+	 * Service providers, keyed by domain.
+	 *
+	 * @since n.e.x.t
+	 * @var Core\DI\Service_Provider[]
+	 */
+	private $providers = array();
+
+	/**
+	 * The container, built in `register()`.
+	 *
+	 * @since n.e.x.t
+	 * @var Core\DI\DI_Container|null
+	 */
+	private $container;
+
+	/**
+	 * Gets the service providers, in registration order.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return string[] Provider class names, keyed by domain while `Plugin` still registers them at their old positions.
+	 */
+	private function get_service_providers() {
+		return array(
+			'storage'        => Core\Storage\Storage_Service_Provider::class,
+			'assets'         => Core\Assets\Assets_Service_Provider::class,
+			'authentication' => Core\Authentication\Authentication_Service_Provider::class,
+			'modules'        => Core\Modules\Modules_Service_Provider::class,
+			'admin'          => Core\Admin\Admin_Service_Provider::class,
+			'date_picker'    => Core\Date_Picker\Date_Picker_Service_Provider::class,
+			'tags'           => Core\Tags\Tags_Service_Provider::class,
+		);
+	}
+
+	/**
+	 * Registers services from the container, in the given order.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param string[] $ids Service IDs.
+	 *
+	 * @throws Core\DI\Exception\Container_Exception When a service is not Registerable.
+	 */
+	private function register_services_by_id( array $ids ) {
+		foreach ( $ids as $id ) {
+			$service = $this->container->get( $id );
+			if ( ! $service instanceof Core\Contracts\Registerable ) {
+				throw new Core\DI\Exception\Container_Exception( sprintf( 'Service "%s" is not Registerable.', esc_html( $id ) ) );
+			}
+			$service->register();
+		}
+	}
+
+	/**
 	 * Registers the plugin with WordPress.
 	 *
 	 * @since 1.0.0
@@ -87,6 +141,14 @@ final class Plugin {
 				}
 			);
 			return;
+		}
+
+		$builder         = new Core\DI\Container_Builder( $this->get_service_providers() );
+		$this->providers = $builder->get_providers();
+		$this->container = $builder->build( $this->context );
+
+		foreach ( $this->providers as $provider ) {
+			$this->register_services_by_id( $provider->get_plugin_load_services() );
 		}
 
 		$options = new Core\Storage\Options( $this->context );
@@ -167,15 +229,15 @@ final class Plugin {
 			'init',
 			function () use ( $options, $activation_flag ) {
 				$transients   = new Core\Storage\Transients( $this->context );
-				$user_options = new Core\Storage\User_Options( $this->context, get_current_user_id() );
-				$assets       = new Core\Assets\Assets( $this->context );
+				$user_options = $this->container->get( Core\Storage\User_Options::class );
+				$assets       = $this->container->get( Core\Assets\Assets::class );
 
-				$survey_queue = new Core\User_Surveys\Survey_Queue( $user_options );
+				$survey_queue = $this->container->get( Core\User_Surveys\Survey_Queue::class );
 				$survey_queue->register();
 
-				$user_input = new Core\User_Input\User_Input( $this->context, $options, $user_options, $survey_queue );
+				$user_input = $this->container->get( Core\User_Input\User_Input::class );
 
-				$authentication = new Core\Authentication\Authentication( $this->context, $options, $user_options, $transients, $user_input );
+				$authentication = $this->container->get( Core\Authentication\Authentication::class );
 				$authentication->register();
 
 				$user_input->register();
@@ -183,7 +245,7 @@ final class Plugin {
 				$user = new Core\User\User( $user_options );
 				$user->register();
 
-				$modules = new Core\Modules\Modules( $this->context, $options, $user_options, $authentication, $assets );
+				$modules = $this->container->get( Core\Modules\Modules::class );
 				$modules->register();
 
 				// Modules add their intent listeners during $modules->register() above, so collecting intents earlier would come up empty.
@@ -230,11 +292,8 @@ final class Plugin {
 				( new Core\Tracking\Tracking( $this->context, $user_options, $screens ) )->register();
 				( new Core\REST_API\REST_Routes( $this->context ) )->register();
 				( new Core\Util\REST_Entity_Search_Controller( $this->context ) )->register();
-				( new Core\Admin_Bar\Admin_Bar( $this->context, $assets, $modules ) )->register();
-				( new Core\Admin\Available_Tools() )->register();
-				( new Core\Admin\Notices() )->register();
-				( new Core\Admin\Pointers() )->register();
-				( new Core\Admin\Dashboard( $this->context, $assets, $modules, $dismissed_items ) )->register();
+				$this->register_services_by_id( $this->providers['admin']->get_init_services() );
+				( new Core\Admin\Dashboard( $this->context, $assets, $modules, $dismissed_items, $authentication ) )->register();
 				( new Core\Admin\Authorize_Application( $this->context, $assets ) )->register();
 				( new Core\Notifications\Notifications( $this->context, $options, $authentication ) )->register();
 				( new Core\Site_Health\Site_Health( $this->context, $options, $user_options, $authentication, $modules, $permissions ) )->register();
@@ -271,17 +330,9 @@ final class Plugin {
 
 				( new Core\Email_Reporting\Email_Reporting( $this->context, $modules, $data_requests, $golinks, $authentication, $options, $user_options ) )->register();
 
-				if ( Feature_Flags::enabled( 'datePicker' ) ) {
-					( new Core\Date_Picker\Date_Picker( $this->context, $options ) )->register();
-				}
-
-				if ( Feature_Flags::enabled( 'googleTagGateway' ) ) {
-					( new Core\Tags\Google_Tag_Gateway\Google_Tag_Gateway( $this->context, $options ) )->register();
-				}
+				$this->register_services_by_id( $this->providers['date_picker']->get_init_services() );
+				$this->register_services_by_id( $this->providers['tags']->get_init_services() );
 				( new Core\Tracking\Feature_Metrics() )->register();
-				if ( Feature_Flags::enabled( 'gtagUserData' ) ) {
-					( new Core\Tags\Enhanced_Conversions\Enhanced_Conversions() )->register();
-				}
 
 				// If a login is happening (runs after 'init'), update current user in dependency chain.
 				add_action(

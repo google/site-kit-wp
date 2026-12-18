@@ -10,6 +10,7 @@
 
 namespace Google\Site_Kit\Core\Tags\Enhanced_Conversions;
 
+use Google\Site_Kit\Core\Contracts\Registerable;
 use Google\Site_Kit\Core\Tags\GTag;
 use Google\Site_Kit\Core\Util\Method_Proxy_Trait;
 use Google\Site_Kit\Modules\Ads;
@@ -23,7 +24,7 @@ use Google\Site_Kit\Modules\Tag_Manager;
  * @access private
  * @ignore
  */
-class Enhanced_Conversions {
+class Enhanced_Conversions implements Registerable {
 	use Method_Proxy_Trait;
 
 	/**

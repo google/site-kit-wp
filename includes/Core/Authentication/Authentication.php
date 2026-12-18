@@ -103,6 +103,17 @@ final class Authentication implements Provides_Feature_Metrics {
 	private $modules = null;
 
 	/**
+	 * Returns the shared Modules instance, if provided.
+	 *
+	 * Modules depends on Authentication, so Authentication receives a callable
+	 * and only asks for Modules when it needs it.
+	 *
+	 * @since n.e.x.t
+	 * @var callable|null
+	 */
+	private $get_modules = null;
+
+	/**
 	 * OAuth client object.
 	 *
 	 * @since 1.0.0
@@ -241,19 +252,21 @@ final class Authentication implements Provides_Feature_Metrics {
 	 * @param User_Options $user_options Optional. User Option API instance. Default is a new instance.
 	 * @param Transients   $transients   Optional. Transient API instance. Default is a new instance.
 	 * @param User_Input   $user_input   Optional. User_Input instance. Default is a new instance.
+	 * @param callable     $get_modules  Optional. Returns the shared Modules instance. Default builds a new Modules instance.
 	 */
 	public function __construct(
 		Context $context,
 		?Options $options = null,
 		?User_Options $user_options = null,
 		?Transients $transients = null,
-		?User_Input $user_input = null
+		?User_Input $user_input = null,
+		?callable $get_modules = null
 	) {
 		$this->context                        = $context;
 		$this->options                        = $options ?: new Options( $this->context );
 		$this->user_options                   = $user_options ?: new User_Options( $this->context );
 		$this->transients                     = $transients ?: new Transients( $this->context );
-		$this->modules                        = new Modules( $this->context, $this->options, $this->user_options, $this );
+		$this->get_modules                    = $get_modules;
 		$this->user_input                     = $user_input ?: new User_Input( $context, $this->options, $this->user_options );
 		$this->google_proxy                   = new Google_Proxy( $this->context );
 		$this->credentials                    = new Credentials( new Encrypted_Options( $this->options ) );
@@ -728,6 +741,23 @@ final class Authentication implements Provides_Feature_Metrics {
 	}
 
 	/**
+	 * Gets the Modules instance, building it on first use.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return Modules Modules instance.
+	 */
+	private function get_modules() {
+		if ( null === $this->modules ) {
+			$this->modules = $this->get_modules
+				? call_user_func( $this->get_modules )
+				: new Modules( $this->context, $this->options, $this->user_options, $this );
+		}
+
+		return $this->modules;
+	}
+
+	/**
 	 * Proactively refreshes the module owner's OAuth token for all shareable
 	 * modules the current user can read shared data for.
 	 *
@@ -736,7 +766,7 @@ final class Authentication implements Provides_Feature_Metrics {
 	 * @return void
 	 */
 	private function refresh_shared_module_owner_tokens() {
-		$shareable_modules = $this->modules->get_shareable_modules();
+		$shareable_modules = $this->get_modules()->get_shareable_modules();
 		foreach ( $shareable_modules as $module_slug => $module ) {
 			if ( ! current_user_can( Permissions::READ_SHARED_MODULE_DATA, $module_slug ) ) {
 				continue;

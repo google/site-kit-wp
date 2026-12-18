@@ -10,6 +10,7 @@
 
 namespace Google\Site_Kit\Core\Date_Picker;
 
+use Google\Site_Kit\Core\Contracts\Registerable;
 use Google\Site_Kit\Context;
 use Google\Site_Kit\Core\Storage\Options;
 use Google\Site_Kit\Core\Tracking\Feature_Metrics_Trait;
@@ -22,7 +23,7 @@ use Google\Site_Kit\Core\Tracking\Provides_Feature_Metrics;
  * @access private
  * @ignore
  */
-class Date_Picker implements Provides_Feature_Metrics {
+class Date_Picker implements Registerable, Provides_Feature_Metrics {
 
 	use Feature_Metrics_Trait;
 

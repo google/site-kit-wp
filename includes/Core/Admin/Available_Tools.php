@@ -10,6 +10,7 @@
 
 namespace Google\Site_Kit\Core\Admin;
 
+use Google\Site_Kit\Core\Contracts\Registerable;
 use Google\Site_Kit\Core\Permissions\Permissions;
 use Google\Site_Kit\Core\Util\Method_Proxy_Trait;
 use Google\Site_Kit\Core\Util\Reset;
@@ -21,7 +22,7 @@ use Google\Site_Kit\Core\Util\Reset;
  * @access private
  * @ignore
  */
-class Available_Tools {
+class Available_Tools implements Registerable {
 	use Method_Proxy_Trait;
 
 	/**

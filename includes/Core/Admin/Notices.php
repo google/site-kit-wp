@@ -10,6 +10,8 @@
 
 namespace Google\Site_Kit\Core\Admin;
 
+use Google\Site_Kit\Core\Contracts\Registerable;
+
 /**
  * Class managing admin notices.
  *
@@ -17,7 +19,7 @@ namespace Google\Site_Kit\Core\Admin;
  * @access private
  * @ignore
  */
-final class Notices {
+final class Notices implements Registerable {
 
 	/**
 	 * Registers functionality through WordPress hooks.

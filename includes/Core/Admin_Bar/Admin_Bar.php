@@ -10,6 +10,7 @@
 
 namespace Google\Site_Kit\Core\Admin_Bar;
 
+use Google\Site_Kit\Core\Contracts\Registerable;
 use Google\Site_Kit\Context;
 use Google\Site_Kit\Core\Modules\Modules;
 use Google\Site_Kit\Core\Permissions\Permissions;
@@ -31,7 +32,7 @@ use WP_REST_Request;
  * @access private
  * @ignore
  */
-final class Admin_Bar {
+final class Admin_Bar implements Registerable {
 
 	use Requires_Javascript_Trait;
 	use Method_Proxy_Trait;
@@ -81,14 +82,16 @@ final class Admin_Bar {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param Context $context Plugin context.
-	 * @param Assets  $assets  Optional. Assets API instance. Default is a new instance.
-	 * @param Modules $modules Optional. Modules instance. Default is a new instance.
+	 * @param Context        $context Plugin context.
+	 * @param Assets         $assets  Optional. Assets API instance. Default is a new instance.
+	 * @param Modules        $modules        Optional. Modules instance. Default is a new instance.
+	 * @param Authentication $authentication Optional. Authentication instance. Default is a new instance.
 	 */
 	public function __construct(
 		Context $context,
 		?Assets $assets = null,
-		?Modules $modules = null
+		?Modules $modules = null,
+		?Authentication $authentication = null
 	) {
 		$this->context = $context;
 		$this->assets  = $assets ?: new Assets( $this->context );
@@ -96,7 +99,7 @@ final class Admin_Bar {
 
 		$options                 = new Options( $this->context );
 		$this->admin_bar_enabled = new Admin_Bar_Enabled( $options );
-		$this->authentication    = new Authentication( $this->context );
+		$this->authentication    = $authentication ?: new Authentication( $this->context );
 	}
 
 	/**

@@ -10,6 +10,7 @@
 
 namespace Google\Site_Kit\Core\Admin;
 
+use Google\Site_Kit\Core\Contracts\Registerable;
 use Google\Site_Kit\Core\Assets\Script_Data;
 use Google\Site_Kit\Core\Util\Method_Proxy_Trait;
 
@@ -20,7 +21,7 @@ use Google\Site_Kit\Core\Util\Method_Proxy_Trait;
  * @access private
  * @ignore
  */
-class Pointers {
+class Pointers implements Registerable {
 
 	use Method_Proxy_Trait;
 
