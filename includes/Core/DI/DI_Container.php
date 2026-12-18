@@ -213,6 +213,27 @@ final class DI_Container {
 	}
 
 	/**
+	 * Gets the shared instances built so far that are of the given type.
+	 *
+	 * Services that haven't been built hold no state yet, so they are left out.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param string $type Class or interface name.
+	 * @return object[] Built instances of the type.
+	 */
+	public function get_built_instances( string $type ): array {
+		return array_values(
+			array_filter(
+				$this->instances,
+				function ( $instance ) use ( $type ) {
+					return $instance instanceof $type;
+				}
+			)
+		);
+	}
+
+	/**
 	 * Prevents any further changes to the entries.
 	 *
 	 * @since n.e.x.t

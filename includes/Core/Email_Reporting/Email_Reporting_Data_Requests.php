@@ -12,6 +12,7 @@ namespace Google\Site_Kit\Core\Email_Reporting;
 
 use Google\Site_Kit\Context;
 use Google\Site_Kit\Core\Modules\Module_With_Service_Entity;
+use Google\Site_Kit\Core\Authentication\Current_User_Scope;
 use Google\Site_Kit\Core\Modules\Modules;
 use Google\Site_Kit\Core\Permissions\Permissions;
 use Google\Site_Kit\Core\Storage\Options;
@@ -127,24 +128,35 @@ class Email_Reporting_Data_Requests {
 	private $last_payload_user_id = 0;
 
 	/**
+	 * Runs code as another user, if provided.
+	 *
+	 * @since n.e.x.t
+	 * @var Current_User_Scope|null
+	 */
+	private $user_scope;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.168.0
 	 *
-	 * @param Context           $context      Plugin context.
-	 * @param Modules           $modules      Modules instance.
-	 * @param Transients        $transients   Transients instance.
-	 * @param User_Options|null $user_options Optional. User options instance. Default new instance.
+	 * @param Context                 $context      Plugin context.
+	 * @param Modules                 $modules      Modules instance.
+	 * @param Transients              $transients   Transients instance.
+	 * @param User_Options|null       $user_options Optional. User options instance. Default new instance.
+	 * @param Current_User_Scope|null $user_scope Optional. Runs code as another user. Default switches users by hand.
 	 */
 	public function __construct(
 		Context $context,
 		Modules $modules,
 		Transients $transients,
-		?User_Options $user_options = null
+		?User_Options $user_options = null,
+		?Current_User_Scope $user_scope = null
 	) {
 		$this->context      = $context;
 		$this->modules      = $modules;
 		$this->user_options = $user_options ?: new User_Options( $this->context );
+		$this->user_scope   = $user_scope;
 
 		$this->audience_settings                = new Module_Audience_Settings( new Options( $this->context ) );
 		$this->site_goals_site_settings         = new Site_Goals_Site_Settings( new Options( $this->context ) );
@@ -183,6 +195,15 @@ class Email_Reporting_Data_Requests {
 			);
 		}
 
+		if ( $this->user_scope ) {
+			return $this->user_scope->run_as(
+				$user_id,
+				function () use ( $user, $date_range, $shared_payloads, $allowed_module_slugs ) {
+					return $this->collect_user_payload( $user, $date_range, $shared_payloads, $allowed_module_slugs );
+				}
+			);
+		}
+
 		$previous_user_id     = get_current_user_id();
 		$restore_user_options = $this->user_options->switch_user( $user_id );
 
@@ -193,33 +214,7 @@ class Email_Reporting_Data_Requests {
 		try {
 			$this->maybe_reset_runtime_caches_for_user_change( $user_id );
 
-			$shareable_modules = $this->modules->get_shareable_modules();
-
-			if ( ! empty( $allowed_module_slugs ) ) {
-				// Flip slugs to keys so we can intersect by module slug.
-				$shareable_modules = array_intersect_key( $shareable_modules, array_flip( $allowed_module_slugs ) );
-			}
-
-			// Remove the modules the report never shows, so the permissions error
-			// cannot name AdSense.
-			$shareable_modules = array_intersect_key( $shareable_modules, array_flip( self::PAYLOAD_MODULE_SLUGS ) );
-
-			list( $available_modules, $denied_module_slugs ) = $this->filter_modules_for_user( $shareable_modules, $user );
-
-			$payload = $this->collect_payloads( $available_modules, $date_range, $shared_payloads );
-
-			if ( empty( $payload ) && ! empty( $denied_module_slugs ) ) {
-				return $this->categorize_error(
-					new WP_Error(
-						'email_reporting_module_access_denied',
-						__( 'The recipient does not have access to the connected service.', 'google-site-kit' ),
-						array( 'status' => 403 )
-					),
-					$denied_module_slugs[0]
-				);
-			}
-
-			return $payload;
+			return $this->collect_user_payload( $user, $date_range, $shared_payloads, $allowed_module_slugs );
 		} finally {
 			if ( is_callable( $restore_user_options ) ) {
 				$restore_user_options();
@@ -227,6 +222,47 @@ class Email_Reporting_Data_Requests {
 
 			wp_set_current_user( $previous_user_id );
 		}
+	}
+
+	/**
+	 * Collects the payload for a user, while running as that user.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param WP_User $user                 User.
+	 * @param array   $date_range           Date range array.
+	 * @param array   $shared_payloads      Pre-fetched module payloads keyed by module slug.
+	 * @param array   $allowed_module_slugs Restrict payload to these module slugs.
+	 * @return array|WP_Error Array of payloads keyed by section part identifiers or WP_Error.
+	 */
+	private function collect_user_payload( WP_User $user, $date_range, array $shared_payloads, array $allowed_module_slugs ) {
+		$shareable_modules = $this->modules->get_shareable_modules();
+
+		if ( ! empty( $allowed_module_slugs ) ) {
+			// Flip slugs to keys so we can intersect by module slug.
+			$shareable_modules = array_intersect_key( $shareable_modules, array_flip( $allowed_module_slugs ) );
+		}
+
+		// Remove the modules the report never shows, so the permissions error
+		// cannot name AdSense.
+		$shareable_modules = array_intersect_key( $shareable_modules, array_flip( self::PAYLOAD_MODULE_SLUGS ) );
+
+		list( $available_modules, $denied_module_slugs ) = $this->filter_modules_for_user( $shareable_modules, $user );
+
+		$payload = $this->collect_payloads( $available_modules, $date_range, $shared_payloads );
+
+		if ( empty( $payload ) && ! empty( $denied_module_slugs ) ) {
+			return $this->categorize_error(
+				new WP_Error(
+					'email_reporting_module_access_denied',
+					__( 'The recipient does not have access to the connected service.', 'google-site-kit' ),
+					array( 'status' => 403 )
+				),
+				$denied_module_slugs[0]
+			);
+		}
+
+		return $payload;
 	}
 
 	/**

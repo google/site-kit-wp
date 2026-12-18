@@ -18,6 +18,7 @@ use Google\Site_Kit\Core\Permissions\Permissions;
 use Google\Site_Kit\Core\Storage\Options;
 use Google\Site_Kit\Core\Storage\User_Options;
 use Google\Site_Kit\Core\Authentication\Authentication;
+use Google\Site_Kit\Core\Authentication\User_Scoped_Service;
 use Google\Site_Kit\Core\Tracking\Feature_Metrics_Trait;
 use Google\Site_Kit\Core\Tracking\Provides_Feature_Metrics;
 use Google\Site_Kit\Core\Util\Method_Proxy_Trait;
@@ -39,7 +40,7 @@ use Exception;
  * @access private
  * @ignore
  */
-final class Modules implements Provides_Feature_Metrics {
+final class Modules implements Provides_Feature_Metrics, User_Scoped_Service {
 
 	use Method_Proxy_Trait;
 	use Feature_Metrics_Trait;
@@ -539,6 +540,20 @@ final class Modules implements Provides_Feature_Metrics {
 				return $module->force_active || in_array( $module->slug, $option, true );
 			}
 		);
+	}
+
+	/**
+	 * Drops the module instances built for the previous user.
+	 *
+	 * Unlike `reset_runtime_caches()`, this keeps the shared Authentication
+	 * instance, which resets its own user state.
+	 *
+	 * @since n.e.x.t
+	 */
+	public function reset_user_state(): void {
+		$this->modules      = array();
+		$this->dependencies = array();
+		$this->dependants   = array();
 	}
 
 	/**

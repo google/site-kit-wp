@@ -41,7 +41,7 @@ use Google\Site_Kit\Core\Tracking\Provides_Feature_Metrics;
  * @access private
  * @ignore
  */
-final class Authentication implements Provides_Feature_Metrics {
+final class Authentication implements Provides_Feature_Metrics, User_Scoped_Service {
 
 	use Method_Proxy_Trait;
 	use Feature_Metrics_Trait;
@@ -118,7 +118,7 @@ final class Authentication implements Provides_Feature_Metrics {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @var Clients\OAuth_Client
+	 * @var Clients\OAuth_Client|null
 	 */
 	private $auth_client = null;
 
@@ -520,6 +520,15 @@ final class Authentication implements Provides_Feature_Metrics {
 	 */
 	public function token() {
 		return $this->token;
+	}
+
+	/**
+	 * Drops the OAuth client built for the previous user.
+	 *
+	 * @since n.e.x.t
+	 */
+	public function reset_user_state(): void {
+		$this->auth_client = null;
 	}
 
 	/**

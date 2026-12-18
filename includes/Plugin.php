@@ -328,6 +328,7 @@ final class Plugin {
 					$modules,
 					$transients,
 					$user_options,
+					$this->container->get( Core\Authentication\Current_User_Scope::class )
 				);
 
 				( new Core\Email_Reporting\Email_Reporting( $this->context, $modules, $data_requests, $golinks, $authentication, $options, $user_options ) )->register();

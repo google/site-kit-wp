@@ -60,6 +60,14 @@ final class Authentication_Service_Provider implements Service_Provider {
 				fn() => $c->get( Modules::class )
 			)
 		);
+		$container->set_service(
+			Current_User_Scope::class,
+			fn( DI_Container $c ) => new Current_User_Scope(
+				$c->get( User_Options::class ),
+				// Only services already built hold user state, so only those are reset.
+				fn() => $c->get_built_instances( User_Scoped_Service::class )
+			)
+		);
 	}
 
 	/**
