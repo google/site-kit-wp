@@ -212,6 +212,9 @@ Run, and fix anything that fails:
 Summarize what changed: files created/modified/deleted, how acceptance criteria are met,
 and verification results.
 
+Then draft the issue's QA Brief by the steps in `.agents/skills/implement-issue/qa-brief.md`.
+Give the brief after your summary.
+
 ---
 
 ## Guardrails
