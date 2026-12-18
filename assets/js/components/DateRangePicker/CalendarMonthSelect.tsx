@@ -24,7 +24,7 @@ import { FC } from 'react';
 /**
  * WordPress dependencies
  */
-import { useCallback, useState } from '@wordpress/element';
+import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 
 /**
  * Internal dependencies
@@ -38,6 +38,7 @@ import {
 	FOCUS_TARGET_START_DATE,
 } from './constants';
 import { useDraftDates } from './useDraftDates';
+import { getMonthMenu } from './utils';
 
 const CalendarMonthSelect: FC = () => {
 	const { selection, setSelection, setFocusTarget, setVisibleMonth } =
@@ -54,6 +55,55 @@ const CalendarMonthSelect: FC = () => {
 	const [ shownMonth, setShownMonth ] = useState< string >( () =>
 		selection?.type === 'calendarMonth' ? selection.month : months[ 0 ]
 	);
+
+	const wrapperRef = useRef< HTMLDivElement >( null );
+
+	// The menu is sized to its options, so give it the select's width before
+	// it opens. The select always has focus when its menu opens.
+	const matchMenuWidthToSelect = useCallback( () => {
+		const select = wrapperRef.current?.querySelector(
+			'.mdc-select'
+		) as HTMLDivElement | null;
+		const menu = getMonthMenu();
+
+		if ( select && menu ) {
+			menu.style.width = `${ select.offsetWidth }px`;
+		}
+	}, [] );
+
+	// The menu does not move with the panel when the page scrolls, so close it
+	// instead. Scrolling the menu's own list keeps it open.
+	useEffect( () => {
+		function closeMenuOnScroll( event: Event ) {
+			const menu = getMonthMenu();
+
+			if (
+				! menu?.classList.contains( 'mdc-menu-surface--open' ) ||
+				menu.contains( event.target as Node )
+			) {
+				return;
+			}
+
+			// Move focus out of the menu first, so the panel's focus trap
+			// does not send it to the first preset.
+			if ( menu.contains( menu.ownerDocument.activeElement ) ) {
+				(
+					wrapperRef.current?.querySelector(
+						'.mdc-select__selected-text'
+					) as HTMLDivElement | null
+				 )?.focus();
+			}
+
+			// The menu closes on a click outside it.
+			document.body.click();
+		}
+
+		global.addEventListener( 'scroll', closeMenuOnScroll, true );
+
+		return () => {
+			global.removeEventListener( 'scroll', closeMenuOnScroll, true );
+		};
+	}, [] );
 
 	const onEnhancedChange = useCallback(
 		// eslint-disable-next-line sitekit/acronym-case -- Native DOM type name.
@@ -73,28 +123,30 @@ const CalendarMonthSelect: FC = () => {
 	);
 
 	return (
-		<Select
-			id="googlesitekit-date-range-picker-month-select"
-			className="googlesitekit-date-range-picker__month-select"
-			helperText={ null }
-			value={ shownMonth }
-			onEnhancedChange={ onEnhancedChange }
-			enhanced
-			outlined
-		>
-			{ months.map( ( month ) => (
-				<Option
-					key={ month }
-					value={ month }
-					className={ DATE_RANGE_PICKER_MONTH_OPTION_CLASS }
-				>
-					{ formatDate( `${ month }-01`, {
-						month: 'long',
-						day: undefined,
-					} ) }
-				</Option>
-			) ) }
-		</Select>
+		<div ref={ wrapperRef } onFocus={ matchMenuWidthToSelect }>
+			<Select
+				id="googlesitekit-date-range-picker-month-select"
+				className="googlesitekit-date-range-picker__month-select"
+				helperText={ null }
+				value={ shownMonth }
+				onEnhancedChange={ onEnhancedChange }
+				enhanced
+				outlined
+			>
+				{ months.map( ( month ) => (
+					<Option
+						key={ month }
+						value={ month }
+						className={ DATE_RANGE_PICKER_MONTH_OPTION_CLASS }
+					>
+						{ formatDate( `${ month }-01`, {
+							month: 'long',
+							day: undefined,
+						} ) }
+					</Option>
+				) ) }
+			</Select>
+		</div>
 	);
 };
 

@@ -25,7 +25,10 @@ import {
 	getMonthStart,
 	resolveDateRangeSelection,
 } from '@/js/util/dates';
-import { DATE_PICKER_PRESET_SLUGS } from './constants';
+import {
+	DATE_PICKER_PRESET_SLUGS,
+	DATE_RANGE_PICKER_MONTH_OPTION_CLASS,
+} from './constants';
 
 export type RailSection =
 	| typeof DATE_PICKER_PRESET_SLUGS[ number ]
@@ -81,4 +84,22 @@ export function getActiveRailSection(
 	}
 
 	return 'custom';
+}
+
+/**
+ * Gets the month select's menu, which is rendered at the end of the document,
+ * outside the panel.
+ *
+ * @since n.e.x.t
+ *
+ * @return {HTMLElement|null|undefined} The menu element, or nothing when the menu is not mounted.
+ */
+// eslint-disable-next-line sitekit/acronym-case -- Native DOM type name.
+export function getMonthMenu(): HTMLElement | null | undefined {
+	return (
+		document
+			.querySelector( `.${ DATE_RANGE_PICKER_MONTH_OPTION_CLASS }` )
+			// eslint-disable-next-line sitekit/acronym-case -- Native DOM type name.
+			?.closest< HTMLElement >( '.mdc-select__menu' )
+	);
 }

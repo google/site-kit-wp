@@ -24,7 +24,7 @@ import { FC, FocusEvent, MouseEvent } from 'react';
 /**
  * WordPress dependencies
  */
-import { useCallback, useRef, useState } from '@wordpress/element';
+import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 
 /**
@@ -71,13 +71,27 @@ const DateField: FC< DateFieldProps > = ( { label, value, endpoint } ) => {
 		setIsFocused( true );
 	}, [ endpoint, setFocusTarget ] );
 
+	const blurTimeoutRef = useRef< ReturnType< typeof setTimeout > >();
+
+	useEffect( () => () => clearTimeout( blurTimeoutRef.current ), [] );
+
 	// Focus moving between the input and its clear button stays in the field.
+	// The clear button is removed only once focus has finished moving: removing
+	// the focused button while the browser moves focus with Tab sends focus to
+	// the page, and the panel's focus trap then moves it to the first preset.
 	const onBlur = useCallback( ( event: FocusEvent< HTMLDivElement > ) => {
-		if (
-			! event.currentTarget.contains( event.relatedTarget as Node | null )
-		) {
-			setIsFocused( false );
+		const field = event.currentTarget;
+
+		if ( field.contains( event.relatedTarget as Node | null ) ) {
+			return;
 		}
+
+		clearTimeout( blurTimeoutRef.current );
+		blurTimeoutRef.current = setTimeout( () => {
+			if ( ! field.contains( field.ownerDocument.activeElement ) ) {
+				setIsFocused( false );
+			}
+		} );
 	}, [] );
 
 	const onClear = useCallback( () => {
