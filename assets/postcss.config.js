@@ -22,17 +22,35 @@ const cssnano = require( 'cssnano' );
 const importURL = require( 'postcss-import-url' );
 const presetEnv = require( 'postcss-preset-env' );
 
-const plugins = [
-	presetEnv(),
-	importURL( { resolveUrls: true } ),
-	autoprefixer( { grid: true } ),
-];
+/**
+ * Internal dependencies
+ */
+const {
+	getPurgeCSSOptions,
+	isPluginSass,
+} = require( './webpack/purgecss.config' );
 
-if ( process.env.NODE_ENV === 'production' ) {
-	plugins.push( cssnano() );
-}
+module.exports = ( api ) => {
+	const plugins = [
+		presetEnv(),
+		importURL( { resolveUrls: true } ),
+		autoprefixer( { grid: true } ),
+	];
 
-module.exports = {
-	parser: false,
-	plugins,
+	if ( process.env.PURGE && isPluginSass( api.file ) ) {
+		// Loaded lazily so the default build never touches PurgeCSS.
+		const purgeCSSPlugin = require( '@fullhuman/postcss-purgecss' );
+		plugins.push(
+			( purgeCSSPlugin.default || purgeCSSPlugin )( getPurgeCSSOptions() )
+		);
+	}
+
+	if ( process.env.NODE_ENV === 'production' ) {
+		plugins.push( cssnano() );
+	}
+
+	return {
+		parser: false,
+		plugins,
+	};
 };

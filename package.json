@@ -4,6 +4,8 @@
 		"build": "npm run -w assets build",
 		"build:dev": "npm run -w assets build:dev",
 		"build:production": "npm run -w assets build:production",
+		"build:purge": "PURGE=1 npm run -w assets build:production",
+		"purgecss:report": "node bin/purgecss-report.js",
 		"build:test": "npm run -w assets build:test",
 		"watch": "npm run -w assets watch",
 		"build:storybook": "npm run -w storybook build",
