@@ -127,6 +127,14 @@ final class Modules implements Provides_Feature_Metrics {
 	private $assets;
 
 	/**
+	 * Builds a module from its class name, if provided.
+	 *
+	 * @since n.e.x.t
+	 * @var callable|null
+	 */
+	private $module_factory;
+
+	/**
 	 * REST_Modules_Controller instance.
 	 *
 	 * @since 1.92.0
@@ -178,13 +186,15 @@ final class Modules implements Provides_Feature_Metrics {
 	 * @param User_Options   $user_options   Optional. User Option API instance. Default is a new instance.
 	 * @param Authentication $authentication Optional. Authentication instance. Default is a new instance.
 	 * @param Assets         $assets  Optional. Assets API instance. Default is a new instance.
+	 * @param callable       $module_factory Optional. Builds a module from its class name. Default builds it with the five standard arguments.
 	 */
 	public function __construct(
 		Context $context,
 		?Options $options = null,
 		?User_Options $user_options = null,
 		?Authentication $authentication = null,
-		?Assets $assets = null
+		?Assets $assets = null,
+		?callable $module_factory = null
 	) {
 		$this->context              = $context;
 		$this->options              = $options ?: new Options( $this->context );
@@ -192,6 +202,7 @@ final class Modules implements Provides_Feature_Metrics {
 		$this->user_options         = $user_options ?: new User_Options( $this->context );
 		$this->authentication       = $authentication ?: new Authentication( $this->context, $this->options, $this->user_options );
 		$this->assets               = $assets ?: new Assets( $this->context );
+		$this->module_factory       = $module_factory;
 		$this->disconnected_modules = new Disconnected_Modules( $this->options );
 
 		$this->rest_controller              = new REST_Modules_Controller( $this );
@@ -461,7 +472,9 @@ final class Modules implements Provides_Feature_Metrics {
 		if ( empty( $this->modules ) ) {
 			$module_classes = $this->get_registry()->get_all();
 			foreach ( $module_classes as $module_class ) {
-				$instance = new $module_class( $this->context, $this->options, $this->user_options, $this->authentication, $this->assets );
+				$instance = $this->module_factory
+					? call_user_func( $this->module_factory, $module_class )
+					: new $module_class( $this->context, $this->options, $this->user_options, $this->authentication, $this->assets );
 
 				$this->modules[ $instance->slug ]      = $instance;
 				$this->dependencies[ $instance->slug ] = array();

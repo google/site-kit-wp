@@ -40,7 +40,17 @@ final class Modules_Service_Provider implements Service_Provider {
 				new Options( $c->get( Context::class ) ),
 				$c->get( User_Options::class ),
 				$c->get( Authentication::class ),
-				$c->get( Assets::class )
+				$c->get( Assets::class ),
+				// Modules with a container entry, e.g. from a module-sized provider, come from the container.
+				fn( string $module_class ) => $c->has( $module_class )
+					? $c->get( $module_class )
+					: new $module_class(
+						$c->get( Context::class ),
+						new Options( $c->get( Context::class ) ),
+						$c->get( User_Options::class ),
+						$c->get( Authentication::class ),
+						$c->get( Assets::class )
+					)
 			)
 		);
 	}

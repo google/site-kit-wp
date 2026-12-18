@@ -301,6 +301,14 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	protected $tracking_exclusions;
 
 	/**
+	 * Returns the synchronizers, if provided.
+	 *
+	 * @since n.e.x.t
+	 * @var callable|null
+	 */
+	private $get_synchronizers;
+
+	/**
 	 * Server_Events_Guard instance, or null while the `serverSideEvents` feature flag is off.
 	 *
 	 * @since 1.194.0
@@ -337,15 +345,18 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	 * @param User_Options   $user_options   Optional. User Option API instance. Default is a new instance.
 	 * @param Authentication $authentication Optional. Authentication instance. Default is a new instance.
 	 * @param Assets         $assets  Optional. Assets API instance. Default is a new instance.
+	 * @param callable       $get_synchronizers Optional. Returns the property, AdSense link, and Ads link synchronizers. Default builds them.
 	 */
 	public function __construct(
 		Context $context,
 		?Options $options = null,
 		?User_Options $user_options = null,
 		?Authentication $authentication = null,
-		?Assets $assets = null
+		?Assets $assets = null,
+		?callable $get_synchronizers = null
 	) {
 		parent::__construct( $context, $options, $user_options, $authentication, $assets );
+		$this->get_synchronizers                 = $get_synchronizers;
 		$this->custom_dimensions_data_available  = new Custom_Dimensions_Data_Available( $this->transients );
 		$this->reset_audiences                   = new Reset_Audiences( $this->user_options );
 		$this->audience_settings                 = new Audience_Settings( $this->options );
@@ -366,6 +377,25 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	}
 
 	/**
+	 * Gets the synchronizers, from the provider if given, otherwise built here.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return array Synchronize_Property, Synchronize_AdSenseLinked, and Synchronize_AdsLinked instances.
+	 */
+	private function get_synchronizers() {
+		if ( $this->get_synchronizers ) {
+			return call_user_func( $this->get_synchronizers );
+		}
+
+		return array(
+			new Synchronize_Property( $this, $this->user_options ),
+			new Synchronize_AdSenseLinked( $this, $this->user_options, $this->options ),
+			new Synchronize_AdsLinked( $this, $this->user_options ),
+		);
+	}
+
+	/**
 	 * Registers functionality through WordPress hooks.
 	 *
 	 * @since 1.30.0
@@ -379,23 +409,9 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 		$this->register_scopes_hook();
 		$this->register_feature_metrics();
 
-		$synchronize_property = new Synchronize_Property(
-			$this,
-			$this->user_options
-		);
+		list( $synchronize_property, $synchronize_adsense_linked, $synchronize_ads_linked ) = $this->get_synchronizers();
 		$synchronize_property->register();
-
-		$synchronize_adsense_linked = new Synchronize_AdSenseLinked(
-			$this,
-			$this->user_options,
-			$this->options
-		);
 		$synchronize_adsense_linked->register();
-
-		$synchronize_ads_linked = new Synchronize_AdsLinked(
-			$this,
-			$this->user_options
-		);
 		$synchronize_ads_linked->register();
 
 		$conversion_reporting_provider = new Conversion_Reporting_Provider(

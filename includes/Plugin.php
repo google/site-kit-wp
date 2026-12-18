@@ -92,6 +92,7 @@ final class Plugin {
 			'admin'          => Core\Admin\Admin_Service_Provider::class,
 			'date_picker'    => Core\Date_Picker\Date_Picker_Service_Provider::class,
 			'tags'           => Core\Tags\Tags_Service_Provider::class,
+			'analytics_4'    => Modules\Analytics_4\Analytics_4_Service_Provider::class,
 		);
 	}
 
