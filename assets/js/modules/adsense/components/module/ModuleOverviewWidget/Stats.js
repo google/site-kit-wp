@@ -140,7 +140,12 @@ export default function Stats( props ) {
 		isZeroReport( currentRangeData, selectedStats + 1 ) &&
 		isZeroReport( previousRangeData, selectedStats + 1 )
 	) {
-		options.vAxis.viewWindow.max = 100;
+		// Ratio values show as percentages, so `1` shows as 100%.
+		options.vAxis.viewWindow.max =
+			currentRangeData.headers[ selectedStats + 1 ]?.type ===
+			'METRIC_RATIO'
+				? 1
+				: 100;
 	} else {
 		options.vAxis.viewWindow.max = undefined;
 	}
