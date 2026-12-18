@@ -460,20 +460,17 @@ const BreakdownNoticeArea: FC< BreakdownNoticeAreaProps > = ( {
 		[]
 	);
 
-	const isEcommerceBreakdownEnabled = useSelect(
-		( select: Select ) =>
-			select( MODULES_ANALYTICS_4 ).isSiteGoalsBreakdownEnabled(
-				GOAL_TYPES.ECOMMERCE
-			),
+	const enabledByGoalType = useSelect(
+		( select: Select ) => ( {
+			[ GOAL_TYPES.ECOMMERCE ]: select(
+				MODULES_ANALYTICS_4
+			).isSiteGoalsBreakdownEnabled( GOAL_TYPES.ECOMMERCE ),
+			[ GOAL_TYPES.LEAD ]: select(
+				MODULES_ANALYTICS_4
+			).isSiteGoalsBreakdownEnabled( GOAL_TYPES.LEAD ),
+		} ),
 		[]
-	);
-	const isLeadBreakdownEnabled = useSelect(
-		( select: Select ) =>
-			select( MODULES_ANALYTICS_4 ).isSiteGoalsBreakdownEnabled(
-				GOAL_TYPES.LEAD
-			),
-		[]
-	);
+	) as Record< GoalType, boolean | undefined >;
 
 	const { hasBreakdownDimensions, missingScope } = getBreakdownDimensionState(
 		{
@@ -482,10 +479,7 @@ const BreakdownNoticeArea: FC< BreakdownNoticeAreaProps > = ( {
 				[ GOAL_TYPES.ECOMMERCE ]: hasEcommerceDimension,
 				[ GOAL_TYPES.LEAD ]: hasLeadDimension,
 			},
-			enabledByGoalType: {
-				[ GOAL_TYPES.ECOMMERCE ]: isEcommerceBreakdownEnabled,
-				[ GOAL_TYPES.LEAD ]: isLeadBreakdownEnabled,
-			},
+			enabledByGoalType,
 		}
 	);
 
