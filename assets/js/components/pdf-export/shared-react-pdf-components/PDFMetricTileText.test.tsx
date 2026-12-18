@@ -77,6 +77,20 @@ describe( 'PDFMetricTileText', () => {
 		expect( text ).toContain( '+5.1%' );
 	} );
 
+	it( 'should capitalize each word of the value, matching the dashboard tile', () => {
+		const texts = findTextStrings(
+			renderTextTree( {
+				title: 'Top traffic source',
+				value: '(not set)',
+				subtext: 'of 1,234 total visitors',
+			} )
+		);
+
+		expect( texts ).toContain( '(Not Set)' );
+		expect( texts ).not.toContain( '(not set)' );
+		expect( texts ).toContain( 'of 1,234 total visitors' );
+	} );
+
 	it( 'omits the sub-text when none is provided', () => {
 		const text = renderText( {
 			title: 'Top traffic source',

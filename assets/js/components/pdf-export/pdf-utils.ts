@@ -45,6 +45,26 @@ function isControlCharacter( character: string ): boolean {
 }
 
 /**
+ * Capitalizes the first letter of each word, as CSS `text-transform: capitalize`
+ * does. `@react-pdf/renderer`'s own `textTransform: 'capitalize'` is not used
+ * because it skips words that start with punctuation, printing `(not Set)`
+ * where the dashboard shows `(Not Set)`.
+ *
+ * @since 1.189.0
+ * @since n.e.x.t Moved from the Traffic Overview PDF components.
+ *
+ * @param {string} label A label, such as `smart tv`.
+ * @return {string} The label with each word capitalized, such as `Smart Tv`.
+ */
+export function capitalizeWords( label: string ): string {
+	return label.replace(
+		/(^|\s)([^\s\w]*)(\w)/g,
+		( match, space, punctuation, letter ) =>
+			`${ space }${ punctuation }${ letter.toUpperCase() }`
+	);
+}
+
+/**
  * Extracts the host (e.g. "www.example.com") from the reference site URL.
  *
  * Used for the site address in both the PDF header and the PDF filename.

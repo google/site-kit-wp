@@ -27,6 +27,7 @@ import { FC } from 'react';
  */
 import { createPDFStyles } from '@/js/components/pdf-export/pdf-scale';
 import { PDF_COLORS } from '@/js/components/pdf-export/pdf-theme';
+import { capitalizeWords } from '@/js/components/pdf-export/pdf-utils';
 import type { PDFChangeType } from '@/js/components/pdf-export/types';
 import PDFCard from './PDFCard';
 import PDFChangeBadge from './PDFChangeBadge';
@@ -102,7 +103,7 @@ const PDFMetricTileText: FC< PDFMetricTileTextProps > = ( {
 				{ title }
 			</PDFTypography>
 			<PDFTypography type="title" size="medium" style={ styles.value }>
-				{ value }
+				{ capitalizeWords( value ) }
 			</PDFTypography>
 			{ !! subtext && (
 				<PDFTypography style={ styles.subtext }>
