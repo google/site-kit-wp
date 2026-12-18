@@ -275,6 +275,7 @@ final class Plugin {
 
 				// Assets must be registered after Modules instance is registered.
 				$assets->register();
+				$this->register_services_by_id( $this->providers['assets']->get_init_services() );
 
 				$screens = new Core\Admin\Screens( $this->context, $assets, $modules, $authentication, $intents );
 				$screens->register();

@@ -33,6 +33,10 @@ final class Assets_Service_Provider implements Service_Provider {
 			Assets::class,
 			fn( DI_Container $c ) => new Assets( $c->get( Context::class ) )
 		);
+		$container->set_service(
+			Asset_Enqueuer::class,
+			fn( DI_Container $c ) => new Asset_Enqueuer( $c->get( Assets::class ) )
+		);
 	}
 
 	/**
@@ -54,6 +58,6 @@ final class Assets_Service_Provider implements Service_Provider {
 	 * @return string[] Service IDs.
 	 */
 	public function get_init_services(): array {
-		return array();
+		return array( Asset_Enqueuer::class );
 	}
 }

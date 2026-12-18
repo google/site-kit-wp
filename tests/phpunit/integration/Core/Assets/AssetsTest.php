@@ -11,6 +11,7 @@
 namespace Google\Site_Kit\Tests\Core\Assets;
 
 use Google\Site_Kit\Context;
+use Google\Site_Kit\Core\Assets\Asset_Enqueuer;
 use Google\Site_Kit\Core\Assets\Assets;
 use Google\Site_Kit\Core\Assets\Script_Data;
 use Google\Site_Kit\Core\Authentication\Authentication;
@@ -44,7 +45,6 @@ class AssetsTest extends TestCase {
 		'wp_print_scripts',
 		'admin_print_styles',
 		'wp_print_styles',
-		'enqueue_block_editor_assets',
 	);
 
 	private $authorized_filters = array(
@@ -112,25 +112,6 @@ class AssetsTest extends TestCase {
 		foreach ( $this->authorized_filters as $hook ) {
 			$this->assertTrue( has_filter( $hook ), "Failed asserting that filter was added to {$hook}." );
 		}
-	}
-
-	public function test_register_enqueue_block_assets() {
-		remove_all_actions( 'enqueue_block_assets' );
-
-		// Ensure the current user can authenticate.
-		$admin_id = $this->factory()->user->create( array( 'role' => 'administrator' ) );
-		wp_set_current_user( $admin_id );
-
-		// First, ensure that the action is not added when not in admin context.
-		$this->assertFalse( is_admin(), 'Should not be in admin context initially.' );
-		$this->assets->register();
-		$this->assertFalse( has_action( 'enqueue_block_assets' ), 'Failed asserting that action was not added to enqueue_block_assets.' );
-
-		// Now, set admin context and ensure the action is added.
-		set_current_screen( 'dashboard' );
-		$this->assertTrue( is_admin(), 'Should be in admin context after setting current screen.' );
-		$this->assets->register();
-		$this->assertTrue( has_action( 'enqueue_block_assets' ), 'Failed asserting that action was added to enqueue_block_assets.' );
 	}
 
 	public function test_register_dashboard_sharing() {
@@ -448,6 +429,7 @@ class AssetsTest extends TestCase {
 		remove_all_actions( 'admin_enqueue_scripts' );
 
 		$this->assets->register();
+		( new Asset_Enqueuer( $this->assets ) )->register();
 
 		do_action( 'admin_enqueue_scripts' );
 
