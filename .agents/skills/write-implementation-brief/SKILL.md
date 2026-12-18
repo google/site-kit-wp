@@ -339,8 +339,8 @@ Keep it short — a handful of bullets, not a test plan. Two shapes, both in use
 - **A suite covers only what its own unit does.** Leave out cases that another unit owns and
   tests. For example, a datapoint test does not check the handler's validation, and a component
   test does not check the requests of a hook it calls. Also leave out cases that only check that
-  tested units work together. Keep cases for how the unit handles its own inputs, even defensive
-  ones.
+  tested units work together. If the issue needs that checked, ask for a separate integration or
+  E2E test. Keep cases for how the unit handles its own inputs, even defensive ones.
 - **Storybook stories belong here, not in the brief.** "Add a Story for `<Component>`", or list
   the states when there is more than one: "(default, loading, error)".
 - **VRT belongs here too, not in a section of its own.** Say what the change does to the VRT
