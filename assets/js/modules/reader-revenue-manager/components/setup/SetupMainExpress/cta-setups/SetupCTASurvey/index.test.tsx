@@ -205,7 +205,10 @@ describe( 'SetupCTASurvey', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry();
+		registry = createTestRegistry() as Registry;
+
+		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
+
 		provideUserAuthentication( registry, {
 			grantedScopes: [ ...EXPRESS_SETUP_SCOPES, EDIT_SCOPE ],
 		} );
