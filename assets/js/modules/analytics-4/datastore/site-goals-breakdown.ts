@@ -882,39 +882,21 @@ const baseSelectors = {
 					return undefined;
 				}
 
-				if ( ! isEnabled ) {
-					const tabValues = select(
+				// An enabled breakdown still gathering data gets no values
+				// report yet.
+				if ( isEnabled ) {
+					const isGatheringData = select(
 						MODULES_ANALYTICS_4
-					).getSiteGoalsBreakdownTabValues( goalType ) as
-						| string[]
-						| undefined;
+					).areCustomDimensionsGatheringData( [
+						SITE_GOALS_BREAKDOWN_CONFIG_BY_GOAL_TYPE[ goalType ]
+							.customDimension,
+					] );
 
-					if ( tabValues === undefined ) {
-						return undefined;
+					if ( isGatheringData !== false ) {
+						return isGatheringData
+							? SITE_GOALS_BREAKDOWN_STATES.GATHERING_DATA
+							: undefined;
 					}
-
-					// When conversion tracking is switched off after the
-					// breakdown was in use, the tabs stay, built from the data
-					// collected so far. When it was never on, the dimension
-					// holds no values.
-					return tabValues.length
-						? SITE_GOALS_BREAKDOWN_STATES.PAUSED
-						: SITE_GOALS_BREAKDOWN_STATES.NOT_ENABLED;
-				}
-
-				const isGatheringData = select(
-					MODULES_ANALYTICS_4
-				).areCustomDimensionsGatheringData( [
-					SITE_GOALS_BREAKDOWN_CONFIG_BY_GOAL_TYPE[ goalType ]
-						.customDimension,
-				] );
-
-				if ( isGatheringData === undefined ) {
-					return undefined;
-				}
-
-				if ( isGatheringData ) {
-					return SITE_GOALS_BREAKDOWN_STATES.GATHERING_DATA;
 				}
 
 				const tabValues = select(
@@ -927,9 +909,18 @@ const baseSelectors = {
 					return undefined;
 				}
 
+				if ( isEnabled ) {
+					return tabValues.length
+						? SITE_GOALS_BREAKDOWN_STATES.ACTIVE
+						: SITE_GOALS_BREAKDOWN_STATES.NO_VALUES;
+				}
+
+				// When conversion tracking is switched off after the breakdown
+				// was in use, the tabs stay, built from the data collected so
+				// far. When it was never on, the dimension holds no values.
 				return tabValues.length
-					? SITE_GOALS_BREAKDOWN_STATES.ACTIVE
-					: SITE_GOALS_BREAKDOWN_STATES.NO_VALUES;
+					? SITE_GOALS_BREAKDOWN_STATES.PAUSED
+					: SITE_GOALS_BREAKDOWN_STATES.NOT_ENABLED;
 			}
 	),
 
