@@ -28,6 +28,7 @@ import {
 	fireEvent,
 	render,
 	screen,
+	waitFor,
 } from '@tests/js/test-utils';
 import CalendarMonthSelect from './CalendarMonthSelect';
 import {
@@ -36,6 +37,7 @@ import {
 	FORM_KEY_SELECTION,
 	FORM_KEY_VISIBLE_MONTH,
 } from './constants';
+import { getMonthMenu } from './utils';
 
 describe( 'CalendarMonthSelect', () => {
 	let registry: ReturnType< typeof createTestRegistry >;
@@ -212,6 +214,97 @@ describe( 'CalendarMonthSelect', () => {
 		expect( getDraftValue( FORM_KEY_SELECTION ) ).toEqual( {
 			type: 'calendarMonth',
 			month: '2026-05',
+		} );
+	} );
+
+	describe( 'month menu', () => {
+		function openMenu( container: Element ) {
+			const selectedText = container.querySelector(
+				'.mdc-select__selected-text'
+			) as Element;
+
+			act( () => {
+				fireEvent.focus( selectedText );
+				fireEvent.click( selectedText );
+			} );
+
+			return selectedText;
+		}
+
+		it( 'should give the menu the width of the select when the select gets focus', () => {
+			const { container } = render( <CalendarMonthSelect />, {
+				registry,
+			} );
+
+			const select = container.querySelector(
+				'.mdc-select'
+			) as HTMLDivElement;
+			Object.defineProperty( select, 'offsetWidth', { value: 200 } );
+
+			act( () => {
+				fireEvent.focus(
+					container.querySelector(
+						'.mdc-select__selected-text'
+					) as Element
+				);
+			} );
+
+			expect( getMonthMenu()?.style.width ).toBe( '200px' );
+		} );
+
+		it( 'should close the menu and move focus back to the select when the page scrolls', async () => {
+			const { container } = render( <CalendarMonthSelect />, {
+				registry,
+			} );
+
+			const selectedText = openMenu( container );
+
+			await waitFor( () =>
+				expect( selectedText ).toHaveAttribute(
+					'aria-expanded',
+					'true'
+				)
+			);
+
+			act( () => {
+				fireEvent.scroll( document );
+			} );
+
+			await waitFor( () =>
+				expect( selectedText ).not.toHaveAttribute(
+					'aria-expanded',
+					'true'
+				)
+			);
+			expect( selectedText ).toHaveFocus();
+
+			// Let the menu finish closing before the test ends.
+			await waitFor( () =>
+				expect( getMonthMenu() ).not.toHaveClass(
+					'mdc-menu-surface--animating-closed'
+				)
+			);
+		} );
+
+		it( 'should keep the menu open when its list scrolls', async () => {
+			const { container } = render( <CalendarMonthSelect />, {
+				registry,
+			} );
+
+			const selectedText = openMenu( container );
+
+			await waitFor( () =>
+				expect( selectedText ).toHaveAttribute(
+					'aria-expanded',
+					'true'
+				)
+			);
+
+			act( () => {
+				fireEvent.scroll( getMonthMenu() as Element );
+			} );
+
+			expect( selectedText ).toHaveAttribute( 'aria-expanded', 'true' );
 		} );
 	} );
 } );
