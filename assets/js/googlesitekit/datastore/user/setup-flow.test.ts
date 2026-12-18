@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { getMetaCapabilityPropertyName } from '@/js/googlesitekit/datastore/util/permissions';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { MODULE_SLUG_SEARCH_CONSOLE } from '@/js/modules/search-console/constants';
@@ -41,7 +37,7 @@ import {
 } from './constants';
 
 describe( 'core/user setup flow', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

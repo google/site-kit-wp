@@ -30,6 +30,7 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { singleQuestionSurvey } from '@/js/components/surveys/__fixtures__';
 import * as coreFeatureDiscovery from '@/js/googlesitekit/datastore/feature-discovery';
 import * as coreForms from '@/js/googlesitekit/datastore/forms';
@@ -95,12 +96,13 @@ const allCoreModules = [
  * Creates a registry with all available stores.
  *
  * @since 1.5.0
+ * @since n.e.x.t Returns the shared `Registry` type.
  * @private
  *
- * @return {wp.data.registry} Registry with all available stores registered.
+ * @return {Registry} Registry with all available stores registered.
  */
-export function createTestRegistry() {
-	const registry = createRegistry();
+export function createTestRegistry(): Registry {
+	const registry = createRegistry() as Registry;
 
 	// Register all available stores on the registry.
 	registerAllStoresOn( registry );

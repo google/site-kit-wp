@@ -64,14 +64,14 @@ class Server_Events_ProvidersTest extends TestCase {
 	}
 
 	public function test_get_active_providers__returns_sign_in_with_google_with_client_id() {
-		update_option( Sign_In_With_Google_Settings::OPTION, array( 'clientID' => '1234567890.googleusercontent.com' ) );
+		update_option( Sign_In_With_Google_Settings::OPTION, array( 'clientID' => '1234567890-abc.apps.googleusercontent.com' ) );
 
 		$active_providers = ( new Server_Events_Providers( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) ) )->get_active_providers();
 
 		$this->assertSame(
 			array( 'comments', 'accounts', 'sign-in-with-google' ),
 			array_keys( $active_providers ),
-			'With a client ID for Sign in with Google, the active providers should be `comments`, `accounts` and `sign-in-with-google`.'
+			'With a client ID for Sign in with Google, the active providers should be `comments`, `accounts`, and `sign-in-with-google`.'
 		);
 		$this->assertInstanceOf( Sign_In_With_Google::class, $active_providers['sign-in-with-google'], 'The `sign-in-with-google` provider should be a `Sign_In_With_Google` instance.' );
 	}

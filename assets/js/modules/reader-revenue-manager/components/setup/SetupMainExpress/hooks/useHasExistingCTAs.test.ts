@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { publications } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
 import {
 	EXPRESS_SETUP_CTAS,
@@ -34,6 +30,7 @@ import {
 	CTA_TYPES,
 } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 import { providePublication } from '@/js/modules/reader-revenue-manager/utils/test-utils';
+import { mockLocation } from '@tests/js/mock-browser-utils';
 import {
 	actHook as act,
 	createTestRegistry,
@@ -52,7 +49,9 @@ const PUBLICATION_PARAMS = {
 };
 
 describe( 'useHasExistingCTAs', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
+
+	mockLocation();
 
 	const newsletterCTA = {
 		name: `organizations/ABCD1234/publications/${ PUBLICATION_ID }/ctas/1`,
@@ -69,6 +68,8 @@ describe( 'useHasExistingCTAs', () => {
 	beforeEach( () => {
 		registry = createTestRegistry();
 		providePublication( registry, publications[ 0 ] );
+
+		global.location.href = 'http://example.com/';
 	} );
 
 	it.each( [
@@ -107,16 +108,78 @@ describe( 'useHasExistingCTAs', () => {
 		expect( result.current ).toBe( false );
 	} );
 
-	it( 'returns true when the publication has a survey CTA', () => {
-		receiveCTAs( [ { ...newsletterCTA, type: CTA_TYPES.SURVEY } ] );
+	describe( 'survey', () => {
+		const surveyCTA = {
+			name: `organizations/ABCD1234/publications/${ PUBLICATION_ID }/ctas/2`,
+			type: CTA_TYPES.SURVEY,
+			state: CTA_STATES.DRAFT,
+		};
 
-		const { result } = renderHook(
-			() =>
-				useHasExistingCTAs( PUBLICATION_ID, EXPRESS_SETUP_CTAS.SURVEY ),
-			{ registry }
+		it.each( [
+			[
+				'a draft survey when there is no ctaID',
+				CTA_STATES.DRAFT,
+				'',
+				true,
+			],
+			[
+				'an active survey when there is no ctaID',
+				CTA_STATES.ACTIVE,
+				'',
+				true,
+			],
+			[
+				'a draft survey that the ctaID identifies',
+				CTA_STATES.DRAFT,
+				'&ctaID=2',
+				false,
+			],
+			[
+				'an active survey that the ctaID identifies',
+				CTA_STATES.ACTIVE,
+				'&ctaID=2',
+				true,
+			],
+			[
+				'a draft survey when the ctaID identifies another CTA',
+				CTA_STATES.DRAFT,
+				'&ctaID=3',
+				true,
+			],
+		] )(
+			'returns the expected result for %s',
+			( _, state, ctaIDQueryArg, expected ) => {
+				global.location.href = `http://example.com/?cta=survey${ ctaIDQueryArg }`;
+
+				receiveCTAs( [ { ...surveyCTA, state } ] );
+
+				const { result } = renderHook(
+					() =>
+						useHasExistingCTAs(
+							PUBLICATION_ID,
+							EXPRESS_SETUP_CTAS.SURVEY
+						),
+					{ registry }
+				);
+
+				expect( result.current ).toBe( expected );
+			}
 		);
 
-		expect( result.current ).toBe( true );
+		it( 'returns false when the publication only has a newsletter sign-up CTA', () => {
+			receiveCTAs( [ newsletterCTA ] );
+
+			const { result } = renderHook(
+				() =>
+					useHasExistingCTAs(
+						PUBLICATION_ID,
+						EXPRESS_SETUP_CTAS.SURVEY
+					),
+				{ registry }
+			);
+
+			expect( result.current ).toBe( false );
+		} );
 	} );
 
 	it( 'returns the result on the first render when the CTAs are already loaded', () => {

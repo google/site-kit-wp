@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import { EXPRESS_SETUP_SCOPES } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/constants';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
 import { publications } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
@@ -94,7 +94,7 @@ describe( 'ExpressSetupDefault', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		provideUserAuthentication( registry, {
 			grantedScopes: EXPRESS_SETUP_SCOPES,
@@ -264,7 +264,7 @@ describe( 'ExpressSetupDefault', () => {
 		function setupRegistry( {
 			grantedScopes,
 		}: { grantedScopes?: string[] } = {} ) {
-			registry = createTestRegistry() as Registry;
+			registry = createTestRegistry();
 
 			if ( grantedScopes ) {
 				provideUserAuthentication( registry, { grantedScopes } );

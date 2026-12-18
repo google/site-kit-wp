@@ -24,7 +24,7 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
 import { SURVEY_FORM } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/constants';
 import { createPresetQuestionEntry } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/utils';
@@ -113,4 +113,29 @@ export function provideSelectedSurveyQuestions(
 	registry.dispatch( CORE_FORMS ).setValues( EXPRESS_SETUP_CTA_FORMS.SURVEY, {
 		[ SURVEY_FORM.SELECTED_QUESTIONS ]: selectedQuestions,
 	} );
+}
+
+/**
+ * Clicks "Save draft" once it is enabled, for a story's `play` function.
+ *
+ * "Save draft" is disabled until the step has loaded the CTA it compares the
+ * form values with, so this waits for it, up to 5 seconds.
+ *
+ * @since n.e.x.t
+ *
+ * @return {Promise} Resolves once "Save draft" is clicked, or after 5 seconds.
+ */
+export async function clickSaveDraft() {
+	for ( let attempt = 0; attempt < 50; attempt++ ) {
+		const button = Array.from(
+			document.querySelectorAll< HTMLButtonElement >( 'button' )
+		).find( ( { textContent } ) => textContent === 'Save draft' );
+
+		if ( button && ! button.disabled ) {
+			button.click();
+			return;
+		}
+
+		await new Promise( ( resolve ) => setTimeout( resolve, 100 ) );
+	}
 }

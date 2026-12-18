@@ -26,12 +26,14 @@ the file + section when flagging a violation.
 - **Import order** — external → WordPress → internal, with comment separators (`component-conventions.md`).
 - **Component conventions** — PropTypes, named exports, license file header (`component-conventions.md`).
 - **JSDoc** — file header present; utilities/hooks documented with `@since`/`@param`/`@return` (`jsdoc.md`).
+- **Regular expressions** — a regular expression that matches a path uses `new RegExp()` with a string, apart from the exceptions the doc lists (`syntax-conventions.md`).
 - **State management** — correct `@wordpress/data` selectors/resolvers/actions; no direct store mutation (`state-management.md`).
 - **Module architecture** — files placed per module structure (`module-architecture.md`).
 - **Hooks** — global hooks in `assets/js/hooks/`; `use` prefix (`hooks.md`).
 - **Utils** — shared helpers in `assets/js/util/`, not inlined (`utils.md`).
 - **Widgets** — correct context/area registration and component structure (`widgets.md`).
 - **Notifications** — correct area, priority, dismissal (`notifications.md`).
+- **Data requirements** — positive `require*` checks negated with `asyncRequire( false, … )`; combined inline, not wrapped in new `require*` functions; defined next to the store they read; no side effects (`data-requirements.md`).
 - **Feature flags** — defined in `feature-flags.json`; gated via the documented helper (`feature-flags.md`).
 - **Feature tours** — required fields (slug, version, contexts, gaEventCategory); correct steps (`feature-tours.md`).
 - **Event tracking** — correct `trackEvent`/`trackEventOnce` category/label usage (`event-tracking.md`).

@@ -19,6 +19,7 @@
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { PDFSection } from '@/js/components/pdf-export/constants';
 import { createTestRegistry, fireEvent, render } from '@tests/js/test-utils';
 import PDFSectionCheckboxes from './PDFSectionCheckboxes';
@@ -35,7 +36,7 @@ const TRAFFIC_SECTION: PDFSection = {
 };
 
 describe( 'PDFSectionCheckboxes', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

@@ -97,20 +97,12 @@ const CTAPreview: FC< Props > = ( {
 					activeIndex={ activeTab }
 					handleActiveIndexUpdate={ handleTabChange }
 				>
-					<Tab
-						id={ POPUP_TAB_ID }
-						focusOnActivate={ false }
-						type="button"
-					>
+					<Tab id={ POPUP_TAB_ID } type="button">
 						<span className="mdc-tab__text-label">
 							{ __( 'Pop-up', 'google-site-kit' ) }
 						</span>
 					</Tab>
-					<Tab
-						id={ INLINE_TAB_ID }
-						focusOnActivate={ false }
-						type="button"
-					>
+					<Tab id={ INLINE_TAB_ID } type="button">
 						<span className="mdc-tab__text-label">
 							{ __( 'Inline', 'google-site-kit' ) }
 						</span>

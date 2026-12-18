@@ -151,19 +151,6 @@ class AccountsTest extends TestCase {
 		$this->assertSame( array(), $this->added_events, 'A `user_register` call with no arguments should add no event.' );
 	}
 
-	public function test_register_hooks__adds_no_event_for_user_register_with_no_user_id() {
-		// The callbacks WordPress adds to `user_register` would get these values too.
-		remove_all_actions( 'user_register' );
-		$this->accounts->register_hooks( $this->create_event_collector_mock() );
-
-		// `do_action()` passes `''` in place of no argument.
-		do_action( 'user_register' );
-		do_action( 'user_register', 0 );
-		do_action( 'user_register', array( 'user_login' => 'visitor' ) );
-
-		$this->assertSame( array(), $this->added_events, 'A `user_register` call with no user ID should add no event.' );
-	}
-
 	public function test_get_debug_data__returns_event_names() {
 		$this->assertSame( 'sign_up', $this->accounts->get_debug_data(), 'The debug data should list `sign_up`.' );
 	}

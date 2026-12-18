@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import {
 	VIEW_CONTEXT_MAIN_DASHBOARD,
 	VIEW_CONTEXT_MODULE_SETUP,
@@ -235,7 +235,7 @@ describe( 'SetupCTANewsletterSignup', () => {
 		snippetMode = 'sitewide',
 		postTypes = [] as string[],
 	} = {} ) {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 		provideUserAuthentication( registry, {
 			grantedScopes: EXPRESS_SETUP_SCOPES,
 		} );
@@ -270,7 +270,7 @@ describe( 'SetupCTANewsletterSignup', () => {
 		// By default, the publication has no CTAs.
 		fetchMock.get( ctasEndpoint, { body: [], status: 200 } );
 
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 		provideUserAuthentication( registry, {
 			grantedScopes: EXPRESS_SETUP_SCOPES,
 		} );
@@ -585,7 +585,7 @@ describe( 'SetupCTANewsletterSignup', () => {
 		function setupRegistry( {
 			grantedScopes,
 		}: { grantedScopes?: string[] } = {} ) {
-			registry = createTestRegistry() as Registry;
+			registry = createTestRegistry();
 
 			if ( grantedScopes ) {
 				provideUserAuthentication( registry, { grantedScopes } );
@@ -1282,7 +1282,7 @@ describe( 'SetupCTANewsletterSignup', () => {
 
 		it( 'should not reset before the initial step resolves', () => {
 			global.location.href = 'http://example.com/?cta=newsletter-signup';
-			registry = createTestRegistry() as Registry;
+			registry = createTestRegistry();
 
 			resetReminder.mockRestore();
 

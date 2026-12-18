@@ -19,13 +19,13 @@
 /**
  * WordPress dependencies
  */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
 import { getQueryArg, getQueryArgs } from '@wordpress/url';
 
 /**
  * Internal dependencies
  */
 import { get } from 'googlesitekit-api';
+import { Registry } from 'googlesitekit-data';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import {
 	createTestRegistry,
@@ -61,7 +61,7 @@ const plainPermalinkTopPostsEndpoint = new RegExp(
 );
 
 describe( 'modules/analytics-4 fresh data', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

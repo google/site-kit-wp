@@ -22,14 +22,10 @@
 import fetchMock from 'fetch-mock';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
 import { setUsingCache } from 'googlesitekit-api';
+import { Registry } from 'googlesitekit-data';
 import {
 	createTestRegistry,
 	provideModuleRegistrations,
@@ -39,7 +35,7 @@ import {
 import { MODULES_READER_REVENUE_MANAGER } from './constants';
 
 describe( 'modules/reader-revenue-manager Terms of Service', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const termsOfServiceEndpoint = new RegExp(
 		'^/google-site-kit/v1/modules/reader-revenue-manager/data/terms-of-service'

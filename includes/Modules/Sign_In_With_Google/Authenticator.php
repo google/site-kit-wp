@@ -374,8 +374,8 @@ class Authenticator implements Authenticator_Interface {
 		/**
 		 * Fires when Sign in with Google has created a user account.
 		 *
-		 * The account's user meta is already saved. The new user emails are sent after this action, so an error while
-		 * sending them does not stop it.
+		 * The account's user meta is already saved. The user is signed in and the new user emails are sent after this
+		 * action, so an error while sending the emails does not stop the action.
 		 *
 		 * @since n.e.x.t
 		 *

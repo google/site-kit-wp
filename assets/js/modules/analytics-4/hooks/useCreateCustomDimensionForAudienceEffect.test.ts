@@ -22,13 +22,9 @@
 import fetchMock from 'fetch-mock';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
@@ -57,7 +53,7 @@ const conversionTrackingEndpoint = new RegExp(
 );
 
 describe( 'useCreateCustomDimensionForAudienceEffect', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	function getFormValue( key: string ) {
 		return registry

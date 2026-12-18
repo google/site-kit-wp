@@ -24,7 +24,7 @@ import { ElementType, ReactNode } from 'react';
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import {
 	publications,
 	termsOfService,

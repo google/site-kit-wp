@@ -19,12 +19,12 @@
 /**
  * WordPress dependencies
  */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
 import { createInterpolateElement } from '@wordpress/element';
 
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import PublisherCenterLink from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/PublisherCenterLink';
 import { publications } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
 import { MODULES_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/datastore/constants';
@@ -56,7 +56,7 @@ const PUBLICATION_ID = publications[ 0 ].publicationId;
 describe( 'StepExistingCTA', () => {
 	mockLocation();
 
-	let registry: WPDataRegistry;
+	let registry: Registry;
 	let onComplete: jest.Mock;
 
 	const dashboardURL =

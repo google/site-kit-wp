@@ -22,13 +22,9 @@
 import fetchMock from 'fetch-mock';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
@@ -53,7 +49,7 @@ import {
 import useCreateCustomDimension from './useCreateCustomDimension';
 
 describe( 'useCreateCustomDimension', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const propertyID = '12345';
 
