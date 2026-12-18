@@ -63,11 +63,15 @@ export const SITE_GOALS_BREAKDOWN_CONFIG_BY_GOAL_TYPE: Record<
 	GoalType,
 	SiteGoalsBreakdownConfig
 > = {
+	// Discovery is scoped to the known ecommerce events. The accepted values
+	// then restrict the tabs to supported ecommerce plugins.
 	[ GOAL_TYPES.ECOMMERCE ]: {
 		customDimension: 'googlesitekit_event_provider',
 		eventNames: CONVERSION_REPORTING_ECOMMERCE_EVENTS,
 		acceptedValues: SITE_GOALS_BREAKDOWN_ECOMMERCE_PROVIDERS,
 	},
+	// The form ID dimension is set only on form events, so discovery needs no
+	// event scoping.
 	[ GOAL_TYPES.LEAD ]: {
 		customDimension: 'googlesitekit_form_id',
 		eventNames: [],
