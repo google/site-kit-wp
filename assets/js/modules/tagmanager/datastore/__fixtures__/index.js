@@ -23,6 +23,7 @@ import containersAMPOnly from './get-containers--amp.json';
 import containersWebOnly from './get-containers--web.json';
 import liveContainerVersionAMPWithGA from './live-container-version--amp-ga.json';
 import liveContainerVersionAMPNoGA from './live-container-version--amp-no-ga.json';
+import liveContainerVersionWebCustomEventTriggers from './live-container-version--web-custom-event-triggers.json';
 import liveContainerVersionWebGAWithOverride from './live-container-version--web-ga-with-override.json';
 import liveContainerVersionWebGAWithVariable from './live-container-version--web-ga-with-variable.json';
 import liveContainerVersionWebGoogleTagWithVariable from './live-container-version--web-google-tag-with-variable.json';
@@ -50,5 +51,6 @@ export const liveContainerVersions = {
 		noGAWithVariable: liveContainerVersionWebNoGAWithVariable,
 		googleTag: liveContainerVersionWebGoogleTag,
 		googleTagWithVariable: liveContainerVersionWebGoogleTagWithVariable,
+		customEventTriggers: liveContainerVersionWebCustomEventTriggers,
 	},
 };

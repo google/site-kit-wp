@@ -40,6 +40,20 @@ import {
 } from '@/js/modules/tagmanager/util/validation';
 import { MODULES_TAGMANAGER } from './constants';
 
+/**
+ * Gets the value of a parameter by key from a Tag Manager parameter list.
+ *
+ * @since n.e.x.t
+ * @private
+ *
+ * @param {Array.<Object>} parameters Tag Manager parameter objects.
+ * @param {string}         key        Parameter key to get the value for.
+ * @return {(string|undefined)} Parameter value, or `undefined` if there is no parameter with the given key.
+ */
+function getParameterValue( parameters, key ) {
+	return parameters.find( ( parameter ) => parameter.key === key )?.value;
+}
+
 const fetchGetLiveContainerVersionStore = createFetchStore( {
 	baseName: 'getLiveContainerVersion',
 	argsToParams: ( accountID, internalContainerID ) => {
@@ -202,6 +216,52 @@ const baseSelectors = {
 				}
 
 				return null;
+			}
+	),
+
+	/**
+	 * Gets the event names of the custom event triggers within the live container for the given account and container ID.
+	 *
+	 * Only triggers that fire on an exact event name match are included, i.e. those with
+	 * an `equals` condition on the built-in `{{_event}}` variable.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param {Object} state               Data store's state.
+	 * @param {string} accountID           Account ID the container belongs to.
+	 * @param {string} internalContainerID Internal container ID to get the custom event names for.
+	 * @return {(Array.<string>|undefined)} Custom event names, an empty array if there is no live container version or it has no triggers, or `undefined` if not loaded yet.
+	 */
+	getLiveContainerCustomEventNames: createRegistrySelector(
+		( select ) =>
+			function ( state, accountID, internalContainerID ) {
+				const liveContainerVersion = select(
+					MODULES_TAGMANAGER
+				).getLiveContainerVersion( accountID, internalContainerID );
+
+				if ( liveContainerVersion === undefined ) {
+					return undefined;
+				}
+
+				if ( ! Array.isArray( liveContainerVersion?.trigger ) ) {
+					return [];
+				}
+
+				return liveContainerVersion.trigger
+					.filter( ( { type } ) => type === 'customEvent' )
+					.flatMap( ( { customEventFilter = [] } ) =>
+						customEventFilter
+							.filter(
+								( { type, parameter = [] } ) =>
+									type === 'equals' &&
+									getParameterValue( parameter, 'arg0' ) ===
+										'{{_event}}'
+							)
+							.map( ( { parameter } ) =>
+								getParameterValue( parameter, 'arg1' )
+							)
+					)
+					.filter( Boolean );
 			}
 	),
 
