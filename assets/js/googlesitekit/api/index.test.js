@@ -17,6 +17,11 @@
  */
 
 /**
+ * WordPress dependencies
+ */
+import apiFetch from '@wordpress/api-fetch';
+
+/**
  * Internal dependencies
  */
 import { MODULE_SLUG_ADSENSE } from '@/js/modules/adsense/constants';
@@ -35,6 +40,7 @@ import {
 	siteKitRequest,
 	usingCache,
 } from './index';
+import errorResponseMiddleware from './middleware/error-response';
 
 describe( 'googlesitekit.api', () => {
 	// We import the entire caching module so we can use
@@ -57,6 +63,10 @@ describe( 'googlesitekit.api', () => {
 		const backend = 'localStorage';
 		storageMechanism = global[ backend ];
 		setSelectedStorageBackend( storageMechanism );
+
+		// Jest resolves `@wordpress/api-fetch` to the package rather than to
+		// the Site Kit shim, which is what registers this middleware.
+		apiFetch.use( errorResponseMiddleware );
 	} );
 
 	afterEach( async () => {
@@ -1068,6 +1078,112 @@ describe( 'googlesitekit.api', () => {
 			} );
 
 			expect( console ).toHaveErrored();
+		} );
+
+		it( 'should reject with an `invalid_json` error and log the status and the detail when a request returns an HTML block page', async () => {
+			fetchMock.postOnce(
+				new RegExp(
+					'^/google-site-kit/v1/modules/analytics-4/data/settings'
+				),
+				{
+					body: '<html><head><title>Access denied by security policy</title></head><body><h1>Access denied by security policy</h1><p><a href="https://example.com/modsec/?domain=example.com">deactivate</a></p></body></html>',
+					headers: { 'Content-Type': 'text/html' },
+					status: 510,
+				}
+			);
+
+			await expect(
+				siteKitRequest(
+					'modules',
+					MODULE_SLUG_ANALYTICS_4,
+					'settings',
+					{ method: 'POST' }
+				)
+			).rejects.toEqual( {
+				code: 'invalid_json',
+				message: 'The server provided an invalid response',
+				data: {
+					responseStatus: 510,
+					responseDetail:
+						'ModSecurity: Access denied by security policy https://example.com/modsec/?domain=example.com',
+				},
+			} );
+
+			expect( console ).toHaveErroredWith(
+				'Google Site Kit API Error',
+				'method:POST',
+				'datapoint:settings',
+				'type:modules',
+				'identifier:analytics-4',
+				'error:"The server provided an invalid response"',
+				'status:510',
+				'detail:"ModSecurity: Access denied by security policy https://example.com/modsec/?domain=example.com"'
+			);
+		} );
+
+		it( 'should not log a status or a detail for an error response that is valid JSON', async () => {
+			fetchMock.getOnce(
+				new RegExp(
+					'^/google-site-kit/v1/core/search-console/data/users'
+				),
+				{
+					body: {
+						code: 'internal_server_error',
+						message: 'Internal server error',
+						data: { status: 500 },
+					},
+					status: 500,
+				}
+			);
+
+			await expect(
+				siteKitRequest( 'core', MODULE_SLUG_SEARCH_CONSOLE, 'users' )
+			).rejects.toMatchObject( { code: 'internal_server_error' } );
+
+			expect( console ).toHaveErroredWith(
+				'Google Site Kit API Error',
+				'method:GET',
+				'datapoint:users',
+				'type:core',
+				'identifier:search-console',
+				'error:"Internal server error"'
+			);
+		} );
+
+		it( 'should not send the detail or the deactivation URL of an HTML block page in the `api_error` event', async () => {
+			fetchMock.postOnce(
+				new RegExp(
+					'^/google-site-kit/v1/modules/analytics-4/data/settings'
+				),
+				{
+					body: '<html><head><title>Access denied by security policy</title></head><body><p><a href="https://example.com/modsec/?domain=example.com">deactivate</a></p></body></html>',
+					headers: { 'Content-Type': 'text/html' },
+					status: 510,
+				}
+			);
+
+			await expect(
+				siteKitRequest(
+					'modules',
+					MODULE_SLUG_ANALYTICS_4,
+					'settings',
+					{ method: 'POST' }
+				)
+			).rejects.toMatchObject( { code: 'invalid_json' } );
+
+			expect( console ).toHaveErrored();
+			expect( dataLayerPushSpy ).toHaveBeenCalledTimes( 1 );
+			const [ event, eventName, eventData ] =
+				dataLayerPushSpy.mock.calls[ 0 ][ 0 ];
+			expect( event ).toBe( 'event' );
+			expect( eventName ).toBe(
+				'POST:modules/analytics-4/data/settings'
+			);
+			expect( eventData.event_category ).toBe( 'api_error' );
+			expect( eventData.event_label ).toBe(
+				'The server provided an invalid response (code: invalid_json)'
+			);
+			expect( eventData.value ).toBe( 'invalid_json' );
 		} );
 	} );
 } );
