@@ -71,8 +71,10 @@ export const PDF_COLORS = {
 	RED_R_10: '#fff8f6', // $c-red-r-10
 	SURFACES_INVERSE_ON_SURFACE: '#ebeef0', // $c-surfaces-inverse-on-surface
 	NEUTRAL_N_10: '#f3f5f7', // $c-neutral-n-10
+	NEUTRAL_N_400: '#7b807d', // $c-neutral-n-400
 	NEUTRAL_N_700: '#333935', // $c-neutral-n-700
 	VIOLET_V_50: '#e3d1ff', // $c-violet-v-50
+	VIOLET_V_500: '#573195', // $c-violet-v-500
 	VIOLET_V_600: '#462083', // $c-violet-v-600
 	YELLOW_Y_50: '#ffe4b1', // $c-yellow-y-50
 	YELLOW_Y_500: '#895a00', // $c-yellow-y-500
