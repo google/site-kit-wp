@@ -28,7 +28,7 @@ import { _n, sprintf } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
-import { getLocale } from './i18n';
+import { getLocale, weekdayFormat } from './i18n';
 
 export const INVALID_DATE_INSTANCE_ERROR =
 	'Date param must construct to a valid date instance or be a valid date instance itself.';
@@ -312,6 +312,97 @@ export function addMonths( dateString: string, months: number ): string {
 	date.setDate( Math.min( day, date.getDate() ) );
 
 	return getDateString( date );
+}
+
+/**
+ * Shifts a month by a number of calendar months.
+ *
+ * @since n.e.x.t
+ *
+ * @param {string} month  Month in YYYY-MM format.
+ * @param {number} months Number of months to shift by (may be negative).
+ * @return {string} Resulting month in YYYY-MM format.
+ */
+export function shiftMonth( month: string, months: number ): string {
+	return addMonths( `${ month }-01`, months ).slice( 0, 7 );
+}
+
+/**
+ * Gets the first day of the week a date falls in.
+ *
+ * @since n.e.x.t
+ *
+ * @param {string} dateString  Date in YYYY-MM-DD format.
+ * @param {number} startOfWeek Day the week starts on, from 0 (Sunday) to 6 (Saturday).
+ * @return {string} First day of the date's week, in YYYY-MM-DD format.
+ */
+export function getWeekStart(
+	dateString: string,
+	startOfWeek: number
+): string {
+	const daysIntoWeek =
+		( stringToDate( dateString ).getDay() - startOfWeek + 7 ) % 7;
+
+	return addDays( dateString, -daysIntoWeek );
+}
+
+/**
+ * Gets the localized weekday labels in display order for a week starting on a given day.
+ *
+ * @since n.e.x.t
+ *
+ * @param {string} dateString  Any date in YYYY-MM-DD format; its week is used to name the weekdays.
+ * @param {number} startOfWeek Day the week starts on, from 0 (Sunday) to 6 (Saturday).
+ * @return {Array<Object>} The seven weekdays, each with a `short` initial and a `long` name.
+ */
+export function getWeekdayLabels(
+	dateString: string,
+	startOfWeek: number
+): Array< { short: string; long: string } > {
+	const weekStart = getWeekStart( dateString, startOfWeek );
+
+	return Array.from( { length: 7 }, ( _, index ) => {
+		const date = stringToDate( addDays( weekStart, index ) );
+
+		return {
+			short: weekdayFormat( date, 'narrow' ),
+			long: weekdayFormat( date, 'long' ),
+		};
+	} );
+}
+
+/**
+ * Gets the days of a month laid out in a seven-column calendar grid.
+ *
+ * @since n.e.x.t
+ *
+ * @param {string} month       Month in YYYY-MM format.
+ * @param {number} startOfWeek Day the week starts on, from 0 (Sunday) to 6 (Saturday).
+ * @return {Array<string|null>} Days in YYYY-MM-DD format, padded with `null` to whole weeks.
+ */
+export function getCalendarDays(
+	month: string,
+	startOfWeek: number
+): Array< string | null > {
+	const monthStart = getMonthStart( `${ month }-01` );
+	const monthEnd = getMonthEnd( monthStart );
+
+	const days: Array< string | null > = [];
+
+	// Start from the first day of the 1st's week, leaving earlier days blank.
+	for (
+		let date = getWeekStart( monthStart, startOfWeek );
+		date <= monthEnd;
+		date = addDays( date, 1 )
+	) {
+		days.push( date < monthStart ? null : date );
+	}
+
+	while ( days.length % 7 ) {
+		days.push( null );
+	}
+
+	return days;
 }
 
 /**

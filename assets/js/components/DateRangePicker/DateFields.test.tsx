@@ -187,6 +187,25 @@ describe( 'DateFields', () => {
 		).not.toBeInTheDocument();
 	} );
 
+	it( 'should keep the clear button mounted but hidden when focus leaves the field', () => {
+		render( <DateFields />, { registry } );
+
+		act( () => {
+			getField( 'Start date' ).focus();
+		} );
+
+		const clearButton = screen.getByRole( 'button', {
+			name: 'Clear Start date',
+		} );
+
+		act( () => {
+			getField( 'End date' ).focus();
+		} );
+
+		expect( clearButton ).toBeInTheDocument();
+		expect( clearButton ).not.toBeVisible();
+	} );
+
 	it( 'should not show the clear button for a focused empty field', () => {
 		setDraftSelection( {
 			type: 'custom',
