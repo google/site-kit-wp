@@ -91,11 +91,17 @@ export const SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSIONS = Object.values(
 );
 
 export const SITE_GOALS_BREAKDOWN_STATES = {
+	/** The widget doesn't render or shows the removal notice, so it has no breakdown. */
 	UNAVAILABLE: 'unavailable',
+	/** The breakdown is not enabled and has no tab values. */
 	NOT_ENABLED: 'not_enabled',
+	/** The breakdown is enabled and its dimension is still gathering data. */
 	GATHERING_DATA: 'gathering_data',
+	/** The breakdown is enabled and has finished gathering data, but has no tab values yet. */
 	NO_VALUES: 'no_values',
+	/** The breakdown is enabled and has tab values. */
 	ACTIVE: 'active',
+	/** Plugin conversion tracking is off, but the tab values from before are kept. */
 	PAUSED: 'paused',
 } as const;
 
