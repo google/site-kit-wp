@@ -22,7 +22,7 @@ use Google\Site_Kit\Core\Util\Requires_Javascript_Trait;
  * @access private
  * @ignore
  */
-final class Screen {
+final class Screen implements Screen_Interface {
 	use Requires_Javascript_Trait;
 
 	const MENU_SLUG = 'googlesitekit';

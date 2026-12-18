@@ -277,7 +277,7 @@ final class Plugin {
 				$assets->register();
 				$this->register_services_by_id( $this->providers['assets']->get_init_services() );
 
-				$screens = new Core\Admin\Screens( $this->context, $assets, $modules, $authentication, $intents );
+				$screens = new Core\Admin\Screens( $this->context, $assets, $modules, $authentication, $intents, $user_options, $this->container->get( Core\HTTP\Redirector::class ) );
 				$screens->register();
 
 				$user_surveys = new Core\User_Surveys\User_Surveys( $authentication, $user_options, $survey_queue );

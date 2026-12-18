@@ -16,6 +16,7 @@ use Google\Site_Kit\Core\Assets\Assets;
 use Google\Site_Kit\Core\Authentication\Authentication;
 use Google\Site_Kit\Core\DI\DI_Container;
 use Google\Site_Kit\Core\DI\Service_Provider;
+use Google\Site_Kit\Core\HTTP\Redirector;
 use Google\Site_Kit\Core\Modules\Modules;
 
 /**
@@ -45,6 +46,7 @@ final class Admin_Service_Provider implements Service_Provider {
 				$c->get( Authentication::class )
 			)
 		);
+		$container->set_service( Redirector::class, Redirector::class );
 		$container->set_service( Available_Tools::class, Available_Tools::class );
 		$container->set_service( Notices::class, Notices::class );
 		$container->set_service( Pointers::class, Pointers::class );

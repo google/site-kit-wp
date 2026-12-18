@@ -13,8 +13,8 @@ namespace Google\Site_Kit\Core\Admin;
 use Google\Site_Kit\Context;
 use Google\Site_Kit\Core\Assets\Assets;
 use Google\Site_Kit\Core\Authentication\Authentication;
+use Google\Site_Kit\Core\HTTP\Redirector;
 use Google\Site_Kit\Core\Authentication\Google_Proxy;
-use Google\Site_Kit\Core\Dismissals\Dismissed_Items;
 use Google\Site_Kit\Core\Intents\Intents;
 use Google\Site_Kit\Core\Key_Metrics\Key_Metrics_Setup_Completed_By;
 use Google\Site_Kit\Core\Modules\Modules;
@@ -86,6 +86,14 @@ final class Screens {
 	private $user_options;
 
 	/**
+	 * Redirector instance.
+	 *
+	 * @since n.e.x.t
+	 * @var Redirector
+	 */
+	private $redirector;
+
+	/**
 	 * Associative array of $hook_suffix => $screen pairs.
 	 *
 	 * @since 1.0.0
@@ -104,6 +112,7 @@ final class Screens {
 	 * @param Authentication $authentication  Optional. Authentication instance. Default is a new instance.
 	 * @param Intents        $intents  Optional. Intents instance. Default is a new instance.
 	 * @param User_Options   $user_options  Optional. User_Options instance. Default is a new instance.
+	 * @param Redirector     $redirector    Optional. Redirector instance. Default is a new instance.
 	 */
 	public function __construct(
 		Context $context,
@@ -111,7 +120,8 @@ final class Screens {
 		?Modules $modules = null,
 		?Authentication $authentication = null,
 		?Intents $intents = null,
-		?User_Options $user_options = null
+		?User_Options $user_options = null,
+		?Redirector $redirector = null
 	) {
 		$this->context        = $context;
 		$this->assets         = $assets ?: new Assets( $this->context );
@@ -119,6 +129,7 @@ final class Screens {
 		$this->authentication = $authentication ?: new Authentication( $this->context );
 		$this->intents        = $intents ?: new Intents();
 		$this->user_options   = $user_options ?: new User_Options( $this->context );
+		$this->redirector     = $redirector ?: new Redirector();
 	}
 
 	/**
@@ -260,9 +271,9 @@ final class Screens {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param Screen $screen Screen to add.
+	 * @param Screen_Interface $screen Screen to add.
 	 */
-	private function add_screen( Screen $screen ) {
+	private function add_screen( Screen_Interface $screen ) {
 		$hook_suffix = $screen->add( $this->context );
 		if ( empty( $hook_suffix ) ) {
 			return;
@@ -597,8 +608,6 @@ final class Screens {
 	 * @return array List of Screen instances.
 	 */
 	private function get_screens() {
-		$show_splash_in_menu = current_user_can( Permissions::VIEW_SPLASH ) && ! current_user_can( Permissions::VIEW_DASHBOARD );
-
 		$screens = array(
 			new Screen(
 				self::PREFIX . 'dashboard',
@@ -651,67 +660,7 @@ final class Screens {
 					},
 				)
 			),
-			new Screen(
-				self::PREFIX . 'splash',
-				array(
-					'title'               => __( 'Dashboard', 'google-site-kit' ),
-					'capability'          => Permissions::VIEW_SPLASH,
-					'parent_slug'         => $show_splash_in_menu ? Screen::MENU_SLUG : self::PARENT_SLUG_NULL,
-					// This callback will redirect to the dashboard on successful authentication.
-					'initialize_callback' => function ( Context $context ) {
-						// Get the dismissed items for this user.
-						$user_options = new User_Options( $context );
-						$dismissed_items = new Dismissed_Items( $user_options );
-
-						$splash_context = $context->input()->filter( INPUT_GET, 'googlesitekit_context' ); // @phpstan-ignore siteKit.nonceVerification (The proxy links here after the user revokes access, and cannot add a nonce (#724).)
-						$reset_session  = $context->input()->filter( INPUT_GET, 'googlesitekit_reset_session', FILTER_VALIDATE_BOOLEAN ); // @phpstan-ignore siteKit.nonceVerification (The proxy links here after the user revokes access, and cannot add a nonce (#724).)
-
-						// The proxy's permissions page links here after the user revokes access, and that link can't carry
-						// a nonce. So anyone could send a user here, and only a token Google refuses to refresh is removed.
-						if ( ! $reset_session && 'revoked' === $splash_context && $this->authentication->is_authenticated() ) {
-							$this->authentication->maybe_remove_revoked_token();
-
-							if ( ! $this->authentication->is_authenticated() ) {
-								wp_safe_redirect( add_query_arg( array( 'googlesitekit_reset_session' => 1 ) ) );
-								exit;
-							}
-						}
-
-						// Don't consider redirect if the current user cannot access the dashboard (yet).
-						if ( ! current_user_can( Permissions::VIEW_DASHBOARD ) ) {
-							return;
-						}
-
-						// Redirect to dashboard if user is authenticated or if
-						// they have already accessed the shared dashboard.
-						if (
-							$this->authentication->is_authenticated() ||
-							(
-								! current_user_can( Permissions::AUTHENTICATE ) &&
-								$dismissed_items->is_dismissed( 'shared_dashboard_splash' ) &&
-								current_user_can( Permissions::VIEW_SHARED_DASHBOARD )
-							)
-						) {
-							wp_safe_redirect(
-								$context->admin_url(
-									'dashboard',
-									array_filter(
-										array(
-											// Pass through supported params, or remove if none.
-											'notification' => $context->input()->filter( INPUT_GET, 'notification' ), // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
-											'panel'        => $context->input()->filter( INPUT_GET, 'panel' ), // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
-										),
-										function ( $value ) {
-											return null !== $value && '' !== $value;
-										}
-									)
-								)
-							);
-							exit;
-						}
-					},
-				)
-			),
+			new Splash_Screen( $this->authentication, $this->user_options, $this->redirector ),
 			new Screen(
 				self::PREFIX . 'settings',
 				array(
