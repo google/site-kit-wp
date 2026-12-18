@@ -655,6 +655,42 @@ export function regionCodeFormat(
 }
 
 /**
+ * Formats the day of the month of a date in the current locale used by Site Kit.
+ *
+ * @since n.e.x.t
+ *
+ * @param {Date}   date     Date to format the day of the month of.
+ * @param {string} [format] The `Intl.DateTimeFormat` `day` option.
+ * @return {string} The formatted day of the month.
+ */
+export function dayFormat(
+	date: Date,
+	format: Intl.DateTimeFormatOptions[ 'day' ] = 'numeric'
+): string {
+	return new Intl.DateTimeFormat( getLocale(), { day: format } ).format(
+		date
+	);
+}
+
+/**
+ * Formats the weekday of a date in the current locale used by Site Kit.
+ *
+ * @since n.e.x.t
+ *
+ * @param {Date}   date     Date to format the weekday of.
+ * @param {string} [format] The `Intl.DateTimeFormat` `weekday` option.
+ * @return {string} The formatted weekday.
+ */
+export function weekdayFormat(
+	date: Date,
+	format: Intl.DateTimeFormatOptions[ 'weekday' ] = 'long'
+): string {
+	return new Intl.DateTimeFormat( getLocale(), { weekday: format } ).format(
+		date
+	);
+}
+
+/**
  * ISO 639-1 language codes.
  *
  * Can be used with `languageCodeFormat()` to build a list of language options

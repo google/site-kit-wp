@@ -1,0 +1,137 @@
+/**
+ * Calendar styles.
+ *
+ * Site Kit by Google, Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+.googlesitekit-plugin {
+
+	.googlesitekit-calendar {
+		--googlesitekit-calendar-month-nav-scale: 1;
+
+		align-items: start;
+		display: grid;
+		gap: 48px;
+		grid-template-columns: 1fr 1fr;
+
+		&:dir(rtl) {
+			--googlesitekit-calendar-month-nav-scale: -1;
+		}
+	}
+
+	.googlesitekit-calendar__month {
+		display: grid;
+		flex: 1 1 auto;
+		row-gap: 8px;
+	}
+
+	.googlesitekit-calendar__month-header {
+		align-items: center;
+		display: flex;
+	}
+
+	.googlesitekit-calendar__month-nav {
+		block-size: auto;
+		border-radius: 50%;
+		color: inherit;
+		display: block;
+		min-width: 0;
+		padding: 0;
+		scale: var(--googlesitekit-calendar-month-nav-scale);
+
+		&:disabled {
+			color: $c-interactive-on-disable-container;
+			cursor: default;
+		}
+
+		&:not(:disabled) {
+			color: inherit;
+		}
+
+		svg {
+			display: block;
+			margin: 0;
+		}
+	}
+
+	.googlesitekit-calendar__month-nav--next {
+		scale: calc(var(--googlesitekit-calendar-month-nav-scale) * -1);
+	}
+
+	.googlesitekit-calendar__month-title {
+		margin: 0;
+	}
+
+	.googlesitekit-calendar__day-grid {
+		display: grid;
+		grid-auto-rows: max-content;
+		grid-template-columns: repeat(7, 1fr);
+		row-gap: 8px;
+	}
+
+	.googlesitekit-calendar__weekday-row,
+	.googlesitekit-calendar__week {
+		display: grid;
+		grid-column: 1 / -1;
+		grid-template-columns: subgrid;
+	}
+
+	.googlesitekit-calendar__weekday {
+		align-items: center;
+		color: $c-surfaces-on-surface-variant;
+		display: flex;
+		justify-content: center;
+		padding-block: 4px;
+		text-decoration: none;
+
+		&.googlesitekit-typography.googlesitekit-typography--body.googlesitekit-typography--small {
+			font-size: 11px;
+			line-height: 16px;
+		}
+	}
+
+	.googlesitekit-calendar__day-cell {
+		display: grid;
+		justify-content: center;
+	}
+
+	.googlesitekit-calendar__day {
+		aspect-ratio: 1 / 1;
+		background: none;
+		background-clip: content-box;
+		block-size: 32px;
+		border: 1px solid transparent;
+		border-radius: 50%;
+		color: inherit;
+		cursor: pointer;
+		display: block;
+		padding: 1px;
+		text-align: center;
+
+		&:disabled {
+			color: $c-interactive-on-disable-container;
+			cursor: default;
+		}
+
+		&:hover:not(:disabled) {
+			background-color: $c-interactive-tertiary-hover;
+			text-decoration: none;
+		}
+	}
+
+	.googlesitekit-calendar__day--today {
+		border-color: $c-site-kit-sk-300;
+	}
+}

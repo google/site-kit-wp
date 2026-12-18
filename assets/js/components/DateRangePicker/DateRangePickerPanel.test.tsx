@@ -25,20 +25,27 @@ import {
 	act,
 	createTestRegistry,
 	fireEvent,
+	provideSiteInfo,
 	render,
 	screen,
 	waitFor,
 } from '@tests/js/test-utils';
+import { waitForTimeouts } from '@tests/js/utils';
 import { FORM_DATE_RANGE_PICKER, FORM_KEY_SELECTION } from './constants';
 import DateRangePickerPanel from './DateRangePickerPanel';
 
 describe( 'DateRangePickerPanel', () => {
 	const onApply = jest.fn();
 	const onClose = jest.fn();
+	let registry: ReturnType< typeof createTestRegistry >;
 
 	beforeEach( () => {
 		onApply.mockClear();
 		onClose.mockClear();
+
+		registry = createTestRegistry();
+		provideSiteInfo( registry );
+		registry.dispatch( CORE_USER ).setReferenceDate( '2026-08-31' );
 	} );
 
 	function renderPanel() {
@@ -54,7 +61,8 @@ describe( 'DateRangePickerPanel', () => {
 				triggerWrapperRef={ { current: triggerWrapper } }
 				onApply={ onApply }
 				onClose={ onClose }
-			/>
+			/>,
+			{ registry }
 		);
 
 		return { ...result, trigger };
@@ -111,6 +119,11 @@ describe( 'DateRangePickerPanel', () => {
 		expect( dialog.contains( dialog.ownerDocument.activeElement ) ).toBe(
 			true
 		);
+
+		// Let the tooltip of a focused icon-only control finish opening.
+		await act( async () => {
+			await waitForTimeouts( 200 );
+		} );
 	} );
 
 	it( 'should call onClose when Cancel is pressed', () => {
@@ -171,8 +184,6 @@ describe( 'DateRangePickerPanel', () => {
 	} );
 
 	describe( 'month select', () => {
-		let registry: ReturnType< typeof createTestRegistry >;
-
 		beforeEach( () => {
 			registry = createTestRegistry();
 			registry.dispatch( CORE_USER ).setReferenceDate( '2026-08-20' );
