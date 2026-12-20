@@ -655,6 +655,30 @@ export function regionCodeFormat(
 }
 
 /**
+ * Gets a date formatter for a single date part, reusing one per locale and format.
+ *
+ * Creating an `Intl.DateTimeFormat` is far slower than formatting with one, and
+ * the calendar formats every day it shows on each render.
+ *
+ * @since n.e.x.t
+ *
+ * @param {string} locale Locale to format in.
+ * @param {string} part   Date part to format: `day` or `weekday`.
+ * @param {string} format The `Intl.DateTimeFormat` option for that part.
+ * @return {Intl.DateTimeFormat} The date formatter.
+ */
+const getDateTimeFormat = memize(
+	(
+		locale: string,
+		part: 'day' | 'weekday',
+		format: string | undefined
+	): Intl.DateTimeFormat =>
+		new Intl.DateTimeFormat( locale, {
+			[ part ]: format,
+		} as Intl.DateTimeFormatOptions )
+);
+
+/**
  * Formats the day of the month of a date in the current locale used by Site Kit.
  *
  * @since n.e.x.t
@@ -667,9 +691,7 @@ export function dayFormat(
 	date: Date,
 	format: Intl.DateTimeFormatOptions[ 'day' ] = 'numeric'
 ): string {
-	return new Intl.DateTimeFormat( getLocale(), { day: format } ).format(
-		date
-	);
+	return getDateTimeFormat( getLocale(), 'day', format ).format( date );
 }
 
 /**
@@ -685,9 +707,7 @@ export function weekdayFormat(
 	date: Date,
 	format: Intl.DateTimeFormatOptions[ 'weekday' ] = 'long'
 ): string {
-	return new Intl.DateTimeFormat( getLocale(), { weekday: format } ).format(
-		date
-	);
+	return getDateTimeFormat( getLocale(), 'weekday', format ).format( date );
 }
 
 /**

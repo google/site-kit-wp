@@ -258,6 +258,22 @@ describe( 'dayFormat', () => {
 		).toBe( expected );
 	} );
 
+	it( 'should reuse one formatter for each locale and format', () => {
+		const dateTimeFormatSpy = jest.spyOn( Intl, 'DateTimeFormat' );
+
+		Object.assign( global._googlesitekitLegacyData, { locale: 'fr_FR' } );
+
+		dayFormat( date, '2-digit' );
+		dayFormat( new Date( 2026, 8, 8 ), '2-digit' );
+
+		weekdayFormat( date, 'short' );
+		weekdayFormat( new Date( 2026, 8, 8 ), 'short' );
+
+		expect( dateTimeFormatSpy ).toHaveBeenCalledTimes( 2 );
+
+		dateTimeFormatSpy.mockRestore();
+	} );
+
 	it( 'should default to the numeric format', () => {
 		expect( dayFormat( date ) ).toBe( '7' );
 		expect( dayFormat( date, undefined ) ).toBe( '7' );
