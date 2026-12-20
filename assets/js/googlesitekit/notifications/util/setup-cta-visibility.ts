@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Registry, Select } from 'googlesitekit-data';
+import { Select } from 'googlesitekit-data';
 import { isFeatureIncompleteSetupReminderKey } from '@/js/googlesitekit/datastore/feature-discovery/utils';
 import {
 	CORE_USER,
@@ -27,18 +27,51 @@ import {
 } from '@/js/googlesitekit/datastore/user/constants';
 import {
 	ACTIVATE_ANALYTICS_NOTIFICATION,
-	CONNECT_MORE_SERVICES_NOTIFICATION,
 	NOTIFICATION_GROUPS,
 } from '@/js/googlesitekit/notifications/constants';
 import { CORE_NOTIFICATIONS } from '@/js/googlesitekit/notifications/datastore/constants';
+
+/**
+ * Determines whether a setup notification is first in the header queue.
+ *
+ * The setup notifications are the "Set up Analytics" banner and the
+ * incomplete-setup reminders. Nothing else from the setup CTAs or the setup
+ * modals is shown alongside them.
+ *
+ * @since 1.194.0
+ *
+ * @param {Function} select      Data store select function.
+ * @param {string}   viewContext Current view context.
+ * @return {boolean} True when a setup notification is first in the header queue, false otherwise.
+ */
+export function isSetupHeaderNotificationFirst(
+	select: Select,
+	viewContext: string
+): boolean {
+	const queuedHeaderNotifications = select(
+		CORE_NOTIFICATIONS
+	).getQueuedNotifications( viewContext, NOTIFICATION_GROUPS.DEFAULT );
+
+	const firstHeaderNotificationID =
+		queuedHeaderNotifications?.[ 0 ]?.id || '';
+
+	return (
+		firstHeaderNotificationID === ACTIVATE_ANALYTICS_NOTIFICATION ||
+		isFeatureIncompleteSetupReminderKey( firstHeaderNotificationID )
+	);
+}
 
 /**
  * Determines whether the setup CTAs and feature introduction overlays should be hidden.
  *
  * They stay hidden on the first dashboard landing so they don't stack on top of the
  * setup notifications that are already competing for the user's attention there.
+ * They also wait while a setup modal, such as the Welcome modal or the Feature
+ * Discovery Hub callout, is queued, and while the setup modals queue is still
+ * resolving: it reads as empty while it fills.
  *
  * @since 1.187.0
+ * @since 1.194.0 Hides the setup CTAs while a setup modal is queued or the setup modals queue is resolving.
  *
  * @param {Function} select      Data store select function.
  * @param {string}   viewContext Current view context.
@@ -52,48 +85,21 @@ export function shouldHideSetupCTAs(
 		CORE_USER
 	).isItemDismissed( INITIAL_SETUP_NOTIFICATION_TIMEOUT_SLUG );
 
-	const queuedHeaderNotifications = select(
+	const setupModalsQueueArgs = [
+		viewContext,
+		NOTIFICATION_GROUPS.SETUP_MODALS,
+	];
+	const queuedSetupModals = select(
 		CORE_NOTIFICATIONS
-	).getQueuedNotifications( viewContext, NOTIFICATION_GROUPS.DEFAULT );
-
-	const firstHeaderNotificationID =
-		queuedHeaderNotifications?.[ 0 ]?.id || '';
-
-	const hasIncompleteSetupReminderNotification =
-		isFeatureIncompleteSetupReminderKey( firstHeaderNotificationID );
+	).getQueuedNotifications( ...setupModalsQueueArgs );
+	const hasSetupModalsQueueResolved = select(
+		CORE_NOTIFICATIONS
+	).hasFinishedResolution( 'getQueuedNotifications', setupModalsQueueArgs );
 
 	return (
 		initialSetupNotificationTimeoutDismissed ||
-		firstHeaderNotificationID === ACTIVATE_ANALYTICS_NOTIFICATION ||
-		firstHeaderNotificationID === CONNECT_MORE_SERVICES_NOTIFICATION ||
-		hasIncompleteSetupReminderNotification
+		isSetupHeaderNotificationFirst( select, viewContext ) ||
+		queuedSetupModals?.length > 0 ||
+		! hasSetupModalsQueueResolved
 	);
-}
-
-/**
- * Builds a `checkRequirements` callback that keeps a notification out of the
- * queue while the setup CTAs are hidden.
- *
- * @since 1.187.0
- *
- * @return {Function} Callback resolving to `true` when the setup CTAs are shown.
- */
-export function requireSetupCTAsNotHidden() {
-	return async (
-		{ select, resolveSelect }: Registry,
-		viewContext: string
-	): Promise< boolean > => {
-		// Both selectors `shouldHideSetupCTAs()` reads report `undefined` until
-		// they resolve, which would otherwise read as "nothing to hide" and let
-		// the overlay through on the very load it is meant to stay off.
-		await Promise.all( [
-			resolveSelect( CORE_USER ).getDismissedItems(),
-			resolveSelect( CORE_NOTIFICATIONS ).getQueuedNotifications(
-				viewContext,
-				NOTIFICATION_GROUPS.DEFAULT
-			),
-		] );
-
-		return ! shouldHideSetupCTAs( select as Select, viewContext );
-	};
 }

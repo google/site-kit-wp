@@ -203,30 +203,38 @@ describe( 'StepSetupComplete', () => {
 			await deleteItem( FEATURE_DISCOVERY_SETUP_CACHE_KEY );
 		} );
 
-		it( 'should return to the hub when the newsletter sign-up setup was started there', async () => {
-			global.location.href = 'http://example.com/?cta=newsletter-signup';
-			await setPendingSetup( 'newsletter-signup', '/whats-new' );
+		it.each( [
+			[ 'newsletter sign-up', 'newsletter-signup' ],
+			[ 'survey', 'survey' ],
+		] )(
+			'should return to the hub when the %s setup was started there',
+			async ( _, cta ) => {
+				global.location.href = `http://example.com/?cta=${ cta }`;
+				await setPendingSetup( cta, '/whats-new' );
 
-			const { findByRole, queryByRole } = render(
-				<StepSetupComplete onComplete={ onComplete } />,
-				{ registry }
-			);
+				const { findByRole, queryByRole } = render(
+					<StepSetupComplete onComplete={ onComplete } />,
+					{ registry }
+				);
 
-			fireEvent.click(
-				await findByRole( 'button', {
-					name: /Return to features page/i,
-				} )
-			);
+				fireEvent.click(
+					await findByRole( 'button', {
+						name: /Return to features page/i,
+					} )
+				);
 
-			expect(
-				queryByRole( 'button', { name: /Return to dashboard/i } )
-			).not.toBeInTheDocument();
+				expect(
+					queryByRole( 'button', { name: /Return to dashboard/i } )
+				).not.toBeInTheDocument();
 
-			await waitFor( () =>
-				expect( global.location.assign ).toHaveBeenCalledWith( hubURL )
-			);
-			expect( global.location.assign ).toHaveBeenCalledTimes( 1 );
-		} );
+				await waitFor( () =>
+					expect( global.location.assign ).toHaveBeenCalledWith(
+						hubURL
+					)
+				);
+				expect( global.location.assign ).toHaveBeenCalledTimes( 1 );
+			}
+		);
 
 		it( 'should go to the dashboard when there is no pending setup', async () => {
 			global.location.href = 'http://example.com/?cta=newsletter-signup';

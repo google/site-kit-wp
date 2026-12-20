@@ -27,7 +27,9 @@ import { useCallback } from '@wordpress/element';
 import { useDispatch } from 'googlesitekit-data';
 import { MODULES_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/datastore/constants';
 import type { UpdateCTAParams } from '@/js/modules/reader-revenue-manager/datastore/ctas';
-import useRefreshExpressSetupSettings from './useRefreshExpressSetupSettings';
+import useRefreshExpressSetupSettings, {
+	type RefreshExpressSetupSettingsOptions,
+} from './useRefreshExpressSetupSettings';
 
 interface UpdateExpressSetupCTAResult {
 	response?: unknown;
@@ -40,20 +42,29 @@ type UpdateExpressSetupCTACallback = (
 
 /**
  * Gets a callback that updates a CTA during express setup, then refreshes the
- * publication and CTAs and saves the resulting settings.
+ * publication and CTAs and saves the resulting settings, unless the
+ * `saveSettings` option is `false`.
  *
  * Updating the CTA may make the publication live, so the onboarding state
  * saved earlier in the flow can be out of date, and the saved `configuredCTAs`
  * still hold the CTA's previous details.
  *
  * @since 1.194.0
+ * @since n.e.x.t Added the `saveSettings` option.
  *
+ * @param  options              Optional. Options.
+ * @param  options.saveSettings Optional. Whether to save the settings after
+ *                              the refresh. Default `true`.
  * @return {Function} Callback that takes the `updateCTA()` params and resolves
  *                    to the `updateCTA()` result.
  */
-export default function useUpdateExpressSetupCTA(): UpdateExpressSetupCTACallback {
+export default function useUpdateExpressSetupCTA(
+	options: RefreshExpressSetupSettingsOptions = {}
+): UpdateExpressSetupCTACallback {
 	const { updateCTA } = useDispatch( MODULES_READER_REVENUE_MANAGER );
-	const refreshExpressSetupSettings = useRefreshExpressSetupSettings();
+
+	const refreshExpressSetupSettings =
+		useRefreshExpressSetupSettings( options );
 
 	return useCallback(
 		async ( params: UpdateCTAParams ) => {

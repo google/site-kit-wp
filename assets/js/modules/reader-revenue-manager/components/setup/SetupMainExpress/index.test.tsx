@@ -185,6 +185,9 @@ describe( 'SetupMainExpress', () => {
 			.dispatch( MODULES_READER_REVENUE_MANAGER )
 			.receiveGetPublicationCTAs( [], params );
 
+		// The survey steps read whether the first draft save notice was shown.
+		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
+
 		registry
 			.dispatch( MODULES_READER_REVENUE_MANAGER )
 			.receiveGetPublicationSurveyQuestionCatalog(

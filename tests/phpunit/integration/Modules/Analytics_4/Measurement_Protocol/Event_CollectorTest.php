@@ -20,6 +20,7 @@ use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Event_Collector;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Measurement_Protocol_Client;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Measurement_Protocol_Settings;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\Accounts;
+use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\LearnDash;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\WooCommerce;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Server_Events_Guard;
 use Google\Site_Kit\Modules\Analytics_4\Settings;
@@ -257,6 +258,23 @@ class Event_CollectorTest extends TestCase {
 
 		$this->assertCount( 1, $events, 'One `sign_up` should be sent for the new customer.' );
 		$this->assertSame( 'woocommerce', $events[0]['params']['method'], 'The `sign_up` of WooCommerce should replace the `sign_up` of `Accounts`.' );
+	}
+
+	public function test_add__keeps_the_learndash_sign_up_over_the_accounts_one() {
+		$collector = $this->create_collector();
+		( new Accounts( $this->context ) )->register_hooks( $collector );
+		( new LearnDash( $this->context ) )->register_hooks( $collector );
+		// A stand-in for the callback of LearnDash that marks an account of its registration form at priority 10.
+		add_action( 'user_register', fn ( $user_id ) => update_user_meta( $user_id, 'ld_register_form', '1' ), 10 );
+
+		// This test fails if `upgrade_sign_up()` asks the collector for another key than the one `Accounts` stores.
+		$this->factory()->user->create();
+		$collector->flush();
+
+		$events = $this->get_sent_body()['events'];
+
+		$this->assertCount( 1, $events, 'One `sign_up` should be sent for the new account.' );
+		$this->assertSame( 'learndash', $events[0]['params']['method'], 'The `sign_up` of LearnDash should replace the `sign_up` of `Accounts`.' );
 	}
 
 	public function test_add__drops_a_more_specific_event_that_breaks_a_limit() {

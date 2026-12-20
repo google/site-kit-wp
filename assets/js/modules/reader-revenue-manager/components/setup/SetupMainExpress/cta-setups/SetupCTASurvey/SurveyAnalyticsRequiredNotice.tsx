@@ -37,9 +37,17 @@ import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import useActivateModuleCallback from '@/js/hooks/useActivateModuleCallback';
 import useCompleteModuleActivationCallback from '@/js/hooks/useCompleteModuleActivationCallback';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
+import { useExpressSetupTrackEvent } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks';
+import withIntersectionObserver from '@/js/util/withIntersectionObserver';
+
+const NoticeWithIntersectionObserver = withIntersectionObserver( Notice );
+
+const EVENT_LABEL = 'analytics-not-connected';
 
 const SurveyAnalyticsRequiredNotice: FC = () => {
 	const [ inProgress, setInProgress ] = useState( false );
+
+	const trackEvent = useExpressSetupTrackEvent();
 
 	const isAnalyticsActive = useSelect(
 		( select: Select ): boolean | undefined =>
@@ -61,17 +69,24 @@ const SurveyAnalyticsRequiredNotice: FC = () => {
 		? completeAnalyticsActivation
 		: activateAnalytics;
 
-	const onConnectClick = useCallback( () => {
+	const onClickConnect = useCallback( async () => {
 		if ( ! connectAnalytics ) {
 			return;
 		}
 
 		setInProgress( true );
+
+		await trackEvent( 'click_connect_analytics', EVENT_LABEL );
+
 		connectAnalytics();
-	}, [ connectAnalytics ] );
+	}, [ connectAnalytics, trackEvent ] );
+
+	const onInView = useCallback( () => {
+		trackEvent( 'setup_error', EVENT_LABEL );
+	}, [ trackEvent ] );
 
 	return (
-		<Notice
+		<NoticeWithIntersectionObserver
 			type={ NOTICE_TYPES.ERROR }
 			title={ __(
 				'Google Analytics is required to set up a survey',
@@ -83,12 +98,13 @@ const SurveyAnalyticsRequiredNotice: FC = () => {
 			) }
 			ctaButton={ {
 				label: __( 'Connect Analytics', 'google-site-kit' ),
-				onClick: onConnectClick,
+				onClick: onClickConnect,
 				inProgress,
 				// Both callbacks are `null` when the user can't manage options,
 				// so the button would do nothing.
 				disabled: inProgress || ! connectAnalytics,
 			} }
+			onInView={ onInView }
 		/>
 	);
 };

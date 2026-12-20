@@ -17,20 +17,30 @@
  */
 
 /**
+ * External dependencies
+ */
+import { intersectionObserver } from '@shopify/jest-dom-mocks';
+
+/**
  * Internal dependencies
  */
 import { Registry } from 'googlesitekit-data';
+import { VIEW_CONTEXT_MODULE_SETUP } from '@/js/googlesitekit/constants';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
 import { MODULES_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/datastore/constants';
+import * as tracking from '@/js/util/tracking';
 import { mockLocation } from '@tests/js/mock-browser-utils';
 import {
+	act,
 	createTestRegistry,
 	provideModules,
 	render,
 } from '@tests/js/test-utils';
 import ExpressSetupFallback from './ExpressSetupFallback';
 
-const ERROR_TITLE = 'We couldn’t set up your survey';
+const ERROR_TITLE = 'We couldn’t set up your sign-up form';
+
+const EVENT_CATEGORY = `${ VIEW_CONTEXT_MODULE_SETUP }_rrm-express-setup_newsletter-signup`;
 
 const storeError = {
 	code: 'internal_server_error',
@@ -42,9 +52,15 @@ describe( 'ExpressSetupFallback', () => {
 	mockLocation();
 
 	let registry: Registry;
+	let mockTrackEvent: jest.SpyInstance;
 
 	beforeEach( () => {
-		global.location.href = 'http://example.com/';
+		global.location.href = 'http://example.com/?cta=newsletter-signup';
+
+		intersectionObserver.mock();
+		mockTrackEvent = jest
+			.spyOn( tracking, 'trackEvent' )
+			.mockImplementation( () => Promise.resolve() );
 
 		registry = createTestRegistry();
 		provideModules( registry, [
@@ -59,6 +75,17 @@ describe( 'ExpressSetupFallback', () => {
 			.dispatch( MODULES_READER_REVENUE_MANAGER )
 			.setErrorForAction( storeError, 'createPublication', [] );
 	} );
+
+	afterEach( () => {
+		intersectionObserver.restore();
+		mockTrackEvent.mockRestore();
+	} );
+
+	function simulateInView() {
+		act( () => {
+			intersectionObserver.simulate( { isIntersecting: true } );
+		} );
+	}
 
 	it( 'should render the progress bar when there are no children and errors are not shown', () => {
 		const { container, queryByText } = render(
@@ -114,4 +141,103 @@ describe( 'ExpressSetupFallback', () => {
 			).not.toBeInTheDocument();
 		}
 	);
+
+	it( 'should send `setup_error` once when the store errors come into view', () => {
+		render(
+			<ExpressSetupFallback errorTitle={ ERROR_TITLE } showErrors />,
+			{ registry, viewContext: VIEW_CONTEXT_MODULE_SETUP }
+		);
+
+		expect( mockTrackEvent ).not.toHaveBeenCalled();
+
+		simulateInView();
+		simulateInView();
+
+		expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+		expect( mockTrackEvent ).toHaveBeenCalledWith(
+			EVENT_CATEGORY,
+			'setup_error',
+			'generic'
+		);
+	} );
+
+	it( 'should label `setup_error` from the first store error that has a message', () => {
+		const quotaError = {
+			code: 'rate_limit_exceeded',
+			message: 'Quota exceeded',
+			data: { status: 429 },
+		};
+
+		// Errors in the order the store returns them. `StoreErrorNotices`
+		// does not show the first, as it has no message, so it does not set
+		// the label.
+		registry = createTestRegistry() as Registry;
+
+		provideModules( registry, [
+			{
+				slug: MODULE_SLUG_READER_REVENUE_MANAGER,
+				active: true,
+				connected: true,
+			},
+		] );
+
+		registry.dispatch( MODULES_READER_REVENUE_MANAGER ).setErrorForAction(
+			{
+				code: 'no_message',
+				data: { status: 403, reason: 'insufficientPermissions' },
+			},
+			'aFirstAction',
+			[]
+		);
+
+		registry
+			.dispatch( MODULES_READER_REVENUE_MANAGER )
+			.setErrorForAction( quotaError, 'aSecondAction', [] );
+
+		registry
+			.dispatch( MODULES_READER_REVENUE_MANAGER )
+			.setErrorForAction( storeError, 'aThirdAction', [] );
+
+		render(
+			<ExpressSetupFallback errorTitle={ ERROR_TITLE } showErrors />,
+			{ registry, viewContext: VIEW_CONTEXT_MODULE_SETUP }
+		);
+
+		simulateInView();
+
+		expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+
+		expect( mockTrackEvent ).toHaveBeenCalledWith(
+			EVENT_CATEGORY,
+			'setup_error',
+			'quota-exceeded'
+		);
+	} );
+
+	it( 'should not send `setup_error` for the progress bar', () => {
+		render(
+			<ExpressSetupFallback
+				showErrors={ false }
+				errorTitle={ ERROR_TITLE }
+			/>,
+			{ registry, viewContext: VIEW_CONTEXT_MODULE_SETUP }
+		);
+
+		simulateInView();
+
+		expect( mockTrackEvent ).not.toHaveBeenCalled();
+	} );
+
+	it( 'should not send `setup_error` for children', () => {
+		render(
+			<ExpressSetupFallback errorTitle={ ERROR_TITLE } showErrors>
+				<p>Custom error content</p>
+			</ExpressSetupFallback>,
+			{ registry, viewContext: VIEW_CONTEXT_MODULE_SETUP }
+		);
+
+		simulateInView();
+
+		expect( mockTrackEvent ).not.toHaveBeenCalled();
+	} );
 } );
