@@ -30,7 +30,7 @@ import {
  * on the day before the reference date, the last full day, as
  * `selectTypicalTrafficDateRange()` explains.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @return {Object} The range's first and last days, those of the range just before it, the number of its days, and the last day a range can end on.
  */

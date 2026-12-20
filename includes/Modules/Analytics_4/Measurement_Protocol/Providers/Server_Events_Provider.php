@@ -27,6 +27,13 @@ use WP_Post;
 abstract class Server_Events_Provider {
 
 	/**
+	 * Provider slug, which each provider sets.
+	 *
+	 * @since n.e.x.t
+	 */
+	const SLUG = '';
+
+	/**
 	 * Plugin context.
 	 *
 	 * @since n.e.x.t
@@ -83,6 +90,25 @@ abstract class Server_Events_Provider {
 	 */
 	public function get_debug_data() {
 		return implode( ', ', $this->get_event_names() );
+	}
+
+	/**
+	 * Gets the params of an event that has a `method`.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param string $method Value of the `method` param.
+	 * @return array Param `method`, then `googlesitekit_event_provider` set to the provider's slug, then the params of the
+	 *               page the referer names.
+	 */
+	protected function get_event_params( $method ) {
+		return array_merge(
+			array(
+				'method'                       => $method,
+				'googlesitekit_event_provider' => static::SLUG,
+			),
+			$this->get_referer_params()
+		);
 	}
 
 	/**
@@ -159,6 +185,22 @@ abstract class Server_Events_Provider {
 	}
 
 	/**
+	 * Checks whether the request asks for a part of a file that does not start at its first byte.
+	 *
+	 * A browser that resumes a download asks for the rest of the file in a request of its own, with a `Range` header
+	 * such as `bytes=1024-`.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return bool True if the request has a `Range` header that does not start at the first byte, otherwise false.
+	 */
+	protected function is_request_for_later_part() {
+		$range = (string) $this->context->input()->filter( INPUT_SERVER, 'HTTP_RANGE' );
+
+		return '' !== $range && 0 !== stripos( $range, 'bytes=0-' );
+	}
+
+	/**
 	 * Runs a callback, and catches any error it throws.
 	 *
 	 * @since n.e.x.t
@@ -173,5 +215,26 @@ abstract class Server_Events_Provider {
 			// comment, so an error would show the visitor an error page in place of
 			// the next page.
 		}
+	}
+
+	/**
+	 * Adds a callback to an action, run through `run_safely()`.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param string   $hook_name     Name of the action.
+	 * @param callable $callback      Callback that takes the action's arguments.
+	 * @param int      $accepted_args Optional. Number of arguments the callback takes. Default 1.
+	 * @param int      $priority      Optional. Priority of the callback. Default 10.
+	 */
+	protected function add_action_safely( $hook_name, callable $callback, $accepted_args = 1, $priority = 10 ) {
+		add_action(
+			$hook_name,
+			// A plugin can fire the action with fewer arguments than the callback takes, and PHP then throws an
+			// `ArgumentCountError`. The arguments reach the callback inside `run_safely()`, so that error is caught.
+			fn ( ...$args ) => $this->run_safely( fn () => $callback( ...$args ) ),
+			$priority,
+			$accepted_args
+		);
 	}
 }

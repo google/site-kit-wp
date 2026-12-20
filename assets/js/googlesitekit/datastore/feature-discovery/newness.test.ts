@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { WEEK_IN_SECONDS } from '@/js/util';
 import {
@@ -58,7 +54,7 @@ function createSettings(
 }
 
 describe( 'core/feature-discovery newness', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	function registerFeature(
 		slug: string,
@@ -528,6 +524,44 @@ describe( 'core/feature-discovery newness', () => {
 			expect(
 				registry.select( CORE_FEATURE_DISCOVERY ).getNewFeatureCount()
 			).toBe( 0 );
+		} );
+
+		it( 'should not check the setup state of features that are not new or are dismissed', () => {
+			provideNewnessState( {
+				dismissedItems: [ getFeatureDismissalKey( 'dismissed' ) ],
+			} );
+
+			const isNewFeatureEnabled = jest.fn( () => false );
+			const isOldFeatureEnabled = jest.fn( () => false );
+			const isDismissedFeatureEnabled = jest.fn( () => false );
+
+			registerFeature( 'new', {
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					isEnabled: isNewFeatureEnabled,
+				},
+			} );
+			registerFeature( 'old', {
+				addedInVersion: '1.113.0',
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					isEnabled: isOldFeatureEnabled,
+				},
+			} );
+			registerFeature( 'dismissed', {
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					isEnabled: isDismissedFeatureEnabled,
+				},
+			} );
+
+			expect(
+				registry.select( CORE_FEATURE_DISCOVERY ).getNewFeatureCount()
+			).toBe( 1 );
+
+			expect( isNewFeatureEnabled ).toHaveBeenCalled();
+			expect( isOldFeatureEnabled ).not.toHaveBeenCalled();
+			expect( isDismissedFeatureEnabled ).not.toHaveBeenCalled();
 		} );
 	} );
 

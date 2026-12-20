@@ -24,11 +24,11 @@ import { HashRouter } from 'react-router-dom';
 /**
  * Internal dependencies
  */
+import { Registry, Select } from 'googlesitekit-data';
 import { WHATS_NEW_TAB_PATH } from '@/js/components/feature-discovery/constants';
 import EnableAutoUpdateBannerNotification, {
 	FEATURE_DISCOVERY_AUTO_UPDATES_BANNER_SLUG,
 } from '@/js/components/notifications/EnableAutoUpdateBannerNotification';
-import { Registry, Select } from '@/js/googlesitekit-data';
 import { VIEW_CONTEXT_FEATURE_DISCOVERY } from '@/js/googlesitekit/constants';
 import {
 	CORE_FEATURE_DISCOVERY,
@@ -180,7 +180,7 @@ describe( 'WhatsNewTab', () => {
 	}
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		// Dismissing a card with a reason sends a hub survey trigger, which
 		// `FeatureCard` tests cover.
@@ -434,7 +434,7 @@ describe( 'WhatsNewTab', () => {
 	} );
 
 	it( 'should list nothing while the newness state is loading', () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		provideModules( registry, [] );
 

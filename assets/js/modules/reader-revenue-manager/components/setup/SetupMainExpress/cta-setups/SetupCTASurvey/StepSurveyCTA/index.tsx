@@ -37,12 +37,12 @@ import { __ } from '@wordpress/i18n';
  */
 import { Select, useDispatch, useSelect } from 'googlesitekit-data';
 import DocumentationLink from '@/js/components/DocumentationLink';
-import StoreErrorNotices from '@/js/components/StoreErrorNotices';
 import { SIZE_MEDIUM } from '@/js/components/Typography/constants';
 import P from '@/js/components/Typography/P';
 import useFormValue from '@/js/hooks/useFormValue';
 import { ExpressSetupStepHeadline } from '@/js/modules/reader-revenue-manager/components/common';
 import { SURVEY_FORM } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/constants';
+import useSaveSurveyDraft from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/hooks/useSaveSurveyDraft';
 import Preview from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/Preview';
 import {
 	getQuestionAnswerLabels,
@@ -53,6 +53,7 @@ import CTAPreview from '@/js/modules/reader-revenue-manager/components/setup/Set
 import CTASettingsFormSection from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/CTASettingsFormSection';
 import CTAsPlacementFormSection from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/CTAsPlacementFormSection';
 import ExpressSetupStepActions from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupStepActions';
+import ExpressSetupStepErrorNotices from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupStepErrorNotices';
 import {
 	useCTAID,
 	useExpressSetupTrackEvent,
@@ -62,7 +63,6 @@ import {
 	SetupStep,
 	SetupStepProps,
 } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/types';
-import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
 import {
 	EXPRESS_SETUP_CTA_FORMS,
 	EXPRESS_SETUP_STEPS,
@@ -135,22 +135,20 @@ const StepSurveyCTA: FC< SetupStepProps > = ( { onComplete, onGoBack } ) => {
 		[]
 	);
 
-	const isFetchingUpdateCTA: boolean = useSelect(
-		( select: Select ) => {
-			const publicationParams = select(
-				MODULES_READER_REVENUE_MANAGER
-			).getPublicationParams();
-
-			if ( ! publicationParams || ! updateCTAParams ) {
-				return false;
-			}
-
-			return select( MODULES_READER_REVENUE_MANAGER ).isFetchingUpdateCTA(
-				{ ...publicationParams, ...updateCTAParams }
-			);
-		},
-		[ updateCTAParams ]
+	const draftValues = useMemo(
+		() => ( {
+			displayName: ( displayName || '' ).trim(),
+			config: getSurveyConfig( selectedQuestions || [], surveyText ),
+		} ),
+		[ displayName, selectedQuestions, surveyText ]
 	);
+
+	const {
+		draftSavedNoticeProps,
+		hasUnsavedChanges,
+		isSavingDraft,
+		onSaveDraft,
+	} = useSaveSurveyDraft( draftValues );
 
 	const publishChanges = useCallback( async () => {
 		if ( ! updateCTAParams ) {
@@ -207,12 +205,11 @@ const StepSurveyCTA: FC< SetupStepProps > = ( { onComplete, onGoBack } ) => {
 
 	const firstQuestion = selectedQuestions?.[ 0 ];
 
-	const canGoForward =
-		!! ( displayName || '' ).trim() &&
-		!! ( surveyText || '' ).trim() &&
-		!! ctaID;
+	const hasRequiredFields =
+		!! ( displayName || '' ).trim() && !! ( surveyText || '' ).trim();
 
-	const isBusy = isSubmitting || isDoingSubmitChanges || isFetchingUpdateCTA;
+	const canGoForward =
+		hasRequiredFields && !! ctaID && ! isSubmitting && ! isSavingDraft;
 
 	return (
 		<div className="googlesitekit-rrm-express-setup-step googlesitekit-rrm-express-setup-step--cta-setup googlesitekit-rrm-survey-cta-setup">
@@ -225,12 +222,7 @@ const StepSurveyCTA: FC< SetupStepProps > = ( { onComplete, onGoBack } ) => {
 						{ __( 'Set up your survey CTA', 'google-site-kit' ) }
 					</ExpressSetupStepHeadline>
 
-					<StoreErrorNotices
-						moduleSlug={ MODULE_SLUG_READER_REVENUE_MANAGER }
-						storeName={ MODULES_READER_REVENUE_MANAGER }
-						scrollIntoView
-						hasButton
-					/>
+					<ExpressSetupStepErrorNotices scrollIntoView hasButton />
 
 					<P
 						className="googlesitekit-rrm-express-setup-step__description"
@@ -239,21 +231,20 @@ const StepSurveyCTA: FC< SetupStepProps > = ( { onComplete, onGoBack } ) => {
 						{ description }
 					</P>
 
-					<div className="googlesitekit-rrm-express-setup-step__cta-setup-columns">
-						<div className="googlesitekit-rrm-express-setup-step__cta-setup-fields">
-							<div className="googlesitekit-rrm-express-setup-step__cta-setup-fields-primary">
-								<GeneralDetails />
-								<SurveyText />
-							</div>
-							<div className="googlesitekit-rrm-express-setup-step__cta-setup-fields-secondary">
-								<CTASettingsFormSection
-									note={ __(
-										'You can always change your survey in Publisher Center',
-										'google-site-kit'
-									) }
-								/>
-								<CTAsPlacementFormSection />
-							</div>
+					<div className="googlesitekit-rrm-express-setup-step__cta-setup-columns googlesitekit-rrm-express-setup-step__cta-setup-columns--survey">
+						<div className="googlesitekit-rrm-express-setup-step__cta-setup-fields-primary">
+							<GeneralDetails />
+							<SurveyText />
+						</div>
+
+						<div className="googlesitekit-rrm-express-setup-step__cta-setup-fields-secondary">
+							<CTASettingsFormSection
+								note={ __(
+									'You can always change your survey in Publisher Center',
+									'google-site-kit'
+								) }
+							/>
+							<CTAsPlacementFormSection />
 						</div>
 
 						<CTAPreview>
@@ -284,9 +275,13 @@ const StepSurveyCTA: FC< SetupStepProps > = ( { onComplete, onGoBack } ) => {
 
 				<ExpressSetupStepActions
 					canGoForward={ canGoForward }
-					isBusy={ isBusy }
+					canSaveDraft={ hasRequiredFields && hasUnsavedChanges }
+					isGoingForward={ isSubmitting || isDoingSubmitChanges }
+					isSavingDraft={ isSavingDraft }
 					label={ __( 'Publish to your site', 'google-site-kit' ) }
+					noticeProps={ draftSavedNoticeProps }
 					onGoBack={ onGoBack }
+					onSaveDraft={ onSaveDraft }
 					isSticky
 				/>
 			</form>

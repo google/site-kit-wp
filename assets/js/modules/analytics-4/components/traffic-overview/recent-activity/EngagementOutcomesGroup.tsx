@@ -106,7 +106,7 @@ const EngagementOutcomesGroup: FC< EngagementOutcomesGroupProps > = ( {
 			) : (
 				<Fragment>
 					<LatestPostMetricRow
-						label={ __( 'Session Duration', 'google-site-kit' ) }
+						label={ __( 'Session duration', 'google-site-kit' ) }
 						value={ numFmt( getMetricValue( engagementRow ), 's' ) }
 						loading={ engagement.loading }
 					/>

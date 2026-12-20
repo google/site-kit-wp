@@ -19,6 +19,7 @@
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { USER_SETTINGS_SELECTION_PANEL_OPENED_KEY } from '@/js/components/email-reporting/constants';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
 import { PERMISSION_MANAGE_OPTIONS } from '@/js/googlesitekit/datastore/user/constants';
@@ -34,7 +35,7 @@ import {
 import SubscribedUsers from '.';
 
 describe( 'SubscribedUsers', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	const subscribedUsersEndpoint = new RegExp(
 		'^/google-site-kit/v1/core/site/data/email-reporting-subscribed-users'

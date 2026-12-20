@@ -25,23 +25,31 @@ import { useEffect } from '@wordpress/element';
  * Internal dependencies
  */
 import { Select, useSelect } from 'googlesitekit-data';
-import { CORE_FEATURE_DISCOVERY } from '@/js/googlesitekit/datastore/feature-discovery/constants';
 import {
 	CORE_USER,
 	PERMISSION_MANAGE_OPTIONS,
 } from '@/js/googlesitekit/datastore/user/constants';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import { useFeature } from '@/js/hooks/useFeature';
-import { setFeatureCountCache } from '@/js/util/features-badge';
+import {
+	getFreshFeatureCount,
+	setFeatureCountCache,
+} from '@/js/util/features-badge';
+import useNewFeatureCount from './useNewFeatureCount';
 
 /**
  * Keeps the menu badge cache up to date as feature newness changes.
  *
  * @since 1.189.0
+ * @since 1.194.0 Uses the cached count while it is fresh, unless `ignoreCache` is set, and writes the count only when it differs from the cached count.
  *
+ * @param {Object}  [options]             Optional. Options.
+ * @param {boolean} [options.ignoreCache] Optional. Whether to always calculate the count. Default `false`.
  * @return {void}
  */
-export default function useFeatureCountCache(): void {
+export default function useFeatureCountCache( {
+	ignoreCache = false,
+}: { ignoreCache?: boolean } = {} ): void {
 	const featureDiscoveryHubEnabled = useFeature( 'featureDiscoveryHub' );
 
 	const hasCapability: boolean | undefined = useSelect(
@@ -50,15 +58,9 @@ export default function useFeatureCountCache(): void {
 		[]
 	);
 
-	const showBadge = featureDiscoveryHubEnabled && hasCapability;
+	const showBadge = featureDiscoveryHubEnabled && hasCapability === true;
 
-	const count: number | undefined = useSelect(
-		( select: Select ) =>
-			showBadge
-				? select( CORE_FEATURE_DISCOVERY ).getNewFeatureCount()
-				: undefined,
-		[ showBadge ]
-	);
+	const count = useNewFeatureCount( { enabled: showBadge, ignoreCache } );
 
 	const modules: Record< string, object > | undefined = useSelect(
 		( select: Select ) =>
@@ -88,13 +90,22 @@ export default function useFeatureCountCache(): void {
 		if (
 			connectedModules !== undefined &&
 			count !== undefined &&
-			userID !== undefined
+			userID !== undefined &&
+			// Only update the cache when there is no fresh cached count, or it
+			// differs from this count.
+			getFreshFeatureCount( {
+				connectedModules,
+				pluginVersion,
+				userID,
+			} ) !== count
 		) {
 			setFeatureCountCache( {
 				connectedModules,
 				count,
 				pluginVersion,
 				userID,
+				// The cache's age is measured in real time, not against the reference date.
+				calculatedAt: Date.now(), // eslint-disable-line sitekit/no-direct-date
 			} );
 		}
 	}, [ connectedModules, count, pluginVersion, userID ] );

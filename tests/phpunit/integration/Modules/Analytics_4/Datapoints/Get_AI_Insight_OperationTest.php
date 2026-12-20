@@ -113,7 +113,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 	}
 
 	public function test_rest_endpoint__reads_the_operation_from_the_service() {
-		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
+		$this->enable_insight_datapoints( array( 'typicalTraffic' ) );
 		$this->answer_service_with_a_running_operation();
 
 		$response = $this->request();
@@ -134,7 +134,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 	}
 
 	public function test_rest_endpoint__encodes_the_operation_id_in_the_url() {
-		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
+		$this->enable_insight_datapoints( array( 'typicalTraffic' ) );
 		$this->answer_service_with_a_running_operation();
 
 		$this->request( array( 'operationID' => 'operations/a b?c' ) );
@@ -148,7 +148,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 	 * @param array $operation The operation the service returns.
 	 */
 	public function test_rest_endpoint__answers_running_for_an_operation_that_is_not_done( array $operation ) {
-		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
+		$this->enable_insight_datapoints( array( 'typicalTraffic' ) );
 		$this->answer_service_with( 200, $operation );
 
 		$this->assertSame(
@@ -181,7 +181,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 	}
 
 	public function test_rest_endpoint__answers_with_the_wait_the_service_asks_for_before_the_next_read() {
-		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
+		$this->enable_insight_datapoints( array( 'typicalTraffic' ) );
 		$this->answer_service_with(
 			200,
 			array(
@@ -208,7 +208,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 	 * @param mixed $operation The operation the service returns.
 	 */
 	public function test_rest_endpoint__answers_500_for_an_operation_it_cannot_read( $operation ) {
-		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
+		$this->enable_insight_datapoints( array( 'typicalTraffic' ) );
 		$this->answer_service_with( 200, $operation );
 
 		$response = $this->request();
@@ -252,7 +252,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 	 * @param array  $data            The data the error should carry.
 	 */
 	public function test_rest_endpoint__answers_an_error_for_a_failed_operation( array $operation_error, $status, $message, array $data ) {
-		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
+		$this->enable_insight_datapoints( array( 'typicalTraffic' ) );
 		$this->answer_service_with(
 			200,
 			array(
@@ -339,7 +339,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 	 * @param string $expected_code The code of the error the request should answer with.
 	 */
 	public function test_rest_endpoint__refuses_a_missing_or_unusable_operation_id( array $params, $expected_code ) {
-		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
+		$this->enable_insight_datapoints( array( 'typicalTraffic' ) );
 
 		$response = $this->request( $params );
 
@@ -359,7 +359,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 	}
 
 	public function test_rest_endpoint__accepts_an_operation_id_of_256_characters() {
-		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
+		$this->enable_insight_datapoints( array( 'typicalTraffic' ) );
 		$this->answer_service_with_a_running_operation();
 
 		$response = $this->request( array( 'operationID' => str_repeat( 'a', 256 ) ) );
@@ -369,7 +369,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 	}
 
 	public function test_create_request__refuses_an_operation_id_that_is_not_a_string() {
-		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
+		$this->enable_insight_datapoints( array( 'typicalTraffic' ) );
 
 		$this->expectException( Invalid_Param_Exception::class );
 
@@ -386,7 +386,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 	 * @param array $expected_data   The data the error should carry.
 	 */
 	public function test_rest_endpoint__answers_a_service_error_with_its_status_or_500( $status, array $headers, $expected_status, array $expected_data ) {
-		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
+		$this->enable_insight_datapoints( array( 'typicalTraffic' ) );
 		$this->answer_service_with(
 			$status,
 			array(
@@ -496,7 +496,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 	}
 
 	public function test_rest_endpoint__answers_500_when_the_service_cannot_be_reached() {
-		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
+		$this->enable_insight_datapoints( array( 'typicalTraffic' ) );
 		$this->fail_service_requests_with( new WP_Error( 'http_request_failed', 'cURL error 6: Could not resolve host.' ) );
 
 		$response = $this->request();
@@ -506,7 +506,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 	}
 
 	public function test_create_request__sends_the_access_token_the_client_refreshed() {
-		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
+		$this->enable_insight_datapoints( array( 'typicalTraffic' ) );
 		$this->answer_service_with_a_running_operation();
 
 		$request = $this->create_operation_request();
@@ -545,7 +545,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 	 * @param int       $expected_status The status of the error.
 	 */
 	public function test_create_request__answers_an_error_without_a_request_when_the_token_cannot_be_refreshed( Exception $exception, $expected_code, $expected_status ) {
-		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
+		$this->enable_insight_datapoints( array( 'typicalTraffic' ) );
 
 		$request = $this->create_operation_request();
 
@@ -570,7 +570,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 	 * @param mixed $token The token the client has after `authorize()`.
 	 */
 	public function test_create_request__answers_403_without_a_request_for_a_client_without_an_access_token( $token ) {
-		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
+		$this->enable_insight_datapoints( array( 'typicalTraffic' ) );
 
 		$request = $this->create_operation_request();
 
@@ -615,7 +615,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 		$view_only_user_id = $this->create_view_only_user_of_analytics();
 
 		$this->switch_to_user( $view_only_user_id );
-		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
+		$this->enable_insight_datapoints( array( 'typicalTraffic' ) );
 		$this->answer_service_with_a_running_operation();
 
 		$this->assertFalse( ( new Authentication( $this->context, $this->options, new User_Options( $this->context, $view_only_user_id ) ) )->is_authenticated(), 'The view-only user should not have connected a Google account of their own.' );
@@ -636,7 +636,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 		$view_only_user_id = $this->create_view_only_user_of_analytics();
 
 		$this->switch_to_user( $view_only_user_id );
-		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
+		$this->enable_insight_datapoints( array( 'typicalTraffic' ) );
 		$this->disconnect_owner_of_analytics( $state );
 
 		$response = $this->request();
@@ -658,7 +658,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 		$subscriber_id = $this->factory()->user->create( array( 'role' => 'subscriber' ) );
 
 		$this->switch_to_user( $subscriber_id );
-		$this->enable_insight_datapoints( array( 'trafficInsights' ) );
+		$this->enable_insight_datapoints( array( 'typicalTraffic' ) );
 
 		$this->assertFalse( current_user_can( Permissions::VIEW_DASHBOARD ), 'The subscriber should not be able to view the dashboard.' );
 
@@ -706,7 +706,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 		return array(
 			'the benchmarking insight' => array(
 				'benchmarking-insight',
-				'trafficInsights',
+				'typicalTraffic',
 				array(
 					'scenario'       => 'BELOW_EXPECTED',
 					'analysis'       => 'Your site had fewer visits than usual, mostly from Organic Search.',
@@ -825,7 +825,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 
 	public function data_error_codes_of_each_insight() {
 		return array(
-			'the benchmarking insight' => array( 'benchmarking-insight', 'trafficInsights', 'benchmarking_insight_failed', 'invalid_benchmarking_insight_response' ),
+			'the benchmarking insight' => array( 'benchmarking-insight', 'typicalTraffic', 'benchmarking_insight_failed', 'invalid_benchmarking_insight_response' ),
 			'the Site Goals insight'   => array( 'conversion-insights', 'siteGoalsInsights', 'conversion_insight_failed', 'invalid_conversion_insight_response' ),
 		);
 	}
@@ -851,7 +851,7 @@ class Get_AI_Insight_OperationTest extends TestCase {
 	public function data_feature_flags_of_each_insight() {
 		return array(
 			'the benchmarking insight' => array( 'benchmarking-insight', 'siteGoalsInsights' ),
-			'the Site Goals insight'   => array( 'conversion-insights', 'trafficInsights' ),
+			'the Site Goals insight'   => array( 'conversion-insights', 'typicalTraffic' ),
 		);
 	}
 }

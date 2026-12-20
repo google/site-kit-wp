@@ -83,4 +83,9 @@ export const PDF_COLORS = {
 	TEAL_T_300: '#4bbbbb', // $c-teal-t-300
 	SITE_KIT_SK_500: '#3c7251', // $c-site-kit-sk-500
 	VIOLET_V_300: '#8e68cb', // $c-violet-v-300
+	BLUE_B_50: '#dce8ff', // $c-blue-b-50
+	BLUE_B_100: '#bed4ff', // $c-blue-b-100
+	BLUE_B_500: '#446199', // $c-blue-b-500
+	BLUE_B_700: '#1b3870', // $c-blue-b-700
+	VIOLET_V_200: '#a983e6', // $c-violet-v-200
 } as const;

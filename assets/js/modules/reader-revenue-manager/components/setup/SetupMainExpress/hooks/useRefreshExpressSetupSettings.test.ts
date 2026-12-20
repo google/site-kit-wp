@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import { publications } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
 import {
 	MODULES_READER_REVENUE_MANAGER,
@@ -79,7 +79,7 @@ describe( 'useRefreshExpressSetupSettings', () => {
 	let settingsAtSave: Record< string, unknown > | undefined;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		registry
 			.dispatch( MODULES_READER_REVENUE_MANAGER )
@@ -116,8 +116,10 @@ describe( 'useRefreshExpressSetupSettings', () => {
 		mockSaveSettings();
 	}
 
-	function renderRefreshHook() {
-		return renderHook( () => useRefreshExpressSetupSettings(), {
+	function renderRefreshHook(
+		options?: Parameters< typeof useRefreshExpressSetupSettings >[ 0 ]
+	) {
+		return renderHook( () => useRefreshExpressSetupSettings( options ), {
 			registry,
 			features: [ 'rrmExpressSetup' ],
 		} );
@@ -163,6 +165,30 @@ describe( 'useRefreshExpressSetupSettings', () => {
 				},
 			},
 		} );
+	} );
+
+	it( 'should request the publication and CTAs without saving the settings when saveSettings is false', async () => {
+		fetchMock.getOnce( publicationEndpoint, {
+			body: livePublication,
+			status: 200,
+		} );
+		fetchMock.getOnce( ctasEndpoint, {
+			body: [ cta ],
+			status: 200,
+		} );
+
+		const { result } = renderRefreshHook( { saveSettings: false } );
+
+		await result.current();
+
+		expect( fetchMock ).toHaveFetchedTimes( 1, publicationEndpoint );
+		expect( fetchMock ).toHaveFetchedTimes( 1, ctasEndpoint );
+		expect( fetchMock ).not.toHaveFetched( settingsEndpoint );
+		expect(
+			registry
+				.select( MODULES_READER_REVENUE_MANAGER )
+				.getPublicationOnboardingStateChanged()
+		).toBe( true );
 	} );
 
 	it( 'should still save the settings when the publication or CTAs request fails', async () => {

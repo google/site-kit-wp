@@ -320,7 +320,7 @@ class Insight_Payload_Builder {
 	 * never goes above 1.
 	 *
 	 * @since 1.192.0
-	 * @since n.e.x.t Added the `$key_action_sessions` parameter.
+	 * @since 1.194.0 Added the `$key_action_sessions` parameter.
 	 *
 	 * @param float $conversions         Key actions in the period.
 	 * @param float $key_action_sessions Sessions with at least one key action in the period.

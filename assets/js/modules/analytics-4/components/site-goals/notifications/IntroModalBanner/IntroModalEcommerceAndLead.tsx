@@ -42,6 +42,7 @@ const IntroModalEcommerceAndLead: FC< IntroModalVariantProps > = ( {
 	onClickLearnMore,
 	onDismiss,
 	onView,
+	isConfirmInProgress = false,
 } ) => {
 	const documentationURL = useSelect(
 		( select: Select ) =>
@@ -80,6 +81,7 @@ const IntroModalEcommerceAndLead: FC< IntroModalVariantProps > = ( {
 			ctaButton={ {
 				label: __( 'Show me', 'google-site-kit' ),
 				onClick: onConfirm,
+				inProgress: isConfirmInProgress,
 			} }
 			dismissButton={ {
 				onClick: onDismiss,

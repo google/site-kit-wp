@@ -267,7 +267,7 @@ trait AI_Insight_Datapoints_Trait {
 	 * Creates a stand-in Google client whose `authorize()` throws the given
 	 * exception, as the real client does when a token refresh fails.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param Exception $exception The exception `authorize()` throws.
 	 * @return object The stand-in client.

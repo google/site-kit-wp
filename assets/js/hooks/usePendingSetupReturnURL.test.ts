@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { ALL_SERVICES_TAB_PATH } from '@/js/components/feature-discovery/constants';
 import { setItem } from '@/js/googlesitekit/api/cache';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
@@ -52,7 +48,7 @@ async function settle(): Promise< void > {
 describe( 'usePendingSetupReturnURL', () => {
 	const featureSlug = 'test-feature';
 
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

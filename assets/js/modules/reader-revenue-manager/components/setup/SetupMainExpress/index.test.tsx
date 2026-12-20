@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
@@ -77,7 +77,7 @@ describe( 'SetupMainExpress', () => {
 	}
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 		provideUserAuthentication( registry );
 		provideUserCapabilities( registry );
 		provideSiteInfo( registry );
@@ -184,6 +184,9 @@ describe( 'SetupMainExpress', () => {
 		registry
 			.dispatch( MODULES_READER_REVENUE_MANAGER )
 			.receiveGetPublicationCTAs( [], params );
+
+		// The survey steps read whether the first draft save notice was shown.
+		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 
 		registry
 			.dispatch( MODULES_READER_REVENUE_MANAGER )

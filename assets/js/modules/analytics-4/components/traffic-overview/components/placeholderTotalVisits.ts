@@ -26,7 +26,7 @@ import { BenchmarkingVisits } from '@/js/modules/analytics-4/utils/benchmarking/
  * Traffic Overview panel. They make the figure and the change of the design:
  * 1.2K, up 12.1% on the range before.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  */
 export const PLACEHOLDER_TOTAL_VISITS: BenchmarkingVisits = {
 	current: 1234,

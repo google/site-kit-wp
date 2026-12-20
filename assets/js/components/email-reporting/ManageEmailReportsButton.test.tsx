@@ -19,6 +19,7 @@
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { USER_SETTINGS_SELECTION_PANEL_OPENED_KEY } from '@/js/components/email-reporting/constants';
 import {
 	VIEW_CONTEXT_MAIN_DASHBOARD,
@@ -38,7 +39,7 @@ describe( 'ManageEmailReportsButton', () => {
 
 	const label = 'Manage email reports';
 
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	function provideViewableModules( viewableModuleSlugs: string[] ) {
 		registry.dispatch( CORE_MODULES ).receiveGetModules( [

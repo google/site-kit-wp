@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { preventNavigation } from '@/js/event-providers/content-events/test-utils';
 import {
 	VIEW_CONTEXT_MAIN_DASHBOARD,
@@ -38,11 +34,14 @@ import {
 import { getFeatureNewnessKey } from '@/js/googlesitekit/datastore/feature-discovery/utils';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import { withConnected } from '@/js/googlesitekit/modules/datastore/__fixtures__';
 import * as tracking from '@/js/util/tracking';
 import {
 	createTestRegistry,
 	fireEvent,
+	provideModules,
 	provideSiteInfo,
+	provideUserInfo,
 	render,
 } from '@tests/js/test-utils';
 import AddFeaturesButton from './AddFeaturesButton';
@@ -54,11 +53,13 @@ describe( 'AddFeaturesButton', () => {
 	const buttonLabel = 'Add features';
 	const siteKitVersion = '1.160.0';
 
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();
 		provideSiteInfo( registry );
+		provideUserInfo( registry );
+		provideModules( registry, withConnected( 'search-console' ) );
 
 		// Register a test feature, in the "new" state.
 		registry

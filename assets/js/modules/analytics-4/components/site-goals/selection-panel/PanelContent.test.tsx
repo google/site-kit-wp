@@ -24,6 +24,7 @@ import fetchMock from 'fetch-mock';
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { setItem } from '@/js/googlesitekit/api/cache';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
@@ -47,7 +48,7 @@ import {
 import PanelContent from './PanelContent';
 
 describe( 'PanelContent', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	const ECOMMERCE_NOTICE_TITLE =
 		'See how different plugins contribute to your goals';

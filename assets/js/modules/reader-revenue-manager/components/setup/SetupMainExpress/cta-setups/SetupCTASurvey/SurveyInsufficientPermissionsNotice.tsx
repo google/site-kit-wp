@@ -24,7 +24,7 @@ import type { FC, ReactNode } from 'react';
 /**
  * WordPress dependencies
  */
-import { createInterpolateElement } from '@wordpress/element';
+import { createInterpolateElement, useCallback } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
 /**
@@ -35,10 +35,17 @@ import Link from '@/js/components/Link';
 import Notice from '@/js/components/Notice';
 import { NOTICE_TYPES } from '@/js/components/Notice/constants';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
+import { useExpressSetupTrackEvent } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks';
+import withIntersectionObserver from '@/js/util/withIntersectionObserver';
 import useReturnToDashboardButton from './hooks/useReturnToDashboardButton';
+
+const NoticeWithIntersectionObserver = withIntersectionObserver( Notice );
+
+const EVENT_LABEL = 'insufficient-permissions';
 
 const SurveyInsufficientPermissionsNotice: FC = () => {
 	const ctaButton = useReturnToDashboardButton();
+	const trackEvent = useExpressSetupTrackEvent();
 
 	const helpLink = useSelect(
 		( select: Select ): string | undefined =>
@@ -48,8 +55,16 @@ const SurveyInsufficientPermissionsNotice: FC = () => {
 		[]
 	);
 
+	const onClickHelpLink = useCallback( () => {
+		trackEvent( 'click_get_help_link', EVENT_LABEL );
+	}, [ trackEvent ] );
+
+	const onInView = useCallback( () => {
+		trackEvent( 'setup_error', EVENT_LABEL );
+	}, [ trackEvent ] );
+
 	return (
-		<Notice
+		<NoticeWithIntersectionObserver
 			type={ NOTICE_TYPES.ERROR }
 			title={ __(
 				'We were unable to configure your Google Analytics account settings for your survey due to insufficient permissions',
@@ -65,6 +80,7 @@ const SurveyInsufficientPermissionsNotice: FC = () => {
 						a: (
 							<Link
 								href={ helpLink }
+								onClick={ onClickHelpLink }
 								external
 								hideExternalIndicator
 							/>
@@ -73,6 +89,7 @@ const SurveyInsufficientPermissionsNotice: FC = () => {
 				) as ReactNode
 			}
 			ctaButton={ ctaButton }
+			onInView={ onInView }
 		/>
 	);
 };

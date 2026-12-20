@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	INSUFFICIENT_PERMISSIONS_ERROR,
 	INTERNAL_SERVER_ERROR,
@@ -40,7 +36,7 @@ import { provideSiteInfo } from '@tests/js/utils';
 import RecentActivityErrorNotice from './RecentActivityErrorNotice';
 
 describe( 'RecentActivityErrorNotice', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

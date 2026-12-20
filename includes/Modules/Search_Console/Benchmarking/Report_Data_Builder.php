@@ -52,7 +52,7 @@ class Report_Data_Builder {
 	 * property without data, and the insight request never sends a `0` for
 	 * missing data.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $args {
 	 *     The period the rows are for, as the `googlesitekit_benchmarking_contextual_data` filter passes it.
@@ -104,7 +104,7 @@ class Report_Data_Builder {
 	/**
 	 * Builds the row of the site's clicks in each period.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $reports The reports of the batch call, keyed by identifier.
 	 * @return array List of one row with `current` and `previous`, or an empty list when neither period has a click.
@@ -127,7 +127,7 @@ class Report_Data_Builder {
 	/**
 	 * Checks whether the reports of both periods for one breakdown succeeded.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array  $reports The reports of the batch call, keyed by identifier.
 	 * @param string $suffix  The suffix of the report's identifiers, such as `-totals`, or an empty string for the queries.
@@ -148,7 +148,7 @@ class Report_Data_Builder {
 	 * position in both periods.
 	 *
 	 * @since 1.190.0
-	 * @since n.e.x.t Takes the reports of the batch call.
+	 * @since 1.194.0 Takes the reports of the batch call.
 	 *
 	 * @param array $reports The reports of the batch call, keyed by identifier.
 	 * @return array List of rows, one per query, each with `label`, `current`, `previous`, `positionCurrent`, and `positionPrevious`.

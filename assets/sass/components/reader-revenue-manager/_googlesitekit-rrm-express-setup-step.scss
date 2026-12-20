@@ -17,10 +17,11 @@
  */
 
 .googlesitekit-plugin {
+	--googlesitekit-express-setup-step-row-gap: 36px;
 
 	.googlesitekit-rrm-express-setup-step {
 		display: grid;
-		gap: 36px;
+		gap: var(--googlesitekit-express-setup-step-row-gap);
 		justify-items: start;
 	}
 
@@ -49,6 +50,7 @@
 
 		.mdc-text-field {
 			inline-size: 100%;
+			max-inline-size: none;
 		}
 
 		.mdc-select--outlined,
@@ -101,10 +103,6 @@
 	.googlesitekit-rrm-express-setup-step__section {
 		border-block-end: 1px solid $c-utility-divider;
 		padding-block: $grid-gap-phone;
-
-		&:last-child {
-			border-block-end: 0;
-		}
 	}
 
 	.googlesitekit-rrm-express-setup-step__section-title {
@@ -118,61 +116,68 @@
 	.googlesitekit-rrm-express-setup-step--cta-setup {
 
 		.googlesitekit-rrm-express-setup-step__form-controls {
-			max-inline-size: $width-tablet + px;
+			max-inline-size: none;
 		}
 
 		.googlesitekit-rrm-express-setup-step__cta-setup-columns {
 			display: grid;
-			gap: 36px;
+			grid-template:
+				"primary"
+				"secondary"
+				"." var(--googlesitekit-express-setup-step-row-gap)
+				"preview"
+				/ 1fr;
 
-			.googlesitekit-rrm-express-setup-step__cta-setup-fields-primary {
+			@media ( min-width:$bp-tablet ) {
+				column-gap: 10px;
+				grid-template:
+					"primary preview"
+					"secondary secondary"
+					/ minmax(0, $width-tablet + px) min(50%, 320px);
+			}
 
-				.googlesitekit-rrm-express-setup-step__section:last-child {
-					border-block-end: 1px solid $c-utility-divider;
-				}
+			@media ( min-width:$bp-desktop ) {
+				column-gap: 48px;
+				grid-template-areas:
+					"primary preview"
+					"secondary preview";
 			}
 		}
 
-		// Establishes a primary fields > preview > secondary fields
-		// layout on tablet.
-		@media (min-width: $bp-tablet) and (max-width: $bp-desktop) {
+		.googlesitekit-rrm-express-setup-step__cta-setup-columns--survey {
+			column-gap: 0;
+			grid-template:
+				"primary"
+				"secondary"
+				"." var(--googlesitekit-express-setup-step-row-gap)
+				"preview"
+				/ 1fr;
 
-			.googlesitekit-rrm-express-setup-step__cta-setup-columns {
-				gap: $grid-gap-phone 10px;
-				grid-template-columns: minmax(0, 1fr) min(320px, 40%);
-
-				.googlesitekit-rrm-express-setup-step__cta-setup-fields {
-					display: contents;
-				}
-
-				.googlesitekit-rrm-express-setup-step__cta-setup-fields-primary {
-					grid-column: 1;
-					grid-row: 1;
-				}
-
-				> .googlesitekit-rrm-cta-preview {
-					grid-column: 2;
-					grid-row: 1;
-				}
-
-				.googlesitekit-rrm-express-setup-step__cta-setup-fields-secondary {
-					grid-column: 1 / -1;
-					grid-row: 2;
-				}
+			@media ( min-width:$bp-desktop ) {
+				column-gap: 48px;
+				grid-template:
+					"primary preview"
+					"secondary preview"
+					/ minmax(0, $width-tablet + px) min(50%, 320px);
 			}
 		}
 
-		@media (min-width: $bp-nonTablet) {
+		.googlesitekit-rrm-express-setup-step__cta-setup-fields-primary {
+			grid-area: primary;
+		}
 
-			.googlesitekit-rrm-express-setup-step__cta-setup-columns {
-				align-items: start;
-				gap: $grid-gap-desktop 48px;
-				grid-template-columns: minmax(0, $width-tablet + px) min(320px, 40%);
-			}
+		.googlesitekit-rrm-cta-preview {
+			align-self: start;
+			grid-area: preview;
+		}
+
+		.googlesitekit-rrm-express-setup-step__cta-setup-fields-secondary {
+			grid-area: secondary;
 		}
 	}
 
 	.googlesitekit-rrm-express-setup-step__section--ctas-placement {
+		border-block-end: none;
 
 		.googlesitekit-rrm-express-setup-step__section-title {
 			margin: 0 0 $grid-gap-desktop 0;

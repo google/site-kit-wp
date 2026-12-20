@@ -61,7 +61,7 @@ export type SiteGoalsPDFReports = Pick<
  * empty object).
  *
  * @since 1.188.0
- * @since n.e.x.t Requested the Key action sessions reports.
+ * @since 1.194.0 Requested the Key action sessions reports.
  *
  * @param {Object}      params                         Analytics report request parameters.
  * @param {Object}      params.registry                WordPress data registry.

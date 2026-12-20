@@ -54,7 +54,7 @@ use DateTimeZone;
  * filtered days are the service's exactly, and every other value matches it
  * to well within the fixtures' tolerance of `1e-6`.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @access private
  * @ignore
  */
@@ -63,14 +63,14 @@ class Period_Baseline {
 	/**
 	 * The period's length, in days, when the given length is not above `0`.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const STANDARD_DAYS_IN_PERIOD = 28;
 
 	/**
 	 * The length of a block, in days.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const BLOCK_DAYS = 28;
 
@@ -79,14 +79,14 @@ class Period_Baseline {
 	 * and the margin is the traffic-size default until a second block gives a
 	 * past miss.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MIN_REFERENCE_BLOCKS = 1;
 
 	/**
 	 * The fewest days of reference a fit needs: one block.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MIN_REFERENCE_DAYS = self::MIN_REFERENCE_BLOCKS * self::BLOCK_DAYS;
 
@@ -94,7 +94,7 @@ class Period_Baseline {
 	 * The most days of reference, the days before the fit's period, that a fit
 	 * is fitted on.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const REFERENCE_DAYS = 365;
 
@@ -103,7 +103,7 @@ class Period_Baseline {
 	 * is for the 28 days that end on it, on the up to 365 days before them, so
 	 * its reference starts 392 days before it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const BAND_LOOKBACK_DAYS = self::REFERENCE_DAYS + self::STANDARD_DAYS_IN_PERIOD - 1;
 
@@ -111,7 +111,7 @@ class Period_Baseline {
 	 * The z-score that sets the band's width: with the misses' spread, it
 	 * targets about 80% of periods within the range.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const Z = 2.326;
 
@@ -119,7 +119,7 @@ class Period_Baseline {
 	 * The z-score the traffic-size default spread is divided by: the default
 	 * spread is the floor margin over the center over this value.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const DEFAULT_Z = 1.645;
 
@@ -127,7 +127,7 @@ class Period_Baseline {
 	 * The weight of the traffic-size default spread against the site's own
 	 * misses in the margin.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const PRIOR_WEIGHT = 4.0;
 
@@ -135,28 +135,28 @@ class Period_Baseline {
 	 * The number of block alignments the center and the margin are the medians
 	 * over: the reference cut by 0, 7, 14 and 21 days.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const ALIGNMENTS = 4;
 
 	/**
 	 * The distance between two block alignments, in days: a quarter block.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const ALIGNMENT_STEP_DAYS = 7;
 
 	/**
 	 * The share of the measured drift carried into the center.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const DRIFT_DAMPING = 0.5;
 
 	/**
 	 * The number of cleaned blocks the level is the median of.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const LEVEL_BLOCKS = 12;
 
@@ -164,7 +164,7 @@ class Period_Baseline {
 	 * The cap on each miss deviation in the margin, so a surge of more than 28
 	 * days does not widen the range to a lower bound near zero.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MAX_WIDTH_MISS = 0.19;
 
@@ -172,7 +172,7 @@ class Period_Baseline {
 	 * The spike filter's half-window, in weeks: each day is compared with the
 	 * up to nine values on the same weekday around it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const FILTER_WEEKS = 4;
 
@@ -180,14 +180,14 @@ class Period_Baseline {
 	 * The spike filter's threshold, in deviations of the reference's own
 	 * day-to-day noise.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const FILTER_K = 4.0;
 
 	/**
 	 * The fewest same-weekday values a spike filter window needs to clean.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const FILTER_MIN_WINDOW = 5;
 
@@ -195,21 +195,21 @@ class Period_Baseline {
 	 * The factor that turns a median absolute deviation into a
 	 * normal-equivalent spread.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MAD_SCALE = 1.4826;
 
 	/**
 	 * The lowest 28-day block center.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MIN_CENTER = 10.0;
 
 	/**
 	 * The lowest margin of a period's range.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MIN_MARGIN = 15.0;
 
@@ -217,14 +217,14 @@ class Period_Baseline {
 	 * How far back last year's windows sit, in days: 52 whole weeks, so each
 	 * window starts on the same weekday as the window it mirrors.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const LAST_YEAR_OFFSET_DAYS = 364;
 
 	/**
 	 * The most days in a row a brief spike lasts.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const IN_PERIOD_SPIKE_MAX_DAYS = 3;
 
@@ -232,7 +232,7 @@ class Period_Baseline {
 	 * The smallest share of the period's gain that a brief spike's excess
 	 * carries.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const IN_PERIOD_SPIKE_MIN_GAIN_SHARE = 0.40;
 
@@ -241,7 +241,7 @@ class Period_Baseline {
 	 * makes up when the period's visits didn't rise, so a day a little above
 	 * its band isn't a spike for carrying most of a steady period's tiny gain.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const IN_PERIOD_SPIKE_MIN_VOLUME_SHARE = 0.05;
 
@@ -250,7 +250,7 @@ class Period_Baseline {
 	 * excess carries when the period's visits are above it, so a period above
 	 * its range throughout isn't put down to a few of its days.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const IN_PERIOD_SPIKE_MIN_ABOVE_BAND_SHARE = 0.40;
 
@@ -259,7 +259,7 @@ class Period_Baseline {
 	 * rounded to one decimal place, above which they rose: the same 5% as
 	 * `Key_Factors::NOTABLE_CHANGE_PERCENT`.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const TRAFFIC_TREND_DEADBAND_PCT = 5.0;
 
@@ -267,7 +267,7 @@ class Period_Baseline {
 	 * The visits of each date with a row, by date as `YYYY-MM-DD`. A date with
 	 * more than one row has the visits of its last row.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var int[]
 	 */
 	private $visits_by_date = array();
@@ -275,7 +275,7 @@ class Period_Baseline {
 	/**
 	 * The earliest date with a row, or null when no row has a valid date.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var DateTimeImmutable|null
 	 */
 	private $first_day = null;
@@ -287,7 +287,7 @@ class Period_Baseline {
 	 * A day's fit reads only the days up to it, so every period that has the
 	 * day shares its fit.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var array
 	 */
 	private $day_fits = array();
@@ -296,7 +296,7 @@ class Period_Baseline {
 	 * The band of each period it has been fitted for, by the period's last day
 	 * and length, such as `2026-09-15:28`, as get_daily_range() returns it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var array
 	 */
 	private $daily_ranges = array();
@@ -304,7 +304,7 @@ class Period_Baseline {
 	/**
 	 * Constructor.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $daily_rows List of days in any order, each as `array( 'date' => 'YYYY-MM-DD', 'visits' => int )`. A row with an invalid date is ignored, and a date with more than one row keeps its last row.
 	 */
@@ -335,7 +335,7 @@ class Period_Baseline {
 	 * is also the series the service's reference client reads, since Analytics
 	 * reports no row for a day without visits.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $daily_series The days of the daily series, oldest first, each as `array( 'date' => 'YYYY-MM-DD', 'visits' => int )`.
 	 * @return Period_Baseline The model of the days from the first day with visits on, which has no day when no day has visits.
@@ -357,7 +357,7 @@ class Period_Baseline {
 	 * fit's period, that the fit needs: the period and one 28-day reference
 	 * block.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param int $period_days The period's length in days. A length that is not above `0` is read as 28.
 	 * @return int The fewest days of history, 56 for a 28-day period.
@@ -372,7 +372,7 @@ class Period_Baseline {
 	 * its 28-day fit, so its first day needs the 56 days of that fit up to and
 	 * including itself.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param int $period_days The period's length in days. A length that is not above `0` is read as 28.
 	 * @return int The fewest days of history, `d + 55`: 83 for a 28-day period.
@@ -388,7 +388,7 @@ class Period_Baseline {
 	 * The range comes from the same fits as the band the chart draws under the
 	 * period, so the chart and the verdict always agree.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $target_date The period's last day, as `YYYY-MM-DD`: the last complete day.
 	 * @param int    $period_days The period's length in days. A length that is not above `0` is read as 28.
@@ -417,7 +417,7 @@ class Period_Baseline {
 	 * Gets the expected range of each day of the period that ends on a day:
 	 * the band the chart draws under the period.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $target_date The period's last day, as `YYYY-MM-DD`: the last complete day.
 	 * @param int    $period_days The period's length in days. A length that is not above `0` is read as 28.
@@ -464,7 +464,7 @@ class Period_Baseline {
 	 * default alone, and the band is early, as the service's `EarlyBand` of
 	 * its `ExpectedRangeSeries` says.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $target_date The period's last day, as `YYYY-MM-DD`: the last complete day.
 	 * @param int    $period_days The period's length in days. A length that is not above `0` is read as 28.
@@ -501,7 +501,7 @@ class Period_Baseline {
 	 * Gets the number of days of history up to and including a day: the days
 	 * from the earliest row on.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $target_date The last day, as `YYYY-MM-DD`.
 	 * @return int The number of days, or `0` when no row is on or before the day.
@@ -524,7 +524,7 @@ class Period_Baseline {
 	 * period without a row counts no visits, since Analytics reports no row for
 	 * a day without visits.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $target_date The period's last day, as `YYYY-MM-DD`.
 	 * @param int    $period_days The period's length in days. A length that is not above `0` is read as 28.
@@ -559,7 +559,7 @@ class Period_Baseline {
 	 * `[T - 364 - 2d + 1, T - 364 - d]`. Each total is the plain sum of the
 	 * visits of the window's rows.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $target_date The period's last day, as `YYYY-MM-DD`.
 	 * @param int    $period_days The period's length in days. A length that is not above `0` is read as 28.
@@ -620,7 +620,7 @@ class Period_Baseline {
 	 * and in order, it lasts one to three days, and its share is above `0`
 	 * and at most `100`.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $target_date  The period's last day, as `YYYY-MM-DD`: the last complete day.
 	 * @param int    $period_days  The period's length in days. A length that is not above `0` is read as 28.
@@ -748,7 +748,7 @@ class Period_Baseline {
 	 * The keys and the values are those of the service's conformance fixtures,
 	 * so the model can be checked against them.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $target_date The period's last day, as `YYYY-MM-DD`: the last complete day.
 	 * @param int    $period_days The period's length in days. A length that is not above `0` is read as 28.
@@ -795,7 +795,7 @@ class Period_Baseline {
 	 *
 	 * This is the service's `baselineModelOnSeries()`.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param float[]  $visits      The visits of each day of the series, oldest first.
 	 * @param string[] $dates       The date of each day, in the same order.
@@ -829,7 +829,7 @@ class Period_Baseline {
 	 * Fits the band of the period that ends on a day, as get_daily_range()
 	 * returns it.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param DateTimeImmutable $end  The period's last day.
 	 * @param int               $days The period's length in days, at least `1`.
@@ -895,7 +895,7 @@ class Period_Baseline {
 	 * Gets the fit of a day of the daily series: the fit for the 28 days that
 	 * end on it, on the up to 365 days before them.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param float[]  $visits   The visits of each day of the daily series, oldest first.
 	 * @param string[] $dates    The date of each day, in the same order.
@@ -926,7 +926,7 @@ class Period_Baseline {
 	 *
 	 * A day without a row has `0` visits, and rows after the day are not read.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param DateTimeImmutable $end The series' last day.
 	 * @return array List of the visits, the date and the weekday of each day, oldest first, or of empty lists when no row is on or before the day.
@@ -953,7 +953,7 @@ class Period_Baseline {
 	/**
 	 * Adds up the visits of the days from one day to another.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param DateTimeImmutable $from The first day.
 	 * @param DateTimeImmutable $to   The last day.
@@ -984,7 +984,7 @@ class Period_Baseline {
 	 * the period's length. Each alignment's margin is computed for its block
 	 * center scaled the same way.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param float[]  $reference   The visits of each day of the reference, oldest first: at least one block.
 	 * @param string[] $dates       The date of each day of the reference, in the same order.
@@ -1065,7 +1065,7 @@ class Period_Baseline {
 	 * For the center of the fit's own period, it is the fit's margin. This is
 	 * the service's `marginFor()`.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $fit    The fit, as fit_reference() returns it.
 	 * @param float $center The center of the total.
@@ -1086,7 +1086,7 @@ class Period_Baseline {
 	 * since the factors average to 1 over a week, plus the factors of the
 	 * leftover days, which are the period's last days.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param float[] $dow_factors The factor of each weekday, from `0` for Sunday to `6` for Saturday.
 	 * @param string  $last_date   The reference's last day, as `YYYY-MM-DD`: the day before the period.
@@ -1111,7 +1111,7 @@ class Period_Baseline {
 	 *
 	 * Leftover days at the start of the reference are not used for blocks.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param float[] $reference The raw visits of each day of the reference, oldest first: at least one block. A single block has no ratios.
 	 * @param float[] $cleaned   The cleaned visits of each day of the reference, in the same order.
@@ -1150,7 +1150,7 @@ class Period_Baseline {
 	 * Gets each past cleaned block over the forecast made from the blocks
 	 * before it, oldest first. A zero forecast has no ratio and is skipped.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param float[]  $clean    The cleaned block totals, oldest first.
 	 * @param callable $forecast Function that gets the forecast made from the blocks up to and including a block, from the block's position.
@@ -1182,7 +1182,7 @@ class Period_Baseline {
 	 * the recovery. While the latest block is still low, the drop is current
 	 * and no block is left out.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param float[] $clean The cleaned block totals, oldest first.
 	 * @param int     $block The zero-based position of the block.
@@ -1209,7 +1209,7 @@ class Period_Baseline {
 	 * mean of the cleaned blocks up to three back from a block, weighted 3:2:1
 	 * with the block itself the heaviest, over the blocks that exist.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param float[] $clean The cleaned block totals, oldest first.
 	 * @param int     $block The zero-based position of the block.
@@ -1238,7 +1238,7 @@ class Period_Baseline {
 	 * With at least eight blocks, a downward drift is `1`, since the level of
 	 * many blocks already reflects lasting lower blocks.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $fit The fit, with its `clean` block totals and drift `ratios`.
 	 * @return float The drift.
@@ -1275,7 +1275,7 @@ class Period_Baseline {
 	 * median when all are. Every test reads the raw values, and the weekday of
 	 * a day is its position modulo 7, since the reference has every day.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param float[] $reference The visits of each day of the reference, oldest first.
 	 * @return float[] The cleaned visits, in the same order.
@@ -1302,7 +1302,7 @@ class Period_Baseline {
 	/**
 	 * Gets the median of each weekday's values over the whole reference.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param float[] $reference The visits of each day of the reference, oldest first.
 	 * @return float[] The median of each position modulo 7, or `0` for a position without values.
@@ -1323,7 +1323,7 @@ class Period_Baseline {
 	/**
 	 * Gets the spike filter window of each day of the reference.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param float[] $reference The visits of each day of the reference, oldest first.
 	 * @return array List of windows in the same order, each as `array( 'days' => int[], 'median' => float )` with the positions of its days, or null for a day whose window has fewer than five values.
@@ -1359,7 +1359,7 @@ class Period_Baseline {
 	 * of each day's relative distance from its window's median, over the days
 	 * whose window cleans and has a median above `0`.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param float[] $reference The visits of each day of the reference, oldest first.
 	 * @param array   $windows   The spike filter window of each day, in the same order.
@@ -1380,7 +1380,7 @@ class Period_Baseline {
 	/**
 	 * Checks whether the spike filter flags a day.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param float $visits         The day's visits.
 	 * @param float $window_median  The median of the day's window.
@@ -1408,7 +1408,7 @@ class Period_Baseline {
 	 * Gets the value that replaces a flagged day: the median of the values in
 	 * its window that are not flagged, or the window's median when all are.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param float[] $reference The visits of each day of the reference, oldest first.
 	 * @param array   $window    The day's window, with the positions of its `days` and its `median`.
@@ -1440,7 +1440,7 @@ class Period_Baseline {
 	 * miss, as on a reference of one block, the margin is the floor margin
 	 * times 2.326 over 1.645.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param float   $center The center the margin is for.
 	 * @param float[] $misses The relative forecast misses, oldest first.
@@ -1482,7 +1482,7 @@ class Period_Baseline {
 	 * A weekday without values gets `1`, and so does every weekday when the
 	 * mean of the weekday means is not above `0`.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param float[] $values   The cleaned visits of each day of the reference, oldest first.
 	 * @param int[]   $weekdays The weekday of each day, from `0` for Sunday to `6` for Saturday, in the same order.
@@ -1528,7 +1528,7 @@ class Period_Baseline {
 	 * Gets the median of values: the mean of the two middle values for an even
 	 * count.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param float[] $values The values. There is at least one.
 	 * @return float The median.
@@ -1554,7 +1554,7 @@ class Period_Baseline {
 	 * This is the `UP` direction of the service's `DetermineTrafficTrend()`,
 	 * the rule `Key_Factors` reads the direction of the site's visits by.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param int $current  The period's visits.
 	 * @param int $previous The visits of the period before it.
@@ -1575,7 +1575,7 @@ class Period_Baseline {
 	 * PHP's `round()` reads a value within about `1e-11` of a half as the half,
 	 * so it can round such a value the other way.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param float $value The value.
 	 * @return float The rounded value.
@@ -1593,7 +1593,7 @@ class Period_Baseline {
 	 * Gets a period's length in days, reading a length that is not above `0` as
 	 * the standard period.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param int $period_days The period's length in days.
 	 * @return int The period's length in days, at least `1`.
@@ -1607,7 +1607,7 @@ class Period_Baseline {
 	/**
 	 * Parses a date as `YYYY-MM-DD`, at midnight in UTC.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param mixed $date The date.
 	 * @return DateTimeImmutable|null The day, or null when the date is not a valid `YYYY-MM-DD` date, such as `2024-02-30`.
@@ -1631,7 +1631,7 @@ class Period_Baseline {
 	/**
 	 * Shifts a day by a number of calendar days.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param DateTimeImmutable $day  The day.
 	 * @param int               $days The number of days to shift the day by, negative to shift it back.

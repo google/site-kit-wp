@@ -50,6 +50,7 @@ class Measurement_Protocol_SettingsTest extends TestCase {
 				'propertyID'      => '123456789',
 				'webDataStreamID' => '987654321',
 				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
 			)
 		);
 
@@ -64,6 +65,7 @@ class Measurement_Protocol_SettingsTest extends TestCase {
 				'propertyID'      => '123456789',
 				'webDataStreamID' => '987654321',
 				'secretID'        => 'test-secret-id',
+				'source'          => 'adopted',
 			),
 			$this->measurement_protocol_settings->get(),
 			'The stored secret should be returned decrypted.'
@@ -86,6 +88,7 @@ class Measurement_Protocol_SettingsTest extends TestCase {
 				'propertyID'      => '',
 				'webDataStreamID' => '',
 				'secretID'        => '',
+				'source'          => '',
 			),
 			$this->measurement_protocol_settings->get(),
 			'An invalid stored value should be replaced with the default.'
@@ -117,6 +120,7 @@ class Measurement_Protocol_SettingsTest extends TestCase {
 					'propertyID'      => '123456789',
 					'webDataStreamID' => '987654321',
 					'secretID'        => 'test-secret-id',
+					'source'          => 'adopted',
 				),
 			),
 			'missing secretID'    => array(
@@ -124,6 +128,7 @@ class Measurement_Protocol_SettingsTest extends TestCase {
 					'secretValue'     => 'test-secret-value',
 					'propertyID'      => '123456789',
 					'webDataStreamID' => '987654321',
+					'source'          => 'adopted',
 				),
 			),
 			'non-string secretID' => array(
@@ -132,6 +137,15 @@ class Measurement_Protocol_SettingsTest extends TestCase {
 					'propertyID'      => '123456789',
 					'webDataStreamID' => '987654321',
 					'secretID'        => 123,
+					'source'          => 'adopted',
+				),
+			),
+			'missing source'      => array(
+				array(
+					'secretValue'     => 'test-secret-value',
+					'propertyID'      => '123456789',
+					'webDataStreamID' => '987654321',
+					'secretID'        => 'test-secret-id',
 				),
 			),
 		);

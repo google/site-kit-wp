@@ -196,7 +196,7 @@ export function getBreakdownRows( report?: Report ): TrafficBreakdownRow[] {
  * report's order. Each label is the dimension value exactly as GA4 returned
  * it.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} [report] Optional. The breakdown report, `undefined` until the request has finished.
  * @return {Array.<Object>} The column's values, in the report's order, or an empty array without a report.
@@ -221,7 +221,7 @@ export function getBreakdownValuesFromReport(
  * row with visits that gets no whole percent is displayed as `<1%` rather
  * than `0%`.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Array<Object>} [values]  Optional. The column's values, ordered by visits, most first.
  * @param {number}        [maxRows] Optional. The most rows to return, counting the trailing "Others" row. Default `TRAFFIC_BREAKDOWN_MAX_ROWS`.

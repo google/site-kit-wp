@@ -22,18 +22,14 @@
 import fetchMock from 'fetch-mock';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { createTestRegistry, untilResolved } from '@tests/js/utils';
 import { MODULES_READER_REVENUE_MANAGER } from './constants';
 
 describe( 'modules/reader-revenue-manager user settings', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const userSettingsEndpoint = new RegExp(
 		'^/google-site-kit/v1/modules/reader-revenue-manager/data/user-settings'

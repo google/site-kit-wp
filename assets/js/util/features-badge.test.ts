@@ -19,11 +19,14 @@
 /**
  * Internal dependencies
  */
+import { mockBroadcastChannel } from '@tests/js/mock-browser-utils';
 import {
 	FEATURE_COUNT_CACHE_KEY,
+	FEATURE_COUNT_CACHE_TTL,
 	FEATURE_COUNT_CHANNEL_MESSAGES,
 	FEATURE_COUNT_CHANNEL_NAME,
 	clearFeatureCountCache,
+	getFreshFeatureCount,
 	isFeatureCountCache,
 	renderFeaturesBadge,
 	renderFeaturesBadgeFromCache,
@@ -36,24 +39,16 @@ const fingerprint = {
 	userID: 1,
 };
 const cache = { ...fingerprint, count: 3 };
-const originalBroadcastChannel = global.BroadcastChannel;
 
 describe( 'features badge', () => {
-	const postMessage = jest.fn();
-	const close = jest.fn();
+	const { postMessage, close } = mockBroadcastChannel();
 
 	beforeEach( () => {
-		global.BroadcastChannel = jest.fn( () => ( {
-			postMessage,
-			close,
-		} ) ) as unknown as typeof BroadcastChannel;
-
 		document.body.innerHTML =
 			'<span class="menu-counter googlesitekit-features-badge count-0"><span aria-hidden="true" class="count"></span><span class="screen-reader-text"></span></span>';
 	} );
 
 	afterEach( () => {
-		global.BroadcastChannel = originalBroadcastChannel;
 		document.body.innerHTML = '';
 		jest.clearAllMocks();
 	} );
@@ -351,5 +346,53 @@ describe( 'features badge', () => {
 
 		expect( document.querySelector( '.count' ) ).toHaveTextContent( '3' );
 		expect( () => clearFeatureCountCache() ).not.toThrow();
+	} );
+
+	describe( 'getFreshFeatureCount', () => {
+		const ttlInMilliseconds = FEATURE_COUNT_CACHE_TTL * 1000;
+
+		function storeCache( value: object ) {
+			localStorage.setItem(
+				FEATURE_COUNT_CACHE_KEY,
+				JSON.stringify( value )
+			);
+		}
+
+		it( 'should return the count of a matching cache that is less than 6 hours old', () => {
+			storeCache( {
+				...cache,
+				calculatedAt: Date.now() - ttlInMilliseconds + 1000,
+			} );
+
+			expect( getFreshFeatureCount( fingerprint ) ).toBe( 3 );
+		} );
+
+		it( 'should return null when the cache is 6 hours old or older', () => {
+			storeCache( {
+				...cache,
+				calculatedAt: Date.now() - ttlInMilliseconds,
+			} );
+
+			expect( getFreshFeatureCount( fingerprint ) ).toBeNull();
+		} );
+
+		it.each( [
+			[ 'user', { userID: 2 } ],
+			[ 'plugin version', { pluginVersion: '1.188.0' } ],
+			[ 'connected modules', { connectedModules: [ 'search-console' ] } ],
+		] )(
+			'should return null when the %s does not match',
+			( _label, override ) => {
+				storeCache( { ...cache, calculatedAt: Date.now() } );
+
+				expect(
+					getFreshFeatureCount( { ...fingerprint, ...override } )
+				).toBeNull();
+			}
+		);
+
+		it( 'should return null when there is no cache', () => {
+			expect( getFreshFeatureCount( fingerprint ) ).toBeNull();
+		} );
 	} );
 } );

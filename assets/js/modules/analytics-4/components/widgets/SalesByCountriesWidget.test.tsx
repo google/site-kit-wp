@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	CORE_USER,
 	KM_ANALYTICS_SALES_BY_COUNTRIES,
@@ -44,7 +40,7 @@ import {
 import { provideSalesWidgetTestRegistry } from './utils/salesWidgetTestRegistry';
 
 describe( 'SalesByCountriesWidget', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const widgetProps = getWidgetComponentProps(
 		KM_ANALYTICS_SALES_BY_COUNTRIES

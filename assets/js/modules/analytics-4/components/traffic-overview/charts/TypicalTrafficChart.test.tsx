@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import GoogleChart from '@/js/components/GoogleChart';
 import { VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY } from '@/js/googlesitekit/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
@@ -52,7 +48,7 @@ jest.mock( '@/js/components/GoogleChart', () =>
 const mockGoogleChart = jest.mocked( GoogleChart );
 
 describe( 'TypicalTrafficChart', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const dailyTraffic: BenchmarkingDailyTrafficRow[] = [
 		{
@@ -81,7 +77,7 @@ describe( 'TypicalTrafficChart', () => {
 	 * The time is midday, because a time zone can move midnight to the day
 	 * before or the day after.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {string} date The day the property was created, as `YYYY-MM-DD`.
 	 * @return {void}
@@ -117,7 +113,7 @@ describe( 'TypicalTrafficChart', () => {
 	/**
 	 * Waits for the chart to render, then reads the props it received.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return {Object} The props the chart last received.
 	 */
@@ -544,7 +540,7 @@ describe( 'TypicalTrafficChart', () => {
 		/**
 		 * Reads the text of each line the chart reads to a screen reader.
 		 *
-		 * @since n.e.x.t
+		 * @since 1.194.0
 		 *
 		 * @param {Element} container The element the chart rendered into.
 		 * @return {Array.<string>} The text of each line, in order.
@@ -938,7 +934,7 @@ describe( 'TypicalTrafficChart', () => {
 		/**
 		 * Finds the open tooltip.
 		 *
-		 * @since n.e.x.t
+		 * @since 1.194.0
 		 *
 		 * @param {Element} container The element the chart rendered into.
 		 * @return {Element|null} The tooltip, or `null` when it's closed.
@@ -952,7 +948,7 @@ describe( 'TypicalTrafficChart', () => {
 		/**
 		 * Reads the post count on each dot, with its position.
 		 *
-		 * @since n.e.x.t
+		 * @since 1.194.0
 		 *
 		 * @param {Element} container The element the chart rendered into.
 		 * @return {Array.<Object>} The text and the style of each count, in order.

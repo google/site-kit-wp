@@ -22,13 +22,9 @@
 import fetchMock from 'fetch-mock-jest';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import ensureGoogleChartsLoaded from '@/js/components/pdf-export/ensure-google-charts-loaded';
 import renderGoogleChartToDataURI from '@/js/components/pdf-export/render-google-chart-to-data-uri';
 import { mockChartAxisLabels } from '@/js/components/pdf-export/test-utils';
@@ -42,7 +38,7 @@ import {
 	provideModules,
 	provideSiteInfo,
 } from '@tests/js/utils';
-import getPDFData, { GetPDFDataParams } from './getPDFData';
+import getPDFData from './getPDFData';
 import {
 	getGA4KeyEventsOverviewReportOptions,
 	getGA4KeyEventsReportOptions,
@@ -77,8 +73,6 @@ const mockRenderGoogleChartToDataURI =
 	>;
 
 const CHART_DATA_URI = 'data:image/jpeg;base64,TU9DSw==';
-
-type Registry = WPDataRegistry & GetPDFDataParams[ 'registry' ];
 
 const ga4ReportEndpoint = new RegExp(
 	'^/google-site-kit/v1/modules/analytics-4/data/report'
@@ -193,7 +187,7 @@ describe( 'SearchFunnelWidgetGA4 getPDFData', () => {
 	let dataTable: { addColumn: jest.Mock; addRows: jest.Mock };
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 		provideSiteInfo( registry );
 		provideModules( registry, [
 			{ slug: MODULE_SLUG_ANALYTICS_4, active: true, connected: true },

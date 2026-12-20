@@ -29,8 +29,17 @@ class Server_Events_Providers {
 	 * @since n.e.x.t
 	 */
 	const PROVIDERS = array(
-		Comments::SLUG => Comments::class,
-		Accounts::SLUG => Accounts::class,
+		Comments::SLUG               => Comments::class,
+		Accounts::SLUG               => Accounts::class,
+		WooCommerce::SLUG            => WooCommerce::class,
+		Easy_Digital_Downloads::SLUG => Easy_Digital_Downloads::class,
+		Sign_In_With_Google::SLUG    => Sign_In_With_Google::class,
+		Ultimate_Member::SLUG        => Ultimate_Member::class,
+		Paid_Memberships_Pro::SLUG   => Paid_Memberships_Pro::class,
+		Tutor_LMS::SLUG              => Tutor_LMS::class,
+		LearnDash::SLUG              => LearnDash::class,
+		MemberPress::SLUG            => MemberPress::class,
+		LifterLMS::SLUG              => LifterLMS::class,
 	);
 
 	/**

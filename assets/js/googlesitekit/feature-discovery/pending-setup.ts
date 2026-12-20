@@ -127,7 +127,7 @@ export async function getPendingSetupReturnURL(
  * so that the user returns to the hub once that second setup completes,
  * rather than when the first one does.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string} fromFeatureSlug Slug of the feature the record must belong to.
  * @param {string} toFeatureSlug   Slug of the feature to hand the record to.

@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	CORE_USER,
 	KM_ANALYTICS_FORM_COMPLETION_RATE,
@@ -50,7 +46,7 @@ import { provideLeadsWidgetTestRegistry } from './utils/leadsWidgetTestRegistry'
 type WidgetComponentProps = ReturnType< typeof getWidgetComponentProps >;
 
 describe( 'FormCompletionRateWidget', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 	const widgetProps: WidgetComponentProps = getWidgetComponentProps(
 		KM_ANALYTICS_FORM_COMPLETION_RATE
 	);

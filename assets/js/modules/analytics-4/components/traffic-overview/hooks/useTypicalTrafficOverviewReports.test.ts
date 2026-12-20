@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	VIEW_CONTEXT_ENTITY_DASHBOARD,
 	VIEW_CONTEXT_MAIN_DASHBOARD,
@@ -57,7 +53,7 @@ import {
 import { useTypicalTrafficOverviewReports } from './useTypicalTrafficOverviewReports';
 
 describe( 'useTypicalTrafficOverviewReports', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const reportEndpoint = new RegExp(
 		'^/google-site-kit/v1/modules/analytics-4/data/report'
@@ -68,7 +64,7 @@ describe( 'useTypicalTrafficOverviewReports', () => {
 	 * report.
 	 *
 	 * @since 1.188.0
-	 * @since n.e.x.t Builds the totals report's arguments alone.
+	 * @since 1.194.0 Builds the totals report's arguments alone.
 	 *
 	 * @param {string} [url] Optional. The entity URL to add to the arguments.
 	 * @return {Object} The expected arguments.
@@ -93,7 +89,7 @@ describe( 'useTypicalTrafficOverviewReports', () => {
 	 * Builds the arguments the hook passes to `getReport` for the channels,
 	 * locations, and devices reports, in that order.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {string} [url] Optional. The entity URL to add to the arguments.
 	 * @return {Array.<Object>} The expected arguments of each report.
@@ -469,7 +465,7 @@ describe( 'useTypicalTrafficOverviewReports', () => {
 		 * Stores an error for the benchmarking request over the selected
 		 * range, and finishes its resolution, so the store sends no request.
 		 *
-		 * @since n.e.x.t
+		 * @since 1.194.0
 		 *
 		 * @return {void}
 		 */

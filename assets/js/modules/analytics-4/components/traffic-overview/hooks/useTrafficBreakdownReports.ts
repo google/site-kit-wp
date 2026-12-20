@@ -48,7 +48,7 @@ const DEVICES_REPORT_OPTIONS =
 /**
  * Adds the typical traffic view's date range to a report's options.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} reportOptions The report's options.
  * @param {string} startDate     The first day of the range.
@@ -88,7 +88,7 @@ export interface TrafficBreakdownReports {
  * reads it, ending on the last full day. `useTrafficReport` adds the entity
  * URL on an entity dashboard, so the breakdown covers the page alone there.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @return {Object} The values of each column, and the arguments of the three reports.
  */

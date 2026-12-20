@@ -22,13 +22,9 @@
 import { noop } from 'lodash';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import {
 	SURVEY_CUSTOM_DIMENSIONS,
@@ -69,7 +65,7 @@ const otherError = {
 };
 
 describe( 'useSurveyCustomDimensions', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	function getCreatedDimensionNames() {
 		return fetchMock

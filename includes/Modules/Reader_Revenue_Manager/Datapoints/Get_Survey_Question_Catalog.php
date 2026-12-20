@@ -20,7 +20,7 @@ use Google\Site_Kit_Dependencies\Google\Service\WebContentPublisher\SurveyQuesti
 /**
  * Class for the survey question catalog retrieval datapoint.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @access private
  * @ignore
  */
@@ -33,7 +33,7 @@ class Get_Survey_Question_Catalog extends Datapoint implements Executable_Datapo
 	 *
 	 * No language code is sent, so the API uses the publication's own language.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param Data_Request $data_request Data request object.
 	 * @return mixed Request object.
@@ -47,7 +47,7 @@ class Get_Survey_Question_Catalog extends Datapoint implements Executable_Datapo
 	/**
 	 * Parses a response.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param SurveyQuestionCatalog $response Survey question catalog response.
 	 * @param Data_Request          $data     Data request object.
@@ -70,7 +70,7 @@ class Get_Survey_Question_Catalog extends Datapoint implements Executable_Datapo
 	/**
 	 * Parses a catalog question.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param QuestionTemplate $question Catalog question.
 	 * @return array {

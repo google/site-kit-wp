@@ -36,7 +36,7 @@ interface TypicalTotalVisitorsStoryProps {
  *
  * The value is a string, the way the API returns it.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {number} uniqueVisitors Unique visitors over the selected range.
  * @return {Object} The totals report.

@@ -24,7 +24,7 @@ import fetchMock from 'fetch-mock';
 /**
  * Internal dependencies
  */
-import { Select } from 'googlesitekit-data';
+import { Registry, Select } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import {
 	SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE,
@@ -59,7 +59,7 @@ const dismissedItemsEndpoint = new RegExp(
 );
 
 describe( 'hasGoalTypeBreakdownNotice', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 	let select: Select;
 
 	interface NoticeState {

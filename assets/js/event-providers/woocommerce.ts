@@ -275,7 +275,7 @@
 	 *
 	 * @since 1.158.0
 	 * @since 1.187.0 Reads the store's decimal places from the page data.
-	 * @since n.e.x.t Accepts the price as a number too.
+	 * @since 1.194.0 Accepts the price as a number too.
 	 *
 	 * @param {string|number} price The price in minor units, such as 4999 for 49.99.
 	 * @return {number} The amount with decimals.

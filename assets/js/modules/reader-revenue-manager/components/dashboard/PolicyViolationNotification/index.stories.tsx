@@ -24,6 +24,7 @@ import { ElementType, ReactNode } from 'react';
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { withNotificationComponentProps } from '@/js/googlesitekit/notifications/util/component-props';
 import {
 	MODULE_SLUG_READER_REVENUE_MANAGER,
@@ -35,11 +36,7 @@ import {
 	MODULES_READER_REVENUE_MANAGER,
 	PUBLICATION_ONBOARDING_STATES,
 } from '@/js/modules/reader-revenue-manager/datastore/constants';
-import {
-	createTestRegistry,
-	provideModuleRegistrations,
-	provideModules,
-} from '@tests/js/utils';
+import { provideModuleRegistrations, provideModules } from '@tests/js/utils';
 import WithRegistrySetup from '@tests/js/WithRegistrySetup';
 import PolicyViolationNotification from './';
 
@@ -52,8 +49,6 @@ const {
 } = CONTENT_POLICY_STATES;
 
 const POLICY_INFO_URL = 'https://publishercenter.google.com/policy';
-
-type Registry = ReturnType< typeof createTestRegistry >;
 
 type Decorator = {
 	(

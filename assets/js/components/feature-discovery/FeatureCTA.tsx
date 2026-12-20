@@ -19,7 +19,8 @@
 /**
  * External dependencies
  */
-import { FC, useCallback } from 'react';
+import { FC, useCallback, useState } from 'react';
+import { useMountedState } from 'react-use';
 
 /**
  * WordPress dependencies
@@ -111,6 +112,12 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 	const triggerInteractionSurvey =
 		useFeatureDiscoveryInteractionSurveyTrigger();
 
+	// Covers the whole setup or resume, including the wait for the survey
+	// trigger before `setupFeature` or `resumeSetup` starts and sets its own
+	// busy state.
+	const [ isStartingSetup, setIsStartingSetup ] = useState( false );
+	const isMounted = useMountedState();
+
 	const onClick = useCallback( async () => {
 		trackEvent(
 			gaEventCategory,
@@ -118,24 +125,32 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 			slug
 		);
 
-		// Not awaited: recording the setup must never block or fail it.
-		triggerSurvey(
-			isFeatureInProgress
-				? getFeatureResumeSurveyTriggerID( slug )
-				: getFeatureSetupSurveyTriggerID( slug )
-		);
 		triggerInteractionSurvey();
 
-		if ( isFeatureInProgress ) {
-			await resumeSetup( slug );
-		} else {
-			await setupFeature( slug );
+		try {
+			setIsStartingSetup( true );
+
+			// The survey trigger is awaited, because a setup or a resume can navigate
+			// away at once, which would cancel a request that is still in flight.
+			if ( isFeatureInProgress ) {
+				await triggerSurvey( getFeatureResumeSurveyTriggerID( slug ) );
+				await resumeSetup( slug );
+			} else {
+				await triggerSurvey( getFeatureSetupSurveyTriggerID( slug ) );
+				await setupFeature( slug );
+			}
+		} finally {
+			// An in-place setup closes the panel that holds this CTA.
+			if ( isMounted() ) {
+				setIsStartingSetup( false );
+			}
 		}
 
 		onSetupComplete?.();
 	}, [
 		gaEventCategory,
 		isFeatureInProgress,
+		isMounted,
 		onSetupComplete,
 		resumeSetup,
 		setupFeature,
@@ -188,7 +203,7 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 
 	return (
 		<FeatureCTAButton
-			isBusy={ isSetupInProgress }
+			isBusy={ isSetupInProgress || isStartingSetup }
 			isDisabled={ canActivateModule === false }
 			isTertiary={ isFeatureCardCTA }
 			onClick={ onClick }

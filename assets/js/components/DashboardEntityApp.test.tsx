@@ -19,7 +19,14 @@
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { VIEW_CONTEXT_ENTITY_DASHBOARD } from '@/js/googlesitekit/constants';
+import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import {
+	NOTIFICATION_AREAS,
+	NOTIFICATION_GROUPS,
+} from '@/js/googlesitekit/notifications/constants';
+import { CORE_NOTIFICATIONS } from '@/js/googlesitekit/notifications/datastore/constants';
 import { mockCreateComponent } from '@tests/js/mock-component-utils';
 import {
 	createTestRegistry,
@@ -74,7 +81,7 @@ jest.mock( '@/js/googlesitekit/widgets/components/WidgetContextRenderer', () =>
 );
 
 describe( 'DashboardEntityApp', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();
@@ -84,26 +91,57 @@ describe( 'DashboardEntityApp', () => {
 		} );
 		provideModules( registry );
 		provideUserCapabilities( registry );
+		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
+		registry.dispatch( CORE_USER ).receiveGetDismissedPrompts( {} );
 	} );
 
-	it( 'should render the date range picker instead of the dropdown when the datePicker feature is enabled', () => {
-		const { getByText, queryByText } = render( <DashboardEntityApp />, {
-			registry,
-			features: [ 'datePicker' ],
-			viewContext: VIEW_CONTEXT_ENTITY_DASHBOARD,
-		} );
+	it( 'should render the date range picker instead of the dropdown when the datePicker feature is enabled', async () => {
+		const { getByText, queryByText, waitForRegistry } = render(
+			<DashboardEntityApp />,
+			{
+				registry,
+				features: [ 'datePicker' ],
+				viewContext: VIEW_CONTEXT_ENTITY_DASHBOARD,
+			}
+		);
+
+		await waitForRegistry();
 
 		expect( getByText( /^DateRangePicker/ ) ).toBeInTheDocument();
 		expect( queryByText( /^DateRangeSelector/ ) ).not.toBeInTheDocument();
 	} );
 
-	it( 'should render the date range dropdown when the datePicker feature is disabled', () => {
-		const { getByText, queryByText } = render( <DashboardEntityApp />, {
+	it( 'should render the date range dropdown when the datePicker feature is disabled', async () => {
+		const { getByText, queryByText, waitForRegistry } = render(
+			<DashboardEntityApp />,
+			{
+				registry,
+				viewContext: VIEW_CONTEXT_ENTITY_DASHBOARD,
+			}
+		);
+
+		await waitForRegistry();
+
+		expect( getByText( /^DateRangeSelector/ ) ).toBeInTheDocument();
+		expect( queryByText( /^DateRangePicker/ ) ).not.toBeInTheDocument();
+	} );
+
+	it( 'should render a queued setup modal', async () => {
+		registry
+			.dispatch( CORE_NOTIFICATIONS )
+			.registerNotification( 'test-setup-modal', {
+				Component: () => <div>Test setup modal</div>,
+				areaSlug: NOTIFICATION_AREAS.OVERLAYS,
+				groupID: NOTIFICATION_GROUPS.SETUP_MODALS,
+				viewContexts: [ VIEW_CONTEXT_ENTITY_DASHBOARD ],
+				isDismissible: false,
+			} );
+
+		const { findByText } = render( <DashboardEntityApp />, {
 			registry,
 			viewContext: VIEW_CONTEXT_ENTITY_DASHBOARD,
 		} );
 
-		expect( getByText( /^DateRangeSelector/ ) ).toBeInTheDocument();
-		expect( queryByText( /^DateRangePicker/ ) ).not.toBeInTheDocument();
+		expect( await findByText( 'Test setup modal' ) ).toBeInTheDocument();
 	} );
 } );

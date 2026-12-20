@@ -790,7 +790,7 @@ const REFERENCE_SITE_URL = 'https://example.com';
 /**
  * Gets the name and the line of each row of a card.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} card       The card, with `kind` and `change`.
  * @param {Array}  attributes The card's attributes.

@@ -24,9 +24,11 @@ import { ComponentProps } from 'react';
 /**
  * Internal dependencies
  */
+import { scalePDFValue } from '@/js/components/pdf-export/pdf-scale';
 import { PDF_COLORS } from '@/js/components/pdf-export/pdf-theme';
 import {
 	renderJSON,
+	renderPDFConnectorStyles,
 	renderPDFText,
 } from '@/js/components/pdf-export/test-utils';
 import { PERCENT_FORMAT } from '@/js/modules/analytics-4/components/site-goals/utils/formats';
@@ -107,6 +109,34 @@ describe( 'SiteGoalsBreakdownGroupPDF', () => {
 		expect( text ).toContain( numFmt( OTHER_SOURCES_GROUP.total.current ) );
 		expect( text ).not.toContain( 'Sales rate' );
 		expect( text ).not.toContain( 'Engagement rate' );
+	} );
+
+	it( 'should render the connector between the tiles with a 12 high line above the dot and a 12 vertical margin', () => {
+		const connectors = renderPDFConnectorStyles(
+			<SiteGoalsBreakdownGroupPDF
+				group={ FULL_GROUP }
+				rateLabel="Sales rate"
+				totalLabel="Total sales"
+			/>
+		);
+
+		expect( connectors ).toHaveLength( 2 );
+		connectors.forEach( ( { container, lineAboveDot } ) => {
+			expect( container.marginVertical ).toBe( scalePDFValue( 12 ) );
+			expect( lineAboveDot.height ).toBe( scalePDFValue( 12 ) );
+		} );
+	} );
+
+	it( 'should render no connector for a group without a rate tile', () => {
+		expect(
+			renderPDFConnectorStyles(
+				<SiteGoalsBreakdownGroupPDF
+					group={ OTHER_SOURCES_GROUP }
+					rateLabel="Sales rate"
+					totalLabel="Total sales"
+				/>
+			)
+		).toHaveLength( 0 );
 	} );
 
 	it( 'should render the site sessions under the rate tile and the group sessions under the engagement tile', () => {

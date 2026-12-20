@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	VIEW_CONTEXT_ENTITY_DASHBOARD,
 	VIEW_CONTEXT_MAIN_DASHBOARD,
@@ -57,7 +53,7 @@ const DISCLOSURE =
 	'Some insights on this page are created using AI and may contain mistakes. Learn more';
 
 describe( 'TypicalTrafficOverviewFooter', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();
@@ -81,7 +77,7 @@ describe( 'TypicalTrafficOverviewFooter', () => {
 		registry
 			.dispatch( MODULES_SEARCH_CONSOLE )
 			.setPropertyID( 'https://example.com/' );
-		// With the `trafficInsights` feature, the footer reads the insight
+		// With the `typicalTraffic` feature, the footer reads the insight
 		// once the benchmarking response it is generated from has arrived.
 		provideBenchmarkingData(
 			registry,
@@ -94,7 +90,6 @@ describe( 'TypicalTrafficOverviewFooter', () => {
 			<TypicalTrafficOverviewFooter />,
 			{
 				registry,
-				features: [ 'trafficInsights' ],
 				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
 			}
 		);
@@ -109,7 +104,7 @@ describe( 'TypicalTrafficOverviewFooter', () => {
 			<TypicalTrafficOverviewFooter />,
 			{
 				registry,
-				features: [ 'typicalTraffic', 'trafficInsights' ],
+				features: [ 'typicalTraffic' ],
 				viewContext: VIEW_CONTEXT_ENTITY_DASHBOARD,
 			}
 		);
@@ -162,7 +157,7 @@ describe( 'TypicalTrafficOverviewFooter', () => {
 		);
 	} );
 
-	it( 'should render the AI disclosure, with its link to the AI insights documentation page, before the sources when the `typicalTraffic` and `trafficInsights` feature flags are enabled', async () => {
+	it( 'should render the AI disclosure, with its link to the AI insights documentation page, before the sources when the `typicalTraffic` feature flag is enabled', async () => {
 		provideBenchmarkingInsight(
 			registry,
 			getTypicalTrafficDateRange( registry )
@@ -172,7 +167,7 @@ describe( 'TypicalTrafficOverviewFooter', () => {
 			<TypicalTrafficOverviewFooter />,
 			{
 				registry,
-				features: [ 'typicalTraffic', 'trafficInsights' ],
+				features: [ 'typicalTraffic' ],
 				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
 			}
 		);
@@ -204,7 +199,7 @@ describe( 'TypicalTrafficOverviewFooter', () => {
 			<TypicalTrafficOverviewFooter />,
 			{
 				registry,
-				features: [ 'typicalTraffic', 'trafficInsights' ],
+				features: [ 'typicalTraffic' ],
 				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
 			}
 		);
@@ -223,7 +218,7 @@ describe( 'TypicalTrafficOverviewFooter', () => {
 			<TypicalTrafficOverviewFooter />,
 			{
 				registry,
-				features: [ 'typicalTraffic', 'trafficInsights' ],
+				features: [ 'typicalTraffic' ],
 				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
 			}
 		);
@@ -251,7 +246,7 @@ describe( 'TypicalTrafficOverviewFooter', () => {
 			<TypicalTrafficOverviewFooter />,
 			{
 				registry,
-				features: [ 'typicalTraffic', 'trafficInsights' ],
+				features: [ 'typicalTraffic' ],
 				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY,
 			}
 		);

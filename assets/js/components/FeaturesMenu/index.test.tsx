@@ -24,6 +24,7 @@ import { ESCAPE } from '@wordpress/keycodes';
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	modules,
 	roles,
@@ -65,7 +66,7 @@ describe( 'FeaturesMenu', () => {
 
 	const triggerLabel = 'Features';
 
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

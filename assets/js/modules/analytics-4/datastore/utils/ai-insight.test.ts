@@ -97,7 +97,7 @@ const networkError: ErrorObject = {
 /**
  * Builds the error of a request that the datapoint refused.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {number} [status] Optional. The status of the response. Default is none, as for a network error.
  * @param {Object} [data]   Optional. More data of the error, such as `reason` and `retryAfter`.
@@ -120,7 +120,7 @@ function createError(
  * Builds the requests and the cache entry of an insight, with `submit` and
  * `readOperation` as mocks that each test answers.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} [overrides] Optional. The properties of the request to change.
  * @return {Object} The request.
@@ -142,7 +142,7 @@ function createRequest(
 /**
  * Resolves an insight, and runs the timers until it has resolved.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} request The requests and the cache entry of the insight.
  * @return {Promise<Object>} The outcome.
@@ -161,7 +161,7 @@ async function resolveWithTimers(
  * Reads an item of the API cache as it is stored, whether it has expired or
  * not.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {string}  key              The key of the item.
  * @param {Object}  [options]        Optional. Options for the read.

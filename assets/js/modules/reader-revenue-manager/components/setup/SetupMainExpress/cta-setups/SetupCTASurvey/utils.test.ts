@@ -40,6 +40,7 @@ import {
 	getQuestionAnswerLabels,
 	getQuestionText,
 	getSurveyConfig,
+	hasSurveyConfigChanged,
 	toSideSheetQuestion,
 	toSurveyFormEntry,
 } from './utils';
@@ -522,5 +523,94 @@ describe( 'SetupCTASurvey utils', () => {
 				);
 			}
 		);
+	} );
+
+	describe( 'hasSurveyConfigChanged', () => {
+		const config = {
+			customMessage: 'Tell us about yourself',
+			questions: [
+				{ customQuestion },
+				{ presetQuestion: { questionId: 4, answerIds: [ 3, 1 ] } },
+				{ presetQuestion: { questionId: 1 } },
+			],
+		};
+
+		// The configuration as the API returns it once saved.
+		const savedConfig = {
+			...config,
+			questions: [
+				{ customQuestion: { ...customQuestion, id: '1a2b3c4d' } },
+				...config.questions.slice( 1 ),
+			],
+			reportUrl: 'https://lookerstudio.google.com/reporting/1',
+		};
+
+		it( 'should not count the custom question IDs the API sets as a change', () => {
+			expect( hasSurveyConfigChanged( savedConfig, config ) ).toBe(
+				false
+			);
+		} );
+
+		it.each( [
+			[
+				'survey text',
+				{ ...config, customMessage: 'Tell us more about yourself' },
+			],
+			[
+				'question order',
+				{ ...config, questions: [ ...config.questions ].reverse() },
+			],
+			[
+				'chosen answer',
+				{
+					...config,
+					questions: [
+						config.questions[ 0 ],
+						{
+							presetQuestion: {
+								questionId: 4,
+								answerIds: [ 3, 2 ],
+							},
+						},
+						config.questions[ 2 ],
+					],
+				},
+			],
+			[
+				'custom question text',
+				{
+					...config,
+					questions: [
+						{
+							customQuestion: {
+								...customQuestion,
+								displayText: 'Where did you hear about us?',
+							},
+						},
+						...config.questions.slice( 1 ),
+					],
+				},
+			],
+		] )(
+			'should count a different %s as a change',
+			( _, changedConfig ) => {
+				expect(
+					hasSurveyConfigChanged( savedConfig, changedConfig )
+				).toBe( true );
+			}
+		);
+
+		it( 'should match a saved configuration with no questions to an empty list', () => {
+			expect(
+				hasSurveyConfigChanged(
+					{ customMessage: 'Tell us about yourself' },
+					{ customMessage: 'Tell us about yourself', questions: [] }
+				)
+			).toBe( false );
+		} );
+
+		it( 'should count a configuration that has not been saved as a change', () => {
+			expect( hasSurveyConfigChanged( undefined, config ) ).toBe( true );
+		} );
 	} );
 } );

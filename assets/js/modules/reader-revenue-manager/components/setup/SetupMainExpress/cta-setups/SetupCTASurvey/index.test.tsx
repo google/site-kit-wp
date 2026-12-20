@@ -19,7 +19,9 @@
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
+import { VIEW_CONTEXT_MODULE_SETUP } from '@/js/googlesitekit/constants';
+import { CORE_FEATURE_DISCOVERY } from '@/js/googlesitekit/datastore/feature-discovery/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
@@ -38,14 +40,23 @@ import {
 	MODULES_READER_REVENUE_MANAGER,
 	SURVEY_CUSTOM_DIMENSIONS,
 } from '@/js/modules/reader-revenue-manager/datastore/constants';
-import { CTA_STATES } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
+import {
+	CTA,
+	CTA_STATES,
+} from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 import { Publication } from '@/js/modules/reader-revenue-manager/datastore/publications';
 import {
 	providePublications,
 	provideSelectedSurveyQuestions,
 } from '@/js/modules/reader-revenue-manager/utils/test-utils';
-import { mockLocation } from '@tests/js/mock-browser-utils';
+import * as tracking from '@/js/util/tracking';
 import {
+	mockBrowserScrolling,
+	mockIntersectionObserver,
+	mockLocation,
+} from '@tests/js/mock-browser-utils';
+import {
+	act,
 	createTestRegistry,
 	fireEvent,
 	freezeFetch,
@@ -123,6 +134,14 @@ const ctaEndpoint = new RegExp(
 	'^/google-site-kit/v1/modules/reader-revenue-manager/data/cta\\b'
 );
 
+const publicationCTAsEndpoint = new RegExp(
+	'^/google-site-kit/v1/modules/reader-revenue-manager/data/ctas'
+);
+
+const userSettingsEndpoint = new RegExp(
+	'^/google-site-kit/v1/modules/reader-revenue-manager/data/user-settings'
+);
+
 const CTA_ID = '5c3027196-gh6d';
 
 const dashboardURL =
@@ -135,16 +154,22 @@ const completePublication = publications[ 3 ] as Publication;
 const publicationWithoutTerms = publications[ 2 ] as Publication;
 
 /**
- * Connects the given publication with no CTAs.
+ * Connects the given publication with the given CTAs.
  *
  * @since 1.191.0
+ * @since n.e.x.t Added the `ctas` parameter.
  * @private
  *
- * @param {Object} registry    Registry to seed.
- * @param {Object} publication Publication to connect.
+ * @param {Object}     registry    Registry to seed.
+ * @param {Object}     publication Publication to connect.
+ * @param {Array|null} [ctas]      Optional. The publication's CTAs, or `null` to leave them unloaded so the test can mock the request. Default no CTAs.
  * @return {void}
  */
-function connectPublication( registry: Registry, publication: Publication ) {
+function connectPublication(
+	registry: Registry,
+	publication: Publication,
+	ctas: CTA[] | null = []
+) {
 	providePublications( registry, [ publication ] );
 
 	const params = {
@@ -156,9 +181,11 @@ function connectPublication( registry: Registry, publication: Publication ) {
 
 	registry.dispatch( MODULES_READER_REVENUE_MANAGER ).setSettings( params );
 
-	registry
-		.dispatch( MODULES_READER_REVENUE_MANAGER )
-		.receiveGetPublicationCTAs( [], params );
+	if ( ctas ) {
+		registry
+			.dispatch( MODULES_READER_REVENUE_MANAGER )
+			.receiveGetPublicationCTAs( ctas, params );
+	}
 
 	registry
 		.dispatch( MODULES_READER_REVENUE_MANAGER )
@@ -179,6 +206,9 @@ describe( 'SetupCTASurvey', () => {
 
 	beforeEach( () => {
 		registry = createTestRegistry() as Registry;
+
+		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
+
 		provideUserAuthentication( registry, {
 			grantedScopes: [ ...EXPRESS_SETUP_SCOPES, EDIT_SCOPE ],
 		} );
@@ -220,6 +250,12 @@ describe( 'SetupCTASurvey', () => {
 		// property and the survey custom dimensions exist.
 		providePropertyAccess( true );
 		providePropertyDimensions( SURVEY_CUSTOM_DIMENSIONS );
+
+		// The setup records its progress in the user settings.
+		fetchMock.post( userSettingsEndpoint, {
+			body: { lastActionedExpressSetups: {} },
+			status: 200,
+		} );
 	} );
 
 	function providePropertyAccess( access: boolean ) {
@@ -796,6 +832,186 @@ describe( 'SetupCTASurvey', () => {
 		} );
 	} );
 
+	describe( 'existing survey check', () => {
+		// A property whose custom dimensions aren't loaded yet, so reading them
+		// fetches them.
+		const UNLOADED_PROPERTY_ID = '654321';
+
+		beforeEach( () => {
+			global.location.href =
+				'http://example.com/?cta=survey&step=terms-of-service';
+		} );
+
+		it( 'should show the existing CTA screen without the stepper, and not read the custom dimensions or request the Analytics edit scope', async () => {
+			provideUserAuthentication( registry, {
+				grantedScopes: EXPRESS_SETUP_SCOPES,
+			} );
+			registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.setPropertyID( UNLOADED_PROPERTY_ID );
+
+			connectPublication( registry, publicationWithoutTerms, [
+				draftSurveyCTA,
+			] );
+
+			const { container, getByText, waitForRegistry } = render(
+				<SetupCTASurvey />,
+				{ registry }
+			);
+
+			await waitFor( () => {
+				expect(
+					getByText(
+						'We found an existing survey for this publication'
+					)
+				).toBeInTheDocument();
+			} );
+
+			await waitForRegistry();
+
+			expect(
+				container.querySelector( '.googlesitekit-stepper' )
+			).not.toBeInTheDocument();
+			expect( fetchMock ).not.toHaveFetched( customDimensionsEndpoint );
+			expect( fetchMock ).not.toHaveFetched(
+				createCustomDimensionEndpoint
+			);
+			expect(
+				registry.select( CORE_USER ).getPermissionScopeError()
+			).toBeNull();
+		} );
+
+		it( 'should show only a progress bar while the CTAs load', async () => {
+			connectPublication( registry, publicationWithoutTerms, null );
+			freezeFetch( publicationCTAsEndpoint );
+
+			const { container } = render( <SetupCTASurvey />, { registry } );
+
+			await waitFor( () => {
+				expect( fetchMock ).toHaveFetched( publicationCTAsEndpoint );
+			} );
+
+			expectOnlyProgressBar( container );
+		} );
+
+		it( 'should read and create the custom dimensions when the publication has no survey', async () => {
+			registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.setPropertyID( UNLOADED_PROPERTY_ID );
+
+			connectPublication( registry, publicationWithoutTerms );
+
+			fetchMock.getOnce( customDimensionsEndpoint, {
+				body: [],
+				status: 200,
+			} );
+			fetchMock.post(
+				createCustomDimensionEndpoint,
+				( _url: string, { body }: { body: string } ) => ( {
+					body: JSON.parse( body ).data.customDimension,
+					status: 200,
+				} )
+			);
+
+			const { container, getByText } = render( <SetupCTASurvey />, {
+				registry,
+			} );
+
+			await waitFor( () => {
+				expect(
+					getByText( STEP_CONTENT[ 'terms-of-service' ] )
+				).toBeInTheDocument();
+			} );
+
+			expect( fetchMock ).toHaveFetched( customDimensionsEndpoint );
+			expect( fetchMock ).toHaveFetchedTimes(
+				SURVEY_CUSTOM_DIMENSIONS.length,
+				createCustomDimensionEndpoint
+			);
+			expect(
+				container.querySelector( '.googlesitekit-stepper' )
+			).toBeInTheDocument();
+		} );
+
+		it( 'should show the error screen with a Retry action that reads the CTAs again', async () => {
+			connectPublication( registry, publicationWithoutTerms, null );
+
+			fetchMock.getOnce( publicationCTAsEndpoint, {
+				body: {
+					code: 500,
+					message: 'Internal error',
+					data: { status: 500 },
+				},
+				status: 500,
+			} );
+
+			const { container, getByRole, getByText } = render(
+				<SetupCTASurvey />,
+				{ registry }
+			);
+
+			await waitFor( () => {
+				expect(
+					getByText( 'We couldn’t set up your survey' )
+				).toBeInTheDocument();
+			} );
+
+			expect( console ).toHaveErrored();
+			expect( getByText( /Internal error/ ) ).toBeInTheDocument();
+			expectErrorScreen( container );
+
+			fetchMock.getOnce( publicationCTAsEndpoint, {
+				body: [],
+				status: 200,
+			} );
+
+			fireEvent.click( getByRole( 'button', { name: 'Retry' } ) );
+
+			await waitFor( () => {
+				expect(
+					getByText( STEP_CONTENT[ 'terms-of-service' ] )
+				).toBeInTheDocument();
+			} );
+
+			expect( fetchMock ).toHaveFetchedTimes(
+				2,
+				publicationCTAsEndpoint
+			);
+		} );
+
+		it( 'should show only a progress bar, without the error, when reading the CTAs fails while the express setup scopes are missing', async () => {
+			provideUserAuthentication( registry, { grantedScopes: [] } );
+
+			connectPublication( registry, publicationWithoutTerms, null );
+
+			fetchMock.getOnce( publicationCTAsEndpoint, {
+				body: {
+					code: 403,
+					message: 'Insufficient permissions',
+					data: { status: 403 },
+				},
+				status: 403,
+			} );
+
+			const { container } = render( <SetupCTASurvey />, { registry } );
+
+			await waitFor( () => {
+				expect(
+					registry
+						.select( MODULES_READER_REVENUE_MANAGER )
+						.hasErrors()
+				).toBe( true );
+			} );
+
+			expect( console ).toHaveErrored();
+			expectOnlyProgressBar( container );
+			expect(
+				registry.select( CORE_USER ).getPermissionScopeError()?.data
+					?.scopes
+			).toEqual( EXPRESS_SETUP_SCOPES );
+		} );
+	} );
+
 	describe( 'completing a step', () => {
 		// `publications[ 2 ]` has not accepted the terms of service;
 		// `publications[ 0 ]` has.
@@ -1094,6 +1310,427 @@ describe( 'SetupCTASurvey', () => {
 			expect(
 				getByRole( 'button', { name: /View on your site/i } )
 			).toBeInTheDocument();
+		} );
+	} );
+
+	describe( 'event tracking', () => {
+		const { simulateAllIntersections } = mockIntersectionObserver();
+
+		const eventCategory = `${ VIEW_CONTEXT_MODULE_SETUP }_rrm-express-setup_survey`;
+
+		const settingsEndpoint = new RegExp(
+			'^/google-site-kit/v1/modules/reader-revenue-manager/data/settings'
+		);
+		const publicationEndpoint = new RegExp(
+			'^/google-site-kit/v1/modules/reader-revenue-manager/data/publication(?:\\?|$)'
+		);
+		const ctasEndpoint = new RegExp(
+			'^/google-site-kit/v1/modules/reader-revenue-manager/data/ctas'
+		);
+
+		let mockTrackEvent: jest.SpyInstance;
+
+		beforeEach( () => {
+			mockTrackEvent = jest
+				.spyOn( tracking, 'trackEvent' )
+				.mockImplementation( () => Promise.resolve() );
+		} );
+
+		afterEach( () => {
+			mockTrackEvent.mockRestore();
+		} );
+
+		function getTrackedEvents( action: string ) {
+			return mockTrackEvent.mock.calls.filter(
+				( [ , trackedAction ] ) => trackedAction === action
+			);
+		}
+
+		it( 'should track the start of the setup and of a survey step once it is in view', async () => {
+			global.location.href =
+				'http://example.com/?cta=survey&step=survey-questions';
+
+			connectPublication( registry, completePublication );
+
+			const { getByText, waitForRegistry } = render( <SetupCTASurvey />, {
+				registry,
+				viewContext: VIEW_CONTEXT_MODULE_SETUP,
+			} );
+
+			await waitForRegistry();
+
+			await waitFor( () => {
+				expect(
+					getByText( STEP_CONTENT[ 'survey-questions' ] )
+				).toBeInTheDocument();
+			} );
+
+			expect( mockTrackEvent ).toHaveBeenCalledWith(
+				eventCategory,
+				'start_setup',
+				'connected-publication'
+			);
+			expect( getTrackedEvents( 'start_step' ) ).toHaveLength( 0 );
+
+			act( () => {
+				simulateAllIntersections();
+			} );
+
+			expect( mockTrackEvent ).toHaveBeenCalledWith(
+				eventCategory,
+				'start_step',
+				'survey-questions'
+			);
+			expect( getTrackedEvents( 'start_setup' ) ).toHaveLength( 1 );
+		} );
+
+		it( 'should track the start of the setup when creating the survey dimensions fails', async () => {
+			global.location.href =
+				'http://example.com/?cta=survey&step=connect-publication';
+
+			providePropertyDimensions( [] );
+
+			fetchMock.post( createCustomDimensionEndpoint, {
+				body: {
+					code: 500,
+					message: 'Internal error',
+					data: { status: 500, reason: 'internalError' },
+				},
+				status: 500,
+			} );
+
+			const { getByText } = render( <SetupCTASurvey />, {
+				registry,
+				viewContext: VIEW_CONTEXT_MODULE_SETUP,
+			} );
+
+			await waitFor( () => {
+				expect(
+					getByText( 'We couldn’t set up your survey' )
+				).toBeInTheDocument();
+			} );
+
+			expect( console ).toHaveErrored();
+
+			expect( mockTrackEvent ).toHaveBeenCalledWith(
+				eventCategory,
+				'start_setup',
+				'no-publication'
+			);
+		} );
+
+		it( 'should track the start of the setup on the existing CTA step', async () => {
+			global.location.href =
+				'http://example.com/?cta=survey&step=terms-of-service';
+
+			provideUserAuthentication( registry, {
+				grantedScopes: EXPRESS_SETUP_SCOPES,
+			} );
+
+			connectPublication( registry, publicationWithoutTerms, [
+				draftSurveyCTA,
+			] );
+
+			const { getByText, waitForRegistry } = render( <SetupCTASurvey />, {
+				registry,
+				viewContext: VIEW_CONTEXT_MODULE_SETUP,
+			} );
+
+			await waitFor( () => {
+				expect(
+					getByText(
+						'We found an existing survey for this publication'
+					)
+				).toBeInTheDocument();
+			} );
+
+			await waitForRegistry();
+
+			expect( mockTrackEvent ).toHaveBeenCalledWith(
+				eventCategory,
+				'start_setup',
+				'connected-publication'
+			);
+			expect( getTrackedEvents( 'start_setup' ) ).toHaveLength( 1 );
+		} );
+
+		it( 'should track the completion of a step', async () => {
+			global.location.href =
+				'http://example.com/?cta=survey&step=connect-publication';
+
+			connectPublication( registry, publications[ 0 ] as Publication );
+
+			const { getByRole, getByText, waitForRegistry } = render(
+				<SetupCTASurvey />,
+				{
+					registry,
+					viewContext: VIEW_CONTEXT_MODULE_SETUP,
+				}
+			);
+
+			await waitForRegistry();
+
+			fireEvent.click(
+				getByRole( 'button', { name: 'Test: complete step' } )
+			);
+
+			await waitFor( () => {
+				expect(
+					getByText( STEP_CONTENT[ 'publication-policies' ] )
+				).toBeInTheDocument();
+			} );
+
+			expect( mockTrackEvent ).toHaveBeenCalledWith(
+				eventCategory,
+				'complete_step',
+				'connect-publication'
+			);
+			expect( getTrackedEvents( 'complete_setup' ) ).toHaveLength( 0 );
+		} );
+
+		describe( 'survey CTA step', () => {
+			// A failed publish scrolls its error notice into view.
+			mockBrowserScrolling();
+
+			beforeEach( () => {
+				global.location.href = `http://example.com/?cta=survey&ctaID=${ CTA_ID }&step=survey-cta`;
+
+				connectPublication( registry, completePublication );
+
+				// Reads the draft the setup is resumed from.
+				fetchMock.getOnce( ctaEndpoint, {
+					body: draftSurveyCTA,
+					status: 200,
+				} );
+			} );
+
+			async function renderSurveyCTAStep() {
+				// The survey CTA type is supported only with its feature flag.
+				const result = render( <SetupCTASurvey />, {
+					registry,
+					viewContext: VIEW_CONTEXT_MODULE_SETUP,
+					features: [ 'rrmSurveyCTA' ],
+				} );
+
+				await waitFor( () => {
+					expect(
+						result.getByText( STEP_CONTENT[ 'survey-cta' ] )
+					).toBeInTheDocument();
+				} );
+
+				return result;
+			}
+
+			it( 'should track the start of the setup with the resume-draft label', async () => {
+				await renderSurveyCTAStep();
+
+				expect( mockTrackEvent ).toHaveBeenCalledWith(
+					eventCategory,
+					'start_setup',
+					'resume-draft'
+				);
+				expect( getTrackedEvents( 'start_setup' ) ).toHaveLength( 1 );
+			} );
+
+			it( 'should track the completion of the step and of the setup once the CTA is published', async () => {
+				fetchMock.post( settingsEndpoint, ( _url, opts ) => ( {
+					body: JSON.parse( opts.body as string ).data,
+					status: 200,
+				} ) );
+				fetchMock.postOnce( ctaEndpoint, {
+					body: { ...draftSurveyCTA, state: 'ACTIVE' },
+					status: 200,
+				} );
+				fetchMock.getOnce( publicationEndpoint, {
+					body: completePublication,
+					status: 200,
+				} );
+				fetchMock.getOnce( ctasEndpoint, {
+					body: [ { ...draftSurveyCTA, state: 'ACTIVE' } ],
+					status: 200,
+				} );
+
+				const { getByRole, getByText, waitForRegistry } =
+					await renderSurveyCTAStep();
+
+				fireEvent.click(
+					getByRole( 'button', { name: 'Publish to your site' } )
+				);
+
+				await waitFor( () => {
+					expect(
+						getByText( STEP_CONTENT[ 'setup-complete' ] )
+					).toBeInTheDocument();
+				} );
+
+				expect( mockTrackEvent ).toHaveBeenCalledWith(
+					eventCategory,
+					'complete_step',
+					'survey-cta'
+				);
+				expect( mockTrackEvent ).toHaveBeenCalledWith(
+					eventCategory,
+					'complete_setup',
+					undefined
+				);
+
+				// Bringing the setup complete step into view does not track the
+				// completion of the setup again.
+				act( () => {
+					simulateAllIntersections();
+				} );
+
+				expect( mockTrackEvent ).toHaveBeenCalledWith(
+					eventCategory,
+					'start_step',
+					'setup-complete'
+				);
+				expect( getTrackedEvents( 'complete_setup' ) ).toHaveLength(
+					1
+				);
+
+				await waitForRegistry();
+			} );
+
+			it( 'should not track the completion of the step or of the setup when publishing fails', async () => {
+				fetchMock.post( settingsEndpoint, ( _url, opts ) => ( {
+					body: JSON.parse( opts.body as string ).data,
+					status: 200,
+				} ) );
+				fetchMock.postOnce( ctaEndpoint, {
+					body: {
+						code: 'internal_server_error',
+						message: 'CTA update failed',
+						data: { status: 500 },
+					},
+					status: 500,
+				} );
+
+				const { getByRole, getByText } = await renderSurveyCTAStep();
+
+				fireEvent.click(
+					getByRole( 'button', { name: 'Publish to your site' } )
+				);
+
+				await waitFor( () => {
+					expect(
+						getByText( /CTA update failed/ )
+					).toBeInTheDocument();
+				} );
+
+				expect( console ).toHaveErrored();
+
+				expect( getTrackedEvents( 'complete_step' ) ).toHaveLength( 0 );
+				expect( getTrackedEvents( 'complete_setup' ) ).toHaveLength(
+					0
+				);
+			} );
+		} );
+	} );
+
+	describe( 'recording setup progress', () => {
+		function getSavedEntries(): Record< string, number | null >[] {
+			return fetchMock
+				.calls( userSettingsEndpoint )
+				.map(
+					( call ) =>
+						JSON.parse( String( call[ 1 ]?.body ) ).data
+							.lastActionedExpressSetups
+				);
+		}
+
+		it( 'should save the step under survey:new when the URL has no ctaID', async () => {
+			global.location.href =
+				'http://example.com/?cta=survey&step=terms-of-service';
+
+			connectPublication( registry, publicationWithoutTerms );
+
+			render( <SetupCTASurvey />, { registry } );
+
+			await waitFor( () => {
+				expect( getSavedEntries() ).toEqual( [
+					{ 'survey:new': expect.any( Number ) },
+				] );
+			} );
+		} );
+
+		it( 'should save the step under survey:<ctaID> when the URL has a ctaID', async () => {
+			global.location.href = `http://example.com/?cta=survey&ctaID=${ CTA_ID }&step=survey-cta`;
+
+			fetchMock.getOnce( ctaEndpoint, {
+				body: draftSurveyCTA,
+				status: 200,
+			} );
+
+			connectPublication( registry, completePublication );
+
+			render( <SetupCTASurvey />, { registry } );
+
+			await waitFor( () => {
+				expect( getSavedEntries() ).toEqual( [
+					{ [ `survey:${ CTA_ID }` ]: expect.any( Number ) },
+				] );
+			} );
+		} );
+	} );
+	describe( 'resetting the incomplete setup reminder', () => {
+		let resetReminder: jest.SpyInstance;
+
+		beforeEach( () => {
+			resetReminder = jest
+				.spyOn(
+					registry.dispatch( CORE_FEATURE_DISCOVERY ),
+					'resetIncompleteSetupReminder'
+				)
+				.mockResolvedValue( undefined );
+		} );
+
+		afterEach( () => {
+			resetReminder.mockRestore();
+		} );
+
+		it.each( Object.entries( STEP_CONTENT ) )(
+			'should reset only for an incomplete step: %s',
+			async ( step, content ) => {
+				global.location.href = `http://example.com/?cta=survey&step=${ step }`;
+
+				if ( step === 'terms-of-service' ) {
+					connectPublication( registry, publicationWithoutTerms );
+				} else if ( step !== 'connect-publication' ) {
+					connectPublication( registry, completePublication );
+				}
+
+				if ( STEPS_AFTER_SURVEY_QUESTIONS.includes( step ) ) {
+					provideSelectedSurveyQuestions( registry );
+				}
+
+				const { findByText } = render( <SetupCTASurvey />, {
+					registry,
+				} );
+
+				expect( await findByText( content ) ).toBeInTheDocument();
+
+				if ( step === 'setup-complete' ) {
+					expect( resetReminder ).not.toHaveBeenCalled();
+				} else {
+					expect( resetReminder ).toHaveBeenCalledWith( 'survey' );
+				}
+			}
+		);
+
+		it( 'should not reset before the initial step resolves', async () => {
+			global.location.href = `http://example.com/?cta=survey&ctaID=${ CTA_ID }`;
+
+			connectPublication( registry, completePublication );
+			freezeFetch( ctaEndpoint );
+
+			render( <SetupCTASurvey />, { registry } );
+
+			await waitFor( () => {
+				expect( fetchMock ).toHaveFetched( ctaEndpoint );
+			} );
+
+			expect( resetReminder ).not.toHaveBeenCalled();
 		} );
 	} );
 } );

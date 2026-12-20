@@ -105,7 +105,7 @@ if ( ! function_exists( 'wc_get_product_terms' ) ) {
 	 * product ID, taxonomy and query arguments the real function takes, and finds
 	 * no terms.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return array Always an empty array.
 	 */

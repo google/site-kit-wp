@@ -22,7 +22,7 @@ use Google\Site_Kit\Modules\Analytics_4\Settings;
 /**
  * Class for the datapoint that stores a Measurement Protocol secret for the connected web data stream.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @access private
  * @ignore
  */
@@ -31,7 +31,7 @@ class Create_Measurement_Protocol_Secret extends Datapoint implements Executable
 	/**
 	 * Analytics 4 settings instance.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var Settings
 	 */
 	private $settings;
@@ -39,7 +39,7 @@ class Create_Measurement_Protocol_Secret extends Datapoint implements Executable
 	/**
 	 * Measurement_Protocol_Secret instance.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var Measurement_Protocol_Secret
 	 */
 	private $measurement_protocol_secret;
@@ -47,7 +47,7 @@ class Create_Measurement_Protocol_Secret extends Datapoint implements Executable
 	/**
 	 * Constructor.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param array $definition Definition fields.
 	 */
@@ -61,7 +61,7 @@ class Create_Measurement_Protocol_Secret extends Datapoint implements Executable
 	/**
 	 * Creates a request object.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param Data_Request $data_request Data request object.
 	 * @return callable Closure that stores the secret, and returns a WP_Error when it is not stored.
@@ -112,7 +112,7 @@ class Create_Measurement_Protocol_Secret extends Datapoint implements Executable
 	/**
 	 * Parses a response.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param mixed        $response Request response.
 	 * @param Data_Request $data     Data request object.

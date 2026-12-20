@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { Intent } from '@/js/googlesitekit/datastore/intents/intents';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import {
@@ -82,7 +78,7 @@ describe( 'AdsConversionTrackingIntent', () => {
 	};
 	const errorMessage = 'Error: Internal server error (Please try again.)';
 
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	function renderIntent( intentPayload: Intent[ 'payload' ] = payload ) {
 		return render(

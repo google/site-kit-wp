@@ -20,13 +20,9 @@
 import fetchMock from 'fetch-mock';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { setItem } from '@/js/googlesitekit/api/cache';
 import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
@@ -49,6 +45,7 @@ import { AVAILABILITY_SYNC_CACHE_KEY } from '@/js/modules/analytics-4/components
 import { SITE_GOALS_INTRO_MODAL_BANNER } from '@/js/modules/analytics-4/components/site-goals/notifications/IntroModalBanner';
 import {
 	buildSiteGoalsEventCountReportOptions,
+	conversionInsightsEndpoint,
 	seedSiteGoalsEventCountReport,
 } from '@/js/modules/analytics-4/components/site-goals/test-utils';
 import { buildKeyActionSessionsReportOptions } from '@/js/modules/analytics-4/components/site-goals/utils/headlineMetrics';
@@ -81,7 +78,7 @@ const mockTrackEvent = jest.spyOn( tracking, 'trackEvent' );
 mockTrackEvent.mockImplementation( () => Promise.resolve() );
 
 describe( 'OnlineStorePerformanceWidget', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const { getObservedElements } = mockIntersectionObserver();
 
@@ -125,7 +122,7 @@ describe( 'OnlineStorePerformanceWidget', () => {
 	 * Adds the Key action sessions report for every ecommerce event with no
 	 * breakdown filter, so no test leaves the Key action in its loading state.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return {void}
 	 */
@@ -2706,12 +2703,7 @@ describe( 'OnlineStorePerformanceWidget', () => {
 					'analytics-4_site-goals-breakdown_values_googlesitekit_event_provider',
 			},
 		] );
-		fetchMock.post(
-			new RegExp(
-				'^/google-site-kit/v1/modules/analytics-4/data/conversion-insights'
-			),
-			{ body: {}, status: 200 }
-		);
+		fetchMock.post( conversionInsightsEndpoint, { body: {}, status: 200 } );
 
 		const { container, getByRole, waitForRegistry } = render(
 			<OnlineStorePerformanceWidget { ...widgetProps } />,
@@ -2731,11 +2723,7 @@ describe( 'OnlineStorePerformanceWidget', () => {
 		).not.toHaveTextContent(
 			/This section contains data created using AI/
 		);
-		expect( fetchMock ).not.toHaveFetched(
-			new RegExp(
-				'^/google-site-kit/v1/modules/analytics-4/data/conversion-insights'
-			)
-		);
+		expect( fetchMock ).not.toHaveFetched( conversionInsightsEndpoint );
 	} );
 
 	it( 'should render the insight of the open provider tab and the AI disclosure line when the `siteGoalsInsights` feature flag is enabled', async () => {

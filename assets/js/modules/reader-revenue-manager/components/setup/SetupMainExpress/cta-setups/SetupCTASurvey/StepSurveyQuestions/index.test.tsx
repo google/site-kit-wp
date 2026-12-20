@@ -27,8 +27,9 @@ import fetchMock from 'fetch-mock';
 /**
  * Internal dependencies
  */
-import { Registry, Select } from '@/js/googlesitekit-data';
+import { Registry, Select } from 'googlesitekit-data';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
+import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { SURVEY_FORM } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/constants';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
 import {
@@ -52,6 +53,16 @@ import {
 	within,
 } from '@tests/js/test-utils';
 import StepSurveyQuestions, { surveyQuestionsStep } from '.';
+
+const mockTrackEvent = jest.fn();
+
+jest.mock(
+	'@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks/useExpressSetupTrackEvent',
+	() => ( {
+		__esModule: true,
+		default: () => mockTrackEvent,
+	} )
+);
 
 const LIMIT_MESSAGE =
 	'You’ve reached the maximum of 3 questions per survey. To add a question, remove a question first.';
@@ -168,7 +179,12 @@ describe( 'StepSurveyQuestions', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		mockTrackEvent.mockClear();
+
+		registry = createTestRegistry();
+
+		// The survey steps read whether the first draft save notice was shown.
+		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 
 		const moduleData = [
 			{
@@ -851,6 +867,89 @@ describe( 'StepSurveyQuestions', () => {
 			expect( getPaneQuestions() ).toEqual( [ ageQuestion.label ] );
 		} );
 
+		describe( '"Save draft" button', () => {
+			function getSaveDraftButton() {
+				return screen.getByRole( 'button', { name: 'Save draft' } );
+			}
+
+			it( 'is enabled with no question selected, and saves the draft without completing the step', async () => {
+				mockCreateCTARequests();
+				fetchMock.postOnce(
+					new RegExp(
+						'^/google-site-kit/v1/core/user/data/dismiss-item'
+					),
+					{ body: [], status: 200 }
+				);
+
+				const onComplete = jest.fn();
+
+				renderStep( { onComplete } );
+
+				expect( getSaveDraftButton() ).toBeEnabled();
+
+				fireEvent.click( getSaveDraftButton() );
+
+				expect(
+					await screen.findByText( 'Your draft was saved' )
+				).toBeInTheDocument();
+
+				const [ , options ] = fetchMock.lastCall(
+					createCTAEndpoint
+				) as [ string, { body: string } ];
+
+				expect( JSON.parse( options.body ).data.data ).toEqual( {
+					type: 'SURVEY',
+					state: 'DRAFT',
+					config: {
+						questions: [],
+						customMessage:
+							'Help us learn more about you by answering a few questions',
+					},
+				} );
+				expect( onComplete ).not.toHaveBeenCalled();
+			} );
+
+			it( 'disables Next and Back while saving', async () => {
+				freezeFetch( createCTAEndpoint );
+
+				renderStep();
+
+				fireEvent.click( getAddButton( ageQuestion.label ) );
+				fireEvent.click( getSaveDraftButton() );
+
+				await waitFor( () => {
+					expect( getSaveDraftButton() ).toBeDisabled();
+				} );
+
+				expect(
+					screen.getByRole( 'button', { name: 'Next' } )
+				).toBeDisabled();
+				expect(
+					screen.getByRole( 'button', { name: 'Back' } )
+				).toBeDisabled();
+				expect(
+					screen.getByRole( 'button', { name: 'Next' } )
+				).not.toHaveClass(
+					'googlesitekit-button-icon--spinner__running'
+				);
+			} );
+
+			it( 'is disabled while Next is in progress', async () => {
+				freezeFetch( createCTAEndpoint );
+
+				renderStep();
+
+				fireEvent.click( getAddButton( ageQuestion.label ) );
+				fireEvent.click(
+					screen.getByRole( 'button', { name: 'Next' } )
+				);
+
+				await waitFor( () => {
+					expect( getSaveDraftButton() ).toBeDisabled();
+				} );
+			} );
+		} );
+
 		it( 'renders a back action that calls the back callback', () => {
 			const onGoBack = jest.fn();
 			const onComplete = jest.fn();
@@ -861,6 +960,190 @@ describe( 'StepSurveyQuestions', () => {
 
 			expect( onGoBack ).toHaveBeenCalledTimes( 1 );
 			expect( onComplete ).not.toHaveBeenCalled();
+		} );
+
+		describe( 'GA events', () => {
+			function getEditButton() {
+				return within( getGroup( 'Custom questions' ) ).getByRole(
+					'button',
+					{ name: /Edit/ }
+				);
+			}
+
+			it( 'tracks `click_add_question` when a predefined question is added', () => {
+				renderStep();
+
+				fireEvent.click( getAddButton( ageQuestion.label ) );
+
+				expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+				expect( mockTrackEvent ).toHaveBeenCalledWith(
+					'click_add_question',
+					'survey-questions'
+				);
+			} );
+
+			it( 'tracks `click_add_question` when a custom question is added from its row', () => {
+				renderStep();
+
+				createCustomQuestion( 'How did you find us?', [
+					'Search',
+					'Social media',
+				] );
+				fireEvent.click(
+					getPaneRemoveButton( 'How did you find us?' )
+				);
+
+				mockTrackEvent.mockClear();
+
+				fireEvent.click( getAddButton( 'How did you find us?' ) );
+
+				expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+				expect( mockTrackEvent ).toHaveBeenCalledWith(
+					'click_add_question',
+					'survey-questions'
+				);
+			} );
+
+			it( 'tracks `click_remove_question` when a question is removed from its row', () => {
+				renderStep();
+
+				fireEvent.click( getAddButton( ageQuestion.label ) );
+
+				mockTrackEvent.mockClear();
+
+				fireEvent.click( getLeftRemoveButton( ageQuestion.label ) );
+
+				expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+				expect( mockTrackEvent ).toHaveBeenCalledWith(
+					'click_remove_question',
+					'survey-questions'
+				);
+			} );
+
+			it( 'tracks `click_remove_question` when a question is removed from the selected questions pane', () => {
+				renderStep();
+
+				fireEvent.click( getAddButton( ageQuestion.label ) );
+
+				mockTrackEvent.mockClear();
+
+				fireEvent.click( getPaneRemoveButton( ageQuestion.label ) );
+
+				expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+				expect( mockTrackEvent ).toHaveBeenCalledWith(
+					'click_remove_question',
+					'survey-questions'
+				);
+			} );
+
+			it( 'tracks `click_create_custom_question` when Create new is clicked', () => {
+				renderStep();
+
+				fireEvent.click( getCreateNewButton() );
+
+				expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+				expect( mockTrackEvent ).toHaveBeenCalledWith(
+					'click_create_custom_question',
+					'survey-questions'
+				);
+			} );
+
+			it( 'tracks `click_save_custom_question` and `click_add_question` when a new custom question is saved', () => {
+				renderStep();
+
+				createCustomQuestion( 'How did you find us?', [
+					'Search',
+					'Social media',
+				] );
+
+				expect( mockTrackEvent.mock.calls ).toEqual( [
+					[ 'click_create_custom_question', 'survey-questions' ],
+					[ 'click_save_custom_question', 'survey-questions' ],
+					[ 'click_add_question', 'survey-questions' ],
+				] );
+			} );
+
+			it( 'tracks only `click_save_custom_question` when an edited custom question is saved', () => {
+				renderStep();
+
+				createCustomQuestion( 'How did you find us?', [
+					'Search',
+					'Social media',
+				] );
+				toggleQuestion( 'How did you find us?' );
+
+				mockTrackEvent.mockClear();
+
+				fireEvent.click( getEditButton() );
+
+				expect( mockTrackEvent ).not.toHaveBeenCalled();
+
+				type(
+					screen.getByLabelText( 'Add your question' ),
+					'Where did you hear about us?'
+				);
+				fireEvent.click(
+					screen.getByRole( 'button', { name: 'Save' } )
+				);
+
+				expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+				expect( mockTrackEvent ).toHaveBeenCalledWith(
+					'click_save_custom_question',
+					'survey-questions'
+				);
+			} );
+
+			it( 'does not track an event when the custom question sheet closes without saving', () => {
+				renderStep();
+
+				fireEvent.click( getCreateNewButton() );
+
+				mockTrackEvent.mockClear();
+
+				fireEvent.click(
+					screen.getByRole( 'button', { name: 'Cancel' } )
+				);
+
+				expect( mockTrackEvent ).not.toHaveBeenCalled();
+			} );
+
+			it( 'does not track an event when questions are reordered', () => {
+				renderStep();
+
+				fireEvent.click( getAddButton( ageQuestion.label ) );
+				fireEvent.click( getAddButton( genderQuestion.label ) );
+
+				mockTrackEvent.mockClear();
+
+				fireEvent.keyDown(
+					screen.getByRole( 'button', { name: 'Move question 1' } ),
+					{ key: 'ArrowDown' }
+				);
+
+				expect( getPaneQuestions() ).toEqual( [
+					genderQuestion.label,
+					ageQuestion.label,
+				] );
+				expect( mockTrackEvent ).not.toHaveBeenCalled();
+			} );
+
+			it( 'does not track an event when the answers of a selected predefined question change', () => {
+				renderStep();
+
+				fireEvent.click( getAddButton( topicsQuestion.label ) );
+				toggleQuestion( topicsQuestion.label );
+
+				mockTrackEvent.mockClear();
+
+				const [ firstCheckbox ] = within(
+					getLeftRow( topicsQuestion.label )
+				).getAllByRole( 'checkbox' );
+
+				fireEvent.click( firstCheckbox );
+
+				expect( firstCheckbox ).not.toBeChecked();
+				expect( mockTrackEvent ).not.toHaveBeenCalled();
+			} );
 		} );
 	} );
 

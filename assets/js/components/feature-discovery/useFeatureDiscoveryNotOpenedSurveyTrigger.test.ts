@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import {
 	CORE_FEATURE_DISCOVERY,
 	FEATURE_CATEGORIES,
@@ -85,7 +85,7 @@ describe( 'useFeatureDiscoveryNotOpenedSurveyTrigger', () => {
 	// Creates a registry with the state every test shares. Each test then adds
 	// the remaining state it needs, or leaves it out to keep that value loading.
 	function setupRegistry() {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		provideUserAuthentication( registry );
 		provideSiteInfo( registry );
@@ -185,6 +185,35 @@ describe( 'useFeatureDiscoveryNotOpenedSurveyTrigger', () => {
 		await waitForRegistry();
 		await waitForTimeouts( SEND_SETTLE_MS );
 
+		expect( triggeredIDs() ).toEqual( [] );
+	} );
+
+	it( 'should not check which features are set up once the trigger has been sent', async () => {
+		const isOldFeatureEnabled = jest.fn( () => false );
+
+		registry
+			.dispatch( CORE_FEATURE_DISCOVERY )
+			.registerFeature( 'old-feature', {
+				title: 'old-feature',
+				shortDescription: 'A test feature.',
+				effort: FEATURE_EFFORTS.LOW,
+				goalCategories: [ FEATURE_CATEGORIES.AUDIENCE ],
+				addedInVersion: '1.100.0',
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					isEnabled: isOldFeatureEnabled,
+				},
+			} );
+
+		registry
+			.dispatch( CORE_USER )
+			.receiveGetSurveyTimeouts( [ FDH_NOT_OPENED_SURVEY_TRIGGER_ID ] );
+
+		const { waitForRegistry } = render();
+		await waitForRegistry();
+		await waitForTimeouts( SEND_SETTLE_MS );
+
+		expect( isOldFeatureEnabled ).not.toHaveBeenCalled();
 		expect( triggeredIDs() ).toEqual( [] );
 	} );
 

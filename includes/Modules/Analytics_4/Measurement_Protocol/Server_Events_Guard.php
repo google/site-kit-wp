@@ -27,7 +27,7 @@ use WP_Consent_API;
  * The opt-out snippet, Consent Mode and `data-block-on-consent` act only in the browser, so none of them stops a
  * server-side event.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @access private
  * @ignore
  */
@@ -38,7 +38,7 @@ class Server_Events_Guard {
 	/**
 	 * Plugin context.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var Context
 	 */
 	private $context;
@@ -46,7 +46,7 @@ class Server_Events_Guard {
 	/**
 	 * Analytics 4 module instance.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var Analytics_4
 	 */
 	private $analytics;
@@ -54,7 +54,7 @@ class Server_Events_Guard {
 	/**
 	 * Conversion_Tracking_Settings instance.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var Conversion_Tracking_Settings
 	 */
 	private $conversion_tracking_settings;
@@ -62,7 +62,7 @@ class Server_Events_Guard {
 	/**
 	 * Measurement_Protocol_Secret instance.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var Measurement_Protocol_Secret
 	 */
 	private $measurement_protocol_secret;
@@ -70,7 +70,7 @@ class Server_Events_Guard {
 	/**
 	 * Tracking_Exclusions instance.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var Tracking_Exclusions
 	 */
 	private $tracking_exclusions;
@@ -78,7 +78,7 @@ class Server_Events_Guard {
 	/**
 	 * Whether the tracking exclusions turned tracking off at the end of `init`, or null before then.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var bool|null
 	 */
 	private $is_tracking_excluded_at_init;
@@ -86,7 +86,7 @@ class Server_Events_Guard {
 	/**
 	 * Result of the request checks, or null before the first `can_send()` call.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var bool|null
 	 */
 	private $is_request_allowed;
@@ -94,7 +94,7 @@ class Server_Events_Guard {
 	/**
 	 * Constructor.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param Context                      $context                      Plugin context.
 	 * @param Analytics_4                  $analytics                    Analytics 4 module instance.
@@ -119,7 +119,7 @@ class Server_Events_Guard {
 	/**
 	 * Registers functionality through WordPress hooks.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	public function register() {
 		// A registration can log the visitor in later in the request, so the exclusions are stored when `init` ends.
@@ -129,7 +129,7 @@ class Server_Events_Guard {
 	/**
 	 * Checks whether Site Kit may send a server-side event in the current request.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $dedupe_key Dedupe key of the event, as `<event name>:<object type>:<object ID>`.
 	 * @return bool True if every check passes, otherwise false.
@@ -141,7 +141,7 @@ class Server_Events_Guard {
 	/**
 	 * Gets the name of the WP Consent API cookie of the statistics category.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return string|null Cookie name, or null without the WP Consent API or its config.
 	 */
@@ -156,7 +156,7 @@ class Server_Events_Guard {
 	/**
 	 * Stores whether the tracking exclusions turn tracking off for the visitor.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	private function store_tracking_exclusion() {
 		$this->is_tracking_excluded_at_init = $this->tracking_exclusions->is_disabled();
@@ -165,7 +165,7 @@ class Server_Events_Guard {
 	/**
 	 * Checks once whether the request may send server-side events, and keeps that result for the rest of the request.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return bool True if every check of the request passes, otherwise false.
 	 */
@@ -186,7 +186,7 @@ class Server_Events_Guard {
 	/**
 	 * Checks whether Analytics is connected with a valid property ID and measurement ID.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return bool True if Analytics is connected with valid IDs, otherwise false.
 	 */
@@ -203,7 +203,7 @@ class Server_Events_Guard {
 	/**
 	 * Checks whether the tag's filter, `Tag_Guard` and `Tag_Environment_Type_Guard` let Site Kit place the Analytics tag.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return bool True if neither the filter nor those two classes stop the tag, otherwise false.
 	 */
@@ -224,7 +224,7 @@ class Server_Events_Guard {
 	/**
 	 * Checks whether the tracking exclusions turn tracking off for the visitor.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return bool True if tracking is off for the visitor, otherwise false.
 	 */
@@ -235,7 +235,7 @@ class Server_Events_Guard {
 	/**
 	 * Checks whether the visitor denied statistics consent through the WP Consent API.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return bool True if the statistics cookie is `deny`, otherwise false.
 	 */
@@ -253,7 +253,7 @@ class Server_Events_Guard {
 	/**
 	 * Checks whether the request is a form that the AMP plugin sent from an AMP page.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return bool True if the AMP plugin marked the request as a form it sends from an AMP page, otherwise false.
 	 */
@@ -267,7 +267,7 @@ class Server_Events_Guard {
 	/**
 	 * Checks on every call whether the event may be sent.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $dedupe_key Dedupe key of the event, as `<event name>:<object type>:<object ID>`.
 	 * @return bool True if every check of the event passes, otherwise false.
@@ -284,7 +284,7 @@ class Server_Events_Guard {
 	/**
 	 * Checks whether the browser sent the request to prefetch a page.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return bool True if a prefetch header is set, otherwise false.
 	 */
@@ -299,7 +299,7 @@ class Server_Events_Guard {
 	/**
 	 * Checks whether someone managing the site took the action of the event.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $dedupe_key Dedupe key of the event, as `<event name>:<object type>:<object ID>`.
 	 * @return bool True if the current user can edit the comment, or can create users for an account, otherwise false.

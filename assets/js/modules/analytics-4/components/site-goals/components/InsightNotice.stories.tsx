@@ -68,7 +68,7 @@ function Template( { goalType, setupRegistry }: InsightNoticeStoryProps ) {
  * Puts the user's capabilities in the store, and the answers to the thumbs'
  * requests in the fetch mock.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  *
  * @param {Object} registry The registry to put the capabilities in.
  * @return {void}

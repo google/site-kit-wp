@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	VIEW_CONTEXT_MAIN_DASHBOARD,
 	VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY,
@@ -62,7 +58,7 @@ const mockTrackEvent = jest.spyOn( tracking, 'trackEvent' );
 mockTrackEvent.mockImplementation( () => Promise.resolve() );
 
 describe( 'InsightNotice', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const { simulateIntersection } = mockIntersectionObserver();
 
@@ -320,7 +316,7 @@ describe( 'InsightNotice', () => {
 	 * Makes the form tabs `contact-form` and `newsletter` ready, each with an
 	 * insight in the store.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return {void}
 	 */

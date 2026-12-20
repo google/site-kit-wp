@@ -175,6 +175,7 @@
 		"archiver": {
 			"readdir-glob": "^4.0.0"
 		},
+		"css-what": "^8.1.0",
 		"postcss-selector-parser": "^7.1.6",
 		"prismjs": "^1.30.0",
 		"telejson": "^6.0.0",

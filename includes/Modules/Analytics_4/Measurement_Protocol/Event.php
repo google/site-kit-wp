@@ -13,7 +13,7 @@ namespace Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol;
 /**
  * Class for one server-side event, as Site Kit sends it to the Measurement Protocol.
  *
- * @since n.e.x.t
+ * @since 1.194.0
  * @access private
  * @ignore
  */
@@ -22,14 +22,14 @@ final class Event {
 	/**
 	 * Maximum number of characters in a param value.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 */
 	const MAX_PARAM_VALUE_LENGTH = 100;
 
 	/**
 	 * Event name.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var string
 	 */
 	private $name;
@@ -37,7 +37,7 @@ final class Event {
 	/**
 	 * Param values as strings, keyed by param name.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var array
 	 */
 	private $params;
@@ -45,7 +45,7 @@ final class Event {
 	/**
 	 * Key of the event, as `<event name>:<object type>:<object ID>`.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var string
 	 */
 	private $dedupe_key;
@@ -55,7 +55,7 @@ final class Event {
 	 *
 	 * It decides which of two events with one dedupe key the collector keeps.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var int
 	 */
 	private $specificity;
@@ -63,7 +63,7 @@ final class Event {
 	/**
 	 * Unix time in microseconds when the event was created.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 * @var int
 	 */
 	private $timestamp_micros;
@@ -71,7 +71,7 @@ final class Event {
 	/**
 	 * Constructor.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param string $name        Event name.
 	 * @param array  $params      Event params, keyed by param name. A param whose value is not a scalar is dropped.
@@ -92,7 +92,7 @@ final class Event {
 	/**
 	 * Gets the event name.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return string Event name.
 	 */
@@ -103,7 +103,7 @@ final class Event {
 	/**
 	 * Gets the event params.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return array Param values as strings, keyed by param name.
 	 */
@@ -114,7 +114,7 @@ final class Event {
 	/**
 	 * Gets the dedupe key.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return string Key of the event, as `<event name>:<object type>:<object ID>`.
 	 */
@@ -125,7 +125,7 @@ final class Event {
 	/**
 	 * Gets how specific the event is.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return int Specificity.
 	 */
@@ -136,7 +136,7 @@ final class Event {
 	/**
 	 * Gets the time the event was created.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @return int Unix time in microseconds.
 	 */

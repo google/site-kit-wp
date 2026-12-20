@@ -1159,7 +1159,7 @@ describe( 'decodeBenchmarkingResponse', () => {
 	 * Decodes a response with the given cards and their attributes, and the
 	 * given strings.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.194.0
 	 *
 	 * @param {Array} strings    The string table.
 	 * @param {Array} cards      The encoded cards.
@@ -1487,7 +1487,7 @@ describe( 'decodeBenchmarkingResponse', () => {
 		 * Decodes a response whose first plotted day is `2025-08-18`, with the
 		 * given content markers.
 		 *
-		 * @since n.e.x.t
+		 * @since 1.194.0
 		 *
 		 * @param {Array} contentMarkers The encoded content markers.
 		 * @return {Array|undefined} The decoded content markers.
