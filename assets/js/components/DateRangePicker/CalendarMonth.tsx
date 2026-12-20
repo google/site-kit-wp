@@ -83,10 +83,10 @@ const CalendarMonth: FC< CalendarMonthProps > = ( {
 		<Button
 			aria-label={ navigation.label }
 			// @ts-expect-error - The `Button` component is not typed yet.
-			className={ classNames( 'googlesitekit-calendar__month-nav', {
-				[ `googlesitekit-calendar__month-nav--${ navigation?.direction }` ]:
-					navigation?.direction,
-			} ) }
+			className={ classNames(
+				'googlesitekit-calendar__month-nav',
+				`googlesitekit-calendar__month-nav--${ navigation.direction }`
+			) }
 			disabled={ navigation.isDisabled }
 			icon={ <CalendarChevron height="20" width="20" /> }
 			onClick={ navigation.onClick }
