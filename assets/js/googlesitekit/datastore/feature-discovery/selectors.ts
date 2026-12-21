@@ -253,31 +253,40 @@ export const selectors = {
 	 * Falls back to the setup URL where no dedicated resume URL exists.
 	 *
 	 * @since 1.191.0
+	 * @since n.e.x.t Added the `queryArgs` parameter.
 	 *
-	 * @param {Object} state Data store's state.
-	 * @param {string} slug  Feature's slug.
+	 * @param {Object} state       Data store's state.
+	 * @param {string} slug        Feature's slug.
+	 * @param {Object} [queryArgs] Optional. Query arguments for the URL to carry to the setup screen.
 	 * @return {(string|undefined)} Resume URL, setup URL fallback, or `undefined` if neither can be resolved.
 	 */
 	getFeatureResumeURL: createRegistrySelector(
-		( select: Select ) => ( state: FeatureDiscoveryState, slug: string ) => {
-			const feature = select( CORE_FEATURE_DISCOVERY ).getFeature( slug );
+		( select: Select ) =>
+			(
+				state: FeatureDiscoveryState,
+				slug: string,
+				queryArgs?: Record< string, string >
+			) => {
+				const feature = select( CORE_FEATURE_DISCOVERY ).getFeature(
+					slug
+				);
 
-			if ( ! feature ) {
+				if ( ! feature ) {
+					return undefined;
+				}
+
+				const { setup } = feature;
+
+				if ( typeof setup?.getResumeURL === 'function' ) {
+					return setup.getResumeURL( select, queryArgs );
+				}
+
+				if ( typeof setup?.getSetupURL === 'function' ) {
+					return setup.getSetupURL( select, queryArgs );
+				}
+
 				return undefined;
 			}
-
-			const { setup } = feature;
-
-			if ( typeof setup?.getResumeURL === 'function' ) {
-				return setup.getResumeURL( select );
-			}
-
-			if ( typeof setup?.getSetupURL === 'function' ) {
-				return setup.getSetupURL( select );
-			}
-
-			return undefined;
-		}
 	),
 
 	/**

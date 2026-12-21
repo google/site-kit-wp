@@ -36,7 +36,11 @@ import { MODULE_SLUG_TO_FEATURE_SLUG } from '@/js/components/feature-discovery/c
 import { setItem } from '@/js/googlesitekit/api/cache';
 import { CORE_LOCATION } from '@/js/googlesitekit/datastore/location/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
-import { transferPendingSetup } from '@/js/googlesitekit/feature-discovery/pending-setup';
+import {
+	getFeatureDiscoverySetupQueryArgs,
+	isFeatureDiscoverySetupURL,
+	transferPendingSetup,
+} from '@/js/googlesitekit/feature-discovery/pending-setup';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import useFormValue from '@/js/hooks/useFormValue';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
@@ -132,8 +136,22 @@ export default function SetupForm( { finishSetup } ) {
 					submitMode === SETUP_MODE_WITH_ANALYTICS &&
 					! analyticsModuleActive
 				) {
+					// Where this setup was launched from the Feature Discovery
+					// Hub, the Analytics setup is marked as launched from there
+					// too, for the return to the hub handed over below.
+					const redirectQueryArgs = isFeatureDiscoverySetupURL(
+						MODULE_SLUG_TO_FEATURE_SLUG[ MODULE_SLUG_TAGMANAGER ]
+					)
+						? getFeatureDiscoverySetupQueryArgs(
+								MODULE_SLUG_TO_FEATURE_SLUG[
+									MODULE_SLUG_ANALYTICS_4
+								]
+						  )
+						: {};
+
 					const { response, error } = await activateModule(
-						MODULE_SLUG_ANALYTICS_4
+						MODULE_SLUG_ANALYTICS_4,
+						{ redirectQueryArgs }
 					);
 					if ( error ) {
 						throw error;

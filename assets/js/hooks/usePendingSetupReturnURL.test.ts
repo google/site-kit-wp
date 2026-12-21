@@ -53,9 +53,17 @@ describe( 'usePendingSetupReturnURL', () => {
 	beforeEach( () => {
 		registry = createTestRegistry();
 		provideSiteInfo( registry );
+
+		// Marks the current URL as a setup the hub launched for the feature.
+		global.history.replaceState(
+			{},
+			'',
+			`/?featureDiscoverySetup=${ featureSlug }`
+		);
 	} );
 
 	afterEach( async () => {
+		global.history.replaceState( {}, '', '/' );
 		await consumePendingSetup();
 	} );
 
@@ -109,6 +117,13 @@ describe( 'usePendingSetupReturnURL', () => {
 		[
 			'the pending setup belongs to another feature',
 			() => setPendingSetup( 'another-feature', ALL_SERVICES_TAB_PATH ),
+		],
+		[
+			'the URL does not mark the setup as launched from the hub',
+			() => {
+				global.history.replaceState( {}, '', '/' );
+				return setPendingSetup( featureSlug, ALL_SERVICES_TAB_PATH );
+			},
 		],
 	] )(
 		'should return undefined when %s',

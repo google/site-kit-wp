@@ -122,7 +122,7 @@ describe( 'ModuleSetupFooter', () => {
 
 		beforeEach( () => {
 			global.location.href =
-				'http://example.com/wp-admin/admin.php?page=googlesitekit-dashboard&slug=adsense&reAuth=true';
+				'http://example.com/wp-admin/admin.php?page=googlesitekit-dashboard&slug=adsense&reAuth=true&featureDiscoverySetup=adsense';
 		} );
 
 		afterEach( async () => {
@@ -182,6 +182,14 @@ describe( 'ModuleSetupFooter', () => {
 			[
 				'the pending setup belongs to another feature',
 				() => setPendingSetup( 'ads', ALL_SERVICES_TAB_PATH ),
+			],
+			[
+				'the URL does not mark the setup as launched from the hub',
+				() => {
+					global.location.href =
+						'http://example.com/wp-admin/admin.php?page=googlesitekit-dashboard&slug=adsense&reAuth=true';
+					return setPendingSetup( 'adsense', ALL_SERVICES_TAB_PATH );
+				},
 			],
 		] )(
 			'should point the cancel/back link to the Settings screen when %s',

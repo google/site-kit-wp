@@ -46,6 +46,9 @@ describe( 'CancelUserInputButton', () => {
 	beforeEach( () => {
 		registry = createTestRegistry();
 		provideSiteInfo( registry );
+
+		// Marks the questionnaire as launched from the hub for Key Metrics.
+		global.location.href = `http://example.com/wp-admin/admin.php?page=googlesitekit-user-input&featureDiscoverySetup=${ KEY_METRICS_FEATURE_SLUG }`;
 	} );
 
 	afterEach( async () => {
@@ -101,6 +104,17 @@ describe( 'CancelUserInputButton', () => {
 		[
 			'the pending setup belongs to another feature',
 			() => setPendingSetup( 'analytics', ALL_SERVICES_TAB_PATH ),
+		],
+		[
+			'the URL does not mark the setup as launched from the hub',
+			() => {
+				global.location.href =
+					'http://example.com/wp-admin/admin.php?page=googlesitekit-user-input';
+				return setPendingSetup(
+					KEY_METRICS_FEATURE_SLUG,
+					ALL_SERVICES_TAB_PATH
+				);
+			},
 		],
 	] )(
 		'should return to the dashboard when %s',

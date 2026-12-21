@@ -278,9 +278,10 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 		setup: {
 			type: FEATURE_SETUP_TYPES.SETUP_FLOW,
 			ctaLabel: __( 'Set up Ad blocking recovery', 'google-site-kit' ),
-			getSetupURL: ( select ) =>
+			getSetupURL: ( select, queryArgs ) =>
 				select( CORE_SITE ).getAdminURL(
-					'googlesitekit-ad-blocking-recovery'
+					'googlesitekit-ad-blocking-recovery',
+					queryArgs
 				),
 			isEnabled: ( select ) =>
 				select( MODULES_ADSENSE ).getUseAdBlockingRecoverySnippet(),

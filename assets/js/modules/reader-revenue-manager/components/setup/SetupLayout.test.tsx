@@ -196,7 +196,7 @@ describe( 'SetupLayout', () => {
 
 		it( "navigates to the hub when Exit setup is clicked and the pending setup belongs to the CTA's feature", async () => {
 			global.location.href =
-				'http://example.com/?expressSetup=true&cta=newsletter-signup&step=terms-of-service';
+				'http://example.com/?expressSetup=true&cta=newsletter-signup&step=terms-of-service&featureDiscoverySetup=newsletter-signup';
 
 			await setPendingSetup(
 				FEATURE_SLUG_NEWSLETTER_SIGNUP,
@@ -215,12 +215,21 @@ describe( 'SetupLayout', () => {
 		it.each( [
 			[
 				'there is no pending setup',
-				'cta=newsletter-signup',
+				'cta=newsletter-signup&featureDiscoverySetup=newsletter-signup',
 				() => Promise.resolve(),
 			],
 			[
-				'the pending setup belongs to another feature',
+				'the URL does not mark the setup as launched from the hub',
 				'cta=newsletter-signup',
+				() =>
+					setPendingSetup(
+						FEATURE_SLUG_NEWSLETTER_SIGNUP,
+						ALL_SERVICES_TAB_PATH
+					),
+			],
+			[
+				'the pending setup belongs to another feature',
+				'cta=newsletter-signup&featureDiscoverySetup=newsletter-signup',
 				() =>
 					setPendingSetup(
 						'reader-revenue-manager',

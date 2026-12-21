@@ -62,6 +62,7 @@ class Create_Account_Ticket extends Datapoint implements Executable_Datapoint {
 	 *
 	 * @since 1.167.0
 	 * @since 1.187.0 Added a nonce to the provisioning redirect URI.
+	 * @since n.e.x.t Added the `feature_discovery_setup` query parameter to the provisioning redirect URI.
 	 *
 	 * @param Data_Request $data_request Data request object.
 	 * @throws Missing_Required_Param_Exception Thrown if a required parameter is missing or empty.
@@ -96,6 +97,15 @@ class Create_Account_Ticket extends Datapoint implements Executable_Datapoint {
 		// Add `show_progress` query parameter if `showProgress` is set and truthy.
 		if ( ! empty( $data_request->data['showProgress'] ) ) {
 			$redirect_uri = add_query_arg( 'show_progress', 1, $redirect_uri );
+		}
+
+		// Add `feature_discovery_setup` query parameter if the Feature Discovery hub launched this setup.
+		if ( ! empty( $data_request->data['featureDiscoverySetup'] ) ) {
+			$redirect_uri = add_query_arg(
+				'feature_discovery_setup',
+				sanitize_key( $data_request->data['featureDiscoverySetup'] ),
+				$redirect_uri
+			);
 		}
 
 		$account_ticket_request = new Proxy_GoogleAnalyticsAdminProvisionAccountTicketRequest();

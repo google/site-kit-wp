@@ -38,6 +38,7 @@ import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import {
 	getCurrentFeatureDiscoveryTabPath,
+	getFeatureDiscoverySetupQueryArgs,
 	setPendingSetup,
 } from '@/js/googlesitekit/feature-discovery/pending-setup';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
@@ -278,6 +279,7 @@ export const actions = {
 	 * @since 1.190.0 Implemented the `setup-flow` setup type.
 	 * @since 1.191.0 Implemented the `in-place-panel` and `background-toggle` setup types.
 	 * @since 1.192.0 Allowed `setup-flow` features to activate a module and also override its setup URL.
+	 * @since n.e.x.t Marked the setup URL with the feature's slug.
 	 *
 	 * @param {string} slug Feature's slug.
 	 * @return {Object} Empty object, or an object with an `error` if the module could not be activated or the feature could not be enabled.
@@ -344,9 +346,16 @@ export const actions = {
 
 				const { moduleSlug, getSetupURL } = feature.setup;
 
+				// Every URL the hub opens is marked with the feature, so that the
+				// setup only returns to the hub when it was launched from there.
+				const queryArgs = getFeatureDiscoverySetupQueryArgs( slug );
+
 				// A flow with no module to activate goes straight to its own URL.
 				if ( ! moduleSlug ) {
-					const setupURL = getSetupURL?.( registry.select );
+					const setupURL = getSetupURL?.(
+						registry.select,
+						queryArgs
+					);
 
 					if ( ! setupURL ) {
 						return {};
@@ -371,7 +380,11 @@ export const actions = {
 				const { response, error } = ( yield commonActions.await(
 					registry
 						.dispatch( CORE_MODULES )
-						.activateModule( moduleSlug )
+						// Passed as redirect query args so that they survive
+						// Google sign-in.
+						.activateModule( moduleSlug, {
+							redirectQueryArgs: queryArgs,
+						} )
 				) ) as {
 					response?: { moduleReauthURL: string };
 					error?: unknown;
@@ -386,7 +399,7 @@ export const actions = {
 
 				// The descriptor's target takes precedence over the module's own
 				// reauth URL, once the module has been activated.
-				const overrideURL = getSetupURL?.( registry.select );
+				const overrideURL = getSetupURL?.( registry.select, queryArgs );
 
 				// Modules with no setup screen, such as PageSpeed Insights, are
 				// connected as soon as they are activated, so the user stays on
@@ -443,6 +456,7 @@ export const actions = {
 	 * to the feature's resume URL. No module is activated.
 	 *
 	 * @since 1.194.0
+	 * @since n.e.x.t Marked the resume URL with the feature's slug.
 	 *
 	 * @param {string} slug Feature's slug.
 	 * @return {Object} Empty object, or an object with an `error` if the feature has no resume URL or navigation could not start.
@@ -461,7 +475,10 @@ export const actions = {
 			try {
 				const resumeURL = registry
 					.select( CORE_FEATURE_DISCOVERY )
-					.getFeatureResumeURL( slug );
+					.getFeatureResumeURL(
+						slug,
+						getFeatureDiscoverySetupQueryArgs( slug )
+					);
 
 				if ( ! resumeURL ) {
 					const error = new Error(
