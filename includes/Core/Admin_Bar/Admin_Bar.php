@@ -92,13 +92,13 @@ final class Admin_Bar {
 		?Modules $modules = null,
 		?Authentication $authentication = null
 	) {
-		$this->context = $context;
-		$this->assets  = $assets ?: new Assets( $this->context );
-		$this->modules = $modules ?: new Modules( $this->context );
+		$this->context        = $context;
+		$this->assets         = $assets ?: new Assets( $this->context );
+		$this->authentication = $authentication ?: new Authentication( $this->context );
+		$this->modules        = $modules ?: new Modules( $this->context, null, null, $this->authentication, $this->assets );
 
 		$options                 = new Options( $this->context );
 		$this->admin_bar_enabled = new Admin_Bar_Enabled( $options );
-		$this->authentication    = $authentication ?: new Authentication( $this->context );
 	}
 
 	/**

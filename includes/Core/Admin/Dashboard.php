@@ -103,11 +103,11 @@ final class Dashboard {
 		?Dismissed_Items $dismissed_items = null,
 		?Authentication $authentication = null
 	) {
-		$this->context = $context;
-		$this->assets  = $assets ?: new Assets( $this->context );
-		$this->modules = $modules ?: new Modules( $this->context );
+		$this->context        = $context;
+		$this->assets         = $assets ?: new Assets( $this->context );
+		$this->authentication = $authentication ?: new Authentication( $this->context );
+		$this->modules        = $modules ?: new Modules( $this->context, null, null, $this->authentication, $this->assets );
 
-		$this->authentication  = $authentication ?: new Authentication( $this->context );
 		$this->dismissed_items = $dismissed_items;
 
 		$options                        = new Options( $this->context );
