@@ -72,6 +72,7 @@ const DismissButton: FC< DismissButtonProps > = ( {
 			icon={ variant === 'icon' ? icon : undefined }
 			aria-label={ variant === 'icon' ? ariaLabel : undefined }
 			hideTooltipTitle={ variant === 'icon' }
+			type={ href ? undefined : 'button' }
 		>
 			{ variant !== 'icon' ? label : undefined }
 		</Button>

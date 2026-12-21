@@ -288,6 +288,7 @@ exports[`EnhancedMeasurementActivationBanner should render the success step when
                 <button
                   class="mdc-button mdc-button--tertiary"
                   target="_self"
+                  type="button"
                 >
                   <span
                     class="mdc-button__label"

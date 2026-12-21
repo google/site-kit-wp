@@ -35,7 +35,7 @@ import {
 	TYPE_BODY,
 } from '@/js/components/Typography/constants';
 import { NOTICE_TYPES, NOTICE_VARIANTS } from './constants';
-import CTAButton from './CTAButton';
+import CTAButton, { CTAButtonProps } from './CTAButton';
 import Description from './Description';
 import DismissButton, { DismissButtonProps } from './DismissButton';
 import Icon from './Icon';
@@ -62,7 +62,7 @@ export interface NoticeProps {
 	title?: ReactNode;
 	description?: ReactNode;
 	dismissButton?: DismissButtonProps;
-	ctaButton?: Record< string, unknown >;
+	ctaButton?: CTAButtonProps;
 	type?: NOTICE_TYPES;
 	hideIcon?: boolean;
 	children?: ReactNode;
@@ -137,28 +137,7 @@ const Notice = forwardRef< HTMLDivElement, NoticeProps >(
 							{ hasDismissAction && (
 								<DismissButton { ...( dismissButton || {} ) } />
 							) }
-							{ hasCTAAction && (
-								<CTAButton
-									// @ts-expect-error `CTAButton` component is not yet typed.
-									label={ ctaButton.label }
-									// @ts-expect-error `CTAButton` component is not yet typed.
-									onClick={ ctaButton.onClick }
-									// @ts-expect-error `CTAButton` component is not yet typed.
-									inProgress={ ctaButton.inProgress }
-									// @ts-expect-error `CTAButton` component is not yet typed.
-									disabled={ ctaButton.disabled }
-									// @ts-expect-error `CTAButton` component is not yet typed.
-									href={ ctaButton.href }
-									// @ts-expect-error `CTAButton` component is not yet typed.
-									external={ ctaButton.external }
-									// @ts-expect-error `CTAButton` component is not yet typed.
-									hideExternalIndicator={
-										ctaButton.hideExternalIndicator
-									}
-									// @ts-expect-error `CTAButton` component is not yet typed.
-									tertiary={ ctaButton.tertiary }
-								/>
-							) }
+							{ hasCTAAction && <CTAButton { ...ctaButton } /> }
 						</div>
 					) }
 				</div>
