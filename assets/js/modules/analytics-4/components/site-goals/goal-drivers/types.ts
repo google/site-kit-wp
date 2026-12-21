@@ -44,6 +44,7 @@ export interface SiteGoalsBreakdownConfig {
 	/** The values that get a tab. Without it, every value gets a tab. */
 	acceptedValues?: string[];
 }
+
 export type GoalDriverSelectionState = Record< GoalType, GoalDriverID[] >;
 
 export type GoalDriverRow = {
