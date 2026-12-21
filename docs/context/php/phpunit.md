@@ -1102,7 +1102,7 @@ composer test -- --group=Analytics
 composer test:multisite
 ```
 
-### Run Unit Tests Without WordPress
+### Run Unit Tests
 
 ```bash
 composer test:unit

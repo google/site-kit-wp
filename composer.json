@@ -156,9 +156,9 @@
     "lint": "Check PHP coding standards with PHPCS.",
     "lint-fix": "Fix PHP coding standards violations with PHPCBF.",
     "lint:autoload": "Check that every class follows PSR-4 autoloading rules.",
-    "test": "Run the PHPUnit test suite.",
-    "test:multisite": "Run the PHPUnit test suite in multisite mode.",
-    "test:unit": "Run the unit tests that run without WordPress.",
+    "test": "Run the PHPUnit integration tests.",
+    "test:multisite": "Run the PHPUnit integration tests in multisite mode.",
+    "test:unit": "Run the PHPUnit unit tests.",
     "test:phpstan-rules": "Run the tests for the custom PHPStan rules."
   }
 }
