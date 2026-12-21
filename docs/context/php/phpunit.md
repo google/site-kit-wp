@@ -36,16 +36,20 @@ tests/phpunit/
 │   │       └── Module_With_*_ContractTests.php  # Contract test traits
 │   └── Modules/
 │       └── SettingsTestCase.php          # Settings test base class
-└── integration/
-    ├── Core/                  # Core functionality tests
-    │   ├── Authentication/
-    │   ├── Modules/
-    │   ├── Storage/
-    │   └── ...
-    └── Modules/               # Module-specific tests
-        ├── Analytics_4/
-        ├── AdSense/
-        └── ...
+├── integration/
+│   ├── Core/                  # Core functionality tests
+│   │   ├── Authentication/
+│   │   ├── Modules/
+│   │   ├── Storage/
+│   │   └── ...
+│   └── Modules/               # Module-specific tests
+│       ├── Analytics_4/
+│       ├── AdSense/
+│       └── ...
+└── unit/                      # Tests that run without WordPress
+    ├── bootstrap.php          # Loads only the Composer autoloader
+    ├── TestCase.php           # Base class for unit tests
+    └── Modules/
 ```
 
 ## Base Test Classes
@@ -1097,6 +1101,14 @@ composer test -- --group=Analytics
 ```bash
 composer test:multisite
 ```
+
+### Run Unit Tests Without WordPress
+
+```bash
+composer test:unit
+```
+
+`tests/phpunit/unit/` holds tests for classes that never call WordPress, such as pure calculations. They extend `Google\Site_Kit\Tests\Unit\TestCase` and run with only the Composer autoloader, configured by `phpunit.unit.xml`. Most tests stay integration tests in `tests/phpunit/integration/`. Move a test here only when the class under test needs no WordPress function, and never stub WordPress functions to make one fit: a unit test that reaches WordPress fails at once.
 
 ## Code Style
 

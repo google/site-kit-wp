@@ -145,6 +145,7 @@
     "lint:autoload": "@composer dump-autoload --dry-run --optimize --strict-psr",
     "test": "phpunit",
     "test:multisite": "@test --configuration=phpunit.multisite.xml",
+    "test:unit": "@test --configuration=phpunit.unit.xml",
     "test:phpstan-rules": "@test --configuration=tests/phpstan/phpunit.xml.dist"
   },
   "scripts-descriptions": {
@@ -157,6 +158,7 @@
     "lint:autoload": "Check that every class follows PSR-4 autoloading rules.",
     "test": "Run the PHPUnit test suite.",
     "test:multisite": "Run the PHPUnit test suite in multisite mode.",
+    "test:unit": "Run the unit tests that run without WordPress.",
     "test:phpstan-rules": "Run the tests for the custom PHPStan rules."
   }
 }
