@@ -24,7 +24,6 @@ use Google\Site_Kit\Core\Admin\Notice;
 use Google\Site_Kit\Core\Util\Method_Proxy_Trait;
 use Google\Site_Kit\Core\Authentication\Google_Proxy;
 use Google\Site_Kit\Core\User_Input\User_Input;
-use Google\Site_Kit\Plugin;
 use Google\Site_Kit\Core\Modules\Modules;
 use Google\Site_Kit\Core\Util\BC_Functions;
 use Google\Site_Kit\Core\Util\URL;
@@ -1432,7 +1431,7 @@ final class Authentication implements Provides_Feature_Metrics {
 		$html .= sprintf(
 			/* translators: 1: Admin splash URL. 2: Support link URL. */
 			__( '<a href="%1$s">Please try again</a>. Retry didn’t work? <a href="%2$s" target="_blank">Get help</a>.', 'google-site-kit' ),
-			esc_url( Plugin::instance()->context()->admin_url( 'splash' ) ),
+			esc_url( $this->context->admin_url( 'splash' ) ),
 			esc_url( $this->get_proxy_support_link_url() . '?error_id=nonce_expired' )
 		);
 		wp_die( $html, __( 'Something went wrong.', 'google-site-kit' ), 403 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
