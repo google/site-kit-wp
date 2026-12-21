@@ -1,6 +1,6 @@
 <?php
 /**
- * Public_SurfaceTest
+ * Registration_SnapshotTest
  *
  * @package   Google\Site_Kit\Tests
  * @copyright 2026 Google LLC
@@ -19,20 +19,26 @@ use Google\Site_Kit\Core\Util\Feature_Flags;
 use Google\Site_Kit\Plugin;
 
 /**
- * Checks what Site Kit promises to code outside it: REST routes, the hooks it
- * fires, admin page slugs, option and cron names, and script and style handles.
+ * Snapshots what Site Kit registers with WordPress: REST routes, the hooks it
+ * fires, admin pages, option and cron names, and asset handles.
  *
- * The lists are compared with `fixtures/public-surface.json`. When a change to
- * the public surface is intended, regenerate the fixture by running this test
- * with `GOOGLESITEKIT_UPDATE_PUBLIC_SURFACE=1`, and explain the change in the PR.
+ * This is a change detector, not a compatibility promise. Most of these are
+ * internal contracts with Site Kit's own JS, stored data, and cron, and they
+ * may change. The snapshot makes every change visible in review, so it can be
+ * checked as intended. The only API supported for external use is covered by
+ * Supported_REST_EndpointsTest.
+ *
+ * The lists are compared with `fixtures/registration-snapshot.json`. When a
+ * change is intended, regenerate the fixture by running this test with
+ * `GOOGLESITEKIT_UPDATE_REGISTRATION_SNAPSHOT=1`.
  *
  * @group Root
  */
-class Public_SurfaceTest extends TestCase {
+class Registration_SnapshotTest extends TestCase {
 
 	use RestTestTrait;
 
-	const FIXTURE = __DIR__ . '/fixtures/public-surface.json';
+	const FIXTURE = __DIR__ . '/fixtures/registration-snapshot.json';
 
 	/**
 	 * Plugin instance backup.
@@ -53,7 +59,7 @@ class Public_SurfaceTest extends TestCase {
 	}
 
 	public static function tear_down_after_class() {
-		if ( getenv( 'GOOGLESITEKIT_UPDATE_PUBLIC_SURFACE' ) && ! empty( self::$surface ) ) {
+		if ( getenv( 'GOOGLESITEKIT_UPDATE_REGISTRATION_SNAPSHOT' ) && ! empty( self::$surface ) ) {
 			ksort( self::$surface );
 			file_put_contents( // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 				self::FIXTURE,
@@ -234,18 +240,18 @@ class Public_SurfaceTest extends TestCase {
 	private function assertSurfaceMatches( $section, array $actual ) {
 		self::$surface[ $section ] = $actual;
 
-		if ( getenv( 'GOOGLESITEKIT_UPDATE_PUBLIC_SURFACE' ) ) {
+		if ( getenv( 'GOOGLESITEKIT_UPDATE_REGISTRATION_SNAPSHOT' ) ) {
 			$this->assertNotEmpty( $actual, "The $section list should not be empty." );
 			return;
 		}
 
-		$this->assertFileExists( self::FIXTURE, 'The public surface fixture should exist. Run with GOOGLESITEKIT_UPDATE_PUBLIC_SURFACE=1 to create it.' );
+		$this->assertFileExists( self::FIXTURE, 'The registration snapshot fixture should exist. Run with GOOGLESITEKIT_UPDATE_REGISTRATION_SNAPSHOT=1 to create it.' );
 		$fixture = json_decode( file_get_contents( self::FIXTURE ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents, WordPressVIPMinimum.Performance.FetchingRemoteData.FileGetContentsUnknown -- Local plugin files.
 
 		$this->assertSame(
 			$fixture[ $section ] ?? null,
 			$actual,
-			"Site Kit's public surface ($section) changed. If the change is intended, regenerate the fixture with GOOGLESITEKIT_UPDATE_PUBLIC_SURFACE=1 and explain it in the PR."
+			"What Site Kit registers ($section) changed. If the change is intended, regenerate the fixture with GOOGLESITEKIT_UPDATE_REGISTRATION_SNAPSHOT=1."
 		);
 	}
 }
