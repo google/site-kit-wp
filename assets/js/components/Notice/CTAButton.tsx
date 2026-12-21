@@ -18,7 +18,7 @@
  * External dependencies
  */
 import classNames from 'classnames';
-import type { FC, MouseEvent } from 'react';
+import { FC, MouseEvent } from 'react';
 
 /**
  * Internal dependencies
