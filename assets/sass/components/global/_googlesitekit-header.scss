@@ -338,6 +338,17 @@
 		.mdc-select__dropdown-icon {
 			top: 14px;
 		}
+
+		// MDC points the chevron up while the select has focus, and focus
+		// returns to the select when its menu closes. Point it up only while
+		// the menu is open.
+		.mdc-select--focused .mdc-select__dropdown-icon {
+			transform: none;
+		}
+
+		.mdc-select:has(.mdc-select__selected-text[aria-expanded="true"]) .mdc-select__dropdown-icon {
+			transform: rotate(180deg);
+		}
 	}
 
 	.googlesitekit-date-range-picker__date-fields {
@@ -408,4 +419,11 @@
 		justify-content: flex-end;
 		padding: $grid-gap-phone;
 	}
+}
+
+// Outside .googlesitekit-plugin because the month select's menu is moved to
+// the body. The menu is sized to its options, so give it the select's width:
+// the 210px rail, less its 1px border and the wrapper's 20px side padding.
+.mdc-select__menu:has(.googlesitekit-date-range-picker__month-option) {
+	width: 169px;
 }

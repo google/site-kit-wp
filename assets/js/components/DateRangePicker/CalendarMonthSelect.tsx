@@ -58,17 +58,38 @@ const CalendarMonthSelect: FC = () => {
 
 	const wrapperRef = useRef< HTMLDivElement >( null );
 
-	// The menu is sized to its options, so give it the select's width before
-	// it opens. The select always has focus when its menu opens.
-	const matchMenuWidthToSelect = useCallback( () => {
-		const select = wrapperRef.current?.querySelector(
-			'.mdc-select'
-		) as HTMLDivElement | null;
-		const menu = getMonthMenu();
+	// The select opens its menu when it is pressed, and the menu closes on a
+	// click outside it once it has finished opening. A long press ends with
+	// its click after that, so keep that click from reaching the menu, which
+	// listens on the window.
+	useEffect( () => {
+		const wrapper = wrapperRef.current;
+		let isOpeningPress = false;
 
-		if ( select && menu ) {
-			menu.style.width = `${ select.offsetWidth }px`;
+		function onPointerDown( event: Event ) {
+			isOpeningPress =
+				!! ( event.target as Element ).closest(
+					'.mdc-select__selected-text'
+				) &&
+				! getMonthMenu()?.classList.contains(
+					'mdc-menu-surface--open'
+				);
 		}
+
+		function onClick( event: Event ) {
+			if ( isOpeningPress ) {
+				isOpeningPress = false;
+				event.stopPropagation();
+			}
+		}
+
+		wrapper?.addEventListener( 'pointerdown', onPointerDown );
+		wrapper?.addEventListener( 'click', onClick );
+
+		return () => {
+			wrapper?.removeEventListener( 'pointerdown', onPointerDown );
+			wrapper?.removeEventListener( 'click', onClick );
+		};
 	}, [] );
 
 	// The menu does not move with the panel when the page scrolls, so close it
@@ -123,7 +144,7 @@ const CalendarMonthSelect: FC = () => {
 	);
 
 	return (
-		<div ref={ wrapperRef } onFocus={ matchMenuWidthToSelect }>
+		<div ref={ wrapperRef }>
 			<Select
 				id="googlesitekit-date-range-picker-month-select"
 				className="googlesitekit-date-range-picker__month-select"
