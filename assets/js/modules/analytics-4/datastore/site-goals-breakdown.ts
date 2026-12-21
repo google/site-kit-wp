@@ -354,6 +354,9 @@ interface BreakdownRegistry {
 	};
 	resolveSelect: ( store: string ) => {
 		getSettings: () => Promise< unknown >;
+		getAvailableCustomDimensions: () => Promise<
+			string[] | null | undefined
+		>;
 		getBreakdownValues: (
 			customDimensionSlug: string,
 			eventNames: string[]
@@ -481,8 +484,12 @@ const baseResolvers = {
 		const registry =
 			( yield commonActions.getRegistry() ) as BreakdownRegistry;
 
+		// Waits for the settings, and for an admin to sync the property's
+		// dimensions when they were never synced.
 		yield commonActions.await(
-			registry.resolveSelect( MODULES_ANALYTICS_4 ).getSettings()
+			registry
+				.resolveSelect( MODULES_ANALYTICS_4 )
+				.getAvailableCustomDimensions()
 		);
 
 		// Analytics answers 400 for a dimension the property does not have.

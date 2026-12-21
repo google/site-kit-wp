@@ -575,6 +575,36 @@ describe( 'modules/analytics-4 site goals breakdown', () => {
 						.getSiteGoalsBreakdownTabValues( GOAL_TYPES.LEAD )
 				).toEqual( [ '5' ] );
 			} );
+
+			it( "should wait for the property's dimensions to sync before it resolves the tab values", async () => {
+				// The property's dimensions were never synced, so an admin
+				// syncs them first.
+				registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSettings( {
+					availableCustomDimensions: null,
+				} );
+				fetchMock.postOnce(
+					new RegExp(
+						'^/google-site-kit/v1/modules/analytics-4/data/sync-custom-dimensions'
+					),
+					{ body: [ formDimension ] }
+				);
+				fetchMock.getOnce( reportEndpoint, {
+					body: {
+						rows: [
+							{
+								dimensionValues: [ { value: '5' } ],
+								metricValues: [ { value: '3' } ],
+							},
+						],
+					},
+				} );
+
+				const tabValues = await registry
+					.resolveSelect( MODULES_ANALYTICS_4 )
+					.getSiteGoalsBreakdownTabValues( GOAL_TYPES.LEAD );
+
+				expect( tabValues ).toEqual( [ '5' ] );
+			} );
 		} );
 
 		describe( 'getSiteGoalsBreakdownState', () => {
