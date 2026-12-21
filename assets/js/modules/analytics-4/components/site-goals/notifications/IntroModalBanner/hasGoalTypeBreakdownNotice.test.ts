@@ -47,6 +47,7 @@ import {
 	provideUserAuthentication,
 	provideUserCapabilities,
 	untilResolved,
+	waitForDefaultTimeouts,
 } from '@tests/js/test-utils';
 import { hasGoalTypeBreakdownNotice } from './hasGoalTypeBreakdownNotice';
 
@@ -148,6 +149,9 @@ describe( 'hasGoalTypeBreakdownNotice', () => {
 		provideUserAuthentication( registry );
 		provideUserCapabilities( registry );
 	} );
+
+	// Let the resolvers each check starts finish within its own test.
+	afterEach( () => waitForDefaultTimeouts() );
 
 	it( 'returns true when the widget is active, its dimension is missing, and the notice is not dismissed', () => {
 		provideNoticeState();
@@ -346,6 +350,9 @@ describe( 'hasGoalTypeBreakdownNotice', () => {
 		muteFetch( dismissedItemsEndpoint );
 		provideActiveWidgets( [ GOAL_TYPES.ECOMMERCE ] );
 		provideCustomDimensions();
+		registry
+			.dispatch( CORE_SITE )
+			.receiveGetConversionTrackingSettings( { enabled: true } );
 
 		// Before the dismissed items load, `isItemDismissed` reads
 		// `undefined`. Assert that here, so the `false` below is the loading
