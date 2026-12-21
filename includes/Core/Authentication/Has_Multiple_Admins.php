@@ -92,7 +92,9 @@ class Has_Multiple_Admins {
 				// if they are also added as a local administrator.
 				$exclude_users = array();
 				if ( ! empty( $super_admins ) ) {
-					$super_admin = get_user_by( 'login', $super_admins[0] );
+					// Use `reset()` rather than index `0`, as the list of super admins
+					// may be filtered into an array with non-sequential keys.
+					$super_admin = get_user_by( 'login', reset( $super_admins ) );
 					if ( $super_admin ) {
 						$exclude_users[] = $super_admin->ID;
 					}
