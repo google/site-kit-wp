@@ -38,6 +38,10 @@ User-facing copy (`docs/context/`):
 
 - `terminology.md` — capitalization of product names, feature names, and other terms; American English spelling; the Oxford comma.
 
+Prose for engineers (`docs/context/`):
+
+- `writing.md` — plain-language rules for issues, implementation briefs, and context docs.
+
 If a suggestion would contradict one of these docs, do not make it.
 
 ## Avoid speculative runtime guards
