@@ -15,6 +15,7 @@ use Google\Site_Kit\Core\Assets\Script;
 use Google\Site_Kit\Core\Conversion_Tracking\Conversion_Event_Providers\Content_Events;
 use Google\Site_Kit\Core\Conversion_Tracking\Conversion_Tracking;
 use Google\Site_Kit\Tests\TestCase;
+use IntlException;
 use WP_Query;
 
 class Content_EventsTest extends TestCase {
@@ -1721,22 +1722,15 @@ class Content_EventsTest extends TestCase {
 		$this->assertSame( $expected_word_count, $config['wordCount'], 'A space split should count an HTML entity as the character it stands for, never as a word of its own.' );
 	}
 
-	/**
-	 * Replaces the provider under test with one whose ICU can't create a word
-	 * splitter.
-	 *
-	 * @param bool $throws Whether creating the word splitter throws `IntlException`
-	 *                     instead of returning `null`.
-	 */
-	private function use_provider_with_failing_intl( $throws ) {
-		$this->content_events = new Content_Events_With_Failing_Intl( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ), $throws );
-	}
-
 	public function test_measure_content__keeps_the_english_word_count_and_estimate_when_intl_returns_no_word_splitter() {
-		// Without `intl`, the provider returns before it creates a word splitter,
-		// and this test would pass without the fix.
+		// Without `intl`, the provider never creates a word splitter, so this
+		// test would pass whether or not the failing one is handled.
 		$this->skip_without_intl();
-		$this->use_provider_with_failing_intl( false );
+		$this->content_events = new class( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) ) extends Content_Events {
+			protected function create_word_splitter() {
+				return null;
+			}
+		};
 
 		$config = $this->measure_as_post_content( 'The quick brown fox jumps over the lazy dog.' );
 
@@ -1744,11 +1738,15 @@ class Content_EventsTest extends TestCase {
 		$this->assertSame( 2, $config['estimatedReadTimeSeconds'], 'The reading time for an English post should come from its word count when ICU returns no word splitter.' );
 	}
 
-	public function test_measure_content__keeps_the_english_word_count_and_estimate_when_intl_throws_creating_the_word_splitter() {
-		// Without `intl`, the provider returns before it creates a word splitter,
-		// and this test would pass without the fix.
+	public function test_measure_content__keeps_the_english_word_count_and_estimate_when_intl_throws_while_creating_the_word_splitter() {
+		// Without `intl`, the provider never creates a word splitter, so this
+		// test would pass whether or not the failing one is handled.
 		$this->skip_without_intl();
-		$this->use_provider_with_failing_intl( true );
+		$this->content_events = new class( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) ) extends Content_Events {
+			protected function create_word_splitter() {
+				throw new IntlException( 'ICU could not create a word splitter.' );
+			}
+		};
 
 		$config = $this->measure_as_post_content( 'The quick brown fox jumps over the lazy dog.' );
 

@@ -593,6 +593,7 @@ class Content_Events extends Conversion_Events_Provider {
 	 * @since n.e.x.t
 	 *
 	 * @return IntlBreakIterator|null Word splitter, or `null` when ICU can't create one.
+	 * @throws IntlException When ICU can't create one and `intl.use_exceptions` is on.
 	 */
 	protected function create_word_splitter() {
 		return IntlBreakIterator::createWordInstance( get_locale() );
