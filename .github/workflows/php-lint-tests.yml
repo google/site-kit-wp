@@ -232,16 +232,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Run Unit Tests
-        run: composer test:unit -- --verbose
-        if: ${{ !matrix.wp_multisite }}
-
       - name: Set up PHP test data
         run: tests/phpunit/bin/install-wp-tests.sh "${MYSQL_DATABASE}" "${MYSQL_USER}" "${MYSQL_PASSWORD}" "${DB_HOST}":"${DB_PORT}" "${WP_VERSION}"
 
-      - name: Run Integration Tests
+      - name: Run Tests
         run: composer test -- --verbose
         if: ${{ !matrix.wp_multisite }}
-      - name: Run Integration Tests
+      - name: Run Integration Tests (Multisite)
         run: composer test:multisite -- --verbose
         if: ${{ matrix.wp_multisite }}

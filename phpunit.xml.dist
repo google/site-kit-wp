@@ -8,9 +8,6 @@
         <testsuite name="Site Kit Test Suite">
             <directory suffix=".php">./tests/phpunit/integration</directory>
         </testsuite>
-        <testsuite name="Site Kit Unit Tests">
-            <directory suffix="Test.php">./tests/phpunit/unit</directory>
-        </testsuite>
     </testsuites>
     <groups>
         <exclude>

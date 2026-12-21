@@ -1074,7 +1074,7 @@ composer test -- --filter SettingsTest
 ### Run Specific Test File
 
 ```bash
-composer test -- tests/phpunit/integration/Modules/Analytics_4/SettingsTest.php
+composer test:integration -- tests/phpunit/integration/Modules/Analytics_4/SettingsTest.php
 ```
 
 ### Run Specific Test Method
@@ -1086,7 +1086,7 @@ composer test -- --filter=test_register
 ### Run Tests with Coverage
 
 ```bash
-composer test -- --coverage-html coverage/
+composer test:integration -- --coverage-html coverage/
 ```
 
 ### Run Tests for Specific Group
@@ -1108,7 +1108,7 @@ composer test:multisite
 composer test:unit
 ```
 
-`tests/phpunit/unit/` holds tests for classes that never call WordPress, such as pure calculations. They extend `Google\Site_Kit\Tests\Unit\TestCase`. `composer test` runs them along with the integration tests; `composer test:unit` runs only them, with just the Composer autoloader (`phpunit.unit.xml`), which is what proves they need no WordPress. Most tests stay integration tests in `tests/phpunit/integration/`. Move a test here only when the class under test needs no WordPress function, and never stub WordPress functions to make one fit: a unit test that reaches WordPress fails at once.
+`tests/phpunit/unit/` holds tests for classes that never call WordPress, such as pure calculations. They extend `Google\Site_Kit\Tests\Unit\TestCase`. They run with only the Composer autoloader (`phpunit.unit.xml`), which is what proves they need no WordPress. `composer test` runs them first and then the integration tests; `composer test:unit` and `composer test:integration` run one suite each, for example to pass a file path that only exists in one of them. Most tests stay integration tests in `tests/phpunit/integration/`. Move a test here only when the class under test needs no WordPress function, and never stub WordPress functions to make one fit: a unit test that reaches WordPress fails at once.
 
 ## Code Style
 
