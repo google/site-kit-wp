@@ -143,9 +143,6 @@ const StepSurveyQuestions: FC< SetupStepProps > = ( {
 			return;
 		}
 
-		// Other buttons in this form submit it too, such as the error notice's
-		// Retry button, which has no `type`. Complete the step only when "Next"
-		// is enabled.
 		if ( ! canGoForward ) {
 			return;
 		}

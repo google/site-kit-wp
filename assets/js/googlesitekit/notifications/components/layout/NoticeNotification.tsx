@@ -25,6 +25,7 @@ import { FC, MouseEvent, ReactNode } from 'react';
 import { useDispatch } from 'googlesitekit-data';
 import Notice, { NoticeProps } from '@/js/components/Notice';
 import { NOTICE_TYPES } from '@/js/components/Notice/constants';
+import { CTAButtonProps } from '@/js/components/Notice/CTAButton';
 import { DismissButtonProps } from '@/js/components/Notice/DismissButton';
 import { CORE_NOTIFICATIONS } from '@/js/googlesitekit/notifications/datastore/constants';
 import useNotificationEvents from '@/js/googlesitekit/notifications/hooks/useNotificationEvents';
@@ -37,7 +38,10 @@ export interface NoticeNotificationProps {
 	title?: ReactNode;
 	description?: ReactNode;
 	dismissButton?: DismissButtonProps;
-	ctaButton?: Record< string, unknown >;
+	ctaButton?: CTAButtonProps & {
+		dismissOnClick?: boolean;
+		dismissOptions?: object;
+	};
 	gaTrackingEventArgs?: GATrackingEventArgs;
 	type: NOTICE_TYPES;
 }
@@ -77,7 +81,6 @@ const NoticeNotification: FC< NoticeNotificationProps & NoticeProps > = ( {
 			gaTrackingEventArgs?.value
 		);
 
-		// @ts-ignore TODO: Add types for the `ctaButton` prop.
 		await ctaButton?.onClick?.( event );
 
 		if ( ctaButton?.dismissOnClick ) {
@@ -97,10 +100,14 @@ const NoticeNotification: FC< NoticeNotificationProps & NoticeProps > = ( {
 							...dismissButton,
 							onClick: handleDismissWithTrackEvent,
 						} }
-						ctaButton={ {
-							...ctaButton,
-							onClick: handleCTAClickWithTrackEvent,
-						} }
+						ctaButton={
+							ctaButton
+								? {
+										...ctaButton,
+										onClick: handleCTAClickWithTrackEvent,
+								  }
+								: undefined
+						}
 						{ ...props }
 					/>
 				</Cell>
