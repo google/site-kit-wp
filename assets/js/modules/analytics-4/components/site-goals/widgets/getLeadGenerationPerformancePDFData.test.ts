@@ -175,6 +175,33 @@ describe( 'getLeadGenerationPerformancePDFData', () => {
 		} );
 	} );
 
+	it( 'requests no grouped report when the breakdown dimension holds no form', async () => {
+		provideDetectedEvents( registry, [ 'contact' ] );
+		provideSiteGoalsPDFReports( {
+			...LEAD_GENERATION_PDF_REPORT_FIXTURES,
+			discoveryReport: { rows: [] },
+		} );
+
+		await runSiteGoalsPDFLoader(
+			getLeadGenerationPerformancePDFData,
+			registry
+		);
+
+		// Only the discovery report, which lists the values, groups by the
+		// breakdown dimension.
+		const groupedURLs = fetchMock
+			.calls( analyticsReportEndpoint )
+			.map( ( [ requestURL ] ) =>
+				decodeURIComponent( String( requestURL ) )
+			)
+			.filter( ( requestURL ) => ! requestURL.includes( 'emptyFilter' ) )
+			.filter( ( requestURL ) =>
+				requestURL.includes( 'customEvent:googlesitekit_form_id' )
+			);
+
+		expect( groupedURLs ).toHaveLength( 0 );
+	} );
+
 	it( 'returns no data when every Analytics report is empty', async () => {
 		provideDetectedEvents( registry, [ 'contact' ] );
 		provideSiteGoalsPDFReports( {
