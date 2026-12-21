@@ -59,13 +59,14 @@ class TrackingTest extends TestCase {
 
 		$tracking_data = apply_filters( 'googlesitekit_inline_tracking_data', array() );
 
-		$this->assertSame( $expected_site_kit_screen, $tracking_data['isSiteKitScreen'], 'isSiteKitScreen should match the current screen.' );
+		$this->assertSame( $expected_site_kit_screen, $tracking_data['isSiteKitScreen'], '`isSiteKitScreen` should be `true` only on a Site Kit screen.' );
 	}
 
 	public function data_hook_suffix() {
 		return array(
-			'front end (null)' => array( null, false ),
-			'Site Kit screen'  => array( 'toplevel_page_googlesitekit-dashboard', true ),
+			'front end (null)'    => array( null, false ),
+			'Site Kit screen'     => array( 'toplevel_page_googlesitekit-dashboard', true ),
+			'WordPress Dashboard' => array( 'index.php', false ),
 		);
 	}
 
