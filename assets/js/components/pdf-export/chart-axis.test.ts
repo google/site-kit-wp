@@ -132,7 +132,7 @@ describe( 'pickDateTicks', () => {
 		).toEqual( [ 'Jul 1', 'Jul 3', 'Jul 5', 'Jul 7' ] );
 	} );
 
-	it( 'should label no more than the given number of dates when no step splits them into equal parts', () => {
+	it( 'should label no more than the given number of dates, splitting 28 days into equal parts with a wider step', () => {
 		const dates = Array.from(
 			{ length: 28 },
 			( _date, index ) => new Date( 2026, 6, 1 + index )
@@ -151,7 +151,7 @@ describe( 'pickDateTicks', () => {
 
 		expect(
 			pickDateTicks( dates, 1918, 28, 5 ).map( ( { f } ) => f )
-		).toHaveLength( 5 );
+		).toEqual( [ 'Sep 18', 'Oct 10', 'Nov 2', 'Nov 25', 'Dec 16' ] );
 	} );
 
 	it( 'should write each label in the `MMM d` pattern of the dashboard charts', () => {

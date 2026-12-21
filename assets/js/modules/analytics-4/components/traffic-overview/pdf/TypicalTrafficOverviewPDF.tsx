@@ -38,6 +38,7 @@ import PDFMetricTileTable from '@/js/components/pdf-export/shared-react-pdf-comp
 import PDFTypography from '@/js/components/pdf-export/shared-react-pdf-components/PDFTypography';
 import { PDFWidgetComponentProps } from '@/js/googlesitekit/widgets/types';
 import { TYPICAL_TRAFFIC_BREAKDOWN_COLUMNS } from '@/js/modules/analytics-4/components/traffic-overview/breakdown/typicalColumns';
+import { TYPICAL_TRAFFIC_PDF_LINE_CHART_HEIGHT } from '@/js/modules/analytics-4/components/traffic-overview/constants';
 import { hasTypicalTrafficRange } from '@/js/modules/analytics-4/components/traffic-overview/utils';
 import {
 	TrafficBreakdownRow,
@@ -55,7 +56,7 @@ const styles = createPDFStyles( {
 	chart: {
 		width: '100%',
 		// Fit the line chart to the card width without stretching it.
-		height: 252,
+		height: TYPICAL_TRAFFIC_PDF_LINE_CHART_HEIGHT,
 		objectFit: 'contain',
 		marginTop: 7,
 	},

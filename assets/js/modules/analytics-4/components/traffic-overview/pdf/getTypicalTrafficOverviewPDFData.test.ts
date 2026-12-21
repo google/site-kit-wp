@@ -560,7 +560,7 @@ describe( 'Typical Traffic Overview getTypicalTrafficOverviewPDFData', () => {
 			} );
 		} );
 
-		it( 'should draw five gridlines, a darker baseline, a 3-pixel line and 10-pixel axis labels as in the design, at twice the size, with the gridlines from 8 to 20 pixels off the top and bottom of the chart', async () => {
+		it( 'should style the gridlines, baseline, line and axis labels as in the design, at twice the size', async () => {
 			seedReports( registry, {
 				dailyVisits: createDailyVisitsReport( [
 					[ '20250108', 39 ],
@@ -574,22 +574,26 @@ describe( 'Typical Traffic Overview getTypicalTrafficOverviewPDFData', () => {
 				signal: new AbortController().signal,
 			} );
 
-			const labelStyle = {
-				color: '#6c726e',
-				fontName: 'Google Sans Text',
-				fontSize: 20,
-			};
-
 			expect(
 				mockRenderGoogleChartToDataURI.mock.calls[ 0 ][ 0 ].options
 			).toMatchObject( {
 				chartArea: { left: 0, top: 16, bottom: 40 },
-				hAxis: { textStyle: labelStyle },
+				hAxis: {
+					textStyle: {
+						color: '#6c726e',
+						fontName: 'Google Sans Text',
+						fontSize: 20,
+					},
+				},
 				vAxis: {
 					baselineColor: '#7b807d',
 					gridlines: { color: '#ebeef0', count: 5 },
 					minorGridlines: { count: 0 },
-					textStyle: labelStyle,
+					textStyle: {
+						color: '#6c726e',
+						fontName: 'Google Sans Text',
+						fontSize: 20,
+					},
 				},
 				series: { 0: { color: '#462083', lineWidth: 6 } },
 			} );
@@ -619,6 +623,31 @@ describe( 'Typical Traffic Overview getTypicalTrafficOverviewPDFData', () => {
 					},
 				},
 			} );
+		} );
+
+		it( 'should give the chart no view window for a one-day range', async () => {
+			const oneDay = {
+				startDate: '2025-02-04',
+				endDate: '2025-02-04',
+				compareStartDate: '2025-02-03',
+				compareEndDate: '2025-02-03',
+			};
+
+			provideNoBenchmarkingResponse( registry, oneDay );
+			seedReports( registry, {
+				dates: oneDay,
+				dailyVisits: createDailyVisitsReport( [ [ '20250204', 152 ] ] ),
+			} );
+
+			await getTypicalTrafficOverviewPDFData( {
+				registry,
+				dates: oneDay,
+				signal: new AbortController().signal,
+			} );
+
+			expect(
+				mockRenderGoogleChartToDataURI.mock.calls[ 0 ][ 0 ].options
+			).not.toHaveProperty( 'hAxis.viewWindow' );
 		} );
 
 		it( 'should draw the line chart with one point for each day of the range', async () => {

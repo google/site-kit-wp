@@ -144,7 +144,6 @@ describe( 'Typical Traffic Overview PDF', () => {
 			<TypicalTrafficOverviewPDF
 				data={ {
 					...DEFAULT_REPORTS,
-					uniqueVisitors: 1,
 					dailyTraffic: getPlaceholderDailyTraffic(
 						'2025-02-04',
 						'2025-02-04'
@@ -157,22 +156,26 @@ describe( 'Typical Traffic Overview PDF', () => {
 	} );
 
 	it( 'should render the legend below the chart with "Typical traffic range" when every day has a typical range', () => {
+		const props = {
+			data: {
+				...DEFAULT_REPORTS,
+				dailyTraffic: DEFAULT_REPORTS.dailyTraffic.map( ( day ) => ( {
+					...day,
+					expectedMin: 10,
+					expectedMax: 50,
+				} ) ),
+			},
+			chartImages: { lineChart: LINE_CHART_DATA_URI },
+		};
+		const json = JSON.stringify( renderTree( props ) );
 		const texts = renderPDFText(
-			<TypicalTrafficOverviewPDF
-				data={ {
-					...DEFAULT_REPORTS,
-					dailyTraffic: DEFAULT_REPORTS.dailyTraffic.map(
-						( day ) => ( {
-							...day,
-							expectedMin: 10,
-							expectedMax: 50,
-						} )
-					),
-				} }
-				chartImages={ { lineChart: LINE_CHART_DATA_URI } }
-			/>
+			<TypicalTrafficOverviewPDF { ...props } />
 		);
 
+		expect( json ).toContain( LINE_CHART_DATA_URI );
+		expect( json.indexOf( LINE_CHART_DATA_URI ) ).toBeLessThan(
+			json.indexOf( 'Last 28 days traffic' )
+		);
 		expect( texts ).toContain( 'Last 28 days traffic' );
 		expect( texts ).toContain( 'Typical traffic range' );
 		expect( texts ).toContain( 'Beta' );

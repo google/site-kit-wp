@@ -198,7 +198,7 @@ export function getValueAxisGutter(
  * @param {Date[]} dates          The dates on the chart, in order.
  * @param {number} chartAreaWidth The width of the chart area, in chart pixels.
  * @param {number} fontSize       The date label font size, in chart pixels.
- * @param {number} [maxLabels]    The most labels the axis shows, counting the first and last.
+ * @param {number} [maxLabels]    The most labels the axis shows, counting the first and last. At least 3.
  * @return {DateTick[]} The date labels, in order.
  */
 export function pickDateTicks(
@@ -263,7 +263,7 @@ export function pickDateTicks(
 	// Find the smallest step that splits the dates into equal parts, with at
 	// least `labelDistance` after the first label and before the last.
 	const evenStep = Array.from(
-		{ length: Math.max( 0, Math.floor( lastIndex / 2 ) - minStep + 1 ) },
+		{ length: Math.floor( lastIndex / 2 ) - minStep + 1 },
 		( _value, offset ) => minStep + offset
 	).find(
 		( step ) =>

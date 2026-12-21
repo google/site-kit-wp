@@ -37,6 +37,7 @@ import renderGoogleChartToDataURI, {
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { TYPICAL_TRAFFIC_BREAKDOWN_COLUMNS } from '@/js/modules/analytics-4/components/traffic-overview/breakdown/typicalColumns';
+import { TYPICAL_TRAFFIC_PDF_LINE_CHART_HEIGHT } from '@/js/modules/analytics-4/components/traffic-overview/constants';
 import { getTotalsReportArgs } from '@/js/modules/analytics-4/components/traffic-overview/reportOptions';
 import {
 	getDailyVisitsReportArgs,
@@ -80,12 +81,6 @@ export type { TrafficBreakdownRow };
 const LINE_CHART_WIDTH = 1085;
 
 /**
- * The chart's height in the Figma design: the gridlines, and the date labels
- * below them.
- */
-const LINE_CHART_HEIGHT = 252;
-
-/**
  * How many times bigger than its display size the line chart renders, so the
  * line stays sharp in the PDF.
  */
@@ -114,7 +109,7 @@ const TYPICAL_TRAFFIC_RANGE_COLUMN = { type: 'number', role: 'interval' };
  * opaque, where an edge stroke in the same color cannot show, and it belongs to
  * a hidden copy of the visits series, so the visible line is drawn after it.
  */
-const TYPICAL_TRAFFIC_RANGE_COLOR = '#f1e8ff';
+const TYPICAL_TRAFFIC_RANGE_PDF_COLOR = '#f1e8ff';
 
 export interface TypicalTrafficOverviewPDFData {
 	/** The figures, the daily traffic, the typical traffic view and the breakdown rows, or `null` when the export is canceled. */
@@ -197,6 +192,7 @@ function getLineChartPoints(
  * visits again for the line drawn over the band.
  *
  * @since 1.194.0
+ * @since n.e.x.t Adds a copy of the visits column after the band, for the line drawn over it.
  *
  * @param {Array<Object>} points          Parsed chart points.
  * @param {Object}        options         The chart's parts.
@@ -245,6 +241,7 @@ function buildLineChartDataTable(
  * Builds Google Charts options matching the Traffic Overview card's line chart.
  *
  * @since 1.194.0
+ * @since n.e.x.t Matches the Figma design's gridlines, axis labels and line, and draws the band as an opaque area behind the line.
  *
  * @param {Array<Object>} points          Parsed chart points.
  * @param {Object}        options         The chart's parts.
@@ -342,7 +339,7 @@ function getLineChartOptions(
 		series: hasBand
 			? {
 					0: {
-						color: TYPICAL_TRAFFIC_RANGE_COLOR,
+						color: TYPICAL_TRAFFIC_RANGE_PDF_COLOR,
 						lineWidth: 0,
 						targetAxisIndex: 1,
 					},
@@ -353,7 +350,7 @@ function getLineChartOptions(
 			? {
 					intervals: {
 						style: 'area',
-						color: TYPICAL_TRAFFIC_RANGE_COLOR,
+						color: TYPICAL_TRAFFIC_RANGE_PDF_COLOR,
 						fillOpacity: 1,
 						lineWidth: 0,
 					},
@@ -594,7 +591,7 @@ export default async function getTypicalTrafficOverviewPDFData( {
 		dataTable: buildLineChartDataTable( points, { hasBand } ),
 		options: getLineChartOptions( points, { hasBand } ),
 		width: LINE_CHART_WIDTH,
-		height: LINE_CHART_HEIGHT,
+		height: TYPICAL_TRAFFIC_PDF_LINE_CHART_HEIGHT,
 		scaleFactor: LINE_CHART_SCALE_FACTOR,
 		signal,
 	} );
