@@ -57,6 +57,7 @@
   "autoload-dev": {
     "psr-4": {
       "Google\\Site_Kit\\Tests\\": "tests/phpunit/includes",
+      "Google\\Site_Kit\\Tests\\Unit\\": "tests/phpunit/unit",
       "Google\\Site_Kit\\PHPStan\\": "tests/phpstan/includes"
     }
   },
@@ -156,7 +157,7 @@
     "lint": "Check PHP coding standards with PHPCS.",
     "lint-fix": "Fix PHP coding standards violations with PHPCBF.",
     "lint:autoload": "Check that every class follows PSR-4 autoloading rules.",
-    "test": "Run the PHPUnit integration tests.",
+    "test": "Run the PHPUnit integration and unit tests.",
     "test:multisite": "Run the PHPUnit integration tests in multisite mode.",
     "test:unit": "Run the PHPUnit unit tests.",
     "test:phpstan-rules": "Run the tests for the custom PHPStan rules."
