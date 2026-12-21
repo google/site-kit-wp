@@ -50,7 +50,11 @@ import {
 	getCustomQuestionAnswers,
 	toSideSheetQuestion,
 } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/utils';
-import { EXPRESS_SETUP_CTA_FORMS } from '@/js/modules/reader-revenue-manager/datastore/constants';
+import useExpressSetupTrackEvent from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks/useExpressSetupTrackEvent';
+import {
+	EXPRESS_SETUP_CTA_FORMS,
+	EXPRESS_SETUP_STEPS,
+} from '@/js/modules/reader-revenue-manager/datastore/constants';
 import {
 	type CustomQuestion,
 	type IdentifiedSurveyQuestion,
@@ -74,6 +78,8 @@ const CustomQuestions: FC< QuestionGroupProps > = ( {
 
 	const [ isSideSheetOpen, setIsSideSheetOpen ] = useState( false );
 	const [ editingID, setEditingID ] = useState< string >();
+
+	const trackEvent = useExpressSetupTrackEvent();
 
 	const titleID = useInstanceId(
 		CustomQuestions,
@@ -100,6 +106,11 @@ const CustomQuestions: FC< QuestionGroupProps > = ( {
 
 	function saveQuestion( question: CustomSurveyQuestion ) {
 		const customQuestion = fromSideSheetQuestion( question );
+
+		trackEvent(
+			'click_save_custom_question',
+			EXPRESS_SETUP_STEPS.SURVEY_QUESTIONS
+		);
 
 		if ( editingEntry ) {
 			const entry: IdentifiedSurveyQuestion = {
@@ -189,7 +200,13 @@ const CustomQuestions: FC< QuestionGroupProps > = ( {
 						leadingIcon={
 							<PlusCircleIcon height={ 18 } width={ 18 } />
 						}
-						onClick={ () => openSideSheet() }
+						onClick={ () => {
+							trackEvent(
+								'click_create_custom_question',
+								EXPRESS_SETUP_STEPS.SURVEY_QUESTIONS
+							);
+							openSideSheet();
+						} }
 						size={ SIZE_MEDIUM }
 						type={ TYPE_LABEL }
 						secondary
