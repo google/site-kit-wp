@@ -24,19 +24,23 @@ import type { FC } from 'react';
 /**
  * WordPress dependencies
  */
-import { useCallback, useState } from '@wordpress/element';
+import { useCallback, useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
 /**
  * Internal dependencies
  */
-import { Select, useSelect } from 'googlesitekit-data';
+import { Select, useDispatch, useSelect } from 'googlesitekit-data';
 import Notice from '@/js/components/Notice';
 import { NOTICE_TYPES } from '@/js/components/Notice/constants';
+import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import useActivateModuleCallback from '@/js/hooks/useActivateModuleCallback';
 import useCompleteModuleActivationCallback from '@/js/hooks/useCompleteModuleActivationCallback';
-import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
+import {
+	ANALYTICS_SETUP_ERROR,
+	MODULE_SLUG_ANALYTICS_4,
+} from '@/js/modules/analytics-4/constants';
 import { useExpressSetupTrackEvent } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks';
 import withIntersectionObserver from '@/js/util/withIntersectionObserver';
 
@@ -54,6 +58,24 @@ const SurveyAnalyticsRequiredNotice: FC = () => {
 			select( CORE_MODULES ).isModuleActive( MODULE_SLUG_ANALYTICS_4 ),
 		[]
 	);
+
+	// `useActivateModuleCallback()` reports a failed activation by setting
+	// this internal server error. When it is set, the button is enabled again
+	// so the user can retry.
+	const hasActivationError = useSelect(
+		( select: Select ): boolean =>
+			select( CORE_SITE ).getInternalServerError()?.id ===
+			ANALYTICS_SETUP_ERROR,
+		[]
+	);
+
+	const { clearInternalServerError } = useDispatch( CORE_SITE );
+
+	useEffect( () => {
+		if ( hasActivationError ) {
+			setInProgress( false );
+		}
+	}, [ hasActivationError ] );
 
 	const activateAnalytics = useActivateModuleCallback(
 		MODULE_SLUG_ANALYTICS_4
@@ -74,12 +96,14 @@ const SurveyAnalyticsRequiredNotice: FC = () => {
 			return;
 		}
 
+		// Clears an earlier failure, so a failed retry resets the button too.
+		clearInternalServerError();
 		setInProgress( true );
 
 		await trackEvent( 'click_connect_analytics', EVENT_LABEL );
 
 		connectAnalytics();
-	}, [ connectAnalytics, trackEvent ] );
+	}, [ clearInternalServerError, connectAnalytics, trackEvent ] );
 
 	const onInView = useCallback( () => {
 		trackEvent( 'setup_error', EVENT_LABEL );

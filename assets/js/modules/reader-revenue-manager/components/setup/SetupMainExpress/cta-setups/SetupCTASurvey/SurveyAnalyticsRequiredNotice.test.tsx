@@ -48,6 +48,12 @@ const moduleActivationEndpoint = new RegExp(
 	'^/google-site-kit/v1/core/modules/data/activation'
 );
 
+const activationError = {
+	code: 'internal_server_error',
+	message: 'Internal server error',
+	data: { status: 500 },
+};
+
 const EVENT_CATEGORY = `${ VIEW_CONTEXT_MODULE_SETUP }_rrm-express-setup_survey`;
 
 describe( 'SurveyAnalyticsRequiredNotice', () => {
@@ -132,6 +138,70 @@ describe( 'SurveyAnalyticsRequiredNotice', () => {
 		expect( button ).toHaveClass(
 			'googlesitekit-notice__cta--spinner__running'
 		);
+	} );
+
+	it( 'should enable the button again when the activation fails', async () => {
+		setUpRegistry( false );
+
+		fetchMock.postOnce( moduleActivationEndpoint, {
+			body: activationError,
+			status: 500,
+		} );
+
+		const { getByRole } = render( <SurveyAnalyticsRequiredNotice />, {
+			registry,
+		} );
+
+		const button = getByRole( 'button', { name: 'Connect Analytics' } );
+
+		fireEvent.click( button );
+
+		await waitFor( () => {
+			expect( button ).toBeEnabled();
+		} );
+
+		expect( fetchMock ).toHaveFetchedTimes( 1, moduleActivationEndpoint );
+		expect( console ).toHaveErrored();
+		expect( button ).not.toHaveClass(
+			'googlesitekit-notice__cta--spinner__running'
+		);
+		expect( global.location.assign ).not.toHaveBeenCalled();
+	} );
+
+	it( 'should enable the button again when a retry also fails', async () => {
+		setUpRegistry( false );
+
+		fetchMock.post( moduleActivationEndpoint, {
+			body: activationError,
+			status: 500,
+		} );
+
+		const { getByRole } = render( <SurveyAnalyticsRequiredNotice />, {
+			registry,
+		} );
+
+		const button = getByRole( 'button', { name: 'Connect Analytics' } );
+
+		fireEvent.click( button );
+
+		await waitFor( () => {
+			expect( button ).toBeEnabled();
+		} );
+
+		fireEvent.click( button );
+
+		await waitFor( () => {
+			expect( fetchMock ).toHaveFetchedTimes(
+				2,
+				moduleActivationEndpoint
+			);
+		} );
+
+		await waitFor( () => {
+			expect( button ).toBeEnabled();
+		} );
+
+		expect( console ).toHaveErrored();
 	} );
 
 	it( 'opens the Analytics setup without activating it when it is active but not connected', async () => {
