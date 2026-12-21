@@ -11,6 +11,7 @@ namespace Google\Site_Kit\Tests\Core\Storage;
 
 use Google\Site_Kit\Context;
 use Google\Site_Kit\Core\Storage\Options;
+use Google\Site_Kit\Core\Storage\Setting;
 use Google\Site_Kit\Tests\MethodSpy;
 use Google\Site_Kit\Tests\TestCase;
 use WP_Error;
@@ -59,35 +60,26 @@ class SettingTest extends TestCase {
 		$this->assertEquals( 'test-value', $setting->get(), 'Setting should return its stored option value.' );
 	}
 
-	public function test_register() {
-		$setting = new FakeSetting( new Options( $this->context ) );
-		$setting->set_register_callback(
-			function () {
-				register_setting(
-					FakeSetting::OPTION,
-					FakeSetting::OPTION,
-					array(
-						'default' => 'test-default-value',
-					)
-				);
+	public function test_get__returns_its_default_with_or_without_registration() {
+		$setting = new class( new Options( $this->context ) ) extends Setting {
+			const OPTION = 'test_option';
+
+			protected function get_default() {
+				return 'test-default-value';
 			}
-		);
-		delete_option( FakeSetting::OPTION );
-		$this->assertFalse(
-			$setting->get(),
-			'Unregistered setting without a stored option should return false.'
-		);
+		};
+		delete_option( 'test_option' );
+
+		$this->assertSame( 'test-default-value', $setting->get(), 'A setting without a stored option should return its default before it is registered.' );
 
 		$setting->register();
-		$this->assertEquals( 'test-default-value', $setting->get(), 'Registered setting without a stored option should return its default value.' );
+		$this->assertSame( 'test-default-value', $setting->get(), 'A setting without a stored option should return its default after it is registered.' );
 
-		update_option( FakeSetting::OPTION, 'test-value' );
-		$this->assertEquals( 'test-value', $setting->get(), 'Stored option should take precedence over the registered default.' );
-		update_option( FakeSetting::OPTION, false );
-		$this->assertFalse(
-			$setting->get(),
-			'Explicit false option should take precedence over the registered default.'
-		);
+		update_option( 'test_option', 'test-value' );
+		$this->assertSame( 'test-value', $setting->get(), 'Stored option should take precedence over the default.' );
+
+		update_option( 'test_option', false );
+		$this->assertFalse( $setting->get(), 'Explicit false option should take precedence over the default.' );
 	}
 
 	/**

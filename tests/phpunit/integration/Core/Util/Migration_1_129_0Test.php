@@ -208,18 +208,19 @@ class Migration_1_129_0Test extends TestCase {
 
 		$this->configure_analytics_module( '1234567890' );
 
-		// Remove the stored Ads option and its default filters, so `get()` returns
-		// `false`, as it does when Ads is removed through `googlesitekit_available_modules`.
+		// Remove the stored Ads option and its registered filters, as when Ads is
+		// removed through `googlesitekit_available_modules`. `get()` still returns the defaults.
 		$this->options->delete( Ads_Settings::OPTION );
 		remove_all_filters( 'option_' . Ads_Settings::OPTION );
 		remove_all_filters( 'default_option_' . Ads_Settings::OPTION );
+		$ads_defaults = $this->ads_settings->get();
 
 		$migration->migrate();
 
-		$this->assertSame(
-			array( 'conversionID' => '1234567890' ),
+		$this->assertEquals(
+			array_merge( $ads_defaults, array( 'conversionID' => '1234567890' ) ),
 			$this->ads_settings->get(),
-			'The Ads settings should hold only the moved conversionID when no Ads option is stored.'
+			'The Ads settings should hold the moved conversionID on top of their defaults when no Ads option is stored.'
 		);
 
 		$analytics_4_settings = $this->analytics_settings->get();
