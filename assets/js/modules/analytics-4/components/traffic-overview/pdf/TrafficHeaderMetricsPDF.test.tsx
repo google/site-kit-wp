@@ -138,6 +138,23 @@ describe( 'TrafficHeaderMetricsPDF', () => {
 		] );
 	} );
 
+	it( 'should not show the change badge or the "Vs. prev." label when there are no visits and the earlier total is missing', () => {
+		const texts = renderPDFText(
+			<TrafficHeaderMetricsPDF
+				totalVisits={ { current: 0 } }
+				uniqueVisitors={ 0 }
+				dayCount={ 28 }
+			/>
+		);
+
+		expect( texts ).toEqual( [
+			'0',
+			'Total visits',
+			'0',
+			'Unique visitors',
+		] );
+	} );
+
 	it( 'should not show the change badge or the "Vs. prev." label when the range has no days', () => {
 		const texts = renderPDFText(
 			<TrafficHeaderMetricsPDF

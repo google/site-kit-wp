@@ -98,7 +98,8 @@ const TrafficHeaderMetricsPDF: FC< TrafficHeaderMetricsPDFProps > = ( {
 		totalVisits.current
 	);
 
-	const showChange = !! change && dayCount > 0;
+	const showChange =
+		totalVisits.previous !== undefined && !! change && dayCount > 0;
 
 	return (
 		<View style={ styles.container }>
