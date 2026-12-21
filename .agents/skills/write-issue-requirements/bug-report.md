@@ -1,7 +1,7 @@
 # Writing a bug report
 
-Read this file when the issue is a bug report. Each section adds to the step of `SKILL.md` that it
-names.
+Read this file when the issue is a bug report. Each section adds to the step of
+`.agents/skills/write-issue-requirements/SKILL.md` that it names.
 
 ## Step 2 — Read the whole report
 

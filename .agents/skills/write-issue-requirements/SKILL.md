@@ -221,7 +221,8 @@ the parsed `URL.hostname` against an allowlist" tells a tester nothing; "clickin
 `https://notwa.me/1555` sends no event" tells them exactly what to try and what to expect. When
 the criteria drop a rule the implementer still needs, put it in the brief.
 
-On a bug report, the criteria are the corrected behavior, as `bug-report.md` Step 6 says.
+On a bug report, the criteria are the corrected behavior, as
+`.agents/skills/write-issue-requirements/bug-report.md` Step 6 says.
 
 ### Shape
 
@@ -319,7 +320,7 @@ Everything you decided, cut or discovered belongs in your reply to the user — 
   user can overrule them.
 - **Discrepancies** between the design doc and the code, with the `file:line` you checked.
 - **Anything you added** beyond the design doc's scope for this issue, so the user can drop it.
-- **On a bug report**, what `bug-report.md` Step 7 lists.
+- **On a bug report**, what `.agents/skills/write-issue-requirements/bug-report.md` Step 7 lists.
 - **Cross-references** — every issue number you were given and what you cited it for, any
   reference you dropped because no number was available, and any locally-written issue that still
   has to be filed before this issue's text is final.
