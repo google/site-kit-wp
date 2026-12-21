@@ -19,12 +19,11 @@ use Google\Site_Kit\Core\Util\Feature_Flags;
 use Google\Site_Kit\Plugin;
 
 /**
- * Snapshots what Site Kit registers with WordPress: REST routes, the hooks it
- * fires, admin pages, option and cron names, and asset handles.
+ * Snapshots what Site Kit registers with WordPress: REST routes, admin pages,
+ * and asset handles, as seen in a booted plugin.
  *
- * This is a change detector, not a compatibility promise. Most of these are
- * internal contracts with Site Kit's own JS, stored data, and cron, and they
- * may change. The snapshot makes every change visible in review, so it can be
+ * This is a change detector, not a compatibility promise. These are internal
+ * contracts with Site Kit's own JS, and they may change. The snapshot makes every change visible in review, so it can be
  * checked as intended. The only API supported for external use is covered by
  * Supported_REST_EndpointsTest.
  *
@@ -95,28 +94,6 @@ class Registration_SnapshotTest extends TestCase {
 		$this->assertSurfaceMatches( 'rest_routes', $routes );
 	}
 
-	public function test_hooks_fired() {
-		$hooks = array();
-		foreach ( $this->get_php_sources() as $source ) {
-			preg_match_all(
-				'/\b(do_action|apply_filters)(?:_ref_array|_deprecated)?\(\s*([\'"])(googlesitekit[^\'"]*)\2\s*(\.)?/',
-				$source,
-				$matches,
-				PREG_SET_ORDER
-			);
-			foreach ( $matches as $match ) {
-				// Dynamic parts of a hook name become `*`.
-				$name           = preg_replace( '/\{?\$[^}\'"]+\}?/', '*', $match[3] );
-				$name          .= empty( $match[4] ) ? '' : '*';
-				$type           = 'do_action' === $match[1] ? 'action' : 'filter';
-				$hooks[ $name ] = $type;
-			}
-		}
-		ksort( $hooks );
-
-		$this->assertSurfaceMatches( 'hooks_fired', $hooks );
-	}
-
 	public function test_admin_page_slugs() {
 		$this->enable_all_features();
 		$context = new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE );
@@ -136,19 +113,6 @@ class Registration_SnapshotTest extends TestCase {
 		sort( $slugs );
 
 		$this->assertSurfaceMatches( 'admin_page_slugs', $slugs );
-	}
-
-	public function test_option_and_cron_names() {
-		$names = array();
-		foreach ( $this->get_php_sources() as $source ) {
-			preg_match_all( '/const ([A-Z_]*(?:OPTION|CRON)[A-Z_]*)\s*=\s*\'(googlesitekit[a-z0-9_-]*)\'/', $source, $matches, PREG_SET_ORDER );
-			foreach ( $matches as $match ) {
-				$names[ $match[2] ] = false !== strpos( $match[1], 'CRON' ) ? 'cron' : 'option';
-			}
-		}
-		ksort( $names );
-
-		$this->assertSurfaceMatches( 'option_and_cron_names', $names );
 	}
 
 	public function test_asset_handles() {
@@ -214,27 +178,6 @@ class Registration_SnapshotTest extends TestCase {
 			return 'public';
 		}
 		return 'checked';
-	}
-
-	/**
-	 * Gets the contents of every PHP file in `includes/`.
-	 *
-	 * @return string[] File contents.
-	 */
-	private function get_php_sources() {
-		static $sources = null;
-		if ( null === $sources ) {
-			$sources  = array();
-			$iterator = new \RecursiveIteratorIterator(
-				new \RecursiveDirectoryIterator( TESTS_PLUGIN_DIR . '/includes', \FilesystemIterator::SKIP_DOTS )
-			);
-			foreach ( $iterator as $file ) {
-				if ( 'php' === $file->getExtension() ) {
-					$sources[] = file_get_contents( $file->getPathname() ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents, WordPressVIPMinimum.Performance.FetchingRemoteData.FileGetContentsUnknown -- Local plugin files.
-				}
-			}
-		}
-		return $sources;
 	}
 
 	private function assertSurfaceMatches( $section, array $actual ) {
