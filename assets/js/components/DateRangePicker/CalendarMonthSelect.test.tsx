@@ -306,6 +306,39 @@ describe( 'CalendarMonthSelect', () => {
 			);
 		} );
 
+		it( 'should close the menu when the window is resized', async () => {
+			const { container } = render( <CalendarMonthSelect />, {
+				registry,
+			} );
+
+			const selectedText = openMenu( container );
+
+			await waitFor( () =>
+				expect( selectedText ).toHaveAttribute(
+					'aria-expanded',
+					'true'
+				)
+			);
+
+			act( () => {
+				fireEvent( window, new Event( 'resize' ) );
+			} );
+
+			await waitFor( () =>
+				expect( selectedText ).not.toHaveAttribute(
+					'aria-expanded',
+					'true'
+				)
+			);
+
+			// Let the menu finish closing before the test ends.
+			await waitFor( () =>
+				expect( getMonthMenu() ).not.toHaveClass(
+					'mdc-menu-surface--animating-closed'
+				)
+			);
+		} );
+
 		it( 'should keep the menu open when its list scrolls', async () => {
 			const { container } = render( <CalendarMonthSelect />, {
 				registry,

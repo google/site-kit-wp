@@ -92,15 +92,17 @@ const CalendarMonthSelect: FC = () => {
 		};
 	}, [] );
 
-	// The menu does not move with the panel when the page scrolls, so close it
-	// instead. Scrolling the menu's own list keeps it open.
+	// The menu does not move with the panel when the page scrolls or the
+	// window is resized, so close it instead. Scrolling the menu's own list
+	// keeps it open.
 	useEffect( () => {
-		function closeMenuOnScroll( event: Event ) {
+		function closeMenu( event: Event ) {
 			const menu = getMonthMenu();
 
 			if (
 				! menu?.classList.contains( 'mdc-menu-surface--open' ) ||
-				menu.contains( event.target as Node )
+				( event.target instanceof Node &&
+					menu.contains( event.target ) )
 			) {
 				return;
 			}
@@ -119,10 +121,12 @@ const CalendarMonthSelect: FC = () => {
 			document.body.click();
 		}
 
-		global.addEventListener( 'scroll', closeMenuOnScroll, true );
+		global.addEventListener( 'scroll', closeMenu, true );
+		global.addEventListener( 'resize', closeMenu );
 
 		return () => {
-			global.removeEventListener( 'scroll', closeMenuOnScroll, true );
+			global.removeEventListener( 'scroll', closeMenu, true );
+			global.removeEventListener( 'resize', closeMenu );
 		};
 	}, [] );
 
