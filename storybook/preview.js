@@ -41,6 +41,7 @@ import { createTestRegistry, provideUserInfo } from '@tests/js/test-utils';
 import FeaturesProvider from '../assets/js/components/FeaturesProvider';
 import InViewProvider from '../assets/js/components/InViewProvider';
 import { enabledFeatures } from '../assets/js/features';
+import { CORE_UI } from '../assets/js/googlesitekit/datastore/ui/constants';
 import { Cell, Grid, Row } from '../assets/js/material-components';
 import { bootstrapFetchMocks } from './fetch-mocks';
 import { reloadForFeatures } from './utils/reloadForFeatures';
@@ -121,6 +122,13 @@ export const decorators = [
 
 		// Populate most basic data which should not affect any tests.
 		provideUserInfo( registry );
+
+		// Storybook keeps the `google.charts` global that an earlier story
+		// loaded. Without this value, `GoogleChart` takes that global for a
+		// copy loaded by another plugin, and renders no chart.
+		registry
+			.dispatch( CORE_UI )
+			.setValue( 'googleChartsCollisionError', false );
 
 		if ( route ) {
 			history.push( route );
