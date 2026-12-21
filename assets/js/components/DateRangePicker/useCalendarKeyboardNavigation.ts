@@ -25,7 +25,6 @@ import { KeyboardEvent, MutableRefObject } from 'react';
  * WordPress dependencies
  */
 import { useCallback, useEffect, useRef } from '@wordpress/element';
-import { isRTL } from '@wordpress/i18n';
 
 /**
  * Internal dependencies
@@ -51,16 +50,18 @@ export interface CalendarKeyboardNavigationOptions {
  * @param {string} key         The `KeyboardEvent.key` value.
  * @param {string} date        The focused date, as `YYYY-MM-DD`.
  * @param {number} startOfWeek Day the week starts on, from 0 (Sunday) to 6 (Saturday).
+ * @param {string} direction   The grid's CSS `direction`: `ltr` or `rtl`.
  * @return {string|null} The new date, or `null` when the key does not move the focus.
  */
 function getMovedDate(
 	key: string,
 	date: string,
-	startOfWeek: number
+	startOfWeek: number,
+	direction: string
 ): string | null {
 	// Left and Right follow the direction the days are laid out in, so in a
 	// right-to-left grid Left moves to the next day.
-	const leftDays = isRTL() ? 1 : -1;
+	const leftDays = direction === 'rtl' ? 1 : -1;
 
 	switch ( key ) {
 		case 'ArrowLeft':
@@ -131,10 +132,17 @@ export function useCalendarKeyboardNavigation( {
 
 	return useCallback(
 		( event: KeyboardEvent< Element > ) => {
+			// Read the direction the grid is laid out in, which follows the
+			// page's `dir` attribute.
+			const { direction } = global.getComputedStyle(
+				event.currentTarget
+			);
+
 			const movedDate = getMovedDate(
 				event.key,
 				focusedDate,
-				startOfWeek
+				startOfWeek,
+				direction
 			);
 
 			if ( ! movedDate ) {

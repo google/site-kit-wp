@@ -17,11 +17,6 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { setLocaleData } from '@wordpress/i18n';
-
-/**
  * Internal dependencies
  */
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
@@ -365,12 +360,7 @@ describe( 'Calendar', () => {
 	} );
 
 	describe( 'right-to-left', () => {
-		afterEach( () => {
-			setLocaleData( { 'text direction\u0004ltr': [ 'ltr' ] } );
-		} );
-
 		it( 'should keep the earlier month and the previous month control first in document order', () => {
-			setLocaleData( { 'text direction\u0004ltr': [ 'rtl' ] } );
 			seedDraft();
 
 			const { container, getByRole } = render( <Calendar />, {

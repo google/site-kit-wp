@@ -22,11 +22,6 @@
 import { KeyboardEvent } from 'react';
 
 /**
- * WordPress dependencies
- */
-import { setLocaleData } from '@wordpress/i18n';
-
-/**
  * Internal dependencies
  */
 import { actHook as act, renderHook } from '@tests/js/test-utils';
@@ -46,7 +41,8 @@ describe( 'useCalendarKeyboardNavigation', () => {
 
 	function pressKey(
 		key: string,
-		options: Partial< CalendarKeyboardNavigationOptions > = {}
+		options: Partial< CalendarKeyboardNavigationOptions > = {},
+		direction = 'ltr'
 	) {
 		const { result } = renderHook( () =>
 			useCalendarKeyboardNavigation( {
@@ -63,8 +59,15 @@ describe( 'useCalendarKeyboardNavigation', () => {
 			} )
 		);
 
+		// The hook reads the grid's computed `direction`. jsdom only computes
+		// it from an element's own inline style, not from `dir` or ancestors.
+		const grid = document.createElement( 'div' );
+
+		grid.style.direction = direction;
+
 		const event = {
 			key,
+			currentTarget: grid,
 			preventDefault: jest.fn(),
 		} as unknown as KeyboardEvent< Element >;
 
@@ -89,21 +92,13 @@ describe( 'useCalendarKeyboardNavigation', () => {
 	} );
 
 	describe( 'in a right-to-left layout', () => {
-		beforeEach( () => {
-			setLocaleData( { 'text direction\u0004ltr': [ 'rtl' ] } );
-		} );
-
-		afterEach( () => {
-			setLocaleData( { 'text direction\u0004ltr': [ 'ltr' ] } );
-		} );
-
 		it.each( [
 			[ 'ArrowLeft', '2026-07-16' ],
 			[ 'ArrowRight', '2026-07-14' ],
 			[ 'ArrowUp', '2026-07-08' ],
 			[ 'ArrowDown', '2026-07-22' ],
 		] )( 'should move the focused day for %s', ( key, expected ) => {
-			pressKey( key );
+			pressKey( key, {}, 'rtl' );
 
 			expect( setFocusedDate ).toHaveBeenCalledWith( expected );
 		} );
