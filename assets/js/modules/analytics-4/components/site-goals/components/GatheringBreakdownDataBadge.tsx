@@ -30,7 +30,7 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
-import { Select, useSelect } from 'googlesitekit-data';
+import { Select, useInViewSelect, useSelect } from 'googlesitekit-data';
 import BadgeWithTooltip from '@/js/components/BadgeWithTooltip';
 import Link from '@/js/components/Link';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
@@ -50,15 +50,34 @@ const GatheringBreakdownDataBadge: FC< GatheringBreakdownDataBadgeProps > = ( {
 	goalType,
 	variant = 'panel',
 } ) => {
+	const isWidgetVariant = variant === 'widget';
+
 	// Gate on this section's own breakdown state, which covers the goal type's
-	// dimension, plugin conversion tracking and the dimension's data.
-	const breakdownState = useSelect(
+	// dimension, plugin conversion tracking and the dimension's data. In a
+	// widget header the state waits for the widget to be in view, like the
+	// widget's own reports. The selection panel sits outside every widget's
+	// in-view context, so it reads the state directly.
+	const widgetBreakdownState = useInViewSelect(
 		( select: Select ) =>
-			select( MODULES_ANALYTICS_4 ).getSiteGoalsBreakdownState(
-				goalType
-			),
-		[ goalType ]
+			isWidgetVariant
+				? select( MODULES_ANALYTICS_4 ).getSiteGoalsBreakdownState(
+						goalType
+				  )
+				: undefined,
+		[ goalType, isWidgetVariant ]
 	) as SiteGoalsBreakdownState | undefined;
+	const panelBreakdownState = useSelect(
+		( select: Select ) =>
+			isWidgetVariant
+				? undefined
+				: select( MODULES_ANALYTICS_4 ).getSiteGoalsBreakdownState(
+						goalType
+				  ),
+		[ goalType, isWidgetVariant ]
+	) as SiteGoalsBreakdownState | undefined;
+	const breakdownState = isWidgetVariant
+		? widgetBreakdownState
+		: panelBreakdownState;
 
 	const isSyncing = useSelect(
 		( select: Select ) =>

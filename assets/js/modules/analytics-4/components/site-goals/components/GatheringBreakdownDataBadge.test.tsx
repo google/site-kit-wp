@@ -113,6 +113,33 @@ describe( 'GatheringBreakdownDataBadge', () => {
 		expect( getByText( 'Gathering breakdown data' ) ).toBeInTheDocument();
 	} );
 
+	it( 'does not read the breakdown state of the widget variant before the widget is in view', () => {
+		seedAvailableCustomDimensions( SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSIONS );
+		seedGatheringData( true );
+
+		const { container } = render(
+			<GatheringBreakdownDataBadge
+				goalType={ GOAL_TYPES.LEAD }
+				variant="widget"
+			/>,
+			{ registry, inView: false }
+		);
+
+		expect( container ).toBeEmptyDOMElement();
+	} );
+
+	it( 'renders the panel variant outside a widget in view', () => {
+		seedAvailableCustomDimensions( SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSIONS );
+		seedGatheringData( true );
+
+		const { getByText } = render(
+			<GatheringBreakdownDataBadge goalType={ GOAL_TYPES.LEAD } />,
+			{ registry, inView: false }
+		);
+
+		expect( getByText( 'Gathering data' ) ).toBeInTheDocument();
+	} );
+
 	it( 'does not render when the section breakdown dimension does not exist', () => {
 		seedAvailableCustomDimensions( [] );
 		seedGatheringData( true );
