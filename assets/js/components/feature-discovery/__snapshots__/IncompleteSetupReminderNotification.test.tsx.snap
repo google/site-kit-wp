@@ -46,6 +46,7 @@ exports[`IncompleteSetupReminderNotification should render the matching feature 
                 <button
                   class="mdc-button mdc-button--tertiary"
                   target="_self"
+                  type="button"
                 >
                   <span
                     class="mdc-button__label"
@@ -56,6 +57,7 @@ exports[`IncompleteSetupReminderNotification should render the matching feature 
                 <button
                   class="mdc-button googlesitekit-notice__cta googlesitekit-button-icon--spinner googlesitekit-button-icon--spinner__after mdc-button--raised"
                   target="_self"
+                  type="button"
                 >
                   <span
                     class="mdc-button__label"

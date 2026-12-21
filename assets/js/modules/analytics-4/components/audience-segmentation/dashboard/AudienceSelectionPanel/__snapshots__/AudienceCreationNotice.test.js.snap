@@ -216,6 +216,7 @@ exports[`AudienceCreationNotice should render the missing scope notice if the us
           <button
             class="mdc-button mdc-button--tertiary"
             target="_self"
+            type="button"
           >
             <span
               class="mdc-button__label"

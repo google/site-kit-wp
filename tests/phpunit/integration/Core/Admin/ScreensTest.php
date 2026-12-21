@@ -99,13 +99,6 @@ class ScreensTest extends TestCase {
 		$this->screens = new Screens( $context, $assets );
 	}
 
-	public function tear_down() {
-		// Some tests set the current hook suffix, which must not carry over to other tests.
-		unset( $GLOBALS['hook_suffix'] );
-
-		parent::tear_down();
-	}
-
 	/**
 	 * @dataProvider data_empty_hook_suffix
 	 *
