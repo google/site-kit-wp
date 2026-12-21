@@ -83,9 +83,10 @@ The `sign_up` of the example has the specificity `10`. That is above the `0` of 
 `Accounts` adds for the same account in the same request. So the collector keeps the example's
 `sign_up`.
 
-If the plugin's action can fire in a request that created no account, extend
-`Sign_Up_Method_Provider` instead, and call `upgrade_sign_up()` from the action. That is because the
-collector keeps no event past the end of its request.
+If the plugin's action can also fire for an account that already exists, extend
+`Sign_Up_Method_Provider` instead, and call `upgrade_sign_up()` from the action. With the example's
+`$collector->add()`, the event would count an account that the visitor already had as a new sign-up.
+`upgrade_sign_up()` adds a `sign_up` only in the request that created the account.
 
 ### The base class to extend
 
@@ -96,7 +97,7 @@ of them if it fits. Extend `Server_Events_Provider` itself otherwise, as `Commen
 | Extend | For | Its `get_event_names()` returns | Call |
 |--------|-----|---------------------------------|------|
 | `Ecommerce_Provider` | An e-commerce plugin that creates customer accounts and serves purchased files | `sign_up` and `product_download` | `add_sign_up( $collector, $user_id )` and `add_product_download( $collector, $download_id )` |
-| `Sign_Up_Method_Provider` | A plugin whose registration form creates the account with `wp_insert_user()` | `sign_up` | `upgrade_sign_up( $collector, $user_id )` |
+| `Sign_Up_Method_Provider` | A plugin whose sign-up action can also fire for an account that already exists, such as when a member buys a second membership | `sign_up` | `upgrade_sign_up( $collector, $user_id )` |
 
 #### Ecommerce_Provider
 
@@ -112,13 +113,12 @@ of them if it fits. Extend `Server_Events_Provider` itself otherwise, as `Commen
 
 **Location**: `includes/Modules/Analytics_4/Measurement_Protocol/Providers/Sign_Up_Method_Provider.php`
 
-- The plugin's registration form creates the account with `wp_insert_user()`. So `Accounts` already
-  adds `sign_up` with the method `wordpress` in the request that creates the account.
-- Call `upgrade_sign_up()` from the plugin's registration action. It adds a `sign_up` with the
-  provider's `SLUG` as the method, in place of the one the collector has.
-- `upgrade_sign_up()` adds nothing if `$collector->has()` finds no `sign_up` of that user. So the
-  class also fits a registration action that can fire in a request that created no account. One
-  such request comes from a member who buys a second membership.
+- Call `upgrade_sign_up()` from the plugin's sign-up action. It adds a `sign_up` with the provider's
+  `SLUG` as the method, in place of the one the collector has.
+- `upgrade_sign_up()` adds nothing if `$collector->has()` finds no `sign_up` of that user. The
+  collector has one only after `Accounts` adds it, with the method `wordpress`, in the request where
+  `wp_insert_user()` creates the account. So the plugin has to create its accounts with
+  `wp_insert_user()`.
 - The providers of course and membership plugins, such as `LearnDash` and `MemberPress`, extend it.
 
 ### Server_Events_Provider
@@ -340,10 +340,13 @@ the rest of the request.
   that is a user who can `edit_comment` the comment. For `user`, it is a user who can
   `create_users`. A key of another object type gets no such check.
 
-### What does not stop an event
+### Consent mode
 
-Consent Mode and `data-block-on-consent` act in the browser alone. So neither stops a server-side
-event.
+Site Kit does not check consent mode or `data-block-on-consent` on the server. Both act in the
+browser. When consent mode is on, a visitor in the regions it covers gets no `_ga` cookies from the
+Google tag until they consent. With `data-block-on-consent`, the tag does not run for any visitor
+until they consent. A visitor without those cookies has no session, so Site Kit sends none of their
+events.
 
 ## Sending the events
 
@@ -430,7 +433,7 @@ the stream has none.
 | Datapoint | Takes | What it does |
 |-----------|-------|--------------|
 | `POST:create-measurement-protocol-secret` | `propertyID` and `webDataStreamID` | Refuses values other than the connected ones. Returns `measurementProtocolSecretID` alone, and never the value of the secret. |
-| `POST:acknowledge-user-data-collection` | `propertyID` | Records the user data collection acknowledgment, `Acknowledge_User_Data_Collection::ACKNOWLEDGEMENT`, for the property. Google Analytics creates no secret for a property without it. |
+| `POST:acknowledge-user-data-collection` | `propertyID` | Refuses a value other than the connected one. Records the user data collection acknowledgment, `Acknowledge_User_Data_Collection::ACKNOWLEDGEMENT`, for the property. Google Analytics creates no secret for a property without it. |
 
 Both need the `analytics.edit` scope, `Analytics_4::EDIT_SCOPE`, and neither is shareable. If the
 user has less than Editor access to the property, both return the error
