@@ -520,6 +520,7 @@ const baseSelectors = {
 	 * Gets report options for determining data availability date for a given resource.
 	 *
 	 * @since 1.127.0
+	 * @since n.e.x.t Asks for the first day with data for the property and custom dimensions.
 	 *
 	 * @param {Object} state        Data store's state.
 	 * @param {string} resourceSlug Resource slug.
@@ -571,7 +572,22 @@ const baseSelectors = {
 						startDate,
 						endDate,
 						dimensions: [ 'date', `customEvent:${ resourceSlug }` ],
+						// Analytics reports an event without the parameter as `(not set)` or an
+						// empty value, and this filter leaves out both.
+						dimensionFilters: {
+							[ `customEvent:${ resourceSlug }` ]: {
+								filterType: 'emptyFilter',
+								notExpression: true,
+							},
+						},
 						metrics: [ 'eventCount' ],
+						orderby: [
+							{
+								dimension: {
+									dimensionName: 'date',
+								},
+							},
+						],
 						limit: 1,
 						reportID:
 							'analytics-4_get-partial-data-report-options_store:selector_RESOURCE_TYPE_CUSTOM_DIMENSION',
@@ -581,8 +597,19 @@ const baseSelectors = {
 					return {
 						startDate,
 						endDate,
-						dimensions: [ 'date' ],
+						// `Report\Response::parse_response()` adds a row with no users for
+						// each day without data when `date` is a report's only dimension, so
+						// the first row would be the day the property was created. A second
+						// dimension, here `deviceCategory`, stops that.
+						dimensions: [ 'date', 'deviceCategory' ],
 						metrics: [ 'totalUsers' ],
+						orderby: [
+							{
+								dimension: {
+									dimensionName: 'date',
+								},
+							},
+						],
 						limit: 1,
 						reportID:
 							'analytics-4_get-partial-data-report-options_store:selector_RESOURCE_TYPE_PROPERTY',
