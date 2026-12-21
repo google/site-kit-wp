@@ -28,7 +28,7 @@ export const FOCUS_TARGET_END_DATE = 'endDate';
 export const DATE_RANGE_PICKER_PANEL_ID = 'date-range-picker-panel';
 
 // Wide enough for the preset rail and two month grids side by side.
-export const DATE_RANGE_PICKER_PANEL_WIDTH = 744;
+export const DATE_RANGE_PICKER_PANEL_WIDTH = 754;
 
 // Tall enough for the Figma panel; the content added in #13612 and #13613 fills it.
 export const DATE_RANGE_PICKER_PANEL_MIN_HEIGHT = 460;
@@ -38,3 +38,15 @@ export const DATE_RANGE_PICKER_PANEL_GAP = 16;
 
 // Minimum gap kept between the panel and the edge of the viewport.
 export const DATE_RANGE_PICKER_PANEL_VIEWPORT_MARGIN = 16;
+
+// The presets the rail offers, in order.
+export const DATE_PICKER_PRESET_SLUGS = [
+	'last-7-days',
+	'last-28-days',
+	'last-90-days',
+] as const;
+
+// Marks the month select's options, so the panel can find the select's menu.
+// The menu is rendered at the end of the document, outside the panel.
+export const DATE_RANGE_PICKER_MONTH_OPTION_CLASS =
+	'googlesitekit-date-range-picker__month-option';

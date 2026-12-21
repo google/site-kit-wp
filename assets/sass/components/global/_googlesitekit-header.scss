@@ -183,6 +183,12 @@
 			.mdc-menu-surface {
 				right: 0;
 			}
+
+			// The icon margin above is for the trigger, not for the clear
+			// buttons in the date range picker's date fields.
+			.googlesitekit-date-range-picker__date-field-clear svg {
+				margin-right: 0;
+			}
 		}
 
 		.googlesitekit-dropdown-menu.googlesitekit-dropdown-menu__icon-menu {
@@ -257,7 +263,131 @@
 
 	.googlesitekit-date-range-picker__rail {
 		border-right: 1px solid $c-utility-divider;
-		flex: 0 0 200px;
+		flex: 0 0 210px;
+	}
+
+	.googlesitekit-date-range-picker__rail-section {
+		border-bottom: 1px solid $c-utility-divider;
+		display: flex;
+		flex-direction: column;
+		padding: 16px 0;
+
+		&:first-child {
+			padding-top: 8px;
+		}
+
+		&:last-child {
+			border-bottom: 0;
+		}
+	}
+
+	.googlesitekit-date-range-picker__rail-item {
+		align-items: center;
+		background-color: transparent;
+		border: 0;
+		border-radius: 0;
+		box-sizing: border-box;
+		color: $c-surfaces-on-surface;
+		display: flex;
+		height: 40px;
+		margin: 0;
+		padding: 10px 20px;
+		text-align: left;
+		width: 100%;
+
+		&:not(.googlesitekit-date-range-picker__rail-item--static) {
+			cursor: pointer;
+
+			&:hover {
+				background-color: $c-utility-divider;
+				text-decoration: none;
+			}
+
+			&:focus {
+				outline: 0;
+			}
+
+			&:focus-visible {
+				outline: 2px solid $c-content-primary;
+				outline-offset: -2px;
+			}
+		}
+
+		&.googlesitekit-date-range-picker__rail-item--active,
+		&.googlesitekit-date-range-picker__rail-item--active:hover {
+			background-color: $c-content-primary-container;
+		}
+	}
+
+	.googlesitekit-date-range-picker__month-select-wrapper {
+		padding: 10px 20px 16px;
+
+		.mdc-select {
+			height: 52px;
+			width: 100%;
+		}
+
+		.mdc-select__selected-text {
+			height: 52px;
+			letter-spacing: $ls-s;
+			line-height: $lh-body-md;
+			padding-bottom: 16px;
+			padding-top: 16px;
+		}
+
+		.mdc-select__dropdown-icon {
+			top: 14px;
+		}
+	}
+
+	.googlesitekit-date-range-picker__date-fields {
+		align-items: center;
+		display: flex;
+		gap: 12px;
+		padding: 20px 24px 0;
+	}
+
+	.googlesitekit-date-range-picker__date-field {
+		flex: 0 0 180px;
+
+		.mdc-text-field {
+			height: 48px;
+			width: 100%;
+		}
+
+		.mdc-text-field__input {
+			letter-spacing: $ls-s;
+		}
+
+		.mdc-text-field:not(.mdc-text-field--focused) .mdc-floating-label {
+			color: $c-surfaces-on-surface-variant;
+		}
+	}
+
+	.googlesitekit-date-range-picker__date-field-clear {
+		align-items: center;
+		background-color: transparent;
+		border: 0;
+		border-radius: 50%;
+		color: $c-surfaces-on-surface-variant;
+		cursor: pointer;
+		display: flex;
+		height: 24px;
+		justify-content: center;
+		padding: 0;
+
+		// Center the button in the 48px field; MDC's offset assumes a 56px field.
+		top: 12px;
+		width: 24px;
+
+		&:hover {
+			background-color: $c-utility-divider;
+		}
+	}
+
+	.googlesitekit-date-range-picker__date-fields-separator {
+		color: $c-surfaces-on-surface-variant;
+		font-size: $fs-body-md;
 	}
 
 	.googlesitekit-date-range-picker__calendar-pane {

@@ -53,6 +53,7 @@ import { SITE_GOALS_INTRO_MODAL_BANNER } from '@/js/modules/analytics-4/componen
 import {
 	buildSiteGoalsBreakdownValuesReportOptions,
 	buildSiteGoalsEventCountReportOptions,
+	conversionInsightsEndpoint,
 	seedSiteGoalsBreakdownValuesReport,
 	seedSiteGoalsEventCountReport,
 } from '@/js/modules/analytics-4/components/site-goals/test-utils';
@@ -2818,12 +2819,7 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 					GOAL_TYPES.LEAD
 				),
 			] );
-		fetchMock.post(
-			new RegExp(
-				'^/google-site-kit/v1/modules/analytics-4/data/conversion-insights'
-			),
-			{ body: {}, status: 200 }
-		);
+		fetchMock.post( conversionInsightsEndpoint, { body: {}, status: 200 } );
 
 		const { container, getByRole, waitForRegistry } = render(
 			<LeadGenerationPerformanceWidget { ...widgetProps } />,
@@ -2843,11 +2839,7 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 		).not.toHaveTextContent(
 			/This section contains data created using AI/
 		);
-		expect( fetchMock ).not.toHaveFetched(
-			new RegExp(
-				'^/google-site-kit/v1/modules/analytics-4/data/conversion-insights'
-			)
-		);
+		expect( fetchMock ).not.toHaveFetched( conversionInsightsEndpoint );
 	} );
 
 	it( 'should render the insight of the open form tab and the AI disclosure line when the `siteGoalsInsights` feature flag is enabled', async () => {

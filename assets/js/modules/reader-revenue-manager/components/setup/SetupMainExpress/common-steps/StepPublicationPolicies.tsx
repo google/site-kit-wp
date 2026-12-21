@@ -38,7 +38,6 @@ import { __, sprintf } from '@wordpress/i18n';
 import { TextField } from 'googlesitekit-components';
 import { Select, useDispatch, useSelect } from 'googlesitekit-data';
 import DocumentationLink from '@/js/components/DocumentationLink';
-import StoreErrorNotices from '@/js/components/StoreErrorNotices';
 import { SIZE_MEDIUM, TYPE_LABEL } from '@/js/components/Typography/constants';
 import P from '@/js/components/Typography/P';
 import ProgressBar from '@/js/googlesitekit/components-gm2/ProgressBar';
@@ -46,12 +45,12 @@ import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import useFormValue from '@/js/hooks/useFormValue';
 import { ExpressSetupStepHeadline } from '@/js/modules/reader-revenue-manager/components/common';
 import ExpressSetupStepActions from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupStepActions';
+import ExpressSetupStepErrorNotices from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupStepErrorNotices';
 import useExpressSetupTrackEvent from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks/useExpressSetupTrackEvent';
 import {
 	SetupStep,
 	SetupStepProps,
 } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/types';
-import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
 import {
 	EXPRESS_SETUP_STEPS,
 	MODULES_READER_REVENUE_MANAGER,
@@ -223,12 +222,7 @@ const StepPublicationPolicies: FC< StepPublicationPoliciesProps > = ( {
 						{ __( 'Publication policies', 'google-site-kit' ) }
 					</ExpressSetupStepHeadline>
 
-					<StoreErrorNotices
-						moduleSlug={ MODULE_SLUG_READER_REVENUE_MANAGER }
-						storeName={ MODULES_READER_REVENUE_MANAGER }
-						scrollIntoView
-						hasButton
-					/>
+					<ExpressSetupStepErrorNotices scrollIntoView hasButton />
 
 					<P
 						className="googlesitekit-rrm-express-setup-step__description"
@@ -310,7 +304,7 @@ const StepPublicationPolicies: FC< StepPublicationPoliciesProps > = ( {
 
 				<ExpressSetupStepActions
 					canGoForward={ canSubmit }
-					isBusy={ isSubmitting }
+					isGoingForward={ isSubmitting }
 					label={ __( 'Submit policies', 'google-site-kit' ) }
 					onGoBack={ onGoBack }
 				/>

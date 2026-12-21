@@ -39,6 +39,7 @@ import { provideFeatures } from '@/js/googlesitekit/datastore/feature-discovery/
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import {
 	CORE_USER,
+	INITIAL_SETUP_NOTIFICATION_TIMEOUT_SLUG,
 	PERMISSION_MANAGE_OPTIONS,
 	PERMISSION_READ_SHARED_MODULE_DATA,
 	PERMISSION_UPDATE_PLUGINS,
@@ -60,11 +61,14 @@ import {
 	provideUserInfo,
 } from '@tests/js/test-utils';
 import {
+	ACTIVATE_ANALYTICS_NOTIFICATION,
 	FEATURE_DISCOVERY_SETUP_SUCCESS_ALL_SERVICES_NOTIFICATION,
 	FEATURE_DISCOVERY_SETUP_SUCCESS_WHATS_NEW_NOTIFICATION,
 	NOTIFICATION_AREAS,
 	NOTIFICATION_GROUPS,
+	PRIORITY,
 } from './constants';
+import { CORE_NOTIFICATIONS } from './datastore/constants';
 import { DEFAULT_NOTIFICATIONS } from './register-defaults';
 
 describe( 'DEFAULT_NOTIFICATIONS checkRequirements', () => {
@@ -801,6 +805,8 @@ describe( 'DEFAULT_NOTIFICATIONS checkRequirements', () => {
 			provideModules( registry );
 			provideUserAuthentication( registry );
 			provideUserCapabilities( registry );
+			provideGatheringData( MODULES_ANALYTICS_4, false );
+			provideGatheringData( MODULES_SEARCH_CONSOLE, false );
 		} );
 
 		it( 'should be active when the data gathering complete modal is active', async () => {
@@ -813,7 +819,40 @@ describe( 'DEFAULT_NOTIFICATIONS checkRequirements', () => {
 			expect( await checkRequirements( registry ) ).toBe( true );
 		} );
 
-		it( 'should be active directly after the initial setup', async () => {
+		it.each( [
+			[
+				'Search Console is still gathering data and Analytics is not connected',
+				false,
+				MODULES_SEARCH_CONSOLE,
+			],
+			[
+				'Analytics is connected and still gathering data',
+				true,
+				MODULES_ANALYTICS_4,
+			],
+		] )(
+			'should not be active for the data gathering complete modal while %s',
+			async ( _, isAnalyticsConnected, datastoreSlug ) => {
+				provideModules( registry, [
+					{
+						slug: MODULE_SLUG_ANALYTICS_4,
+						active: isAnalyticsConnected,
+						connected: isAnalyticsConnected,
+					},
+				] );
+				provideGatheringData( datastoreSlug, true );
+				registry
+					.dispatch( CORE_USER )
+					.receiveGetDismissedItems( [
+						WELCOME_GATHERING_DATA_DISMISSED_ITEM_SLUG,
+					] );
+
+				expect( await checkRequirements( registry ) ).toBe( false );
+			}
+		);
+
+		it( 'should be active directly after the initial setup while data is still gathering', async () => {
+			provideGatheringData( MODULES_SEARCH_CONSOLE, true );
 			registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 
 			global.location.href =
@@ -999,6 +1038,77 @@ describe( 'DEFAULT_NOTIFICATIONS checkRequirements', () => {
 					VIEW_CONTEXT_MAIN_DASHBOARD
 				)
 			).toBe( false );
+		} );
+
+		it( 'is queued with the setup modals, after the Welcome modal', () => {
+			expect( notification.groupID ).toBe(
+				NOTIFICATION_GROUPS.SETUP_MODALS
+			);
+			expect( notification.priority ).toBe( PRIORITY.SETUP_CTA_HIGH );
+			expect( notification.priority ).toBeGreaterThan(
+				DEFAULT_NOTIFICATIONS[ WELCOME_MODAL_NOTIFICATION ].priority
+			);
+		} );
+
+		describe( 'when the user can manage options', () => {
+			function checkRequirements() {
+				return notification.checkRequirements(
+					{
+						select: registry.select,
+						resolveSelect: registry.resolveSelect,
+					},
+					VIEW_CONTEXT_MAIN_DASHBOARD
+				);
+			}
+
+			function receiveHeaderQueue( ids ) {
+				registry
+					.dispatch( CORE_NOTIFICATIONS )
+					.receiveQueuedNotifications(
+						ids.map( ( id ) => ( { id } ) ),
+						NOTIFICATION_GROUPS.DEFAULT
+					);
+				registry
+					.dispatch( CORE_NOTIFICATIONS )
+					.finishResolution( 'getQueuedNotifications', [
+						VIEW_CONTEXT_MAIN_DASHBOARD,
+						NOTIFICATION_GROUPS.DEFAULT,
+					] );
+			}
+
+			beforeEach( () => {
+				registry.dispatch( CORE_USER ).receiveGetDismissedPrompts( {} );
+				registry.dispatch( CORE_USER ).receiveGetCapabilities( {
+					[ PERMISSION_MANAGE_OPTIONS ]: true,
+				} );
+			} );
+
+			it( 'is active in the week after setup', async () => {
+				registry
+					.dispatch( CORE_USER )
+					.receiveGetDismissedItems( [
+						INITIAL_SETUP_NOTIFICATION_TIMEOUT_SLUG,
+					] );
+				receiveHeaderQueue( [] );
+
+				expect( await checkRequirements() ).toBe( true );
+			} );
+
+			it( 'is not active on the load where the Welcome modal shows', async () => {
+				registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
+				receiveHeaderQueue( [] );
+				global.location.href =
+					'http://example.com/wp-admin/admin.php?page=googlesitekit-dashboard&notification=initial_setup_success';
+
+				expect( await checkRequirements() ).toBe( false );
+			} );
+
+			it( 'is not active while the "Set up Analytics" banner is first in the header queue', async () => {
+				registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
+				receiveHeaderQueue( [ ACTIVATE_ANALYTICS_NOTIFICATION ] );
+
+				expect( await checkRequirements() ).toBe( false );
+			} );
 		} );
 	} );
 } );

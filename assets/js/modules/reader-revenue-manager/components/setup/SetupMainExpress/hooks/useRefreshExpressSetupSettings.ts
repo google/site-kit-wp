@@ -27,19 +27,34 @@ import { useCallback } from '@wordpress/element';
 import { useDispatch } from 'googlesitekit-data';
 import { MODULES_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/datastore/constants';
 
+export interface RefreshExpressSetupSettingsOptions {
+	/**
+	 * Whether to save the settings after the refresh. Defaults to `true`.
+	 * Without saving, any settings changed in the store stay unsaved.
+	 */
+	saveSettings?: boolean;
+}
+
 /**
  * Gets a callback that refreshes the publication and CTAs, then saves the
- * resulting settings.
+ * resulting settings unless told not to.
  *
  * Creating or updating a CTA may make the publication live, so the onboarding
  * state saved earlier in the flow can be out of date, and the saved
  * `configuredCTAs` can be missing the CTA or hold its old details.
  *
  * @since 1.194.0
+ * @since n.e.x.t Added the `saveSettings` option.
  *
- * @return {Function} Callback that resolves once the settings are saved.
+ * @param  options              Optional. Options.
+ * @param  options.saveSettings Optional. Whether to save the settings after
+ *                              the refresh. Default `true`.
+ * @return {Function} Callback that resolves once the refresh, and any save,
+ *                    finishes.
  */
-export default function useRefreshExpressSetupSettings(): () => Promise< void > {
+export default function useRefreshExpressSetupSettings( {
+	saveSettings: shouldSaveSettings = true,
+}: RefreshExpressSetupSettingsOptions = {} ): () => Promise< void > {
 	const {
 		refreshPublication,
 		refreshCTAs,
@@ -53,6 +68,10 @@ export default function useRefreshExpressSetupSettings(): () => Promise< void > 
 		// data, so selecting would not refresh it.
 		await Promise.all( [ refreshPublication(), refreshCTAs() ] );
 
+		if ( ! shouldSaveSettings ) {
+			return;
+		}
+
 		// Save only after both fetches finish, as `saveSettings()` sends the
 		// whole settings object from the store.
 		setPublicationOnboardingStateChanged( false );
@@ -62,5 +81,6 @@ export default function useRefreshExpressSetupSettings(): () => Promise< void > 
 		refreshCTAs,
 		saveSettings,
 		setPublicationOnboardingStateChanged,
+		shouldSaveSettings,
 	] );
 }

@@ -29,6 +29,7 @@ import { getFeatureIncompleteSetupReminderKey } from '@/js/googlesitekit/datasto
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { createFeatureDiscovery } from '@/js/googlesitekit/feature-discovery';
 import { withNotificationComponentProps } from '@/js/googlesitekit/notifications/util/component-props';
+import { EDIT_SCOPE } from '@/js/modules/analytics-4/datastore/constants';
 import { EXPRESS_SETUP_SCOPES } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/constants';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
 import { MODULES_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/datastore/constants';
@@ -41,21 +42,49 @@ import {
 import WithRegistrySetup from '@tests/js/WithRegistrySetup';
 import IncompleteSetupReminderNotification from './IncompleteSetupReminderNotification';
 
-const NotificationWithComponentProps = withNotificationComponentProps(
+interface StoryArgs {
+	lastActionedExpressSetups: Record< string, number >;
+}
+
+const NewsletterSignupNotification = withNotificationComponentProps(
 	getFeatureIncompleteSetupReminderKey( 'newsletter-signup' )
 )( IncompleteSetupReminderNotification );
 
+const SurveyNotification = withNotificationComponentProps(
+	getFeatureIncompleteSetupReminderKey( 'survey' )
+)( IncompleteSetupReminderNotification );
+
 export function NewsletterSignup() {
-	return <NotificationWithComponentProps />;
+	return <NewsletterSignupNotification />;
 }
 NewsletterSignup.storyName = 'Newsletter sign-up';
+NewsletterSignup.args = {
+	lastActionedExpressSetups: {
+		'newsletter-signup:new': 1781524800,
+	},
+};
+NewsletterSignup.scenario = {};
+
+export function Survey() {
+	return <SurveyNotification />;
+}
+Survey.storyName = 'Survey';
+Survey.args = {
+	lastActionedExpressSetups: {
+		'survey:new': 1781524800,
+	},
+};
+Survey.parameters = {
+	features: [ 'featureDiscoveryHub', 'rrmExpressSetup', 'rrmSurveyCTA' ],
+};
+Survey.scenario = {};
 
 export default {
 	title: 'Components/FeatureDiscovery/IncompleteSetupReminderNotification',
 	component: IncompleteSetupReminderNotification,
 	parameters: { features: [ 'featureDiscoveryHub', 'rrmExpressSetup' ] },
 	decorators: [
-		( Story: ElementType ) => {
+		( Story: ElementType, { args }: { args: StoryArgs } ) => {
 			function setupRegistry( registry: Registry ) {
 				provideSiteInfo( registry );
 
@@ -68,7 +97,7 @@ export default {
 				] );
 
 				provideUserAuthentication( registry, {
-					grantedScopes: EXPRESS_SETUP_SCOPES,
+					grantedScopes: [ ...EXPRESS_SETUP_SCOPES, EDIT_SCOPE ],
 				} );
 
 				registry
@@ -85,9 +114,8 @@ export default {
 				registry
 					.dispatch( MODULES_READER_REVENUE_MANAGER )
 					.receiveGetUserSettings( {
-						lastActionedExpressSetups: {
-							'newsletter-signup:new': 1781524800,
-						},
+						lastActionedExpressSetups:
+							args.lastActionedExpressSetups,
 					} );
 
 				registerFeatures( createFeatureDiscovery( registry ) );

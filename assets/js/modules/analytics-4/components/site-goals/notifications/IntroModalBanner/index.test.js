@@ -149,6 +149,27 @@ async function waitForIntroModalToShow( getByRole ) {
 	} );
 }
 
+/**
+ * Waits until "Show me" has saved the modal's own dismissal item, its last save.
+ *
+ * "Show me" saves its dismissal items only once the tour has started, so a test
+ * that clicks it waits here. A save left running would land in the next test.
+ *
+ * @since 1.194.0
+ */
+async function waitForShowMeDismissalsToSave() {
+	await waitFor( () => {
+		expect( fetchMock ).toHaveFetched( dismissItemEndpoint, {
+			body: {
+				data: {
+					slug: SITE_GOALS_INTRO_MODAL_BANNER,
+					expiration: 0,
+				},
+			},
+		} );
+	} );
+}
+
 describe( 'IntroModal', () => {
 	let registry;
 	let trackEvents;
@@ -255,6 +276,8 @@ describe( 'IntroModal', () => {
 				registry.select( CORE_USER ).getCurrentTour()
 			).not.toBeUndefined();
 		} );
+
+		await waitForShowMeDismissalsToSave();
 
 		return registry.select( CORE_USER ).getCurrentTour();
 	}
@@ -797,7 +820,6 @@ describe( 'IntroModal', () => {
 			} );
 
 			// The click starts the tour right away, as before.
-			expect( fetchMock ).toHaveFetched( dismissItemEndpoint );
 			await waitFor( () => {
 				expect( registry.select( CORE_USER ).getCurrentTour() ).toEqual(
 					getSiteGoalsTour( {
@@ -806,6 +828,7 @@ describe( 'IntroModal', () => {
 					} )
 				);
 			} );
+			await waitForShowMeDismissalsToSave();
 		} );
 	} );
 
@@ -851,6 +874,8 @@ describe( 'IntroModal', () => {
 			top: 12345,
 			behavior: 'smooth',
 		} );
+
+		await waitForShowMeDismissalsToSave();
 	} );
 
 	it( 'saves the confirmed dismissal item before the shared dismissal item when the user clicks "Show me"', async () => {
@@ -872,6 +897,8 @@ describe( 'IntroModal', () => {
 			fireEvent.click( getByRole( 'button', { name: /show me/i } ) );
 		} );
 
+		await waitForShowMeDismissalsToSave();
+
 		// The confirmed slug must save before the shared slug. Two parallel
 		// saves can drop one, and a dropped confirmed slug makes the survey
 		// triggers read the wrong segment. Removing the modal from the queue
@@ -890,6 +917,39 @@ describe( 'IntroModal', () => {
 		).toBeGreaterThan(
 			dismissedSlugs.indexOf( SITE_GOALS_INTRO_MODAL_BANNER_CONFIRMED )
 		);
+	} );
+
+	it( 'starts the Site Goals tour before it saves either dismissal item when the user clicks "Show me"', async () => {
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.PURCHASE ] );
+
+		// Record the running tour as each dismissal is saved. The dashboard
+		// hides the setup modals while a tour runs, so the next setup modal in
+		// the queue can't show while the modal leaves it.
+		const toursWhenSaving = [];
+		fetchMock.post(
+			dismissItemEndpoint,
+			() => {
+				toursWhenSaving.push(
+					registry.select( CORE_USER ).getCurrentTour()?.slug
+				);
+				return { body: { success: true }, status: 200 };
+			},
+			{ overwriteRoutes: true }
+		);
+
+		await confirmModalAndGetTour();
+
+		expect( toursWhenSaving.length ).toBeGreaterThanOrEqual( 2 );
+
+		const { slug } = getSiteGoalsTour( {
+			hasEcommerceBreakdownNotice: true,
+			hasLeadBreakdownNotice: true,
+		} );
+		toursWhenSaving.forEach( ( tourSlug ) => {
+			expect( tourSlug ).toBe( slug );
+		} );
 	} );
 
 	it( 'does not save the confirmed dismissal item when the user clicks "Maybe later"', async () => {

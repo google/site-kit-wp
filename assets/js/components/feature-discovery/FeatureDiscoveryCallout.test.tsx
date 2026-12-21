@@ -99,7 +99,7 @@ describe( 'FeatureDiscoveryCallout', () => {
 		return render(
 			<Notifications
 				areaSlug={ NOTIFICATION_AREAS.OVERLAYS }
-				groupID={ NOTIFICATION_GROUPS.SETUP_CTAS }
+				groupID={ NOTIFICATION_GROUPS.SETUP_MODALS }
 			/>,
 			{
 				features: [ 'featureDiscoveryHub' ],

@@ -42,6 +42,28 @@ class Server_Events_ProviderTest extends TestCase {
 		parent::tear_down();
 	}
 
+	public function test_get_event_params__returns_method_passed_in_with_provider_slug_and_page_of_referer() {
+		$this->set_permalink_structure( '/%postname%/' );
+		$this->factory()->post->create(
+			array(
+				'post_title' => 'Travel tips',
+				'post_name'  => 'travel-tips',
+			)
+		);
+		$_SERVER['HTTP_REFERER'] = 'http://example.org/travel-tips/';
+
+		$this->assertSame(
+			array(
+				'method'                       => 'google',
+				'googlesitekit_event_provider' => 'fake',
+				'page_location'                => 'http://example.org/travel-tips/',
+				'page_title'                   => 'Travel tips',
+			),
+			$this->provider->call_get_event_params( 'google' ),
+			"The params should be the `method` passed in, then the provider's slug as `googlesitekit_event_provider`, then the permalink and title of the referer's post."
+		);
+	}
+
 	/**
 	 * @dataProvider data_referer_suffixes
 	 *

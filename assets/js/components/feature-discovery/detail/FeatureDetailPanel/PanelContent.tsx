@@ -147,7 +147,6 @@ const PanelContent: FC< PanelContentProps > = ( {
 					{ tabs.map( ( { label, tabID, tabPanelID } ) => (
 						<Tab
 							aria-controls={ tabPanelID }
-							focusOnActivate={ false }
 							id={ tabID }
 							key={ tabID }
 						>

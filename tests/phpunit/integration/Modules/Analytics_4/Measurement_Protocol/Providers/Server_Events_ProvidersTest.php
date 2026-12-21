@@ -16,8 +16,14 @@ use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Event_Collector;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\Accounts;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\Comments;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\Easy_Digital_Downloads;
+use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\LearnDash;
+use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\LifterLMS;
+use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\MemberPress;
+use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\Paid_Memberships_Pro;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\Server_Events_Providers;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\Sign_In_With_Google;
+use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\Tutor_LMS;
+use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\Ultimate_Member;
 use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\WooCommerce;
 use Google\Site_Kit\Modules\Sign_In_With_Google\Settings as Sign_In_With_Google_Settings;
 use Google\Site_Kit\Tests\TestCase;
@@ -68,6 +74,36 @@ class Server_Events_ProvidersTest extends TestCase {
 			'With a client ID for Sign in with Google, the active providers should be `comments`, `accounts`, and `sign-in-with-google`.'
 		);
 		$this->assertInstanceOf( Sign_In_With_Google::class, $active_providers['sign-in-with-google'], 'The `sign-in-with-google` provider should be a `Sign_In_With_Google` instance.' );
+	}
+
+	/**
+	 * @runInSeparateProcess
+	 */
+	public function test_get_active_providers__returns_lms_and_membership_providers_when_active() {
+		// Fake each plugin by the constant its provider checks for.
+		define( 'UM_VERSION', '2.14.3' );
+		define( 'PMPRO_VERSION', '3.9.4' );
+		define( 'TUTOR_VERSION', '4.2.4' );
+		define( 'LEARNDASH_VERSION', '4.25.0' );
+		define( 'MEPR_VERSION', '1.12.0' );
+		define( 'LLMS_VERSION', '11.1.5' );
+
+		$active_providers = ( new Server_Events_Providers( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) ) )->get_active_providers();
+
+		// PHPUnit cannot report a failed `assertSame()` from a separate process, so the providers are compared with `===`.
+		$this->assertTrue(
+			array(
+				'comments'             => Comments::class,
+				'accounts'             => Accounts::class,
+				'ultimate-member'      => Ultimate_Member::class,
+				'paid-memberships-pro' => Paid_Memberships_Pro::class,
+				'tutor-lms'            => Tutor_LMS::class,
+				'learndash'            => LearnDash::class,
+				'memberpress'          => MemberPress::class,
+				'lifterlms'            => LifterLMS::class,
+			) === array_map( 'get_class', $active_providers ),
+			'With the six plugins active, the active providers should be `comments`, `accounts` and the provider of each plugin, in that order.'
+		);
 	}
 
 	public function test_providers__send_no_event_that_conversion_reporting_detects() {

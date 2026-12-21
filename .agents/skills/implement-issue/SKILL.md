@@ -104,6 +104,7 @@ Read **only** what the issue touches. Map:
 | Reusable utilities | `utils.md` |
 | Dashboard widgets (context/area/widget) | `widgets.md` |
 | Notifications / banners | `notifications.md` |
+| `checkRequirements`, `require*` data requirements, `asyncRequire*` | `data-requirements.md` |
 | Feature tours | `feature-tours.md` |
 | Feature flags | `feature-flags.md` |
 | `trackEvent` / `trackEventOnce` | `event-tracking.md` |
