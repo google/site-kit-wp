@@ -56,7 +56,8 @@ const styles = createPDFStyles( {
 		height: 3,
 		backgroundColor: PDF_COLORS.VIOLET_V_600,
 	},
-	// As opaque as the band the chart draws behind the line.
+	// Looks the same as the band behind the line: `VIOLET_V_50` at 50% over
+	// the white card.
 	areaSwatch: {
 		width: 25,
 		height: 10,
@@ -85,6 +86,8 @@ const TrafficChartLegendPDF: FC< TrafficChartLegendPDFProps > = ( {
 	dayCount,
 	hasTypicalTrafficRange,
 } ) => {
+	const typicalTrafficLegendItem = getTypicalTrafficLegendItem( {} );
+
 	return (
 		<View style={ styles.legend }>
 			<View style={ styles.item }>
@@ -101,13 +104,15 @@ const TrafficChartLegendPDF: FC< TrafficChartLegendPDFProps > = ( {
 						size="small"
 						style={ styles.label }
 					>
-						{ getTypicalTrafficLegendItem( {} ).label }
+						{ typicalTrafficLegendItem.label }
 					</PDFTypography>
-					<PDFBadge
-						label={ __( 'Beta', 'google-site-kit' ) }
-						backgroundColor={ PDF_COLORS.VIOLET_V_50 }
-						color={ PDF_COLORS.VIOLET_V_500 }
-					/>
+					{ typicalTrafficLegendItem.isBeta && (
+						<PDFBadge
+							label={ __( 'Beta', 'google-site-kit' ) }
+							backgroundColor={ PDF_COLORS.VIOLET_V_50 }
+							color={ PDF_COLORS.VIOLET_V_500 }
+						/>
+					) }
 				</View>
 			) }
 		</View>

@@ -20,7 +20,21 @@
  * Internal dependencies
  */
 import { renderPDFText } from '@/js/components/pdf-export/test-utils';
+import * as trafficOverviewUtils from '@/js/modules/analytics-4/components/traffic-overview/utils';
 import TrafficChartLegendPDF from './TrafficChartLegendPDF';
+
+jest.mock( '@/js/modules/analytics-4/components/traffic-overview/utils', () => {
+	const actual = jest.requireActual(
+		'@/js/modules/analytics-4/components/traffic-overview/utils'
+	);
+
+	return {
+		...actual,
+		getTypicalTrafficLegendItem: jest.fn(
+			actual.getTypicalTrafficLegendItem
+		),
+	};
+} );
 
 describe( 'TrafficChartLegendPDF', () => {
 	it( 'should show "Last 28 days traffic" for 28 days', () => {
@@ -54,6 +68,25 @@ describe( 'TrafficChartLegendPDF', () => {
 			'Last 28 days traffic',
 			'Typical traffic range',
 			'Beta',
+		] );
+	} );
+
+	it( 'should not show "Beta" when the dashboard legend drops its badge', () => {
+		const getTypicalTrafficLegendItem = jest.mocked(
+			trafficOverviewUtils.getTypicalTrafficLegendItem
+		);
+		getTypicalTrafficLegendItem.mockReturnValueOnce( {
+			...getTypicalTrafficLegendItem( {} ),
+			isBeta: false,
+		} );
+
+		const texts = renderPDFText(
+			<TrafficChartLegendPDF dayCount={ 28 } hasTypicalTrafficRange />
+		);
+
+		expect( texts ).toEqual( [
+			'Last 28 days traffic',
+			'Typical traffic range',
 		] );
 	} );
 } );
