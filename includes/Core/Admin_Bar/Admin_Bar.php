@@ -81,14 +81,16 @@ final class Admin_Bar {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param Context $context Plugin context.
-	 * @param Assets  $assets  Optional. Assets API instance. Default is a new instance.
-	 * @param Modules $modules Optional. Modules instance. Default is a new instance.
+	 * @param Context        $context Plugin context.
+	 * @param Assets         $assets  Optional. Assets API instance. Default is a new instance.
+	 * @param Modules        $modules        Optional. Modules instance. Default is a new instance.
+	 * @param Authentication $authentication Optional. Authentication instance. Default is a new instance.
 	 */
 	public function __construct(
 		Context $context,
 		?Assets $assets = null,
-		?Modules $modules = null
+		?Modules $modules = null,
+		?Authentication $authentication = null
 	) {
 		$this->context = $context;
 		$this->assets  = $assets ?: new Assets( $this->context );
@@ -96,7 +98,7 @@ final class Admin_Bar {
 
 		$options                 = new Options( $this->context );
 		$this->admin_bar_enabled = new Admin_Bar_Enabled( $options );
-		$this->authentication    = new Authentication( $this->context );
+		$this->authentication    = $authentication ?: new Authentication( $this->context );
 	}
 
 	/**
