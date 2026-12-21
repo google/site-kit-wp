@@ -114,7 +114,7 @@ interface BreakdownDimensionState {
 	 * dimensions alone, so they keep them when conversion tracking is switched
 	 * off later.
 	 */
-	hasBreakdownDimensions: boolean | undefined;
+	isBreakdownEnabled: boolean | undefined;
 	/**
 	 * Scope derived from the goal types whose dimension is still missing.
 	 * Determines the "New"/loading copy and the scope passed to the
@@ -136,7 +136,7 @@ function getBreakdownDimensionState(
 	);
 
 	return {
-		hasBreakdownDimensions: isEnabledResolving
+		isBreakdownEnabled: isEnabledResolving
 			? undefined
 			: goalTypes.every( ( goalType ) => enabledByGoalType[ goalType ] ),
 		// Derived from what is still missing; once nothing is missing it falls
@@ -170,7 +170,7 @@ function isBreakdownClickedInstance(
 }
 
 interface ResolveBreakdownNoticeStateArgs {
-	hasBreakdownDimensions: boolean;
+	isBreakdownEnabled: boolean;
 	isIntroModalDismissed: boolean;
 	isNoticeDismissed: boolean;
 	creationError: unknown;
@@ -184,7 +184,7 @@ function resolveBreakdownNoticeState(
 	args: ResolveBreakdownNoticeStateArgs
 ): BreakdownNoticeState {
 	const {
-		hasBreakdownDimensions,
+		isBreakdownEnabled,
 		isIntroModalDismissed,
 		isNoticeDismissed,
 		creationError,
@@ -199,7 +199,7 @@ function resolveBreakdownNoticeState(
 	if (
 		creationError &&
 		attempted &&
-		hasBreakdownDimensions === false &&
+		isBreakdownEnabled === false &&
 		! isDismissed
 	) {
 		return 'error';
@@ -214,7 +214,7 @@ function resolveBreakdownNoticeState(
 
 	// Success: a single notice at the clicked instance, once its dimension
 	// actually exists (so a failed creation never shows success).
-	if ( hasBreakdownDimensions && isClickedInstance && ! isDismissed ) {
+	if ( isBreakdownEnabled && isClickedInstance && ! isDismissed ) {
 		return 'success';
 	}
 
@@ -223,7 +223,7 @@ function resolveBreakdownNoticeState(
 	// thanks"). It is suppressed once an enable was attempted this session, so a
 	// section being created does not flash "New" while availability settles.
 	if (
-		hasBreakdownDimensions === false &&
+		isBreakdownEnabled === false &&
 		isIntroModalDismissed &&
 		! isNoticeDismissed &&
 		! attempted
@@ -237,7 +237,7 @@ function resolveBreakdownNoticeState(
 interface ComputeNoticeStateArgs {
 	isViewOnly: boolean;
 	shouldShowConversionTrackingDisabledNotice: boolean | undefined;
-	hasBreakdownDimensions: boolean | undefined;
+	isBreakdownEnabled: boolean | undefined;
 	isIntroModalDismissed: boolean | undefined;
 	isNoticeDismissed: boolean | undefined;
 	creationError: unknown;
@@ -262,7 +262,7 @@ function computeNoticeState(
 	const {
 		isViewOnly,
 		shouldShowConversionTrackingDisabledNotice,
-		hasBreakdownDimensions,
+		isBreakdownEnabled,
 		isIntroModalDismissed,
 		isNoticeDismissed,
 		...rest
@@ -281,7 +281,7 @@ function computeNoticeState(
 	// Avoid a flash while any of the gating selectors are still resolving.
 	if (
 		isViewOnly ||
-		hasBreakdownDimensions === undefined ||
+		isBreakdownEnabled === undefined ||
 		isIntroModalDismissed === undefined ||
 		isNoticeDismissed === undefined
 	) {
@@ -289,7 +289,7 @@ function computeNoticeState(
 	}
 
 	return resolveBreakdownNoticeState( {
-		hasBreakdownDimensions,
+		isBreakdownEnabled,
 		isIntroModalDismissed,
 		isNoticeDismissed,
 		...rest,
@@ -472,16 +472,14 @@ const BreakdownNoticeArea: FC< BreakdownNoticeAreaProps > = ( {
 		[]
 	) as Record< GoalType, boolean | undefined >;
 
-	const { hasBreakdownDimensions, missingScope } = getBreakdownDimensionState(
-		{
-			goalTypes,
-			presenceByGoalType: {
-				[ GOAL_TYPES.ECOMMERCE ]: hasEcommerceDimension,
-				[ GOAL_TYPES.LEAD ]: hasLeadDimension,
-			},
-			enabledByGoalType,
-		}
-	);
+	const { isBreakdownEnabled, missingScope } = getBreakdownDimensionState( {
+		goalTypes,
+		presenceByGoalType: {
+			[ GOAL_TYPES.ECOMMERCE ]: hasEcommerceDimension,
+			[ GOAL_TYPES.LEAD ]: hasLeadDimension,
+		},
+		enabledByGoalType,
+	} );
 
 	const { onEnable, inProgress, disabled } = useBreakdownEnableHandler(
 		origin,
@@ -673,7 +671,7 @@ const BreakdownNoticeArea: FC< BreakdownNoticeAreaProps > = ( {
 	const noticeState = computeNoticeState( {
 		isViewOnly,
 		shouldShowConversionTrackingDisabledNotice,
-		hasBreakdownDimensions,
+		isBreakdownEnabled,
 		isIntroModalDismissed,
 		isNoticeDismissed,
 		creationError,
