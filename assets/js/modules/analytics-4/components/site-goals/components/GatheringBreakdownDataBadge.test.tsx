@@ -37,6 +37,7 @@ import {
 	provideSiteInfo,
 	provideUserAuthentication,
 	provideUserCapabilities,
+	waitForDefaultTimeouts,
 } from '@tests/js/utils';
 import GatheringBreakdownDataBadge from './GatheringBreakdownDataBadge';
 
@@ -85,6 +86,9 @@ describe( 'GatheringBreakdownDataBadge', () => {
 			activeWidgets: [ GOAL_TYPES.LEAD ],
 		} );
 	} );
+
+	// Let the resolvers each badge starts finish within its own test.
+	afterEach( () => waitForDefaultTimeouts() );
 
 	it( 'renders when the section breakdown dimension exists and is gathering data', () => {
 		seedAvailableCustomDimensions( SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSIONS );
