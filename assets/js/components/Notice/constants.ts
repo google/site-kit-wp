@@ -21,6 +21,7 @@ export const enum NOTICE_TYPES {
 	NEW = 'new',
 	SUCCESS = 'success',
 	WARNING = 'warning',
+	REMINDER = 'reminder',
 	/**
 	 * Grey background, the default for `'info'` notices.
 	 */
@@ -39,4 +40,11 @@ export const enum NOTICE_TYPES {
 	 */
 	INFO_ALT_2 = 'info-alt-2',
 	ERROR = 'error',
+}
+
+export const enum NOTICE_VARIANTS {
+	DEFAULT = 'default',
+	SIDE_PANEL = 'side-panel',
+	SMALL = 'small',
+	SNACKBAR = 'snackbar',
 }

@@ -19,15 +19,20 @@
 export { default as accountSummaries } from './account-summaries.json';
 export { default as audiences } from './audiences.json';
 export { default as availableAudiences } from './available-audiences.json';
+export { default as benchmarkingData } from './benchmarking-data.json';
 export { default as container } from './container.json';
 export { default as containerE2E } from './container-e2e.json';
 export { default as containerDestinations } from './container-destinations.json';
+/** An insight whose `code` is different from its `scenario`, so a test fails where a vote or a GA label takes the `code`. */
+export { default as conversionInsight } from './conversion-insight.json';
 export { default as keyEvents } from './key-events.json';
 export { default as createProperty } from './create-property.json';
 export { default as createWebDataStream } from './create-webdatastream.json';
 export { default as defaultSettings } from './default-settings.json';
 export { default as defaultEnhancedMeasurementSettings } from './default-enhanced-measurement-settings.json';
 export { default as pageTitles } from './page-titles.json';
+/** Three posts, the third with an empty `title`, so its row shows its `pagePath`, `/?p=3`. */
+export { default as plainPermalinkTopPosts } from './plain-permalink-top-posts.json';
 export { default as properties } from './properties.json';
 export { default as report } from './report.json';
 export { default as webDataStreams } from './webdatastreams.json';

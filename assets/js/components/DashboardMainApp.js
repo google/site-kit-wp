@@ -31,7 +31,7 @@ import { Fragment, useEffect, useState } from '@wordpress/element';
  * Internal dependencies
  */
 import { useSelect } from 'googlesitekit-data';
-import { WELCOME_TOUR } from '@/js/feature-tours/constants';
+import useFeatureCountCache from '@/js/components/feature-discovery/useFeatureCountCache';
 import {
 	ANCHOR_ID_CONTENT,
 	ANCHOR_ID_KEY_METRICS,
@@ -60,11 +60,7 @@ import {
 	CONTEXT_MAIN_DASHBOARD_SPEED,
 	CONTEXT_MAIN_DASHBOARD_TRAFFIC,
 } from '@/js/googlesitekit/widgets/default-contexts';
-import {
-	BREAKPOINT_SMALL,
-	BREAKPOINT_TABLET,
-	useBreakpoint,
-} from '@/js/hooks/useBreakpoint';
+import { useBreakpoint } from '@/js/hooks/useBreakpoint';
 import { useFeature } from '@/js/hooks/useFeature';
 import useFormValue from '@/js/hooks/useFormValue';
 import { useMonitorInternetConnection } from '@/js/hooks/useMonitorInternetConnection';
@@ -80,12 +76,16 @@ import { getNavigationalScrollTop } from '@/js/util/scroll';
 import { AdminScreenTooltip } from './AdminScreenTooltip';
 import CoreDashboardEffects from './CoreDashboardEffects';
 import DashboardSharingSettingsButton from './dashboard-sharing/DashboardSharingSettingsButton';
+import DateRangePicker from './DateRangePicker';
 import DateRangeSelector from './DateRangeSelector';
 import ManageEmailReportsButton from './email-reporting/ManageEmailReportsButton';
 import PUESurveyTriggers from './email-reporting/PUESurveyTriggers';
 import UserSettingsSelectionPanel from './email-reporting/UserSettingsSelectionPanel';
 import EntitySearchInput from './EntitySearchInput';
+import AddFeaturesButton from './feature-discovery/AddFeaturesButton';
 import FeaturesMenu from './FeaturesMenu';
+import { MAIN_DASHBOARD_FEATURES_MENU_COLLAPSE_WIDTH } from './FeaturesMenu/constants';
+import useShouldCollapseFeatureActions from './FeaturesMenu/useShouldCollapseFeatureActions';
 import Header from './Header';
 import HelpMenu from './help/HelpMenu';
 import useDisplayCTAWidget from './KeyMetrics/hooks/useDisplayCTAWidget';
@@ -137,10 +137,20 @@ function getLastWidgetAnchor( {
 // complexity for this component.
 // eslint-disable-next-line complexity
 export default function DashboardMainApp() {
+	useFeatureCountCache();
+
+	const datePickerEnabled = useFeature( 'datePicker' );
+
 	const [ showSurveyPortal, setShowSurveyPortal ] = useState( false );
 
 	const viewContext = useViewContext();
 	const viewOnlyDashboard = useViewOnly();
+	// On mobile and tablet, or when the "Add features" button would otherwise
+	// overlap the logo, the individual feature action icons collapse into the
+	// single three-dots features menu.
+	const shouldCollapseFeatureActions = useShouldCollapseFeatureActions(
+		MAIN_DASHBOARD_FEATURES_MENU_COLLAPSE_WIDTH
+	);
 	const breakpoint = useBreakpoint();
 
 	const [ widgetArea, setWidgetArea ] = useQueryArg( 'widgetArea' );
@@ -298,8 +308,6 @@ export default function DashboardMainApp() {
 		);
 	} );
 
-	const pdfGenerationEnabled = useFeature( 'pdfGeneration' );
-
 	const hasAccessToFeatureTour = useSelect( ( select ) =>
 		select( CORE_USER ).hasAccessToFeatureTour()
 	);
@@ -310,27 +318,18 @@ export default function DashboardMainApp() {
 
 	useMonitorInternetConnection();
 
-	// The welcome tour renders its own overlay, so any queued overlays are
-	// hidden while it runs.
-	const isWelcomeTourActive = useSelect( ( select ) => {
-		const currentTour = select( CORE_USER ).getCurrentTour();
+	// A running tour, such as the welcome tour or the Site Goals tour, renders
+	// its own overlay, so any queued overlays are hidden while it runs.
+	const isTourRunning = useSelect(
+		( select ) => !! select( CORE_USER ).getCurrentTour()
+	);
 
-		return [
-			WELCOME_TOUR.WITHOUT_ANALYTICS,
-			WELCOME_TOUR.WITH_ANALYTICS,
-		].includes( currentTour?.slug );
-	} );
-
-	// The setup modals (Welcome and Site Goals intro) are intentionally
-	// decoupled from `hideSetupCTAs`: unlike the feature-introduction overlays,
-	// they are meant to appear during the initial setup flow (that's when the
-	// Welcome modal shows). They're only hidden while the welcome tour runs.
-	const showSetupModals = ! isWelcomeTourActive;
-
-	// On mobile and tablet the individual feature action icons collapse into
-	// the single three-dots features menu.
-	const isMobileOrTabletBreakpoint =
-		breakpoint === BREAKPOINT_SMALL || breakpoint === BREAKPOINT_TABLET;
+	// The setup modals (Welcome, Site Goals intro and the Feature Discovery Hub
+	// callout) are intentionally decoupled from `hideSetupCTAs`: unlike the
+	// feature-introduction overlays, they are meant to appear during the
+	// initial setup flow (that's when the Welcome modal shows). They're only
+	// hidden while a tour runs.
+	const showSetupModals = ! isTourRunning;
 
 	const lastWidgetAnchor = getLastWidgetAnchor( {
 		isMonetizationActive,
@@ -350,8 +349,12 @@ export default function DashboardMainApp() {
 
 			<Header showNavigation>
 				<EntitySearchInput />
-				<DateRangeSelector />
-				{ isMobileOrTabletBreakpoint ? (
+				{ datePickerEnabled ? (
+					<DateRangePicker />
+				) : (
+					<DateRangeSelector />
+				) }
+				{ shouldCollapseFeatureActions ? (
 					<Fragment>
 						<HelpMenu
 							showFeatureTour={ !! hasAccessToFeatureTour }
@@ -360,8 +363,9 @@ export default function DashboardMainApp() {
 					</Fragment>
 				) : (
 					<Fragment>
+						<AddFeaturesButton />
 						<ManageEmailReportsButton />
-						{ pdfGenerationEnabled && <PDFDownloadButton /> }
+						<PDFDownloadButton />
 						{ ! viewOnlyDashboard && (
 							<DashboardSharingSettingsButton />
 						) }
@@ -457,12 +461,8 @@ export default function DashboardMainApp() {
 
 			{ showKeyMetricsSelectionPanel && <MetricsSelectionPanel /> }
 
-			{ pdfGenerationEnabled && (
-				<Fragment>
-					<PDFSectionsSelectionPanel />
-					<PDFExportRoot />
-				</Fragment>
-			) }
+			<PDFSectionsSelectionPanel />
+			<PDFExportRoot />
 
 			<UserSettingsSelectionPanel />
 			<PUESurveyTriggers />

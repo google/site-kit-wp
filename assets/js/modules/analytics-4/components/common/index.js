@@ -30,3 +30,4 @@ export { default as WebDataStreamNameInput } from './WebDataStreamNameInput';
 export { default as WebDataStreamSelect } from './WebDataStreamSelect';
 export { default as UseSnippetSwitch } from './UseSnippetSwitch';
 export { default as ZeroDataMessage } from './ZeroDataMessage';
+export * as tiles from './tiles';

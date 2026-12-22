@@ -19,6 +19,7 @@
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { DAY_IN_SECONDS } from '@/js/util';
 import { dismissedItemsEndpoint } from '@tests/js/mock-dismiss-item-endpoints';
@@ -28,6 +29,7 @@ import {
 	createTestRegistry,
 	provideSiteInfo,
 	provideUserAuthentication,
+	provideUserCapabilities,
 	render,
 } from '@tests/js/test-utils';
 import {
@@ -45,7 +47,7 @@ import {
 } from './test-utils';
 
 describe( 'PDFExportSurveyTriggers', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();
@@ -104,6 +106,7 @@ describe( 'PDFExportSurveyTriggers', () => {
 	it( 'should send no survey trigger while the saved slugs are still loading', async () => {
 		provideSiteInfo( registry );
 		provideUserAuthentication( registry );
+		provideUserCapabilities( registry );
 		// This promise never resolves, and the request for the saved slugs
 		// never finishes.
 		fetchMock.get( dismissedItemsEndpoint, new Promise( () => {} ) );

@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
@@ -64,7 +60,7 @@ const {
 } = mockIntersectionObserver();
 
 describe( 'WPDashboardWidgets', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();
@@ -101,7 +97,6 @@ describe( 'WPDashboardWidgets', () => {
 	it( 'should track the `view_cta` event when the Activate Analytics CTA is viewed', async () => {
 		const { waitForRegistry } = render( <WPDashboardWidgets />, {
 			registry,
-			features: [ 'setupFlowRefresh' ],
 			viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
 		} );
 
@@ -141,11 +136,13 @@ describe( 'WPDashboardWidgets', () => {
 	} );
 
 	it( 'should track the `dismiss_cta` event when the "Maybe later" button is clicked in the Activate Analytics CTA', async () => {
-		const { getByRole, waitForRegistry } = render( <WPDashboardWidgets />, {
-			registry,
-			features: [ 'setupFlowRefresh' ],
-			viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
-		} );
+		const { getByRole, queryByRole, waitForRegistry } = render(
+			<WPDashboardWidgets />,
+			{
+				registry,
+				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
+			}
+		);
 
 		await waitForRegistry();
 
@@ -160,12 +157,18 @@ describe( 'WPDashboardWidgets', () => {
 			'dismiss_cta',
 			'wp_dashboard'
 		);
+
+		// Wait for the dismissal to complete, which hides the CTA.
+		await waitFor( () => {
+			expect(
+				queryByRole( 'button', { name: 'Maybe later' } )
+			).not.toBeInTheDocument();
+		} );
 	} );
 
 	it( 'should track the `confirm_cta` event when the "Set up Analytics" button is clicked in the Activate Analytics CTA', async () => {
 		const { getByRole, waitForRegistry } = render( <WPDashboardWidgets />, {
 			registry,
-			features: [ 'setupFlowRefresh' ],
 			viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
 		} );
 
@@ -187,7 +190,6 @@ describe( 'WPDashboardWidgets', () => {
 	it( 'should track the `click_learn_more_link` event when the "Learn more" link is clicked in the Activate Analytics CTA', async () => {
 		const { getByRole, waitForRegistry } = render( <WPDashboardWidgets />, {
 			registry,
-			features: [ 'setupFlowRefresh' ],
 			viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
 		} );
 
@@ -216,7 +218,6 @@ describe( 'WPDashboardWidgets', () => {
 			<WPDashboardWidgets />,
 			{
 				registry,
-				features: [ 'setupFlowRefresh', 'setupFlowRefreshPhase4' ],
 				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
 			}
 		);
@@ -267,7 +268,6 @@ describe( 'WPDashboardWidgets', () => {
 
 		const { getByRole, waitForRegistry } = render( <WPDashboardWidgets />, {
 			registry,
-			features: [ 'setupFlowRefresh', 'setupFlowRefreshPhase4' ],
 			viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
 		} );
 
@@ -296,7 +296,6 @@ describe( 'WPDashboardWidgets', () => {
 
 		const { waitForRegistry } = render( <WPDashboardWidgets />, {
 			registry,
-			features: [ 'setupFlowRefresh', 'setupFlowRefreshPhase4' ],
 			viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
 		} );
 

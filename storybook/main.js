@@ -29,6 +29,7 @@ const { ProvidePlugin } = require( 'webpack' );
  * Internal dependencies
  */
 const { rootDir, siteKitExternals, svgRule } = require( '../webpack/common' );
+const stories = require( './stories' );
 
 function getModuleAbsolutePath( packageName ) {
 	return path.dirname(
@@ -49,7 +50,7 @@ function vrtHead() {
 // so we need to convert those to aliases for Storybook to be able to resolve them.
 const siteKitPackageAliases = mapValues(
 	siteKitExternals,
-	( [ global, api ] ) => {
+	( [ global, api ], packageName ) => {
 		if ( global === 'googlesitekit' ) {
 			// Revert "@wordpress/i18n: [ googlesitekit, i18n ]" external back to the original @wordpress/i18n.
 			if ( api === 'i18n' ) {
@@ -57,18 +58,13 @@ const siteKitPackageAliases = mapValues(
 			}
 		}
 
-		return path.resolve( rootDir, `assets/js/${ global }-${ api }.ts` );
+		return path.resolve( rootDir, `assets/js/${ packageName }.ts` );
 	}
 );
 
 module.exports = {
 	framework: getModuleAbsolutePath( '@storybook/react-webpack5' ),
-	stories: [
-		path.resolve( rootDir, 'assets/js/**/*.stories.js' ),
-		path.resolve( rootDir, 'assets/blocks/**/*.stories.js' ),
-		path.resolve( rootDir, 'assets/js/**/*.stories.tsx' ),
-		path.resolve( rootDir, 'assets/blocks/**/*.stories.tsx' ),
-	],
+	stories,
 	typescript: {
 		check: false,
 		checkOptions: {},
@@ -146,6 +142,11 @@ module.exports = {
 							includePaths: [
 								path.resolve( rootDir, 'node_modules/' ),
 								path.resolve( rootDir, 'assets/node_modules/' ),
+							],
+							quietDeps: true,
+							fatalDeprecations: [
+								'slash-div',
+								'global-builtin',
 							],
 						},
 					},

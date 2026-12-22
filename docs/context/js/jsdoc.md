@@ -53,18 +53,40 @@ function myFunction( paramName, optionalParam = defaultValue ) {
 
 #### \@since Tag
 
-**Always required** - Documents when the feature was introduced. Use the `1.187.0` placeholder label for unreleased code; it is automatically replaced with the actual version number when a release is cut. (The custom `jsdoc-requires-since` ESLint rule accepts only a valid semver value or the `1.187.0` label.)
+**Always required** - Documents when the feature was introduced. Use the `n.e.x.t` placeholder label for unreleased code; it is automatically replaced with the actual version number when a release is cut. (The custom `jsdoc-requires-since` ESLint rule accepts only a valid semver value or the `n.e.x.t` label.)
 
 ```javascript
 /**
  * Returns a callback to activate a module.
  *
- * \@since 1.187.0
+ * \@since n.e.x.t
  *
  * \@param {string} moduleSlug Module slug.
  * \@return {Function|null} Callback to activate module.
  */
 ```
+
+A block can have more than one `\@since` tag. The first tag is the version that introduced the code. Each later tag is the version of a change, followed by a description of the change. The `jsdoc-requires-since` rule requires that description on every tag after the first, starting with a capital letter and ending with a period. The rule also requires the tags in version order, with `n.e.x.t` last.
+
+Give a block **at most one `\@since n.e.x.t` tag**. All unreleased changes ship in the same version, so a second `n.e.x.t` tag adds nothing:
+
+-   **Code that is new in the unreleased version** has only a bare `\@since n.e.x.t` tag. Do not add a change tag when a later pull request changes it before the release.
+-   **Code that has a released version** keeps its released tags and gets one `\@since n.e.x.t` tag with a short, general description of the change. When another change lands before the release, broaden that description. Do not add another tag. The block's description and its `\@param` and `\@return` tags carry the details.
+
+```javascript
+/**
+ * Decodes an encoded response.
+ *
+ * \@since 1.189.0
+ * \@since 1.191.0 Returns `visits` in place of `visitors`.
+ * \@since n.e.x.t Decodes the content markers and the daily expected ranges.
+ *
+ * \@param {*} encoded The encoded response.
+ * \@return {Object|null} The decoded response, or null when it cannot be read.
+ */
+```
+
+The release replaces every `n.e.x.t` with the same version number, so stacked `n.e.x.t` tags become several tags for one version. The `jsdoc-requires-since` rule reports several tags for one released version ("Each version should have only one @since tag."), but it skips `n.e.x.t` tags in this check, so it does not report stacked `n.e.x.t` tags before the release.
 
 #### \@param Tag
 
@@ -211,7 +233,7 @@ export function createFetchStore( {
 
 ### Version Tracking
 
-1. **Always include \@since** for new functions and significant changes using the `1.187.0` placeholder label
+1. **Always include \@since** for new functions and significant changes using the `n.e.x.t` placeholder label, with at most one `n.e.x.t` tag per block (see the \@since Tag section)
 2. **Document breaking changes** in function descriptions
 
 ### Consistency Rules

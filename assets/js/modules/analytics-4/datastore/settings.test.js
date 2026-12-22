@@ -908,6 +908,55 @@ describe( 'modules/analytics-4 settings', () => {
 				).getUserAudienceSettings();
 			} );
 
+			it( 'should reset the Ads connection status when Analytics settings have successfully saved', async () => {
+				const analyticsSettings = {
+					accountID: fixtures.createProperty._accountID,
+					propertyID: fixtures.createProperty._id,
+					webDataStreamID: fixtures.createWebDataStream._id,
+				};
+
+				registry
+					.dispatch( MODULES_ANALYTICS_4 )
+					.setSettings( analyticsSettings );
+
+				fetchMock.postOnce( settingsEndpoint, {
+					body: analyticsSettings,
+					status: 200,
+				} );
+
+				registry
+					.dispatch( CORE_SITE )
+					.receiveGetAdsMeasurementStatus(
+						{ connected: true },
+						{ useCache: false }
+					);
+				registry
+					.dispatch( CORE_SITE )
+					.finishResolution( 'isAdsConnectedUncached', [] );
+
+				expect(
+					registry.select( CORE_SITE ).isAdsConnectedUncached()
+				).toBe( true );
+
+				await registry.dispatch( MODULES_ANALYTICS_4 ).submitChanges();
+
+				// The refetch itself is covered in the test for `resetAdsConnected()`.
+				muteFetch(
+					new RegExp(
+						'^/google-site-kit/v1/core/site/data/ads-measurement-status'
+					)
+				);
+
+				expect(
+					registry.select( CORE_SITE ).isAdsConnectedUncached()
+				).toBeUndefined();
+
+				await untilResolved(
+					registry,
+					CORE_SITE
+				).isAdsConnectedUncached();
+			} );
+
 			it( 'should not reset audience settings in the store when Analytics settings have not successfully saved', async () => {
 				const analyticsSettings = {
 					accountID: fixtures.createProperty._accountID,

@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { mockLocation } from '@tests/js/mock-browser-utils';
 import { renderHook } from '@tests/js/test-utils';
@@ -41,7 +37,7 @@ const WELCOME_MODAL_URL = `${ DASHBOARD_URL }&notification=initial_setup_success
 describe( 'useChangeMetricsFeatureTourEffect', () => {
 	mockLocation();
 
-	let registry: WPDataRegistry;
+	let registry: Registry;
 	let dismissTourSpy: jest.SpyInstance;
 
 	beforeEach( () => {
@@ -60,7 +56,6 @@ describe( 'useChangeMetricsFeatureTourEffect', () => {
 
 		renderHook( () => useChangeMetricsFeatureTourEffect(), {
 			registry,
-			features: [ 'setupFlowRefresh' ],
 		} );
 
 		expect( dismissTourSpy ).toHaveBeenCalledWith( 'mocked-tour' );
@@ -74,24 +69,12 @@ describe( 'useChangeMetricsFeatureTourEffect', () => {
 
 		renderHook( () => useChangeMetricsFeatureTourEffect(), {
 			registry,
-			features: [ 'setupFlowRefresh' ],
 		} );
 
 		expect( dismissTourSpy ).not.toHaveBeenCalled();
 	} );
 
 	it( 'should not dismiss the tour when the welcome modal is not present', () => {
-		renderHook( () => useChangeMetricsFeatureTourEffect(), {
-			registry,
-			features: [ 'setupFlowRefresh' ],
-		} );
-
-		expect( dismissTourSpy ).not.toHaveBeenCalled();
-	} );
-
-	it( 'should not dismiss the tour when setupFlowRefresh is disabled', () => {
-		global.location.href = WELCOME_MODAL_URL;
-
 		renderHook( () => useChangeMetricsFeatureTourEffect(), {
 			registry,
 		} );

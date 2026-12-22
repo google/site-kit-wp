@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<phpunit
+	bootstrap="../../vendor/autoload.php"
+	colors="true"
+>
+	<testsuites>
+		<testsuite name="phpstan-rules">
+			<directory suffix="Test.php">./tests</directory>
+		</testsuite>
+	</testsuites>
+</phpunit>

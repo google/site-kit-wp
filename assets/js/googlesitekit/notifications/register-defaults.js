@@ -30,11 +30,20 @@ import ModuleRecoveryAlert from '@/js/components/dashboard-sharing/ModuleRecover
 import SetUpEmailReportingOverlayNotification, {
 	SET_UP_EMAIL_REPORTING_OVERLAY_NOTIFICATION,
 } from '@/js/components/email-reporting/SetUpEmailReportingOverlayNotification';
+import {
+	ALL_SERVICES_TAB_PATH,
+	FEATURE_DISCOVERY_VISITED_ITEM_SLUG,
+	WHATS_NEW_TAB_PATH,
+} from '@/js/components/feature-discovery/constants';
+import FeatureDiscoveryCallout, {
+	FEATURE_DISCOVERY_CALLOUT_NOTIFICATION,
+} from '@/js/components/feature-discovery/FeatureDiscoveryCallout';
+import FeatureDiscoverySetupSuccessNotification from '@/js/components/feature-discovery/FeatureDiscoverySetupSuccessNotification';
 import ActivateAnalyticsNotification from '@/js/components/notifications/ActivateAnalyticsNotification';
 import AuthError from '@/js/components/notifications/AuthError';
-import ConnectMoreServicesNotification from '@/js/components/notifications/ConnectMoreServicesNotification';
 import EnableAutoUpdateBannerNotification, {
 	ENABLE_AUTO_UPDATES_BANNER_SLUG,
+	FEATURE_DISCOVERY_AUTO_UPDATES_BANNER_SLUG,
 } from '@/js/components/notifications/EnableAutoUpdateBannerNotification';
 import createFeatureTourNotification from '@/js/components/notifications/FeatureTourNotification';
 import GA4AdSenseLinkedNotification from '@/js/components/notifications/GA4AdSenseLinkedNotification';
@@ -54,10 +63,10 @@ import WelcomeModal, {
 	WELCOME_MODAL_NOTIFICATION,
 } from '@/js/components/WelcomeModal';
 import sharedKeyMetrics from '@/js/feature-tours/shared-key-metrics';
-import { isFeatureEnabled } from '@/js/features';
 import {
 	VIEW_CONTEXT_ENTITY_DASHBOARD,
 	VIEW_CONTEXT_ENTITY_DASHBOARD_VIEW_ONLY,
+	VIEW_CONTEXT_FEATURE_DISCOVERY,
 	VIEW_CONTEXT_MAIN_DASHBOARD,
 	VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY,
 	VIEW_CONTEXT_SETTINGS,
@@ -80,14 +89,18 @@ import {
 	requireGoogleTagGatewayEnabled,
 	requireHasRecoverableModules,
 	requireIsAuthenticated,
+	requireItemDismissed,
 	requireModuleActive,
 	requireModuleConnected,
 	requireModuleGatheringData,
+	requireModuleNotConnected,
 	requireModuleRecoverable,
 	requireModuleViewable,
 	requireModuleZeroData,
+	requireNoSetupHeaderNotification,
 	requireQueryArg,
 	requireScope,
+	requireSetupCTAsNotHidden,
 	requireSetupError,
 	requireSiteEmailReportingNotDisabled,
 	requireSiteKitAutoUpdatesEnabled,
@@ -95,11 +108,13 @@ import {
 	requireUnsatisfiedScopesCount,
 	requireViewOnlyContext,
 } from '@/js/googlesitekit/data-requirements';
+import { CORE_FEATURE_DISCOVERY } from '@/js/googlesitekit/datastore/feature-discovery/constants';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import {
 	CORE_USER,
 	FORM_TEMPORARY_PERSIST_PERMISSION_ERROR,
+	PERMISSION_MANAGE_OPTIONS,
 	PERMISSION_UPDATE_PLUGINS,
 } from '@/js/googlesitekit/datastore/user/constants';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
@@ -120,7 +135,8 @@ import {
 import { isInitialWelcomeModalActive } from '@/js/util/welcome-modal';
 import {
 	ACTIVATE_ANALYTICS_NOTIFICATION,
-	CONNECT_MORE_SERVICES_NOTIFICATION,
+	FEATURE_DISCOVERY_SETUP_SUCCESS_ALL_SERVICES_NOTIFICATION,
+	FEATURE_DISCOVERY_SETUP_SUCCESS_WHATS_NEW_NOTIFICATION,
 	GTG_HEALTH_CHECK_WARNING_NOTIFICATION_ID,
 	GTG_SETUP_CTA_BANNER_NOTIFICATION,
 	NOTIFICATION_AREAS,
@@ -129,7 +145,6 @@ import {
 	SITE_KIT_SETUP_SUCCESS_NOTIFICATION,
 } from './constants';
 import { CORE_NOTIFICATIONS } from './datastore/constants';
-import { requireSetupCTAsNotHidden } from './util/setup-cta-visibility';
 
 /**
  * Requires the current page load to be the one directly following the initial
@@ -188,26 +203,72 @@ function requireModuleDataAvailable( slug ) {
 	);
 }
 
+/**
+ * Requires the hub visit to be a return from a feature setup that has
+ * completed, to the given tab.
+ *
+ * Both tabs' notification areas share a single queue, which only shows its
+ * first notification in the area it belongs to, so each placement is limited
+ * to the tab the user is returned to.
+ *
+ * @since 1.192.0
+ *
+ * @param {string} returnTab Path of the hub tab the notification is shown on.
+ * @return {function(): Promise<boolean>} Whether the user has returned to the tab from a completed feature setup or not.
+ */
+function requireFeatureDiscoverySetupSuccess( returnTab ) {
+	return async ( { select, resolveSelect } ) => {
+		const pendingSetup = select( CORE_FEATURE_DISCOVERY ).getPendingSetup();
+
+		if ( ! pendingSetup || pendingSetup.returnTab !== returnTab ) {
+			return false;
+		}
+
+		const { featureSlug } = pendingSetup;
+
+		const feature = select( CORE_FEATURE_DISCOVERY ).getFeature(
+			featureSlug
+		);
+
+		if ( ! feature?.successNotice ) {
+			return false;
+		}
+
+		// Wait for the state the feature's connection check may depend on.
+		await resolveSelect( CORE_MODULES ).getModules();
+
+		// A feature's completion can depend on the settings of the module it
+		// sets up, or of a prerequisite module it configures, as for ad
+		// blocking recovery in AdSense.
+		const moduleSlugs = [
+			feature.setup?.moduleSlug,
+			...( feature.prerequisiteModules || [] ),
+		].filter( Boolean );
+
+		for ( const moduleSlug of moduleSlugs ) {
+			const module = select( CORE_MODULES ).getModule( moduleSlug );
+
+			if (
+				module?.storeName &&
+				typeof resolveSelect( module.storeName )?.getSettings ===
+					'function'
+			) {
+				await resolveSelect( module.storeName ).getSettings();
+			}
+		}
+
+		await resolveSelect( CORE_SITE ).getSiteInfo();
+
+		// Confirm the feature is actually set up, so we don't show the notice for an abandoned setup.
+		return (
+			select( CORE_FEATURE_DISCOVERY ).isFeatureConnected(
+				featureSlug
+			) === true
+		);
+	};
+}
+
 export const DEFAULT_NOTIFICATIONS = {
-	[ CONNECT_MORE_SERVICES_NOTIFICATION ]: {
-		Component: ConnectMoreServicesNotification,
-		priority: PRIORITY.SETUP_CTA_HIGH,
-		areaSlug: NOTIFICATION_AREAS.HEADER,
-		viewContexts: [ VIEW_CONTEXT_MAIN_DASHBOARD ],
-		isDismissible: true,
-		checkRequirements: asyncRequireAll(
-			asyncRequire(
-				false,
-				requireModuleGatheringData( MODULES_ANALYTICS_4 )
-			),
-			asyncRequire(
-				false,
-				requireModuleGatheringData( MODULES_SEARCH_CONSOLE )
-			),
-			requireIsAuthenticated()
-		),
-		featureFlag: 'setupFlowRefresh',
-	},
 	[ ACTIVATE_ANALYTICS_NOTIFICATION ]: {
 		Component: ActivateAnalyticsNotification,
 		priority: PRIORITY.SETUP_CTA_HIGH,
@@ -227,7 +288,6 @@ export const DEFAULT_NOTIFICATIONS = {
 			requireIsAuthenticated(),
 			requireCanActivateModule( MODULE_SLUG_ANALYTICS_4 )
 		),
-		featureFlag: 'setupFlowRefresh',
 	},
 	'authentication-error': {
 		Component: UnsatisfiedScopesAlert,
@@ -288,9 +348,6 @@ export const DEFAULT_NOTIFICATIONS = {
 			VIEW_CONTEXT_ENTITY_DASHBOARD,
 			VIEW_CONTEXT_ENTITY_DASHBOARD_VIEW_ONLY,
 			VIEW_CONTEXT_SETTINGS,
-			...( isFeatureEnabled( 'setupFlowRefreshPhase4' )
-				? []
-				: [ VIEW_CONTEXT_SPLASH ] ),
 		],
 		checkRequirements: asyncRequireAll(
 			// A temporarily persisted permissions error can opt out of the
@@ -312,7 +369,6 @@ export const DEFAULT_NOTIFICATIONS = {
 		viewContexts: [ VIEW_CONTEXT_SPLASH ],
 		checkRequirements: requireSetupError(),
 		isDismissible: false,
-		featureFlag: 'setupFlowRefreshPhase4',
 	},
 	'auth-error': {
 		Component: AuthError,
@@ -458,6 +514,42 @@ export const DEFAULT_NOTIFICATIONS = {
 			// Don't render anything if the user has no permission to update plugin,
 			// auto-updates can not be enabled for Site Kit, or auto updates are already
 			// enabled for Site Kit.
+			requireCapability( PERMISSION_UPDATE_PLUGINS ),
+			requireCanChangePluginAutoUpdates(),
+			asyncRequire( false, requireSiteKitAutoUpdatesEnabled() )
+		),
+		isDismissible: true,
+	},
+	[ FEATURE_DISCOVERY_SETUP_SUCCESS_WHATS_NEW_NOTIFICATION ]: {
+		Component: FeatureDiscoverySetupSuccessNotification,
+		priority: PRIORITY.SETUP_CTA_HIGH,
+		areaSlug: NOTIFICATION_AREAS.FEATURE_DISCOVERY_WHATS_NEW_TOP,
+		groupID: NOTIFICATION_GROUPS.SETUP_CTAS,
+		viewContexts: [ VIEW_CONTEXT_FEATURE_DISCOVERY ],
+		checkRequirements:
+			requireFeatureDiscoverySetupSuccess( WHATS_NEW_TAB_PATH ),
+		isDismissible: false,
+	},
+	[ FEATURE_DISCOVERY_SETUP_SUCCESS_ALL_SERVICES_NOTIFICATION ]: {
+		Component: FeatureDiscoverySetupSuccessNotification,
+		priority: PRIORITY.SETUP_CTA_HIGH,
+		areaSlug: NOTIFICATION_AREAS.FEATURE_DISCOVERY_ALL_SERVICES_TOP,
+		// Use the DEFAULT group so the notification doesn't block the auto-updates banner
+		// from being shown on the "What's new" tab.
+		groupID: NOTIFICATION_GROUPS.DEFAULT,
+		viewContexts: [ VIEW_CONTEXT_FEATURE_DISCOVERY ],
+		checkRequirements: requireFeatureDiscoverySetupSuccess(
+			ALL_SERVICES_TAB_PATH
+		),
+		isDismissible: false,
+	},
+	[ FEATURE_DISCOVERY_AUTO_UPDATES_BANNER_SLUG ]: {
+		Component: EnableAutoUpdateBannerNotification,
+		priority: PRIORITY.SETUP_CTA_LOW,
+		areaSlug: NOTIFICATION_AREAS.FEATURE_DISCOVERY_WHATS_NEW_TOP,
+		groupID: NOTIFICATION_GROUPS.SETUP_CTAS,
+		viewContexts: [ VIEW_CONTEXT_FEATURE_DISCOVERY ],
+		checkRequirements: asyncRequireAll(
 			requireCapability( PERMISSION_UPDATE_PLUGINS ),
 			requireCanChangePluginAutoUpdates(),
 			asyncRequire( false, requireSiteKitAutoUpdatesEnabled() )
@@ -628,6 +720,30 @@ export const DEFAULT_NOTIFICATIONS = {
 			)
 		),
 	},
+	[ FEATURE_DISCOVERY_CALLOUT_NOTIFICATION ]: {
+		Component: FeatureDiscoveryCallout,
+		// Queued with the setup modals, after the Welcome modal and the Site
+		// Goals intro modal, so it is not held back with the setup CTAs.
+		priority: PRIORITY.SETUP_CTA_HIGH,
+		areaSlug: NOTIFICATION_AREAS.OVERLAYS,
+		groupID: NOTIFICATION_GROUPS.SETUP_MODALS,
+		viewContexts: [
+			VIEW_CONTEXT_MAIN_DASHBOARD,
+			VIEW_CONTEXT_ENTITY_DASHBOARD,
+		],
+		isDismissible: true,
+		featureFlag: 'featureDiscoveryHub',
+		checkRequirements: asyncRequireAll(
+			// The callout waits for the next load after the Welcome modal.
+			asyncRequire( false, () => isInitialWelcomeModalActive() ),
+			requireNoSetupHeaderNotification(),
+			requireCapability( PERMISSION_MANAGE_OPTIONS ),
+			asyncRequire(
+				false,
+				requireItemDismissed( FEATURE_DISCOVERY_VISITED_ITEM_SLUG )
+			)
+		),
+	},
 	[ PDF_INTRODUCTION_OVERLAY_NOTIFICATION ]: {
 		Component: PDFIntroductionOverlayNotification,
 		priority: PRIORITY.SETUP_CTA_LOW,
@@ -638,7 +754,6 @@ export const DEFAULT_NOTIFICATIONS = {
 			VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY,
 		],
 		isDismissible: true,
-		featureFlag: 'pdfGeneration',
 		checkRequirements: requireSetupCTAsNotHidden(),
 	},
 	[ sharedKeyMetrics.slug ]: {
@@ -698,11 +813,40 @@ export const DEFAULT_NOTIFICATIONS = {
 			VIEW_CONTEXT_MAIN_DASHBOARD,
 			VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY,
 		],
-		featureFlag: 'setupFlowRefresh',
 		checkRequirements: asyncRequireAll(
 			requireAccessToFeatureTour(),
-			asyncRequireAny( requireDataGatheringCompleteModalActive(), () =>
-				isInitialWelcomeModalActive()
+			asyncRequireAny(
+				// The "data gathering complete" variant is only queued once
+				// there is data, so it does not hold back the setup modals
+				// queued after it while it has nothing to show.
+				asyncRequireAll(
+					requireDataGatheringCompleteModalActive(),
+					// The modal reports on Analytics when it is connected, and
+					// on Search Console otherwise.
+					asyncRequireAny(
+						asyncRequireAll(
+							requireModuleConnected( MODULE_SLUG_ANALYTICS_4 ),
+							asyncRequire(
+								false,
+								requireModuleGatheringData(
+									MODULES_ANALYTICS_4
+								)
+							)
+						),
+						asyncRequireAll(
+							requireModuleNotConnected(
+								MODULE_SLUG_ANALYTICS_4
+							),
+							asyncRequire(
+								false,
+								requireModuleGatheringData(
+									MODULES_SEARCH_CONSOLE
+								)
+							)
+						)
+					)
+				),
+				() => isInitialWelcomeModalActive()
 			)
 		),
 	},

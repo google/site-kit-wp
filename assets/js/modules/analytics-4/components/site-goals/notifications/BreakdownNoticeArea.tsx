@@ -53,6 +53,7 @@ import {
 	BreakdownScope,
 	GoalType,
 } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
+import { useShouldShowConversionTrackingDisabledNotice } from '@/js/modules/analytics-4/components/site-goals/hooks/useShouldShowConversionTrackingDisabledNotice';
 import BreakdownErrorNotice from '@/js/modules/analytics-4/components/site-goals/notifications/BreakdownErrorNotice';
 import BreakdownNotice from '@/js/modules/analytics-4/components/site-goals/notifications/BreakdownNotice';
 import BreakdownSuccessNotice from '@/js/modules/analytics-4/components/site-goals/notifications/BreakdownSuccessNotice';
@@ -60,14 +61,17 @@ import { SITE_GOALS_INTRO_MODAL_BANNER } from '@/js/modules/analytics-4/componen
 import { useBreakdownNoticeTooltip } from '@/js/modules/analytics-4/components/site-goals/notifications/useBreakdownNoticeTooltip';
 import { useSiteGoalsBreakdownNoticeCopy } from '@/js/modules/analytics-4/components/site-goals/notifications/useSiteGoalsBreakdownNoticeCopy';
 import { useSiteGoalsBreakdownResultCopy } from '@/js/modules/analytics-4/components/site-goals/notifications/useSiteGoalsBreakdownResultCopy';
+import { isSiteGoalsBreakdownEnabled } from '@/js/modules/analytics-4/components/site-goals/utils/breakdownEnabled';
 import {
+	ALL_CUSTOM_DIMENSIONS,
 	FORM_CUSTOM_DIMENSIONS_CREATE,
 	MODULES_ANALYTICS_4,
 } from '@/js/modules/analytics-4/datastore/constants';
+import { useBreakdownEnableHandler } from '@/js/modules/analytics-4/hooks/useBreakdownEnableHandler';
 import {
-	ALL_CUSTOM_DIMENSIONS,
-	useBreakdownEnableHandler,
-} from '@/js/modules/analytics-4/hooks/useBreakdownEnableHandler';
+	ConversionTrackingSetting,
+	useConversionTrackingSetting,
+} from '@/js/modules/analytics-4/hooks/useConversionTrackingSetting';
 import { DAY_IN_SECONDS, trackEvent, trackEventOnce } from '@/js/util';
 import { isInsufficientPermissionsError } from '@/js/util/errors';
 import withIntersectionObserver from '@/js/util/withIntersectionObserver';
@@ -106,9 +110,15 @@ function deriveBreakdownScope( goalTypes: GoalType[] ): BreakdownScope {
 interface BreakdownDimensionStateArgs {
 	goalTypes: GoalType[];
 	presenceByGoalType: Record< GoalType, boolean | undefined >;
+	conversionTracking: ConversionTrackingSetting;
 }
 
 interface BreakdownDimensionState {
+	/**
+	 * Whether the breakdown is enabled: its dimensions exist and plugin
+	 * conversion tracking is on. The widgets show the tabs on the dimensions
+	 * alone, so they keep them when conversion tracking is switched off later.
+	 */
 	hasBreakdownDimensions: boolean | undefined;
 	/**
 	 * Scope derived from the goal types whose dimension is still missing.
@@ -121,7 +131,7 @@ interface BreakdownDimensionState {
 function getBreakdownDimensionState(
 	args: BreakdownDimensionStateArgs
 ): BreakdownDimensionState {
-	const { goalTypes, presenceByGoalType } = args;
+	const { goalTypes, presenceByGoalType, conversionTracking } = args;
 
 	const dimensionsResolving = goalTypes.some(
 		( goalType ) => presenceByGoalType[ goalType ] === undefined
@@ -131,9 +141,10 @@ function getBreakdownDimensionState(
 	);
 
 	return {
-		hasBreakdownDimensions: dimensionsResolving
-			? undefined
-			: missingGoalTypes.length === 0,
+		hasBreakdownDimensions: isSiteGoalsBreakdownEnabled(
+			dimensionsResolving ? undefined : missingGoalTypes.length === 0,
+			conversionTracking
+		),
 		// Derived from what is still missing; once nothing is missing it falls
 		// back to the full set (then only used for the handler, never rendered).
 		missingScope: deriveBreakdownScope(
@@ -231,6 +242,7 @@ function resolveBreakdownNoticeState(
 
 interface ComputeNoticeStateArgs {
 	isViewOnly: boolean;
+	shouldShowConversionTrackingDisabledNotice: boolean | undefined;
 	hasBreakdownDimensions: boolean | undefined;
 	isIntroModalDismissed: boolean | undefined;
 	isNoticeDismissed: boolean | undefined;
@@ -245,6 +257,7 @@ interface ComputeNoticeStateArgs {
  * Resolves the notice state, gating on the view-only and still-resolving cases.
  *
  * @since 1.182.0
+ * @since 1.192.0 Returned `null` while the conversion tracking disabled notice shows.
  *
  * @param {Object} args Resolver arguments, see `ComputeNoticeStateArgs`.
  * @return {?string} The resolved notice state, or `null` while gated or when no notice applies.
@@ -254,11 +267,22 @@ function computeNoticeState(
 ): BreakdownNoticeState {
 	const {
 		isViewOnly,
+		shouldShowConversionTrackingDisabledNotice,
 		hasBreakdownDimensions,
 		isIntroModalDismissed,
 		isNoticeDismissed,
 		...rest
 	} = args;
+
+	// `ConversionTrackingDisabledNotice` covers the case where conversion
+	// tracking was switched off after the breakdown was in use, so no
+	// breakdown notice competes with it, in the widgets or the Side Panel.
+	// Waiting while it loads avoids a flash of "Get breakdown" first. It also
+	// loads until the conversion tracking setting does, which decides whether
+	// the description says the CTA switches tracking on.
+	if ( shouldShowConversionTrackingDisabledNotice !== false ) {
+		return null;
+	}
 
 	// Avoid a flash while any of the gating selectors are still resolving.
 	if (
@@ -442,6 +466,8 @@ const BreakdownNoticeArea: FC< BreakdownNoticeAreaProps > = ( {
 		[]
 	);
 
+	const conversionTracking = useConversionTrackingSetting();
+
 	const { hasBreakdownDimensions, missingScope } = getBreakdownDimensionState(
 		{
 			goalTypes,
@@ -449,6 +475,7 @@ const BreakdownNoticeArea: FC< BreakdownNoticeAreaProps > = ( {
 				[ GOAL_TYPES.ECOMMERCE ]: hasEcommerceDimension,
 				[ GOAL_TYPES.LEAD ]: hasLeadDimension,
 			},
+			conversionTracking,
 		}
 	);
 
@@ -631,8 +658,12 @@ const BreakdownNoticeArea: FC< BreakdownNoticeAreaProps > = ( {
 	// Suppresses "New" once an enable was attempted this session (any scope set).
 	const attempted = Boolean( breakdownScope );
 
+	const shouldShowConversionTrackingDisabledNotice =
+		useShouldShowConversionTrackingDisabledNotice();
+
 	const noticeState = computeNoticeState( {
 		isViewOnly,
+		shouldShowConversionTrackingDisabledNotice,
 		hasBreakdownDimensions,
 		isIntroModalDismissed,
 		isNoticeDismissed,

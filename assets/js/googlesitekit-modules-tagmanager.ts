@@ -20,8 +20,14 @@
  * Internal dependencies
  */
 import Data from 'googlesitekit-data';
+import FeatureDiscovery from 'googlesitekit-feature-discovery';
 import Modules from 'googlesitekit-modules';
-import { registerModule, registerStore } from './modules/tagmanager';
+import {
+	registerFeatures,
+	registerModule,
+	registerStore,
+} from './modules/tagmanager';
 
 registerStore( Data );
 registerModule( Modules );
+registerFeatures( FeatureDiscovery );

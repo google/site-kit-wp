@@ -37,6 +37,7 @@ import { __ } from '@wordpress/i18n';
 import { Select, useDispatch, useSelect } from 'googlesitekit-data';
 import { useShowTooltip } from '@/js/components/AdminScreenTooltip';
 import BannerModal from '@/js/components/BannerModal/index';
+import { HELP_MENU_BUTTON_CLASS } from '@/js/components/help/constants';
 import { useWelcomeTour } from '@/js/feature-tours/hooks/useWelcomeTour';
 import { deleteItem, getItem } from '@/js/googlesitekit/api/cache';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
@@ -50,7 +51,6 @@ import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import { CORE_NOTIFICATIONS } from '@/js/googlesitekit/notifications/datastore/constants';
 import { useHasBeenViewed } from '@/js/googlesitekit/notifications/hooks/useHasBeenViewed';
 import useNotificationEvents from '@/js/googlesitekit/notifications/hooks/useNotificationEvents';
-import { useFeature } from '@/js/hooks/useFeature';
 import useQueryArg from '@/js/hooks/useQueryArg';
 import useViewContext from '@/js/hooks/useViewContext';
 import useViewOnly from '@/js/hooks/useViewOnly';
@@ -119,13 +119,11 @@ function shouldRenderModalVariant( {
 function getModalDescription( {
 	modalVariant,
 	isViewOnly,
-	setupFlowRefreshPhase4Enabled,
 }: {
 	modalVariant: MODAL_VARIANT;
 	isViewOnly: boolean;
-	setupFlowRefreshPhase4Enabled: boolean;
 } ): string | ReactElement {
-	if ( isViewOnly && setupFlowRefreshPhase4Enabled ) {
+	if ( isViewOnly ) {
 		switch ( modalVariant ) {
 			case MODAL_VARIANT.DATA_AVAILABLE:
 				return __(
@@ -171,9 +169,6 @@ interface WelcomeModalProps {
 }
 
 const WelcomeModal: FC< WelcomeModalProps > = ( { id, Notification } ) => {
-	const setupFlowRefreshPhase4Enabled = useFeature(
-		'setupFlowRefreshPhase4'
-	);
 	const isViewOnly = useViewOnly();
 	const viewContext = useViewContext();
 
@@ -245,7 +240,7 @@ const WelcomeModal: FC< WelcomeModalProps > = ( { id, Notification } ) => {
 	}, [ modalVariant, dismissItem ] );
 
 	const tooltipSettings = {
-		target: '.googlesitekit-help-menu__button',
+		target: `.${ HELP_MENU_BUTTON_CLASS }`,
 		tooltipSlug: 'welcome-modal',
 		content: __(
 			'You can always take the dashboard tour from the help menu',
@@ -384,7 +379,6 @@ const WelcomeModal: FC< WelcomeModalProps > = ( { id, Notification } ) => {
 	const description = getModalDescription( {
 		modalVariant,
 		isViewOnly,
-		setupFlowRefreshPhase4Enabled,
 	} );
 
 	const Graphic =

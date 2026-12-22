@@ -52,6 +52,10 @@ export const ACTIVE_POLICY_VIOLATION_STATES = [
 	CONTENT_POLICY_STATES.CONTENT_POLICY_ORGANIZATION_VIOLATION_ACTIVE_IMMEDIATE,
 ];
 
+export const EXTREME_POLICY_VIOLATION_STATES = [
+	CONTENT_POLICY_STATES.CONTENT_POLICY_ORGANIZATION_VIOLATION_ACTIVE_IMMEDIATE,
+];
+
 export const POLICY_VIOLATION_STATES = [
 	...PENDING_POLICY_VIOLATION_STATES,
 	...ACTIVE_POLICY_VIOLATION_STATES,
@@ -74,18 +78,26 @@ export const SYNC_PUBLICATION = 'syncPublication';
 
 export const EXPRESS_SETUP_CTAS = {
 	NEWSLETTER_SIGNUP: 'newsletter-signup',
-};
+	SURVEY: 'survey',
+} as const;
+
+export type ExpressSetupCTAType =
+	typeof EXPRESS_SETUP_CTAS[ keyof typeof EXPRESS_SETUP_CTAS ];
 
 export const EXPRESS_SETUP_CTA_FORMS = {
 	NEWSLETTER_SIGNUP: 'expressSetupCtaForm-newsletter-signup',
+	SURVEY: 'expressSetupCtaForm-survey',
 };
 
 export const enum EXPRESS_SETUP_STEPS {
 	CONNECT_PUBLICATION = 'connect-publication',
 	TERMS_OF_SERVICE = 'terms-of-service',
 	PUBLICATION_POLICIES = 'publication-policies',
-	SETUP_CTA = 'setup-cta',
+	NEWSLETTER_SIGNUP_FORM = 'newsletter-signup-form',
+	SURVEY_QUESTIONS = 'survey-questions',
+	SURVEY_CTA = 'survey-cta',
 	SETUP_COMPLETE = 'setup-complete',
+	EXISTING_CTA = 'existing-cta',
 }
 
 export const enum PUBLICATION_POLICIES_FORM {
@@ -109,3 +121,50 @@ export const enum CREATE_PUBLICATION_FORM {
 	LANGUAGE_CODE = 'languageCode',
 	REGION_CODE = 'regionCode',
 }
+
+export const READONLY_SCOPE =
+	'https://www.googleapis.com/auth/webcontentpublisher.publications.readonly';
+
+export const MANAGE_SCOPE =
+	'https://www.googleapis.com/auth/webcontentpublisher.publications.manage';
+
+// The common scopes every express setup flow needs.
+export const EXPRESS_SETUP_SCOPES = [ READONLY_SCOPE, MANAGE_SCOPE ];
+
+// Event-scoped custom dimensions that Reader Revenue Manager records survey
+// responses with. They are created only for the survey setup, so they are not
+// part of the Analytics module's `CUSTOM_DIMENSION_DEFINITIONS`.
+export const SURVEY_CUSTOM_DIMENSION_DEFINITIONS = {
+	survey_question: {
+		parameterName: 'survey_question',
+		displayName: 'Survey question',
+		description:
+			'Created by Site Kit: Reader Revenue Manager survey question',
+		scope: 'EVENT',
+	},
+	survey_question_category: {
+		parameterName: 'survey_question_category',
+		displayName: 'Survey question category',
+		description:
+			'Created by Site Kit: Reader Revenue Manager survey question category',
+		scope: 'EVENT',
+	},
+	survey_answer: {
+		parameterName: 'survey_answer',
+		displayName: 'Survey answer',
+		description:
+			'Created by Site Kit: Reader Revenue Manager survey answer',
+		scope: 'EVENT',
+	},
+	survey_answer_category: {
+		parameterName: 'survey_answer_category',
+		displayName: 'Survey answer category',
+		description:
+			'Created by Site Kit: Reader Revenue Manager survey answer category',
+		scope: 'EVENT',
+	},
+} as const;
+
+export const SURVEY_CUSTOM_DIMENSIONS = Object.keys(
+	SURVEY_CUSTOM_DIMENSION_DEFINITIONS
+) as ( keyof typeof SURVEY_CUSTOM_DIMENSION_DEFINITIONS )[];

@@ -23,6 +23,10 @@ export const DISCONNECTED_REASON_CONNECTED_URL_MISMATCH =
 
 export const GLOBAL_SURVEYS_TIMEOUT_SLUG = '__global';
 
+// The largest signed 32-bit integer, in seconds. Used as the `ttl` for survey
+// triggers that must be sent once per user, so that 32-bit PHP can store it.
+export const SURVEY_TRIGGER_MAX_TTL = 2 ** 31 - 1;
+
 export const FORM_TEMPORARY_PERSIST_PERMISSION_ERROR =
 	'temporary_persist_permission_error';
 
@@ -107,6 +111,20 @@ export const KM_ANALYTICS_TOP_AUTHORS_DRIVING_SALES =
 	'kmAnalyticsTopAuthorsDrivingSales';
 export const KM_ANALYTICS_TOP_PAGES_DRIVING_SALES =
 	'kmAnalyticsTopPagesDrivingSales';
+export const KM_ANALYTICS_TOTAL_FORM_COMPLETIONS =
+	'kmAnalyticsTotalFormCompletions';
+export const KM_ANALYTICS_FORM_COMPLETION_RATE =
+	'kmAnalyticsFormCompletionRate';
+export const KM_ANALYTICS_FORM_COMPLETION_ENGAGEMENT_RATE =
+	'kmAnalyticsFormCompletionEngagementRate';
+export const KM_ANALYTICS_TOP_TRAFFIC_CHANNELS_DRIVING_FORM_COMPLETION_RATE =
+	'kmAnalyticsTopTrafficChannelsDrivingFormCompletionRate';
+export const KM_ANALYTICS_LEADS_BY_VISITOR_TYPE =
+	'kmAnalyticsLeadsByVisitorType';
+export const KM_ANALYTICS_LEADS_BY_COUNTRIES = 'kmAnalyticsLeadsByCountries';
+export const KM_ANALYTICS_LEADS_BY_DEVICE_TYPE = 'kmAnalyticsLeadsByDeviceType';
+export const KM_ANALYTICS_TOP_AUTHORS_DRIVING_LEADS =
+	'kmAnalyticsTopAuthorsDrivingLeads';
 
 export const keyMetricsGA4Widgets = [
 	KM_ANALYTICS_ADSENSE_TOP_EARNING_CONTENT,
@@ -141,6 +159,14 @@ export const keyMetricsGA4Widgets = [
 	KM_ANALYTICS_SALES_BY_COUNTRIES,
 	KM_ANALYTICS_TOP_AUTHORS_DRIVING_SALES,
 	KM_ANALYTICS_TOP_PAGES_DRIVING_SALES,
+	KM_ANALYTICS_TOTAL_FORM_COMPLETIONS,
+	KM_ANALYTICS_FORM_COMPLETION_RATE,
+	KM_ANALYTICS_FORM_COMPLETION_ENGAGEMENT_RATE,
+	KM_ANALYTICS_TOP_TRAFFIC_CHANNELS_DRIVING_FORM_COMPLETION_RATE,
+	KM_ANALYTICS_LEADS_BY_VISITOR_TYPE,
+	KM_ANALYTICS_LEADS_BY_COUNTRIES,
+	KM_ANALYTICS_LEADS_BY_DEVICE_TYPE,
+	KM_ANALYTICS_TOP_AUTHORS_DRIVING_LEADS,
 ];
 
 export const allKeyMetricsTileWidgets = [

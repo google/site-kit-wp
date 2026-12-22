@@ -102,6 +102,11 @@
 			@extend .mdc-layout-grid__cell--span-2-tablet;
 		}
 
+		.mdc-layout-grid__cell--span-2-phone {
+
+			@extend .mdc-layout-grid__cell--span-2-phone;
+		}
+
 		.mdc-layout-grid__cell--span-3 {
 
 			@extend .mdc-layout-grid__cell--span-3;
@@ -209,6 +214,10 @@
 		.mdc-button {
 
 			@extend .mdc-button;
+
+			&.googlesitekit-button-icon--spinner__running {
+				@include googlesitekit-spinner-button-label-margin;
+			}
 		}
 
 		.mdc-button--raised {
@@ -254,22 +263,7 @@
 			margin-bottom: 24px;
 		}
 
-		// New Analytics CTA Link
-		.googlesitekit-analytics-cta {
-
-			@extend .googlesitekit-analytics-cta;
-
-			strong {
-				font-weight: 600;
-			}
-
-			.mdc-button__label {
-				font-weight: $fw-normal;
-				letter-spacing: 1.25px;
-			}
-		}
-
-		// Setup Flow Refresh Analytics CTA styles.
+		// Activate Analytics CTA styles.
 		.googlesitekit-activate-analytics-cta {
 
 			@extend .googlesitekit-activate-analytics-cta;

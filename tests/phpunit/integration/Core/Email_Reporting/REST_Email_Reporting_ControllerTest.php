@@ -531,9 +531,7 @@ class REST_Email_Reporting_ControllerTest extends TestCase {
 				}
 			);
 
-		$reflection = new \ReflectionProperty( REST_Email_Reporting_Controller::class, 'email_log_batch_query' );
-		$reflection->setAccessible( true );
-		$reflection->setValue( $controller, $batch_query );
+		$this->force_set_property( $controller, 'email_log_batch_query', $batch_query );
 
 		$controller->register();
 		$this->register_rest_routes();
@@ -709,7 +707,8 @@ class REST_Email_Reporting_ControllerTest extends TestCase {
 		$this->assertNotNull( $captured_atts, 'Invitation should call wp_mail.' );
 		$this->assertEquals( get_userdata( $invitee_id )->user_email, $captured_atts['to'], 'Invitation email should be sent to the invited user.' );
 		$this->assertStringContainsString( 'invited you to receive periodic performance reports', $captured_atts['message'], 'Invitation email body should contain invitation copy.' );
-		$this->assertContains( 'From: Site Kit <' . get_option( 'admin_email' ) . '>', $captured_atts['headers'], 'Invitation email should be sent with the Site Kit "From" header.' );
+		$this->assertContains( 'From: Site Kit <wordpress@example.org>', $captured_atts['headers'], 'Invitation email should be sent from the site domain with the Site Kit "From" header.' );
+		$this->assertContains( 'Reply-To: ' . get_option( 'admin_email' ), $captured_atts['headers'], 'Invitation email should set the administration email as Reply-To.' );
 	}
 
 	public function test_invite_user__returns_error_for_ineligible_user() {
@@ -1083,8 +1082,7 @@ class REST_Email_Reporting_ControllerTest extends TestCase {
 
 	private function register_email_log_dependencies() {
 		$email_log       = new Email_Log( $this->context );
-		$register_method = new \ReflectionMethod( Email_Log::class, 'register_email_log' );
-		$register_method->setAccessible( true );
+		$register_method = $this->get_accessible_method( Email_Log::class, 'register_email_log' );
 		$register_method->invoke( $email_log );
 	}
 

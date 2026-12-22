@@ -31,13 +31,16 @@ import {
 	FEATURE_SETUP_TYPES,
 } from '@/js/googlesitekit/datastore/feature-discovery/constants';
 import type { FeatureDiscoveryAPI } from '@/js/googlesitekit/feature-discovery/types';
+import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import { MODULE_SLUG_ADS } from '@/js/modules/ads/constants';
-import splashScreenScreenshotURL from '@/svg/graphics/splash-screenshot-mobile.svg?path';
+import adsCampaignOverviewScreenshotURL from '@/svg/screenshots/ads-campaign-overview.svg?path';
+import adsPaxSetupScreenshotURL from '@/svg/screenshots/ads-pax-setup.svg?path';
+import adsSetupFlowInputAddedScreenshotURL from '@/svg/screenshots/ads-setup-flow-input-added.svg?path';
 
 /**
  * Registers Ads module features in the Feature Discovery catalog.
  *
- * @since n.e.x.t
+ * @since 1.188.0
  *
  * @param {FeatureDiscoveryAPI} featureDiscoveryAPI Feature Discovery API instance.
  * @return {void}
@@ -46,6 +49,8 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 	const { registerFeature } = featureDiscoveryAPI;
 
 	registerFeature( 'ads', {
+		name: __( 'Ads', 'google-site-kit' ),
+		moduleSlug: MODULE_SLUG_ADS,
 		title: __( 'Increase your visibility in Search', 'google-site-kit' ),
 		shortDescription: __(
 			'Appear in search results when people look for keywords related to what you offer. Ads helps you connect with people at the moment they’re actively interested in your services or products.',
@@ -60,21 +65,21 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 				whyUseHeading: __( 'Why use Ads?', 'google-site-kit' ),
 				whyUseList: [
 					{
-						term: __( 'Accelerate growth:', 'google-site-kit' ),
+						term: __( 'Accelerate growth', 'google-site-kit' ),
 						description: __(
 							'Reach your target audience instantly, bypassing organic wait times',
 							'google-site-kit'
 						),
 					},
 					{
-						term: __( 'Drive quality traffic:', 'google-site-kit' ),
+						term: __( 'Drive quality traffic', 'google-site-kit' ),
 						description: __(
 							'Send visitors directly to your most important pages',
 							'google-site-kit'
 						),
 					},
 					{
-						term: __( 'Scale results:', 'google-site-kit' ),
+						term: __( 'Scale results', 'google-site-kit' ),
 						description: __(
 							'Boost conversions while keeping full control of your budget',
 							'google-site-kit'
@@ -83,39 +88,68 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 				],
 			},
 			requirements: {
+				documentationURL:
+					'https://sitekit.withgoogle.com/documentation/supported-services/ads/',
 				serviceRequirements: __(
-					'When setting up a new Ads account you will need your business information, a conversion goal, ad information and images, preferred search terms, a geographical area to display the ad, a campaign budget, billing information and payment details',
+					'When setting up a new Ads account you will need your business information, a conversion goal, ad information and images, preferred search terms, a geographical area to display the ad, a campaign budget, billing information, and payment details',
 					'google-site-kit'
 				),
 				setupList: [
+					__( 'Choose your Google Ads account', 'google-site-kit' ),
+					{
+						label: __( 'Connect your account', 'google-site-kit' ),
+						subSteps: [
+							__(
+								'New account: Set up your account, campaign and payment details.',
+								'google-site-kit'
+							),
+							__(
+								'Existing account: Enter your Ads conversion ID.',
+								'google-site-kit'
+							),
+						],
+					},
 					__(
-						'Create a new Ads account or use your existing account',
+						'Turn on plugin conversion tracking in Settings (optional)',
 						'google-site-kit'
 					),
-					__( 'Enter your Ads conversion ID', 'google-site-kit' ),
 					__(
-						'Enable plugin conversion tracking (optional)',
+						'Turn on Google tag gateway for advertisers in Settings (optional)',
 						'google-site-kit'
 					),
 					__(
-						'Enable Google tag gateway for advertisers (optional)',
+						"Ads is set up! You're reaching more people.",
 						'google-site-kit'
 					),
 				],
-				setupComplete: __(
-					'Ads is set up! You are growing your reach.',
-					'google-site-kit'
-				),
 			},
 			screenshots: [
 				{
-					src: splashScreenScreenshotURL,
+					src: adsCampaignOverviewScreenshotURL,
 					alt: __(
-						'Ads settings page showing various configuration options',
+						'Screenshot of the Google Ads campaign overview showing a performance summary chart of clicks and impressions over the last 30 days, so you can see how your campaign is performing',
 						'google-site-kit'
 					),
-					width: 659,
-					height: 577,
+					width: 620,
+					height: 404,
+				},
+				{
+					src: adsSetupFlowInputAddedScreenshotURL,
+					alt: __(
+						'Screenshot of the Ads setup screen in Site Kit with two options: set up a new Ads account, or connect an existing account by entering its Conversion ID',
+						'google-site-kit'
+					),
+					width: 620,
+					height: 340,
+				},
+				{
+					src: adsPaxSetupScreenshotURL,
+					alt: __(
+						'Screenshot of the first step of creating a new Ads account in Site Kit, asking for your business name',
+						'google-site-kit'
+					),
+					width: 620,
+					height: 416,
 				},
 			],
 		},
@@ -127,6 +161,9 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 			),
 			cta: {
 				label: __( 'Manage account in Ads', 'google-site-kit' ),
+				getURL: ( select ) =>
+					select( CORE_MODULES ).getDetailsLinkURL( MODULE_SLUG_ADS ),
+				external: true,
 			},
 			dismissLabel: __( 'Got it', 'google-site-kit' ),
 		},

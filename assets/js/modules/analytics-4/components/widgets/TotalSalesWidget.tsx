@@ -22,6 +22,11 @@
 import { ElementType, FC } from 'react';
 
 /**
+ * WordPress dependencies
+ */
+import { __, sprintf } from '@wordpress/i18n';
+
+/**
  * Internal dependencies
  */
 import { Select, useSelect } from 'googlesitekit-data';
@@ -30,7 +35,7 @@ import {
 	CORE_USER,
 	KM_ANALYTICS_TOTAL_SALES,
 } from '@/js/googlesitekit/datastore/user/constants';
-import { buildPrimaryEventReportOptions } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/report-utils/headlineMetrics';
+import { buildPrimaryEventReportOptions } from '@/js/modules/analytics-4/components/site-goals/utils/headlineMetrics';
 import { processReports } from '@/js/modules/analytics-4/components/site-goals/utils/reports';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { ENUM_CONVERSION_EVENTS } from '@/js/modules/analytics-4/datastore/constants';
@@ -73,7 +78,11 @@ const TotalSalesWidget: FC< TotalSalesWidgetProps > = ( { Widget } ) => {
 			widgetSlug={ KM_ANALYTICS_TOTAL_SALES }
 			metricValue={ currentPrimaryCount }
 			metricValueFormat={ { style: 'decimal' } }
-			subText={ undefined }
+			subText={ sprintf(
+				/* translators: %s: GA4 event name, e.g. "purchase". */
+				__( '“%s” events', 'google-site-kit' ),
+				ENUM_CONVERSION_EVENTS.PURCHASE
+			) }
 			previousValue={ previousPrimaryCount }
 			currentValue={ currentPrimaryCount }
 			loading={ loading }

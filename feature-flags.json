@@ -1,11 +1,11 @@
 [
-	"adsConversionTrackingIntent",
+	"datePicker",
+	"featureDiscoveryHub",
 	"googleTagGateway",
 	"gtagUserData",
-	"featureDiscoveryHub",
-	"pdfGeneration",
 	"rrmExpressSetup",
-	"setupFlowRefresh",
-	"setupFlowRefreshPhase4",
-	"trafficOverview"
+	"rrmSurveyCTA",
+	"serverSideEvents",
+	"siteGoalsInsights",
+	"typicalTraffic"
 ]

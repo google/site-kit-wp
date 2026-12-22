@@ -41,13 +41,33 @@ import { createTestRegistry, provideUserInfo } from '@tests/js/test-utils';
 import FeaturesProvider from '../assets/js/components/FeaturesProvider';
 import InViewProvider from '../assets/js/components/InViewProvider';
 import { enabledFeatures } from '../assets/js/features';
+import { CORE_UI } from '../assets/js/googlesitekit/datastore/ui/constants';
 import { Cell, Grid, Row } from '../assets/js/material-components';
 import { bootstrapFetchMocks } from './fetch-mocks';
+import { reloadForFeatures } from './utils/reloadForFeatures';
 import { resetGlobals } from './utils/resetGlobals';
+import { isVRT, loadVRTFonts, trackVRTStoryState } from './utils/vrt';
 
 setUsingCache( false );
 
 bootstrapFetchMocks();
+
+if ( isVRT() ) {
+	trackVRTStoryState();
+}
+
+// Stories must not render until the web fonts have loaded: components such as
+// MDC outlined fields and `DataBlockGroup` measure text on mount, and would
+// otherwise measure it in the fallback font.
+export const loaders = [
+	async () => {
+		if ( isVRT() ) {
+			await loadVRTFonts();
+		}
+
+		return {};
+	},
+];
 
 const inViewState = {
 	key: 'renderStory',
@@ -103,6 +123,13 @@ export const decorators = [
 		// Populate most basic data which should not affect any tests.
 		provideUserInfo( registry );
 
+		// Storybook keeps the `google.charts` global that an earlier story
+		// loaded. Without this value, `GoogleChart` takes that global for a
+		// copy loaded by another plugin, and renders no chart.
+		registry
+			.dispatch( CORE_UI )
+			.setValue( 'googleChartsCollisionError', false );
+
 		if ( route ) {
 			history.push( route );
 		}
@@ -124,6 +151,17 @@ export const decorators = [
 	},
 	( Story ) => {
 		resetGlobals();
+
+		return <Story />;
+	},
+	// Storybook runs the last decorator first, so a story that reloads the page
+	// never reaches `resetGlobals()`.
+	( Story, { parameters } ) => {
+		const { features = [] } = parameters;
+
+		if ( reloadForFeatures( features ) ) {
+			return null;
+		}
 
 		return <Story />;
 	},

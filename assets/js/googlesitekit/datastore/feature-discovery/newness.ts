@@ -59,9 +59,27 @@ function hasNewnessState( select: Select ) {
 
 export const actions = {
 	/**
+	 * Dismisses a feature permanently for the current user.
+	 *
+	 * @since 1.189.0
+	 *
+	 * @param {string} slug Feature slug.
+	 * @return {Object} Generator instance.
+	 */
+	*dismissFeature(
+		slug: string
+	): Generator< unknown, unknown, WPDataRegistry > {
+		const registry = yield commonActions.getRegistry();
+
+		return registry
+			.dispatch( CORE_USER )
+			.dismissItem( getFeatureDismissalKey( slug ) );
+	},
+
+	/**
 	 * Marks features as seen by starting each feature's newness timer.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.188.0
 	 *
 	 * @param {Array.<string>} slugs Feature slugs to mark as seen.
 	 * @return {Object} Generator instance.
@@ -71,8 +89,22 @@ export const actions = {
 	): Generator< unknown, unknown, WPDataRegistry > {
 		const registry = yield commonActions.getRegistry();
 
+		// A feature that already has a timer is ageing out of the list, so
+		// re-seeding it would restart its 28 days on every visit and it would
+		// never age out.
+		const unseenSlugs = slugs.filter(
+			( slug ) =>
+				registry
+					.select( CORE_USER )
+					.hasExpirableItem( getFeatureNewnessKey( slug ) ) === false
+		);
+
+		if ( unseenSlugs.length === 0 ) {
+			return undefined;
+		}
+
 		return registry.dispatch( CORE_USER ).setExpirableItemTimers(
-			slugs.map( ( slug ) => ( {
+			unseenSlugs.map( ( slug ) => ( {
 				slug: getFeatureNewnessKey( slug ),
 				expiresInSeconds: WEEK_IN_SECONDS * 4,
 			} ) )
@@ -84,7 +116,7 @@ export const selectors = {
 	/**
 	 * Determines whether a feature is new to the current user.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.188.0
 	 *
 	 * @param {Object} state Data store's state.
 	 * @param {string} slug  Feature slug.
@@ -128,7 +160,7 @@ export const selectors = {
 	/**
 	 * Determines whether a feature is new and has not been shown yet.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.188.0
 	 *
 	 * @param {Object} state Data store's state.
 	 * @param {string} slug  Feature slug.
@@ -136,6 +168,18 @@ export const selectors = {
 	 */
 	isFeatureUnread: createRegistrySelector(
 		( select: Select ) => ( state: FeatureDiscoveryState, slug: string ) => {
+			const isInProgress = select(
+				CORE_FEATURE_DISCOVERY
+			).isFeatureInProgress( slug );
+
+			if ( isInProgress === undefined ) {
+				return undefined;
+			}
+
+			if ( isInProgress ) {
+				return false;
+			}
+
 			const isFeatureNew = select( CORE_FEATURE_DISCOVERY ).isFeatureNew(
 				slug
 			);
@@ -156,9 +200,10 @@ export const selectors = {
 	/**
 	 * Gets new features that should appear in the What's new list.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.188.0
+	 * @since 1.194.0 Checks the setup state of new, undismissed features only.
 	 *
-	 * @return {(Array.<Object>|undefined)} New available features, or `undefined` while user state is loading.
+	 * @return {(Array.<Object>|undefined)} New available features, or `undefined` while user state or the features' setup state is loading.
 	 */
 	getWhatsNewFeatures: createRegistrySelector(
 		( select: Select ) => (): Feature[] | undefined => {
@@ -166,20 +211,76 @@ export const selectors = {
 				return undefined;
 			}
 
-			const { isFeatureNew, isFeatureUnread } = select(
-				CORE_FEATURE_DISCOVERY
+			const {
+				getFeatures,
+				isFeatureAvailable,
+				isFeatureConnected,
+				isFeatureInProgress,
+				isFeatureNew,
+				isFeaturePrerequisiteMet,
+				isFeatureUnread,
+			} = select( CORE_FEATURE_DISCOVERY );
+
+			// Wait for the setup state of every candidate feature, so a
+			// feature whose state loads late is not left out of the list
+			// or sorted into the wrong place.
+			const isSetupStateLoading = getFeatures().some(
+				( feature: Feature ) => {
+					if (
+						! isFeatureNew( feature.slug ) ||
+						select( CORE_USER ).isItemDismissed(
+							getFeatureDismissalKey( feature.slug )
+						)
+					) {
+						return false;
+					}
+
+					const isPrerequisiteMet = isFeaturePrerequisiteMet(
+						feature.slug
+					);
+
+					if ( isPrerequisiteMet === undefined ) {
+						return true;
+					}
+
+					// `isFeatureAvailable()` leaves this feature out, so
+					// its own state does not matter.
+					if ( ! isPrerequisiteMet ) {
+						return false;
+					}
+
+					return (
+						isFeatureConnected( feature.slug ) === undefined ||
+						isFeatureInProgress( feature.slug ) === undefined
+					);
+				}
 			);
 
-			return select( CORE_FEATURE_DISCOVERY )
-				.getAvailableFeatures()
+			if ( isSetupStateLoading ) {
+				return undefined;
+			}
+
+			// Newness and dismissal are checked first, so the setup state of a
+			// feature that can't be in the list is never loaded.
+			return getFeatures()
 				.filter(
 					( feature: Feature ) =>
 						isFeatureNew( feature.slug ) &&
 						! select( CORE_USER ).isItemDismissed(
 							getFeatureDismissalKey( feature.slug )
-						)
+						) &&
+						isFeatureAvailable( feature.slug )
 				)
 				.sort( ( first: Feature, second: Feature ) => {
+					const firstInProgress =
+						isFeatureInProgress( first.slug ) === true;
+					const secondInProgress =
+						isFeatureInProgress( second.slug ) === true;
+
+					if ( firstInProgress !== secondInProgress ) {
+						return firstInProgress ? -1 : 1;
+					}
+
 					const firstUnread = isFeatureUnread( first.slug );
 					const secondUnread = isFeatureUnread( second.slug );
 
@@ -198,7 +299,7 @@ export const selectors = {
 	/**
 	 * Gets the number of unread features in the What's new list.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.188.0
 	 *
 	 * @return {(number|undefined)} Number of unread features, or `undefined` while user state is loading.
 	 */

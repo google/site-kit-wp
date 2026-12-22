@@ -17,36 +17,62 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
-import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
+import { Registry } from 'googlesitekit-data';
+import {
+	VIEW_CONTEXT_ENTITY_DASHBOARD,
+	VIEW_CONTEXT_MAIN_DASHBOARD,
+	VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY,
+} from '@/js/googlesitekit/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import { CORE_WIDGETS } from '@/js/googlesitekit/widgets/datastore/constants';
 import { getWidgetComponentProps } from '@/js/googlesitekit/widgets/util';
-import { TRAFFIC_OVERVIEW_WIDGET_SLUG } from '@/js/modules/analytics-4/components/traffic-overview/constants';
+import {
+	RECENT_ACTIVITY_INTERACTION_TIMER,
+	RECENT_ACTIVITY_TAB_OPENED_TIMER,
+	TRAFFIC_OVERVIEW_WIDGET_SLUG,
+} from '@/js/modules/analytics-4/components/traffic-overview/constants';
+import { getGraphReportArgs } from '@/js/modules/analytics-4/components/traffic-overview/reportOptions';
+import {
+	getExpiryFromNow,
+	getSectionClassNames,
+	getTypicalTrafficDateRange,
+	provideBenchmarkingResponse,
+	provideFreshMetricsReports,
+	provideRecentActivitySurveyState,
+	requestedTimerSlugs,
+	setExpirableItemTimersEndpoint,
+} from '@/js/modules/analytics-4/components/traffic-overview/test-utils';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
+import { provideBenchmarkingInsight } from '@/js/modules/analytics-4/datastore/__factories__/benchmarking';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
+import { MODULES_SEARCH_CONSOLE } from '@/js/modules/search-console/datastore/constants';
+import { DAY_IN_SECONDS } from '@/js/util/dates';
+import * as tracking from '@/js/util/tracking';
+import { mockIntersectionObserver } from '@tests/js/mock-browser-utils';
+import { dismissPromptEndpoint } from '@tests/js/mock-dismiss-prompt-endpoints';
 import {
 	act,
 	createTestRegistry,
+	fireEvent,
 	render,
 	screen,
 	waitFor,
+	within,
 } from '@tests/js/test-utils';
 import {
+	freezeFetch,
 	provideModuleRegistrations,
 	provideModules,
 	provideSiteInfo,
+	provideUserCapabilities,
 	provideUserInfo,
 } from '@tests/js/utils';
 import TrafficOverviewWidget from './TrafficOverviewWidget';
 
 describe( 'TrafficOverviewWidget', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const widgetComponentProps = getWidgetComponentProps(
 		TRAFFIC_OVERVIEW_WIDGET_SLUG
@@ -56,7 +82,25 @@ describe( 'TrafficOverviewWidget', () => {
 		'^/google-site-kit/v1/modules/analytics-4/data/report'
 	);
 
+	const benchmarkingEndpoint = new RegExp(
+		'^/google-site-kit/v1/modules/analytics-4/data/benchmarking-data'
+	);
+
+	const postsEndpoint = new RegExp( '^/wp/v2/posts' );
+
+	const searchAnalyticsEndpoint = new RegExp(
+		'^/google-site-kit/v1/modules/search-console/data/searchanalytics'
+	);
+
+	// The widget needs an `IntersectionObserver` that jsdom doesn't have.
+	const { simulateIntersection } = mockIntersectionObserver();
+
+	const mockTrackEvent = jest.spyOn( tracking, 'trackEvent' );
+	mockTrackEvent.mockImplementation( () => Promise.resolve() );
+
 	beforeEach( () => {
+		mockTrackEvent.mockClear();
+
 		registry = createTestRegistry();
 		registry.dispatch( CORE_USER ).setReferenceDate( '2025-02-05' );
 		registry.dispatch( CORE_USER ).setDateRange( 'last-28-days' );
@@ -71,7 +115,22 @@ describe( 'TrafficOverviewWidget', () => {
 		] );
 		provideModuleRegistrations( registry );
 		registry.dispatch( MODULES_ANALYTICS_4 ).setPropertyID( '1234567890' );
+		// Storing the creation time stops a request for the Analytics property.
+		// `2024-01-01` sits before the selected range, so the chart draws no
+		// marker.
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.setPropertyCreateTime( '2024-01-01T00:00:00Z' );
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.receiveIsGatheringData( false );
 		fetchMock.get( reportEndpoint, { body: {}, status: 200 } );
+		provideRecentActivitySurveyState( registry );
+		fetchMock.post( setExpirableItemTimersEndpoint, {
+			body: {},
+			status: 200,
+		} );
+		fetchMock.post( dismissPromptEndpoint, { body: {}, status: 200 } );
 	} );
 
 	it( 'renders the widget with no header', async () => {
@@ -95,7 +154,7 @@ describe( 'TrafficOverviewWidget', () => {
 		).toBeNull();
 	} );
 
-	it( 'renders one tab labeled "Traffic Overview" at the top of the widget body', async () => {
+	it( 'renders the "Traffic overview" tab first, at the top of the widget body', async () => {
 		const { container, waitForRegistry } = render(
 			<TrafficOverviewWidget { ...widgetComponentProps } />,
 			{
@@ -108,15 +167,14 @@ describe( 'TrafficOverviewWidget', () => {
 
 		const tabs = screen.getAllByRole( 'tab' );
 
-		expect( tabs ).toHaveLength( 1 );
-		expect( tabs[ 0 ] ).toHaveTextContent( 'Traffic Overview' );
+		expect( tabs[ 0 ] ).toHaveTextContent( 'Traffic overview' );
 		expect(
 			container.querySelector( '.googlesitekit-widget__body' )
 				?.firstElementChild
 		).toHaveClass( 'googlesitekit-scrollable-tabs' );
 	} );
 
-	it( 'names the tab panel after the "Traffic Overview" tab', async () => {
+	it( 'names the tab panel after the "Traffic overview" tab', async () => {
 		const { waitForRegistry } = render(
 			<TrafficOverviewWidget { ...widgetComponentProps } />,
 			{
@@ -128,7 +186,7 @@ describe( 'TrafficOverviewWidget', () => {
 		await waitForRegistry();
 
 		expect(
-			screen.getByRole( 'tabpanel', { name: 'Traffic Overview' } )
+			screen.getByRole( 'tabpanel', { name: 'Traffic overview' } )
 		).toBeInTheDocument();
 	} );
 
@@ -155,14 +213,47 @@ describe( 'TrafficOverviewWidget', () => {
 		);
 	} );
 
-	it( 'renders nothing when Analytics is not connected', async () => {
-		provideModules( registry, [
+	it( 'renders the tab bar and the "Source: Analytics" footer while the five reports load', async () => {
+		const { container, waitForRegistry } = render(
+			<TrafficOverviewWidget { ...widgetComponentProps } />,
 			{
-				slug: MODULE_SLUG_ANALYTICS_4,
-				active: true,
-				connected: false,
+				registry,
+				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
+				inView: false,
+			}
+		);
+
+		await waitForRegistry();
+
+		expect(
+			screen.getByRole( 'tab', { name: 'Traffic overview' } )
+		).toBeInTheDocument();
+		expect(
+			container.querySelector( '.googlesitekit-widget__footer' )
+		).toHaveTextContent( 'Source: Analytics' );
+		expect(
+			container.querySelector( '.googlesitekit-preview-block' )
+		).toBeInTheDocument();
+	} );
+
+	it( 'renders the tab bar and the "Source: Analytics" footer when a report fails', async () => {
+		const { startDate, endDate } = registry
+			.select( CORE_USER )
+			.getDateRangeDates();
+		const graphReportArgs = getGraphReportArgs( { startDate, endDate } );
+
+		registry.dispatch( MODULES_ANALYTICS_4 ).setErrorForSelector(
+			{
+				code: 'test_error',
+				message: 'The daily visitors report failed.',
+				data: { status: 500, reason: 'backendError' },
 			},
-		] );
+			'getReport',
+			[ graphReportArgs ]
+		);
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.finishResolution( 'getReport', [ graphReportArgs ] );
 
 		const { container, waitForRegistry } = render(
 			<TrafficOverviewWidget { ...widgetComponentProps } />,
@@ -174,7 +265,15 @@ describe( 'TrafficOverviewWidget', () => {
 
 		await waitForRegistry();
 
-		expect( container ).toBeEmptyDOMElement();
+		expect(
+			screen.getByText( 'The daily visitors report failed.' )
+		).toBeInTheDocument();
+		expect(
+			screen.getByRole( 'tab', { name: 'Traffic overview' } )
+		).toBeInTheDocument();
+		expect(
+			container.querySelector( '.googlesitekit-widget__footer' )
+		).toHaveTextContent( 'Source: Analytics' );
 	} );
 
 	it( 'does not sends a report request when the widget is out of view', async () => {
@@ -211,5 +310,783 @@ describe( 'TrafficOverviewWidget', () => {
 		await waitFor( () =>
 			expect( fetchMock ).toHaveFetchedTimes( 5, reportEndpoint )
 		);
+	} );
+
+	it( 'should show a "Recent activity" tab with a "Beta" badge after the "Traffic overview" tab', async () => {
+		const { waitForRegistry } = render(
+			<TrafficOverviewWidget { ...widgetComponentProps } />,
+			{
+				registry,
+				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
+			}
+		);
+
+		await waitForRegistry();
+
+		const tabs = screen.getAllByRole( 'tab' );
+
+		expect( tabs ).toHaveLength( 2 );
+		expect( tabs[ 0 ] ).toHaveTextContent( 'Traffic overview' );
+		expect( tabs[ 1 ] ).toHaveTextContent( 'Recent activity' );
+		expect( within( tabs[ 1 ] ).getByText( 'Beta' ) ).toBeInTheDocument();
+	} );
+
+	it( 'should render the Recent activity panel and the "Sources: Analytics Search Console" footer when the user selects the "Recent activity" tab', async () => {
+		registry
+			.dispatch( MODULES_SEARCH_CONSOLE )
+			.setPropertyID( 'https://example.com/' );
+		provideFreshMetricsReports( registry, {
+			totalVisitors: 157,
+			searchPerformance: { clicks: 72, impressions: 8000 },
+		} );
+		fetchMock.get( postsEndpoint, {
+			body: [
+				{
+					id: 12,
+					date: '2026-09-24T10:05:00',
+					date_gmt: '2026-09-24T14:05:00',
+					link: 'http://example.com/autumn-recipes/',
+					title: { rendered: 'Autumn recipes' },
+				},
+			],
+			status: 200,
+		} );
+		fetchMock.get( searchAnalyticsEndpoint, { body: [], status: 200 } );
+
+		const { container, waitForRegistry } = render(
+			<TrafficOverviewWidget { ...widgetComponentProps } />,
+			{
+				registry,
+				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
+			}
+		);
+
+		await waitForRegistry();
+
+		fireEvent.click(
+			screen.getByRole( 'tab', { name: 'Recent activity Beta' } )
+		);
+
+		// Selecting the Recent activity tab renders `RecentActivityPanel`, which
+		// starts requests of its own. We wait again here for those requests,
+		// because a response that arrives during the next test fails that test
+		// on an `act()` warning.
+		await waitForRegistry();
+
+		expect(
+			screen.getByRole( 'tabpanel', { name: 'Recent activity Beta' } )
+		).toBeInTheDocument();
+		expect(
+			container.querySelector( '.googlesitekit-widget__footer' )
+		).toHaveTextContent( 'Sources: Analytics Search Console' );
+	} );
+
+	it( 'should show the "Traffic overview" and "Recent activity" tabs, with "Traffic overview" selected, when the user has dismissed the earlier "Recent activity" Analytics setup CTA', async () => {
+		registry
+			.dispatch( CORE_USER )
+			.receiveGetDismissedItems( [
+				'analytics-setup-cta-recent-activity',
+			] );
+
+		const { waitForRegistry } = render(
+			<TrafficOverviewWidget { ...widgetComponentProps } />,
+			{
+				registry,
+				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
+			}
+		);
+
+		await waitForRegistry();
+
+		const tabs = screen.getAllByRole( 'tab' );
+
+		expect( tabs ).toHaveLength( 2 );
+		expect( tabs[ 0 ] ).toHaveTextContent( 'Traffic overview' );
+		expect( tabs[ 1 ] ).toHaveTextContent( 'Recent activity' );
+		expect(
+			screen.getByRole( 'tab', { selected: true } )
+		).toHaveAccessibleName( 'Traffic overview' );
+	} );
+
+	it.each( [
+		[ 'an admin', VIEW_CONTEXT_MAIN_DASHBOARD ],
+		[ 'a view-only user', VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY ],
+	] )(
+		'should render nothing, and should mark the widget as inactive, on the main dashboard when Analytics is not connected, for %s',
+		async ( _, viewContext ) => {
+			provideModules( registry, [
+				{
+					slug: MODULE_SLUG_ANALYTICS_4,
+					active: true,
+					connected: false,
+				},
+			] );
+
+			const { container, waitForRegistry } = render(
+				<TrafficOverviewWidget { ...widgetComponentProps } />,
+				{
+					registry,
+					viewContext,
+				}
+			);
+
+			await waitForRegistry();
+
+			expect( container ).toBeEmptyDOMElement();
+			expect(
+				registry
+					.select( CORE_WIDGETS )
+					.isWidgetActive( TRAFFIC_OVERVIEW_WIDGET_SLUG )
+			).toBe( false );
+		}
+	);
+
+	it( 'should show the "Traffic overview" tab alone when the widget is on the entity dashboard', async () => {
+		const { waitForRegistry } = render(
+			<TrafficOverviewWidget { ...widgetComponentProps } />,
+			{
+				registry,
+				viewContext: VIEW_CONTEXT_ENTITY_DASHBOARD,
+			}
+		);
+
+		await waitForRegistry();
+
+		const tabs = screen.getAllByRole( 'tab' );
+
+		expect( tabs ).toHaveLength( 1 );
+		expect( tabs[ 0 ] ).toHaveTextContent( 'Traffic overview' );
+	} );
+
+	it( 'should head the visitor figures of the "Traffic overview" panel with "Traffic over time" on the entity dashboard when the `typicalTraffic` feature flag is enabled', async () => {
+		const { waitForRegistry } = render(
+			<TrafficOverviewWidget { ...widgetComponentProps } />,
+			{
+				registry,
+				features: [ 'typicalTraffic' ],
+				viewContext: VIEW_CONTEXT_ENTITY_DASHBOARD,
+			}
+		);
+
+		await waitForRegistry();
+
+		expect(
+			within(
+				screen.getByRole( 'tabpanel', { name: 'Traffic overview' } )
+			).getByRole( 'heading', { name: 'Traffic over time' } )
+		).toBeInTheDocument();
+	} );
+
+	it( 'should render the "Traffic overview" panel of the main dashboard, with no "Traffic over time" heading, on the entity dashboard when the `typicalTraffic` feature flag is disabled', async () => {
+		const { container, waitForRegistry } = render(
+			<TrafficOverviewWidget { ...widgetComponentProps } />,
+			{
+				registry,
+				viewContext: VIEW_CONTEXT_ENTITY_DASHBOARD,
+			}
+		);
+
+		await waitForRegistry();
+
+		expect(
+			within(
+				screen.getByRole( 'tabpanel', { name: 'Traffic overview' } )
+			).queryByRole( 'heading', { name: 'Traffic over time' } )
+		).not.toBeInTheDocument();
+		expect( getSectionClassNames( container ) ).toEqual( [
+			'googlesitekit-traffic-overview__total-visitors',
+			'googlesitekit-traffic-overview__chart',
+			'googlesitekit-traffic-overview__breakdown',
+		] );
+		expect(
+			container.querySelector( '.googlesitekit-widget__footer' )
+		).toHaveTextContent( 'Source: Analytics' );
+	} );
+
+	it( 'should head the visitor figures of the "Traffic overview" panel with "Traffic over time" on the main dashboard when the `typicalTraffic` feature flag is enabled', async () => {
+		// With the key factors, the footer links to Search Console too.
+		registry
+			.dispatch( MODULES_SEARCH_CONSOLE )
+			.setPropertyID( 'https://example.com/' );
+		provideBenchmarkingResponse( registry );
+
+		const { waitForRegistry } = render(
+			<TrafficOverviewWidget { ...widgetComponentProps } />,
+			{
+				registry,
+				features: [ 'typicalTraffic' ],
+				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
+			}
+		);
+
+		await waitForRegistry();
+
+		expect(
+			within(
+				screen.getByRole( 'tabpanel', { name: 'Traffic overview' } )
+			).getByRole( 'heading', { name: 'Traffic over time' } )
+		).toBeInTheDocument();
+	} );
+
+	it( 'should render nothing when Analytics is not connected and the widget is on the entity dashboard', async () => {
+		provideModules( registry, [
+			{
+				slug: MODULE_SLUG_ANALYTICS_4,
+				active: false,
+				connected: false,
+			},
+		] );
+
+		const { container, waitForRegistry } = render(
+			<TrafficOverviewWidget { ...widgetComponentProps } />,
+			{
+				registry,
+				viewContext: VIEW_CONTEXT_ENTITY_DASHBOARD,
+			}
+		);
+
+		await waitForRegistry();
+
+		expect( container ).toBeEmptyDOMElement();
+	} );
+
+	it( 'should render nothing, and should keep the widget active, when the list of modules has not loaded', async () => {
+		const modulesEndpoint = new RegExp(
+			'^/google-site-kit/v1/core/modules/data/list'
+		);
+
+		registry = createTestRegistry();
+		freezeFetch( modulesEndpoint );
+
+		const { container } = render(
+			<TrafficOverviewWidget { ...widgetComponentProps } />,
+			{
+				registry,
+				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
+			}
+		);
+
+		await waitFor( () =>
+			expect( fetchMock ).toHaveFetched( modulesEndpoint )
+		);
+
+		expect( container ).toBeEmptyDOMElement();
+		// `WidgetNull` would mark the widget as inactive until the modules load.
+		expect(
+			registry
+				.select( CORE_WIDGETS )
+				.isWidgetActive( TRAFFIC_OVERVIEW_WIDGET_SLUG )
+		).toBe( true );
+	} );
+
+	it( 'should render the visitor figures, the chart, and the breakdown of the Analytics reports in the "Traffic overview" panel, and send no benchmarking request, when the `typicalTraffic` feature flag is disabled', async () => {
+		const { container, waitForRegistry } = render(
+			<TrafficOverviewWidget { ...widgetComponentProps } />,
+			{
+				registry,
+				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
+			}
+		);
+
+		await waitForRegistry();
+
+		expect( getSectionClassNames( container ) ).toEqual( [
+			'googlesitekit-traffic-overview__total-visitors',
+			'googlesitekit-traffic-overview__chart',
+			'googlesitekit-traffic-overview__breakdown',
+		] );
+		expect( fetchMock ).toHaveFetchedTimes( 5, reportEndpoint );
+		expect( fetchMock ).not.toHaveFetched( benchmarkingEndpoint );
+	} );
+
+	it( 'should render the key factors of the benchmarking response in the "Traffic overview" panel when the `typicalTraffic` feature flag is enabled', async () => {
+		// With the key factors, the footer links to Search Console too.
+		registry
+			.dispatch( MODULES_SEARCH_CONSOLE )
+			.setPropertyID( 'https://example.com/' );
+		provideBenchmarkingResponse( registry );
+
+		const { container, waitForRegistry } = render(
+			<TrafficOverviewWidget { ...widgetComponentProps } />,
+			{
+				registry,
+				features: [ 'typicalTraffic' ],
+				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
+			}
+		);
+
+		await waitForRegistry();
+
+		expect( getSectionClassNames( container ) ).toEqual( [
+			'googlesitekit-traffic-overview__summary',
+			'googlesitekit-traffic-overview__chart',
+			'googlesitekit-traffic-overview__key-factors',
+			'googlesitekit-traffic-overview__breakdown',
+		] );
+	} );
+
+	it( 'should render the AI disclosure and the "Sources: Analytics Search Console" footer on the Traffic overview tab when the `typicalTraffic` feature flag is enabled', async () => {
+		// With the `typicalTraffic` feature, the panel reads the benchmarking
+		// response, and the insight generated from it, which the footer
+		// discloses. The key factors'
+		// search keywords come from Search Console, which the footer names.
+		registry
+			.dispatch( MODULES_SEARCH_CONSOLE )
+			.setPropertyID( 'https://example.com/' );
+		provideBenchmarkingResponse( registry );
+		provideBenchmarkingInsight(
+			registry,
+			getTypicalTrafficDateRange( registry )
+		);
+		// The thumbs of the insight show once the dismissed items, which keep
+		// the user's vote, have loaded.
+		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
+
+		const { container, waitForRegistry } = render(
+			<TrafficOverviewWidget { ...widgetComponentProps } />,
+			{
+				registry,
+				features: [ 'typicalTraffic' ],
+				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
+			}
+		);
+
+		await waitForRegistry();
+
+		const footer = container.querySelector(
+			'.googlesitekit-widget__footer'
+		);
+
+		expect( footer ).toHaveTextContent(
+			'Some insights on this page are created using AI and may contain mistakes. Learn more'
+		);
+		expect( footer ).toHaveTextContent(
+			/Learn more\s*Sources: Analytics Search Console$/
+		);
+	} );
+
+	it( 'should track `view_widget` labeled `googlesitekit-traffic-overview-tab` once when the card first enters the viewport, and not again on a re-render or a second entry', async () => {
+		// Once the card is in view, the survey triggers read the latest post.
+		fetchMock.get( postsEndpoint, { body: [], status: 200 } );
+
+		const { container, rerender, waitForRegistry } = render(
+			<TrafficOverviewWidget { ...widgetComponentProps } />,
+			{
+				registry,
+				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
+			}
+		);
+
+		await waitForRegistry();
+
+		const widget = container.querySelector(
+			'.googlesitekit-widget--analyticsTrafficOverview'
+		) as Element;
+
+		act( () => {
+			simulateIntersection( widget, true );
+		} );
+
+		expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+		expect( mockTrackEvent ).toHaveBeenCalledWith(
+			'mainDashboard_traffic-insights',
+			'view_widget',
+			'googlesitekit-traffic-overview-tab'
+		);
+
+		rerender( <TrafficOverviewWidget { ...widgetComponentProps } /> );
+
+		act( () => {
+			simulateIntersection( widget, false );
+			simulateIntersection( widget, true );
+		} );
+
+		expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+
+		await waitForRegistry();
+	} );
+
+	it( 'should not track `view_widget` again when the user selects another tab', async () => {
+		registry
+			.dispatch( MODULES_SEARCH_CONSOLE )
+			.setPropertyID( 'https://example.com/' );
+		provideFreshMetricsReports( registry, {
+			totalVisitors: 157,
+			searchPerformance: { clicks: 72, impressions: 8000 },
+		} );
+		// Once the card is in view, the survey triggers read the latest post.
+		fetchMock.get( postsEndpoint, { body: [], status: 200 } );
+		fetchMock.get( searchAnalyticsEndpoint, { body: [], status: 200 } );
+
+		const { container, waitForRegistry } = render(
+			<TrafficOverviewWidget { ...widgetComponentProps } />,
+			{
+				registry,
+				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
+			}
+		);
+
+		await waitForRegistry();
+
+		act( () => {
+			simulateIntersection(
+				container.querySelector(
+					'.googlesitekit-widget--analyticsTrafficOverview'
+				) as Element,
+				true
+			);
+		} );
+
+		fireEvent.click(
+			screen.getByRole( 'tab', { name: 'Recent activity Beta' } )
+		);
+
+		// `RecentActivityPanel` starts requests of its own. A response that
+		// comes back during the next test fails that test on an `act()`
+		// warning, so this waits for them too.
+		await waitForRegistry();
+
+		expect( mockTrackEvent ).not.toHaveBeenCalledWith(
+			'mainDashboard_traffic-insights',
+			'view_widget',
+			'googlesitekit-recent-activity-tab'
+		);
+	} );
+
+	it( 'should track `view_widget` under `entityDashboard_traffic-insights` on the entity dashboard', async () => {
+		const { container, waitForRegistry } = render(
+			<TrafficOverviewWidget { ...widgetComponentProps } />,
+			{
+				registry,
+				viewContext: VIEW_CONTEXT_ENTITY_DASHBOARD,
+			}
+		);
+
+		await waitForRegistry();
+
+		act( () => {
+			simulateIntersection(
+				container.querySelector(
+					'.googlesitekit-widget--analyticsTrafficOverview'
+				) as Element,
+				true
+			);
+		} );
+
+		expect( mockTrackEvent ).toHaveBeenCalledWith(
+			'entityDashboard_traffic-insights',
+			'view_widget',
+			'googlesitekit-traffic-overview-tab'
+		);
+	} );
+
+	it( 'should not track `view_widget` before the card enters the viewport', async () => {
+		const { waitForRegistry } = render(
+			<TrafficOverviewWidget { ...widgetComponentProps } />,
+			{
+				registry,
+				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
+			}
+		);
+
+		await waitForRegistry();
+
+		expect( mockTrackEvent ).not.toHaveBeenCalled();
+	} );
+
+	it( 'should track `change_tab` labeled `googlesitekit-recent-activity-tab` when the user selects the Recent activity tab', async () => {
+		registry
+			.dispatch( MODULES_SEARCH_CONSOLE )
+			.setPropertyID( 'https://example.com/' );
+		provideFreshMetricsReports( registry, {
+			totalVisitors: 157,
+			searchPerformance: { clicks: 72, impressions: 8000 },
+		} );
+		fetchMock.get( postsEndpoint, {
+			body: [
+				{
+					id: 12,
+					date: '2026-09-24T10:05:00',
+					date_gmt: '2026-09-24T14:05:00',
+					link: 'http://example.com/autumn-recipes/',
+					title: { rendered: 'Autumn recipes' },
+				},
+			],
+			status: 200,
+		} );
+		fetchMock.get( searchAnalyticsEndpoint, { body: [], status: 200 } );
+
+		const { waitForRegistry } = render(
+			<TrafficOverviewWidget { ...widgetComponentProps } />,
+			{
+				registry,
+				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
+			}
+		);
+
+		await waitForRegistry();
+
+		fireEvent.click(
+			screen.getByRole( 'tab', { name: 'Recent activity Beta' } )
+		);
+
+		// `RecentActivityPanel` starts requests of its own. A response that
+		// comes back during the next test fails that test on an `act()`
+		// warning, so this waits for them too.
+		await waitForRegistry();
+
+		expect( mockTrackEvent ).toHaveBeenCalledWith(
+			'mainDashboard_traffic-insights',
+			'change_tab',
+			'googlesitekit-recent-activity-tab'
+		);
+	} );
+
+	it( 'should track `change_tab` under `mainDashboardViewOnly_traffic-insights` for a view-only user', async () => {
+		// On the view-only dashboard, the Recent activity panel checks whether
+		// the user can view the shared Search Console data, which needs the
+		// user's capabilities.
+		provideUserCapabilities( registry );
+		fetchMock.get( postsEndpoint, { body: [], status: 200 } );
+
+		const { waitForRegistry } = render(
+			<TrafficOverviewWidget { ...widgetComponentProps } />,
+			{
+				registry,
+				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY,
+			}
+		);
+
+		await waitForRegistry();
+
+		fireEvent.click(
+			screen.getByRole( 'tab', { name: 'Recent activity Beta' } )
+		);
+
+		await waitForRegistry();
+
+		expect( mockTrackEvent ).toHaveBeenCalledWith(
+			'mainDashboardViewOnly_traffic-insights',
+			'change_tab',
+			'googlesitekit-recent-activity-tab'
+		);
+	} );
+
+	it( 'should not track `change_tab` when the user clicks the selected tab', async () => {
+		const { waitForRegistry } = render(
+			<TrafficOverviewWidget { ...widgetComponentProps } />,
+			{
+				registry,
+				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
+			}
+		);
+
+		await waitForRegistry();
+
+		fireEvent.click(
+			screen.getByRole( 'tab', { name: 'Traffic overview' } )
+		);
+
+		expect( mockTrackEvent ).not.toHaveBeenCalledWith(
+			'mainDashboard_traffic-insights',
+			'change_tab',
+			expect.anything()
+		);
+	} );
+
+	describe( 'the Recent activity survey', () => {
+		const recentPost = {
+			id: 12,
+			date: '2026-09-24T10:05:00',
+			date_gmt: '2026-09-24T14:05:00',
+			link: 'http://example.com/autumn-recipes/',
+			title: { rendered: 'Autumn recipes' },
+		};
+
+		function renderWidget(
+			features: string[] = [],
+			viewContext = VIEW_CONTEXT_MAIN_DASHBOARD
+		) {
+			return render(
+				<TrafficOverviewWidget { ...widgetComponentProps } />,
+				{
+					registry,
+					viewContext,
+					features,
+				}
+			);
+		}
+
+		function clickTab( name: string ) {
+			fireEvent.click( screen.getByRole( 'tab', { name } ) );
+		}
+
+		beforeEach( () => {
+			registry
+				.dispatch( MODULES_SEARCH_CONSOLE )
+				.setPropertyID( 'https://example.com/' );
+			provideFreshMetricsReports( registry, {
+				totalVisitors: 157,
+				searchPerformance: { clicks: 72, impressions: 8000 },
+			} );
+			fetchMock.get( postsEndpoint, {
+				body: [ recentPost ],
+				status: 200,
+			} );
+			fetchMock.get( searchAnalyticsEndpoint, {
+				body: [],
+				status: 200,
+			} );
+		} );
+
+		it( 'should start the "tab opened" timer, and record no interaction, when the user selects the Recent activity tab for the first time', async () => {
+			const { waitForRegistry } = renderWidget();
+
+			await waitForRegistry();
+
+			clickTab( 'Recent activity Beta' );
+
+			await waitForRegistry();
+			await waitFor( () =>
+				expect( requestedTimerSlugs() ).toEqual( [
+					RECENT_ACTIVITY_TAB_OPENED_TIMER.slug,
+				] )
+			);
+
+			expect( fetchMock ).toHaveFetched( setExpirableItemTimersEndpoint, {
+				body: {
+					data: [
+						{
+							slug: RECENT_ACTIVITY_TAB_OPENED_TIMER.slug,
+							expiration:
+								RECENT_ACTIVITY_TAB_OPENED_TIMER.expiresInSeconds,
+						},
+					],
+				},
+			} );
+		} );
+
+		it( 'should record the tab open only once per page load', async () => {
+			const { waitForRegistry } = renderWidget();
+
+			await waitForRegistry();
+
+			clickTab( 'Recent activity Beta' );
+			await waitForRegistry();
+
+			clickTab( 'Traffic overview' );
+			await waitForRegistry();
+
+			clickTab( 'Recent activity Beta' );
+			await waitForRegistry();
+
+			expect( requestedTimerSlugs() ).toEqual( [
+				RECENT_ACTIVITY_TAB_OPENED_TIMER.slug,
+			] );
+		} );
+
+		it( 'should record an interaction when the user opens the tab in a later page load', async () => {
+			// The user opened the tab in an earlier page load.
+			provideRecentActivitySurveyState( registry, {
+				expirableItems: {
+					[ RECENT_ACTIVITY_TAB_OPENED_TIMER.slug ]:
+						getExpiryFromNow( DAY_IN_SECONDS ),
+				},
+			} );
+
+			const { waitForRegistry } = renderWidget();
+
+			await waitForRegistry();
+
+			clickTab( 'Recent activity Beta' );
+
+			await waitForRegistry();
+			await waitFor( () =>
+				expect( requestedTimerSlugs() ).toEqual( [
+					RECENT_ACTIVITY_INTERACTION_TIMER.slug,
+				] )
+			);
+		} );
+
+		it( 'should record nothing when the user clicks the tab already shown', async () => {
+			const { waitForRegistry } = renderWidget();
+
+			await waitForRegistry();
+
+			clickTab( 'Traffic overview' );
+			await waitForRegistry();
+
+			expect( requestedTimerSlugs() ).toEqual( [] );
+		} );
+
+		it( 'should count the visit once the card has been in view on the main dashboard', async () => {
+			const { container, waitForRegistry } = renderWidget();
+
+			await waitForRegistry();
+
+			expect( fetchMock ).not.toHaveFetched( dismissPromptEndpoint );
+
+			act( () => {
+				simulateIntersection(
+					container.querySelector(
+						'.googlesitekit-widget--analyticsTrafficOverview'
+					) as Element,
+					true
+				);
+			} );
+
+			await waitForRegistry();
+
+			expect( fetchMock ).toHaveFetchedTimes( 1, dismissPromptEndpoint );
+		} );
+
+		it( 'should not count the visit or request the latest post for a view-only user', async () => {
+			const { container, waitForRegistry } = renderWidget(
+				[],
+				VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY
+			);
+
+			await waitForRegistry();
+
+			act( () => {
+				simulateIntersection(
+					container.querySelector(
+						'.googlesitekit-widget--analyticsTrafficOverview'
+					) as Element,
+					true
+				);
+			} );
+
+			await waitForRegistry();
+
+			expect(
+				screen.getByRole( 'tab', { name: 'Recent activity Beta' } )
+			).toBeInTheDocument();
+
+			expect( fetchMock ).not.toHaveFetched( dismissPromptEndpoint );
+			expect( fetchMock ).not.toHaveFetched( postsEndpoint );
+		} );
+
+		it( 'should not count the visit on the entity dashboard', async () => {
+			const { container, waitForRegistry } = renderWidget(
+				[],
+				VIEW_CONTEXT_ENTITY_DASHBOARD
+			);
+
+			await waitForRegistry();
+
+			act( () => {
+				simulateIntersection(
+					container.querySelector(
+						'.googlesitekit-widget--analyticsTrafficOverview'
+					) as Element,
+					true
+				);
+			} );
+
+			await waitForRegistry();
+
+			expect( fetchMock ).not.toHaveFetched( dismissPromptEndpoint );
+		} );
 	} );
 } );

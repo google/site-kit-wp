@@ -1,5 +1,5 @@
 name: Build and Push Docker Image
-description: Sets up QEMU and Docker Buildx, logs in to a container registry, and builds and pushes a Docker image.
+description: Sets up QEMU and Docker Buildx, logs in to a container registry, and builds and (optionally) pushes a Docker image.
 
 inputs:
   registry-username:
@@ -23,21 +23,26 @@ inputs:
     required: false
     default: ''
   skip-if-exists-tag:
-    description: If provided, skip the build when this image tag already exists in the registry
+    description: If provided, skip the build when this image tag already exists in the registry. Ignored when not pushing.
     required: false
     default: ''
+  push:
+    description: Whether to push the built image to the registry. Pushing is opt-in; unless set to 'true', the image is only built (no registry login or push).
+    required: false
+    default: 'false'
 
 runs:
   using: composite
   steps:
     - name: Set up QEMU
-      uses: docker/setup-qemu-action@ce360397dd3f832beb865e1373c09c0e9f86d70a # ratchet:docker/setup-qemu-action@v4
+      uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # ratchet:docker/setup-qemu-action@v4
 
     - name: Set up Docker Buildx
-      uses: docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd # ratchet:docker/setup-buildx-action@v4
+      uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # ratchet:docker/setup-buildx-action@v4
 
     - name: Log in to container registry
-      uses: docker/login-action@4907a6ddec9925e35a0a9e82d7399ccc52663121 # ratchet:docker/login-action@v4
+      if: inputs.push == 'true'
+      uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # ratchet:docker/login-action@v4
       with:
         registry: ghcr.io
         username: ${{ inputs.registry-username }}
@@ -45,7 +50,7 @@ runs:
 
     - name: Check if image already exists in registry
       id: image_check
-      if: inputs.skip-if-exists-tag != ''
+      if: inputs.push == 'true' && inputs.skip-if-exists-tag != ''
       shell: bash
       run: |
         if docker buildx imagetools inspect ${{ inputs.skip-if-exists-tag }} > /dev/null 2>&1; then
@@ -57,11 +62,11 @@ runs:
 
     - name: Build and push Docker image
       if: steps.image_check.outputs.exists != 'true'
-      uses: docker/build-push-action@bcafcacb16a39f128d818304e6c9c0c18556b85f # ratchet:docker/build-push-action@v7
+      uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # ratchet:docker/build-push-action@v7
       with:
         context: ${{ inputs.context }}
         tags: ${{ inputs.tags }}
         build-args: ${{ inputs.build-args }}
         labels: ${{ inputs.labels }}
-        push: true
+        push: ${{ inputs.push == 'true' }}
         platforms: linux/amd64,linux/arm64

@@ -15,10 +15,8 @@ use Google\Site_Kit\Core\Modules\Executable_Datapoint;
 use Google\Site_Kit\Core\REST_API\Data_Request;
 use Google\Site_Kit\Core\REST_API\Exception\Invalid_Param_Exception;
 use Google\Site_Kit\Core\REST_API\Exception\Missing_Required_Param_Exception;
-use Google\Site_Kit\Core\REST_API\Exception\Missing_Required_Setting_Exception;
-use Google\Site_Kit\Modules\Reader_Revenue_Manager\Datapoints\CTA\CTA_Type_Handler_Interface;
-use Google\Site_Kit\Modules\Reader_Revenue_Manager\Datapoints\CTA\Newsletter_Signup_CTA_Type_Handler;
-use Google\Site_Kit_Dependencies\Google\Service\Webcontentpublisher\Cta;
+use Google\Site_Kit\Modules\Reader_Revenue_Manager\Datapoints\CTA\CTA_Type_Handlers;
+use Google\Site_Kit_Dependencies\Google\Service\WebContentPublisher\Cta;
 
 /**
  * Class for the CTA creation datapoint.
@@ -29,54 +27,24 @@ use Google\Site_Kit_Dependencies\Google\Service\Webcontentpublisher\Cta;
  */
 class Create_CTA extends Datapoint implements Executable_Datapoint {
 
-	/**
-	 * Reader Revenue Manager settings.
-	 *
-	 * @since 1.187.0
-	 * @var \Google\Site_Kit\Modules\Reader_Revenue_Manager\Settings
-	 */
-	private $settings;
-
-	/**
-	 * Constructor.
-	 *
-	 * @since 1.187.0
-	 *
-	 * @param array $definition Definition fields.
-	 */
-	public function __construct( array $definition ) {
-		parent::__construct( $definition );
-
-		$this->settings = $definition['settings'];
-	}
+	use Publication_Params_Trait;
 
 	/**
 	 * Creates a request object.
 	 *
 	 * @since 1.187.0
+	 * @since 1.189.0 Added support for the CTA `state` property.
+	 * @since 1.193.0 Requires the publication identifiers in the request.
+	 * @since 1.194.0 Uses the shared CTA type handlers.
 	 *
 	 * @param Data_Request $data_request Data request object.
 	 * @return mixed Request object.
-	 * @throws Missing_Required_Param_Exception   Thrown if a required parameter is missing or empty.
-	 * @throws Missing_Required_Setting_Exception Thrown if a fallback setting is missing.
-	 * @throws Invalid_Param_Exception            Thrown if a parameter is invalid.
+	 * @throws Missing_Required_Param_Exception Thrown if a required parameter is missing or empty.
+	 * @throws Invalid_Param_Exception          Thrown if a parameter is invalid.
 	 */
 	public function create_request( Data_Request $data_request ) {
 		if ( empty( $data_request->data['data'] ) ) {
 			throw new Missing_Required_Param_Exception( 'data' );
-		}
-
-		$settings = $this->settings->get();
-
-		$organization_id = $data_request['organizationID'] ?? $settings['organizationID'];
-		$publication_id  = $data_request['publicationID'] ?? $settings['publicationID'];
-
-		if ( empty( $organization_id ) ) {
-			throw new Missing_Required_Setting_Exception( 'organizationID' );
-		}
-
-		if ( empty( $publication_id ) ) {
-			throw new Missing_Required_Setting_Exception( 'publicationID' );
 		}
 
 		$cta_data = $data_request['data'];
@@ -85,7 +53,7 @@ class Create_CTA extends Datapoint implements Executable_Datapoint {
 			throw new Invalid_Param_Exception( 'data' );
 		}
 
-		$handlers = $this->get_cta_type_handlers();
+		$handlers = ( new CTA_Type_Handlers() )->get_handlers();
 		$type     = isset( $cta_data['type'] ) && is_string( $cta_data['type'] ) ? $cta_data['type'] : '';
 
 		if ( ! isset( $handlers[ $type ] ) ) {
@@ -100,43 +68,29 @@ class Create_CTA extends Datapoint implements Executable_Datapoint {
 			throw new Invalid_Param_Exception( 'data.displayName' );
 		}
 
+		$allowed_states = array( Cta::STATE_ACTIVE, Cta::STATE_DRAFT );
+
+		if ( empty( $cta_data['state'] ) ) {
+			throw new Missing_Required_Param_Exception( 'data.state' );
+		}
+
+		if ( ! is_string( $cta_data['state'] ) || ! in_array( $cta_data['state'], $allowed_states, true ) ) {
+			throw new Invalid_Param_Exception( 'data.state' );
+		}
+
 		$cta = new Cta();
 
 		$handlers[ $type ]->configure_cta( $cta, $cta_data['config'] );
+
+		$cta->setState( $cta_data['state'] );
 
 		if ( ! empty( $cta_data['displayName'] ) ) {
 			$cta->setDisplayName( $cta_data['displayName'] );
 		}
 
-		$parent = sprintf(
-			'organizations/%s/publications/%s',
-			$organization_id,
-			$publication_id
-		);
+		$parent = $this->get_publication_name( $data_request );
 
 		return $this->get_service()->organizations_publications_ctas->create( $parent, $cta );
-	}
-
-	/**
-	 * Gets the supported CTA type handlers, keyed by CTA type.
-	 *
-	 * @since 1.187.0
-	 *
-	 * @return CTA_Type_Handler_Interface[] CTA type handlers.
-	 */
-	private function get_cta_type_handlers() {
-		$handlers = array();
-
-		$type_handlers = array(
-			new Newsletter_Signup_CTA_Type_Handler(),
-			// Register additional CTA type handlers here as they are added.
-		);
-
-		foreach ( $type_handlers as $handler ) {
-			$handlers[ $handler->get_type() ] = $handler;
-		}
-
-		return $handlers;
 	}
 
 	/**

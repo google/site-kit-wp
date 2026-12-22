@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	CORE_USER,
 	KM_ANALYTICS_SALES_RATE,
@@ -31,8 +27,8 @@ import {
 import { getWidgetComponentProps } from '@/js/googlesitekit/widgets/util';
 import {
 	buildEngagementReportOptions,
-	buildPrimaryEventReportOptions,
-} from '@/js/modules/analytics-4/components/site-goals/goal-drivers/report-utils/headlineMetrics';
+	buildKeyActionSessionsReportOptions,
+} from '@/js/modules/analytics-4/components/site-goals/utils/headlineMetrics';
 import {
 	ENUM_CONVERSION_EVENTS,
 	MODULES_ANALYTICS_4,
@@ -41,15 +37,15 @@ import { render, within } from '@tests/js/test-utils';
 import { createTestRegistry, freezeFetch } from '@tests/js/utils';
 import SalesRateWidget from './SalesRateWidget';
 import {
-	SALES_WIDGET_REPORT_ENDPOINT,
-	provideSalesWidgetTestRegistry,
+	KEY_METRICS_WIDGET_REPORT_ENDPOINT,
 	testGenericReportError,
-} from './utils/salesWidgetTestRegistry';
+} from './utils/keyMetricsWidgetTestHelpers';
+import { provideSalesWidgetTestRegistry } from './utils/salesWidgetTestRegistry';
 
 type WidgetComponentProps = ReturnType< typeof getWidgetComponentProps >;
 
 describe( 'SalesRateWidget', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 	const widgetProps: WidgetComponentProps = getWidgetComponentProps(
 		KM_ANALYTICS_SALES_RATE
 	);
@@ -59,12 +55,12 @@ describe( 'SalesRateWidget', () => {
 		provideSalesWidgetTestRegistry( registry );
 	} );
 
-	function getPrimaryEventReportOptions() {
+	function getKeyActionSessionsReportOptions() {
 		const dates = registry
 			.select( CORE_USER )
 			.getDateRangeDates( { compare: true } );
 
-		return buildPrimaryEventReportOptions(
+		return buildKeyActionSessionsReportOptions(
 			dates,
 			ENUM_CONVERSION_EVENTS.PURCHASE
 		);
@@ -79,9 +75,9 @@ describe( 'SalesRateWidget', () => {
 	}
 
 	it( 'should render the loading state while resolving the reports', async () => {
-		// This widget requests two reports (primary event + engagement), so
+		// This widget requests two reports (Key action sessions + engagement), so
 		// the frozen fetch mock must cover both GET requests.
-		freezeFetch( SALES_WIDGET_REPORT_ENDPOINT, { repeat: 2 } );
+		freezeFetch( KEY_METRICS_WIDGET_REPORT_ENDPOINT, { repeat: 2 } );
 
 		const { container, waitForRegistry } = render(
 			<SalesRateWidget { ...widgetProps } />,
@@ -94,17 +90,23 @@ describe( 'SalesRateWidget', () => {
 		).toBeInTheDocument();
 	} );
 
-	testGenericReportError( () => registry, SalesRateWidget, widgetProps );
+	testGenericReportError(
+		() => registry,
+		SalesRateWidget,
+		widgetProps,
+		KEY_METRICS_WIDGET_REPORT_ENDPOINT
+	);
 
 	it( 'should render zero values when there are no purchases or sessions in either period', async () => {
-		const primaryEventReportOptions = getPrimaryEventReportOptions();
+		const keyActionSessionsReportOptions =
+			getKeyActionSessionsReportOptions();
 		const engagementReportOptions = getEngagementReportOptions();
 
 		registry
 			.dispatch( MODULES_ANALYTICS_4 )
 			.receiveGetReport(
-				{ rows: [] },
-				{ options: primaryEventReportOptions }
+				{ totals: [] },
+				{ options: keyActionSessionsReportOptions }
 			);
 		registry
 			.dispatch( MODULES_ANALYTICS_4 )
@@ -138,29 +140,24 @@ describe( 'SalesRateWidget', () => {
 	} );
 
 	it( 'should render the current period sales rate, sessions subtext, and the change vs. the previous period', async () => {
-		const primaryEventReportOptions = getPrimaryEventReportOptions();
+		const keyActionSessionsReportOptions =
+			getKeyActionSessionsReportOptions();
 		const engagementReportOptions = getEngagementReportOptions();
 
 		registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetReport(
 			{
-				rows: [
+				totals: [
 					{
-						dimensionValues: [
-							{ value: ENUM_CONVERSION_EVENTS.PURCHASE },
-							{ value: 'date_range_0' },
-						],
+						dimensionValues: [ { value: 'date_range_0' } ],
 						metricValues: [ { value: '150' } ],
 					},
 					{
-						dimensionValues: [
-							{ value: ENUM_CONVERSION_EVENTS.PURCHASE },
-							{ value: 'date_range_1' },
-						],
+						dimensionValues: [ { value: 'date_range_1' } ],
 						metricValues: [ { value: '100' } ],
 					},
 				],
 			},
-			{ options: primaryEventReportOptions }
+			{ options: keyActionSessionsReportOptions }
 		);
 		registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetReport(
 			{
@@ -184,7 +181,7 @@ describe( 'SalesRateWidget', () => {
 		);
 		await waitForRegistry();
 
-		// currentRate = 150 purchases / 500 sessions = 30%.
+		// currentRate = 150 sessions with a purchase / 500 sessions = 30%.
 		expect(
 			container.querySelector( '.googlesitekit-km-widget-tile__metric' )
 		).toHaveTextContent( '30%' );

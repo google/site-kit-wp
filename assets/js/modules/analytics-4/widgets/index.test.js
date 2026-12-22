@@ -17,6 +17,11 @@
  */
 
 /**
+ * External dependencies
+ */
+import fetchMock from 'fetch-mock';
+
+/**
  * Internal dependencies
  */
 import { isActivePDFWidget } from '@/js/components/pdf-export/pdf-widget-eligibility';
@@ -33,7 +38,14 @@ import {
 	AREA_MAIN_DASHBOARD_TRAFFIC_PRIMARY,
 } from '@/js/googlesitekit/widgets/default-areas';
 import { AUDIENCE_SEGMENTATION_BACK_NOTICE_SLUG } from '@/js/modules/analytics-4/components/audience-segmentation/dashboard/AudienceSegmentationBackNotice';
-import { TRAFFIC_OVERVIEW_WIDGET_SLUG } from '@/js/modules/analytics-4/components/traffic-overview/constants';
+import getLeadGenerationPerformancePDFData from '@/js/modules/analytics-4/components/site-goals/widgets/getLeadGenerationPerformancePDFData';
+import getOnlineStorePerformancePDFData from '@/js/modules/analytics-4/components/site-goals/widgets/getOnlineStorePerformancePDFData';
+import LeadGenerationPerformanceWidgetPDF from '@/js/modules/analytics-4/components/site-goals/widgets/LeadGenerationPerformanceWidgetPDF';
+import OnlineStorePerformanceWidgetPDF from '@/js/modules/analytics-4/components/site-goals/widgets/OnlineStorePerformanceWidgetPDF';
+import getTrafficOverviewPDFData from '@/js/modules/analytics-4/components/traffic-overview/pdf/getPDFData';
+import getTypicalTrafficOverviewPDFData from '@/js/modules/analytics-4/components/traffic-overview/pdf/getTypicalTrafficOverviewPDFData';
+import TrafficOverviewPDF from '@/js/modules/analytics-4/components/traffic-overview/pdf/indexPDF';
+import TypicalTrafficOverviewPDF from '@/js/modules/analytics-4/components/traffic-overview/pdf/TypicalTrafficOverviewPDF';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import {
@@ -61,20 +73,10 @@ describe( 'Analytics 4 widget registrations', () => {
 		registerDefaultWidgets( widgets );
 	} );
 
-	afterEach( () => {
-		enabledFeatures.delete( 'setupFlowRefresh' );
-		enabledFeatures.delete( 'trafficOverview' );
-	} );
-
-	const TRAFFIC_AREAS = [
-		AREA_MAIN_DASHBOARD_TRAFFIC_PRIMARY,
-		AREA_ENTITY_DASHBOARD_TRAFFIC_PRIMARY,
-	];
-
 	/**
 	 * Lists the slugs of the widgets registered in one widget area.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.188.0
 	 *
 	 * @param {string} areaSlug Widget area slug.
 	 * @return {Array.<string>} Widget slugs, in the order the area renders them.
@@ -86,119 +88,72 @@ describe( 'Analytics 4 widget registrations', () => {
 			.map( ( widget ) => widget.slug );
 	}
 
-	describe( 'All Traffic widget', () => {
-		const ALL_TRAFFIC_WIDGET_SLUG = 'analyticsAllTrafficGA4';
-
-		it( 'should register the All Traffic widget when the "trafficOverview" feature flag is disabled', () => {
-			registerWidgets( widgets );
-
-			expect(
-				registry
-					.select( CORE_WIDGETS )
-					.getWidget( ALL_TRAFFIC_WIDGET_SLUG )
-			).not.toBeNull();
-
-			TRAFFIC_AREAS.forEach( ( areaSlug ) => {
-				expect( getWidgetSlugsInArea( areaSlug ) ).toContain(
-					ALL_TRAFFIC_WIDGET_SLUG
-				);
-			} );
-		} );
-
-		it( 'should not register the All Traffic widget when the "trafficOverview" feature flag is enabled', () => {
-			enabledFeatures.add( 'trafficOverview' );
-
-			registerWidgets( widgets );
-
-			expect(
-				registry
-					.select( CORE_WIDGETS )
-					.getWidget( ALL_TRAFFIC_WIDGET_SLUG )
-			).toBeNull();
-
-			TRAFFIC_AREAS.forEach( ( areaSlug ) => {
-				expect( getWidgetSlugsInArea( areaSlug ) ).not.toContain(
-					ALL_TRAFFIC_WIDGET_SLUG
-				);
-			} );
-		} );
-
-		it( 'should not register any widget offering the "Site traffic over time" PDF section when trafficOverview is enabled', () => {
-			enabledFeatures.add( 'trafficOverview' );
-
-			registerWidgets( widgets );
-
-			const pdfLabels = Object.values(
-				registry.stores[ CORE_WIDGETS ].store.getState().widgets
-			).map( ( widget ) => widget.pdf?.label );
-
-			expect( pdfLabels ).not.toContain( 'Site traffic over time' );
-		} );
-	} );
-
 	describe( 'Traffic Overview widget', () => {
-		it( 'should not register the Traffic Overview widget when the "trafficOverview" feature flag is disabled', () => {
+		it( 'should be the only Analytics widget in the primary area of the main dashboard Traffic section', () => {
 			registerWidgets( widgets );
 
 			expect(
-				registry
-					.select( CORE_WIDGETS )
-					.getWidget( TRAFFIC_OVERVIEW_WIDGET_SLUG )
-			).toBeNull();
+				getWidgetSlugsInArea( AREA_MAIN_DASHBOARD_TRAFFIC_PRIMARY )
+			).toEqual( [ 'analyticsTrafficOverview' ] );
 		} );
 
-		it( 'should register the Traffic Overview widget as the first widget in both traffic areas when the "trafficOverview" feature flag is enabled', () => {
-			enabledFeatures.add( 'trafficOverview' );
+		it( 'should be the only Analytics widget in the entity dashboard Traffic section', () => {
+			registerWidgets( widgets );
 
+			expect(
+				getWidgetSlugsInArea( AREA_ENTITY_DASHBOARD_TRAFFIC_PRIMARY )
+			).toEqual( [ 'analyticsTrafficOverview' ] );
+		} );
+
+		it( 'should span the full width, with priority 1, as an Analytics widget', () => {
 			registerWidgets( widgets );
 
 			const widget = registry
 				.select( CORE_WIDGETS )
-				.getWidget( TRAFFIC_OVERVIEW_WIDGET_SLUG );
+				.getWidget( 'analyticsTrafficOverview' );
 
-			expect( widget.priority ).toEqual( 1 );
-			expect( widget.width ).toEqual( 'full' );
+			expect( widget.width ).toBe( 'full' );
+			expect( widget.priority ).toBe( 1 );
 			expect( widget.modules ).toEqual( [ 'analytics-4' ] );
-
-			const firstSlugs = TRAFFIC_AREAS.map(
-				( areaSlug ) => getWidgetSlugsInArea( areaSlug )[ 0 ]
-			);
-
-			expect( firstSlugs ).toEqual( [
-				'analyticsTrafficOverview',
-				'analyticsTrafficOverview',
-			] );
 		} );
 
-		it( 'should keep the Traffic Overview widget out of the PDF report when the "trafficOverview" feature flag is enabled', () => {
-			enabledFeatures.add( 'trafficOverview' );
-
+		it( 'should offer the Traffic Overview widget as "Site traffic over time" in the PDF export', async () => {
 			registerWidgets( widgets );
 
 			const widget = registry
 				.select( CORE_WIDGETS )
-				.getWidget( TRAFFIC_OVERVIEW_WIDGET_SLUG );
+				.getWidget( 'analyticsTrafficOverview' );
 
-			expect( isActivePDFWidget( widget, registry.select ) ).toBe(
-				false
+			expect( widget.pdf.label ).toBe( 'Site traffic over time' );
+			expect( isActivePDFWidget( widget, registry.select ) ).toBe( true );
+			expect( widget.pdf.getData ).toBe( getTrafficOverviewPDFData );
+
+			const loadedModule = await widget.pdf.Component.preload();
+
+			expect( loadedModule.default ).toBe( TrafficOverviewPDF );
+		} );
+
+		it( 'should print the typical traffic overview in the PDF export with the `typicalTraffic` feature', async () => {
+			enabledFeatures.add( 'typicalTraffic' );
+			registerWidgets( widgets );
+
+			const widget = registry
+				.select( CORE_WIDGETS )
+				.getWidget( 'analyticsTrafficOverview' );
+
+			expect( widget.pdf.label ).toBe( 'Site traffic over time' );
+			expect( widget.pdf.getData ).toBe(
+				getTypicalTrafficOverviewPDFData
 			);
+
+			const loadedModule = await widget.pdf.Component.preload();
+
+			expect( loadedModule.default ).toBe( TypicalTrafficOverviewPDF );
 		} );
 	} );
 
 	describe( 'Audience Segmentation back notice widget', () => {
-		it( 'should not register back notice widget when setupFlowRefresh is disabled', () => {
-			registerWidgets( widgets );
-
-			expect(
-				registry
-					.select( CORE_WIDGETS )
-					.getWidget( 'analyticsAudienceSegmentationBackNotice' )
-			).toBeNull();
-		} );
-
-		it( 'should register back notice widget when setupFlowRefresh is enabled', () => {
-			enabledFeatures.add( 'setupFlowRefresh' );
-
+		it( 'should register the back notice widget', () => {
 			registerWidgets( widgets );
 
 			expect(
@@ -209,7 +164,6 @@ describe( 'Analytics 4 widget registrations', () => {
 		} );
 
 		it( 'should only be active when raw hidden is true and notice is not dismissed', () => {
-			enabledFeatures.add( 'setupFlowRefresh' );
 			registerWidgets( widgets );
 
 			const widget = registry
@@ -250,6 +204,10 @@ describe( 'Analytics 4 widget registrations', () => {
 			'analyticsOnlineStorePerformance',
 			'analyticsLeadGenerationPerformance',
 		];
+
+		const removeSiteGoalsWidgetEndpoint = new RegExp(
+			'^/google-site-kit/v1/modules/analytics-4/data/remove-site-goals-widget'
+		);
 
 		it.each( [
 			[
@@ -295,7 +253,7 @@ describe( 'Analytics 4 widget registrations', () => {
 				[ 'analyticsLeadGenerationPerformance' ],
 			],
 		] )(
-			'should gate widgets correctly when %s',
+			'should show only the active Site Goals widgets when %s',
 			(
 				_,
 				siteGoalsSettings,
@@ -322,6 +280,187 @@ describe( 'Analytics 4 widget registrations', () => {
 				expectedAbsent.forEach( ( slug ) => {
 					expect( slugs ).not.toContain( slug );
 				} );
+			}
+		);
+
+		it.each( [
+			[ 'only ecommerce is active', [ 'ecommerce' ], true ],
+			[ 'only lead is active', [ 'lead' ], true ],
+			[ 'both are active', [ 'ecommerce', 'lead' ], true ],
+			[ 'neither is active', [], false ],
+		] )(
+			'should register the conversion tracking disabled notice above the Site Goals widgets only when %s',
+			( _, activeWidgets, expectedActive ) => {
+				registry
+					.dispatch( MODULES_ANALYTICS_4 )
+					.receiveGetSiteGoalsSettings( { activeWidgets } );
+				registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSettings( {
+					detectedEvents: [ 'purchase', 'contact' ],
+				} );
+				registerWidgets( widgets );
+
+				const slugs = getWidgetSlugsInArea(
+					AREA_MAIN_DASHBOARD_SITE_GOALS_PRIMARY
+				);
+
+				if ( expectedActive ) {
+					expect( slugs[ 0 ] ).toBe(
+						'analyticsSiteGoalsConversionTrackingDisabledNotice'
+					);
+				} else {
+					expect( slugs ).not.toContain(
+						'analyticsSiteGoalsConversionTrackingDisabledNotice'
+					);
+				}
+			}
+		);
+
+		it( 'should keep only the lead generation widget in the Site Goals area after the online store widget is removed', async () => {
+			registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.receiveGetSiteGoalsSettings( {
+					activeWidgets: [ 'ecommerce', 'lead' ],
+				} );
+			registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSettings( {
+				detectedEvents: [ 'purchase', 'contact' ],
+			} );
+
+			fetchMock.postOnce( removeSiteGoalsWidgetEndpoint, {
+				body: { activeWidgets: [ 'lead' ] },
+				status: 200,
+			} );
+
+			await registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.removeSiteGoalsWidget( 'ecommerce' );
+
+			registerWidgets( widgets );
+
+			expect(
+				getWidgetSlugsInArea( AREA_MAIN_DASHBOARD_SITE_GOALS_PRIMARY )
+			).toEqual( [
+				'analyticsSiteGoalsConversionTrackingDisabledNotice',
+				'analyticsLeadGenerationPerformance',
+			] );
+		} );
+
+		it( 'should leave the Site Goals area empty after the online store and lead generation widgets are removed', async () => {
+			registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.receiveGetSiteGoalsSettings( {
+					activeWidgets: [ 'ecommerce', 'lead' ],
+				} );
+			registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSettings( {
+				detectedEvents: [ 'purchase', 'contact' ],
+			} );
+
+			fetchMock.post( removeSiteGoalsWidgetEndpoint, ( _url, opts ) => {
+				const { widget } = JSON.parse( opts.body ).data;
+
+				return {
+					body: {
+						activeWidgets: widget === 'ecommerce' ? [ 'lead' ] : [],
+					},
+					status: 200,
+				};
+			} );
+
+			await registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.removeSiteGoalsWidget( 'ecommerce' );
+			await registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.removeSiteGoalsWidget( 'lead' );
+
+			registerWidgets( widgets );
+
+			expect(
+				getWidgetSlugsInArea( AREA_MAIN_DASHBOARD_SITE_GOALS_PRIMARY )
+			).toEqual( [] );
+		} );
+
+		it.each( [
+			[
+				'analyticsOnlineStorePerformance',
+				'Online store performance',
+				getOnlineStorePerformancePDFData,
+				OnlineStorePerformanceWidgetPDF,
+			],
+			[
+				'analyticsLeadGenerationPerformance',
+				'Lead generation performance',
+				getLeadGenerationPerformancePDFData,
+				LeadGenerationPerformanceWidgetPDF,
+			],
+		] )(
+			'should register the PDF label, loader, and component for %s',
+			async ( slug, label, getData, Component ) => {
+				registerWidgets( widgets );
+
+				const widget = registry
+					.select( CORE_WIDGETS )
+					.getWidget( slug );
+
+				expect( widget.pdf.label ).toBe( label );
+				expect( widget.pdf.getData ).toBe( getData );
+				// The `@react-pdf/renderer` package does not wait for a
+				// lazy component, so the PDF export calls `preload` before
+				// it renders the widget's section.
+				const loadedModule = await widget.pdf.Component.preload();
+				expect( loadedModule.default ).toBe( Component );
+			}
+		);
+
+		it.each( [
+			[
+				'only ecommerce active',
+				{ activeWidgets: [ 'ecommerce' ] },
+				[ 'purchase', 'contact' ],
+				[ 'analyticsOnlineStorePerformance' ],
+			],
+			[
+				'only lead active',
+				{ activeWidgets: [ 'lead' ] },
+				[ 'purchase', 'contact' ],
+				[ 'analyticsLeadGenerationPerformance' ],
+			],
+			[
+				'both active',
+				{ activeWidgets: [ 'ecommerce', 'lead' ] },
+				[ 'purchase', 'contact' ],
+				ALL_SITE_GOALS_WIDGETS,
+			],
+			[
+				'neither active',
+				{ activeWidgets: [] },
+				[ 'purchase', 'contact' ],
+				[],
+			],
+		] )(
+			'should include only the active Site Goals widgets in the PDF report when %s',
+			(
+				_,
+				siteGoalsSettings,
+				detectedEvents,
+				expectedPDFWidgetSlugs
+			) => {
+				registry
+					.dispatch( MODULES_ANALYTICS_4 )
+					.receiveGetSiteGoalsSettings( siteGoalsSettings );
+				registry
+					.dispatch( MODULES_ANALYTICS_4 )
+					.receiveGetSettings( { detectedEvents } );
+				registerWidgets( widgets );
+
+				const pdfWidgetSlugs = ALL_SITE_GOALS_WIDGETS.filter(
+					( slug ) =>
+						isActivePDFWidget(
+							registry.select( CORE_WIDGETS ).getWidget( slug ),
+							registry.select
+						)
+				);
+
+				expect( pdfWidgetSlugs ).toEqual( expectedPDFWidgetSlugs );
 			}
 		);
 	} );

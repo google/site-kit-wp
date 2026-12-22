@@ -19,10 +19,8 @@
 /**
  * Internal dependencies
  */
-import {
-	getDimensionFiltersForEvents,
-	normalizePrimaryEvents,
-} from '@/js/modules/analytics-4/components/site-goals/goal-drivers/utils';
+import { normalizePrimaryEvents } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/utils';
+import { getDimensionFiltersForEvents } from '@/js/modules/analytics-4/components/site-goals/utils/getDimensionFiltersForEvents';
 import { ReportOptions } from '@/js/modules/analytics-4/datastore/types';
 import {
 	BuildGoalDriverReportOptionsArgs,
@@ -39,7 +37,7 @@ import {
  * shared module, so without a context suffix their requests would all log
  * under one indistinguishable label.
  *
- * @since n.e.x.t
+ * @since 1.188.0
  *
  * @param {string} baseReportID The reportID identifying the kind of report.
  * @param {string} [context]    Identifies the caller. Omitted when not given.
@@ -63,7 +61,7 @@ export function withContextSuffix(
  * `topTrafficChannelsRate`) call this directly; `buildSingleDimensionReportOptionsBuilder`
  * is a thin wrapper over it for the common single-dimension case.
  *
- * @since n.e.x.t
+ * @since 1.188.0
  *
  * @param {Object}          args                         Builder args.
  * @param {Object}          [args.dates]                 The date range.
@@ -106,10 +104,9 @@ export function buildRankedReportOptions( {
 		breakdownFilter
 	);
 
-	// Assigned to a variable, rather than returned directly, so a
-	// `notExpression` filter field (missing from `ReportOptions`, but
-	// accepted by the Analytics 4 report endpoint) isn't rejected by an
-	// excess property check against the function's declared return type.
+	// Assigned to `options` first, so the excess property check on the return
+	// type doesn't reject `keepEmptyRows`, which the report endpoint accepts
+	// but `ReportOptions` lacks.
 	const options = {
 		...dates,
 		dimensions,
@@ -142,7 +139,7 @@ export function buildRankedReportOptions( {
  * `eventCount` and differ only in the dimension name and whether "(not set)"
  * rows for that dimension are excluded.
  *
- * @since n.e.x.t
+ * @since 1.188.0
  *
  * @param {string}  dimension               The Analytics 4 dimension name.
  * @param {string}  reportIDSuffix          Unique suffix for the report ID.
@@ -180,7 +177,7 @@ export function buildSingleDimensionReportOptionsBuilder(
  * with no dimension breakdown and no row limit - pair it with
  * `makeShareOfExplicitTotalMapper` (in `rowMapperHelpers.ts`).
  *
- * @since n.e.x.t
+ * @since 1.188.0
  *
  * @param {Object}          args                   Builder args.
  * @param {Object}          [args.dates]           The date range.

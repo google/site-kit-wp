@@ -24,9 +24,11 @@ import fetchMock from 'fetch-mock';
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { setItem } from '@/js/googlesitekit/api/cache';
 import { snapshotAllStores } from '@/js/googlesitekit/data/create-snapshot-store';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
+import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import {
@@ -45,12 +47,14 @@ import { AVAILABILITY_SYNC_CACHE_KEY } from '@/js/modules/analytics-4/components
 import { SITE_GOALS_INTRO_MODAL_BANNER } from '@/js/modules/analytics-4/components/site-goals/notifications/IntroModalBanner';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import {
+	ALL_CUSTOM_DIMENSIONS,
 	EDIT_SCOPE,
 	ENUM_CONVERSION_EVENTS,
 	FORM_CUSTOM_DIMENSIONS_CREATE,
 	MODULES_ANALYTICS_4,
 } from '@/js/modules/analytics-4/datastore/constants';
 import { mockBrowserScrolling } from '@tests/js/mock-browser-utils';
+import { feedbackEndpoint } from '@tests/js/mock-feedback-endpoint';
 import { fireEvent, render, waitFor } from '@tests/js/test-utils';
 import {
 	createTestRegistry,
@@ -60,11 +64,14 @@ import {
 	provideUserCapabilities,
 	waitForDefaultTimeouts,
 } from '@tests/js/utils';
-import {
-	mockSurveyEndpoints,
-	surveyTriggerEndpoint,
-} from '../../../../../../../tests/js/mock-survey-endpoints';
 import SiteGoalsSelectionPanel from '.';
+
+function mockSendFeedback() {
+	fetchMock.postOnce( feedbackEndpoint, {
+		status: 200,
+		body: { success: true },
+	} );
+}
 
 jest.mock( '@/js/googlesitekit/data/create-snapshot-store', () => ( {
 	...jest.requireActual( '@/js/googlesitekit/data/create-snapshot-store' ),
@@ -72,7 +79,7 @@ jest.mock( '@/js/googlesitekit/data/create-snapshot-store', () => ( {
 } ) );
 
 describe( 'SiteGoalsSelectionPanel', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 	const ecommerceGoalDriverCheckboxSelector =
 		'input[id^="site-goals-selection-"]:not([id^="site-goals-selection-visitor-engagement-"])[id$="-ecommerce"]';
 
@@ -80,6 +87,11 @@ describe( 'SiteGoalsSelectionPanel', () => {
 
 	beforeEach( async () => {
 		registry = createTestRegistry();
+		// The breakdown notice reads this setting; `true` keeps these tests on
+		// the existing notice, without the conversion tracking disclosure.
+		registry
+			.dispatch( CORE_SITE )
+			.receiveGetConversionTrackingSettings( { enabled: true } );
 
 		// Mark the breakdown notice's throttled availability sync as already done,
 		// so it doesn't schedule a background sync during these tests.
@@ -474,7 +486,7 @@ describe( 'SiteGoalsSelectionPanel', () => {
 	} );
 
 	it( 'dispatches an up vote for the ecommerce key action on thumbs-up click', async () => {
-		mockSurveyEndpoints();
+		mockSendFeedback();
 
 		const { findAllByRole } = render( <SiteGoalsSelectionPanel />, {
 			registry,
@@ -487,11 +499,13 @@ describe( 'SiteGoalsSelectionPanel', () => {
 		fireEvent.click( upButtons[ 0 ] );
 
 		await waitFor( () =>
-			expect( fetchMock ).toHaveFetched( surveyTriggerEndpoint, {
+			expect( fetchMock ).toHaveFetched( feedbackEndpoint, {
 				body: {
 					data: {
-						triggerID:
-							'vote:site_goals_primary_action_panel_online_store:up',
+						namespace: 'analytics',
+						group: 'site_goals_primary_action_panel_online_store',
+						key: 'vote',
+						value: 'up',
 					},
 				},
 			} )
@@ -499,7 +513,7 @@ describe( 'SiteGoalsSelectionPanel', () => {
 	} );
 
 	it( 'dispatches a down vote for the lead key action on thumbs-down click', async () => {
-		mockSurveyEndpoints();
+		mockSendFeedback();
 
 		const { findAllByRole } = render( <SiteGoalsSelectionPanel />, {
 			registry,
@@ -512,11 +526,13 @@ describe( 'SiteGoalsSelectionPanel', () => {
 		fireEvent.click( downButtons[ 1 ] );
 
 		await waitFor( () =>
-			expect( fetchMock ).toHaveFetched( surveyTriggerEndpoint, {
+			expect( fetchMock ).toHaveFetched( feedbackEndpoint, {
 				body: {
 					data: {
-						triggerID:
-							'vote:site_goals_primary_action_panel_lead_generation:down',
+						namespace: 'analytics',
+						group: 'site_goals_primary_action_panel_lead_generation',
+						key: 'vote',
+						value: 'down',
 					},
 				},
 			} )
@@ -725,18 +741,9 @@ describe( 'SiteGoalsSelectionPanel', () => {
 		} );
 	} );
 
-	it( 'creates the author custom dimension when setup is clicked with edit scope', async () => {
+	it( 'creates every custom dimension when setup is clicked with edit scope', async () => {
 		provideUserAuthentication( registry, {
 			grantedScopes: [ EDIT_SCOPE ],
-		} );
-		registry.dispatch( CORE_USER ).receiveGetKeyMetricsSettings( {
-			widgetSlugs: [],
-			isWidgetHidden: false,
-		} );
-		registry.dispatch( CORE_USER ).receiveGetUserInputSettings( {
-			purpose: { values: [], scope: 'site' },
-			postFrequency: { values: [], scope: 'user' },
-			goals: { values: [], scope: 'user' },
 		} );
 		registry.dispatch( MODULES_ANALYTICS_4 ).setSettings( {
 			propertyID: '12345',
@@ -748,27 +755,20 @@ describe( 'SiteGoalsSelectionPanel', () => {
 		registry
 			.dispatch( MODULES_ANALYTICS_4 )
 			.receiveGetCustomDimensions( [], { propertyID: '12345' } );
-		fetchMock.postOnce(
-			new RegExp(
-				'^/google-site-kit/v1/modules/analytics-4/data/create-custom-dimension'
-			),
-			{
-				body: {
-					parameterName: 'googlesitekit_post_author',
-					displayName: 'WordPress Post Author',
-					description:
-						'Created by Site Kit: WordPress name of the post author',
-					scope: 'EVENT',
-				},
-				status: 200,
-			}
+		const createEndpoint = new RegExp(
+			'^/google-site-kit/v1/modules/analytics-4/data/create-custom-dimension'
 		);
+		// Respond to each create request with the dimension it was sent.
+		fetchMock.post( createEndpoint, ( _url, { body } ) => ( {
+			body: JSON.parse( body as string ).data.customDimension,
+			status: 200,
+		} ) );
 		fetchMock.postOnce(
 			new RegExp(
 				'^/google-site-kit/v1/modules/analytics-4/data/sync-custom-dimensions'
 			),
 			{
-				body: [ 'googlesitekit_post_author' ],
+				body: ALL_CUSTOM_DIMENSIONS,
 				status: 200,
 			}
 		);
@@ -788,9 +788,15 @@ describe( 'SiteGoalsSelectionPanel', () => {
 		fireEvent.click( getByRole( 'button', { name: 'Set up' } ) );
 
 		await waitFor( () => {
-			expect( fetchMock ).toHaveFetchedTimes( 2 );
+			expect( fetchMock ).toHaveFetchedTimes(
+				ALL_CUSTOM_DIMENSIONS.length + 1
+			);
 		} );
 
+		expect( fetchMock ).toHaveFetchedTimes(
+			ALL_CUSTOM_DIMENSIONS.length,
+			createEndpoint
+		);
 		expect(
 			registry.select( CORE_USER ).getPermissionScopeError()
 		).toBeNull();
@@ -798,7 +804,7 @@ describe( 'SiteGoalsSelectionPanel', () => {
 			registry
 				.select( MODULES_ANALYTICS_4 )
 				.getAvailableCustomDimensions()
-		).toEqual( [ 'googlesitekit_post_author' ] );
+		).toEqual( ALL_CUSTOM_DIMENSIONS );
 		expect(
 			registry
 				.select( CORE_FORMS )

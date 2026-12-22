@@ -24,6 +24,7 @@ import fetchMock from 'fetch-mock';
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { withActive } from '@/js/googlesitekit/modules/datastore/__fixtures__';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
@@ -52,7 +53,7 @@ jest.mock( '../../../../components/AdminScreenTooltip', () => ( {
 } ) );
 
 describe( 'AdSenseConnectCTAWidget', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	const WidgetWithComponentProps = withWidgetComponentProps(
 		'adsenseConnectCTA'

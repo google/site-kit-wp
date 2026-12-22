@@ -20,28 +20,34 @@
  * External dependencies
  */
 import { ComponentProps } from 'react';
-import TestRenderer from 'react-test-renderer';
 
 /**
  * Internal dependencies
  */
-import { findTextStrings } from '@/js/components/pdf-export/test-utils';
+import { scalePDFValue } from '@/js/components/pdf-export/pdf-scale';
+import { PDF_COLORS } from '@/js/components/pdf-export/pdf-theme';
+import {
+	renderJSON,
+	renderPDFConnectorStyles,
+	renderPDFText,
+} from '@/js/components/pdf-export/test-utils';
 import { PERCENT_FORMAT } from '@/js/modules/analytics-4/components/site-goals/utils/formats';
 import { numFmt } from '@/js/util';
 import { OTHER_SOURCES_GROUP_ID } from './shapeSiteGoalsPDFData';
 import SiteGoalsBreakdownGroupPDF from './SiteGoalsBreakdownGroupPDF';
 
-function renderGroup(
+/**
+ * Renders the Site Goals breakdown group and reads the text it outputs.
+ *
+ * @since 1.188.0
+ *
+ * @param {Object} props The props to render the Site Goals breakdown group with.
+ * @return {Array<string>} The text strings the Site Goals breakdown group renders, in order.
+ */
+function renderBreakdownGroupText(
 	props: ComponentProps< typeof SiteGoalsBreakdownGroupPDF >
 ): string[] {
-	const renderer = TestRenderer.create(
-		<SiteGoalsBreakdownGroupPDF { ...props } />
-	);
-	const tree = renderer.toJSON();
-	if ( ! tree || Array.isArray( tree ) ) {
-		throw new Error( 'Unexpected render output.' );
-	}
-	return findTextStrings( tree );
+	return renderPDFText( <SiteGoalsBreakdownGroupPDF { ...props } /> );
 }
 
 describe( 'SiteGoalsBreakdownGroupPDF', () => {
@@ -52,6 +58,7 @@ describe( 'SiteGoalsBreakdownGroupPDF', () => {
 		rate: { current: 0.5, previous: 0.4 },
 		engagementRate: { current: 0.75, previous: 0.7 },
 		sessions: { current: 1000, previous: 900 },
+		engagementSessions: { current: 200, previous: 150 },
 	};
 
 	const OTHER_SOURCES_GROUP = {
@@ -61,7 +68,7 @@ describe( 'SiteGoalsBreakdownGroupPDF', () => {
 	};
 
 	it( 'renders the group heading and every tile for a full breakdown group', () => {
-		const text = renderGroup( {
+		const text = renderBreakdownGroupText( {
 			group: FULL_GROUP,
 			rateLabel: 'Sales rate',
 			totalLabel: 'Total sales',
@@ -81,7 +88,7 @@ describe( 'SiteGoalsBreakdownGroupPDF', () => {
 	} );
 
 	it( 'hides the group heading when showLabel is false', () => {
-		const text = renderGroup( {
+		const text = renderBreakdownGroupText( {
 			group: FULL_GROUP,
 			rateLabel: 'Sales rate',
 			totalLabel: 'Total sales',
@@ -92,7 +99,7 @@ describe( 'SiteGoalsBreakdownGroupPDF', () => {
 	} );
 
 	it( 'renders only the total tile for the "Other sources" group', () => {
-		const text = renderGroup( {
+		const text = renderBreakdownGroupText( {
 			group: OTHER_SOURCES_GROUP,
 			rateLabel: 'Sales rate',
 			totalLabel: 'Total sales',
@@ -104,8 +111,36 @@ describe( 'SiteGoalsBreakdownGroupPDF', () => {
 		expect( text ).not.toContain( 'Engagement rate' );
 	} );
 
-	it( 'renders the total subtitle and the sessions caption under the rate and engagement tiles', () => {
-		const text = renderGroup( {
+	it( 'should render the connector between the tiles with a 12 high line above the dot and a 12 vertical margin', () => {
+		const connectors = renderPDFConnectorStyles(
+			<SiteGoalsBreakdownGroupPDF
+				group={ FULL_GROUP }
+				rateLabel="Sales rate"
+				totalLabel="Total sales"
+			/>
+		);
+
+		expect( connectors ).toHaveLength( 2 );
+		connectors.forEach( ( { container, lineAboveDot } ) => {
+			expect( container.marginVertical ).toBe( scalePDFValue( 12 ) );
+			expect( lineAboveDot.height ).toBe( scalePDFValue( 12 ) );
+		} );
+	} );
+
+	it( 'should render no connector for a group without a rate tile', () => {
+		expect(
+			renderPDFConnectorStyles(
+				<SiteGoalsBreakdownGroupPDF
+					group={ OTHER_SOURCES_GROUP }
+					rateLabel="Sales rate"
+					totalLabel="Total sales"
+				/>
+			)
+		).toHaveLength( 0 );
+	} );
+
+	it( 'should render the site sessions under the rate tile and the group sessions under the engagement tile', () => {
+		const text = renderBreakdownGroupText( {
 			group: FULL_GROUP,
 			rateLabel: 'Sales rate',
 			totalLabel: 'Total sales',
@@ -113,17 +148,128 @@ describe( 'SiteGoalsBreakdownGroupPDF', () => {
 		} );
 
 		expect( text ).toContain( '"purchase" events' );
-		const sessionsCaption = `of ${ numFmt(
-			FULL_GROUP.sessions.current
-		) } total sessions`;
-		// Rendered once under the rate tile and once under the engagement tile.
-		expect(
-			text.filter( ( entry ) => entry === sessionsCaption ).length
-		).toBe( 2 );
+		// The rate is a share of the site's sessions, and the engagement rate
+		// a share of the group's own sessions.
+		const rateIndex = text.indexOf( 'Sales rate' );
+		const engagementIndex = text.indexOf( 'Engagement rate' );
+		const siteSessionsIndex = text.indexOf(
+			`of ${ numFmt( FULL_GROUP.sessions.current ) } total sessions`
+		);
+		const groupSessionsIndex = text.indexOf(
+			`of ${ numFmt(
+				FULL_GROUP.engagementSessions.current
+			) } total sessions`
+		);
+
+		expect( siteSessionsIndex ).toBeGreaterThan( rateIndex );
+		expect( siteSessionsIndex ).toBeLessThan( engagementIndex );
+		expect( groupSessionsIndex ).toBeGreaterThan( engagementIndex );
+	} );
+
+	it( 'renders the rate tile with a green background when the rate rises and a red one when it falls', () => {
+		const risingRateJSON = renderJSON(
+			<SiteGoalsBreakdownGroupPDF
+				group={ FULL_GROUP }
+				rateLabel="Sales rate"
+				totalLabel="Total sales"
+			/>
+		);
+		const fallingRateJSON = renderJSON(
+			<SiteGoalsBreakdownGroupPDF
+				group={ {
+					...FULL_GROUP,
+					rate: { current: 0.4, previous: 0.5 },
+				} }
+				rateLabel="Sales rate"
+				totalLabel="Total sales"
+			/>
+		);
+
+		expect( risingRateJSON ).toContain( PDF_COLORS.GREEN_G_10 );
+		expect( fallingRateJSON ).toContain( PDF_COLORS.RED_R_10 );
+	} );
+
+	it( 'renders the rate tile with a neutral background when the rate does not change', () => {
+		const noChangeRateJSON = renderJSON(
+			<SiteGoalsBreakdownGroupPDF
+				group={ {
+					...FULL_GROUP,
+					rate: { current: 0.5, previous: 0.5 },
+				} }
+				rateLabel="Sales rate"
+				totalLabel="Total sales"
+			/>
+		);
+
+		expect( noChangeRateJSON ).toContain( PDF_COLORS.NEUTRAL_N_10 );
+	} );
+
+	it( 'renders the rate tile with a green background when the rate rises from zero', () => {
+		const zeroPreviousRateJSON = renderJSON(
+			<SiteGoalsBreakdownGroupPDF
+				group={ { ...FULL_GROUP, rate: { current: 0.5, previous: 0 } } }
+				rateLabel="Sales rate"
+				totalLabel="Total sales"
+			/>
+		);
+
+		expect( zeroPreviousRateJSON ).toContain( PDF_COLORS.GREEN_G_10 );
+	} );
+
+	it( 'renders the rate tile with no background color when the rate is zero in both periods', () => {
+		const zeroRateJSON = renderJSON(
+			<SiteGoalsBreakdownGroupPDF
+				group={ { ...FULL_GROUP, rate: { current: 0, previous: 0 } } }
+				rateLabel="Sales rate"
+				totalLabel="Total sales"
+			/>
+		);
+
+		expect( zeroRateJSON ).not.toContain( PDF_COLORS.GREEN_G_10 );
+		expect( zeroRateJSON ).not.toContain( PDF_COLORS.RED_R_10 );
+		expect( zeroRateJSON ).not.toContain( PDF_COLORS.NEUTRAL_N_10 );
+	} );
+
+	it( 'hides the change caption on a tile with no change badge', () => {
+		const text = renderBreakdownGroupText( {
+			group: {
+				id: 'woocommerce',
+				label: 'WooCommerce',
+				total: { current: 12, previous: 0 },
+				rate: { current: 0.5, previous: 0 },
+				engagementRate: { current: 0.75, previous: 0 },
+				sessions: { current: 24, previous: 0 },
+			},
+			rateLabel: 'Sales rate',
+			totalLabel: 'Total sales',
+			comparisonLabel: 'Vs. prev. 28 days',
+		} );
+
+		// Every metric has a previous value of zero, so no tile shows a change
+		// badge.
+		expect( text ).not.toContain( 'Vs. prev. 28 days' );
+	} );
+
+	it( 'hides the change badge and the caption on a tile whose metric is zero in both periods', () => {
+		const text = renderBreakdownGroupText( {
+			group: {
+				id: 'woocommerce',
+				label: 'WooCommerce',
+				total: { current: 0, previous: 0 },
+			},
+			rateLabel: 'Sales rate',
+			totalLabel: 'Total sales',
+			comparisonLabel: 'Vs. prev. 28 days',
+		} );
+
+		// The group has only the total, so a `0%` in the text can only come
+		// from a change badge.
+		expect( text ).not.toContain( '0%' );
+		expect( text ).not.toContain( 'Vs. prev. 28 days' );
 	} );
 
 	it( 'renders the comparison label as the change caption for tiles with a change', () => {
-		const text = renderGroup( {
+		const text = renderBreakdownGroupText( {
 			group: FULL_GROUP,
 			rateLabel: 'Sales rate',
 			totalLabel: 'Total sales',

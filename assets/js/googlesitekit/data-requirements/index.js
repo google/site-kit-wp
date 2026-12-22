@@ -27,6 +27,13 @@ import { SITE_KIT_VIEW_ONLY_CONTEXTS } from '@/js/googlesitekit/constants';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
+import { NOTIFICATION_GROUPS } from '@/js/googlesitekit/notifications/constants';
+import { CORE_NOTIFICATIONS } from '@/js/googlesitekit/notifications/datastore/constants';
+import {
+	isSetupHeaderNotificationFirst,
+	shouldHideSetupCTAs,
+} from '@/js/googlesitekit/notifications/util/setup-cta-visibility';
+import { isURLUsingHTTPS } from '@/js/util/is-url-using-https';
 
 /**
  * Returns a function that checks if the current user has the given scope.
@@ -70,13 +77,30 @@ export function requireIsAuthenticated() {
 export function requireCanViewSharedModule( slug ) {
 	return async ( { select, resolveSelect } ) => {
 		await Promise.all( [
-			// The canViewSharedModule() selector relies on the resolution of
-			// the getModules() and getCapabilities() resolvers.
 			resolveSelect( CORE_MODULES ).getModules(),
 			resolveSelect( CORE_USER ).getCapabilities(),
 		] );
 
 		return true === select( CORE_USER ).canViewSharedModule( slug );
+	};
+}
+
+/**
+ * Returns a function that checks if the current user has access to the given shareable module.
+ *
+ * @since 1.190.0
+ *
+ * @param {string} slug Module slug to test.
+ * @return {function(WPDataRegistry): Promise<boolean>} Whether the current user has access to the given shareable module or not.
+ */
+export function requireAccessToShareableModule( slug ) {
+	return async ( { select, resolveSelect } ) => {
+		await Promise.all( [
+			resolveSelect( CORE_USER ).getAuthentication(),
+			resolveSelect( CORE_MODULES ).getModules(),
+		] );
+
+		return true === select( CORE_USER ).hasAccessToShareableModule( slug );
 	};
 }
 
@@ -109,6 +133,27 @@ export function requireModuleConnected( slug ) {
 	return async function ( { resolveSelect } ) {
 		return (
 			true ===
+			( await resolveSelect( CORE_MODULES ).isModuleConnected( slug ) )
+		);
+	};
+}
+
+/**
+ * Returns a function that checks if the given module is not connected.
+ *
+ * This is not the inverse of `requireModuleConnected()`: the requirement is
+ * only satisfied when the module is known to be disconnected, so an
+ * unresolved `undefined` value does not pass.
+ *
+ * @since 1.189.0
+ *
+ * @param {string} slug Module slug to test.
+ * @return {function(WPDataRegistry): Promise<boolean>} Whether the given module is not connected or not.
+ */
+export function requireModuleNotConnected( slug ) {
+	return async function ( { resolveSelect } ) {
+		return (
+			false ===
 			( await resolveSelect( CORE_MODULES ).isModuleConnected( slug ) )
 		);
 	};
@@ -156,19 +201,18 @@ export function requireItemDismissed( item ) {
 }
 
 /**
- * Returns a function that checks if the audience segmentation widget is hidden.
+ * Returns a function that checks if the given prompt is dismissed.
  *
- * @since 1.166.0
+ * @since 1.189.0
  *
- * @return {function(WPDataRegistry): Promise<boolean>} Whether the widget is hidden or not.
+ * @param {string} prompt Dismissible prompt ID.
+ * @return {function(WPDataRegistry): Promise<boolean>} Whether the given prompt is dismissed or not.
  */
-export function requireAudienceSegmentationWidgetHidden() {
+export function requirePromptDismissed( prompt ) {
 	return async ( { select, resolveSelect } ) => {
-		await resolveSelect( CORE_USER ).getUserAudienceSettings();
+		await resolveSelect( CORE_USER ).getDismissedPrompts();
 
-		return (
-			true === select( CORE_USER ).isAudienceSegmentationWidgetHidden()
-		);
+		return true === select( CORE_USER ).isPromptDismissed( prompt );
 	};
 }
 
@@ -267,9 +311,6 @@ export function requireAuthError() {
 export function requireAccessToFeatureTour() {
 	return async ( { select, resolveSelect } ) => {
 		await Promise.all( [
-			// The hasAccessToFeatureTour() selector relies on the resolution of
-			// the getModules(), getAuthentication() and getCapabilities()
-			// resolvers.
 			resolveSelect( CORE_MODULES ).getModules(),
 			resolveSelect( CORE_USER ).getAuthentication(),
 			resolveSelect( CORE_USER ).getCapabilities(),
@@ -288,8 +329,6 @@ export function requireAccessToFeatureTour() {
  */
 export function requireDataGatheringCompleteModalActive() {
 	return async ( { select, resolveSelect } ) => {
-		// The isDataGatheringCompleteModalActive() selector relies on the
-		// resolution of the getDismissedItems() resolver.
 		await resolveSelect( CORE_USER ).getDismissedItems();
 
 		return (
@@ -322,8 +361,6 @@ export function requireEmailReportingSubscribed() {
  */
 export function requireSetupError() {
 	return async ( { select, resolveSelect } ) => {
-		// The getSetupErrorMessage() selector relies on the resolution of the
-		// getSiteInfo() resolver.
 		await resolveSelect( CORE_SITE ).getSiteInfo();
 
 		return !! select( CORE_SITE ).getSetupErrorMessage();
@@ -342,8 +379,6 @@ export function requireSetupError() {
  */
 export function requireConsentModeDisabled() {
 	return async ( { select, resolveSelect } ) => {
-		// The isConsentModeEnabled() selector relies on the resolution of the
-		// getConsentModeSettings() resolver.
 		await resolveSelect( CORE_SITE ).getConsentModeSettings();
 
 		return false === select( CORE_SITE ).isConsentModeEnabled();
@@ -371,8 +406,6 @@ export function requireAdsConnected() {
  */
 export function requireCanChangePluginAutoUpdates() {
 	return async ( { select, resolveSelect } ) => {
-		// The hasChangePluginAutoUpdatesCapacity() selector relies on the
-		// resolution of the getSiteInfo() resolver.
 		await resolveSelect( CORE_SITE ).getSiteInfo();
 
 		return (
@@ -390,8 +423,6 @@ export function requireCanChangePluginAutoUpdates() {
  */
 export function requireSiteKitAutoUpdatesEnabled() {
 	return async ( { select, resolveSelect } ) => {
-		// The getSiteKitAutoUpdatesEnabled() selector relies on the resolution
-		// of the getSiteInfo() resolver.
 		await resolveSelect( CORE_SITE ).getSiteInfo();
 
 		return true === select( CORE_SITE ).getSiteKitAutoUpdatesEnabled();
@@ -419,8 +450,6 @@ export function requireAnyGoogleTagGatewayModuleConnected() {
  */
 export function requireGoogleTagGatewayEnabled() {
 	return async ( { select, resolveSelect } ) => {
-		// The isGoogleTagGatewayEnabled() selector relies on the resolution of
-		// the getGoogleTagGatewaySettings() resolver.
 		await resolveSelect( CORE_SITE ).getGoogleTagGatewaySettings();
 
 		return true === select( CORE_SITE ).isGoogleTagGatewayEnabled();
@@ -439,8 +468,6 @@ export function requireGoogleTagGatewayEnabled() {
  */
 export function requireGTGHealthy() {
 	return async ( { select, resolveSelect } ) => {
-		// The isGTGHealthy() selector relies on the resolution of the
-		// getGoogleTagGatewaySettings() resolver.
 		await resolveSelect( CORE_SITE ).getGoogleTagGatewaySettings();
 
 		return true === select( CORE_SITE ).isGTGHealthy();
@@ -459,8 +486,6 @@ export function requireGTGHealthy() {
  */
 export function requireGTGScriptAccessEnabled() {
 	return async ( { select, resolveSelect } ) => {
-		// The isScriptAccessEnabled() selector relies on the resolution of the
-		// getGoogleTagGatewaySettings() resolver.
 		await resolveSelect( CORE_SITE ).getGoogleTagGatewaySettings();
 
 		return true === select( CORE_SITE ).isScriptAccessEnabled();
@@ -479,8 +504,6 @@ export function requireGTGScriptAccessEnabled() {
  */
 export function requireSiteEmailReportingNotDisabled() {
 	return async ( { select, resolveSelect } ) => {
-		// The isEmailReportingEnabled() selector relies on the resolution of
-		// the getEmailReportingSettings() resolver.
 		await resolveSelect( CORE_SITE ).getEmailReportingSettings();
 
 		return false !== select( CORE_SITE ).isEmailReportingEnabled();
@@ -510,8 +533,6 @@ export function requireViewOnlyContext() {
 export function requireModuleViewable( slug ) {
 	return async ( { select, resolveSelect } ) => {
 		await Promise.all( [
-			// The getViewableModules() selector relies on the resolution of the
-			// getModules() and getCapabilities() resolvers.
 			resolveSelect( CORE_MODULES ).getModules(),
 			resolveSelect( CORE_USER ).getCapabilities(),
 		] );
@@ -567,8 +588,6 @@ export function requireHasRecoverableModules() {
  */
 export function requireModuleZeroData( datastoreSlug ) {
 	return async ( { select, resolveSelect } ) => {
-		// The hasZeroData() selector relies on the resolution of the sample
-		// report.
 		await resolveSelect( datastoreSlug ).getReport(
 			select( datastoreSlug ).getSampleReportArgs()
 		);
@@ -594,5 +613,79 @@ export function requireQueryArg( name, value ) {
 		const queryArg = getQueryArg( location.href, name );
 
 		return undefined === value ? !! queryArg : queryArg === value;
+	};
+}
+
+/**
+ * Returns a function that checks if the site's home URL uses HTTPS.
+ *
+ * @since 1.188.0
+ *
+ * @return {function(WPDataRegistry): Promise<boolean>} Whether the home URL uses HTTPS or not.
+ */
+export function requireHomeURLUsingHTTPS() {
+	return async ( { select, resolveSelect } ) => {
+		await resolveSelect( CORE_SITE ).getSiteInfo();
+
+		return isURLUsingHTTPS( select( CORE_SITE ).getHomeURL() );
+	};
+}
+
+/**
+ * Builds a `checkRequirements` callback that keeps a notification out of the
+ * queue while the setup CTAs are hidden.
+ *
+ * Only notifications in the `SETUP_CTAS` group can use it. It waits for the
+ * `DEFAULT` and `SETUP_MODALS` queues to resolve, so a notification in either
+ * of those groups would leave its queue waiting on itself, and it would never
+ * resolve.
+ *
+ * @since 1.187.0
+ * @since 1.194.0 Also waits for the setup modals queue, and moved to the data requirements.
+ *
+ * @return {function(WPDataRegistry, string): Promise<boolean>} Callback resolving to `true` when the setup CTAs are shown.
+ */
+export function requireSetupCTAsNotHidden() {
+	return async ( { select, resolveSelect }, viewContext ) => {
+		// The selectors `shouldHideSetupCTAs()` reads report `undefined` until
+		// they resolve, which would otherwise read as "nothing to hide" and let
+		// the overlay through on the very load it is meant to stay off.
+		await Promise.all( [
+			resolveSelect( CORE_USER ).getDismissedItems(),
+			resolveSelect( CORE_NOTIFICATIONS ).getQueuedNotifications(
+				viewContext,
+				NOTIFICATION_GROUPS.DEFAULT
+			),
+			resolveSelect( CORE_NOTIFICATIONS ).getQueuedNotifications(
+				viewContext,
+				NOTIFICATION_GROUPS.SETUP_MODALS
+			),
+		] );
+
+		return ! shouldHideSetupCTAs( select, viewContext );
+	};
+}
+
+/**
+ * Builds a `checkRequirements` callback that keeps a notification out of the
+ * queue while a setup notification is first in the header queue.
+ *
+ * Only notifications in the `SETUP_CTAS` and `SETUP_MODALS` groups can use it.
+ * It waits for the `DEFAULT` queue to resolve, so a notification in the
+ * `DEFAULT` group would leave that queue waiting on itself, and it would never
+ * resolve.
+ *
+ * @since 1.194.0
+ *
+ * @return {function(WPDataRegistry, string): Promise<boolean>} Callback resolving to `true` when no setup notification is first in the header queue.
+ */
+export function requireNoSetupHeaderNotification() {
+	return async ( { select, resolveSelect }, viewContext ) => {
+		await resolveSelect( CORE_NOTIFICATIONS ).getQueuedNotifications(
+			viewContext,
+			NOTIFICATION_GROUPS.DEFAULT
+		);
+
+		return ! isSetupHeaderNotificationFirst( select, viewContext );
 	};
 }

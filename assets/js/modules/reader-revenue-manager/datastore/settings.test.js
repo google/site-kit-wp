@@ -21,7 +21,8 @@
  */
 import { setUsingCache } from 'googlesitekit-api';
 import { enabledFeatures } from '@/js/features';
-import { createTestRegistry } from '@tests/js/utils';
+import { createTestRegistry, untilResolved } from '@tests/js/utils';
+import { publications } from './__fixtures__';
 import { MODULES_READER_REVENUE_MANAGER } from './constants';
 import {
 	INVARIANT_INVALID_CONFIGURED_CTAS,
@@ -62,7 +63,11 @@ describe( 'modules/reader-revenue-manager settings', () => {
 		...validSettings,
 		organizationID: 'ABCD1234',
 		configuredCTAs: {
-			'cta-id': 'newsletter-signup',
+			'cta-id': {
+				type: 'newsletter-signup',
+				state: 'ACTIVE',
+				displayName: 'Weekly newsletter',
+			},
 		},
 	};
 
@@ -307,7 +312,36 @@ describe( 'modules/reader-revenue-manager settings', () => {
 		it.each( [
 			[ 'not-an-object', 'not-an-object' ],
 			[ 'an array', [] ],
-			[ 'a non-string CTA type', { 'cta-id': 123 } ],
+			[ 'in the old format', { 'cta-id': 'newsletter-signup' } ],
+			[
+				'a non-string CTA type',
+				{
+					'cta-id': {
+						type: 123,
+						state: 'ACTIVE',
+						displayName: 'Weekly newsletter',
+					},
+				},
+			],
+			[
+				'a non-string CTA state',
+				{
+					'cta-id': {
+						type: 'newsletter-signup',
+						state: 123,
+						displayName: 'Weekly newsletter',
+					},
+				},
+			],
+			[
+				'missing the CTA display name',
+				{
+					'cta-id': {
+						type: 'newsletter-signup',
+						state: 'ACTIVE',
+					},
+				},
+			],
 		] )(
 			'should throw invariant error when configured CTAs is %s',
 			( _, configuredCTAs ) => {
@@ -340,6 +374,80 @@ describe( 'modules/reader-revenue-manager settings', () => {
 	} );
 
 	describe( 'submitChanges', () => {
+		it( 'should request the new publication when the connected one changes', async () => {
+			const dispatch = registry.dispatch(
+				MODULES_READER_REVENUE_MANAGER
+			);
+
+			const select = registry.select( MODULES_READER_REVENUE_MANAGER );
+
+			const publicationA = publications[ 0 ];
+			const publicationB = publications[ 3 ];
+
+			const publicationEndpoint = new RegExp(
+				'^/google-site-kit/v1/modules/reader-revenue-manager/data/publication(?:\\?|$)'
+			);
+
+			dispatch.receiveGetSettings( {
+				...validSettings,
+				// eslint-disable-next-line sitekit/acronym-case -- API field name.
+				organizationID: publicationA.organizationId,
+				// eslint-disable-next-line sitekit/acronym-case -- API field name.
+				publicationID: publicationA.publicationId,
+			} );
+
+			dispatch.receiveGetPublicationByID( publicationA, {
+				// eslint-disable-next-line sitekit/acronym-case -- API field name.
+				organizationID: publicationA.organizationId,
+				// eslint-disable-next-line sitekit/acronym-case -- API field name.
+				publicationID: publicationA.publicationId,
+			} );
+
+			select.getPublication();
+
+			await untilResolved(
+				registry,
+				MODULES_READER_REVENUE_MANAGER
+			).getPublicationByID(
+				// eslint-disable-next-line sitekit/acronym-case -- API field name.
+				publicationA.organizationId,
+				// eslint-disable-next-line sitekit/acronym-case -- API field name.
+				publicationA.publicationId
+			);
+
+			expect( select.getPublication() ).toEqual( publicationA );
+
+			const newSettings = {
+				...validSettings,
+				// eslint-disable-next-line sitekit/acronym-case -- API field name.
+				organizationID: publicationB.organizationId,
+				// eslint-disable-next-line sitekit/acronym-case -- API field name.
+				publicationID: publicationB.publicationId,
+			};
+
+			fetchMock.postOnce( settingsEndpoint, { body: newSettings } );
+			fetchMock.getOnce( publicationEndpoint, { body: publicationB } );
+
+			dispatch.setSettings( newSettings );
+
+			await dispatch.submitChanges();
+
+			select.getPublication();
+
+			await untilResolved(
+				registry,
+				MODULES_READER_REVENUE_MANAGER
+			).getPublicationByID(
+				// eslint-disable-next-line sitekit/acronym-case -- API field name.
+				publicationB.organizationId,
+				// eslint-disable-next-line sitekit/acronym-case -- API field name.
+				publicationB.publicationId
+			);
+
+			expect( select.getPublication() ).toEqual( publicationB );
+			expect( fetchMock ).toHaveFetchedTimes( 1, publicationEndpoint );
+		} );
+
 		it( 'should dispatch saveSettings', async () => {
 			registry
 				.dispatch( MODULES_READER_REVENUE_MANAGER )

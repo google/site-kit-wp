@@ -51,16 +51,24 @@ module.exports = {
 				'<rootDir>/packages/**/__tests__/**/*.{js,jsx,ts,tsx}',
 				'<rootDir>/packages/**/test/*.{js,jsx,ts,tsx}',
 				'<rootDir>/packages/**/?(*.)test.{js,jsx,ts,tsx}',
+				'<rootDir>/storybook/**/?(*.)test.{js,jsx,ts,tsx}',
 				'<rootDir>/tests/js/**/?(*.)test.{js,jsx,ts,tsx}',
 			],
 			testPathIgnorePatterns: [
 				'<rootDir>/.git',
 				'<rootDir>/node_modules',
 				'<rootDir>/assets/node_modules',
+				'<rootDir>/storybook/node_modules',
 				'<rootDir>/build',
 				'<rootDir>/packages/eslint-plugin',
 			],
-			modulePathIgnorePatterns: [ '<rootDir>/.vscode' ],
+			roots: [
+				'<rootDir>/__mocks__',
+				'<rootDir>/assets',
+				'<rootDir>/packages',
+				'<rootDir>/storybook',
+				'<rootDir>/tests',
+			],
 			transformIgnorePatterns: [ '<rootDir>/assets/node_modules/' ],
 			// Matches aliases in webpack.config.js.
 			moduleNameMapper: {
@@ -105,7 +113,7 @@ module.exports = {
 				'<rootDir>/node_modules',
 				'<rootDir>/build',
 			],
-			modulePathIgnorePatterns: [ '<rootDir>/.vscode' ],
+			roots: [ '<rootDir>/packages/eslint-plugin' ],
 		},
 	],
 };

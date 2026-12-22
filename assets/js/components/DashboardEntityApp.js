@@ -31,6 +31,10 @@ import { __, sprintf } from '@wordpress/i18n';
  * Internal dependencies
  */
 import { useSelect } from 'googlesitekit-data';
+import useFeatureCountCache from '@/js/components/feature-discovery/useFeatureCountCache';
+import FeaturesMenu from '@/js/components/FeaturesMenu';
+import { ENTITY_DASHBOARD_FEATURES_MENU_COLLAPSE_WIDTH } from '@/js/components/FeaturesMenu/constants';
+import useShouldCollapseFeatureActions from '@/js/components/FeaturesMenu/useShouldCollapseFeatureActions';
 import {
 	ANCHOR_ID_CONTENT,
 	ANCHOR_ID_MONETIZATION,
@@ -39,6 +43,10 @@ import {
 } from '@/js/googlesitekit/constants';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import {
+	NOTIFICATION_AREAS,
+	NOTIFICATION_GROUPS,
+} from '@/js/googlesitekit/notifications/constants';
 import WidgetContextRenderer from '@/js/googlesitekit/widgets/components/WidgetContextRenderer';
 import { CORE_WIDGETS } from '@/js/googlesitekit/widgets/datastore/constants';
 import {
@@ -47,20 +55,24 @@ import {
 	CONTEXT_ENTITY_DASHBOARD_SPEED,
 	CONTEXT_ENTITY_DASHBOARD_TRAFFIC,
 } from '@/js/googlesitekit/widgets/default-contexts';
+import { useFeature } from '@/js/hooks/useFeature';
 import { useMonitorInternetConnection } from '@/js/hooks/useMonitorInternetConnection';
 import useViewOnly from '@/js/hooks/useViewOnly';
 import { Cell, Grid, Row } from '@/js/material-components';
 import CoreDashboardEffects from './CoreDashboardEffects';
 import DashboardSharingSettingsButton from './dashboard-sharing/DashboardSharingSettingsButton';
+import DateRangePicker from './DateRangePicker';
 import DateRangeSelector from './DateRangeSelector';
 import ManageEmailReportsButton from './email-reporting/ManageEmailReportsButton';
 import UserSettingsSelectionPanel from './email-reporting/UserSettingsSelectionPanel';
 import EntitySearchInput from './EntitySearchInput';
+import AddFeaturesButton from './feature-discovery/AddFeaturesButton';
 import Header from './Header';
 import HelpMenu from './help/HelpMenu';
 import Layout from './layout/Layout';
 import Link from './Link';
 import ModuleDashboardEffects from './ModuleDashboardEffects';
+import Notifications from './notifications/Notifications';
 import OfflineNotification from './notifications/OfflineNotification';
 import SetupCTAOverlays from './notifications/SetupCTAOverlays';
 import PageHeader from './PageHeader';
@@ -68,7 +80,17 @@ import P from './Typography/P';
 import VisuallyHidden from './VisuallyHidden';
 
 function DashboardEntityApp() {
+	useFeatureCountCache();
+
+	const datePickerEnabled = useFeature( 'datePicker' );
+
 	const viewOnlyDashboard = useViewOnly();
+	// On mobile and tablet, or when the "Add features" button would otherwise
+	// overlap the logo, the individual feature action icons collapse into the
+	// single three-dots features menu.
+	const shouldCollapseFeatureActions = useShouldCollapseFeatureActions(
+		ENTITY_DASHBOARD_FEATURES_MENU_COLLAPSE_WIDTH
+	);
 
 	const viewableModules = useSelect( ( select ) => {
 		if ( ! viewOnlyDashboard ) {
@@ -214,19 +236,40 @@ function DashboardEntityApp() {
 			</div>
 		);
 	}
+
 	return (
 		<Fragment>
 			<CoreDashboardEffects />
 			<ModuleDashboardEffects />
 			<Header showNavigation>
 				<EntitySearchInput />
-				<DateRangeSelector />
-				<ManageEmailReportsButton />
-				{ ! viewOnlyDashboard && <DashboardSharingSettingsButton /> }
-				<HelpMenu />
+				{ datePickerEnabled ? (
+					<DateRangePicker />
+				) : (
+					<DateRangeSelector />
+				) }
+				{ shouldCollapseFeatureActions ? (
+					<Fragment>
+						<HelpMenu />
+						<FeaturesMenu hidePDFItem />
+					</Fragment>
+				) : (
+					<Fragment>
+						<AddFeaturesButton />
+						<ManageEmailReportsButton />
+						{ ! viewOnlyDashboard && (
+							<DashboardSharingSettingsButton />
+						) }
+						<HelpMenu />
+					</Fragment>
+				) }
 			</Header>
 
 			<div className="googlesitekit-page-content">
+				<Notifications
+					areaSlug={ NOTIFICATION_AREAS.OVERLAYS }
+					groupID={ NOTIFICATION_GROUPS.SETUP_MODALS }
+				/>
 				<SetupCTAOverlays />
 
 				<WidgetContextRenderer

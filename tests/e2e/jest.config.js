@@ -4,13 +4,12 @@
 const path = require( 'path' );
 
 module.exports = {
-	preset: 'jest-puppeteer',
+	testEnvironment: '<rootDir>/config/playwright-environment.ts',
 	setupFilesAfterEnv: [
 		'<rootDir>/config/screenshots.js',
 		'<rootDir>/config/bootstrap.js',
 		'<rootDir>/config/wordpress-debug-log',
 		'@wordpress/jest-console',
-		'expect-puppeteer',
 	],
 	testMatch: [
 		'<rootDir>/**/*.test.js',
@@ -20,6 +19,9 @@ module.exports = {
 	],
 	transform: {
 		'^.+\\.[jt]sx?$': path.join( __dirname, 'babel-transform' ),
+	},
+	moduleNameMapper: {
+		'^@/(.*)$': '<rootDir>/../../assets/$1',
 	},
 	// Exclude uuid package from transformation ignore patterns because it uses ESM syntax
 	// that needs to be transformed by Babel for Jest to process correctly.

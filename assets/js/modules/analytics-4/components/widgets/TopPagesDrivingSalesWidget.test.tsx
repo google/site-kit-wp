@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY } from '@/js/googlesitekit/constants';
 import {
 	CORE_USER,
@@ -42,14 +38,14 @@ import {
 } from '@tests/js/utils';
 import TopPagesDrivingSalesWidget from './TopPagesDrivingSalesWidget';
 import {
-	SALES_WIDGET_REPORT_ENDPOINT,
-	provideSalesWidgetTestRegistry,
+	KEY_METRICS_WIDGET_REPORT_ENDPOINT,
 	testGenericReportError,
 	testInsufficientPermissionsError,
-} from './utils/salesWidgetTestRegistry';
+} from './utils/keyMetricsWidgetTestHelpers';
+import { provideSalesWidgetTestRegistry } from './utils/salesWidgetTestRegistry';
 
 describe( 'TopPagesDrivingSalesWidget', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const widgetProps = getWidgetComponentProps(
 		KM_ANALYTICS_TOP_PAGES_DRIVING_SALES
@@ -86,7 +82,7 @@ describe( 'TopPagesDrivingSalesWidget', () => {
 	 * The `/product-c/` page deliberately has no matching page-titles row, to
 	 * exercise the fallback to the raw path when no title is available.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.188.0
 	 *
 	 * @return {void}
 	 */
@@ -173,7 +169,7 @@ describe( 'TopPagesDrivingSalesWidget', () => {
 
 	it( 'should render the loading state while resolving the report', async () => {
 		// Freeze the report fetch to keep the widget in loading state.
-		freezeFetch( SALES_WIDGET_REPORT_ENDPOINT );
+		freezeFetch( KEY_METRICS_WIDGET_REPORT_ENDPOINT );
 
 		const { container, waitForRegistry } = render(
 			<TopPagesDrivingSalesWidget { ...widgetProps } />,
@@ -189,13 +185,15 @@ describe( 'TopPagesDrivingSalesWidget', () => {
 	testGenericReportError(
 		() => registry,
 		TopPagesDrivingSalesWidget,
-		widgetProps
+		widgetProps,
+		KEY_METRICS_WIDGET_REPORT_ENDPOINT
 	);
 
 	testInsufficientPermissionsError(
 		() => registry,
 		TopPagesDrivingSalesWidget,
-		widgetProps
+		widgetProps,
+		KEY_METRICS_WIDGET_REPORT_ENDPOINT
 	);
 
 	it( 'should render the zero data state when the report has no rows', async () => {

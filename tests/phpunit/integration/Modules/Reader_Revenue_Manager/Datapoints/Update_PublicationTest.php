@@ -12,13 +12,13 @@ namespace Google\Site_Kit\Tests\Modules\Reader_Revenue_Manager\Datapoints;
 
 use Google\Site_Kit\Context;
 use Google\Site_Kit\Core\REST_API\Data_Request;
+use Google\Site_Kit\Core\REST_API\Exception\Invalid_Param_Exception;
 use Google\Site_Kit\Core\REST_API\Exception\Missing_Required_Param_Exception;
-use Google\Site_Kit\Core\REST_API\Exception\Missing_Required_Setting_Exception;
 use Google\Site_Kit\Modules\Reader_Revenue_Manager;
 use Google\Site_Kit\Modules\Reader_Revenue_Manager\Datapoints\Update_Publication;
 use Google\Site_Kit\Tests\TestCase;
-use Google\Site_Kit_Dependencies\Google\Service\Webcontentpublisher;
-use Google\Site_Kit_Dependencies\Google\Service\Webcontentpublisher\Publication;
+use Google\Site_Kit_Dependencies\Google\Service\WebContentPublisher;
+use Google\Site_Kit_Dependencies\Google\Service\WebContentPublisher\Publication;
 
 /**
  * @group Modules
@@ -56,7 +56,7 @@ class Update_PublicationTest extends TestCase {
 		);
 		$this->module->get_client()->withDefer( true );
 
-		$service         = new Webcontentpublisher( $this->module->get_client() );
+		$service         = new WebContentPublisher( $this->module->get_client() );
 		$this->datapoint = new Update_Publication(
 			array(
 				'service'  => function () use ( $service ) {
@@ -74,9 +74,11 @@ class Update_PublicationTest extends TestCase {
 					'organizationID' => 'organization-1',
 					'publicationID'  => 'publication-1',
 					'data'           => array(
-						'rrmProduct' => array(
+						'publicationType' => Publication::PUBLICATION_TYPE_FOR_PROFIT,
+						'rrmProduct'      => array(
 							'tosAcceptance' => array(
 								'userAccepted' => true,
+								'emailOptIn'   => true,
 							),
 						),
 					),
@@ -92,13 +94,19 @@ class Update_PublicationTest extends TestCase {
 		);
 
 		parse_str( $request->getUri()->getQuery(), $query );
-		$this->assertSame( 'rrmProduct.tosAcceptance.userAccepted', $query['updateMask'], 'The request should update the ToS acceptance.' );
+		$this->assertSame(
+			'publicationType,rrmProduct.tosAcceptance.userAccepted,rrmProduct.tosAcceptance.emailOptIn',
+			$query['updateMask'],
+			'The request should update the publication type and ToS acceptance fields.'
+		);
 		$this->assertJsonStringEqualsJsonString(
 			wp_json_encode(
 				array(
-					'rrmProduct' => array(
+					'publicationType' => Publication::PUBLICATION_TYPE_FOR_PROFIT,
+					'rrmProduct'      => array(
 						'tosAcceptance' => array(
 							'userAccepted' => true,
+							'emailOptIn'   => true,
 						),
 					),
 				)
@@ -108,23 +116,44 @@ class Update_PublicationTest extends TestCase {
 		);
 	}
 
-	public function test_create_request__falls_back_to_settings() {
+	public function test_create_request__terms_acceptance_with_partial_fields() {
 		$request = $this->datapoint->create_request(
 			$this->get_data_request(
 				array(
-					'data' => array(
-						'publicationTosUrl' => 'https://example.com/terms',
+					'organizationID' => 'organization-1',
+					'publicationID'  => 'publication-1',
+					'data'           => array(
+						'rrmProduct' => array(
+							'tosAcceptance' => array(
+								'emailOptIn' => false,
+							),
+						),
 					),
 				)
 			)
 		);
 
+		parse_str( $request->getUri()->getQuery(), $query );
 		$this->assertSame(
-			'/v1/organizations/organization-setting/publications/publication-setting',
-			$request->getUri()->getPath(),
-			'The request should fall back to the configured IDs.'
+			'rrmProduct.tosAcceptance.emailOptIn',
+			$query['updateMask'],
+			'The request should only update the fields provided in the payload.'
+		);
+		$this->assertJsonStringEqualsJsonString(
+			wp_json_encode(
+				array(
+					'rrmProduct' => array(
+						'tosAcceptance' => array(
+							'emailOptIn' => false,
+						),
+					),
+				)
+			),
+			(string) $request->getBody(),
+			'The request should include only the provided ToS acceptance fields.'
 		);
 	}
+
 
 	public function test_create_request__publication_policies() {
 		$request = $this->datapoint->create_request(
@@ -158,41 +187,6 @@ class Update_PublicationTest extends TestCase {
 		);
 	}
 
-	/**
-	 * @dataProvider data_missing_required_settings
-	 *
-	 * @param string $setting The missing setting.
-	 */
-	public function test_create_request__requires_fallback_settings( $setting ) {
-		$this->module->get_settings()->merge( array( $setting => '' ) );
-
-		try {
-			$this->datapoint->create_request(
-				$this->get_data_request(
-					array(
-						'data' => array(
-							'publicationTosUrl' => 'https://example.com/terms',
-						),
-					)
-				)
-			);
-			$this->fail( 'Expected Missing_Required_Setting_Exception to be thrown.' );
-		} catch ( Missing_Required_Setting_Exception $exception ) {
-			$this->assertSame( "Required setting is missing: {$setting}.", $exception->getMessage(), 'The exception should identify the missing setting.' );
-
-			$error = $exception->to_wp_error();
-			$this->assertSame( 'missing_required_setting', $error->get_error_code(), 'The exception should use the missing setting error code.' );
-			$this->assertSame( array( 'status' => 500 ), $error->get_error_data(), 'The exception should return an HTTP 500 error.' );
-		}
-	}
-
-	public function data_missing_required_settings() {
-		return array(
-			'organizationID' => array( 'organizationID' ),
-			'publicationID'  => array( 'publicationID' ),
-		);
-	}
-
 	public function test_create_request__requires_update_fields() {
 		$this->expectException( Missing_Required_Param_Exception::class );
 		$this->expectExceptionMessage( 'Request parameter is empty: data.' );
@@ -204,6 +198,57 @@ class Update_PublicationTest extends TestCase {
 					'publicationID'  => 'publication-1',
 				)
 			)
+		);
+	}
+
+	/**
+	 * @dataProvider data_missing_publication_params
+	 *
+	 * @param string $missing Name of the identifier left out of the request.
+	 */
+	public function test_create_request__requires_the_publication_params( $missing ) {
+		$data = array(
+			'organizationID' => 'organization-1',
+			'publicationID'  => 'publication-1',
+			'data'           => array(
+				'publicationTosUrl' => 'https://example.com/terms',
+			),
+		);
+
+		unset( $data[ $missing ] );
+
+		$this->expectException( Missing_Required_Param_Exception::class );
+		$this->expectExceptionMessage( "Request parameter is empty: {$missing}." );
+
+		$this->datapoint->create_request( $this->get_data_request( $data ) );
+	}
+
+	/**
+	 * @dataProvider data_missing_publication_params
+	 *
+	 * @param string $invalid Name of the identifier given a non-string value.
+	 */
+	public function test_create_request__rejects_a_non_string_publication_param( $invalid ) {
+		$data = array(
+			'organizationID' => 'organization-1',
+			'publicationID'  => 'publication-1',
+			'data'           => array(
+				'publicationTosUrl' => 'https://example.com/terms',
+			),
+		);
+
+		$data[ $invalid ] = array( 'not-a-string' );
+
+		$this->expectException( Invalid_Param_Exception::class );
+		$this->expectExceptionMessage( "Invalid parameter: {$invalid}." );
+
+		$this->datapoint->create_request( $this->get_data_request( $data ) );
+	}
+
+	public function data_missing_publication_params() {
+		return array(
+			'organizationID' => array( 'organizationID' ),
+			'publicationID'  => array( 'publicationID' ),
 		);
 	}
 

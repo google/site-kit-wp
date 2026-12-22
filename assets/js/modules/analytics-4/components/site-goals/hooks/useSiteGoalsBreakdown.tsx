@@ -37,9 +37,10 @@ export interface SiteGoalsBreakdown {
 	breakdownValues: string[] | undefined;
 	hasBreakdownTabs: boolean;
 	activeTabID: string;
+	/** `activeTabID`, or `undefined` while it is not known yet whether the widget has tabs. */
+	knownActiveTabID: string | undefined;
 	setSelectedTab: ( tabID: string ) => void;
 	isOtherSourcesTab: boolean;
-	isBreakdownValueTab: boolean;
 	hasOtherSources: boolean;
 	otherSourcesCount: number;
 	otherSourcesPreviousCount: number;
@@ -57,6 +58,9 @@ export interface UseSiteGoalsBreakdownOptions {
  *
  * @since 1.182.0
  * @since 1.187.0 Held every breakdown report back until the breakdown custom dimension exists on the property.
+ * @since 1.190.0 Held every breakdown report back until plugin conversion tracking is enabled too.
+ * @since 1.192.0 Stopped holding the breakdown reports back for plugin conversion tracking, so the tabs stay when it is switched off later.
+ * @since 1.194.0 Added `knownActiveTabID`.
  *
  * @param {string} goalType                      The goal type whose breakdown dimension to resolve.
  * @param {Object} [options]                     Discovery, detection and allowlist options.
@@ -76,16 +80,18 @@ export function useSiteGoalsBreakdown(
 	const breakdownDimension =
 		SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE[ goalType ];
 
-	// Analytics answers 400 for a dimension the property does not have, and
-	// Site Kit only creates this one once the user asks for the breakdown. Every
-	// report below waits for it to appear in the synced dimensions. This is
-	// the same condition `BreakdownNoticeArea` uses to swap its CTA for
-	// the breakdown, so the two widgets should stay in-sync.
+	// Analytics answers 400 for a dimension the property does not have, so
+	// every report below waits for it to appear in the synced dimensions.
+	// Plugin conversion tracking is not part of this check: when it is
+	// switched off after the breakdown was in use, the tabs stay, built from
+	// the data collected so far, and `ConversionTrackingDisabledNotice` warns
+	// that the breakdown has stopped updating. When conversion tracking was
+	// never on, the dimension holds no values, so no tabs appear.
 	const hasBreakdownDimension = useInViewSelect(
 		( select: Select ) =>
 			select( MODULES_ANALYTICS_4 ).hasCustomDimensions(
 				breakdownDimension
-			) === true,
+			),
 		[ breakdownDimension ]
 	) as boolean | undefined;
 
@@ -168,6 +174,39 @@ export function useSiteGoalsBreakdown(
 
 	const activeTabID = selectedTab ?? breakdownValues?.[ 0 ] ?? '';
 
+	const isLoadingBreakdownValues = useInViewSelect(
+		( select: Select ) =>
+			hasBreakdownDimension
+				? select( MODULES_ANALYTICS_4 ).isLoadingBreakdownValues(
+						breakdownDimension,
+						eventNames
+				  )
+				: false,
+		[ breakdownDimension, eventNames, hasBreakdownDimension ]
+	) as boolean | undefined;
+
+	// The property's list of custom dimensions stays unset when it was never
+	// synced and the current user can't sync it. Once its lookup has finished,
+	// an unset list means no tabs, like a property without the dimension.
+	const isLoadingCustomDimensions = useInViewSelect(
+		( select: Select ) =>
+			! select( MODULES_ANALYTICS_4 ).hasFinishedResolution(
+				'getAvailableCustomDimensions'
+			),
+		[]
+	);
+
+	// While the tabs load, `activeTabID` is an empty string, which can't be
+	// told apart from a widget without tabs, so `knownActiveTabID` stays
+	// `undefined` until it is known whether the widget has tabs. Otherwise the
+	// insight notice would request the insight of the whole widget and then
+	// the one of the first tab. A failed report of breakdown values also
+	// means no tabs.
+	const isLoadingBreakdown =
+		isLoadingCustomDimensions !== false ||
+		isLoadingBreakdownValues !== false;
+	const knownActiveTabID = isLoadingBreakdown ? undefined : activeTabID;
+
 	const isOtherSourcesTab =
 		activeTabID === SITE_GOALS_BREAKDOWN_OTHER_SOURCES_TAB_ID;
 
@@ -191,9 +230,9 @@ export function useSiteGoalsBreakdown(
 		breakdownValues,
 		hasBreakdownTabs,
 		activeTabID,
+		knownActiveTabID,
 		setSelectedTab,
 		isOtherSourcesTab,
-		isBreakdownValueTab,
 		hasOtherSources,
 		otherSourcesCount,
 		otherSourcesPreviousCount,

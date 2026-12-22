@@ -19,9 +19,11 @@
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { useWelcomeTour } from '@/js/feature-tours/hooks/useWelcomeTour';
 import { getWelcomeTour } from '@/js/feature-tours/welcome';
 import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
+import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
@@ -30,6 +32,7 @@ import { MODULES_SEARCH_CONSOLE } from '@/js/modules/search-console/datastore/co
 import * as tracking from '@/js/util/tracking';
 import { provideGatheringDataState } from '@tests/js/gathering-data-utils';
 import {
+	act,
 	createTestRegistry,
 	fireEvent,
 	provideModules,
@@ -38,6 +41,7 @@ import {
 	render,
 	waitFor,
 } from '@tests/js/test-utils';
+import { HELP_MENU_BUTTON_CLASS } from './constants';
 import HelpMenu from './HelpMenu';
 
 jest.mock( '@/js/feature-tours/hooks/useWelcomeTour' );
@@ -54,9 +58,7 @@ const mockWelcomeTour = getWelcomeTour( {
 	isKeyMetricsWidgetPresent: false,
 } );
 
-function provideFeatureTourMenuItemData(
-	registry: ReturnType< typeof createTestRegistry >
-) {
+function provideFeatureTourMenuItemData( registry: Registry ) {
 	provideGatheringDataState( registry, {
 		[ MODULE_SLUG_SEARCH_CONSOLE ]: false,
 	} );
@@ -68,7 +70,7 @@ function provideFeatureTourMenuItemData(
 }
 
 describe( 'HelpMenu', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();
@@ -88,211 +90,240 @@ describe( 'HelpMenu', () => {
 		jest.clearAllMocks();
 	} );
 
-	describe( 'with the `setupFlowRefresh` feature flag enabled', () => {
-		it( 'should render the correct menu items', () => {
-			const { container } = render( <HelpMenu showFeatureTour />, {
-				registry,
-				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
-				features: [ 'setupFlowRefresh' ],
-			} );
-
-			expect( container ).toMatchSnapshot();
+	it( 'should render the correct menu items', () => {
+		const { container } = render( <HelpMenu showFeatureTour />, {
+			registry,
+			viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
 		} );
 
-		it( 'should not render "Start a feature tour" when `showFeatureTour` is false', () => {
-			const { queryByText } = render( <HelpMenu />, {
-				registry,
-				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
-				features: [ 'setupFlowRefresh' ],
-			} );
+		expect( container ).toMatchSnapshot();
+	} );
 
-			expect(
-				queryByText( 'Start a feature tour' )
-			).not.toBeInTheDocument();
+	it( 'should not render "Start a feature tour" when `showFeatureTour` is false', () => {
+		const { queryByText } = render( <HelpMenu />, {
+			registry,
+			viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
 		} );
 
-		it( 'should not render "Start a feature tour" when Analytics is connected and gathering data', () => {
-			provideModules( registry, [
-				{
-					slug: MODULE_SLUG_ANALYTICS_4,
-					active: true,
-					connected: true,
-				},
-			] );
-			registry
-				.dispatch( MODULES_ANALYTICS_4 )
-				.receiveIsGatheringData( true );
+		expect( queryByText( 'Start a feature tour' ) ).not.toBeInTheDocument();
+	} );
 
-			const { queryByText } = render( <HelpMenu showFeatureTour />, {
-				registry,
-				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
-				features: [ 'setupFlowRefresh' ],
-			} );
+	it( 'should not render "Start a feature tour" when Analytics is connected and gathering data', () => {
+		provideModules( registry, [
+			{
+				slug: MODULE_SLUG_ANALYTICS_4,
+				active: true,
+				connected: true,
+			},
+		] );
+		registry.dispatch( MODULES_ANALYTICS_4 ).receiveIsGatheringData( true );
 
-			expect(
-				queryByText( 'Start a feature tour' )
-			).not.toBeInTheDocument();
+		const { queryByText } = render( <HelpMenu showFeatureTour />, {
+			registry,
+			viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
 		} );
 
-		it( 'should render "Start a feature tour" when Analytics is connected and not gathering data', () => {
-			provideModules( registry, [
-				{
-					slug: MODULE_SLUG_ANALYTICS_4,
-					active: true,
-					connected: true,
-				},
-			] );
-			provideGatheringDataState( registry, {
-				[ MODULE_SLUG_ANALYTICS_4 ]: false,
-			} );
-			registry
-				.dispatch( MODULES_ANALYTICS_4 )
-				.receiveIsDataAvailableOnLoad( true );
-			registry
-				.dispatch( MODULES_ANALYTICS_4 )
-				.receiveIsGatheringData( false );
+		expect( queryByText( 'Start a feature tour' ) ).not.toBeInTheDocument();
+	} );
 
-			const { getByText } = render( <HelpMenu showFeatureTour />, {
-				registry,
-				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
-				features: [ 'setupFlowRefresh' ],
-			} );
+	it( 'should render "Start a feature tour" when Analytics is connected and not gathering data', () => {
+		provideModules( registry, [
+			{
+				slug: MODULE_SLUG_ANALYTICS_4,
+				active: true,
+				connected: true,
+			},
+		] );
+		provideGatheringDataState( registry, {
+			[ MODULE_SLUG_ANALYTICS_4 ]: false,
+		} );
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.receiveIsDataAvailableOnLoad( true );
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.receiveIsGatheringData( false );
 
-			expect( getByText( 'Start a feature tour' ) ).toBeInTheDocument();
+		const { getByText } = render( <HelpMenu showFeatureTour />, {
+			registry,
+			viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
 		} );
 
-		it( 'should not render "Start a feature tour" when Analytics is not connected and Search Console is gathering data', () => {
-			provideGatheringDataState( registry, {
-				[ MODULE_SLUG_SEARCH_CONSOLE ]: true,
-			} );
-			registry
-				.dispatch( MODULES_SEARCH_CONSOLE )
-				.receiveIsGatheringData( true );
+		expect( getByText( 'Start a feature tour' ) ).toBeInTheDocument();
+	} );
 
-			const { queryByText } = render( <HelpMenu showFeatureTour />, {
-				registry,
-				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
-				features: [ 'setupFlowRefresh' ],
-			} );
+	it( 'should not render "Start a feature tour" when Analytics is not connected and Search Console is gathering data', () => {
+		provideGatheringDataState( registry, {
+			[ MODULE_SLUG_SEARCH_CONSOLE ]: true,
+		} );
+		registry
+			.dispatch( MODULES_SEARCH_CONSOLE )
+			.receiveIsGatheringData( true );
 
-			expect(
-				queryByText( 'Start a feature tour' )
-			).not.toBeInTheDocument();
+		const { queryByText } = render( <HelpMenu showFeatureTour />, {
+			registry,
+			viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
 		} );
 
-		it( 'should render the "Get help with AdSense" menu item when AdSense is active', () => {
-			provideModules( registry, [ { slug: 'adsense', active: true } ] );
+		expect( queryByText( 'Start a feature tour' ) ).not.toBeInTheDocument();
+	} );
 
-			const { container, getByText } = render(
-				<HelpMenu showFeatureTour />,
-				{
-					registry,
-					viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
-					features: [ 'setupFlowRefresh' ],
-				}
-			);
+	it( 'should render the "Get help with AdSense" menu item when AdSense is active', () => {
+		provideModules( registry, [ { slug: 'adsense', active: true } ] );
 
-			expect( container ).toMatchSnapshot();
-			expect( getByText( 'Get help with AdSense' ) ).toBeInTheDocument();
+		const { container, getByText } = render( <HelpMenu showFeatureTour />, {
+			registry,
+			viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
 		} );
 
-		it( 'should track the `open_helpmenu` event when the help menu is opened', () => {
-			const { getByRole } = render( <HelpMenu showFeatureTour />, {
-				registry,
-				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
-				features: [ 'setupFlowRefresh' ],
-			} );
+		expect( container ).toMatchSnapshot();
+		expect( getByText( 'Get help with AdSense' ) ).toBeInTheDocument();
+	} );
 
-			fireEvent.click( getByRole( 'button', { name: 'Help' } ) );
-
-			expect( mockTrackEvent ).toHaveBeenCalledWith(
-				`${ VIEW_CONTEXT_MAIN_DASHBOARD }_headerbar`,
-				'open_helpmenu'
-			);
-			expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+	it( 'should track the `open_helpmenu` event when the help menu is opened', () => {
+		const { getByRole } = render( <HelpMenu showFeatureTour />, {
+			registry,
+			viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
 		} );
 
-		it.each( [
-			[ 'Browse documentation', 'browse_documentation' ],
-			[ 'Get free support', 'get_support' ],
-			[ 'Start a feature tour', 'start_tour' ],
-			[ 'Send feedback', 'send_feedback' ],
-		] )(
-			'should track the `click_menu_item` event when clicking the "%s" button, with the label set to `%s`',
-			( linkText, expectedLabel ) => {
-				const { getByText } = render( <HelpMenu showFeatureTour />, {
-					registry,
-					viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
-					features: [ 'setupFlowRefresh' ],
-				} );
+		fireEvent.click( getByRole( 'button', { name: 'Help' } ) );
 
-				fireEvent.click( getByText( linkText ) );
-
-				expect( mockTrackEvent ).toHaveBeenCalledWith(
-					`${ VIEW_CONTEXT_MAIN_DASHBOARD }_headerbar_helpmenu`,
-					'click_menu_item',
-					expectedLabel
-				);
-				expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
-			}
+		expect( mockTrackEvent ).toHaveBeenCalledWith(
+			`${ VIEW_CONTEXT_MAIN_DASHBOARD }_headerbar`,
+			'open_helpmenu'
 		);
+		expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+	} );
 
-		it( 'should track the `click_menu_item` event for the "Get help with AdSense" menu item when AdSense is active', () => {
-			provideModules( registry, [ { slug: 'adsense', active: true } ] );
+	it( 'should clear the admin screen tooltip when the help menu is opened and the tooltip targets the help menu button', () => {
+		const { getByRole } = render( <HelpMenu showFeatureTour />, {
+			registry,
+			viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
+		} );
 
+		act( () => {
+			registry.dispatch( CORE_UI ).setValue( 'admin-screen-tooltip', {
+				isTooltipVisible: true,
+				target: `.${ HELP_MENU_BUTTON_CLASS }`,
+			} );
+		} );
+
+		fireEvent.click( getByRole( 'button', { name: 'Help' } ) );
+
+		expect(
+			registry.select( CORE_UI ).getValue( 'admin-screen-tooltip' )
+		).toBeUndefined();
+	} );
+
+	it( 'should not clear the admin screen tooltip when the help menu is opened and the tooltip targets another element', () => {
+		registry.dispatch( CORE_UI ).setValue( 'admin-screen-tooltip', {
+			isTooltipVisible: true,
+			tooltipSlug: 'test-tooltip-slug',
+		} );
+
+		const { getByRole } = render( <HelpMenu showFeatureTour />, {
+			registry,
+			viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
+		} );
+
+		fireEvent.click( getByRole( 'button', { name: 'Help' } ) );
+
+		expect(
+			registry.select( CORE_UI ).getValue( 'admin-screen-tooltip' )
+		).toEqual( {
+			isTooltipVisible: true,
+			tooltipSlug: 'test-tooltip-slug',
+		} );
+	} );
+
+	it( 'should not clear the admin screen tooltip when the help menu is closed', () => {
+		const { getByRole } = render( <HelpMenu showFeatureTour />, {
+			registry,
+			viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
+		} );
+
+		const helpButton = getByRole( 'button', { name: 'Help' } );
+
+		// Open the menu before any tooltip is shown.
+		fireEvent.click( helpButton );
+
+		act( () => {
+			registry.dispatch( CORE_UI ).setValue( 'admin-screen-tooltip', {
+				isTooltipVisible: true,
+				target: `.${ HELP_MENU_BUTTON_CLASS }`,
+			} );
+		} );
+
+		fireEvent.click( helpButton );
+
+		expect( helpButton ).toHaveAttribute( 'aria-expanded', 'false' );
+		expect(
+			registry.select( CORE_UI ).getValue( 'admin-screen-tooltip' )
+		).toEqual( {
+			isTooltipVisible: true,
+			target: `.${ HELP_MENU_BUTTON_CLASS }`,
+		} );
+	} );
+
+	it.each( [
+		[ 'Browse documentation', 'browse_documentation' ],
+		[ 'Get free support', 'get_support' ],
+		[ 'Start a feature tour', 'start_tour' ],
+		[ 'Send feedback', 'send_feedback' ],
+	] )(
+		'should track the `click_menu_item` event when clicking the "%s" button, with the label set to `%s`',
+		( linkText, expectedLabel ) => {
 			const { getByText } = render( <HelpMenu showFeatureTour />, {
 				registry,
 				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
-				features: [ 'setupFlowRefresh' ],
 			} );
 
-			fireEvent.click( getByText( 'Get help with AdSense' ) );
+			fireEvent.click( getByText( linkText ) );
 
 			expect( mockTrackEvent ).toHaveBeenCalledWith(
 				`${ VIEW_CONTEXT_MAIN_DASHBOARD }_headerbar_helpmenu`,
 				'click_menu_item',
-				'get_adsense_help'
+				expectedLabel
 			);
 			expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+		}
+	);
+
+	it( 'should track the `click_menu_item` event for the "Get help with AdSense" menu item when AdSense is active', () => {
+		provideModules( registry, [ { slug: 'adsense', active: true } ] );
+
+		const { getByText } = render( <HelpMenu showFeatureTour />, {
+			registry,
+			viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
 		} );
 
-		it( 'should trigger the dashboard tour when the "Start a feature tour" button is clicked', async () => {
-			const { getByText, waitForRegistry } = render(
-				<HelpMenu showFeatureTour />,
-				{
-					registry,
-					viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
-					features: [ 'setupFlowRefresh' ],
-				}
-			);
+		fireEvent.click( getByText( 'Get help with AdSense' ) );
 
-			await waitForRegistry();
-
-			fireEvent.click( getByText( 'Start a feature tour' ) );
-
-			await waitFor( () => {
-				expect( registry.select( CORE_USER ).getCurrentTour() ).toEqual(
-					mockWelcomeTour
-				);
-			} );
-		} );
+		expect( mockTrackEvent ).toHaveBeenCalledWith(
+			`${ VIEW_CONTEXT_MAIN_DASHBOARD }_headerbar_helpmenu`,
+			'click_menu_item',
+			'get_adsense_help'
+		);
+		expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
 	} );
 
-	describe( 'without the `setupFlowRefresh` feature flag', () => {
-		it( 'should track the `click_outgoing_link` event for legacy menu items', () => {
-			const { getByText } = render( <HelpMenu />, {
+	it( 'should trigger the dashboard tour when the "Start a feature tour" button is clicked', async () => {
+		const { getByText, waitForRegistry } = render(
+			<HelpMenu showFeatureTour />,
+			{
 				registry,
 				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
-			} );
+			}
+		);
 
-			fireEvent.click( getByText( 'Read help docs' ) );
+		await waitForRegistry();
 
-			expect( mockTrackEvent ).toHaveBeenCalledWith(
-				`${ VIEW_CONTEXT_MAIN_DASHBOARD }_headerbar_helpmenu`,
-				'click_outgoing_link',
-				'documentation'
+		fireEvent.click( getByText( 'Start a feature tour' ) );
+
+		await waitFor( () => {
+			expect( registry.select( CORE_USER ).getCurrentTour() ).toEqual(
+				mockWelcomeTour
 			);
-			expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
 		} );
 	} );
 } );

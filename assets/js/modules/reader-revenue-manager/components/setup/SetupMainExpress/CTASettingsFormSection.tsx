@@ -35,7 +35,7 @@ import { ExpressSetupStepDetails } from '@/js/modules/reader-revenue-manager/com
 import FormSection from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/FormSection';
 
 interface ComponentProps {
-	children: ReactNode;
+	children?: ReactNode;
 	note?: ReactNode;
 }
 

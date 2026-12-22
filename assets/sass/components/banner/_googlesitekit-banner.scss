@@ -54,30 +54,16 @@
 
 	.googlesitekit-banner__title-icon {
 		height: 52px;
-		margin-bottom: $grid-gap-phone / 4;
+		margin-bottom: $grid-gap-phone * 0.25;
 		width: 52px;
 	}
 
 	p.googlesitekit-banner__title {
-		font-family: $f-primary;
-		font-size: $fs-title-md;
-		font-weight: $fw-medium;
-		letter-spacing: $ls-xxs;
-		line-height: $lh-title-md;
 		margin: 0 0 10px;
 
 		@media (min-width: $bp-nonMobile) {
-			font-family: $f-secondary;
-			font-size: $fs-headline-sm;
-			font-weight: $fw-normal;
 			letter-spacing: 0;
-			line-height: $lh-headline-sm;
 			margin: 0 0 8px;
-		}
-
-		@media (min-width: $bp-nonTablet) {
-			font-size: $fs-headline-md;
-			line-height: $lh-headline-md;
 		}
 	}
 
@@ -117,10 +103,6 @@
 
 	p.googlesitekit-banner__help-text {
 		color: $c-surfaces-on-surface-variant;
-		font-family: $f-primary;
-		font-size: $fs-body-sm;
-		letter-spacing: $ls-xs;
-		line-height: $lh-body-sm;
 		margin-bottom: 0;
 	}
 
@@ -199,4 +181,82 @@
 // to the progress bar.
 .googlesitekit-widget-context--with-progress-bar {
 	padding-top: 0;
+}
+
+.googlesitekit-banner--express-setup-cta {
+	--googlesitekit-banner-express-setup-cta-gap-s: 4px;
+	--googlesitekit-banner-express-setup-cta-gap-m: 10px;
+	--googlesitekit-banner-express-setup-cta-gap-l: 10px;
+
+	border-radius: $br-sm;
+	overflow: hidden;
+
+	@media (min-width: $bp-nonTablet) {
+		--googlesitekit-banner-express-setup-cta-gap-s: 10px;
+		--googlesitekit-banner-express-setup-cta-gap-m: 7px;
+		--googlesitekit-banner-express-setup-cta-gap-l: 16px;
+	}
+
+	@media (min-width: $bp-xlarge) {
+		column-gap: 10px;
+		grid-template-columns: 1fr 395px;
+	}
+
+	.googlesitekit-banner__content {
+		padding-block: 20px;
+
+		@media (min-width: $bp-nonTablet) {
+			padding: $grid-gap-desktop;
+		}
+	}
+
+	p.googlesitekit-banner__title {
+		margin-block-end: 0;
+	}
+
+	.googlesitekit-banner__description,
+	.googlesitekit-banner__description p {
+		@include googlesitekit-typography(body, small);
+
+		@media (min-width: $bp-nonTablet) {
+			@include googlesitekit-typography(body, medium);
+		}
+	}
+
+	.googlesitekit-cta-link__contents {
+		@include googlesitekit-typography(label, small);
+
+		@media (min-width: $bp-nonTablet) {
+			@include googlesitekit-typography(body, medium);
+		}
+	}
+
+	.googlesitekit-banner__description,
+	.googlesitekit-banner__additional-description {
+		margin-block-start: var(--googlesitekit-banner-express-setup-cta-gap-m);
+	}
+
+	.googlesitekit-notice__action {
+		display: flex;
+		gap: var(--googlesitekit-banner-express-setup-cta-gap-s);
+		margin-block: var(--googlesitekit-banner-express-setup-cta-gap-l) 0;
+
+		.mdc-button {
+			margin: 0;
+
+			@media (min-width: $bp-nonTablet) {
+				@include googlesitekit-mdc-button-small;
+			}
+		}
+	}
+
+	.googlesitekit-banner__svg-wrapper {
+		background-size: auto 100%;
+		inline-size: 100%;
+		min-block-size: 184px;
+
+		@media (min-width: $bp-nonTablet) {
+			background-size: 100% auto;
+		}
+	}
 }

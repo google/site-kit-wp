@@ -19,6 +19,7 @@
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { USER_SETTINGS_SELECTION_PANEL_OPENED_KEY } from '@/js/components/email-reporting/constants';
 import {
 	VIEW_CONTEXT_MAIN_DASHBOARD,
@@ -38,7 +39,7 @@ describe( 'ManageEmailReportsButton', () => {
 
 	const label = 'Manage email reports';
 
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	function provideViewableModules( viewableModuleSlugs: string[] ) {
 		registry.dispatch( CORE_MODULES ).receiveGetModules( [
@@ -99,22 +100,9 @@ describe( 'ManageEmailReportsButton', () => {
 		const { queryByLabelText } = render( <ManageEmailReportsButton />, {
 			registry,
 			viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
-			features: [ 'setupFlowRefresh' ],
 		} );
 
 		expect( queryByLabelText( label ) ).not.toBeInTheDocument();
-	} );
-
-	it( 'renders during the initial setup flow when `setupFlowRefresh` is disabled', () => {
-		global.location.href =
-			'http://example.com/wp-admin/admin.php?page=googlesitekit-dashboard&showProgress=true';
-
-		const { getByLabelText } = render( <ManageEmailReportsButton />, {
-			registry,
-			viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
-		} );
-
-		expect( getByLabelText( label ) ).toBeInTheDocument();
 	} );
 
 	it.each( [ [ 'analytics-4' ], [ 'search-console' ] ] )(

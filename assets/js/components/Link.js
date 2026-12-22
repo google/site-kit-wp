@@ -32,7 +32,6 @@ import { _x } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
-import ArrowInverseIcon from '@/svg/icons/arrow-inverse.svg';
 import ArrowIcon from '@/svg/icons/arrow.svg';
 import BackIcon from '@/svg/icons/back.svg';
 import ExternalIcon from '@/svg/icons/external.svg';
@@ -167,12 +166,8 @@ const Link = forwardRef( ( props, ref ) => {
 		trailingIconToUse = <ExternalIcon width={ 14 } height={ 14 } />;
 	}
 
-	if ( arrow && ! inverse ) {
+	if ( arrow ) {
 		trailingIconToUse = <ArrowIcon width={ 14 } height={ 14 } />;
-	}
-
-	if ( arrow && inverse ) {
-		trailingIconToUse = <ArrowInverseIcon width={ 14 } height={ 14 } />;
 	}
 
 	return (

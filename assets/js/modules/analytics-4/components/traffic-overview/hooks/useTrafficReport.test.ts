@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY } from '@/js/googlesitekit/constants';
 import {
 	CORE_USER,
@@ -41,7 +37,7 @@ import {
 import { useTrafficReport } from './useTrafficReport';
 
 describe( 'useTrafficReport', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const reportEndpoint = new RegExp(
 		'^/google-site-kit/v1/modules/analytics-4/data/report'
@@ -142,6 +138,25 @@ describe( 'useTrafficReport', () => {
 
 		expect( fetchMock ).not.toHaveFetched( reportEndpoint );
 		expect( result.current.report ).toBeUndefined();
+	} );
+
+	it( 'does not request a report, but still builds its args, when `isEnabled` is `false`', async () => {
+		const { result, waitForRegistry } = renderHook(
+			() => useTrafficReport( graphReportOptions, { isEnabled: false } ),
+			{ registry }
+		);
+
+		await waitForRegistry();
+
+		expect( fetchMock ).not.toHaveFetched( reportEndpoint );
+		expect( result.current.report ).toBeUndefined();
+		expect( result.current.args ).toEqual( {
+			startDate: '2025-01-09',
+			endDate: '2025-02-05',
+			metrics: [ { name: 'totalUsers' } ],
+			dimensions: [ 'date' ],
+			reportID: 'test-graph-report',
+		} );
 	} );
 
 	it( 'does not request a report when the widget is out of view', async () => {

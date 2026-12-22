@@ -112,7 +112,7 @@ class Golinks {
 	 * @since 1.174.0
 	 */
 	public function handle_go() {
-		$key = sanitize_key( (string) $this->context->input()->filter( INPUT_GET, 'to', FILTER_DEFAULT ) );
+		$key = sanitize_key( (string) $this->context->input()->filter( INPUT_GET, 'to', FILTER_DEFAULT ) ); // @phpstan-ignore siteKit.nonceVerification (Golinks are external links, which cannot carry a nonce.)
 
 		if ( empty( $this->handlers[ $key ] ) ) {
 			$this->handle_destination_error( $this->get_invalid_golink_error() );

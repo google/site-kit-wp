@@ -25,6 +25,7 @@ use Google\Site_Kit\Core\Storage\Options;
 use Google\Site_Kit\Core\Storage\User_Options;
 use Google\Site_Kit\Modules\Reader_Revenue_Manager;
 use Google\Site_Kit\Modules\Reader_Revenue_Manager\Settings;
+use Google\Site_Kit\Modules\Reader_Revenue_Manager\Synchronization\CTA;
 use Google\Site_Kit\Modules\Search_Console\Settings as Search_Console_Settings;
 use Google\Site_Kit\Tests\Core\Modules\Module_With_Owner_ContractTests;
 use Google\Site_Kit\Tests\Core\Modules\Module_With_Scopes_ContractTests;
@@ -111,6 +112,65 @@ class Reader_Revenue_ManagerTest extends TestCase {
 		$this->assertTrue( has_filter( 'googlesitekit_feature_metrics' ), 'The filter for features metrics should be registered.' );
 	}
 
+	/**
+	 * @dataProvider data_auth_scopes
+	 */
+	public function test_auth_scopes( $enabled, $authenticated, $connected, $granted_scopes, $expected_scopes ) {
+		if ( $enabled ) {
+			$this->enable_feature( 'rrmExpressSetup' );
+		}
+		remove_all_filters( 'googlesitekit_auth_scopes' );
+		$this->reader_revenue_manager->register();
+		if ( $authenticated ) {
+			$this->authentication->token()->set( array( 'access_token' => 'test-access-token' ) );
+		}
+		if ( $connected ) {
+			$this->reader_revenue_manager->get_settings()->merge( array( 'publicationID' => 'test-publication' ) );
+		}
+		$base_scopes = array( 'https://www.googleapis.com/auth/subscribewithgoogle.publications.readonly' );
+		$this->authentication->get_oauth_client()->set_granted_scopes( array_merge( $base_scopes, $granted_scopes ) );
+		$this->assertEqualSets(
+			array_merge( $base_scopes, $expected_scopes ),
+			apply_filters( 'googlesitekit_auth_scopes', array() ),
+			'Only new setups and previously granted scopes should require the new RRM scopes.'
+		);
+	}
+
+	public function data_auth_scopes() {
+		$readonly = Reader_Revenue_Manager::READONLY_SCOPE;
+		$manage   = Reader_Revenue_Manager::MANAGE_SCOPE;
+		return array(
+			'unauthenticated'       => array( true, false, false, array(), array( $readonly ) ),
+			'new setup'             => array( true, true, false, array(), array( $readonly ) ),
+			'legacy connected user' => array( true, true, true, array(), array() ),
+			'readonly granted'      => array( true, true, true, array( $readonly ), array( $readonly ) ),
+			'manage granted'        => array( true, true, true, array( $manage ), array( $manage ) ),
+			'both granted'          => array( true, true, true, array( $readonly, $manage ), array( $readonly, $manage ) ),
+			'flag off during setup' => array( false, false, false, array(), array() ),
+			'flag off with grants'  => array( false, true, true, array( $readonly, $manage ), array() ),
+		);
+	}
+
+	/**
+	 * @dataProvider data_express_write_datapoints
+	 */
+	public function test_express_write_datapoints_require_manage_scope( $datapoint ) {
+		$this->enable_feature( 'rrmExpressSetup' );
+		$this->authentication->get_oauth_client()->set_granted_scopes( $this->reader_revenue_manager->get_scopes() );
+		$result = $this->reader_revenue_manager->set_data( $datapoint, array() );
+		$this->assertWPError( $result, 'Write requests without the manage scope should fail.' );
+		$this->assertSame( 'missing_required_scopes', $result->get_error_code(), 'The error should identify insufficient scopes.' );
+		$this->assertSame( array( Reader_Revenue_Manager::MANAGE_SCOPE ), $result->get_error_data()['scopes'], 'The error should request the manage scope.' );
+	}
+
+	public function data_express_write_datapoints() {
+		return array(
+			'create publication' => array( 'create-publication' ),
+			'update publication' => array( 'publication' ),
+			'create CTA'         => array( 'create-cta' ),
+		);
+	}
+
 	public function test_register__reset_product_id_dismissals_on_publication_change() {
 		$this->reader_revenue_manager->register();
 		$this->reader_revenue_manager->get_settings()->register();
@@ -161,6 +221,139 @@ class Reader_Revenue_ManagerTest extends TestCase {
 		}
 	}
 
+	/**
+	 * @dataProvider data_triggers_cta_sync_on_publication_change
+	 */
+	public function test_register__triggers_cta_sync_on_publication_change( $new_publication_id, $new_organization_id, $expected_sync_count ) {
+		$this->enable_feature( 'rrmExpressSetup' );
+
+		// Establish the existing settings before the on_change listener is registered,
+		// so setting up this initial state does not itself trigger the reset below.
+		$this->reader_revenue_manager->get_settings()->set(
+			array(
+				'publicationID'  => 'OLD_PUBLICATION',
+				'organizationID' => 'test-organization-id',
+				'configuredCTAs' => array(
+					'old-cta-id' => array(
+						'type'        => 'newsletter-signup',
+						'state'       => 'ACTIVE',
+						'displayName' => 'Newsletter sign-up',
+					),
+				),
+			)
+		);
+
+		$this->reader_revenue_manager->register();
+		$this->reader_revenue_manager->get_settings()->register();
+
+		// Prevent the real CTA synchronization callback from running (and making an HTTP request).
+		remove_all_actions( CTA::CRON_SYNCHRONIZE_PUBLICATION_CTAS );
+
+		$this->reader_revenue_manager->get_settings()->merge(
+			array(
+				'publicationID'  => $new_publication_id,
+				'organizationID' => $new_organization_id,
+			)
+		);
+
+		$this->assertSame(
+			$expected_sync_count,
+			did_action( CTA::CRON_SYNCHRONIZE_PUBLICATION_CTAS ),
+			'CTA synchronization should only be triggered when both the publication and organization IDs are set.'
+		);
+
+		$this->assertEquals(
+			(object) array(),
+			$this->reader_revenue_manager->get_settings()->get()['configuredCTAs'],
+			'configuredCTAs should be cleared immediately when the publication ID changes, regardless of whether the sync runs.'
+		);
+	}
+
+	public function data_triggers_cta_sync_on_publication_change() {
+		return array(
+			'both publication and organization IDs set' => array( 'NEW_PUBLICATION', 'test-organization-id', 1 ),
+			'organization ID cleared'                   => array( 'NEW_PUBLICATION', '', 0 ),
+			'publication ID cleared'                    => array( '', 'test-organization-id', 0 ),
+		);
+	}
+
+	public function test_register__triggers_cta_sync_on_fresh_setup() {
+		$this->enable_feature( 'rrmExpressSetup' );
+
+		// Register before any settings exist, so the first write below goes through
+		// the `add_option_{option}` hook rather than `update_option_{option}`. This is
+		// the path taken when connecting Reader Revenue Manager for the first time,
+		// e.g. after disconnecting and setting up again from "Connect More Services".
+		$this->reader_revenue_manager->register();
+		$this->reader_revenue_manager->get_settings()->register();
+
+		$this->assertFalse( $this->reader_revenue_manager->get_settings()->has(), 'Settings should not exist yet for a fresh setup.' );
+
+		// Prevent the real CTA synchronization callback from running (and making an HTTP request).
+		remove_all_actions( CTA::CRON_SYNCHRONIZE_PUBLICATION_CTAS );
+
+		$this->reader_revenue_manager->get_settings()->merge(
+			array(
+				'publicationID'  => 'NEW_PUBLICATION',
+				'organizationID' => 'test-organization-id',
+			)
+		);
+
+		$this->assertSame(
+			1,
+			did_action( CTA::CRON_SYNCHRONIZE_PUBLICATION_CTAS ),
+			'CTA synchronization should be triggered immediately when connecting to a publication for the first time.'
+		);
+	}
+
+	public function test_register__does_not_trigger_cta_sync_when_publication_unchanged() {
+		$this->enable_feature( 'rrmExpressSetup' );
+
+		$this->reader_revenue_manager->get_settings()->set(
+			array(
+				'publicationID'  => 'SAME_PUBLICATION',
+				'organizationID' => 'test-organization-id',
+				'configuredCTAs' => array(
+					'existing-cta-id' => array(
+						'type'        => 'newsletter-signup',
+						'state'       => 'ACTIVE',
+						'displayName' => 'Newsletter sign-up',
+					),
+				),
+			)
+		);
+
+		$this->reader_revenue_manager->register();
+		$this->reader_revenue_manager->get_settings()->register();
+
+		// Prevent the real CTA synchronization callback from running (and making an HTTP request).
+		remove_all_actions( CTA::CRON_SYNCHRONIZE_PUBLICATION_CTAS );
+
+		$this->reader_revenue_manager->get_settings()->merge(
+			array(
+				'publicationID' => 'SAME_PUBLICATION',
+			)
+		);
+
+		$this->assertSame(
+			0,
+			did_action( CTA::CRON_SYNCHRONIZE_PUBLICATION_CTAS ),
+			'CTA synchronization should not be triggered when the publication ID is unchanged.'
+		);
+
+		$this->assertSame(
+			array(
+				'existing-cta-id' => array(
+					'type'        => 'newsletter-signup',
+					'state'       => 'ACTIVE',
+					'displayName' => 'Newsletter sign-up',
+				),
+			),
+			$this->reader_revenue_manager->get_settings()->get()['configuredCTAs'],
+			'configuredCTAs should be unchanged when confirming settings without changing the publication.'
+		);
+	}
+
 	public function test_magic_methods() {
 		$this->assertEquals( 'reader-revenue-manager', $this->reader_revenue_manager->slug, 'Reader Revenue Manager module slug should be correct.' );
 		$this->assertEquals( 'Reader Revenue Manager', $this->reader_revenue_manager->name, 'Reader Revenue Manager module name should be correct.' );
@@ -185,8 +378,8 @@ class Reader_Revenue_ManagerTest extends TestCase {
 			'SubscribewithGoogle service class should exist.'
 		);
 		$this->assertTrue(
-			class_exists( 'Google\Site_Kit_Dependencies\Google\Service\Webcontentpublisher' ),
-			'Webcontentpublisher service class should exist.'
+			class_exists( 'Google\Site_Kit_Dependencies\Google\Service\WebContentPublisher' ),
+			'WebContentPublisher service class should exist.'
 		);
 	}
 
@@ -213,10 +406,46 @@ class Reader_Revenue_ManagerTest extends TestCase {
 				'terms-of-service',
 				'user-settings',
 				'ctas',
+				'cta',
 				'create-cta',
 			),
 			$this->reader_revenue_manager->get_datapoints(),
 			'Reader Revenue Manager module should include the express setup datapoints when the express setup flag is enabled.'
+		);
+	}
+
+	public function test_get_datapoints__with_survey_cta_flag() {
+		$this->enable_feature( 'rrmExpressSetup' );
+		$this->enable_feature( 'rrmSurveyCTA' );
+
+		$this->assertEqualSets(
+			array(
+				'create-publication',
+				'publication',
+				'publications',
+				'sync-publication-onboarding-state',
+				'terms-of-service',
+				'user-settings',
+				'ctas',
+				'cta',
+				'create-cta',
+				'survey-question-catalog',
+			),
+			$this->reader_revenue_manager->get_datapoints(),
+			'Reader Revenue Manager module should include the survey question catalog datapoint when the survey CTA flag is enabled.'
+		);
+	}
+
+	public function test_get_datapoints__with_survey_cta_flag_only() {
+		$this->enable_feature( 'rrmSurveyCTA' );
+
+		$this->assertEqualSets(
+			array(
+				'publications',
+				'sync-publication-onboarding-state',
+			),
+			$this->reader_revenue_manager->get_datapoints(),
+			'Reader Revenue Manager module should not include the survey question catalog datapoint without the express setup flag, which sets up its service.'
 		);
 	}
 
@@ -573,8 +802,16 @@ class Reader_Revenue_ManagerTest extends TestCase {
 				'productID'      => 'test-publication-id:main-product',  // Main product in combined format.
 				'organizationID' => 'test-organization-id',
 				'configuredCTAs' => array(
-					'lower_left_cta' => 'lower_left',
-					'higher_cta'     => 'higher',
+					'9d2418415-ab3a' => array(
+						'type'        => 'newsletter-signup',
+						'state'       => 'ACTIVE',
+						'displayName' => 'Weekly newsletter',
+					),
+					'8j8152411-cd4b' => array(
+						'type'        => 'newsletter-signup',
+						'state'       => 'DRAFT',
+						'displayName' => '',
+					),
 				),
 			)
 		);
@@ -618,7 +855,7 @@ class Reader_Revenue_ManagerTest extends TestCase {
 			'Organization ID should be redacted in debug output'
 		);
 
-		// Test configured CTAs are exposed as a comma-separated list of their keys (names).
+		// Test configured CTAs are exposed as a comma-separated list of their IDs, types and states.
 		$this->assertEquals(
 			'Reader Revenue Manager: Configured CTAs',
 			$debug_fields['reader_revenue_manager_configured_ctas']['label'],
@@ -626,13 +863,13 @@ class Reader_Revenue_ManagerTest extends TestCase {
 		);
 
 		$this->assertEquals(
-			'lower_left_cta, higher_cta',
+			'9d2418415-ab3a (newsletter-signup, ACTIVE), 8j8152411-cd4b (newsletter-signup, DRAFT)',
 			$debug_fields['reader_revenue_manager_configured_ctas']['value'],
-			'Configured CTAs should list the configured CTA names'
+			'Configured CTAs should list the ID, type and state of each CTA, without display names'
 		);
 
 		$this->assertEquals(
-			'lower_left_cta, higher_cta',
+			'9d2418415-ab3a (newsletter-signup, ACTIVE), 8j8152411-cd4b (newsletter-signup, DRAFT)',
 			$debug_fields['reader_revenue_manager_configured_ctas']['debug'],
 			'Configured CTAs debug output should match the value'
 		);
@@ -823,6 +1060,31 @@ class Reader_Revenue_ManagerTest extends TestCase {
 		$this->assertFalse( $registered, 'Product ID meta key should not be registered when publication ID is empty.' );
 	}
 
+	public function test_get_assets() {
+		$script = $this->reader_revenue_manager->get_assets()[0];
+		$script->register( $this->context );
+
+		$dependency = wp_scripts()->registered['googlesitekit-modules-reader-revenue-manager'];
+
+		$this->assertEqualSets(
+			array(
+				'googlesitekit-vendor',
+				'googlesitekit-api',
+				'googlesitekit-data',
+				'googlesitekit-feature-discovery',
+				'googlesitekit-modules',
+				'googlesitekit-notifications',
+				'googlesitekit-datastore-site',
+				'googlesitekit-datastore-user',
+				'googlesitekit-components',
+				// Needed in the block editor too, where nothing else loads it.
+				'googlesitekit-widgets',
+			),
+			$dependency->deps,
+			'Reader Revenue Manager script should have the correct dependencies.'
+		);
+	}
+
 	public function test_block_editor_assets_set_up() {
 		if ( version_compare( get_bloginfo( 'version' ), '5.8', '<' ) ) {
 			$this->markTestSkipped( 'This test only runs on WordPress 5.8 and above.' );
@@ -988,13 +1250,18 @@ class Reader_Revenue_ManagerTest extends TestCase {
 	 * @param array $settings               Settings to set.
 	 * @param array $expected_feature_metrics Expected feature metrics.
 	 * @param string $message                Message for the assertion.
+	 * @param bool $enable_feature_flag      Optional. Whether to enable the rrmExpressSetup feature flag. Default false.
 	 */
-	public function test_get_feature_metrics( $settings, $expected_feature_metrics, $message ) {
+	public function test_get_feature_metrics( $settings, $expected_feature_metrics, $message, $enable_feature_flag = false ) {
+		if ( $enable_feature_flag ) {
+			$this->enable_feature( 'rrmExpressSetup' );
+		}
+
 		$this->reader_revenue_manager->get_settings()->set( $settings );
 
 		$feature_metrics = $this->reader_revenue_manager->get_feature_metrics();
 
-		$this->assertEqualSets( $expected_feature_metrics, $feature_metrics, $message );
+		$this->assertEquals( $expected_feature_metrics, $feature_metrics, $message );
 	}
 
 	public function data_feature_metrics_settings() {
@@ -1014,6 +1281,76 @@ class Reader_Revenue_ManagerTest extends TestCase {
 					'rrm_publication_onboarding_state' => 'PENDING_VERIFICATION',
 				),
 				'When publication onboarding state is set to PENDING_VERIFICATION or some state, the feature metric should reflect that.',
+			),
+			'when feature flag is off, configured CTAs metric is not reported'                          => array(
+				array(
+					'configuredCTAs' => array(
+						'cta-1' => array(
+							'type'        => 'newsletter-signup',
+							'state'       => 'ACTIVE',
+							'displayName' => 'Newsletter sign-up',
+						),
+					),
+				),
+				array(
+					'rrm_publication_onboarding_state' => '',
+				),
+				'When rrmExpressSetup feature flag is off, the `rrm_publication_configured_ctas` metric should not be reported.',
+			),
+			'when configuredCTAs is empty, the metric is an empty array'                                => array(
+				array(
+					'configuredCTAs' => array(),
+				),
+				array(
+					'rrm_publication_onboarding_state' => '',
+					'rrm_publication_configured_ctas'  => array(),
+				),
+				'When configuredCTAs is empty, the metric should be an empty array.',
+				true,
+			),
+			'when configuredCTAs contains one CTA, the metric lists its type and state'                => array(
+				array(
+					'configuredCTAs' => array(
+						'cta-1' => array(
+							'type'        => 'newsletter-signup',
+							'state'       => 'ACTIVE',
+							'displayName' => 'Weekly newsletter',
+						),
+					),
+				),
+				array(
+					'rrm_publication_onboarding_state' => '',
+					'rrm_publication_configured_ctas'  => array( 'newsletter-signup:ACTIVE' ),
+				),
+				'When configuredCTAs contains one CTA, the metric should list its type and state, without its display name.',
+				true, // Enable feature flag.
+			),
+			'when configuredCTAs contains CTAs of the same type, the metric has one entry per CTA'      => array(
+				array(
+					'configuredCTAs' => array(
+						'cta-1' => array(
+							'type'        => 'newsletter-signup',
+							'state'       => 'ACTIVE',
+							'displayName' => 'Newsletter sign-up',
+						),
+						'cta-2' => array(
+							'type'        => 'newsletter-signup',
+							'state'       => 'ACTIVE',
+							'displayName' => 'Newsletter sign-up',
+						),
+						'cta-3' => array(
+							'type'        => 'newsletter-signup',
+							'state'       => 'DRAFT',
+							'displayName' => 'Newsletter sign-up',
+						),
+					),
+				),
+				array(
+					'rrm_publication_onboarding_state' => '',
+					'rrm_publication_configured_ctas'  => array( 'newsletter-signup:ACTIVE', 'newsletter-signup:ACTIVE', 'newsletter-signup:DRAFT' ),
+				),
+				'When configuredCTAs contains several CTAs of the same type, the metric should have one entry per CTA.',
+				true, // Enable feature flag.
 			),
 		);
 	}

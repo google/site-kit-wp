@@ -64,31 +64,68 @@ class SettingsTest extends SettingsTestCase {
 
 		$this->assertEqualSetsWithIndex(
 			array(
-				'accountID'                        => '',
-				'adsConversionID'                  => '',
-				'propertyID'                       => '',
-				'webDataStreamID'                  => '',
-				'measurementID'                    => '',
-				'trackingDisabled'                 => array( 'loggedinUsers' ),
-				'useSnippet'                       => true,
-				'ownerID'                          => 0,
-				'googleTagID'                      => '',
-				'googleTagAccountID'               => '',
-				'googleTagContainerID'             => '',
-				'googleTagContainerDestinationIDs' => null,
-				'googleTagLastSyncedAtMs'          => 0,
-				'availableCustomDimensions'        => null,
-				'propertyCreateTime'               => 0,
-				'adSenseLinked'                    => false,
-				'adSenseLinkedLastSyncedAt'        => 0,
-				'adsLinked'                        => false,
-				'adsLinkedLastSyncedAt'            => 0,
-				'detectedEvents'                   => array(),
-				'lostConversionEventsLastUpdateAt' => 0,
-				'newConversionEventsLastUpdateAt'  => 0,
+				'accountID'                            => '',
+				'adsConversionID'                      => '',
+				'propertyID'                           => '',
+				'webDataStreamID'                      => '',
+				'measurementID'                        => '',
+				'trackingDisabled'                     => array( 'loggedinUsers' ),
+				'useSnippet'                           => true,
+				'ownerID'                              => 0,
+				'googleTagID'                          => '',
+				'googleTagAccountID'                   => '',
+				'googleTagContainerID'                 => '',
+				'googleTagContainerDestinationIDs'     => null,
+				'googleTagLastSyncedAtMs'              => 0,
+				'availableCustomDimensions'            => null,
+				'propertyCreateTime'                   => 0,
+				'adSenseLinked'                        => false,
+				'adSenseLinkedLastSyncedAt'            => 0,
+				'adsLinked'                            => false,
+				'adsLinkedLastSyncedAt'                => 0,
+				'detectedEvents'                       => array(),
+				'lostConversionEventsLastUpdateAt'     => 0,
+				'newConversionEventsLastUpdateAt'      => 0,
+				'freshDataIncludesWooCommerceProducts' => true,
+				'measurementProtocolSecretID'          => '',
 			),
 			get_option( Settings::OPTION ),
 			'Analytics 4 default settings should match expected values.'
+		);
+	}
+
+	public function test_get_default__includes_woocommerce_products() {
+		$this->settings->register();
+
+		$this->assertTrue(
+			$this->settings->get()[ Settings::FRESH_DATA_INCLUDES_WOOCOMMERCE_PRODUCTS ],
+			'freshDataIncludesWooCommerceProducts should default to true.'
+		);
+	}
+
+	public function test_get_view_only_keys__includes_the_woocommerce_products_setting() {
+		$this->assertContains(
+			Settings::FRESH_DATA_INCLUDES_WOOCOMMERCE_PRODUCTS,
+			$this->settings->get_view_only_keys(),
+			'freshDataIncludesWooCommerceProducts should be a view-only key.'
+		);
+	}
+
+	public function test_get_view_only_keys__includes_the_property_create_time_without_the_typical_traffic_flag() {
+		$this->assertContains(
+			'propertyCreateTime',
+			$this->settings->get_view_only_keys(),
+			'The `propertyCreateTime` setting should be a view-only key when the `typicalTraffic` flag is disabled.'
+		);
+	}
+
+	public function test_get_view_only_keys__includes_the_property_create_time_with_the_typical_traffic_flag() {
+		$this->enable_feature( 'typicalTraffic' );
+
+		$this->assertContains(
+			'propertyCreateTime',
+			$this->settings->get_view_only_keys(),
+			'The `propertyCreateTime` setting should be a view-only key when the `typicalTraffic` flag is enabled.'
 		);
 	}
 
@@ -192,6 +229,8 @@ class SettingsTest extends SettingsTestCase {
 			array( 'adSenseLinked', false, false ),
 			array( 'adsLinked', true, true ),
 			array( 'adsLinked', false, false ),
+			array( Settings::FRESH_DATA_INCLUDES_WOOCOMMERCE_PRODUCTS, '1', true ),
+			array( Settings::FRESH_DATA_INCLUDES_WOOCOMMERCE_PRODUCTS, 0, false ),
 		);
 
 		foreach ( $test_cases as $case ) {
@@ -403,6 +442,30 @@ class SettingsTest extends SettingsTestCase {
 			$saved_options = get_option( $options_key );
 			$this->assertEquals( 0, $saved_options[ $property ], "String numeric value in {$property} should default to 0." );
 		}
+	}
+
+	/**
+	 * @dataProvider data_measurement_protocol_secret_ids
+	 *
+	 * @param mixed  $value    Value to save.
+	 * @param string $expected Expected saved value.
+	 */
+	public function test_sanitize_measurement_protocol_secret_id( $value, $expected ) {
+		$this->settings->register();
+		$this->settings->merge( array( 'measurementProtocolSecretID' => $value ) );
+
+		$this->assertSame(
+			$expected,
+			get_option( $this->get_option_name() )['measurementProtocolSecretID'],
+			'The `measurementProtocolSecretID` setting should be saved only as a string.'
+		);
+	}
+
+	public function data_measurement_protocol_secret_ids() {
+		return array(
+			'a string' => array( 'test-secret-id', 'test-secret-id' ),
+			'a number' => array( 123, '' ),
+		);
 	}
 
 	/**

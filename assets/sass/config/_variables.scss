@@ -16,6 +16,8 @@
  * limitations under the License.
  */
 
+@use "sass:map";
+
 @import "variables-mui3";
 
 /*
@@ -165,8 +167,8 @@ $c-brand: $c-royal-blue;
 $c-highlight: $c-cornflower-blue;
 $c-subtle: $c-jumbo;
 $c-link: $c-content-secondary;
-$c-link-wpdb: map-get($wp-colors, "blue-50");
-$c-link-wpdb-hover: map-get($wp-colors, "blue-60");
+$c-link-wpdb: map.get($wp-colors, "blue-50");
+$c-link-wpdb-hover: map.get($wp-colors, "blue-60");
 $c-input: $c-royal-blue;
 $c-disabled: $c-silver;
 $c-required: $c-valencia;
@@ -309,6 +311,9 @@ $mdc-layout-grid-breakpoints: (
 
 $mdc-button-min-height: 40px;
 $mdc-button-callout-min-height: 32px;
+$mdc-button-action-link-min-height: 32px;
+$mdc-button-medium-link-min-height: 28px;
+$mdc-button-small-link-min-height: 24px;
 $mdc-typography-font-family: $f-primary;
 $mdc-typography-styles-subtitle1: (
 	font-size: $fs-body-md,

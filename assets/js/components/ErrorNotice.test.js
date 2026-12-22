@@ -24,6 +24,7 @@ import {
 	ERROR_CODE_MISSING_REQUIRED_SCOPE,
 	ERROR_REASON_INSUFFICIENT_PERMISSIONS,
 } from '@/js/util/errors';
+import { mockBrowserScrolling } from '@tests/js/mock-browser-utils';
 import { fireEvent, render } from '@tests/js/test-utils';
 import {
 	createTestRegistry,
@@ -56,6 +57,7 @@ describe( 'ErrorNotice', () => {
 		error,
 		storeName,
 		hasButton = false,
+		onRetry,
 	} ) {
 		fetchMock.get(
 			new RegExp(
@@ -82,6 +84,7 @@ describe( 'ErrorNotice', () => {
 				hasButton={ hasButton }
 				error={ selectorError }
 				storeName={ storeName }
+				onRetry={ onRetry }
 			/>,
 			{
 				registry,
@@ -186,6 +189,30 @@ describe( 'ErrorNotice', () => {
 		expect( invalidateResolutionSpy ).toHaveBeenCalledTimes( 1 );
 	} );
 
+	it( 'should call `onRetry` before invalidating the resolution when `Retry` is clicked', async () => {
+		const onRetry = jest.fn( () => {
+			expect( invalidateResolutionSpy ).not.toHaveBeenCalled();
+		} );
+
+		const { getByRole } = await renderErrorNotice( {
+			error: {
+				code: 'test-error-code',
+				message: 'Test error message',
+				data: {
+					reason: '',
+				},
+			},
+			storeName: MODULES_TAGMANAGER,
+			hasButton: true,
+			onRetry,
+		} );
+
+		fireEvent.click( getByRole( 'button', { name: /retry/i } ) );
+
+		expect( onRetry ).toHaveBeenCalledTimes( 1 );
+		expect( invalidateResolutionSpy ).toHaveBeenCalledTimes( 1 );
+	} );
+
 	it( 'should not render the retry button if the store name is not available', async () => {
 		const { queryByText } = await renderErrorNotice( {
 			error: {
@@ -200,5 +227,49 @@ describe( 'ErrorNotice', () => {
 		} );
 
 		expect( queryByText( /retry/i ) ).not.toBeInTheDocument();
+	} );
+
+	describe( 'scrollIntoView', () => {
+		mockBrowserScrolling();
+
+		it( 'should scroll the notice into view when mounted with the `scrollIntoView` prop', () => {
+			render(
+				<ErrorNotice message="Something went wrong" scrollIntoView />,
+				{ registry }
+			);
+
+			expect( Element.prototype.scrollIntoView ).toHaveBeenCalledTimes(
+				1
+			);
+			expect( Element.prototype.scrollIntoView ).toHaveBeenCalledWith( {
+				behavior: 'smooth',
+				block: 'nearest',
+			} );
+		} );
+
+		it( 'should scroll the notice into view once it has a message', () => {
+			const { rerender } = render(
+				<ErrorNotice message="" scrollIntoView />,
+				{ registry }
+			);
+
+			expect( Element.prototype.scrollIntoView ).not.toHaveBeenCalled();
+
+			rerender(
+				<ErrorNotice message="Something went wrong" scrollIntoView />
+			);
+
+			expect( Element.prototype.scrollIntoView ).toHaveBeenCalledTimes(
+				1
+			);
+		} );
+
+		it( 'should not scroll the notice into view by default', () => {
+			render( <ErrorNotice message="Something went wrong" />, {
+				registry,
+			} );
+
+			expect( Element.prototype.scrollIntoView ).not.toHaveBeenCalled();
+		} );
 	} );
 } );

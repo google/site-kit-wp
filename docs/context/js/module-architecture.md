@@ -282,9 +282,9 @@ Modules register dashboard widgets with consistent patterns:
 export function registerWidgets( widgets ) {
     // Primary dashboard widget
     widgets.registerWidget(
-        'analyticsAllTrafficGA4',
+        TRAFFIC_OVERVIEW_WIDGET_SLUG,
         {
-            Component: DashboardAllTrafficWidgetGA4,
+            Component: TrafficOverviewWidget,
             width: widgets.WIDGET_WIDTHS.FULL,
             priority: 1,
             wrapWidget: false,
@@ -342,7 +342,8 @@ Modules export a notification definitions map (notification ID → config).
 Notification IDs are usually constants. The `checkRequirements` callback receives
 a registry-like object (`{ select, resolveSelect, dispatch }`) and resolves to a
 boolean; most modules compose it from the shared `asyncRequireAll` /
-`asyncRequireAny` / `require*` helpers rather than writing inline logic:
+`asyncRequireAny` / `require*` helpers rather than writing inline logic. See
+`data-requirements.md` for how to write and combine them:
 
 ```javascript
 export const ANALYTICS_4_NOTIFICATIONS = {

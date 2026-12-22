@@ -17,16 +17,13 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { deleteItem, setItem } from '@/js/googlesitekit/api/cache';
 import { VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY } from '@/js/googlesitekit/constants';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
+import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import {
 	CORE_USER,
 	PERMISSION_MANAGE_OPTIONS,
@@ -41,18 +38,20 @@ import {
 } from '@/js/modules/analytics-4/components/site-goals/constants';
 import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
 import { SITE_GOALS_INTRO_MODAL_BANNER } from '@/js/modules/analytics-4/components/site-goals/notifications/IntroModalBanner';
+import { provideSiteGoalsBreakdownInUse } from '@/js/modules/analytics-4/components/site-goals/test-utils';
 import {
+	ALL_CUSTOM_DIMENSIONS,
 	EDIT_SCOPE,
 	FORM_CUSTOM_DIMENSIONS_CREATE,
 	MODULES_ANALYTICS_4,
 } from '@/js/modules/analytics-4/datastore/constants';
-import { ALL_CUSTOM_DIMENSIONS } from '@/js/modules/analytics-4/hooks/useBreakdownEnableHandler';
 import { provideCustomDimensionError } from '@/js/modules/analytics-4/utils/custom-dimensions';
 import * as tracking from '@/js/util/tracking';
 import { mockIntersectionObserver } from '@tests/js/mock-browser-utils';
 import { act, fireEvent, render, waitFor } from '@tests/js/test-utils';
 import {
 	createTestRegistry,
+	freezeFetch,
 	provideModules,
 	provideSiteInfo,
 	provideUserAuthentication,
@@ -63,7 +62,7 @@ import BreakdownNoticeArea, {
 } from './BreakdownNoticeArea';
 
 describe( 'BreakdownNoticeArea', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	function seedAvailableCustomDimensions(
 		availableCustomDimensions: string[]
@@ -71,11 +70,34 @@ describe( 'BreakdownNoticeArea', () => {
 		registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSettings( {
 			propertyID: '12345',
 			availableCustomDimensions,
+			detectedEvents: [],
 		} );
 	}
 
-	beforeEach( async () => {
+	const conversionTrackingEndpoint = new RegExp(
+		'^/google-site-kit/v1/core/site/data/conversion-tracking'
+	);
+
+	// `loading` leaves a request unresolved.
+	async function setUpRegistry( {
+		conversionTracking = true,
+	}: {
+		conversionTracking?: boolean | 'loading';
+	} = {} ) {
 		registry = createTestRegistry();
+
+		if ( conversionTracking === 'loading' ) {
+			freezeFetch( conversionTrackingEndpoint );
+		} else {
+			// `true` keeps a test on the existing notice, without the
+			// conversion tracking disclosure.
+			registry
+				.dispatch( CORE_SITE )
+				.receiveGetConversionTrackingSettings( {
+					enabled: conversionTracking,
+				} );
+		}
+
 		provideSiteInfo( registry );
 		provideUserAuthentication( registry );
 		provideUserCapabilities( registry );
@@ -94,9 +116,19 @@ describe( 'BreakdownNoticeArea', () => {
 		registry
 			.dispatch( MODULES_ANALYTICS_4 )
 			.receiveGetAdvancedDataBreakdownsSettings( {} );
+		// No Site Goals widget renders by default, so none shows breakdown
+		// tabs and the conversion tracking disabled notice never applies
+		// (tests that need it set up the widgets).
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.receiveGetSiteGoalsSettings( { activeWidgets: [] } );
 		// Mark the throttled availability sync as already done, so the mount
 		// effect doesn't schedule one (tests that need it clear this).
 		await setItem( AVAILABILITY_SYNC_CACHE_KEY, true );
+	}
+
+	beforeEach( async () => {
+		await setUpRegistry();
 	} );
 
 	it( 'renders the "New" notice when dimensions are missing and nothing is in progress', () => {
@@ -196,6 +228,14 @@ describe( 'BreakdownNoticeArea', () => {
 		// Not synced within the throttle window yet.
 		await deleteItem( AVAILABILITY_SYNC_CACHE_KEY );
 
+		const syncEndpoint = new RegExp(
+			'^/google-site-kit/v1/modules/analytics-4/data/sync-custom-dimensions'
+		);
+		fetchMock.postOnce( syncEndpoint, {
+			body: ALL_CUSTOM_DIMENSIONS,
+			status: 200,
+		} );
+
 		render(
 			<BreakdownNoticeArea
 				origin={ BREAKDOWN_ORIGIN_WIDGET }
@@ -212,6 +252,22 @@ describe( 'BreakdownNoticeArea', () => {
 					.isSyncingAvailableCustomDimensions()
 			).toBe( true );
 		} );
+
+		// Wait for the scheduled sync to run. The datastore schedules it two
+		// seconds out, and its timer outlives this test, so it would otherwise
+		// fire during a later test, after `fetchMock` has been reset.
+		await waitFor(
+			() => {
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.isSyncingAvailableCustomDimensions()
+				).toBe( false );
+			},
+			{ timeout: 5000 }
+		);
+
+		expect( fetchMock ).toHaveFetched( syncEndpoint );
 	} );
 
 	it( 'does not sync for users who cannot manage the module (e.g. view-only)', async () => {
@@ -385,7 +441,7 @@ describe( 'BreakdownNoticeArea', () => {
 			{ registry }
 		);
 		expect(
-			ecommerce.getByText( /Event breakdown is now active/ )
+			ecommerce.getByText( /Sales plugin breakdown is now active/ )
 		).toBeInTheDocument();
 		ecommerce.unmount();
 
@@ -609,7 +665,7 @@ describe( 'BreakdownNoticeArea', () => {
 		} );
 	} );
 
-	it( 'renders "Event breakdown setup failed" title for ECOMMERCE permissions error in widget and panel', () => {
+	it( 'should render "Sales plugin breakdown setup failed" title for ECOMMERCE permissions error in widget and panel', () => {
 		seedAvailableCustomDimensions( [] );
 		provideCustomDimensionError( registry, {
 			customDimension: ALL_CUSTOM_DIMENSIONS[ 0 ],
@@ -636,7 +692,7 @@ describe( 'BreakdownNoticeArea', () => {
 				);
 
 				expect(
-					getByText( 'Event breakdown setup failed' )
+					getByText( 'Sales plugin breakdown setup failed' )
 				).toBeInTheDocument();
 
 				unmount();
@@ -644,7 +700,7 @@ describe( 'BreakdownNoticeArea', () => {
 		);
 	} );
 
-	it( 'renders "Sales plugin breakdown setup failed" title for BREAKDOWN_SCOPE_BOTH permissions error in the panel', () => {
+	it( 'should render "Event breakdown setup failed" title for BREAKDOWN_SCOPE_BOTH permissions error in the panel', () => {
 		seedAvailableCustomDimensions( [] );
 		provideCustomDimensionError( registry, {
 			customDimension: ALL_CUSTOM_DIMENSIONS[ 0 ],
@@ -669,8 +725,52 @@ describe( 'BreakdownNoticeArea', () => {
 		);
 
 		expect(
-			getByText( 'Sales plugin breakdown setup failed' )
+			getByText( 'Event breakdown setup failed' )
 		).toBeInTheDocument();
+	} );
+
+	it( 'should render each widget the error title of its own scope after a Side Panel permissions error', () => {
+		seedAvailableCustomDimensions( [] );
+		provideCustomDimensionError( registry, {
+			customDimension: ALL_CUSTOM_DIMENSIONS[ 0 ],
+			error: {
+				code: 'insufficient_permissions',
+				message: 'Insufficient permissions',
+				data: { status: 403, reason: 'insufficientPermissions' },
+			},
+		} );
+		registry
+			.dispatch( CORE_FORMS )
+			.setValues( FORM_CUSTOM_DIMENSIONS_CREATE, {
+				[ BREAKDOWN_ORIGIN_FORM_KEY ]: BREAKDOWN_ORIGIN_PANEL,
+				[ BREAKDOWN_SCOPE_FORM_KEY ]: BREAKDOWN_SCOPE_BOTH,
+			} );
+
+		[
+			{
+				goalType: GOAL_TYPES.ECOMMERCE,
+				title: 'Sales plugin breakdown setup failed',
+			},
+			{
+				goalType: GOAL_TYPES.LEAD,
+				title: 'Individual form tracking setup failed',
+			},
+		].forEach( ( { goalType, title } ) => {
+			const { getByText, queryByText, unmount } = render(
+				<BreakdownNoticeArea
+					origin={ BREAKDOWN_ORIGIN_WIDGET }
+					goalTypes={ [ goalType ] }
+				/>,
+				{ registry }
+			);
+
+			expect( getByText( title ) ).toBeInTheDocument();
+			expect(
+				queryByText( 'Event breakdown setup failed' )
+			).not.toBeInTheDocument();
+
+			unmount();
+		} );
 	} );
 
 	it( 'does not render the error notice for a section whose dimension already exists', () => {
@@ -766,7 +866,7 @@ describe( 'BreakdownNoticeArea', () => {
 			);
 
 			expect(
-				getByText( /Breakdown is now active/ )
+				getByText( /Event breakdown is now active/ )
 			).toBeInTheDocument();
 		} );
 	} );
@@ -1010,6 +1110,258 @@ describe( 'BreakdownNoticeArea', () => {
 			expect( viewNotificationCalls[ 0 ] ).toEqual(
 				viewNotificationCalls[ 1 ]
 			);
+		} );
+	} );
+
+	describe( 'against the conversion tracking setting', () => {
+		it.each( [
+			[ 'the dimensions are missing and it is on', [], true, true ],
+			[ 'the dimensions are missing and it is off', [], false, true ],
+			[
+				'the dimensions exist but it is off',
+				ALL_CUSTOM_DIMENSIONS,
+				false,
+				true,
+			],
+			[
+				'the dimensions exist and it is on',
+				ALL_CUSTOM_DIMENSIONS,
+				true,
+				false,
+			],
+		] )(
+			'shows the "New" notice only while the breakdown is not enabled, when %s',
+			async (
+				_,
+				availableCustomDimensions,
+				conversionTracking,
+				showsNotice
+			) => {
+				await setUpRegistry( { conversionTracking } );
+				seedAvailableCustomDimensions( availableCustomDimensions );
+
+				const { queryByText } = render(
+					<BreakdownNoticeArea
+						origin={ BREAKDOWN_ORIGIN_WIDGET }
+						goalTypes={ [ GOAL_TYPES.LEAD ] }
+					/>,
+					{ registry }
+				);
+
+				expect( !! queryByText( 'Get breakdown' ) ).toBe( showsNotice );
+			}
+		);
+
+		it( 'tells a site that already has the dimensions that conversion tracking will be enabled', async () => {
+			// The dimensions came from another custom dimensions CTA, which
+			// leaves conversion tracking alone.
+			await setUpRegistry( { conversionTracking: false } );
+			seedAvailableCustomDimensions( ALL_CUSTOM_DIMENSIONS );
+
+			const { getByText } = render(
+				<BreakdownNoticeArea
+					origin={ BREAKDOWN_ORIGIN_WIDGET }
+					goalTypes={ [ GOAL_TYPES.LEAD ] }
+				/>,
+				{ registry }
+			);
+
+			expect(
+				getByText(
+					/Enabling this breakdown will also enable conversion tracking for your forms\./
+				)
+			).toBeInTheDocument();
+		} );
+
+		it( 'enables the breakdown once "Get breakdown" switches conversion tracking on for a site that already has the dimensions', async () => {
+			await setUpRegistry( { conversionTracking: false } );
+			provideUserAuthentication( registry, {
+				grantedScopes: [ EDIT_SCOPE ],
+			} );
+			seedAvailableCustomDimensions( ALL_CUSTOM_DIMENSIONS );
+			registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.receiveGetCustomDimensions( ALL_CUSTOM_DIMENSIONS, {
+					propertyID: '12345',
+				} );
+
+			fetchMock.postOnce( conversionTrackingEndpoint, {
+				body: { enabled: true },
+				status: 200,
+			} );
+			// Nothing is left to create, so the action only syncs.
+			fetchMock.postOnce(
+				new RegExp(
+					'^/google-site-kit/v1/modules/analytics-4/data/sync-custom-dimensions'
+				),
+				{ body: ALL_CUSTOM_DIMENSIONS, status: 200 }
+			);
+
+			const { getByRole, findByText } = render(
+				<BreakdownNoticeArea
+					origin={ BREAKDOWN_ORIGIN_WIDGET }
+					goalTypes={ [ GOAL_TYPES.LEAD ] }
+				/>,
+				{ registry }
+			);
+
+			fireEvent.click( getByRole( 'button', { name: 'Get breakdown' } ) );
+
+			expect(
+				await findByText( /Individual form tracking is now active/ )
+			).toBeInTheDocument();
+			expect(
+				registry.select( CORE_SITE ).isConversionTrackingEnabled()
+			).toBe( true );
+			expect( fetchMock ).not.toHaveFetched(
+				new RegExp(
+					'^/google-site-kit/v1/modules/analytics-4/data/create-custom-dimension'
+				)
+			);
+		} );
+
+		it( 'shows no notice while the setting is still loading, even when the dimensions exist', async () => {
+			await setUpRegistry( { conversionTracking: 'loading' } );
+			seedAvailableCustomDimensions( ALL_CUSTOM_DIMENSIONS );
+
+			const { queryByText } = render(
+				<BreakdownNoticeArea
+					origin={ BREAKDOWN_ORIGIN_WIDGET }
+					goalTypes={ [ GOAL_TYPES.LEAD ] }
+				/>,
+				{ registry }
+			);
+
+			expect( queryByText( 'Get breakdown' ) ).not.toBeInTheDocument();
+		} );
+
+		it( 'leaves conversion tracking off when the notice is dismissed', async () => {
+			await setUpRegistry( { conversionTracking: false } );
+			seedAvailableCustomDimensions( [] );
+			fetchMock.post(
+				new RegExp(
+					'^/google-site-kit/v1/core/user/data/dismiss-item'
+				),
+				{ body: [ SITE_GOALS_BREAKDOWN_NOTICE ], status: 200 }
+			);
+
+			const { getByText, waitForRegistry } = render(
+				<BreakdownNoticeArea
+					origin={ BREAKDOWN_ORIGIN_WIDGET }
+					goalTypes={ [ GOAL_TYPES.LEAD ] }
+				/>,
+				{ registry }
+			);
+
+			fireEvent.click( getByText( 'No thanks' ) );
+
+			await waitForRegistry();
+
+			expect(
+				registry.select( CORE_SITE ).isConversionTrackingEnabled()
+			).toBe( false );
+			expect( fetchMock ).not.toHaveFetched( conversionTrackingEndpoint, {
+				method: 'POST',
+			} );
+		} );
+
+		it( 'shows no notice while the setting is still loading', async () => {
+			await setUpRegistry( { conversionTracking: 'loading' } );
+			seedAvailableCustomDimensions( [] );
+
+			const { queryByText } = render(
+				<BreakdownNoticeArea
+					origin={ BREAKDOWN_ORIGIN_WIDGET }
+					goalTypes={ [ GOAL_TYPES.LEAD ] }
+				/>,
+				{ registry }
+			);
+
+			expect( queryByText( 'Get breakdown' ) ).not.toBeInTheDocument();
+		} );
+
+		describe( 'once conversion tracking is switched off after the breakdown was in use', () => {
+			// Puts a widget in the state where it shows breakdown tabs: the
+			// widget renders, its dimension exists and holds values.
+			function provideBreakdownInUse( leadBreakdownValues: string[] ) {
+				registry.dispatch( CORE_USER ).setReferenceDate( '2020-09-08' );
+				provideSiteGoalsBreakdownInUse( registry, leadBreakdownValues );
+			}
+
+			it.each( [
+				[ 'a widget', BREAKDOWN_ORIGIN_WIDGET, [ GOAL_TYPES.LEAD ] ],
+				[
+					'the Side Panel',
+					BREAKDOWN_ORIGIN_PANEL,
+					[ GOAL_TYPES.ECOMMERCE, GOAL_TYPES.LEAD ],
+				],
+			] )(
+				'should render nothing in %s while a widget shows breakdown tabs',
+				async ( _, origin, goalTypes ) => {
+					await setUpRegistry( { conversionTracking: false } );
+					provideBreakdownInUse( [ '5' ] );
+
+					const { container } = render(
+						<BreakdownNoticeArea
+							origin={ origin }
+							goalTypes={ goalTypes }
+						/>,
+						{ registry }
+					);
+
+					expect( container ).toBeEmptyDOMElement();
+				}
+			);
+
+			it( 'should show the "Get breakdown" notice with the conversion tracking disclosure when no widget has shown breakdown tabs', async () => {
+				await setUpRegistry( { conversionTracking: false } );
+				provideBreakdownInUse( [] );
+
+				const { getByText } = render(
+					<BreakdownNoticeArea
+						origin={ BREAKDOWN_ORIGIN_WIDGET }
+						goalTypes={ [ GOAL_TYPES.LEAD ] }
+					/>,
+					{ registry }
+				);
+
+				expect( getByText( 'Get breakdown' ) ).toBeInTheDocument();
+				expect(
+					getByText(
+						/Enabling this breakdown will also enable conversion tracking for your forms\./
+					)
+				).toBeInTheDocument();
+			} );
+
+			it( 'should render nothing while the breakdown values report loads', async () => {
+				await setUpRegistry( { conversionTracking: false } );
+				registry.dispatch( CORE_USER ).setReferenceDate( '2020-09-08' );
+				registry
+					.dispatch( MODULES_ANALYTICS_4 )
+					.receiveGetSiteGoalsSettings( {
+						activeWidgets: [ GOAL_TYPES.LEAD ],
+					} );
+				registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSettings( {
+					propertyID: '12345',
+					availableCustomDimensions: ALL_CUSTOM_DIMENSIONS,
+					detectedEvents: [ 'contact' ],
+				} );
+				freezeFetch(
+					new RegExp(
+						'^/google-site-kit/v1/modules/analytics-4/data/report'
+					)
+				);
+
+				const { container } = render(
+					<BreakdownNoticeArea
+						origin={ BREAKDOWN_ORIGIN_WIDGET }
+						goalTypes={ [ GOAL_TYPES.LEAD ] }
+					/>,
+					{ registry }
+				);
+
+				expect( container ).toBeEmptyDOMElement();
+			} );
 		} );
 	} );
 } );

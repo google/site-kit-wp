@@ -390,4 +390,31 @@ class ContextTest extends TestCase {
 		$GLOBALS['locale'] = $original_locale;
 		unset( $user->locale );
 	}
+
+	/**
+	 * @dataProvider data_language_variants
+	 *
+	 * @param string $locale   WordPress locale of the user.
+	 * @param string $expected Expected language variant.
+	 */
+	public function test_get_locale__should_keep_the_second_part_of_the_language_variant_only_when_it_is_a_region( $locale, $expected ) {
+		$user         = wp_get_current_user();
+		$user->locale = $locale;
+
+		$context = new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE );
+
+		$this->assertSame( $expected, $context->get_locale( 'user', 'language-variant' ), "The language variant of `$locale` should be `$expected`." );
+
+		unset( $user->locale );
+	}
+
+	public function data_language_variants() {
+		return array(
+			'language and region'                 => array( 'de_DE', 'de_DE' ),
+			'language, region and variant'        => array( 'de_DE_formal', 'de_DE' ),
+			'language and variant'                => array( 'ca_valencia', 'ca' ),
+			'language only'                       => array( 'te', 'te' ),
+			'three-letter language and no region' => array( 'art_xemoji', 'art' ),
+		);
+	}
 }

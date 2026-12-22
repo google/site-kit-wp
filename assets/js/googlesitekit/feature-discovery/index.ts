@@ -24,6 +24,10 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
+import IncompleteSetupReminderNotification from '@/js/components/feature-discovery/IncompleteSetupReminderNotification';
+import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
+import { requireCapability } from '@/js/googlesitekit/data-requirements';
 import {
 	CORE_FEATURE_DISCOVERY,
 	actions,
@@ -31,13 +35,22 @@ import {
 	selectors,
 } from '@/js/googlesitekit/datastore/feature-discovery';
 import type { FeatureSettings } from '@/js/googlesitekit/datastore/feature-discovery/types';
+import { getFeatureIncompleteSetupReminderKey } from '@/js/googlesitekit/datastore/feature-discovery/utils';
+import { PERMISSION_MANAGE_OPTIONS } from '@/js/googlesitekit/datastore/user/constants';
+import {
+	NOTIFICATION_AREAS,
+	NOTIFICATION_GROUPS,
+	PRIORITY,
+} from '@/js/googlesitekit/notifications/constants';
+import { CORE_NOTIFICATIONS } from '@/js/googlesitekit/notifications/datastore/constants';
+import { asyncRequireAll } from '@/js/util/async';
 
 export { actions, registerStore, selectors };
 
 /**
  * Creates a new instance of Feature Discovery.
  *
- * @since n.e.x.t
+ * @since 1.188.0
  *
  * @param {Object}   registry          Datastore registry.
  * @param {Function} registry.dispatch Registry dispatch function.
@@ -50,28 +63,69 @@ export function createFeatureDiscovery( registry: WPDataRegistry ) {
 		/**
 		 * Registers a feature in the catalog.
 		 *
-		 * @since n.e.x.t
+		 * @since 1.188.0
 		 *
-		 * @param {string}         slug                           Feature's slug.
-		 * @param {Object}         settings                       Feature's settings.
-		 * @param {string}         settings.title                 Feature's card title.
-		 * @param {string}         settings.shortDescription      Feature's card description.
-		 * @param {number}         settings.effort                Effort level: `1`, `2` or `3`.
-		 * @param {Array.<string>} settings.goalCategories        Goal categories the feature belongs to, in order. The first is its primary category.
-		 * @param {string}         settings.addedInVersion        Site Kit version the feature was released in.
-		 * @param {Object}         settings.setup                 Setup descriptor driving the feature's CTA and activation.
-		 * @param {Array.<string>} [settings.prerequisiteModules] Optional. Modules the feature depends on but does not itself set up. Default is: `[]`.
-		 * @param {Function}       [settings.checkRequirements]   Optional. Hides the feature when it returns false. Default is visible.
-		 * @param {Object}         [settings.detail]              Optional. Detail panel content.
-		 * @param {Array.<string>} [settings.badges]              Optional. Static badges. Default is: `[]`.
-		 * @param {Object}         [settings.successNotice]       Optional. Copy for the notice shown once the feature is set up.
+		 * @param {string}         slug                               Feature's slug.
+		 * @param {Object}         settings                           Feature's settings.
+		 * @param {string}         settings.title                     Feature's card title.
+		 * @param {string}         settings.shortDescription          Feature's card description.
+		 * @param {number}         settings.effort                    Effort level: `1`, `2` or `3`.
+		 * @param {Array.<string>} settings.goalCategories            Goal categories the feature belongs to, in order. The first is its primary category.
+		 * @param {string}         settings.addedInVersion            Site Kit version the feature was released in.
+		 * @param {Object}         settings.setup                     Setup descriptor driving the feature's CTA and activation.
+		 * @param {Function}       [settings.setup.isInProgress]      Optional. Returns whether setup has started but not completed.
+		 * @param {Function}       [settings.setup.getResumeURL]      Optional. Returns a URL to resume an unfinished setup.
+		 * @param {string}         [settings.setup.resumeCTALabel]    Optional. Label for the detail panel CTA while setup is in progress.
+		 * @param {Array.<string>} [settings.prerequisiteModules]     Optional. Modules the feature depends on but does not itself set up. Default is: `[]`.
+		 * @param {Function}       [settings.checkRequirements]       Optional. Hides the feature when it returns false. Default is visible.
+		 * @param {Object}         [settings.detail]                  Optional. Detail panel content.
+		 * @param {Array.<string>} [settings.badges]                  Optional. Static badges. Default is: `[]`.
+		 * @param {Object}         [settings.successNotice]           Optional. Copy for the notice shown once the feature is set up.
+		 * @param {Object}         [settings.incompleteSetupReminder] Optional. Copy for incomplete setup reminder surfaces.
+		 * @param {Function}       [settings.EffectComponent]         Optional. Component rendered once on the hub, for setup work that runs on load.
 		 * @return {Object} Feature registration action result.
 		 */
 		registerFeature: ( slug: string, settings: FeatureSettings ) => {
-			return dispatch( CORE_FEATURE_DISCOVERY ).registerFeature(
+			const result = dispatch( CORE_FEATURE_DISCOVERY ).registerFeature(
 				slug,
 				settings
 			);
+
+			const { incompleteSetupReminder } = settings;
+
+			if ( incompleteSetupReminder ) {
+				const notificationID =
+					getFeatureIncompleteSetupReminderKey( slug );
+
+				dispatch( CORE_NOTIFICATIONS ).registerNotification(
+					notificationID,
+					{
+						Component: IncompleteSetupReminderNotification,
+						priority: PRIORITY.REMINDER,
+						areaSlug: NOTIFICATION_AREAS.DASHBOARD_TOP,
+						groupID: NOTIFICATION_GROUPS.DEFAULT,
+						viewContexts: [ VIEW_CONTEXT_MAIN_DASHBOARD ],
+						isDismissible: true,
+						featureFlag: 'featureDiscoveryHub',
+						checkRequirements: asyncRequireAll(
+							requireCapability( PERMISSION_MANAGE_OPTIONS ),
+							async ( data: Registry ) => {
+								await incompleteSetupReminder.resolveRequirements(
+									data
+								);
+
+								return (
+									data
+										.select( CORE_FEATURE_DISCOVERY )
+										.isFeatureInProgress( slug ) === true
+								);
+							}
+						),
+					}
+				);
+			}
+
+			return result;
 		},
 	};
 

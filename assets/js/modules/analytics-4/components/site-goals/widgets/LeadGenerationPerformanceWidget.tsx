@@ -31,7 +31,7 @@ import {
 	useMemo,
 	useState,
 } from '@wordpress/element';
-import { __, _n, sprintf } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 
 /**
  * Internal dependencies
@@ -42,22 +42,25 @@ import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import WidgetHeaderTitle from '@/js/googlesitekit/widgets/components/WidgetHeaderTitle';
 import { getWidgetComponentProps } from '@/js/googlesitekit/widgets/util';
+import { useFeature } from '@/js/hooks/useFeature';
 import useViewContext from '@/js/hooks/useViewContext';
+import { TilesGroup } from '@/js/modules/analytics-4/components/common/tiles';
 import ChangeGoalDriversLink from '@/js/modules/analytics-4/components/site-goals/ChangeGoalDriversLink';
 import BreakdownTabs, {
 	BreakdownTab,
 } from '@/js/modules/analytics-4/components/site-goals/components/BreakdownTabs';
 import EventProviderDeactivatedNotice from '@/js/modules/analytics-4/components/site-goals/components/EventProviderDeactivatedNotice';
 import GatheringBreakdownDataBadge from '@/js/modules/analytics-4/components/site-goals/components/GatheringBreakdownDataBadge';
+import InsightNotice from '@/js/modules/analytics-4/components/site-goals/components/InsightNotice';
 import KeyActionTiles from '@/js/modules/analytics-4/components/site-goals/components/KeyActionTiles';
 import OtherSourcesNotice from '@/js/modules/analytics-4/components/site-goals/components/OtherSourcesNotice';
 import PartialDataBadge from '@/js/modules/analytics-4/components/site-goals/components/PartialDataBadge';
-import { TilesGroup } from '@/js/modules/analytics-4/components/site-goals/components/TilesGroup';
+import SiteGoalsRemovalNotice from '@/js/modules/analytics-4/components/site-goals/components/SiteGoalsRemovalNotice';
+import SiteGoalsWidgetFooter from '@/js/modules/analytics-4/components/site-goals/components/SiteGoalsWidgetFooter';
 import {
 	BREAKDOWN_ORIGIN_WIDGET,
 	SITE_GOALS_BREAKDOWN_LEAD_PROVIDER_LABELS,
 	SITE_GOALS_DEFAULT_SELECTED_DRIVERS,
-	SITE_GOALS_VOTE_ID_WIDGET_LEAD_GENERATION,
 } from '@/js/modules/analytics-4/components/site-goals/constants';
 import {
 	GOAL_DRIVER_CATALOG,
@@ -69,16 +72,22 @@ import {
 	resolveGoalDriverSelectionState,
 } from '@/js/modules/analytics-4/components/site-goals/goal-drivers';
 import { GoalDriverID } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
+import { useShouldShowSiteGoalsRemovalNotice } from '@/js/modules/analytics-4/components/site-goals/hooks/useShouldShowSiteGoalsRemovalNotice';
 import { useSiteGoalsBreakdown } from '@/js/modules/analytics-4/components/site-goals/hooks/useSiteGoalsBreakdown';
 import { useSiteGoalsWidgetViewAction } from '@/js/modules/analytics-4/components/site-goals/hooks/useSiteGoalsWidgetViewAction';
 import BreakdownNoticeArea from '@/js/modules/analytics-4/components/site-goals/notifications/BreakdownNoticeArea';
-import { processReports } from '@/js/modules/analytics-4/components/site-goals/utils/reports';
+import { buildKeyActionSessionsReportOptions } from '@/js/modules/analytics-4/components/site-goals/utils/headlineMetrics';
+import { getLeadEventsSubtitle } from '@/js/modules/analytics-4/components/site-goals/utils/keyActionText';
+import {
+	getKeyActionRates,
+	getReportsToCheck,
+	processReports,
+} from '@/js/modules/analytics-4/components/site-goals/utils/reports';
 import { VisitorEngagementTiles } from '@/js/modules/analytics-4/components/site-goals/visitor-engagement';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import { ReportOptions } from '@/js/modules/analytics-4/datastore/types';
 import { trackEvent, untrailingslashit } from '@/js/util';
 import withIntersectionObserver from '@/js/util/withIntersectionObserver';
-import WidgetFeedbackPrompt from './WidgetFeedbackPrompt';
 
 type WidgetComponentProps = ReturnType< typeof getWidgetComponentProps >;
 
@@ -194,28 +203,6 @@ function getFormBreakdownTabs(
 	} );
 }
 
-// The single/plural subtitle for the Total form completions tile.
-function getTotalSubtitle( detectedLeadEvents: string[] ): string {
-	if ( detectedLeadEvents.length === 1 ) {
-		return sprintf(
-			/* translators: %s: GA4 event name */
-			__( '“%s” events', 'google-site-kit' ),
-			detectedLeadEvents[ 0 ]
-		);
-	}
-
-	return sprintf(
-		/* translators: %d: number of detected event types */
-		_n(
-			'%d event type',
-			'%d event types',
-			detectedLeadEvents.length,
-			'google-site-kit'
-		),
-		detectedLeadEvents.length
-	);
-}
-
 function getWidgetReportOptions(
 	dates: {
 		startDate: string;
@@ -227,11 +214,13 @@ function getWidgetReportOptions(
 	breakdownFilter?: Record< string, unknown >
 ): {
 	leadEventsReportOptions: ReportOptions | null;
+	keyActionSessionsReportOptions: ReportOptions | null;
 	engagementReportOptions: ReportOptions | null;
 } {
 	if ( ! detectedLeadEvents.length ) {
 		return {
 			leadEventsReportOptions: null,
+			keyActionSessionsReportOptions: null,
 			engagementReportOptions: null,
 		};
 	}
@@ -252,10 +241,19 @@ function getWidgetReportOptions(
 			reportID:
 				'analytics-4_lead-generation-performance-widget_widget_leadEventsReportOptions',
 		} as ReportOptions,
+		// Each session counts once, however many lead events it holds, so the
+		// rate never goes above 100%.
+		keyActionSessionsReportOptions:
+			buildKeyActionSessionsReportOptions(
+				dates,
+				detectedLeadEvents,
+				breakdownFilter
+			) ?? null,
+		// The rate is out of all site sessions on every breakdown tab, so this
+		// report never takes the breakdown filter.
 		engagementReportOptions: {
 			...dates,
 			metrics: [ { name: 'engagementRate' }, { name: 'sessions' } ],
-			...( breakdownFilter ? { dimensionFilters: breakdownFilter } : {} ),
 			reportID: 'analytics-4_site-goals_engagementReportOptions',
 		} as ReportOptions,
 	};
@@ -265,6 +263,7 @@ const LeadGenerationPerformanceWidget = forwardRef<
 	HTMLDivElement,
 	LeadGenerationPerformanceWidgetProps
 >(
+	// eslint-disable-next-line complexity
 	(
 		{
 			Widget,
@@ -279,6 +278,7 @@ const LeadGenerationPerformanceWidget = forwardRef<
 			ref?: Ref< HTMLDivElement >;
 			Header?: unknown;
 			headerContents?: ReactNode;
+			headerBadge?: ReactNode;
 			collapsible?: boolean;
 			onToggleCollapsed?: ( isCollapsed: boolean ) => void;
 		} >;
@@ -368,6 +368,11 @@ const LeadGenerationPerformanceWidget = forwardRef<
 		);
 
 		const hasLeadEvents = !! detectedLeadEvents?.length;
+
+		const shouldShowRemovalNotice = useShouldShowSiteGoalsRemovalNotice(
+			GOAL_TYPES.LEAD
+		);
+
 		const drivers = resolveGoalDriverIDs(
 			selectedGoalDriverIDs || resolvedSelections[ GOAL_TYPES.LEAD ],
 			GOAL_TYPES.LEAD
@@ -395,9 +400,9 @@ const LeadGenerationPerformanceWidget = forwardRef<
 			breakdownValues,
 			hasBreakdownTabs,
 			activeTabID,
+			knownActiveTabID,
 			setSelectedTab,
 			isOtherSourcesTab,
-			isBreakdownValueTab,
 			hasOtherSources,
 			otherSourcesCount,
 			otherSourcesPreviousCount,
@@ -408,6 +413,8 @@ const LeadGenerationPerformanceWidget = forwardRef<
 		} = useSiteGoalsBreakdown( GOAL_TYPES.LEAD, {
 			detectionEventNames: keyActionEventNames,
 		} );
+
+		const isSiteGoalsInsightsEnabled = useFeature( 'siteGoalsInsights' );
 
 		// Only the tabbed breakdown shows the partial-data badge, and only when
 		// the dimension is in the partial-data state.
@@ -494,12 +501,15 @@ const LeadGenerationPerformanceWidget = forwardRef<
 			pluginConversionTrackingDocumentationURL
 		);
 
-		const { leadEventsReportOptions, engagementReportOptions } =
-			getWidgetReportOptions(
-				dates,
-				keyActionEventNames,
-				breakdownFilter
-			);
+		const {
+			leadEventsReportOptions,
+			keyActionSessionsReportOptions,
+			engagementReportOptions,
+		} = getWidgetReportOptions(
+			dates,
+			keyActionEventNames,
+			breakdownFilter
+		);
 
 		const leadEventsReport =
 			useInViewSelect(
@@ -510,6 +520,17 @@ const LeadGenerationPerformanceWidget = forwardRef<
 						  )
 						: null,
 				[ leadEventsReportOptions ]
+			) || [];
+
+		const keyActionSessionsReport =
+			useInViewSelect(
+				( select: Select ) =>
+					keyActionSessionsReportOptions
+						? select( MODULES_ANALYTICS_4 ).getReport(
+								keyActionSessionsReportOptions
+						  )
+						: null,
+				[ keyActionSessionsReportOptions ]
 			) || [];
 
 		const engagementReport =
@@ -525,13 +546,11 @@ const LeadGenerationPerformanceWidget = forwardRef<
 
 		const [ loading, error ] = useSelect(
 			( select: Select ) => {
-				const reportsToCheck: ReportOptions[] = [];
-				if ( leadEventsReportOptions ) {
-					reportsToCheck.push( leadEventsReportOptions );
-				}
-				if ( engagementReportOptions ) {
-					reportsToCheck.push( engagementReportOptions );
-				}
+				const reportsToCheck = getReportsToCheck(
+					leadEventsReportOptions,
+					keyActionSessionsReportOptions,
+					engagementReportOptions
+				);
 
 				return [
 					select( MODULES_ANALYTICS_4 ).areReportsLoading(
@@ -542,7 +561,11 @@ const LeadGenerationPerformanceWidget = forwardRef<
 					),
 				];
 			},
-			[ leadEventsReportOptions, engagementReportOptions ]
+			[
+				leadEventsReportOptions,
+				keyActionSessionsReportOptions,
+				engagementReportOptions,
+			]
 		);
 
 		useEffect( () => {
@@ -559,6 +582,30 @@ const LeadGenerationPerformanceWidget = forwardRef<
 			return <WidgetNullComponent />;
 		}
 
+		if ( shouldShowRemovalNotice === true ) {
+			return <SiteGoalsRemovalNotice goalType={ GOAL_TYPES.LEAD } />;
+		}
+
+		if ( shouldShowRemovalNotice === undefined ) {
+			return (
+				<WidgetComponent
+					onToggleCollapsed={ handleToggleCollapsed }
+					Header={ WidgetHeaderTitle }
+					headerContents={
+						<span>
+							{ __(
+								'Lead generation performance',
+								'google-site-kit'
+							) }
+						</span>
+					}
+					collapsible
+				>
+					<PreviewBlock width="100%" height="130px" />
+				</WidgetComponent>
+			);
+		}
+
 		if ( error ) {
 			return (
 				<WidgetComponent>
@@ -572,15 +619,13 @@ const LeadGenerationPerformanceWidget = forwardRef<
 			);
 		}
 
-		const {
-			currentPrimaryCount,
-			previousPrimaryCount,
-			currentSessions,
-			currentRate,
-			previousRate,
-		} = processReports( leadEventsReport, engagementReport, {
-			aggregate: true,
-		} );
+		const { currentPrimaryCount, previousPrimaryCount } = processReports(
+			leadEventsReport,
+			engagementReport,
+			{ aggregate: true }
+		);
+		const { currentRate, previousRate, currentSessions } =
+			getKeyActionRates( keyActionSessionsReport, engagementReport );
 
 		return (
 			<WidgetComponent
@@ -588,18 +633,18 @@ const LeadGenerationPerformanceWidget = forwardRef<
 				onToggleCollapsed={ handleToggleCollapsed }
 				Header={ WidgetHeaderTitle }
 				headerContents={
-					<Fragment>
-						<span>
-							{ __(
-								'Lead generation performance',
-								'google-site-kit'
-							) }
-						</span>
-						<GatheringBreakdownDataBadge
-							goalType={ GOAL_TYPES.LEAD }
-							variant="widget"
-						/>
-					</Fragment>
+					<span>
+						{ __(
+							'Lead generation performance',
+							'google-site-kit'
+						) }
+					</span>
+				}
+				headerBadge={
+					<GatheringBreakdownDataBadge
+						goalType={ GOAL_TYPES.LEAD }
+						variant="widget"
+					/>
 				}
 				collapsible
 			>
@@ -616,18 +661,23 @@ const LeadGenerationPerformanceWidget = forwardRef<
 							) }
 						/>
 
-						{ isBreakdownValueTab && (
-							<EventProviderDeactivatedNotice
-								goalType={ GOAL_TYPES.LEAD }
-								providerSlug={ formProviders?.[ activeTabID ] }
-							/>
-						) }
+						<EventProviderDeactivatedNotice
+							goalType={ GOAL_TYPES.LEAD }
+							providerSlug={ formProviders?.[ activeTabID ] }
+						/>
 					</Fragment>
 				) }
 
 				{ isOtherSourcesTab && (
 					<OtherSourcesNotice
 						learnMoreURL={ otherFormCompletionsDocumentationURL }
+					/>
+				) }
+
+				{ isSiteGoalsInsightsEnabled && (
+					<InsightNotice
+						goalType={ GOAL_TYPES.LEAD }
+						tabID={ knownActiveTabID }
 					/>
 				) }
 
@@ -641,7 +691,23 @@ const LeadGenerationPerformanceWidget = forwardRef<
 					>
 						<KeyActionTiles
 							isOtherSourcesTab={ isOtherSourcesTab }
-							supportURL={ keyActionDocumentationURL }
+							rateInfoTooltip={ createInterpolateElement(
+								__(
+									'The percentage of total visitors who successfully completed a key action (like filling out a form). <a>Learn more</a>',
+									'google-site-kit'
+								),
+								{
+									a: (
+										// Content is added via createInterpolateElement.
+										// eslint-disable-next-line jsx-a11y/anchor-has-content
+										<a
+											href={ keyActionDocumentationURL }
+											target="_blank"
+											rel="noreferrer noopener"
+										/>
+									),
+								}
+							) }
 							rateTitle={ __(
 								'Form completion rate',
 								'google-site-kit'
@@ -650,7 +716,7 @@ const LeadGenerationPerformanceWidget = forwardRef<
 								'Total form completions',
 								'google-site-kit'
 							) }
-							totalSubtitle={ getTotalSubtitle(
+							totalSubtitle={ getLeadEventsSubtitle(
 								detectedLeadEvents
 							) }
 							chartTitle={ sprintf(
@@ -724,9 +790,10 @@ const LeadGenerationPerformanceWidget = forwardRef<
 					</Fragment>
 				) }
 
-				<WidgetFeedbackPrompt
-					voteID={ SITE_GOALS_VOTE_ID_WIDGET_LEAD_GENERATION }
+				<SiteGoalsWidgetFooter
 					goalType={ GOAL_TYPES.LEAD }
+					tabID={ knownActiveTabID }
+					isInsightEnabled={ isSiteGoalsInsightsEnabled }
 				/>
 			</WidgetComponent>
 		);

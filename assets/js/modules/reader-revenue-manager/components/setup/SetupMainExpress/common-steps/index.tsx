@@ -16,7 +16,20 @@
  * limitations under the License.
  */
 
-export { default as StepPublicationSetup } from './StepPublicationSetup';
-export { default as StepTermsOfService } from './StepTermsOfService';
-export { default as StepPublicationPolicies } from './StepPublicationPolicies';
-export { default as StepSetupComplete } from './StepSetupComplete';
+export {
+	default as StepPublicationSetup,
+	publicationSetupStep,
+} from './StepPublicationSetup';
+export {
+	default as StepTermsOfService,
+	termsOfServiceStep,
+} from './StepTermsOfService';
+export {
+	default as StepPublicationPolicies,
+	publicationPoliciesStep,
+} from './StepPublicationPolicies';
+export { default as StepExistingCTA, existingCTAStep } from './StepExistingCTA';
+export {
+	default as StepSetupComplete,
+	setupCompleteStep,
+} from './StepSetupComplete';

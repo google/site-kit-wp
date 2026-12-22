@@ -56,13 +56,43 @@ interface GoogleVisualizationEvents {
 	addListener( source: object, eventName: string, handler: () => void ): void;
 }
 
+/**
+ * A column that a `DataTable` takes as an object, such as a column with a
+ * role, like `{ type: 'number', role: 'interval' }`.
+ *
+ * @since 1.194.0
+ */
+export interface GoogleVisualizationColumn {
+	/** The type of the column's values, such as `number`. */
+	type: string;
+	/** The column's label. */
+	label?: string;
+	/** The column's role, such as `interval` for a bound of an area behind a line. */
+	role?: string;
+}
+
 export interface GoogleVisualizationDataTable {
-	addColumn( type: string, label?: string ): number;
+	addColumn(
+		type: string | GoogleVisualizationColumn,
+		label?: string
+	): number;
 	addRows( rows: unknown[][] ): number;
 }
 
+export interface GoogleVisualizationFormatter {
+	/** Returns the label for a date or a number, in the formatter's pattern, such as `Sep 23` or `58K`. */
+	formatValue( value: Date | number ): string;
+}
+
+type GoogleVisualizationFormatterConstructor = new ( options: {
+	/** The pattern the labels follow, such as `MMM d` or `short`. */
+	pattern: string;
+} ) => GoogleVisualizationFormatter;
+
 export interface GoogleVisualization {
 	DataTable?: new () => GoogleVisualizationDataTable;
+	DateFormat?: GoogleVisualizationFormatterConstructor;
+	NumberFormat?: GoogleVisualizationFormatterConstructor;
 	LineChart?: GoogleVisualizationChartConstructor;
 	ColumnChart?: GoogleVisualizationChartConstructor;
 	BarChart?: GoogleVisualizationChartConstructor;

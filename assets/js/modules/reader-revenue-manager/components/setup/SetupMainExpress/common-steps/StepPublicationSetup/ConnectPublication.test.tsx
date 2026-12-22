@@ -19,11 +19,17 @@
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
+import { VIEW_CONTEXT_MODULE_SETUP } from '@/js/googlesitekit/constants';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
 import { publications } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
 import { MODULES_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/datastore/constants';
 import { providePublications } from '@/js/modules/reader-revenue-manager/utils/test-utils';
+import * as tracking from '@/js/util/tracking';
+import {
+	mockBrowserScrolling,
+	mockLocation,
+} from '@tests/js/mock-browser-utils';
 import {
 	createTestRegistry,
 	fireEvent,
@@ -38,9 +44,10 @@ import ConnectPublication from './ConnectPublication';
 
 const TEST_DEFAULT_PUBLICATION = publications[ publications.length - 1 ];
 const TEST_PUBLICATION_WITH_ACCEPTED_TERMS = publications[ 3 ];
-const TEST_PUBLICATION_WITHOUT_ACCEPTED_TERMS = publications[ 2 ];
 
 describe( 'ConnectPublication', () => {
+	mockBrowserScrolling();
+
 	let registry: Registry;
 
 	const publicationsEndpoint = new RegExp(
@@ -52,7 +59,7 @@ describe( 'ConnectPublication', () => {
 	);
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		provideSiteInfo( registry );
 
@@ -193,7 +200,7 @@ describe( 'ConnectPublication', () => {
 		} );
 	} );
 
-	it( 'should call the complete handler with true on success if terms have been accepted', async () => {
+	it( 'should call the complete handler on success', async () => {
 		providePublications( registry, [
 			TEST_PUBLICATION_WITH_ACCEPTED_TERMS,
 		] );
@@ -218,22 +225,22 @@ describe( 'ConnectPublication', () => {
 		fireEvent.click( submitButton );
 
 		await waitFor( () => {
-			expect( onComplete ).toHaveBeenCalledWith( true );
+			expect( onComplete ).toHaveBeenCalledWith();
 		} );
 
 		expect( fetchMock ).toHaveFetched( settingsEndpoint );
 	} );
 
-	it( 'should call the complete handler with false if the terms have not been accepted', async () => {
+	it( 'should keep the button disabled and spinning after the submission succeeds', async () => {
 		providePublications( registry, [
-			TEST_PUBLICATION_WITHOUT_ACCEPTED_TERMS,
+			TEST_PUBLICATION_WITH_ACCEPTED_TERMS,
 		] );
 
 		fetchMock.postOnce( settingsEndpoint, {} );
 
 		const onComplete = jest.fn();
 
-		const { getByRole } = render(
+		const { container, getByRole } = render(
 			<ConnectPublication onComplete={ onComplete } />,
 			{
 				registry,
@@ -249,10 +256,16 @@ describe( 'ConnectPublication', () => {
 		fireEvent.click( submitButton );
 
 		await waitFor( () => {
-			expect( onComplete ).toHaveBeenCalledWith( false );
+			expect( onComplete ).toHaveBeenCalledWith();
 		} );
 
-		expect( fetchMock ).toHaveFetched( settingsEndpoint );
+		// The flow may still be checking the publication's CTAs.
+		expect( submitButton ).toBeDisabled();
+		expect(
+			container.querySelector(
+				'.googlesitekit-button-icon--spinner__running'
+			)
+		).toBeInTheDocument();
 	} );
 
 	it( 'should display an error notice if the submission fails', async () => {
@@ -291,6 +304,7 @@ describe( 'ConnectPublication', () => {
 		} );
 
 		expect( onComplete ).not.toHaveBeenCalled();
+		expect( submitButton ).toBeEnabled();
 		expect( console ).toHaveErrored();
 	} );
 
@@ -328,4 +342,52 @@ describe( 'ConnectPublication', () => {
 			} );
 		}
 	);
+
+	describe( 'event tracking', () => {
+		mockLocation();
+
+		let mockTrackEvent: jest.SpyInstance;
+
+		beforeEach( () => {
+			mockTrackEvent = jest
+				.spyOn( tracking, 'trackEvent' )
+				.mockImplementation( () => Promise.resolve() );
+		} );
+
+		afterEach( () => {
+			mockTrackEvent.mockRestore();
+		} );
+
+		it( 'should track a click on the "Learn more" link', async () => {
+			global.location.href =
+				'http://example.com/?cta=newsletter-signup&step=connect-publication';
+
+			providePublications( registry, [ TEST_DEFAULT_PUBLICATION ] );
+
+			const { getByText } = render(
+				<ConnectPublication onComplete={ () => {} } />,
+				{ registry, viewContext: VIEW_CONTEXT_MODULE_SETUP }
+			);
+
+			// Wait for the default publication to be selected on load.
+			await waitFor( () => {
+				expect(
+					registry
+						.select( MODULES_READER_REVENUE_MANAGER )
+						.getPublicationID()
+				).toBe(
+					// eslint-disable-next-line sitekit/acronym-case -- `Id` is the identifier used by the API.
+					TEST_DEFAULT_PUBLICATION.publicationId
+				);
+			} );
+
+			fireEvent.click( getByText( 'Learn more' ) );
+
+			expect( mockTrackEvent ).toHaveBeenCalledWith(
+				`${ VIEW_CONTEXT_MODULE_SETUP }_rrm-express-setup_newsletter-signup`,
+				'click_learn_more_link',
+				'connect-publication'
+			);
+		} );
+	} );
 } );

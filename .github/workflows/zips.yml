@@ -19,6 +19,7 @@ on:
       - 'gtg/**'
       - 'google-site-kit.php'
       - 'scoper.inc.php'
+      - 'bin/prefix-dependencies.php'
       - 'uninstall.php'
       - 'composer.json'
       - 'composer.lock'
@@ -45,6 +46,7 @@ on:
       - 'includes/**'
       - 'google-site-kit.php'
       - 'scoper.inc.php'
+      - 'bin/prefix-dependencies.php'
       - 'uninstall.php'
       - 'composer.json'
       - 'composer.lock'
@@ -69,12 +71,18 @@ on:
         required: false
         default: ''
 
+permissions:
+  contents: read
+
 concurrency:
   group: zips-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
   GCS_BUCKET: site-kit-github-artifacts
+  # Zips are uploaded to `builds/<github.ref>/` with `build-type` custom
+  # metadata. Both are a contract with the Site Kit Tester plugin: it finds
+  # the zips by listing that folder and matching `build-type`, not by filename.
   GCS_ROOT_PATH: builds
 
 jobs:
@@ -91,45 +99,55 @@ jobs:
             contains( github.head_ref, 'dependabot/' )
           )
         ) ||
-        github.event.pull_request.head.repo.fork
+        ( github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository )
       )
+    env:
+      # Adds build-info.json to branch and pull request zips only. Release
+      # zips (workflow_dispatch) and tag builds must never contain it.
+      SITEKIT_BUILD_INFO: ${{ github.event_name != 'workflow_dispatch' && github.ref_type != 'tag' && '1' || '' }}
+      SITEKIT_BUILD_REF: ${{ github.ref }}
+      SITEKIT_BUILD_SHA: ${{ github.sha }}
+      SITEKIT_BUILD_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      SITEKIT_BUILD_RUN_ID: ${{ github.run_id }}
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # ratchet:actions/checkout@v6
-      - uses: shivammathur/setup-php@7c071dfe9dc99bdf297fa79cb49ea005b9fcadbc # ratchet:shivammathur/setup-php@v2
+      - name: Upgrade ca-certificates
+        # Temporary: the runner images trust some distrusted CAs. Remove once
+        # GitHub's runner images ship an up-to-date ca-certificates package.
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --only-upgrade ca-certificates
+
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # ratchet:shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: '8.5'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Get Composer Cache Directory
-        id: composer-cache
-        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # ratchet:actions/cache@v5
-        with:
-          path: ${{ steps.composer-cache.outputs.dir }}
-          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-composer-
       - name: Composer Install
         run: composer install --no-interaction --no-progress --no-dev
       - name: Setup Node.js (.nvmrc)
-        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # ratchet:actions/setup-node@v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # ratchet:actions/setup-node@v6
         with:
           node-version-file: .nvmrc
-          cache: npm
+          package-manager-cache: false
       - name: npm install
         run: npm ci --include-workspace-root -w assets
       - name: Create destination directory and update file permissions
         run: |
-          mkdir -p "${{ github.ref }}"
+          mkdir -p "${GITHUB_REF}"
           sudo chown -R "$(id -u):$(id -g)" .
       - name: Build develop version
+        env:
+          SITEKIT_BUILD_TYPE: dev
         run: |
           npm run dev-zip
-          mv ./*.zip "${{ github.ref }}/google-site-kit-dev.zip"
+          mv ./*.zip "${GITHUB_REF}/google-site-kit-dev.zip"
       - name: Build release version
+        env:
+          SITEKIT_BUILD_TYPE: production
         run: |
           npm run release-zip
-          mv ./*.zip "${{ github.ref }}/google-site-kit.zip"
+          mv ./*.zip "${GITHUB_REF}/google-site-kit.zip"
       - name: Upload artifacts
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # ratchet:actions/upload-artifact@v6
         with:
@@ -153,19 +171,82 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # ratchet:actions/checkout@v6
+      - name: Upgrade ca-certificates
+        # Temporary: the runner images trust some distrusted CAs. Remove once
+        # GitHub's runner images ship an up-to-date ca-certificates package.
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --only-upgrade ca-certificates
+
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
 
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # ratchet:actions/download-artifact@v7
         with:
           name: zip-files
           path: ${{ github.ref }}
 
+      # Each zip is uploaded on its own so it can carry its own `build-type`
+      # metadata (see the contract note on GCS_ROOT_PATH above).
+      # `head-sha` is empty on push builds; the action skips empty values.
       - uses: ./.github/actions/upload-to-gcs
         id: upload
         with:
           credentials-json: ${{ secrets.GCP_CREDENTIALS }}
           path: ${{ github.ref }}
+          glob: google-site-kit-dev.zip
           destination: ${{ env.GCS_ROOT_PATH }}/${{ github.ref }}
+          metadata: |
+            build-type: dev
+            commit-sha: ${{ github.sha }}
+            head-sha: ${{ github.event.pull_request.head.sha }}
+            run-id: ${{ github.run_id }}
+
+      - uses: ./.github/actions/upload-to-gcs
+        with:
+          credentials-json: ${{ secrets.GCP_CREDENTIALS }}
+          path: ${{ github.ref }}
+          glob: google-site-kit.zip
+          destination: ${{ env.GCS_ROOT_PATH }}/${{ github.ref }}
+          metadata: |
+            build-type: production
+            commit-sha: ${{ github.sha }}
+            head-sha: ${{ github.event.pull_request.head.sha }}
+            run-id: ${{ github.run_id }}
+
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # ratchet:google-github-actions/setup-gcloud@v3
+        if: github.event_name == 'pull_request'
+
+      # Pins each link to the uploaded object generation, so a copied link keeps
+      # downloading this exact build. Falls back to the unpinned URL when a newer
+      # run has already replaced the object. Hashes can't be compared because
+      # the objects are stored gzip-encoded, so the `run-id` metadata is used.
+      - name: Get pinned download links
+        id: links
+        if: github.event_name == 'pull_request'
+        env:
+          GCS_OBJECT_PREFIX: gs://${{ env.GCS_BUCKET }}/${{ env.GCS_ROOT_PATH }}/${{ github.ref }}
+          PUBLIC_URL: ${{ steps.upload.outputs.public-url }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          get_link() {
+            local zip="$1" object generation object_run_id
+            if ! object="$(gcloud storage objects describe "${GCS_OBJECT_PREFIX}/${zip}" --format=json)"; then
+              echo "::warning::Could not describe ${zip}; linking to the unpinned URL." >&2
+            else
+              generation="$(jq -r '.generation // empty' <<< "$object")"
+              object_run_id="$(jq -r '(.custom_fields // .metadata // {})["run-id"] // empty' <<< "$object")"
+              if [[ "$generation" =~ ^[0-9]+$ ]] && [ "$object_run_id" = "$RUN_ID" ]; then
+                echo "${PUBLIC_URL}/${zip}?generation=${generation}"
+                return
+              fi
+              echo "::warning::${zip} is from run '${object_run_id}' (generation '${generation}'), not this run; linking to the unpinned URL." >&2
+            fi
+            echo "${PUBLIC_URL}/${zip}"
+          }
+          {
+            echo "dev=$(get_link google-site-kit-dev.zip)"
+            echo "production=$(get_link google-site-kit.zip)"
+          } >> "$GITHUB_OUTPUT"
 
       - uses: ./.github/actions/update-pr-comment
         if: github.event_name == 'pull_request'
@@ -174,8 +255,8 @@ jobs:
           section-id: zips
           section-content: |
             📦 **Build files for ${{ github.event.pull_request.head.sha }}:**
-            - Download [development build](${{ steps.upload.outputs.public-url }}/google-site-kit-dev.zip?${{ github.sha }})
-            - Download [production build](${{ steps.upload.outputs.public-url }}/google-site-kit.zip?${{ github.sha }})
+            - Download [development build](${{ steps.links.outputs.dev }})
+            - Download [production build](${{ steps.links.outputs.production }})
 
   remove-zips:
     name: Remove Zips
@@ -185,7 +266,14 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # ratchet:actions/checkout@v6
+      - name: Upgrade ca-certificates
+        # Temporary: the runner images trust some distrusted CAs. Remove once
+        # GitHub's runner images ship an up-to-date ca-certificates package.
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --only-upgrade ca-certificates
+
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
 
       - uses: ./.github/actions/remove-gcs-path
         with:
@@ -207,6 +295,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && ( github.ref_type == 'tag' || inputs.release_version != '' )
     needs: build-zips
     timeout-minutes: 20
+    permissions: {}
     steps:
       - name: Install SVN ( Subversion )
         run: |
@@ -240,7 +329,15 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && ( github.ref_type == 'tag' || inputs.release_version != '' )
     needs: build-zips
     timeout-minutes: 20
+    permissions: {}
     steps:
+      - name: Upgrade ca-certificates
+        # Temporary: the runner images trust some distrusted CAs. Remove once
+        # GitHub's runner images ship an up-to-date ca-certificates package.
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --only-upgrade ca-certificates
+
       - name: Install SVN ( Subversion )
         run: |
           sudo apt-get update

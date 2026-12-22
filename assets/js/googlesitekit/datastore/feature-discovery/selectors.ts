@@ -22,28 +22,40 @@
 import invariant from 'invariant';
 
 /**
- * WordPress dependencies
- */
-import { __ } from '@wordpress/i18n';
-
-/**
  * Internal dependencies
  */
 import { Select, createRegistrySelector } from 'googlesitekit-data';
+import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import {
 	CORE_FEATURE_DISCOVERY,
-	FEATURE_CATEGORIES,
+	FEATURE_CATEGORY_CHIP_LABELS,
 	FEATURE_CATEGORY_ORDER,
+	FEATURE_CATEGORY_TITLES,
+	SUCCEEDED_FEATURES_UI_KEY,
 } from './constants';
 import type {
 	Feature,
 	FeatureCategory,
 	FeatureCategorySlug,
 	FeatureDiscoveryState,
+	PendingSetup,
 } from './types';
 
 export const selectors = {
+	/**
+	 * Gets the record of the setup the user left the hub to complete, as
+	 * consumed when the hub mounted.
+	 *
+	 * @since 1.190.0
+	 *
+	 * @param {Object} state Data store's state.
+	 * @return {(Object|null)} The pending setup (`featureSlug` and `returnTab`), or `null` if there is none.
+	 */
+	getPendingSetup( state: FeatureDiscoveryState ): PendingSetup | null {
+		return state.pendingSetup;
+	},
+
 	/**
 	 * Gets every registered feature, in registration order.
 	 *
@@ -79,40 +91,10 @@ export const selectors = {
 	 * @return {Array.<Object>} Categories, each with its `slug` and `title`.
 	 */
 	getFeatureCategories(): FeatureCategory[] {
-		const titles = {
-			[ FEATURE_CATEGORIES.AUDIENCE ]: __(
-				'Get to know your audience',
-				'google-site-kit'
-			),
-			[ FEATURE_CATEGORIES.ENGAGEMENT ]: __(
-				'Engage your visitors',
-				'google-site-kit'
-			),
-			[ FEATURE_CATEGORIES.MONETIZATION ]: __(
-				'Earn money from your content',
-				'google-site-kit'
-			),
-			[ FEATURE_CATEGORIES.TRAFFIC ]: __(
-				'Drive traffic to your site',
-				'google-site-kit'
-			),
-			[ FEATURE_CATEGORIES.PRIVACY ]: __(
-				'Manage privacy',
-				'google-site-kit'
-			),
-			[ FEATURE_CATEGORIES.PERFORMANCE ]: __(
-				'Improve your site speed and experience',
-				'google-site-kit'
-			),
-			[ FEATURE_CATEGORIES.PRODUCTIVITY ]: __(
-				'Collaborate and save time',
-				'google-site-kit'
-			),
-		};
-
 		return FEATURE_CATEGORY_ORDER.map( ( slug ) => ( {
 			slug,
-			title: titles[ slug ],
+			title: FEATURE_CATEGORY_TITLES[ slug ],
+			chipLabel: FEATURE_CATEGORY_CHIP_LABELS[ slug ],
 		} ) );
 	},
 
@@ -206,29 +188,142 @@ export const selectors = {
 	),
 
 	/**
-	 * Gets the features that are available to show.
+	 * Determines whether a feature setup is in progress.
+	 *
+	 * @since 1.191.0
+	 *
+	 * @param {Object} state Data store's state.
+	 * @param {string} slug  Feature's slug.
+	 * @return {(boolean|undefined)} Whether the feature is in progress, or `undefined` if the feature is not registered or progress cannot yet be resolved.
+	 */
+	isFeatureInProgress: createRegistrySelector(
+		( select: Select ) => ( state: FeatureDiscoveryState, slug: string ) => {
+			const feature = select( CORE_FEATURE_DISCOVERY ).getFeature( slug );
+
+			if ( ! feature ) {
+				return undefined;
+			}
+
+			const { setup } = feature;
+
+			if ( typeof setup?.isInProgress !== 'function' ) {
+				return false;
+			}
+
+			const isConnected = select(
+				CORE_FEATURE_DISCOVERY
+			).isFeatureConnected( slug );
+
+			if ( isConnected === true ) {
+				return false;
+			}
+
+			const isInProgress = setup.isInProgress( select );
+
+			if ( isInProgress === undefined ) {
+				return undefined;
+			}
+
+			if ( isInProgress !== true ) {
+				return false;
+			}
+
+			return isConnected === undefined ? undefined : true;
+		}
+	),
+
+	/**
+	 * Checks whether the feature's setup action is currently running.
+	 *
+	 * @since 1.191.0
+	 *
+	 * @param {Object} state Data store's state.
+	 * @param {string} slug  Feature's slug.
+	 * @return {boolean} Whether setup is running for the feature.
+	 */
+	isSetupInProgress( state: FeatureDiscoveryState, slug: string ): boolean {
+		invariant( slug, 'slug is required to check setup progress.' );
+
+		return !! state.setupInProgress[ slug ];
+	},
+
+	/**
+	 * Gets the resume URL for a feature setup.
+	 *
+	 * Falls back to the setup URL where no dedicated resume URL exists.
+	 *
+	 * @since 1.191.0
+	 *
+	 * @param {Object} state Data store's state.
+	 * @param {string} slug  Feature's slug.
+	 * @return {(string|undefined)} Resume URL, setup URL fallback, or `undefined` if neither can be resolved.
+	 */
+	getFeatureResumeURL: createRegistrySelector(
+		( select: Select ) => ( state: FeatureDiscoveryState, slug: string ) => {
+			const feature = select( CORE_FEATURE_DISCOVERY ).getFeature( slug );
+
+			if ( ! feature ) {
+				return undefined;
+			}
+
+			const { setup } = feature;
+
+			if ( typeof setup?.getResumeURL === 'function' ) {
+				return setup.getResumeURL( select );
+			}
+
+			if ( typeof setup?.getSetupURL === 'function' ) {
+				return setup.getSetupURL( select );
+			}
+
+			return undefined;
+		}
+	),
+
+	/**
+	 * Determines whether a feature is available to show.
 	 *
 	 * A feature is available while it is not set up, its prerequisite modules
-	 * are connected, and its own `checkRequirements()` passes.
+	 * are connected, and its own `checkRequirements()` passes. A feature that
+	 * was just set up without leaving the hub stays available while its success
+	 * notice is shown, so that the notice keeps the feature's place in the list.
 	 *
-	 * @since 1.186.0
+	 * @since 1.194.0
 	 *
-	 * @return {Array.<Object>} Available features, in registration order.
+	 * @param {Object} state Data store's state.
+	 * @param {string} slug  Feature's slug.
+	 * @return {boolean} Whether the feature is available, which is `false` for a feature that is not registered or whose state has not loaded.
 	 */
-	getAvailableFeatures: createRegistrySelector(
-		( select: Select ) => (): Feature[] => {
-			const {
-				getFeatures,
-				isFeatureConnected,
-				isFeaturePrerequisiteMet,
-			} = select( CORE_FEATURE_DISCOVERY );
+	isFeatureAvailable: createRegistrySelector(
+		( select: Select ) =>
+			( state: FeatureDiscoveryState, slug: string ): boolean => {
+				const feature = select( CORE_FEATURE_DISCOVERY ).getFeature(
+					slug
+				);
 
-			return getFeatures().filter( ( feature: Feature ) => {
-				if ( isFeatureConnected( feature.slug ) !== false ) {
+				if ( ! feature ) {
 					return false;
 				}
 
-				if ( isFeaturePrerequisiteMet( feature.slug ) !== true ) {
+				const { isFeatureConnected, isFeaturePrerequisiteMet } = select(
+					CORE_FEATURE_DISCOVERY
+				);
+
+				const isConnected = isFeatureConnected( slug );
+
+				// A set-up feature is kept only while its success notice shows.
+				const succeededFeatures: string[] =
+					select( CORE_UI ).getValue( SUCCEEDED_FEATURES_UI_KEY ) ||
+					[];
+
+				const isShowingSuccess =
+					isConnected === true && succeededFeatures.includes( slug );
+
+				if ( isConnected !== false && ! isShowingSuccess ) {
+					return false;
+				}
+
+				if ( isFeaturePrerequisiteMet( slug ) !== true ) {
 					return false;
 				}
 
@@ -242,38 +337,83 @@ export const selectors = {
 				}
 
 				return true;
-			} );
+			}
+	),
+
+	/**
+	 * Gets the features that are available to show.
+	 *
+	 * @since 1.186.0
+	 * @since 1.194.0 Uses `isFeatureAvailable()` for each feature.
+	 *
+	 * @return {Array.<Object>} Available features, in registration order.
+	 */
+	getAvailableFeatures: createRegistrySelector(
+		( select: Select ) => (): Feature[] => {
+			const { getFeatures, isFeatureAvailable } = select(
+				CORE_FEATURE_DISCOVERY
+			);
+
+			return getFeatures().filter( ( feature: Feature ) =>
+				isFeatureAvailable( feature.slug )
+			);
 		}
 	),
 
 	/**
-	 * Gets the available features to show under a goal category.
+	 * Gets available features to show under a category for the current filter.
 	 *
-	 * Features are listed under their primary goal category only.
+	 * @since 1.191.0
 	 *
-	 * @since 1.186.0
-	 *
-	 * @param {Object} state    Data store's state.
-	 * @param {string} category Goal category slug.
-	 * @return {Array.<Object>} Features to show, in registration order.
+	 * @param {Object} state              Data store's state.
+	 * @param {string} category           Goal category slug.
+	 * @param {Array}  selectedCategories Selected filter category slugs.
+	 * @return {Array.<Object>} Filtered features with in-progress items first.
 	 */
-	getFeaturesByGoal: createRegistrySelector(
+	getFeaturesFilteredByGoal: createRegistrySelector(
 		( select: Select ) =>
 			(
 				state: FeatureDiscoveryState,
-				category: FeatureCategorySlug
+				category: FeatureCategorySlug,
+				selectedCategories: FeatureCategorySlug[] = []
 			): Feature[] => {
 				invariant(
 					category,
-					'category is required to get features by goal.'
+					'category is required to get filtered features by goal.'
 				);
 
 				return select( CORE_FEATURE_DISCOVERY )
 					.getAvailableFeatures()
-					.filter(
-						( feature: Feature ) =>
-							feature.goalCategories?.[ 0 ] === category
-					);
+					.filter( ( feature: Feature ) => {
+						const primaryCategory = feature.goalCategories[ 0 ];
+
+						if ( selectedCategories.length === 0 ) {
+							return primaryCategory === category;
+						}
+
+						const firstSelectedCategory =
+							feature.goalCategories.find( ( goal ) =>
+								selectedCategories.includes( goal )
+							);
+
+						return firstSelectedCategory === category;
+					} )
+					.sort( ( first: Feature, second: Feature ) => {
+						const firstInProgress =
+							select(
+								CORE_FEATURE_DISCOVERY
+							).isFeatureInProgress( first.slug ) === true;
+						const secondInProgress =
+							select(
+								CORE_FEATURE_DISCOVERY
+							).isFeatureInProgress( second.slug ) === true;
+
+						if ( firstInProgress !== secondInProgress ) {
+							return firstInProgress ? -1 : 1;
+						}
+
+						return 0;
+					} );
 			}
 	),
 };

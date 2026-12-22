@@ -83,7 +83,7 @@ class TestCase extends WP_UnitTestCase {
 	public function tear_down() {
 		parent::tear_down();
 		// Clear screen related globals.
-		unset( $GLOBALS['current_screen'], $GLOBALS['taxnow'], $GLOBALS['typenow'] );
+		unset( $GLOBALS['current_screen'], $GLOBALS['taxnow'], $GLOBALS['typenow'], $GLOBALS['hook_suffix'] );
 
 		// Clean up scripts and styles hooks to avoid interference between tests.
 		global $wp_scripts, $wp_styles;
@@ -122,12 +122,8 @@ class TestCase extends WP_UnitTestCase {
 	 * @throws \ReflectionException
 	 */
 	protected function force_set_property( $class_instance, $property, $value ) {
-		$reflection_property = new \ReflectionProperty( $class_instance, $property );
-		// PHP < 8.1 requires this for private properties; 8.1+ ignores it; 8.5+ deprecates it.
-		if ( \PHP_VERSION_ID < 80100 ) {
-			$reflection_property->setAccessible( true );
-		}
-		$target = is_string( $class_instance ) ? null : $class_instance;
+		$reflection_property = $this->get_accessible_property( $class_instance, $property );
+		$target              = is_string( $class_instance ) ? null : $class_instance;
 		$reflection_property->setValue( $target, $value );
 	}
 
@@ -141,14 +137,50 @@ class TestCase extends WP_UnitTestCase {
 	 * @throws \ReflectionException
 	 */
 	protected function force_get_property( $class_instance, $property ) {
-		$reflection_property = new \ReflectionProperty( $class_instance, $property );
-		// PHP < 8.1 requires this for private properties; 8.1+ ignores it; 8.5+ deprecates it.
+		$reflection_property = $this->get_accessible_property( $class_instance, $property );
+		$target              = is_string( $class_instance ) ? null : $class_instance;
+
+		return $reflection_property->getValue( $target );
+	}
+
+	/**
+	 * Gets a reflection of a method that can be invoked even when it is private or protected.
+	 *
+	 * @since 1.190.0
+	 *
+	 * @param object|string $class_instance Class instance, or name of the class that has the method.
+	 * @param string        $method_name    Method name.
+	 * @return \ReflectionMethod Reflection of the method.
+	 * @throws \ReflectionException Thrown if the method does not exist.
+	 */
+	protected function get_accessible_method( $class_instance, $method_name ) {
+		$reflection_method = new \ReflectionMethod( $class_instance, $method_name );
+		// PHP < 8.1 requires this for non-public methods; 8.1+ ignores it; 8.5+ deprecates it.
+		if ( \PHP_VERSION_ID < 80100 ) {
+			$reflection_method->setAccessible( true );
+		}
+
+		return $reflection_method;
+	}
+
+	/**
+	 * Gets a reflection of a property that can be read and written even when it is private or protected.
+	 *
+	 * @since 1.190.0
+	 *
+	 * @param object|string $class_instance Class instance, or name of the class that has the property.
+	 * @param string        $property_name  Property name.
+	 * @return \ReflectionProperty Reflection of the property.
+	 * @throws \ReflectionException Thrown if the property does not exist.
+	 */
+	protected function get_accessible_property( $class_instance, $property_name ) {
+		$reflection_property = new \ReflectionProperty( $class_instance, $property_name );
+		// PHP < 8.1 requires this for non-public properties; 8.1+ ignores it; 8.5+ deprecates it.
 		if ( \PHP_VERSION_ID < 80100 ) {
 			$reflection_property->setAccessible( true );
 		}
-		$target = is_string( $class_instance ) ? null : $class_instance;
 
-		return $reflection_property->getValue( $target );
+		return $reflection_property;
 	}
 
 	/**
@@ -403,5 +435,39 @@ class TestCase extends WP_UnitTestCase {
 		return function () use ( $capture_callback ) {
 			remove_filter( 'pre_http_request', $capture_callback, 0 );
 		};
+	}
+
+	/**
+	 * Captures the HTTP requests made via WP HTTP and answers them with the given reply.
+	 *
+	 * @since 1.189.0
+	 * @since n.e.x.t Moved from `REST_Intents_ControllerTest::mock_service_response()`, and returns the captured requests.
+	 *
+	 * @param int   $status Reply status.
+	 * @param array $body   Reply body, encoded as JSON.
+	 * @return \ArrayObject The captured requests, each with its `url` and `args`.
+	 */
+	protected function capture_http_requests( $status, array $body ) {
+		$http_requests = new \ArrayObject();
+
+		$this->subscribe_to_wp_http_requests(
+			function ( $url, $args ) use ( $http_requests ) {
+				$http_requests[] = array(
+					'url'  => $url,
+					'args' => $args,
+				);
+			},
+			array(
+				'headers'  => array(),
+				'body'     => wp_json_encode( $body ),
+				'response' => array(
+					'code'    => $status,
+					'message' => get_status_header_desc( $status ),
+				),
+				'cookies'  => array(),
+			)
+		);
+
+		return $http_requests;
 	}
 }

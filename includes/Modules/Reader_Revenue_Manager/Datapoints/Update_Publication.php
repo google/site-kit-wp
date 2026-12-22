@@ -14,12 +14,10 @@ use Google\Site_Kit\Core\Modules\Datapoint;
 use Google\Site_Kit\Core\Modules\Executable_Datapoint;
 use Google\Site_Kit\Core\REST_API\Data_Request;
 use Google\Site_Kit\Core\REST_API\Exception\Missing_Required_Param_Exception;
-use Google\Site_Kit\Core\REST_API\Exception\Missing_Required_Setting_Exception;
 use Google\Site_Kit\Modules\Reader_Revenue_Manager\Publication_Normalizer;
-use Google\Site_Kit\Modules\Reader_Revenue_Manager\Settings;
-use Google\Site_Kit_Dependencies\Google\Service\Webcontentpublisher\Publication;
-use Google\Site_Kit_Dependencies\Google\Service\Webcontentpublisher\RrmProduct;
-use Google\Site_Kit_Dependencies\Google\Service\Webcontentpublisher\TosAcceptance;
+use Google\Site_Kit_Dependencies\Google\Service\WebContentPublisher\Publication;
+use Google\Site_Kit_Dependencies\Google\Service\WebContentPublisher\RrmProduct;
+use Google\Site_Kit_Dependencies\Google\Service\WebContentPublisher\TosAcceptance;
 
 /**
  * Class for the publication update datapoint.
@@ -30,70 +28,53 @@ use Google\Site_Kit_Dependencies\Google\Service\Webcontentpublisher\TosAcceptanc
  */
 class Update_Publication extends Datapoint implements Executable_Datapoint {
 
-	/**
-	 * Reader Revenue Manager settings.
-	 *
-	 * @since 1.186.0
-	 * @var Settings
-	 */
-	private $settings;
-
-	/**
-	 * Constructor.
-	 *
-	 * @since 1.186.0
-	 *
-	 * @param array $definition Definition fields.
-	 */
-	public function __construct( array $definition ) {
-		parent::__construct( $definition );
-
-		$this->settings = $definition['settings'];
-	}
+	use Publication_Params_Trait;
 
 	/**
 	 * Creates a request object.
 	 *
 	 * @since 1.186.0
+	 * @since 1.193.0 Requires the publication identifiers in the request.
 	 *
 	 * @param Data_Request $data_request Data request object.
 	 * @return mixed Request object.
-	 * @throws Missing_Required_Param_Exception   Thrown if a required parameter is missing or empty.
-	 * @throws Missing_Required_Setting_Exception Thrown if a fallback setting is missing.
+	 * @throws Missing_Required_Param_Exception Thrown if a required parameter is missing or empty.
 	 */
 	public function create_request( Data_Request $data_request ) {
 		if ( empty( $data_request->data['data'] ) ) {
 			throw new Missing_Required_Param_Exception( 'data' );
 		}
 
-		$settings = $this->settings->get();
-
-		$publication_id  = $data_request['publicationID'] ?? $settings['publicationID'];
-		$organization_id = $data_request['organizationID'] ?? $settings['organizationID'];
-
-		if ( empty( $publication_id ) ) {
-			throw new Missing_Required_Setting_Exception( 'publicationID' );
-		}
-
-		if ( empty( $organization_id ) ) {
-			throw new Missing_Required_Setting_Exception( 'organizationID' );
-		}
-
 		$publication_data = $data_request['data'];
 		$publication      = new Publication();
 		$update_mask      = array();
+		$rrm_product      = new RrmProduct();
+		$tos_acceptance   = null;
+
+		if ( array_key_exists( 'publicationType', $publication_data ) ) {
+			$publication->setPublicationType( $publication_data['publicationType'] );
+			$update_mask[] = 'publicationType';
+		}
 
 		if ( isset( $publication_data['rrmProduct']['tosAcceptance'] ) ) {
 			$tos_acceptance_data = $publication_data['rrmProduct']['tosAcceptance'];
 
-			$tos_acceptance = new TosAcceptance();
-			$tos_acceptance->setUserAccepted( ! empty( $tos_acceptance_data['userAccepted'] ) );
+			if ( array_key_exists( 'userAccepted', $tos_acceptance_data ) ) {
+				$tos_acceptance = $tos_acceptance ?: new TosAcceptance();
+				$tos_acceptance->setUserAccepted( $tos_acceptance_data['userAccepted'] );
+				$update_mask[] = 'rrmProduct.tosAcceptance.userAccepted';
+			}
 
-			$rrm_product = new RrmProduct();
-			$rrm_product->setTosAcceptance( $tos_acceptance );
+			if ( array_key_exists( 'emailOptIn', $tos_acceptance_data ) ) {
+				$tos_acceptance = $tos_acceptance ?: new TosAcceptance();
+				$tos_acceptance->setEmailOptIn( $tos_acceptance_data['emailOptIn'] );
+				$update_mask[] = 'rrmProduct.tosAcceptance.emailOptIn';
+			}
 
-			$publication->setRrmProduct( $rrm_product );
-			$update_mask[] = 'rrmProduct.tosAcceptance.userAccepted';
+			if ( $tos_acceptance ) {
+				$rrm_product->setTosAcceptance( $tos_acceptance );
+				$publication->setRrmProduct( $rrm_product );
+			}
 		}
 
 		if ( array_key_exists( 'publicationTosUrl', $publication_data ) ) {
@@ -106,11 +87,7 @@ class Update_Publication extends Datapoint implements Executable_Datapoint {
 			$update_mask[] = 'publicationPrivacyPolicyUrl';
 		}
 
-		$name = sprintf(
-			'organizations/%s/publications/%s',
-			$organization_id,
-			$publication_id
-		);
+		$name = $this->get_publication_name( $data_request );
 
 		return $this->get_service()->organizations_publications->patch(
 			$name,

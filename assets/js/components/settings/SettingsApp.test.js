@@ -83,6 +83,9 @@ describe( 'SettingsApp', () => {
 			.receiveGetAdminBarSettings( { enabled: true } );
 		registry
 			.dispatch( CORE_SITE )
+			.receiveGetWPDashboardWidgetSettings( { enabled: true } );
+		registry
+			.dispatch( CORE_SITE )
 			.receiveGetConsentModeSettings( { enabled: false } );
 		registry.dispatch( CORE_SITE ).receiveGetConsentAPIInfo( {
 			hasConsentAPI: false,
@@ -128,6 +131,23 @@ describe( 'SettingsApp', () => {
 			},
 		] );
 		registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSettings( {} );
+	} );
+
+	it( 'should not move focus to the selected tab when it renders', async () => {
+		history.push( '/connected-services' );
+
+		const { getAllByRole, waitForRegistry } = render( <SettingsApp />, {
+			history,
+			registry,
+			viewContext: VIEW_CONTEXT_SETTINGS,
+		} );
+		await waitForRegistry();
+
+		const selectedTab =
+			getAllByRole( 'tab' )[ getTabID( 'connected-services' ) ];
+
+		expect( selectedTab ).toHaveAttribute( 'aria-selected', 'true' );
+		expect( selectedTab ).not.toHaveFocus();
 	} );
 
 	it( 'should switch to "/connected-services" route when corresponding tab is clicked.', async () => {

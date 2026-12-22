@@ -24,7 +24,7 @@ import { ElementType, ReactNode } from 'react';
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
 import { NEWSLETTER_SIGNUP_FORM } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTANewsletterSignup/constants';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
@@ -32,6 +32,7 @@ import {
 	EXPRESS_SETUP_CTA_FORMS,
 	MODULES_READER_REVENUE_MANAGER,
 } from '@/js/modules/reader-revenue-manager/datastore/constants';
+import { providePublication } from '@/js/modules/reader-revenue-manager/utils/test-utils';
 import { Story } from '@/js/types/Story';
 import {
 	provideModuleRegistrations,
@@ -68,6 +69,15 @@ const validSettings = {
 	paymentOption: 'valid-option',
 };
 
+const publicationWithDisplayName = {
+	/* eslint-disable sitekit/acronym-case -- `Id` is the identifier used by the API. */
+	organizationId: validSettings.organizationID,
+	publicationId: validSettings.publicationID,
+	/* eslint-enable sitekit/acronym-case */
+	displayName: 'Example Publication',
+	onboardingState: validSettings.publicationOnboardingState,
+};
+
 const defaultFormValues = {
 	[ NEWSLETTER_SIGNUP_FORM.DISPLAY_NAME ]: 'Newsletter signup',
 };
@@ -82,7 +92,7 @@ const populatedFormValues = {
 };
 
 function Template() {
-	return <StepSignupForm />;
+	return <StepSignupForm onComplete={ () => {} } />;
 }
 
 export const Default = Template.bind( {} ) as StepSignupFormStory;
@@ -135,6 +145,7 @@ export default {
 				provideSiteInfo( registry );
 				provideModules( registry, moduleData );
 				provideModuleRegistrations( registry, moduleData );
+				providePublication( registry, publicationWithDisplayName );
 
 				registry
 					.dispatch( MODULES_READER_REVENUE_MANAGER )

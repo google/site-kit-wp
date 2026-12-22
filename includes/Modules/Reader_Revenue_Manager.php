@@ -41,6 +41,7 @@ use Google\Site_Kit\Core\Permissions\Permissions;
 use Google\Site_Kit\Core\REST_API\Data_Request;
 use Google\Site_Kit\Core\REST_API\Exception\Invalid_Datapoint_Exception;
 use Google\Site_Kit\Core\REST_API\Exception\Missing_Required_Param_Exception;
+use Google\Site_Kit\Core\REST_API\REST_Routes;
 use Google\Site_Kit\Core\Site_Health\Debug_Data;
 use Google\Site_Kit\Core\Storage\Options;
 use Google\Site_Kit\Core\Storage\Post_Meta;
@@ -56,24 +57,28 @@ use Google\Site_Kit\Modules\Reader_Revenue_Manager\Admin_Post_List;
 use Google\Site_Kit\Modules\Reader_Revenue_Manager\Contribute_With_Google_Block;
 use Google\Site_Kit\Modules\Reader_Revenue_Manager\Datapoints\Create_CTA;
 use Google\Site_Kit\Modules\Reader_Revenue_Manager\Datapoints\Create_Publication;
+use Google\Site_Kit\Modules\Reader_Revenue_Manager\Datapoints\Get_CTA;
 use Google\Site_Kit\Modules\Reader_Revenue_Manager\Datapoints\Get_CTAs;
 use Google\Site_Kit\Modules\Reader_Revenue_Manager\Datapoints\Get_Publication;
 use Google\Site_Kit\Modules\Reader_Revenue_Manager\Datapoints\Get_Publications;
 use Google\Site_Kit\Modules\Reader_Revenue_Manager\Datapoints\Get_Publications_Legacy;
+use Google\Site_Kit\Modules\Reader_Revenue_Manager\Datapoints\Get_Survey_Question_Catalog;
 use Google\Site_Kit\Modules\Reader_Revenue_Manager\Datapoints\Get_Terms_Of_Service;
 use Google\Site_Kit\Modules\Reader_Revenue_Manager\Datapoints\Get_User_Settings;
 use Google\Site_Kit\Modules\Reader_Revenue_Manager\Datapoints\Save_User_Settings;
+use Google\Site_Kit\Modules\Reader_Revenue_Manager\Datapoints\Update_CTA;
 use Google\Site_Kit\Modules\Reader_Revenue_Manager\Datapoints\Update_Publication;
 use Google\Site_Kit\Modules\Reader_Revenue_Manager\Subscribe_With_Google_Block;
 use Google\Site_Kit\Modules\Reader_Revenue_Manager\Post_Product_ID;
 use Google\Site_Kit\Modules\Reader_Revenue_Manager\Settings;
 use Google\Site_Kit\Modules\Reader_Revenue_Manager\Synchronization;
+use Google\Site_Kit\Modules\Reader_Revenue_Manager\Synchronization\CTA;
 use Google\Site_Kit\Modules\Reader_Revenue_Manager\Tag_Guard;
 use Google\Site_Kit\Modules\Reader_Revenue_Manager\Tag_Matchers;
 use Google\Site_Kit\Modules\Reader_Revenue_Manager\User_Settings;
 use Google\Site_Kit\Modules\Reader_Revenue_Manager\Web_Tag;
 use Google\Site_Kit_Dependencies\Google\Service\SubscribewithGoogle as Google_Service_SubscribewithGoogle;
-use Google\Site_Kit_Dependencies\Google\Service\Webcontentpublisher as Google_Service_Webcontentpublisher;
+use Google\Site_Kit_Dependencies\Google\Service\WebContentPublisher as Google_Service_WebContentPublisher;
 use Google\Site_Kit_Dependencies\Psr\Http\Message\RequestInterface;
 use WP_Error;
 
@@ -97,6 +102,20 @@ final class Reader_Revenue_Manager extends Module implements Module_With_Scopes,
 	 * Module slug name.
 	 */
 	const MODULE_SLUG = 'reader-revenue-manager';
+
+	/**
+	 * Web Content Publisher read-only scope.
+	 *
+	 * @since 1.189.0
+	 */
+	const READONLY_SCOPE = 'https://www.googleapis.com/auth/webcontentpublisher.publications.readonly';
+
+	/**
+	 * Web Content Publisher manage scope.
+	 *
+	 * @since 1.189.0
+	 */
+	const MANAGE_SCOPE = 'https://www.googleapis.com/auth/webcontentpublisher.publications.manage';
 
 	/**
 	 * Post_Product_ID instance.
@@ -194,6 +213,29 @@ final class Reader_Revenue_Manager extends Module implements Module_With_Scopes,
 
 		if ( Feature_Flags::enabled( 'rrmExpressSetup' ) ) {
 			$this->user_settings->register();
+
+			add_filter(
+				'googlesitekit_auth_scopes',
+				function ( array $scopes ) {
+					return $this->get_refined_scopes( $scopes );
+				}
+			);
+		}
+
+		// Preload user settings to avoid delays with feature setup reminder
+		// notifications.
+		if ( Feature_Flags::enabled( 'featureDiscoveryHub' ) ) {
+			add_filter(
+				'googlesitekit_apifetch_preload_paths',
+				function ( $routes ) {
+					return array_merge(
+						$routes,
+						array(
+							'/' . REST_Routes::REST_ROOT . '/modules/reader-revenue-manager/data/user-settings',
+						)
+					);
+				}
+			);
 		}
 
 		$synchronization = new Synchronization(
@@ -237,7 +279,7 @@ final class Reader_Revenue_Manager extends Module implements Module_With_Scopes,
 		// Reader Revenue Manager tag placement logic.
 		add_action( 'template_redirect', array( $this, 'register_tag' ) );
 
-		// If the publication ID changes, clear the dismissed state for notifications.
+		// If the publication ID changes, clear the dismissed state for notifications and reset saved CTAs.
 		$this->get_settings()->on_change(
 			function ( $old_value, $new_value ) {
 				if ( $old_value['publicationID'] !== $new_value['publicationID'] ) {
@@ -249,6 +291,16 @@ final class Reader_Revenue_Manager extends Module implements Module_With_Scopes,
 
 					foreach ( self::POLICY_VIOLATION_NOTIFICATIONS as $notification ) {
 						$dismissed_items->remove( $notification );
+					}
+
+					if ( Feature_Flags::enabled( 'rrmExpressSetup' ) ) {
+						// Clear the previous publication's CTAs immediately so neither
+						// settings screen shows stale data while the sync runs.
+						$this->get_settings()->merge( array( 'configuredCTAs' => array() ) );
+
+						if ( ! empty( $new_value['publicationID'] ) && ! empty( $new_value['organizationID'] ) ) {
+							do_action( CTA::CRON_SYNCHRONIZE_PUBLICATION_CTAS );
+						}
 					}
 				}
 			}
@@ -287,7 +339,7 @@ final class Reader_Revenue_Manager extends Module implements Module_With_Scopes,
 		);
 
 		if ( Feature_Flags::enabled( 'rrmExpressSetup' ) ) {
-			$services['webcontentpublisher'] = new Google_Service_Webcontentpublisher( $client );
+			$services['webcontentpublisher'] = new Google_Service_WebContentPublisher( $client );
 		}
 
 		return $services;
@@ -399,6 +451,7 @@ final class Reader_Revenue_Manager extends Module implements Module_With_Scopes,
 		if ( Feature_Flags::enabled( 'rrmExpressSetup' ) ) {
 			$datapoints['POST:create-publication'] = new Create_Publication(
 				array(
+					'scopes'             => array( self::MANAGE_SCOPE ),
 					'reference_site_url' => $this->context->get_reference_site_url(),
 					'service'            => fn() => $this->get_service( 'webcontentpublisher' ),
 				)
@@ -421,8 +474,8 @@ final class Reader_Revenue_Manager extends Module implements Module_With_Scopes,
 
 			$datapoints['POST:publication'] = new Update_Publication(
 				array(
-					'service'  => fn() => $this->get_service( 'webcontentpublisher' ),
-					'settings' => $settings,
+					'scopes'  => array( self::MANAGE_SCOPE ),
+					'service' => fn() => $this->get_service( 'webcontentpublisher' ),
 				)
 			);
 
@@ -453,15 +506,62 @@ final class Reader_Revenue_Manager extends Module implements Module_With_Scopes,
 				)
 			);
 
-			$datapoints['POST:create-cta'] = new Create_CTA(
+			$datapoints['GET:cta'] = new Get_CTA(
 				array(
-					'service'  => fn() => $this->get_service( 'webcontentpublisher' ),
-					'settings' => $settings,
+					'service' => fn() => $this->get_service( 'webcontentpublisher' ),
 				)
 			);
+
+			$datapoints['POST:create-cta'] = new Create_CTA(
+				array(
+					'scopes'  => array( self::MANAGE_SCOPE ),
+					'service' => fn() => $this->get_service( 'webcontentpublisher' ),
+				)
+			);
+
+			$datapoints['POST:cta'] = new Update_CTA(
+				array(
+					'scopes'  => array( self::MANAGE_SCOPE ),
+					'service' => fn() => $this->get_service( 'webcontentpublisher' ),
+				)
+			);
+
+			if ( Feature_Flags::enabled( 'rrmSurveyCTA' ) ) {
+				$datapoints['GET:survey-question-catalog'] = new Get_Survey_Question_Catalog(
+					array(
+						'service' => fn() => $this->get_service( 'webcontentpublisher' ),
+					)
+				);
+			}
 		}
 
 		return $datapoints;
+	}
+
+	/**
+	 * Refines the requested scopes for new setups and previously granted permissions.
+	 *
+	 * @since 1.189.0
+	 *
+	 * @param string[] $scopes Requested scopes.
+	 * @return string[] Refined scopes.
+	 */
+	private function get_refined_scopes( $scopes ) {
+		$granted_scopes = $this->authentication->get_oauth_client()->get_granted_scopes();
+
+		if (
+			! $this->authentication->is_authenticated() ||
+			! $this->is_connected() ||
+			in_array( self::READONLY_SCOPE, $granted_scopes, true )
+		) {
+			$scopes[] = self::READONLY_SCOPE;
+		}
+
+		if ( in_array( self::MANAGE_SCOPE, $granted_scopes, true ) ) {
+			$scopes[] = self::MANAGE_SCOPE;
+		}
+
+		return $scopes;
 	}
 
 	/**
@@ -585,6 +685,7 @@ final class Reader_Revenue_Manager extends Module implements Module_With_Scopes,
 						'googlesitekit-datastore-site',
 						'googlesitekit-datastore-user',
 						'googlesitekit-components',
+						'googlesitekit-widgets',
 					),
 				)
 			),
@@ -697,6 +798,17 @@ final class Reader_Revenue_Manager extends Module implements Module_With_Scopes,
 	}
 
 	/**
+	 * Gets the tag IDs that the module's elements can have in their tag ID attribute.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return string[] The publication ID.
+	 */
+	protected function get_tag_attribute_ids() {
+		return array( $this->get_settings()->get()['publicationID'] );
+	}
+
+	/**
 	 * Registers the Reader Revenue Manager tag.
 	 *
 	 * @since 1.132.0
@@ -791,6 +903,7 @@ final class Reader_Revenue_Manager extends Module implements Module_With_Scopes,
 	 * Gets an array of debug field definitions.
 	 *
 	 * @since 1.132.0
+	 * @since 1.192.0 Lists the type and state of each configured CTA.
 	 *
 	 * @return array An array of all debug fields.
 	 */
@@ -864,7 +977,13 @@ final class Reader_Revenue_Manager extends Module implements Module_With_Scopes,
 				'debug' => Debug_Data::redact_debug_value( $settings['organizationID'] ),
 			);
 
-			$configured_ctas = implode( ', ', array_keys( (array) $settings['configuredCTAs'] ) );
+			$configured_ctas = array();
+
+			foreach ( (array) $settings['configuredCTAs'] as $cta_id => $cta ) {
+				$configured_ctas[] = sprintf( '%s (%s, %s)', $cta_id, $cta['type'], $cta['state'] );
+			}
+
+			$configured_ctas = implode( ', ', $configured_ctas );
 
 			$debug_fields['reader_revenue_manager_configured_ctas'] = array(
 				'label' => __( 'Reader Revenue Manager: Configured CTAs', 'google-site-kit' ),
@@ -889,14 +1008,28 @@ final class Reader_Revenue_Manager extends Module implements Module_With_Scopes,
 	 * Gets an array of internal feature metrics.
 	 *
 	 * @since 1.163.0
+	 * @since 1.192.0 Lists the type and state of each configured CTA.
 	 *
 	 * @return array
 	 */
 	public function get_feature_metrics() {
 		$settings = $this->get_settings()->get();
 
-		return array(
+		$metrics = array(
 			'rrm_publication_onboarding_state' => $settings['publicationOnboardingState'],
 		);
+
+		if ( Feature_Flags::enabled( 'rrmExpressSetup' ) ) {
+			$metrics['rrm_publication_configured_ctas'] = array_values(
+				array_map(
+					function ( $cta ) {
+						return $cta['type'] . ':' . $cta['state'];
+					},
+					(array) $settings['configuredCTAs']
+				)
+			);
+		}
+
+		return $metrics;
 	}
 }

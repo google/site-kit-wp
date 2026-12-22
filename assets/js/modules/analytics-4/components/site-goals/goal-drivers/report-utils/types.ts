@@ -42,11 +42,7 @@ export type GoalDriverReportOptionsBuilder = (
 	args: BuildGoalDriverReportOptionsArgs
 ) => ReportOptions | undefined;
 
-export type GoalDriverRowMapper = ( rows: ReportRow[] ) => GoalDriverRow[];
-
-export interface HeadlineMetricReportDates {
-	startDate: string;
-	endDate: string;
-	compareStartDate?: string;
-	compareEndDate?: string;
-}
+export type GoalDriverRowMapper = (
+	rows: ReportRow[],
+	secondaryReport?: { rows?: ReportRow[] }
+) => GoalDriverRow[];

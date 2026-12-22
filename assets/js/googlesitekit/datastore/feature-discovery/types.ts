@@ -19,20 +19,32 @@
 /**
  * External dependencies
  */
-import type { ComponentType, LazyExoticComponent } from 'react';
+import type { ComponentType, LazyExoticComponent, ReactNode } from 'react';
 
 /**
  * Internal dependencies
  */
-import type { Select } from 'googlesitekit-data';
+import type { Registry, Select } from 'googlesitekit-data';
+import type { ErrorObject } from '@/js/util/errors';
 import type {
+	FEATURE_BADGES,
 	FEATURE_CATEGORIES,
+	FEATURE_CATEGORY_ALL_SERVICES_CHIP_ID,
 	FEATURE_EFFORTS,
 	FEATURE_SETUP_TYPES,
 } from './constants';
 
 export type FeatureCategorySlug =
 	typeof FEATURE_CATEGORIES[ keyof typeof FEATURE_CATEGORIES ];
+
+export type FeatureBadge = typeof FEATURE_BADGES[ keyof typeof FEATURE_BADGES ];
+
+// Badges a feature definition can declare. The "New" and "Setup in progress"
+// badges depend on the user, so the feature card adds them itself.
+export type FeatureStaticBadge = Exclude<
+	FeatureBadge,
+	typeof FEATURE_BADGES.NEW | typeof FEATURE_BADGES.IN_PROGRESS
+>;
 
 export type FeatureEffort =
 	typeof FEATURE_EFFORTS[ keyof typeof FEATURE_EFFORTS ];
@@ -47,25 +59,30 @@ export interface FeatureScreenshot {
 	height: number;
 }
 
+export interface FeatureSetupListStep {
+	label: ReactNode;
+	subSteps: ReactNode[];
+}
+
 export interface FeatureDetail {
 	description?: {
-		whatIs?: string;
-		whyUseHeading?: string;
+		whatIs?: ReactNode;
+		whyUseHeading?: ReactNode;
 		whyUseList?: {
-			term: string;
-			description: string;
+			term: ReactNode;
+			description: ReactNode;
 		}[];
 	};
 	requirements?: {
-		serviceRequirements?: string;
-		setupList?: string[];
-		setupComplete?: string;
+		serviceRequirements?: ReactNode;
+		setupList?: ( ReactNode | FeatureSetupListStep )[];
+		documentationURL?:
+			| string
+			| ( ( select: Select ) => string | undefined );
 	};
 	screenshots?: FeatureScreenshot[];
 }
 
-// TODO: Replace this with the success notice component's own props once that
-// component exists, so the entry mirrors them directly.
 export interface FeatureSuccessNotice {
 	title: string;
 	description?: string;
@@ -78,17 +95,31 @@ export interface FeatureSuccessNotice {
 	dismissLabel?: string;
 }
 
+export interface FeatureIncompleteSetupReminder {
+	title: string;
+	description: string;
+	tooltip: string;
+	// Resolves dependencies for progress, completion, and the notification's resume URL.
+	resolveRequirements: ( registry: Registry ) => Promise< void >;
+}
+
 export interface FeatureSetup {
 	type: FeatureSetupType;
 	ctaLabel?: string;
+	resumeCTALabel?: string;
 	// The module to activate, for `setup-flow` features.
 	moduleSlug?: string;
-	// Target override for `setup-flow` features that are not module activation.
+	// The setup destination for `setup-flow` features. Where `moduleSlug` is also
+	// set, the module is activated first and this replaces its own setup URL.
 	getSetupURL?: ( select: Select ) => string | undefined;
+	// Target override for in-progress setups that can be resumed.
+	getResumeURL?: ( select: Select ) => string | undefined;
+	// In-progress check for setups that have started but are unfinished.
+	isInProgress?: ( select: Select ) => boolean | undefined;
 	// The enable routine for `background-toggle` features.
-	activate?: ( ...args: never[] ) => unknown;
+	activate?: ( registry: Registry ) => Promise< { error?: ErrorObject } >;
 	// Opens the existing surface over the hub, for `in-place-panel` features.
-	open?: ( ...args: never[] ) => unknown;
+	open?: ( registry: Registry ) => void;
 	// Completion check, overriding the default module-connected check.
 	isEnabled?: ( select: Select ) => boolean | undefined;
 	// A `React.lazy()` reference, where setup can't be expressed as a thunk.
@@ -98,34 +129,52 @@ export interface FeatureSetup {
 }
 
 export interface FeatureSettings {
+	name?: string;
 	title: string;
 	shortDescription: string;
 	effort: FeatureEffort;
+	// The module whose service identity is presented on the feature card.
+	moduleSlug?: string;
 	// The modules the feature depends on but does not itself set up.
 	prerequisiteModules?: string[];
 	// In order, the first being the feature's primary category.
 	goalCategories: FeatureCategorySlug[];
 	addedInVersion: string;
 	setup: FeatureSetup;
+	// Rendered once on the hub, for setup work that runs on load, such as
+	// resuming a setup after the user returns from granting permissions.
+	EffectComponent?: ComponentType;
 	// Hides the feature entirely when it returns false. Visible by default.
 	checkRequirements?: ( select: Select ) => boolean | undefined;
 	detail?: FeatureDetail;
-	// Static badges only. The "New" badge is derived per user.
-	badges?: string[];
+	badges?: FeatureStaticBadge[];
 	successNotice?: FeatureSuccessNotice;
+	incompleteSetupReminder?: FeatureIncompleteSetupReminder;
 }
 
 export interface Feature extends FeatureSettings {
 	slug: string;
 	prerequisiteModules: string[];
-	badges: string[];
+	badges: FeatureStaticBadge[];
 }
 
 export interface FeatureCategory {
 	slug: FeatureCategorySlug;
 	title: string;
+	chipLabel: string;
+}
+
+export interface PendingSetup {
+	featureSlug: string;
+	returnTab: string;
 }
 
 export interface FeatureDiscoveryState {
 	features: Record< string, Feature >;
+	pendingSetup: PendingSetup | null;
+	setupInProgress: Record< string, boolean >;
 }
+
+export type FeatureCategoryChipID =
+	| FeatureCategorySlug
+	| typeof FEATURE_CATEGORY_ALL_SERVICES_CHIP_ID;

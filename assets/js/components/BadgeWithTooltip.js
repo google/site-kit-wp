@@ -25,27 +25,34 @@ import PropTypes from 'prop-types';
 /**
  * Internal dependencies
  */
+import { BADGE_VARIANTS } from './Badge/constants';
 import InfoTooltip from './InfoTooltip';
+import Typography from './Typography';
+import { SIZE_SMALL, TYPE_LABEL } from './Typography/constants';
 
 export default function BadgeWithTooltip( {
 	className = '',
 	label,
 	onTooltipOpen,
 	tooltipTitle,
+	variant = BADGE_VARIANTS.WARNING,
 } ) {
 	return (
-		<span
+		<Typography
 			className={ classNames(
 				'googlesitekit-badge-with-tooltip',
 				'googlesitekit-badge',
+				`googlesitekit-badge--${ variant }`,
 				className
 			) }
+			size={ SIZE_SMALL }
+			type={ TYPE_LABEL }
 		>
 			{ label }
 			{ tooltipTitle && (
 				<InfoTooltip onOpen={ onTooltipOpen } title={ tooltipTitle } />
 			) }
-		</span>
+		</Typography>
 	);
 }
 
@@ -54,4 +61,5 @@ BadgeWithTooltip.propTypes = {
 	tooltipTitle: PropTypes.node,
 	className: PropTypes.string,
 	label: PropTypes.node.isRequired,
+	variant: PropTypes.oneOf( Object.values( BADGE_VARIANTS ) ),
 };

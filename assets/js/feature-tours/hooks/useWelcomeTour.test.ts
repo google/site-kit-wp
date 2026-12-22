@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { getWelcomeTour } from '@/js/feature-tours/welcome';
 import {
 	VIEW_CONTEXT_MAIN_DASHBOARD,
@@ -51,7 +47,7 @@ import {
 import { useWelcomeTour } from './useWelcomeTour';
 
 describe( 'useWelcomeTour', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	function setupQueuedNotifications( notifications: { id: string }[] ) {
 		registry
@@ -338,10 +334,7 @@ describe( 'useWelcomeTour', () => {
 
 		registry.dispatch( CORE_SITE ).receiveSiteInfo( {
 			keyMetricsSetupCompletedBy: 1,
-		} );
-
-		registry.dispatch( CORE_USER ).receiveGetKeyMetricsSettings( {
-			isWidgetHidden: true,
+			keyMetricsSetupIsWidgetAreaHidden: true,
 		} );
 
 		const { result } = await renderHook( () => useWelcomeTour(), {
@@ -384,38 +377,6 @@ describe( 'useWelcomeTour', () => {
 			isActivateAnalyticsNotificationPresent: false,
 			isKeyMetricsWidgetPresent: false,
 			isAudienceSegmentationWidgetPresent: true,
-		} );
-	} );
-
-	it( 'should not include the audience segmentation step if it has been set up but its widget is hidden', async () => {
-		provideModules( registry, [
-			{
-				slug: MODULE_SLUG_ANALYTICS_4,
-				active: true,
-				connected: true,
-			},
-		] );
-
-		registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetAudienceSettings( {
-			audienceSegmentationSetupCompletedBy: 1,
-		} );
-
-		registry.dispatch( CORE_USER ).receiveGetUserAudienceSettings( {
-			isAudienceSegmentationWidgetHidden: true,
-		} );
-
-		const { result } = await renderHook( () => useWelcomeTour(), {
-			registry,
-			viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
-		} );
-
-		expectMatchesWelcomeTour( result.current, {
-			isViewOnly: false,
-			canAuthenticate: true,
-			isAnalyticsConnected: true,
-			isActivateAnalyticsNotificationPresent: false,
-			isKeyMetricsWidgetPresent: false,
-			isAudienceSegmentationWidgetPresent: false,
 		} );
 	} );
 

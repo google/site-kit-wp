@@ -24,19 +24,25 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
+import { ANCHOR_ID_MONETIZATION } from '@/js/googlesitekit/constants';
 import {
 	FEATURE_CATEGORIES,
 	FEATURE_EFFORTS,
 	FEATURE_SETUP_TYPES,
 } from '@/js/googlesitekit/datastore/feature-discovery/constants';
+import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import type { FeatureDiscoveryAPI } from '@/js/googlesitekit/feature-discovery/types';
 import { MODULE_SLUG_ADSENSE } from '@/js/modules/adsense/constants';
-import splashScreenScreenshotURL from '@/svg/graphics/splash-screenshot-mobile.svg?path';
+import { MODULES_ADSENSE } from '@/js/modules/adsense/datastore/constants';
+import adBlockingRecoveryMessageScreenshotURL from '@/svg/screenshots/adsense-ad-blocking-recovery-message.svg?path';
+import adBlockingRecoverySettingsScreenshotURL from '@/svg/screenshots/adsense-ad-blocking-recovery-settings.svg?path';
+import adBlockingRecoveryScreenshotURL from '@/svg/screenshots/adsense-ad-blocking-recovery-setup.svg?path';
+import adsenseEarningsScreenshotURL from '@/svg/screenshots/adsense-earnings.svg?path';
 
 /**
  * Registers AdSense module features in the Feature Discovery catalog.
  *
- * @since n.e.x.t
+ * @since 1.188.0
  *
  * @param {FeatureDiscoveryAPI} featureDiscoveryAPI Feature Discovery API instance.
  * @return {void}
@@ -45,9 +51,11 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 	const { registerFeature } = featureDiscoveryAPI;
 
 	registerFeature( 'adsense', {
+		name: __( 'AdSense', 'google-site-kit' ),
+		moduleSlug: MODULE_SLUG_ADSENSE,
 		title: __( 'Place ads on your site', 'google-site-kit' ),
 		shortDescription: __(
-			'Monetize your content with relevant ads displayed on your website by earning revenue based on clicks or impressions.',
+			'Monetize your content with relevant ads displayed on your website by earning revenue based on clicks or impressions',
 			'google-site-kit'
 		),
 		detail: {
@@ -60,7 +68,7 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 				whyUseList: [
 					{
 						term: __(
-							'Generate consistent revenue:',
+							'Generate consistent revenue',
 							'google-site-kit'
 						),
 						description: __(
@@ -69,14 +77,14 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 						),
 					},
 					{
-						term: __( 'Show relevant ads:', 'google-site-kit' ),
+						term: __( 'Show relevant ads', 'google-site-kit' ),
 						description: __(
 							'Display interest-based ads that maintain your professional look',
 							'google-site-kit'
 						),
 					},
 					{
-						term: __( 'Save time:', 'google-site-kit' ),
+						term: __( 'Save time', 'google-site-kit' ),
 						description: __(
 							'Let automation handle ad management so you can focus on content',
 							'google-site-kit'
@@ -85,38 +93,40 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 				],
 			},
 			requirements: {
+				documentationURL:
+					'https://sitekit.withgoogle.com/documentation/supported-services/adsense/',
 				serviceRequirements: __(
 					'Requires approval from AdSense of your account and site. Approval times may vary from a few days to several weeks.',
 					'google-site-kit'
 				),
 				setupList: [
 					__(
-						'Create a new AdSense account or use your existing account.',
+						'Create a new AdSense account or use your existing account',
 						'google-site-kit'
 					),
 					__(
-						'Wait for your AdSense account and site to be approved.',
+						'Wait for your AdSense account and site to be approved',
 						'google-site-kit'
 					),
 					__(
-						'Enable ad blocking recovery (optional).',
+						'Enable ad blocking recovery (optional)',
+						'google-site-kit'
+					),
+					__(
+						'You’re ready to generate revenue with AdSense!',
 						'google-site-kit'
 					),
 				],
-				setupComplete: __(
-					'You’re ready to generate revenue with AdSense!',
-					'google-site-kit'
-				),
 			},
 			screenshots: [
 				{
-					src: splashScreenScreenshotURL,
+					src: adsenseEarningsScreenshotURL,
 					alt: __(
-						'Top earning pages widget showing top pages and earnings data',
+						'Screenshot of the monetization section of the Site Kit dashboard showing AdSense earnings, page RPM, impressions, and page CTR compared with the previous period, and a list of the top earning pages',
 						'google-site-kit'
 					),
-					width: 659,
-					height: 577,
+					width: 620,
+					height: 593,
 				},
 			],
 		},
@@ -128,6 +138,10 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 			),
 			cta: {
 				label: __( 'Show me', 'google-site-kit' ),
+				getURL: ( select ) =>
+					`${ select( CORE_SITE ).getAdminURL(
+						'googlesitekit-dashboard'
+					) }#${ ANCHOR_ID_MONETIZATION }`,
 			},
 			dismissLabel: __( 'Got it', 'google-site-kit' ),
 		},
@@ -141,7 +155,9 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 		},
 	} );
 
-	registerFeature( 'ad-blocker-detection', {
+	registerFeature( 'ad-blocking-recovery', {
+		name: __( 'Ad blocking recovery', 'google-site-kit' ),
+		moduleSlug: MODULE_SLUG_ADSENSE,
 		title: __( 'Recover revenue lost to ad blockers', 'google-site-kit' ),
 		shortDescription: __(
 			'Display a message to visitors using an ad blocker, giving them the option to allow ads on your site. Site Kit will place an ad blocking recovery tag on your site.',
@@ -159,35 +175,35 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 				),
 				whyUseList: [
 					{
-						term: __( 'Reclaims lost revenue:', 'google-site-kit' ),
+						term: __( 'Reclaims lost revenue', 'google-site-kit' ),
 						description: __(
 							'Prompts ad-blocking visitors to whitelist your site or allow ads to recover earnings',
 							'google-site-kit'
 						),
 					},
 					{
-						term: __( 'Zero custom coding:', 'google-site-kit' ),
+						term: __( 'Zero custom coding', 'google-site-kit' ),
 						description: __(
 							"Deploys easily via WordPress without altering your site's codebase",
 							'google-site-kit'
 						),
 					},
 					{
-						term: __( 'Flexible enforcement:', 'google-site-kit' ),
+						term: __( 'Flexible enforcement', 'google-site-kit' ),
 						description: __(
 							'Customize your recovery messaging and rules directly inside AdSense',
 							'google-site-kit'
 						),
 					},
 					{
-						term: __( 'Seamless integration:', 'google-site-kit' ),
+						term: __( 'Seamless integration', 'google-site-kit' ),
 						description: __(
 							'Works smoothly alongside your existing privacy and consent tools',
 							'google-site-kit'
 						),
 					},
 					{
-						term: __( 'Error protection:', 'google-site-kit' ),
+						term: __( 'Error protection', 'google-site-kit' ),
 						description: __(
 							'Includes fallback code to ensure messages appear even if ad blockers try to hide the prompt',
 							'google-site-kit'
@@ -196,6 +212,8 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 				],
 			},
 			requirements: {
+				documentationURL:
+					'https://sitekit.withgoogle.com/documentation/supported-services/adsense/#ad-blocking-recovery',
 				serviceRequirements: __(
 					'There are no service requirements for Ad blocking recovery',
 					'google-site-kit'
@@ -206,21 +224,39 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 						'Create your ad blocking recovery message',
 						'google-site-kit'
 					),
+					__(
+						'You are saving lost revenue! Ad blocking recovery is set up for your site.',
+						'google-site-kit'
+					),
 				],
-				setupComplete: __(
-					'You are saving lost revenue! Ad blocking recovery is set up for your site.',
-					'google-site-kit'
-				),
 			},
 			screenshots: [
 				{
-					src: splashScreenScreenshotURL,
+					src: adBlockingRecoveryMessageScreenshotURL,
 					alt: __(
-						'Analytics 4 Key Metrics widget showing selected key metrics and trends',
+						'Screenshot of an ad blocking recovery message on a website, asking a visitor who uses an ad blocker to allow ads because the site relies on advertising for funding',
 						'google-site-kit'
 					),
-					width: 659,
-					height: 577,
+					width: 620,
+					height: 396,
+				},
+				{
+					src: adBlockingRecoveryScreenshotURL,
+					alt: __(
+						'Screenshot of the ad blocking recovery setup in Site Kit, with a step to place the ad blocking recovery tag and the optional error protection tag, followed by a step to create the recovery message',
+						'google-site-kit'
+					),
+					width: 620,
+					height: 328,
+				},
+				{
+					src: adBlockingRecoverySettingsScreenshotURL,
+					alt: __(
+						'Screenshot of the AdSense settings in Site Kit with switches to enable the ad blocking recovery message and to place error protection code',
+						'google-site-kit'
+					),
+					width: 620,
+					height: 435,
 				},
 			],
 		},
@@ -230,18 +266,24 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 				'google-site-kit'
 			),
 			description: __(
-				"Make sure to also create the message in AdSense, otherwise this feature won't work.",
+				"Make sure to also create the message in AdSense, otherwise this feature won't work",
 				'google-site-kit'
 			),
 			dismissLabel: __( 'Got it', 'google-site-kit' ),
 		},
-		effort: FEATURE_EFFORTS.MEDIUM,
+		effort: FEATURE_EFFORTS.LOW,
 		goalCategories: [ FEATURE_CATEGORIES.MONETIZATION ],
 		prerequisiteModules: [ 'adsense' ],
 		addedInVersion: '1.107.0',
 		setup: {
 			type: FEATURE_SETUP_TYPES.SETUP_FLOW,
 			ctaLabel: __( 'Set up Ad blocking recovery', 'google-site-kit' ),
+			getSetupURL: ( select ) =>
+				select( CORE_SITE ).getAdminURL(
+					'googlesitekit-ad-blocking-recovery'
+				),
+			isEnabled: ( select ) =>
+				select( MODULES_ADSENSE ).getUseAdBlockingRecoverySnippet(),
 		},
 	} );
 }

@@ -20,17 +20,22 @@
 import fetchMock from 'fetch-mock';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { setItem } from '@/js/googlesitekit/api/cache';
+import {
+	VIEW_CONTEXT_MAIN_DASHBOARD,
+	VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY,
+} from '@/js/googlesitekit/constants';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
+import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
-import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import {
+	CORE_USER,
+	PERMISSION_READ_SHARED_MODULE_DATA,
+} from '@/js/googlesitekit/datastore/user/constants';
+import { getMetaCapabilityPropertyName } from '@/js/googlesitekit/datastore/util/permissions';
 import { getWidgetComponentProps } from '@/js/googlesitekit/widgets/util';
 import getKeyActionChartReportOptions from '@/js/modules/analytics-4/components/site-goals/components/getKeyActionChartReportOptions';
 import {
@@ -45,7 +50,13 @@ import {
 } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
 import { AVAILABILITY_SYNC_CACHE_KEY } from '@/js/modules/analytics-4/components/site-goals/notifications/BreakdownNoticeArea';
 import { SITE_GOALS_INTRO_MODAL_BANNER } from '@/js/modules/analytics-4/components/site-goals/notifications/IntroModalBanner';
+import {
+	buildSiteGoalsEventCountReportOptions,
+	conversionInsightsEndpoint,
+	seedSiteGoalsEventCountReport,
+} from '@/js/modules/analytics-4/components/site-goals/test-utils';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
+import { conversionInsight } from '@/js/modules/analytics-4/datastore/__fixtures__';
 import {
 	DATE_RANGE_OFFSET,
 	ENUM_CONVERSION_EVENTS,
@@ -54,7 +65,9 @@ import {
 } from '@/js/modules/analytics-4/datastore/constants';
 import { provideAnalytics4MockReport } from '@/js/modules/analytics-4/utils/data-mock';
 import { getPreviousDate } from '@/js/util';
+import * as tracking from '@/js/util/tracking';
 import { mockIntersectionObserver } from '@tests/js/mock-browser-utils';
+import { feedbackEndpoint } from '@tests/js/mock-feedback-endpoint';
 import {
 	createTestRegistry,
 	fireEvent,
@@ -63,15 +76,18 @@ import {
 	provideUserAuthentication,
 	render,
 	waitFor,
+	within,
 } from '@tests/js/test-utils';
 import { provideUserCapabilities } from '@tests/js/utils';
-import { surveyTriggerEndpoint } from '../../../../../../../tests/js/mock-survey-endpoints';
 import LeadGenerationPerformanceWidget from './LeadGenerationPerformanceWidget';
 
 type WidgetComponentProps = ReturnType< typeof getWidgetComponentProps >;
 
+const mockTrackEvent = jest.spyOn( tracking, 'trackEvent' );
+mockTrackEvent.mockImplementation( () => Promise.resolve() );
+
 describe( 'LeadGenerationPerformanceWidget', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const { getObservedElements } = mockIntersectionObserver();
 
@@ -100,6 +116,33 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 		};
 	}
 
+	// The Key action sessions report shares the lead events report's dates
+	// and filters, and requests the sessions that hold any of those events.
+	function toKeyActionSessionsReportOptions(
+		leadEventsReportOptions: ReturnType<
+			typeof buildLeadEventsReportOptions
+		>
+	) {
+		const {
+			startDate,
+			endDate,
+			compareStartDate,
+			compareEndDate,
+			dimensionFilters,
+		} = leadEventsReportOptions as typeof leadEventsReportOptions &
+			Record< string, unknown >;
+
+		return {
+			startDate,
+			endDate,
+			compareStartDate,
+			compareEndDate,
+			metrics: [ { name: 'sessions' } ],
+			dimensionFilters,
+			reportID: 'analytics-4_goal-driver-reports_key-action-sessions',
+		};
+	}
+
 	function buildEngagementReportOptions(
 		dates: Record< string, unknown >,
 		breakdownFilter?: Record< string, unknown >
@@ -115,7 +158,7 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 	/**
 	 * Adds the chart tile's report for one set of lead events.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.188.0
 	 *
 	 * @param {Array}  leadEvents        The lead events the test detects.
 	 * @param {Object} [breakdownFilter] The form tab's filter, empty for no tab.
@@ -216,6 +259,14 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 				'analytics-4_goal-driver-reports_top-traffic-channels-rate_lead',
 		};
 
+		const topTrafficSessionsOptions = {
+			...dates,
+			dimensions: [ 'sessionDefaultChannelGroup' ],
+			metrics: [ { name: 'sessions' } ],
+			reportID:
+				'analytics-4_goal-driver-reports_top-traffic-channels-sessions_lead',
+		};
+
 		const topPagesOptions = {
 			...dates,
 			dimensions: [ 'pagePath', 'eventName' ],
@@ -313,6 +364,7 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 				topTrafficChannelsOptions,
 				topTrafficTotalOptions,
 				topTrafficRateOptions,
+				topTrafficSessionsOptions,
 				topPagesOptions,
 				pageTitlesOptions,
 				visitorTypeOptions,
@@ -403,6 +455,23 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 		registry
 			.dispatch( MODULES_ANALYTICS_4 )
 			.finishResolution( 'getReport', [ topTrafficRateOptions ] );
+
+		registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetReport(
+			{
+				rows: empty
+					? []
+					: [ 'Direct', 'Organic Search', 'Organic Social' ].map(
+							( channel ) => ( {
+								dimensionValues: [ { value: channel } ],
+								metricValues: [ { value: '2000' } ],
+							} )
+					  ),
+			},
+			{ options: topTrafficSessionsOptions }
+		);
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.finishResolution( 'getReport', [ topTrafficSessionsOptions ] );
 
 		registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetReport(
 			{
@@ -738,6 +807,11 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 
 	beforeEach( async () => {
 		registry = createTestRegistry();
+		// The breakdown notice reads this setting; `true` keeps these tests on
+		// the existing notice, without the conversion tracking disclosure.
+		registry
+			.dispatch( CORE_SITE )
+			.receiveGetConversionTrackingSettings( { enabled: true } );
 		provideSiteInfo( registry );
 		provideUserAuthentication( registry );
 		registry.dispatch( CORE_USER ).setReferenceDate( '2020-09-08' );
@@ -760,9 +834,9 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 			availableCustomDimensions: SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSIONS,
 		} );
 		registry.dispatch( MODULES_ANALYTICS_4 ).setAccountID( '12345' );
-		registry
-			.dispatch( MODULES_ANALYTICS_4 )
-			.receiveGetSiteGoalsSettings( {} );
+		registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSiteGoalsSettings( {
+			activeWidgets: [ 'ecommerce', 'lead' ],
+		} );
 		// Default to the breakdown notice being hidden (intro modal not yet
 		// dismissed); individual tests opt in by dismissing the intro modal.
 		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
@@ -770,6 +844,9 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 		// Default to aggregated mode (no breakdown form values yet); tabbed tests
 		// re-seed with form IDs.
 		seedBreakdown();
+		// Default to lead events in the selected date range, so the removal
+		// notice does not render.
+		seedSiteGoalsEventCountReport( registry, 'lead', '5' );
 
 		// Add the chart tile's report for all four sets of lead events, so no
 		// test leaves the tile in its loading placeholder.
@@ -839,6 +916,10 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 		const engagementReport = buildEngagementReportOptions( dates );
 		seedGoalDriverReports( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
 		provideAnalytics4MockReport( registry, leadEventsReport );
+		provideAnalytics4MockReport(
+			registry,
+			toKeyActionSessionsReportOptions( leadEventsReport )
+		);
 		provideAnalytics4MockReport( registry, engagementReport );
 
 		const { getByText, waitForRegistry } = render(
@@ -876,6 +957,10 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 		seedGoalDriverReports( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
 
 		provideAnalytics4MockReport( registry, leadEventsReport );
+		provideAnalytics4MockReport(
+			registry,
+			toKeyActionSessionsReportOptions( leadEventsReport )
+		);
 		provideAnalytics4MockReport( registry, engagementReport );
 
 		const { container, getAllByText, getByText, waitForRegistry } = render(
@@ -910,7 +995,7 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 			getByText( 'What’s helping you reach your goals?' )
 		).toBeInTheDocument();
 		expect(
-			getByText( 'Top traffic channels by total form completions' )
+			getByText( 'Top traffic channels by form completion' )
 		).toBeInTheDocument();
 		expect(
 			getByText( 'Top traffic channels by form completion rate' )
@@ -931,6 +1016,74 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 		).toHaveLength( 3 );
 	} );
 
+	it( 'shows the Key action rate tile\'s tooltip text and a working "Learn more" link', async () => {
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
+
+		const dates = registry.select( CORE_USER ).getDateRangeDates( {
+			compare: true,
+		} );
+
+		const leadEventsReport = buildLeadEventsReportOptions( dates, [
+			ENUM_CONVERSION_EVENTS.GENERATE_LEAD,
+		] );
+		const engagementReport = buildEngagementReportOptions( dates );
+		seedGoalDriverReports( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
+
+		provideAnalytics4MockReport( registry, leadEventsReport );
+		provideAnalytics4MockReport(
+			registry,
+			toKeyActionSessionsReportOptions( leadEventsReport )
+		);
+		provideAnalytics4MockReport( registry, engagementReport );
+
+		const { container, waitForRegistry } = render(
+			<LeadGenerationPerformanceWidget { ...widgetProps } />,
+			{ registry }
+		);
+		await waitForRegistry();
+
+		const keyActionRow = container.querySelector(
+			'.googlesitekit-site-goals-primary-action'
+			// eslint-disable-next-line sitekit/acronym-case
+		) as HTMLElement;
+
+		const infoTooltip = keyActionRow.querySelector(
+			'.googlesitekit-info-tooltip'
+		);
+		expect( infoTooltip ).toBeInTheDocument();
+
+		fireEvent.mouseOver( infoTooltip as Element );
+
+		await waitFor( () => {
+			expect(
+				document.querySelector( '.googlesitekit-info-tooltip__content' )
+			).toBeInTheDocument();
+		} );
+
+		const tooltipContent = document.querySelector(
+			'.googlesitekit-info-tooltip__content'
+			// eslint-disable-next-line sitekit/acronym-case
+		) as HTMLElement;
+
+		expect(
+			within( tooltipContent ).getByText( 'like filling out a form', {
+				exact: false,
+			} )
+		).toBeInTheDocument();
+
+		const learnMoreLink = within( tooltipContent ).getByRole( 'link', {
+			name: /Learn more/,
+		} );
+
+		expect( learnMoreLink.getAttribute( 'href' ) ).toEqual(
+			expect.stringContaining(
+				'doc=site-goals-lead-generation-key-action'
+			)
+		);
+	} );
+
 	it( 'shows 90 days in the chart tile title when the date range is the last 90 days', async () => {
 		registry.dispatch( CORE_USER ).setDateRange( 'last-90-days' );
 		registry
@@ -949,9 +1102,18 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 		);
 		provideAnalytics4MockReport(
 			registry,
+			toKeyActionSessionsReportOptions(
+				buildLeadEventsReportOptions( dates, [
+					ENUM_CONVERSION_EVENTS.GENERATE_LEAD,
+				] )
+			)
+		);
+		provideAnalytics4MockReport(
+			registry,
 			buildEngagementReportOptions( dates )
 		);
 		seedGoalDriverReports( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
+		seedSiteGoalsEventCountReport( registry, 'lead', '5' );
 		receiveKeyActionChartReport( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
 
 		const { getByText, waitForRegistry } = render(
@@ -981,6 +1143,10 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 		seedGoalDriverReports( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
 
 		provideAnalytics4MockReport( registry, leadEventsReport );
+		provideAnalytics4MockReport(
+			registry,
+			toKeyActionSessionsReportOptions( leadEventsReport )
+		);
 		provideAnalytics4MockReport( registry, engagementReport );
 
 		const { getByRole, waitForRegistry } = render(
@@ -991,7 +1157,7 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 
 		expect(
 			getByRole( 'button', {
-				name: 'Hide section',
+				name: 'Lead generation performance Hide section',
 			} )
 		).toBeInTheDocument();
 	} );
@@ -1058,9 +1224,31 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 			.dispatch( MODULES_ANALYTICS_4 )
 			.finishResolution( 'getReport', [ leadEventsReport ] );
 
+		// Some sessions hold both a contact and a generate_lead event, so the
+		// 50 events come from 40 sessions.
+		registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetReport(
+			{
+				totals: [
+					{
+						dimensionValues: [ { value: 'date_range_0' } ],
+						metricValues: [ { value: '40' } ],
+					},
+					{
+						dimensionValues: [ { value: 'date_range_1' } ],
+						metricValues: [ { value: '36' } ],
+					},
+				],
+			},
+			{ options: toKeyActionSessionsReportOptions( leadEventsReport ) }
+		);
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.finishResolution( 'getReport', [
+				toKeyActionSessionsReportOptions( leadEventsReport ),
+			] );
+
 		// Provide engagement report with sessions=200 and engagementRate=0.60.
-		// currentSessions = 200 → rate = 50 / 200 = 25% (form completion).
-		// Using engagementRate=0.60 (60%) to differentiate from form completion rate (25%).
+		// Using engagementRate=0.60 (60%) to differentiate from form completion rate (20%).
 		registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetReport(
 			{
 				totals: [
@@ -1080,21 +1268,23 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 			.dispatch( MODULES_ANALYTICS_4 )
 			.finishResolution( 'getReport', [ engagementReport ] );
 
-		const { getByText, waitForRegistry } = render(
+		const { getByText, queryByText, waitForRegistry } = render(
 			<LeadGenerationPerformanceWidget { ...widgetProps } />,
 			{ registry }
 		);
 		await waitForRegistry();
 
-		// currentPrimaryCount = 30 + 20 = 50, currentSessions = 200 → rate = 25%.
-		expect( getByText( '25%' ) ).toBeInTheDocument();
+		// 40 of the 200 sessions hold a lead event → rate = 20%, not the
+		// 50 / 200 = 25% that counting every event would give.
+		expect( getByText( '20%' ) ).toBeInTheDocument();
+		expect( queryByText( '25%' ) ).not.toBeInTheDocument();
 		// Total form completions tile shows currentPrimaryCount = 50.
 		expect( getByText( '50' ) ).toBeInTheDocument();
 		expect(
 			getByText( 'What’s helping you reach your goals?' )
 		).toBeInTheDocument();
 		expect(
-			getByText( 'Top traffic channels by total form completions' )
+			getByText( 'Top traffic channels by form completion' )
 		).toBeInTheDocument();
 		expect(
 			getByText( 'Top traffic channels by form completion rate' )
@@ -1125,6 +1315,18 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 		registry
 			.dispatch( MODULES_ANALYTICS_4 )
 			.finishResolution( 'getReport', [ leadEventsReport ] );
+
+		const keyActionSessionsReport =
+			toKeyActionSessionsReportOptions( leadEventsReport );
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.receiveGetReport(
+				{ totals: [] },
+				{ options: keyActionSessionsReport }
+			);
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.finishResolution( 'getReport', [ keyActionSessionsReport ] );
 
 		registry
 			.dispatch( MODULES_ANALYTICS_4 )
@@ -1167,6 +1369,11 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 			.startResolution( 'getReport', [ leadEventsReport ] );
 		registry
 			.dispatch( MODULES_ANALYTICS_4 )
+			.startResolution( 'getReport', [
+				toKeyActionSessionsReportOptions( leadEventsReport ),
+			] );
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
 			.startResolution( 'getReport', [ engagementReport ] );
 
 		const { container, unmount } = render(
@@ -1190,6 +1397,100 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 		unmount();
 	} );
 
+	it( 'should render the loading state while only the Key action sessions report is resolving', async () => {
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
+
+		const dates = registry.select( CORE_USER ).getDateRangeDates( {
+			offsetDays: DATE_RANGE_OFFSET,
+			compare: true,
+		} );
+		seedGoalDriverReports( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
+
+		const primaryReport = buildLeadEventsReportOptions( dates, [
+			ENUM_CONVERSION_EVENTS.GENERATE_LEAD,
+		] );
+		provideAnalytics4MockReport( registry, primaryReport );
+		provideAnalytics4MockReport(
+			registry,
+			buildEngagementReportOptions( dates )
+		);
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.startResolution( 'getReport', [
+				toKeyActionSessionsReportOptions( primaryReport ),
+			] );
+
+		const { container, unmount, waitForRegistry } = render(
+			<LeadGenerationPerformanceWidget { ...widgetProps } />,
+			{ registry }
+		);
+		// Let every other report settle, so only the sessions report is loading.
+		await waitForRegistry();
+
+		expect(
+			container.querySelector( '.googlesitekit-preview-block' )
+		).toBeInTheDocument();
+		expect(
+			container.querySelector(
+				'.googlesitekit-site-goals-primary-action'
+			)
+		).not.toBeInTheDocument();
+		unmount();
+	} );
+
+	it( 'should render the error state when the Key action sessions report fails', async () => {
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
+
+		const dates = registry.select( CORE_USER ).getDateRangeDates( {
+			offsetDays: DATE_RANGE_OFFSET,
+			compare: true,
+		} );
+		seedGoalDriverReports( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
+
+		const primaryReport = buildLeadEventsReportOptions( dates, [
+			ENUM_CONVERSION_EVENTS.GENERATE_LEAD,
+		] );
+		const keyActionSessionsReport =
+			toKeyActionSessionsReportOptions( primaryReport );
+		provideAnalytics4MockReport( registry, primaryReport );
+		provideAnalytics4MockReport(
+			registry,
+			buildEngagementReportOptions( dates )
+		);
+		registry.dispatch( MODULES_ANALYTICS_4 ).setErrorForSelector(
+			{
+				code: 400,
+				message: 'Key action sessions failed',
+				data: {
+					status: 400,
+					reason: 'badRequest',
+				},
+			},
+			'getReport',
+			[ keyActionSessionsReport ]
+		);
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.finishResolution( 'getReport', [ keyActionSessionsReport ] );
+
+		const { container, getByText, waitForRegistry } = render(
+			<LeadGenerationPerformanceWidget { ...widgetProps } />,
+			{ registry }
+		);
+		await waitForRegistry();
+
+		expect( getByText( 'Key action sessions failed' ) ).toBeInTheDocument();
+		expect(
+			container.querySelector(
+				'.googlesitekit-site-goals-primary-action'
+			)
+		).not.toBeInTheDocument();
+	} );
+
 	it( 'renders goal drivers loading state while primary section stays visible', async () => {
 		registry
 			.dispatch( MODULES_ANALYTICS_4 )
@@ -1208,6 +1509,10 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 		} );
 
 		provideAnalytics4MockReport( registry, leadEventsReport );
+		provideAnalytics4MockReport(
+			registry,
+			toKeyActionSessionsReportOptions( leadEventsReport )
+		);
 		provideAnalytics4MockReport( registry, engagementReport );
 
 		const { container, unmount, waitForRegistry } = render(
@@ -1253,6 +1558,10 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 		seedGoalDriverReports( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
 
 		provideAnalytics4MockReport( registry, leadEventsReport );
+		provideAnalytics4MockReport(
+			registry,
+			toKeyActionSessionsReportOptions( leadEventsReport )
+		);
 		provideAnalytics4MockReport( registry, engagementReport );
 
 		const goalDriverReportOptions = {
@@ -1329,6 +1638,10 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 		seedGoalDriverReports( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
 
 		provideAnalytics4MockReport( registry, leadEventsReport );
+		provideAnalytics4MockReport(
+			registry,
+			toKeyActionSessionsReportOptions( leadEventsReport )
+		);
 		provideAnalytics4MockReport( registry, engagementReport );
 
 		const { getByText, waitForRegistry } = render(
@@ -1363,6 +1676,10 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 		seedGoalDriverReports( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
 
 		provideAnalytics4MockReport( registry, leadEventsReport );
+		provideAnalytics4MockReport(
+			registry,
+			toKeyActionSessionsReportOptions( leadEventsReport )
+		);
 		provideAnalytics4MockReport( registry, engagementReport );
 
 		const { queryByText, waitForRegistry } = render(
@@ -1381,8 +1698,11 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 		).not.toBeInTheDocument();
 	} );
 
-	it( 'dispatches an up vote on thumbs-up click', async () => {
-		fetchMock.post( surveyTriggerEndpoint, { status: 200, body: {} } );
+	it( 'should track and dispatch an up vote on thumbs-up click', async () => {
+		fetchMock.post( feedbackEndpoint, {
+			status: 200,
+			body: { success: true },
+		} );
 
 		registry
 			.dispatch( MODULES_ANALYTICS_4 )
@@ -1399,31 +1719,50 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 		seedGoalDriverReports( [ ENUM_CONVERSION_EVENTS.CONTACT ] );
 
 		provideAnalytics4MockReport( registry, leadEventsReport );
+		provideAnalytics4MockReport(
+			registry,
+			toKeyActionSessionsReportOptions( leadEventsReport )
+		);
 		provideAnalytics4MockReport( registry, engagementReport );
 
 		const { getByRole, waitForRegistry } = render(
 			<LeadGenerationPerformanceWidget { ...widgetProps } />,
-			{ registry }
+			{ registry, viewContext: VIEW_CONTEXT_MAIN_DASHBOARD }
 		);
 		await waitForRegistry();
+
+		mockTrackEvent.mockClear();
 
 		fireEvent.click(
 			getByRole( 'button', { name: 'Yes, this was helpful' } )
 		);
 
+		expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+		expect( mockTrackEvent ).toHaveBeenCalledWith(
+			'mainDashboard_site-goals-widget-survey',
+			'vote_up',
+			'lead'
+		);
+
 		await waitFor( () =>
-			expect( fetchMock ).toHaveFetched( surveyTriggerEndpoint, {
+			expect( fetchMock ).toHaveFetched( feedbackEndpoint, {
 				body: {
 					data: {
-						triggerID: 'vote:site_goals_widget_lead_generation:up',
+						namespace: 'analytics',
+						group: 'site_goals_widget_lead_generation',
+						key: 'vote',
+						value: 'up',
 					},
 				},
 			} )
 		);
 	} );
 
-	it( 'dispatches a down vote on thumbs-down click', async () => {
-		fetchMock.post( surveyTriggerEndpoint, { status: 200, body: {} } );
+	it( 'should track and dispatch a down vote on thumbs-down click', async () => {
+		fetchMock.post( feedbackEndpoint, {
+			status: 200,
+			body: { success: true },
+		} );
 
 		registry
 			.dispatch( MODULES_ANALYTICS_4 )
@@ -1440,24 +1779,39 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 		seedGoalDriverReports( [ ENUM_CONVERSION_EVENTS.CONTACT ] );
 
 		provideAnalytics4MockReport( registry, leadEventsReport );
+		provideAnalytics4MockReport(
+			registry,
+			toKeyActionSessionsReportOptions( leadEventsReport )
+		);
 		provideAnalytics4MockReport( registry, engagementReport );
 
 		const { getByRole, waitForRegistry } = render(
 			<LeadGenerationPerformanceWidget { ...widgetProps } />,
-			{ registry }
+			{ registry, viewContext: VIEW_CONTEXT_MAIN_DASHBOARD }
 		);
 		await waitForRegistry();
+
+		mockTrackEvent.mockClear();
 
 		fireEvent.click(
 			getByRole( 'button', { name: 'No, this was not helpful' } )
 		);
 
+		expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+		expect( mockTrackEvent ).toHaveBeenCalledWith(
+			'mainDashboard_site-goals-widget-survey',
+			'vote_down',
+			'lead'
+		);
+
 		await waitFor( () =>
-			expect( fetchMock ).toHaveFetched( surveyTriggerEndpoint, {
+			expect( fetchMock ).toHaveFetched( feedbackEndpoint, {
 				body: {
 					data: {
-						triggerID:
-							'vote:site_goals_widget_lead_generation:down',
+						namespace: 'analytics',
+						group: 'site_goals_widget_lead_generation',
+						key: 'vote',
+						value: 'down',
 					},
 				},
 			} )
@@ -1474,6 +1828,14 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 			buildLeadEventsReportOptions( dates, [
 				ENUM_CONVERSION_EVENTS.GENERATE_LEAD,
 			] )
+		);
+		provideAnalytics4MockReport(
+			registry,
+			toKeyActionSessionsReportOptions(
+				buildLeadEventsReportOptions( dates, [
+					ENUM_CONVERSION_EVENTS.GENERATE_LEAD,
+				] )
+			)
 		);
 		provideAnalytics4MockReport(
 			registry,
@@ -1503,13 +1865,17 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 		seedReadyReports();
 		seedBreakdownDimensions( true );
 
-		const { getByText, waitForRegistry } = render(
+		const { getByRole, getByText, waitForRegistry } = render(
 			<LeadGenerationPerformanceWidget { ...widgetProps } />,
 			{ registry }
 		);
 		await waitForRegistry();
 
-		expect( getByText( 'Gathering breakdown data' ) ).toBeInTheDocument();
+		expect(
+			getByRole( 'button', {
+				name: 'Lead generation performance Hide section',
+			} )
+		).not.toContainElement( getByText( 'Gathering breakdown data' ) );
 	} );
 
 	it( 'does not render the gathering breakdown data badge when the dimensions have data available', async () => {
@@ -1558,8 +1924,8 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 		).toBeInTheDocument();
 	} );
 
-	// Seeds the Key action, engagement and goal driver reports for a breakdown
-	// tab whose section reports carry the given form filter.
+	// Seeds the Key action, engagement, and goal driver reports for a breakdown
+	// tab whose section reports use the given form filter.
 	function seedTabbedReports( breakdownFilter: Record< string, unknown > ) {
 		const dates = registry
 			.select( CORE_USER )
@@ -1573,6 +1939,22 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 				breakdownFilter
 			)
 		);
+		provideAnalytics4MockReport(
+			registry,
+			toKeyActionSessionsReportOptions(
+				buildLeadEventsReportOptions(
+					dates,
+					[ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ],
+					breakdownFilter
+				)
+			)
+		);
+		// The Key action rate is out of all site sessions on every tab.
+		provideAnalytics4MockReport(
+			registry,
+			buildEngagementReportOptions( dates )
+		);
+		// The Engagement rate tile is scoped to the tab.
 		provideAnalytics4MockReport(
 			registry,
 			buildEngagementReportOptions( dates, breakdownFilter )
@@ -1703,6 +2085,46 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 		).toHaveLength( 1 );
 	} );
 
+	it( 'should link "Learn more" in the form tab tooltip to the Plugin conversion tracking page', async () => {
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
+		seedBreakdown( {
+			formIDs: [ '5' ],
+			formProviders: { 5: 'wpforms' },
+		} );
+		fetchMock.getOnce( formMetadataEndpoint, {
+			body: { 5: { title: 'Contact' } },
+			status: 200,
+		} );
+		seedTabbedReports( { [ FORM_DIMENSION ]: '5' } );
+
+		const { container, findByRole, waitForRegistry } = render(
+			<LeadGenerationPerformanceWidget { ...widgetProps } />,
+			{ registry }
+		);
+		await waitForRegistry();
+
+		const infoTooltip = container
+			.querySelector( '.googlesitekit-site-goals-breakdown-tabs' )
+			?.querySelector( '.googlesitekit-info-tooltip' );
+		expect( infoTooltip ).toBeInTheDocument();
+
+		fireEvent.mouseOver( infoTooltip as Element );
+
+		const tooltip = await findByRole( 'tooltip' );
+
+		expect( tooltip ).toHaveTextContent(
+			'about Plugin conversion tracking'
+		);
+		expect(
+			within( tooltip ).getByRole( 'link', { name: /Learn more/ } )
+		).toHaveAttribute(
+			'href',
+			'https://sitekit.withgoogle.com/support/?doc=plugin-conversion-tracking'
+		);
+	} );
+
 	it( 'renders tabs only after form titles resolve', async () => {
 		registry
 			.dispatch( MODULES_ANALYTICS_4 )
@@ -1726,6 +2148,97 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 
 		// Once both the values and titles resolve, the tabs render.
 		expect( getByRole( 'tab', { name: /Contact/ } ) ).toBeInTheDocument();
+	} );
+
+	it( 'should compute the rate on a form tab from its sessions with a Key action out of all site sessions', async () => {
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
+		seedBreakdown( { formIDs: [ '5' ] } );
+		fetchMock.getOnce( formMetadataEndpoint, {
+			body: { 5: { title: 'Contact' } },
+			status: 200,
+		} );
+		const breakdownFilter = { [ FORM_DIMENSION ]: '5' };
+		seedTabbedReports( breakdownFilter );
+
+		const dates = registry
+			.select( CORE_USER )
+			.getDateRangeDates( { compare: true } );
+
+		function totals( current: string[], previous: string[] ) {
+			return {
+				totals: [
+					{
+						dimensionValues: [ { value: 'date_range_0' } ],
+						metricValues: current.map( ( value ) => ( { value } ) ),
+					},
+					{
+						dimensionValues: [ { value: 'date_range_1' } ],
+						metricValues: previous.map( ( value ) => ( {
+							value,
+						} ) ),
+					},
+				],
+			};
+		}
+
+		const leadEventsReport = buildLeadEventsReportOptions(
+			dates,
+			[ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ],
+			breakdownFilter
+		);
+
+		// 30 of the site's 1,000 sessions submit this form twice each.
+		registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetReport(
+			{
+				rows: [
+					{
+						dimensionValues: [
+							{ value: ENUM_CONVERSION_EVENTS.GENERATE_LEAD },
+							{ value: 'date_range_0' },
+						],
+						metricValues: [ { value: '60' } ],
+					},
+				],
+			},
+			{ options: leadEventsReport }
+		);
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.receiveGetReport( totals( [ '30' ], [ '10' ] ), {
+				options: toKeyActionSessionsReportOptions( leadEventsReport ),
+			} );
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.receiveGetReport( totals( [ '0.5', '1000' ], [ '0.5', '800' ] ), {
+				options: buildEngagementReportOptions( dates ),
+			} );
+		// The tab's own sessions must not be used for the rate.
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.receiveGetReport( totals( [ '0.5', '200' ], [ '0.5', '100' ] ), {
+				options: buildEngagementReportOptions( dates, breakdownFilter ),
+			} );
+
+		const { container, getByText, waitForRegistry } = render(
+			<LeadGenerationPerformanceWidget { ...widgetProps } />,
+			{ registry }
+		);
+		await waitForRegistry();
+
+		const rateTile = container.querySelector(
+			'.googlesitekit-site-goals-primary-action .googlesitekit-site-goals-tile'
+			// eslint-disable-next-line sitekit/acronym-case
+		) as HTMLElement;
+
+		expect( within( rateTile ).getByText( '3%' ) ).toBeInTheDocument();
+		expect(
+			within( rateTile ).getByText( 'of 1,000 total sessions' )
+		).toBeInTheDocument();
+		// 3% now against 10 of 800 sessions (1.25%) before.
+		expect( within( rateTile ).getByText( '+140%' ) ).toBeInTheDocument();
+		expect( getByText( '60' ) ).toBeInTheDocument();
 	} );
 
 	it( 'renders the partial data badge on each section in the tabbed view', async () => {
@@ -1770,6 +2283,14 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 			buildLeadEventsReportOptions( otherTabDates, [
 				ENUM_CONVERSION_EVENTS.GENERATE_LEAD,
 			] )
+		);
+		provideAnalytics4MockReport(
+			registry,
+			toKeyActionSessionsReportOptions(
+				buildLeadEventsReportOptions( otherTabDates, [
+					ENUM_CONVERSION_EVENTS.GENERATE_LEAD,
+				] )
+			)
 		);
 		provideAnalytics4MockReport(
 			registry,
@@ -1977,6 +2498,14 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 		);
 		provideAnalytics4MockReport(
 			registry,
+			toKeyActionSessionsReportOptions(
+				buildLeadEventsReportOptions( otherTabDates, [
+					ENUM_CONVERSION_EVENTS.GENERATE_LEAD,
+				] )
+			)
+		);
+		provideAnalytics4MockReport(
+			registry,
 			buildEngagementReportOptions( otherTabDates )
 		);
 
@@ -1999,6 +2528,171 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 				queryByText( 'Form plugin no longer found' )
 			).not.toBeInTheDocument();
 		} );
+	} );
+
+	it( 'replaces the widget without tabs with the removal notice when no form plugin is active and the selected date range has no lead events', async () => {
+		provideSiteInfo( registry, {
+			hasActiveLeadEventProviders: false,
+		} );
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.setDetectedEvents( [ 'generate_lead' ] );
+		seedSiteGoalsEventCountReport( registry, 'lead', '0' );
+
+		const dates = registry
+			.select( CORE_USER )
+			.getDateRangeDates( { compare: true } );
+		provideAnalytics4MockReport(
+			registry,
+			buildLeadEventsReportOptions( dates, [ 'generate_lead' ] )
+		);
+		provideAnalytics4MockReport(
+			registry,
+			toKeyActionSessionsReportOptions(
+				buildLeadEventsReportOptions( dates, [ 'generate_lead' ] )
+			)
+		);
+		provideAnalytics4MockReport(
+			registry,
+			buildEngagementReportOptions( dates )
+		);
+
+		const {
+			container,
+			getByRole,
+			getByText,
+			queryByText,
+			waitForRegistry,
+		} = render( <LeadGenerationPerformanceWidget { ...widgetProps } />, {
+			registry,
+		} );
+		await waitForRegistry();
+
+		expect(
+			getByText( /Lead generation performance was removed/ )
+		).toBeInTheDocument();
+		expect( getByRole( 'button', { name: /Got it/ } ) ).toBeInTheDocument();
+		expect( queryByText( 'Key action' ) ).not.toBeInTheDocument();
+		expect(
+			container.querySelector(
+				'.googlesitekit-widget--analyticsLeadGenerationPerformance'
+			)
+		).not.toBeInTheDocument();
+	} );
+
+	it( 'replaces the tabs and the "Form plugin no longer found" notice with the removal notice when no form plugin is active and the selected date range has no lead events', async () => {
+		provideSiteInfo( registry, {
+			hasActiveLeadEventProviders: false,
+			activeConversionEventProviders: [],
+		} );
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.setDetectedEvents( [ 'generate_lead' ] );
+		seedBreakdown( {
+			formIDs: [ '5' ],
+			formProviders: { 5: 'wpforms' },
+		} );
+		fetchMock.getOnce( formMetadataEndpoint, {
+			body: { 5: { title: 'Contact' } },
+			status: 200,
+		} );
+		seedTabbedReports( { [ FORM_DIMENSION ]: '5' } );
+		seedSiteGoalsEventCountReport( registry, 'lead', '0' );
+
+		const { getByText, queryByRole, queryByText, waitForRegistry } = render(
+			<LeadGenerationPerformanceWidget { ...widgetProps } />,
+			{ registry }
+		);
+		await waitForRegistry();
+
+		expect(
+			getByText( /Lead generation performance was removed/ )
+		).toBeInTheDocument();
+		expect( queryByRole( 'tab' ) ).not.toBeInTheDocument();
+		expect(
+			queryByText( 'Form plugin no longer found' )
+		).not.toBeInTheDocument();
+	} );
+
+	it( 'renders the widget when a form plugin is active and the selected date range has no lead events', async () => {
+		provideSiteInfo( registry, {
+			hasActiveLeadEventProviders: true,
+		} );
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.setDetectedEvents( [ 'generate_lead' ] );
+		seedSiteGoalsEventCountReport( registry, 'lead', '0' );
+		seedReadyReports();
+
+		const { getByText, queryByText, waitForRegistry } = render(
+			<LeadGenerationPerformanceWidget { ...widgetProps } />,
+			{ registry }
+		);
+		await waitForRegistry();
+
+		expect( getByText( 'Key action' ) ).toBeInTheDocument();
+		expect(
+			queryByText( /Lead generation performance was removed/ )
+		).not.toBeInTheDocument();
+	} );
+
+	it( 'renders the widget when no form plugin is active and the selected date range has lead events', async () => {
+		provideSiteInfo( registry, {
+			hasActiveLeadEventProviders: false,
+		} );
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.setDetectedEvents( [ 'generate_lead' ] );
+		seedSiteGoalsEventCountReport( registry, 'lead', '4' );
+		seedReadyReports();
+
+		const { getByText, queryByText, waitForRegistry } = render(
+			<LeadGenerationPerformanceWidget { ...widgetProps } />,
+			{ registry }
+		);
+		await waitForRegistry();
+
+		expect( getByText( 'Key action' ) ).toBeInTheDocument();
+		expect(
+			queryByText( /Lead generation performance was removed/ )
+		).not.toBeInTheDocument();
+	} );
+
+	it( 'shows the widget title and a loading block when no form plugin is active and the report of lead events is loading', () => {
+		provideSiteInfo( registry, {
+			hasActiveLeadEventProviders: false,
+		} );
+
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.setDetectedEvents( [ 'generate_lead' ] );
+
+		seedReadyReports();
+
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.startResolution( 'getReport', [
+				buildSiteGoalsEventCountReportOptions( registry, 'lead' ),
+			] );
+
+		const { container, getByText, queryByText, unmount } = render(
+			<LeadGenerationPerformanceWidget { ...widgetProps } />,
+			{ registry }
+		);
+
+		expect(
+			getByText( 'Lead generation performance' )
+		).toBeInTheDocument();
+		expect(
+			container.querySelector(
+				'.googlesitekit-widget--analyticsLeadGenerationPerformance .googlesitekit-preview-block'
+			)
+		).toBeInTheDocument();
+		expect( queryByText( 'Key action' ) ).not.toBeInTheDocument();
+		expect(
+			queryByText( /Lead generation performance was removed/ )
+		).not.toBeInTheDocument();
+		unmount();
 	} );
 
 	it( 'keeps the same widget element across re-renders', async () => {
@@ -2044,5 +2738,298 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 				'.googlesitekit-widget--analyticsLeadGenerationPerformance'
 			)
 		);
+	} );
+
+	it( 'should render the insight notice above the Key action section and the AI disclosure line next to "Is this section helpful?" when the `siteGoalsInsights` feature flag is enabled', async () => {
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
+		seedReadyReports();
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.receiveConversionInsight( conversionInsight, {
+				goalType: GOAL_TYPES.LEAD,
+				tabID: '',
+				endDate: '2020-09-07',
+			} );
+
+		const { container, getByRole, waitForRegistry } = render(
+			<LeadGenerationPerformanceWidget { ...widgetProps } />,
+			{ registry, features: [ 'siteGoalsInsights' ] }
+		);
+		await waitForRegistry();
+
+		const notice = getByRole( 'status' );
+
+		expect( notice ).toHaveTextContent(
+			'Leads are up 60% over the past 28 days.'
+		);
+		expect(
+			notice.compareDocumentPosition(
+				container.querySelector(
+					'.googlesitekit-site-goals-primary-action'
+				) as Element
+			)
+		).toBe( Node.DOCUMENT_POSITION_FOLLOWING );
+		expect(
+			container.querySelector(
+				'.googlesitekit-site-goals-widget__footer'
+			)
+		).toHaveTextContent(
+			/^AI-generatedThis section contains data created using AI and may contain mistakes\. Learn more.*Is this section helpful\?/
+		);
+	} );
+
+	it( 'should render the insight notice and the AI disclosure line on the view-only dashboard when the `siteGoalsInsights` feature flag is enabled', async () => {
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
+		seedReadyReports();
+		// A view-only user isn't connected to Google, and Analytics is shared
+		// with their role.
+		provideUserAuthentication( registry, { authenticated: false } );
+		provideUserCapabilities( registry, {
+			[ getMetaCapabilityPropertyName(
+				PERMISSION_READ_SHARED_MODULE_DATA,
+				MODULE_SLUG_ANALYTICS_4
+			) ]: true,
+		} );
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.receiveConversionInsight( conversionInsight, {
+				goalType: GOAL_TYPES.LEAD,
+				tabID: '',
+				endDate: '2020-09-07',
+			} );
+
+		const { getByRole, getByText, waitForRegistry } = render(
+			<LeadGenerationPerformanceWidget { ...widgetProps } />,
+			{
+				registry,
+				features: [ 'siteGoalsInsights' ],
+				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY,
+			}
+		);
+		await waitForRegistry();
+
+		expect( getByRole( 'status' ) ).toHaveTextContent(
+			'Leads are up 60% over the past 28 days.'
+		);
+		expect(
+			getByText( /This section contains data created using AI/ )
+		).toBeInTheDocument();
+	} );
+
+	it( 'should request no insight for the whole widget while the form tabs load when the `siteGoalsInsights` feature flag is enabled', async () => {
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
+		seedReadyReports();
+		// The report the form tabs come from is still loading.
+		registry.dispatch( MODULES_ANALYTICS_4 ).startResolution( 'getReport', [
+			{
+				startDate: '2020-06-10',
+				endDate: '2020-09-08',
+				dimensions: [ FORM_DIMENSION ],
+				dimensionFilters: {
+					[ FORM_DIMENSION ]: {
+						filterType: 'emptyFilter',
+						notExpression: true,
+					},
+				},
+				metrics: [ { name: 'eventCount' } ],
+				orderby: [
+					{ metric: { metricName: 'eventCount' }, desc: true },
+				],
+				reportID:
+					'analytics-4_site-goals-breakdown_values_googlesitekit_form_id',
+			},
+		] );
+		fetchMock.post( conversionInsightsEndpoint, { body: {}, status: 200 } );
+
+		const { container, getByRole, waitForRegistry } = render(
+			<LeadGenerationPerformanceWidget { ...widgetProps } />,
+			{ registry, features: [ 'siteGoalsInsights' ] }
+		);
+		await waitForRegistry();
+
+		expect(
+			getByRole( 'status' ).querySelector(
+				'.googlesitekit-ai-insight-preview'
+			)
+		).toBeInTheDocument();
+		expect(
+			container.querySelector(
+				'.googlesitekit-site-goals-widget__footer'
+			)
+		).not.toHaveTextContent(
+			/This section contains data created using AI/
+		);
+		expect( fetchMock ).not.toHaveFetched( conversionInsightsEndpoint );
+	} );
+
+	it( 'should render the insight of the open form tab and the AI disclosure line when the `siteGoalsInsights` feature flag is enabled', async () => {
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
+		// The form ID dimension has data from before "Last 28 days" starts on
+		// 2020-08-12, so the tabs are not in the partial data state.
+		seedBreakdown( { formIDs: [ '5' ], availabilityDate: 20200101 } );
+		fetchMock.getOnce( formMetadataEndpoint, {
+			body: { 5: { title: 'Contact' } },
+			status: 200,
+		} );
+		seedTabbedReports( { [ FORM_DIMENSION ]: '5' } );
+		registry.dispatch( MODULES_ANALYTICS_4 ).receiveConversionInsight(
+			{
+				...conversionInsight,
+				text: 'Contact form completions are up 25% over the past 28 days.',
+			},
+			{ goalType: GOAL_TYPES.LEAD, tabID: '5', endDate: '2020-09-07' }
+		);
+
+		const { getByRole, getByText, waitForRegistry } = render(
+			<LeadGenerationPerformanceWidget { ...widgetProps } />,
+			{ registry, features: [ 'siteGoalsInsights' ] }
+		);
+		await waitForRegistry();
+
+		expect( getByRole( 'status' ) ).toHaveTextContent(
+			'Contact form completions are up 25% over the past 28 days.'
+		);
+		expect(
+			getByText( /This section contains data created using AI/ )
+		).toBeInTheDocument();
+	} );
+
+	it( 'should request the insight of another form tab only when that tab is first opened, and render it there, when the `siteGoalsInsights` feature flag is enabled', async () => {
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
+		// The form ID dimension has data from before "Last 28 days" starts on
+		// 2020-08-12, so the tabs are not in the partial data state.
+		seedBreakdown( { formIDs: [ '5', '12' ], availabilityDate: 20200101 } );
+		fetchMock.getOnce( formMetadataEndpoint, {
+			body: {
+				5: { title: 'Contact' },
+				12: { title: 'Newsletter signup' },
+			},
+			status: 200,
+		} );
+		seedTabbedReports( { [ FORM_DIMENSION ]: '5' } );
+		seedTabbedReports( { [ FORM_DIMENSION ]: '12' } );
+		registry.dispatch( MODULES_ANALYTICS_4 ).receiveConversionInsight(
+			{
+				...conversionInsight,
+				text: 'Contact form completions are up 25% over the past 28 days.',
+			},
+			{ goalType: GOAL_TYPES.LEAD, tabID: '5', endDate: '2020-09-07' }
+		);
+		registry.dispatch( MODULES_ANALYTICS_4 ).receiveConversionInsight(
+			{
+				...conversionInsight,
+				text: 'Newsletter signups are down 10% over the past 28 days.',
+			},
+			{ goalType: GOAL_TYPES.LEAD, tabID: '12', endDate: '2020-09-07' }
+		);
+
+		const { getByRole, waitForRegistry } = render(
+			<LeadGenerationPerformanceWidget { ...widgetProps } />,
+			{ registry, features: [ 'siteGoalsInsights' ] }
+		);
+		await waitForRegistry();
+
+		expect(
+			registry
+				.select( MODULES_ANALYTICS_4 )
+				.hasStartedResolution( 'getConversionInsight', [
+					GOAL_TYPES.LEAD,
+					'12',
+					'2020-09-07',
+				] )
+		).toBe( false );
+
+		fireEvent.click( getByRole( 'tab', { name: /Newsletter signup/ } ) );
+
+		await waitFor( () =>
+			expect( getByRole( 'status' ) ).toHaveTextContent(
+				'Newsletter signups are down 10% over the past 28 days.'
+			)
+		);
+		expect(
+			registry
+				.select( MODULES_ANALYTICS_4 )
+				.hasStartedResolution( 'getConversionInsight', [
+					GOAL_TYPES.LEAD,
+					'12',
+					'2020-09-07',
+				] )
+		).toBe( true );
+	} );
+
+	it( 'should render "Is this section helpful?" without the AI disclosure line when the insight has nothing to show and the `siteGoalsInsights` feature flag is enabled', async () => {
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
+		seedReadyReports();
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.receiveConversionInsight( null, {
+				goalType: GOAL_TYPES.LEAD,
+				tabID: '',
+				endDate: '2020-09-07',
+			} );
+
+		const { getByRole, getByText, queryByText, waitForRegistry } = render(
+			<LeadGenerationPerformanceWidget { ...widgetProps } />,
+			{
+				registry,
+				features: [ 'siteGoalsInsights' ],
+			}
+		);
+		await waitForRegistry();
+
+		expect( getByText( 'Is this section helpful?' ) ).toBeInTheDocument();
+		expect( getByRole( 'status' ) ).toBeEmptyDOMElement();
+		expect(
+			queryByText( /This section contains data created using AI/ )
+		).not.toBeInTheDocument();
+	} );
+
+	it( 'should render neither the insight notice nor the AI disclosure line when the `siteGoalsInsights` feature flag is disabled', async () => {
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
+		seedReadyReports();
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.receiveConversionInsight( conversionInsight, {
+				goalType: GOAL_TYPES.LEAD,
+				tabID: '',
+				endDate: '2020-09-07',
+			} );
+
+		const { container, getByText, queryByText, waitForRegistry } = render(
+			<LeadGenerationPerformanceWidget { ...widgetProps } />,
+			{
+				registry,
+			}
+		);
+		await waitForRegistry();
+
+		expect( getByText( 'Is this section helpful?' ) ).toBeInTheDocument();
+		expect(
+			queryByText( 'Leads are up 60% over the past 28 days.', {
+				exact: false,
+			} )
+		).not.toBeInTheDocument();
+		expect(
+			queryByText( /This section contains data created using AI/ )
+		).not.toBeInTheDocument();
+		expect(
+			container.querySelector(
+				'.googlesitekit-site-goals-widget__footer'
+			)
+		).not.toBeInTheDocument();
 	} );
 } );

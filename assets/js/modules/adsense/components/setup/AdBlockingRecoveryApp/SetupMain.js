@@ -35,6 +35,7 @@ import P from '@/js/components/Typography/P';
 import { CORE_LOCATION } from '@/js/googlesitekit/datastore/location/constants';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
+import usePendingSetupReturnURL from '@/js/hooks/usePendingSetupReturnURL';
 import useViewContext from '@/js/hooks/useViewContext';
 import { Cell, Grid, Row } from '@/js/material-components';
 import { MODULE_SLUG_ADSENSE } from '@/js/modules/adsense/constants';
@@ -48,6 +49,8 @@ import { trackEvent } from '@/js/util';
 import Content from './Content';
 import CreateMessageStep from './steps/CreateMessageStep';
 import PlaceTagsStep from './steps/PlaceTagsStep';
+
+const FEATURE_SLUG_AD_BLOCKING_RECOVERY = 'ad-blocking-recovery';
 
 export default function SetupMain() {
 	const viewContext = useViewContext();
@@ -92,6 +95,10 @@ export default function SetupMain() {
 	const setupSuccessURL = addQueryArgs( dashboardURL, {
 		notification: 'ad_blocking_recovery_setup_success',
 	} );
+	const pendingSetupReturnURL = usePendingSetupReturnURL(
+		FEATURE_SLUG_AD_BLOCKING_RECOVERY
+	);
+	const completionURL = pendingSetupReturnURL || setupSuccessURL;
 	const adsenseAccountID = useSelect( ( select ) =>
 		select( MODULES_ADSENSE ).getAccountID()
 	);
@@ -119,6 +126,10 @@ export default function SetupMain() {
 				'on_place_tag_step'
 			);
 
+			if ( pendingSetupReturnURL ) {
+				return navigateTo( pendingSetupReturnURL );
+			}
+
 			if ( document.referrer.includes( settingsURL ) ) {
 				return navigateTo( adSenseSettingsURL );
 			}
@@ -132,7 +143,7 @@ export default function SetupMain() {
 				'cancel_setup',
 				'on_final_step'
 			);
-			return navigateTo( adSenseSettingsURL );
+			return navigateTo( pendingSetupReturnURL || adSenseSettingsURL );
 		}
 
 		setAdBlockingRecoverySetupStatus( '' );
@@ -148,7 +159,9 @@ export default function SetupMain() {
 		);
 
 		if ( ! error ) {
-			if ( document.referrer.includes( settingsURL ) ) {
+			if ( pendingSetupReturnURL ) {
+				navigateTo( pendingSetupReturnURL );
+			} else if ( document.referrer.includes( settingsURL ) ) {
 				navigateTo( adSenseSettingsURL );
 			} else {
 				navigateTo( dashboardURL );
@@ -161,6 +174,7 @@ export default function SetupMain() {
 		createMessageCTAClicked,
 		dashboardURL,
 		navigateTo,
+		pendingSetupReturnURL,
 		saveSettings,
 		setAdBlockingRecoverySetupStatus,
 		setUseAdBlockingRecoveryErrorSnippet,
@@ -213,7 +227,7 @@ export default function SetupMain() {
 						) }
 						className="googlesitekit-ad-blocking-recovery__step googlesitekit-ad-blocking-recovery__step-create-message"
 					>
-						<CreateMessageStep />
+						<CreateMessageStep completionURL={ completionURL } />
 					</Step>
 				</Stepper>
 				{ ENUM_AD_BLOCKING_RECOVERY_SETUP_STEP.COMPLETE ===
@@ -240,7 +254,7 @@ export default function SetupMain() {
 					{ ENUM_AD_BLOCKING_RECOVERY_SETUP_STEP.COMPLETE ===
 					activeStep ? (
 						<div className="googlesitekit-ad-blocking-recovery__complete-actions">
-							<SpinnerButton href={ setupSuccessURL }>
+							<SpinnerButton href={ completionURL }>
 								{ __(
 									'My message is ready',
 									'google-site-kit'
@@ -256,7 +270,9 @@ export default function SetupMain() {
 						</div>
 					) : (
 						<Link onClick={ onCancel }>
-							{ __( 'Cancel', 'google-site-kit' ) }
+							{ createMessageCTAClicked
+								? __( 'Exit setup', 'google-site-kit' )
+								: __( 'Cancel', 'google-site-kit' ) }
 						</Link>
 					) }
 				</div>

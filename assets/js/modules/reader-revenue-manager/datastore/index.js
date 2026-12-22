@@ -23,18 +23,24 @@ import { combineStores } from 'googlesitekit-data';
 import baseModuleStore from './base';
 import { MODULES_READER_REVENUE_MANAGER } from './constants';
 import ctas from './ctas';
+import expressSetup from './express-setup';
 import publications from './publications';
 import service from './service';
+import surveyQuestionCatalog from './survey-question-catalog';
 import termsOfService from './terms-of-service';
 import userSettings from './user-settings';
+import viewOnSite from './view-on-site';
 
 const store = combineStores(
 	baseModuleStore,
 	ctas,
+	expressSetup,
 	publications,
 	service,
+	surveyQuestionCatalog,
 	termsOfService,
-	userSettings
+	userSettings,
+	viewOnSite
 );
 
 export const initialState = store.initialState;

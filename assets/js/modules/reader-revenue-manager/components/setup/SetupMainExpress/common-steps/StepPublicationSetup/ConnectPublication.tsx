@@ -28,16 +28,15 @@ import {
 	createInterpolateElement,
 	useCallback,
 	useEffect,
+	useState,
 } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 
 /**
  * Internal dependencies
  */
-import { SpinnerButton } from 'googlesitekit-components';
 import { Select, useDispatch, useSelect } from 'googlesitekit-data';
 import DocumentationLink from '@/js/components/DocumentationLink';
-import StoreErrorNotices from '@/js/components/StoreErrorNotices';
 import { SIZE_MEDIUM } from '@/js/components/Typography/constants';
 import P from '@/js/components/Typography/P';
 import {
@@ -45,20 +44,31 @@ import {
 	ExpressSetupStepHeadline,
 	PublicationSelect,
 } from '@/js/modules/reader-revenue-manager/components/common';
-import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
-import { MODULES_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/datastore/constants';
+import ExpressSetupStepActions from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupStepActions';
+import ExpressSetupStepErrorNotices from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupStepErrorNotices';
+import useExpressSetupTrackEvent from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks/useExpressSetupTrackEvent';
+import {
+	EXPRESS_SETUP_STEPS,
+	MODULES_READER_REVENUE_MANAGER,
+} from '@/js/modules/reader-revenue-manager/datastore/constants';
 import { type Publication } from '@/js/modules/reader-revenue-manager/datastore/publications';
 import { languageCodeFormat, regionCodeFormat } from '@/js/util/i18n';
 
 interface ConnectPublicationProps {
 	description?: string;
-	onComplete: ( hasAcceptedTerms: boolean ) => void;
+	onComplete: () => void;
+	onGoBack?: () => void;
 }
 
 const ConnectPublication: FC< ConnectPublicationProps > = ( {
 	description,
 	onComplete,
+	onGoBack,
 } ) => {
+	const trackEvent = useExpressSetupTrackEvent();
+
+	const [ isSubmitting, setIsSubmitting ] = useState( false );
+
 	const { findMatchedPublication, selectPublication, submitChanges } =
 		useDispatch( MODULES_READER_REVENUE_MANAGER );
 
@@ -74,17 +84,28 @@ const ConnectPublication: FC< ConnectPublicationProps > = ( {
 			description || defaultDescription
 		),
 		{
-			a: <DocumentationLink slug="rrm-publication" external />,
+			a: (
+				<DocumentationLink
+					slug="rrm-publication"
+					onClick={ () =>
+						trackEvent(
+							'click_learn_more_link',
+							EXPRESS_SETUP_STEPS.CONNECT_PUBLICATION
+						)
+					}
+					external
+				/>
+			),
 		}
 	);
 
-	const canSubmitChanges = useSelect(
+	const canSubmitChanges: boolean = useSelect(
 		( select: Select ) =>
 			select( MODULES_READER_REVENUE_MANAGER ).canSubmitChanges(),
 		[]
 	);
 
-	const hasResolvedSettings = useSelect(
+	const hasResolvedSettings: boolean = useSelect(
 		( select: Select ) =>
 			select( MODULES_READER_REVENUE_MANAGER ).hasFinishedResolution(
 				'getSettings'
@@ -92,7 +113,7 @@ const ConnectPublication: FC< ConnectPublicationProps > = ( {
 		[]
 	);
 
-	const isDoingSubmitChanges = useSelect(
+	const isDoingSubmitChanges: boolean = useSelect(
 		( select: Select ) =>
 			select( MODULES_READER_REVENUE_MANAGER ).isDoingSubmitChanges(),
 		[]
@@ -131,17 +152,24 @@ const ConnectPublication: FC< ConnectPublicationProps > = ( {
 				return;
 			}
 
+			setIsSubmitting( true );
+
 			const { error } = await submitChanges();
 
-			if ( ! error ) {
-				const hasAcceptedTerms =
-					!! publication.rrmProduct?.tosAcceptance?.userAccepted;
+			if ( error ) {
+				setIsSubmitting( false );
 
-				onComplete( hasAcceptedTerms );
+				return;
 			}
+
+			// The spinner stays on until the step changes, as the flow may
+			// check the publication's CTAs before moving on.
+			onComplete();
 		},
 		[ onComplete, publication, submitChanges ]
 	);
+
+	const isBusy = isDoingSubmitChanges || isSubmitting;
 
 	// Automatically pre-select a publication.
 	useEffect( () => {
@@ -181,11 +209,7 @@ const ConnectPublication: FC< ConnectPublicationProps > = ( {
 					{ __( 'Connect your publication', 'google-site-kit' ) }
 				</ExpressSetupStepHeadline>
 
-				<StoreErrorNotices
-					moduleSlug={ MODULE_SLUG_READER_REVENUE_MANAGER }
-					storeName={ MODULES_READER_REVENUE_MANAGER }
-					hasButton
-				/>
+				<ExpressSetupStepErrorNotices scrollIntoView hasButton />
 
 				<P
 					className="googlesitekit-rrm-express-setup-step__description"
@@ -221,14 +245,15 @@ const ConnectPublication: FC< ConnectPublicationProps > = ( {
 					) : null }
 				</div>
 			</div>
-			{ /* @ts-expect-error - The `SpinnerButton` component is not typed yet. */ }
-			<SpinnerButton
-				disabled={ ! canSubmitChanges }
-				isSaving={ isDoingSubmitChanges }
-				type="submit"
-			>
-				{ __( 'Connect existing publication', 'google-site-kit' ) }
-			</SpinnerButton>
+			<ExpressSetupStepActions
+				canGoForward={ canSubmitChanges }
+				isGoingForward={ isBusy }
+				label={ __(
+					'Connect existing publication',
+					'google-site-kit'
+				) }
+				onGoBack={ onGoBack }
+			/>
 		</form>
 	);
 };

@@ -23,14 +23,14 @@
 			.googlesitekit-analytics__select-account,
 			.googlesitekit-analytics-4__select-property,
 			.googlesitekit-analytics-4__select-webdatastream {
-				margin-top: $grid-gap-phone / 2;
+				margin-top: $grid-gap-phone * 0.5;
 			}
 		}
 
 		.googlesitekit-analytics-enable + .googlesitekit-setup-module__inputs {
 			.googlesitekit-analytics__select-property,
 			.googlesitekit-analytics__select-profile {
-				margin-top: $grid-gap-phone / 2;
+				margin-top: $grid-gap-phone * 0.5;
 			}
 		}
 
@@ -78,7 +78,7 @@
 	.googlesitekit-module-settings-group--improve-measurement {
 		gap: 10px;
 
-		.googlesitekit-typography {
+		.googlesitekit-typography:where(:not(.googlesitekit-badge)) {
 			margin-bottom: 10px;
 		}
 

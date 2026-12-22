@@ -10,7 +10,9 @@
     "google/site-kit-phpcs-standards": "0.1",
     "php-stubs/woocommerce-stubs": "^10.5",
     "php-stubs/wp-cli-stubs": "^2.12",
-    "phpcompatibility/phpcompatibility-wp": "^2.1",
+    "phpcompatibility/php-compatibility": "^10.0@alpha",
+    "phpcompatibility/phpcompatibility-paragonie": "^2.0@alpha",
+    "phpcompatibility/phpcompatibility-wp": "^3.0@alpha",
     "phpstan/phpstan": "^2.1",
     "phpunit/phpunit": "^9.0",
     "roots/wordpress": ">=5.2",
@@ -24,7 +26,7 @@
     "php": ">=7.4",
     "ext-json": "*",
     "ext-openssl": "*",
-    "composer-plugin-api": ">=2.9.0",
+    "composer-plugin-api": ">=2.11.0",
     "google/apiclient": "^2.16",
     "google/apiclient-services-adsense.v2": "dev-generated",
     "google/apiclient-services-analyticsadmin.v1alpha": "dev-generated",
@@ -35,8 +37,8 @@
     "google/apiclient-services-searchconsole.v1": "dev-generated",
     "google/apiclient-services-siteverification.v1": "dev-generated",
     "google/apiclient-services-subscribewithgoogle": "dev-latest",
-	"google/apiclient-services-webcontentpublisher": "dev-latest",
     "google/apiclient-services-tagmanager.v2": "dev-generated",
+    "google/apiclient-services-webcontentpublisher.v1": "dev-generated",
     "guzzlehttp/guzzle": "^7.9.2",
     "symfony/polyfill-intl-idn": "^1.29.0"
   },
@@ -54,7 +56,8 @@
   },
   "autoload-dev": {
     "psr-4": {
-      "Google\\Site_Kit\\Tests\\": "tests/phpunit/includes"
+      "Google\\Site_Kit\\Tests\\": "tests/phpunit/includes",
+      "Google\\Site_Kit\\PHPStan\\": "tests/phpstan/includes"
     }
   },
   "config": {
@@ -66,12 +69,18 @@
       "dealerdirect/phpcodesniffer-composer-installer": true,
       "roots/wordpress-core-installer": true
     },
-    "audit": {
-      "ignore": {
-        "PKSA-y2cr-5h3j-g3ys": {
-          "apply": "block",
-          "reason": "[Low] blocked by current minimum PHP requirement"
+    "policy": {
+      "advisories": {
+        "ignore-id": {
+          "PKSA-y2cr-5h3j-g3ys": {
+            "on-block": true,
+            "on-audit": false,
+            "reason": "[Low] blocked by current minimum PHP requirement"
+          }
         }
+      },
+      "cooldown": {
+        "period": "7 days"
       }
     }
   },
@@ -109,7 +118,7 @@
     ],
     "prefix-dependencies": [
       "@composer --working-dir=php-scoper install",
-      "@php -dxdebug.mode=off php-scoper/vendor/bin/php-scoper add --output-dir=./third-party --force --quiet",
+      "@php bin/prefix-dependencies.php",
       "@autoload-includes",
       "@autoload-third-party",
       "@composer dump-autoload --no-dev",
@@ -133,7 +142,21 @@
     "analyze": "phpstan analyze --memory-limit=2G",
     "lint": "phpcs",
     "lint-fix": "phpcbf",
+    "lint:autoload": "@composer dump-autoload --dry-run --optimize --strict-psr",
     "test": "phpunit",
-    "test:multisite": "@test --configuration=phpunit.multisite.xml"
+    "test:multisite": "@test --configuration=phpunit.multisite.xml",
+    "test:phpstan-rules": "@test --configuration=tests/phpstan/phpunit.xml.dist"
+  },
+  "scripts-descriptions": {
+    "prefix-dependencies": "Prefix third-party dependencies with PHP-Scoper into third-party/ and regenerate all autoloaders.",
+    "autoload-includes": "Generate the authoritative classmap for includes/.",
+    "autoload-third-party": "Generate the authoritative classmap for the prefixed dependencies in third-party/.",
+    "analyze": "Run PHPStan static analysis.",
+    "lint": "Check PHP coding standards with PHPCS.",
+    "lint-fix": "Fix PHP coding standards violations with PHPCBF.",
+    "lint:autoload": "Check that every class follows PSR-4 autoloading rules.",
+    "test": "Run the PHPUnit test suite.",
+    "test:multisite": "Run the PHPUnit test suite in multisite mode.",
+    "test:phpstan-rules": "Run the tests for the custom PHPStan rules."
   }
 }

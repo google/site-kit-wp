@@ -654,13 +654,18 @@ describe( 'modules/analytics-4 properties', () => {
 					status: 200,
 				} );
 
+				fetchMock.getOnce( containerDestinationsEndpoint, {
+					body: containerDestinationsMock,
+					status: 200,
+				} );
+
 				const measurementID = 'G-1A2BCD346E';
 
 				await registry
 					.dispatch( MODULES_ANALYTICS_4 )
 					.updateSettingsForMeasurementID( measurementID );
 
-				expect( fetchMock ).toHaveFetchedTimes( 1 );
+				expect( fetchMock ).toHaveFetchedTimes( 2 );
 				expect( fetchMock ).toHaveFetched( googleTagSettingsEndpoint, {
 					query: {
 						measurementID,
@@ -671,6 +676,99 @@ describe( 'modules/analytics-4 properties', () => {
 				expect(
 					store.getState().googleTagSettings[ measurementID ]
 				).toMatchObject( fixtures.googleTagSettings );
+			} );
+
+			it( 'fetches the Google Tag container destinations and sets their IDs in the settings', async () => {
+				provideUserAuthentication( registry, {
+					grantedScopes: [ TAGMANAGER_READ_SCOPE ],
+				} );
+
+				// Settings left over from the previously selected Google Tag.
+				registry
+					.dispatch( MODULES_ANALYTICS_4 )
+					.setGoogleTagContainerDestinationIDs( [ 'G-OLD1234567' ] );
+
+				fetchMock.getOnce( googleTagSettingsEndpoint, {
+					body: fixtures.googleTagSettings,
+					status: 200,
+				} );
+
+				fetchMock.getOnce( containerDestinationsEndpoint, {
+					body: containerDestinationsMock,
+					status: 200,
+				} );
+
+				const measurementID = 'G-1A2BCD346E';
+				const {
+					googleTagAccountID,
+					googleTagContainerID,
+					googleTagID,
+				} = fixtures.googleTagSettings;
+
+				await registry
+					.dispatch( MODULES_ANALYTICS_4 )
+					.updateSettingsForMeasurementID( measurementID );
+
+				expect( fetchMock ).toHaveFetched(
+					containerDestinationsEndpoint,
+					{
+						query: {
+							accountID: googleTagAccountID,
+							containerID: googleTagContainerID,
+						},
+					}
+				);
+
+				expect( store.getState().settings ).toMatchObject( {
+					measurementID,
+					googleTagAccountID,
+					googleTagContainerID,
+					googleTagID,
+					googleTagContainerDestinationIDs,
+				} );
+			} );
+
+			it( 'clears the Google Tag container destination IDs if the destinations request fails', async () => {
+				provideUserAuthentication( registry, {
+					grantedScopes: [ TAGMANAGER_READ_SCOPE ],
+				} );
+
+				// Settings left over from the previously selected Google Tag.
+				registry
+					.dispatch( MODULES_ANALYTICS_4 )
+					.setGoogleTagContainerDestinationIDs( [ 'G-OLD1234567' ] );
+
+				fetchMock.getOnce( googleTagSettingsEndpoint, {
+					body: fixtures.googleTagSettings,
+					status: 200,
+				} );
+
+				fetchMock.getOnce( containerDestinationsEndpoint, {
+					body: {
+						code: 'internal_server_error',
+						message: 'Internal server error',
+						data: { status: 500 },
+					},
+					status: 500,
+				} );
+
+				const measurementID = 'G-1A2BCD346E';
+
+				await registry
+					.dispatch( MODULES_ANALYTICS_4 )
+					.updateSettingsForMeasurementID( measurementID );
+
+				expect( console ).toHaveErrored();
+
+				expect( store.getState().settings ).toMatchObject( {
+					measurementID,
+					googleTagAccountID:
+						fixtures.googleTagSettings.googleTagAccountID,
+					googleTagContainerID:
+						fixtures.googleTagSettings.googleTagContainerID,
+					googleTagID: fixtures.googleTagSettings.googleTagID,
+					googleTagContainerDestinationIDs: null,
+				} );
 			} );
 
 			it( 'requires the GTM readonly scope to dispatch a request for Google Tag settings', async () => {
@@ -697,11 +795,15 @@ describe( 'modules/analytics-4 properties', () => {
 				registry
 					.dispatch( MODULES_ANALYTICS_4 )
 					.setGoogleTagID( 'GT-123456' );
+				registry
+					.dispatch( MODULES_ANALYTICS_4 )
+					.setGoogleTagContainerDestinationIDs( [ 'G-OLD1234567' ] );
 
 				expect( store.getState().settings ).toMatchObject( {
 					googleTagAccountID: '123456',
 					googleTagContainerID: '321654',
 					googleTagID: 'GT-123456',
+					googleTagContainerDestinationIDs: [ 'G-OLD1234567' ],
 				} );
 
 				await registry
@@ -712,6 +814,7 @@ describe( 'modules/analytics-4 properties', () => {
 					googleTagAccountID: '',
 					googleTagContainerID: '',
 					googleTagID: '',
+					googleTagContainerDestinationIDs: null,
 				} );
 			} );
 		} );
@@ -1732,6 +1835,7 @@ describe( 'modules/analytics-4 properties', () => {
 					body: fixtures.properties[ 0 ],
 					status: 200,
 				} );
+				provideUserAuthentication( registry );
 
 				const propertyID = '12345';
 				registry
@@ -1767,6 +1871,7 @@ describe( 'modules/analytics-4 properties', () => {
 					body: fixtures.properties[ 0 ],
 					status: 200,
 				} );
+				provideUserAuthentication( registry );
 
 				const propertyID = '12345';
 				registry
@@ -1796,6 +1901,32 @@ describe( 'modules/analytics-4 properties', () => {
 					fixtures.properties[ 0 ].createTime
 				);
 				expect( fetchMock ).toHaveFetchedTimes( 1 );
+			} );
+
+			it( 'should not request the property for a user who is not authenticated', async () => {
+				fetchMock.get( propertyEndpoint, {
+					body: fixtures.properties[ 0 ],
+					status: 200,
+				} );
+				provideUserAuthentication( registry, { authenticated: false } );
+
+				registry
+					.dispatch( MODULES_ANALYTICS_4 )
+					.setPropertyID( '12345' );
+
+				registry.select( MODULES_ANALYTICS_4 ).getPropertyCreateTime();
+
+				await untilResolved(
+					registry,
+					MODULES_ANALYTICS_4
+				).getPropertyCreateTime();
+
+				expect( fetchMock ).not.toHaveFetched( propertyEndpoint );
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getPropertyCreateTime()
+				).toBeUndefined();
 			} );
 
 			it( 'should not make a request to the API if the property creation time is cached', async () => {

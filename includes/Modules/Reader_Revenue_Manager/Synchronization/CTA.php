@@ -11,12 +11,12 @@
 namespace Google\Site_Kit\Modules\Reader_Revenue_Manager\Synchronization;
 
 use Google\Site_Kit\Modules\Reader_Revenue_Manager\Settings;
-use Google\Site_Kit_Dependencies\Google\Service\Webcontentpublisher\Cta as WCP_CTA;
+use Google\Site_Kit_Dependencies\Google\Service\WebContentPublisher\Cta as WCP_CTA;
 
 /**
  * Class for synchronizing CTA data with Reader Revenue Manager settings.
  *
- * @since n.e.x.t
+ * @since 1.188.0
  * @access private
  * @ignore
  */
@@ -32,17 +32,19 @@ class CTA {
 	 *
 	 * Values must match `EXPRESS_SETUP_CTAS` in the JS datastore.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.188.0
+	 * @since 1.193.0 Added the survey CTA type.
 	 * @var array<string, string>
 	 */
 	const CTA_TYPE_SLUGS = array(
 		WCP_CTA::TYPE_NEWSLETTER_SIGNUP => 'newsletter-signup',
+		WCP_CTA::TYPE_SURVEY            => 'survey',
 	);
 
 	/**
 	 * Reader Revenue Manager settings.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.188.0
 	 * @var Settings
 	 */
 	private $settings;
@@ -50,7 +52,7 @@ class CTA {
 	/**
 	 * Constructor.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.188.0
 	 *
 	 * @param Settings $settings Reader Revenue Manager settings.
 	 */
@@ -61,7 +63,8 @@ class CTA {
 	/**
 	 * Synchronizes CTAs with the module settings.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.188.0
+	 * @since 1.192.0 Stores the type, state and display name of each CTA.
 	 *
 	 * @param WCP_CTA[] $ctas WCP CTA objects.
 	 * @return void No return value.
@@ -80,7 +83,11 @@ class CTA {
 				continue;
 			}
 
-			$configured_ctas[ $cta_id ] = self::CTA_TYPE_SLUGS[ $cta->getType() ];
+			$configured_ctas[ $cta_id ] = array(
+				'type'        => self::CTA_TYPE_SLUGS[ $cta->getType() ],
+				'state'       => (string) $cta->getState(),
+				'displayName' => (string) $cta->getDisplayName(),
+			);
 		}
 
 		$this->settings->merge( array( 'configuredCTAs' => $configured_ctas ) );
@@ -90,7 +97,7 @@ class CTA {
 	/**
 	 * Gets the CTA ID from a WCP CTA resource name.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.188.0
 	 *
 	 * @param WCP_CTA $cta WCP CTA object.
 	 * @return string CTA ID, or an empty string if none can be determined.
@@ -111,7 +118,7 @@ class CTA {
 	/**
 	 * Reschedules CTA synchronization to run in one hour.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.188.0
 	 *
 	 * @return void No return value.
 	 */

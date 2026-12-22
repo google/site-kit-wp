@@ -24,10 +24,12 @@ import fetchMock from 'fetch-mock';
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
+import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import { NOTIFICATION_AREAS } from '@/js/googlesitekit/notifications/constants';
 import { CORE_NOTIFICATIONS } from '@/js/googlesitekit/notifications/datastore/constants';
-import { DEFAULT_NOTIFICATIONS } from '@/js/googlesitekit/notifications/register-defaults';
 import { withNotificationComponentProps } from '@/js/googlesitekit/notifications/util/component-props';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
@@ -40,7 +42,6 @@ import {
 	createTestRegistry,
 	fireEvent,
 	freezeFetch,
-	muteFetch,
 	provideGatheringDataState,
 	provideSiteInfo,
 	provideUserAuthentication,
@@ -55,7 +56,7 @@ const CONNECT_MORE_SERVICES_NOTIFICATION_SLUG =
 	'connect-more-services-notification';
 
 describe( 'ConnectMoreServicesNotification', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	mockLocation();
 
@@ -64,8 +65,13 @@ describe( 'ConnectMoreServicesNotification', () => {
 			CONNECT_MORE_SERVICES_NOTIFICATION_SLUG
 		)( ConnectMoreServicesNotification );
 
-	const notification =
-		DEFAULT_NOTIFICATIONS[ CONNECT_MORE_SERVICES_NOTIFICATION_SLUG ];
+	// The banner is not registered by default, so the tests register it.
+	const notification = {
+		Component: ConnectMoreServicesNotification,
+		areaSlug: NOTIFICATION_AREAS.HEADER,
+		viewContexts: [ VIEW_CONTEXT_MAIN_DASHBOARD ],
+		isDismissible: true,
+	};
 
 	beforeEach( () => {
 		registry = createTestRegistry();
@@ -189,95 +195,6 @@ describe( 'ConnectMoreServicesNotification', () => {
 			expect( global.location.assign ).toHaveBeenCalledWith(
 				'http://example.com/wp-admin/admin.php?page=googlesitekit-settings#connect-more-services'
 			);
-		} );
-	} );
-
-	describe( 'checkRequirements', () => {
-		beforeEach( () => {
-			muteFetch(
-				new RegExp(
-					'^/google-site-kit/v1/modules/analytics-4/data/data-available'
-				)
-			);
-			muteFetch(
-				new RegExp(
-					'^/google-site-kit/v1/modules/search-console/data/data-available'
-				)
-			);
-		} );
-
-		it( 'is active when the Search Console and Analytics modules are not in the gathering data state and the user is authenticated', async () => {
-			provideGatheringDataState( registry, {
-				[ MODULE_SLUG_ANALYTICS_4 ]: false,
-				[ MODULE_SLUG_SEARCH_CONSOLE ]: false,
-			} );
-			provideUserAuthentication( registry );
-
-			const isActive = await notification.checkRequirements( registry );
-			expect( isActive ).toBe( true );
-		} );
-
-		it( 'is not active when the Search Console module is not in the gathering data state and the Analytics module is in the gathering data state and the user is authenticated', async () => {
-			await registry
-				.dispatch( MODULES_ANALYTICS_4 )
-				.receiveIsGatheringData( true );
-
-			provideGatheringDataState( registry, {
-				[ MODULE_SLUG_SEARCH_CONSOLE ]: false,
-			} );
-			provideUserAuthentication( registry );
-
-			const isActive = await notification.checkRequirements( registry );
-			expect( isActive ).toBe( false );
-		} );
-
-		it( 'is not active when the Search Console module is not in the gathering data state and the Analytics module is in the gathering data state and the user is not authenticated', async () => {
-			await registry
-				.dispatch( MODULES_ANALYTICS_4 )
-				.receiveIsGatheringData( true );
-
-			provideGatheringDataState( registry, {
-				[ MODULE_SLUG_SEARCH_CONSOLE ]: false,
-			} );
-			provideUserAuthentication( registry, { authenticated: false } );
-
-			const isActive = await notification.checkRequirements( registry );
-			expect( isActive ).toBe( false );
-		} );
-
-		it( 'is not active when the Search Console module is in the gathering data state and the Analytics module is not in the gathering data state and the user is authenticated', async () => {
-			provideGatheringDataState( registry, {
-				[ MODULE_SLUG_SEARCH_CONSOLE ]: true,
-				[ MODULE_SLUG_ANALYTICS_4 ]: false,
-			} );
-			provideUserAuthentication( registry );
-
-			const isActive = await notification.checkRequirements( registry );
-			expect( isActive ).toBe( false );
-		} );
-
-		it( 'is not active when the Search Console and Analytics modules are not in the gathering data state and the user is not authenticated', async () => {
-			provideGatheringDataState( registry, {
-				[ MODULE_SLUG_SEARCH_CONSOLE ]: false,
-				[ MODULE_SLUG_ANALYTICS_4 ]: false,
-			} );
-
-			provideUserAuthentication( registry, { authenticated: false } );
-
-			const isActive = await notification.checkRequirements( registry );
-			expect( isActive ).toBe( false );
-		} );
-
-		it( 'is not active when the Search Console module is in the gathering data state and the Analytics module is not in the gathering data state and the user is not authenticated', async () => {
-			provideGatheringDataState( registry, {
-				[ MODULE_SLUG_ANALYTICS_4 ]: false,
-				[ MODULE_SLUG_SEARCH_CONSOLE ]: true,
-			} );
-
-			provideUserAuthentication( registry, { authenticated: false } );
-
-			const isActive = await notification.checkRequirements( registry );
-			expect( isActive ).toBe( false );
 		} );
 	} );
 

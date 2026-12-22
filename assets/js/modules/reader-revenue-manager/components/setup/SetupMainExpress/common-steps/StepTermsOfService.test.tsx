@@ -19,7 +19,8 @@
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
+import { VIEW_CONTEXT_MODULE_SETUP } from '@/js/googlesitekit/constants';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
 import {
 	publications,
@@ -31,6 +32,11 @@ import {
 } from '@/js/modules/reader-revenue-manager/datastore/constants';
 import { Publication } from '@/js/modules/reader-revenue-manager/datastore/publications';
 import { providePublication } from '@/js/modules/reader-revenue-manager/utils/test-utils';
+import * as tracking from '@/js/util/tracking';
+import {
+	mockBrowserScrolling,
+	mockLocation,
+} from '@tests/js/mock-browser-utils';
 import {
 	createTestRegistry,
 	fireEvent,
@@ -44,6 +50,13 @@ import {
 import StepTermsOfService from './StepTermsOfService';
 
 const TEST_PUBLICATION: Publication = publications[ 3 ];
+
+const PUBLICATION_PARAMS = {
+	/* eslint-disable sitekit/acronym-case -- `Id` is the identifier used by the API. */
+	organizationID: TEST_PUBLICATION.organizationId,
+	publicationID: TEST_PUBLICATION.publicationId,
+	/* eslint-enable sitekit/acronym-case */
+};
 
 function provideTermsOfService( registry: Registry ) {
 	registry
@@ -62,6 +75,8 @@ function provideTermsOfService( registry: Registry ) {
 }
 
 describe( 'StepTermsOfService', () => {
+	mockBrowserScrolling();
+
 	let registry: Registry;
 
 	const publicationEndpoint = new RegExp(
@@ -73,7 +88,7 @@ describe( 'StepTermsOfService', () => {
 	);
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		const moduleData = [
 			{
@@ -163,6 +178,39 @@ describe( 'StepTermsOfService', () => {
 		} );
 	} );
 
+	it( 'should populate the form with the publication values', async () => {
+		const publicationWithTermsValues: Publication = {
+			...TEST_PUBLICATION,
+			publicationType: PUBLICATION_TYPES.NON_PROFIT,
+			rrmProduct: {
+				...TEST_PUBLICATION.rrmProduct,
+				tosAcceptance: {
+					...TEST_PUBLICATION.rrmProduct?.tosAcceptance,
+					userAccepted: true,
+					emailOptIn: true,
+				},
+			},
+		};
+
+		providePublication( registry, publicationWithTermsValues );
+		provideTermsOfService( registry );
+
+		const { getByRole } = render(
+			<StepTermsOfService onComplete={ () => {} } />,
+			{ registry }
+		);
+
+		await waitFor( () => {
+			expect(
+				getByRole( 'radio', { name: 'Non-profit' } )
+			).toBeChecked();
+			expect(
+				getByRole( 'checkbox', {
+					name: 'Yes, send me customized help, performance suggestions, and product updates for Reader Revenue Manager',
+				} )
+			).toBeChecked();
+		} );
+	} );
 	it( 'should update the publication on submission', async () => {
 		provideTermsOfService( registry );
 
@@ -182,7 +230,7 @@ describe( 'StepTermsOfService', () => {
 
 		fireEvent.click(
 			getByRole( 'checkbox', {
-				name: 'Yes, send me customized help, performance suggestions and product updates for Reader Revenue Manager',
+				name: 'Yes, send me customized help, performance suggestions, and product updates for Reader Revenue Manager',
 			} )
 		);
 
@@ -195,6 +243,7 @@ describe( 'StepTermsOfService', () => {
 		expect( fetchMock ).toHaveFetched( publicationEndpoint, {
 			body: {
 				data: {
+					...PUBLICATION_PARAMS,
 					data: {
 						publicationType: PUBLICATION_TYPES.NON_PROFIT,
 						rrmProduct: {
@@ -261,6 +310,42 @@ describe( 'StepTermsOfService', () => {
 
 		await waitFor( () => {
 			expect( onComplete ).toHaveBeenCalled();
+		} );
+	} );
+
+	describe( 'event tracking', () => {
+		mockLocation();
+
+		let mockTrackEvent: jest.SpyInstance;
+
+		beforeEach( () => {
+			mockTrackEvent = jest
+				.spyOn( tracking, 'trackEvent' )
+				.mockImplementation( () => Promise.resolve() );
+		} );
+
+		afterEach( () => {
+			mockTrackEvent.mockRestore();
+		} );
+
+		it( 'should track a click on the "Learn more" link', () => {
+			global.location.href =
+				'http://example.com/?cta=newsletter-signup&step=terms-of-service';
+
+			provideTermsOfService( registry );
+
+			const { getByText } = render(
+				<StepTermsOfService onComplete={ () => {} } />,
+				{ registry, viewContext: VIEW_CONTEXT_MODULE_SETUP }
+			);
+
+			fireEvent.click( getByText( 'Learn more' ) );
+
+			expect( mockTrackEvent ).toHaveBeenCalledWith(
+				`${ VIEW_CONTEXT_MODULE_SETUP }_rrm-express-setup_newsletter-signup`,
+				'click_learn_more_link',
+				'terms-of-service'
+			);
 		} );
 	} );
 } );

@@ -27,14 +27,19 @@ import { useMemo } from '@wordpress/element';
 import { Select, useInViewSelect, useSelect } from 'googlesitekit-data';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
-import useViewOnly from '@/js/hooks/useViewOnly';
-import { TOTAL_USERS_METRIC } from '@/js/modules/analytics-4/components/dashboard/DashboardAllTrafficWidgetGA4/reportOptions';
+import useCanViewSharedModule from '@/js/hooks/useCanViewSharedModule';
+import { TOTAL_USERS_METRIC } from '@/js/modules/analytics-4/components/traffic-overview/reportOptions';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import {
 	Report,
 	ReportOptions,
 } from '@/js/modules/analytics-4/datastore/types';
+
+export interface TrafficReportOptions {
+	/** Whether the hook requests the report. Default is `true`. */
+	isEnabled?: boolean;
+}
 
 export interface TrafficReport {
 	/**
@@ -43,12 +48,13 @@ export interface TrafficReport {
 	 * - The request has not finished.
 	 * - The Traffic Overview widget is out of view.
 	 * - A view-only user's role cannot view Analytics.
+	 * - The hook's `isEnabled` option is `false`.
 	 */
 	report?: Report;
 	/**
 	 * The arguments this hook passes to the `getReport` selector.
 	 * `useTrafficOverviewReports` reads the report's loading state and its
-	 * error under the same arguments.
+	 * errors under the same arguments.
 	 */
 	args: ReportOptions;
 }
@@ -56,32 +62,25 @@ export interface TrafficReport {
 /**
  * Resolves one of the Traffic Overview widget's GA4 reports.
  *
- * The hook adds the selected date range and the total users metric to the
- * options it receives. On an entity dashboard it also adds the entity URL. On a
- * view-only dashboard it sends no request until the user's role can view
- * Analytics.
+ * The hook adds the selected date range to the options it receives, and the
+ * total users metric where they name no metrics. On an entity dashboard it
+ * also adds the entity URL. On a view-only dashboard it sends no request until
+ * the user's role can view Analytics.
  *
- * @since n.e.x.t
+ * @since 1.188.0
+ * @since 1.194.0 Added the `isEnabled` option.
  *
- * @param {Object} reportOptions The options for one report.
+ * @param {Object}  reportOptions       The options for one report.
+ * @param {Object}  [options]           Optional. The hook's options.
+ * @param {boolean} [options.isEnabled] Optional. Whether the hook requests the report. Default is `true`.
  * @return {Object} The report, and the arguments passed to the `getReport` selector.
  */
 export function useTrafficReport(
-	reportOptions: Partial< ReportOptions >
+	reportOptions: Partial< ReportOptions >,
+	{ isEnabled = true }: TrafficReportOptions = {}
 ): TrafficReport {
-	const viewOnly = useViewOnly();
-
-	const canViewSharedAnalytics4 = useSelect(
-		( select: Select ) => {
-			if ( ! viewOnly ) {
-				return true;
-			}
-
-			return select( CORE_USER ).canViewSharedModule(
-				MODULE_SLUG_ANALYTICS_4
-			);
-		},
-		[ viewOnly ]
+	const canViewSharedAnalytics4 = useCanViewSharedModule(
+		MODULE_SLUG_ANALYTICS_4
 	);
 
 	const { startDate, endDate } = useSelect(
@@ -112,12 +111,14 @@ export function useTrafficReport(
 	// On a view-only dashboard, `canViewSharedAnalytics4` reads `undefined`
 	// until the user's capabilities load. Neither `undefined` nor `false`
 	// sends a request.
+	const shouldRequest = isEnabled && canViewSharedAnalytics4;
+
 	const report = useInViewSelect< Report | undefined >(
 		( select: Select ) =>
-			canViewSharedAnalytics4
+			shouldRequest
 				? select( MODULES_ANALYTICS_4 ).getReport( args )
 				: undefined,
-		[ canViewSharedAnalytics4, args ]
+		[ shouldRequest, args ]
 	);
 
 	return { report, args };

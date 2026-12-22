@@ -17,9 +17,9 @@
  */
 
 /**
- * WordPress dependencies
+ * Internal dependencies
  */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
+import { Registry } from 'googlesitekit-data';
 
 /**
  * Resets Jest's module cache, enables the given feature flags, and returns a
@@ -33,7 +33,7 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
  * Keep this module separate from `tests/js/utils.ts` so it can reload that
  * module without statically importing module stores.
  *
- * @since n.e.x.t
+ * @since 1.188.0
  * @private
  *
  * @param features Feature flags to enable before reloading modules.
@@ -43,7 +43,7 @@ export function reloadTestUtilsWithFeatures( features: Iterable< string > ) {
 	jest.resetModules();
 
 	const { enabledFeatures } =
-		// eslint-disable-next-line @typescript-eslint/no-var-requires
+		// eslint-disable-next-line @typescript-eslint/no-require-imports -- Loads a fresh copy after `jest.resetModules()`; a static import would keep the old one, and `import()` would make this function async.
 		require( '@/js/features' );
 	enabledFeatures.clear();
 
@@ -51,13 +51,15 @@ export function reloadTestUtilsWithFeatures( features: Iterable< string > ) {
 		enabledFeatures.add( feature );
 	}
 
+	// eslint-disable-next-line @typescript-eslint/no-require-imports -- Same as above: the fresh copy must load after the flags are set, and synchronously.
 	return require( '@tests/js/utils' );
 }
 
 /**
  * Creates a test registry with feature flags enabled before module stores load.
  *
- * @since n.e.x.t
+ * @since 1.188.0
+ * @since n.e.x.t Returns the shared `Registry` type.
  * @private
  *
  * @param features Feature flags to enable before creating the registry.
@@ -65,7 +67,7 @@ export function reloadTestUtilsWithFeatures( features: Iterable< string > ) {
  */
 export function createTestRegistryWithFeatures(
 	features: Iterable< string >
-): WPDataRegistry {
+): Registry {
 	const { createTestRegistry } = reloadTestUtilsWithFeatures( features );
 
 	return createTestRegistry();

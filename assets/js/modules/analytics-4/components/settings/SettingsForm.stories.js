@@ -33,7 +33,7 @@ import {
 	PROPERTY_CREATE,
 	WEBDATASTREAM_CREATE,
 } from '@/js/modules/analytics-4/datastore/constants';
-import { provideModules } from '@tests/js/utils';
+import { provideModules, provideSiteInfo } from '@tests/js/utils';
 import WithRegistrySetup from '@tests/js/WithRegistrySetup';
 import SettingsForm from './SettingsForm';
 
@@ -314,6 +314,29 @@ WithEnhancedConversionsNotice.parameters = {
 	features: [ 'gtagUserData' ],
 };
 
+export const WithWooCommerceProductsToggle = Template.bind( null );
+WithWooCommerceProductsToggle.storyName = 'With WooCommerce products toggle';
+WithWooCommerceProductsToggle.decorators = [
+	( Story ) => {
+		function setupRegistry( registry ) {
+			provideSiteInfo( registry, {
+				wooCommerceInstalled: true,
+				wooCommerceActive: true,
+			} );
+			registry
+				.dispatch( MODULES_ANALYTICS_4 )
+				.setFreshDataIncludesWooCommerceProducts( true );
+		}
+
+		return (
+			<WithRegistrySetup func={ setupRegistry }>
+				<Story />
+			</WithRegistrySetup>
+		);
+	},
+];
+WithWooCommerceProductsToggle.scenario = {};
+
 export const WithSiteGoalsBreakdownsRow = Template.bind( null );
 WithSiteGoalsBreakdownsRow.storyName = 'With Site Goals custom dimensions row';
 WithSiteGoalsBreakdownsRow.decorators = [
@@ -421,6 +444,11 @@ export default {
 						owner: { login: 'analytics_4-owner-username' },
 					},
 				] );
+
+				// WooCommerce is not installed, so the setting to include
+				// products in Recent activity does not show. The rest of the
+				// site info still comes from the base data.
+				global._googlesitekitBaseData.wooCommerceInstalled = false;
 
 				registry
 					.dispatch( MODULES_ANALYTICS_4 )

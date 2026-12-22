@@ -14,6 +14,7 @@ namespace Google\Site_Kit\Tests\Core\Authentication;
 
 use Exception;
 use Google\Site_Kit\Context;
+use Google\Site_Kit\Core\Admin\Dashboard_Widget_Enabled;
 use Google\Site_Kit\Core\Admin\Notice;
 use Google\Site_Kit\Core\Authentication\Authentication;
 use Google\Site_Kit\Core\Authentication\Clients\OAuth_Client;
@@ -28,11 +29,13 @@ use Google\Site_Kit\Core\Permissions\Permissions;
 use Google\Site_Kit\Core\Storage\Options;
 use Google\Site_Kit\Core\Storage\User_Options;
 use Google\Site_Kit\Core\Util\Migration_1_185_0;
+use Google\Site_Kit\Core\Util\Plugin_Update;
 use Google\Site_Kit\Modules\PageSpeed_Insights\Settings as PageSpeed_Insights_Settings;
 use Google\Site_Kit\Modules\Search_Console\Settings as Search_Console_Settings;
 use Google\Site_Kit\Tests\Exception\RedirectException;
 use Google\Site_Kit\Tests\Fake_Site_Connection_Trait;
 use Google\Site_Kit\Tests\FakeHttp;
+use Google\Site_Kit\Tests\Fake_Token_Refresh_Trait;
 use Google\Site_Kit\Tests\MutableInput;
 use Google\Site_Kit\Tests\TestCase;
 use Google\Site_Kit_Dependencies\GuzzleHttp\Promise\FulfilledPromise;
@@ -46,6 +49,7 @@ use WPDieException;
  */
 class AuthenticationTest extends TestCase {
 	use Fake_Site_Connection_Trait;
+	use Fake_Token_Refresh_Trait;
 
 	public function test_register() {
 		remove_all_actions( 'init' );
@@ -104,6 +108,7 @@ class AuthenticationTest extends TestCase {
 		$this->assertEqualSets(
 			array(
 				'connectURL',
+				'disconnectURL',
 				'initialVersion',
 				'isUserInputCompleted',
 				'verified',
@@ -111,6 +116,7 @@ class AuthenticationTest extends TestCase {
 			array_keys( $user_data ),
 			'User data should contain all required authentication keys.'
 		);
+		$this->assertStringContainsString( 'action=googlesitekit_disconnect', $user_data['disconnectURL'], 'The `disconnectURL` should point to the `googlesitekit_disconnect` action.' );
 
 		// When a profile is set, additional data is added.
 		$email     = 'wapuu.wordpress@gmail.com';
@@ -121,6 +127,7 @@ class AuthenticationTest extends TestCase {
 		$this->assertEqualSets(
 			array(
 				'connectURL',
+				'disconnectURL',
 				'initialVersion',
 				'isUserInputCompleted',
 				'verified',
@@ -198,6 +205,163 @@ class AuthenticationTest extends TestCase {
 			array( 'blogname', 'example.com', 'new.example.com' ),
 			array( 'googlesitekit_db_version', '1.0', '2.0' ),
 		);
+	}
+
+	public function data_plugin_version_writes() {
+		return array(
+			'stored for the first time' => array( null ),
+			'replacing an older one'    => array( '1.0.0' ),
+		);
+	}
+
+	/**
+	 * @dataProvider data_plugin_version_writes
+	 * @param string|null $stored_version Version stored before the write, or null for none.
+	 */
+	public function test_register__syncs_site_fields_without_scopes_when_the_plugin_version_is_written( $stored_version ) {
+		$this->fake_proxy_site_connection();
+
+		// Set up the stored version before registering the listeners, so they only see the write
+		// below. That write adds the option when none is stored, and updates it when an older one is.
+		delete_option( Plugin_Update::VERSION_OPTION );
+
+		if ( null !== $stored_version ) {
+			add_option( Plugin_Update::VERSION_OPTION, $stored_version );
+		}
+
+		$auth = new Authentication( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) );
+		remove_all_actions( 'add_option_' . Plugin_Update::VERSION_OPTION );
+		remove_all_actions( 'update_option_' . Plugin_Update::VERSION_OPTION );
+		remove_all_actions( 'shutdown' );
+		$auth->register();
+
+		$synced_bodies = array();
+		add_filter(
+			'pre_http_request',
+			function ( $preempt, $args, $url ) use ( &$synced_bodies ) {
+				if ( false === strpos( $url, Google_Proxy::OAUTH2_SITE_URI ) ) {
+					return $preempt;
+				}
+
+				$synced_bodies[] = $args['body'];
+
+				return array(
+					'headers'  => array(),
+					'body'     => '{}',
+					'response' => array(
+						'code'    => 200,
+						'message' => get_status_header_desc( 200 ),
+					),
+				);
+			},
+			10,
+			3
+		);
+
+		update_option( Plugin_Update::VERSION_OPTION, '9.9.9' );
+
+		do_action( 'shutdown' );
+
+		$this->assertCount( 1, $synced_bodies, 'Writing the plugin version should send the site fields once.' );
+		$this->assertArrayHasKey( 'intent_uri', $synced_bodies[0], 'The synced site fields should include the intent URI.' );
+		$this->assertSame( '', $synced_bodies[0]['scope'], 'A background sync should send no scopes.' );
+	}
+
+	public function test_register__background_sync_sends_no_scopes_when_setup_set_them() {
+		$this->fake_proxy_site_connection();
+
+		$auth = new Authentication( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) );
+		remove_all_actions( 'update_option_blogname' );
+		remove_all_actions( 'shutdown' );
+		$auth->register();
+
+		// Setup adds scopes to the shared proxy instance when an administrator signs in.
+		$auth->get_google_proxy()->with_scopes( $auth->get_oauth_client()->get_required_scopes() );
+
+		$synced_bodies = array();
+		$this->subscribe_to_wp_http_requests(
+			function ( $url, $args ) use ( &$synced_bodies ) {
+				if ( false !== strpos( $url, Google_Proxy::OAUTH2_SITE_URI ) ) {
+					$synced_bodies[] = $args['body'];
+				}
+			},
+			array(
+				'headers'  => array(),
+				'body'     => '{}',
+				'response' => array(
+					'code'    => 200,
+					'message' => get_status_header_desc( 200 ),
+				),
+			)
+		);
+
+		update_option( 'blogname', 'A new site title ' . wp_generate_password( 6, false ) );
+
+		do_action( 'shutdown' );
+
+		$this->assertCount( 1, $synced_bodies, 'Changing the site title should send the site fields once.' );
+		$this->assertSame( '', $synced_bodies[0]['scope'], 'A background sync should send no scopes, even after setup set them.' );
+	}
+
+	public function data_connected_proxy_urls() {
+		return array(
+			'matching the site URL' => array( 'site', 1 ),
+			'not stored'            => array( null, 1 ),
+			'for a different site'  => array( 'https://other.example.com/', 0 ),
+		);
+	}
+
+	/**
+	 * @dataProvider data_connected_proxy_urls
+	 * @param string|null $connected_url  Connected proxy URL to store, `site` for the site's URL, or null for none.
+	 * @param int         $expected_syncs Number of site field syncs expected.
+	 */
+	public function test_register__syncs_site_fields_only_from_the_connected_url( $connected_url, $expected_syncs ) {
+		$this->fake_proxy_site_connection();
+
+		$context             = new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE );
+		$connected_proxy_url = new Connected_Proxy_URL( new Options( $context ) );
+		if ( 'site' === $connected_url ) {
+			$connected_proxy_url->set( $context->get_canonical_home_url() );
+		} elseif ( null === $connected_url ) {
+			$connected_proxy_url->delete();
+		} else {
+			$connected_proxy_url->set( $connected_url );
+		}
+
+		$auth = new Authentication( $context );
+		remove_all_actions( 'update_option_blogname' );
+		remove_all_actions( 'shutdown' );
+		$auth->register();
+
+		$synced_bodies = array();
+		add_filter(
+			'pre_http_request',
+			function ( $preempt, $args, $url ) use ( &$synced_bodies ) {
+				if ( false === strpos( $url, Google_Proxy::OAUTH2_SITE_URI ) ) {
+					return $preempt;
+				}
+
+				$synced_bodies[] = $args['body'];
+
+				return array(
+					'headers'  => array(),
+					'body'     => '{}',
+					'response' => array(
+						'code'    => 200,
+						'message' => get_status_header_desc( 200 ),
+					),
+				);
+			},
+			10,
+			3
+		);
+
+		update_option( 'blogname', 'A new site title ' . wp_generate_password( 6, false ) );
+
+		do_action( 'shutdown' );
+
+		$this->assertCount( $expected_syncs, $synced_bodies, 'The site fields should only be sent when the connected URL is not stored or matches the site URL.' );
 	}
 
 	protected function assertAdminDataExtended() {
@@ -328,6 +492,68 @@ class AuthenticationTest extends TestCase {
 		$this->assertEquals( 'new-test-access-token', $oauth_client->get_access_token(), 'Access token should be updated after refresh.' );
 	}
 
+	/**
+	 * @dataProvider data_wp_dashboard_widget_states
+	 */
+	public function test_register_maybe_refresh_token_for_screen__wp_dashboard( $setting_enabled, $filter_enabled, $expected_token ) {
+		$user_id = $this->factory()->user->create( array( 'role' => 'administrator' ) );
+		wp_set_current_user( $user_id );
+		$context      = new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE );
+		$user_options = new User_Options( $context, $user_id );
+
+		update_option( Dashboard_Widget_Enabled::OPTION, $setting_enabled );
+		if ( ! $filter_enabled ) {
+			add_filter( 'googlesitekit_show_wp_dashboard_widget', '__return_false' );
+		}
+
+		$auth = new Authentication( $context, null, $user_options );
+
+		remove_all_actions( 'current_screen' );
+		$auth->register();
+
+		$this->fake_proxy_site_connection();
+
+		$oauth_client = $auth->get_oauth_client();
+		$oauth_client->set_token(
+			array(
+				'access_token'  => 'test-access-token',
+				'refresh_token' => 'test-refresh-token',
+			)
+		);
+		$user_options->set( OAuth_Client::OPTION_ACCESS_TOKEN_EXPIRES_IN, 295 );
+
+		FakeHttp::fake_google_http_handler(
+			$oauth_client->get_client(),
+			function () {
+				return new FulfilledPromise(
+					new Response(
+						200,
+						array(),
+						json_encode(
+							array(
+								'access_token' => 'new-test-access-token',
+								'expires_in'   => 3599,
+								'token_type'   => 'Bearer',
+							)
+						)
+					)
+				);
+			}
+		);
+
+		do_action( 'current_screen', WP_Screen::get( 'dashboard' ) );
+
+		$this->assertEquals( $expected_token, $oauth_client->get_access_token(), 'Access token should only be refreshed on the WordPress dashboard when the widget is enabled.' );
+	}
+
+	public function data_wp_dashboard_widget_states() {
+		return array(
+			'widget enabled'             => array( true, true, 'new-test-access-token' ),
+			'widget disabled by setting' => array( false, true, 'test-access-token' ),
+			'widget disabled by filter'  => array( true, false, 'test-access-token' ),
+		);
+	}
+
 	public function test_register_maybe_refresh_token_for_screen__editor_with_shared_modules() {
 		$editor_id = $this->factory()->user->create( array( 'role' => 'editor' ) );
 		wp_set_current_user( $editor_id );
@@ -450,6 +676,51 @@ class AuthenticationTest extends TestCase {
 		$auth->get_oauth_client()->set_token( array( 'access_token' => 'valid-auth-token' ) );
 
 		$this->assertTrue( $auth->is_authenticated(), 'Authentication should be true when valid token is set.' );
+	}
+
+	public function test_maybe_remove_revoked_token__revokes_the_token_when_delegation_consent_is_missing() {
+		$this->fake_proxy_site_connection();
+		wp_set_current_user( $this->factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$auth     = $this->create_signed_in_authentication( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) );
+		$requests = $this->fake_token_response(
+			$auth,
+			400,
+			array(
+				'error' => 'missing_delegation_consent',
+				'code'  => 'test-proxy-access-code',
+			)
+		);
+
+		$auth->maybe_remove_revoked_token();
+
+		$this->assertFalse( $auth->is_authenticated(), 'The user should be signed out when the refresh fails with `missing_delegation_consent`.' );
+		$this->assertCount( 2, $requests, 'The token should be refreshed and then revoked.' );
+		$this->assertSame( 'POST https://sitekit.withgoogle.com/o/oauth2/token/', $requests[0]->getMethod() . ' ' . $requests[0]->getUri(), 'The first request should refresh the token.' );
+		$this->assertSame( 'POST https://sitekit.withgoogle.com/o/oauth2/revoke/', $requests[1]->getMethod() . ' ' . $requests[1]->getUri(), 'The second request should revoke the token.' );
+		$this->assertFalse( get_user_option( OAuth_Client::OPTION_ERROR_CODE ), 'The `missing_delegation_consent` error code should not be left for a setup error notice.' );
+		$this->assertFalse( get_user_option( OAuth_Client::OPTION_PROXY_ACCESS_CODE ), 'The proxy access code from the failed refresh should not be left for a setup error notice.' );
+	}
+
+	public function test_maybe_remove_revoked_token__keeps_a_refreshed_token_and_the_previous_error() {
+		$this->fake_proxy_site_connection();
+		wp_set_current_user( $this->factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$auth = $this->create_signed_in_authentication( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) );
+		update_user_option( get_current_user_id(), OAuth_Client::OPTION_ERROR_CODE, 'access_denied' );
+		update_user_option( get_current_user_id(), OAuth_Client::OPTION_PROXY_ACCESS_CODE, 'test-previous-proxy-access-code' );
+		$this->fake_token_response(
+			$auth,
+			200,
+			array(
+				'access_token' => 'test-refreshed-access-token',
+				'expires_in'   => 3599,
+			)
+		);
+
+		$auth->maybe_remove_revoked_token();
+
+		$this->assertSame( 'test-refreshed-access-token', $auth->get_oauth_client()->get_access_token(), 'The user should keep the refreshed access token.' );
+		$this->assertSame( 'access_denied', get_user_option( OAuth_Client::OPTION_ERROR_CODE ), 'The error code stored before the check should be put back after a successful refresh.' );
+		$this->assertSame( 'test-previous-proxy-access-code', get_user_option( OAuth_Client::OPTION_PROXY_ACCESS_CODE ), 'The proxy access code stored before the check should stay.' );
 	}
 
 	public function test_credentials() {
@@ -651,14 +922,20 @@ class AuthenticationTest extends TestCase {
 			$redirect_url = $e->get_location();
 			$this->assertStringStartsWith( $context->admin_url( 'splash' ), $redirect_url, 'Should redirect to splash page after disconnect.' ); // PHPCS: line 649.
 			wp_parse_str( parse_url( $redirect_url, PHP_URL_QUERY ), $params );
-			$this->assertEquals( 1, $params['googlesitekit_reset_session'], 'Reset session parameter should be set to 1 after disconnect.' );
+			$this->assertEquals(
+				array(
+					'page'                        => 'googlesitekit-splash',
+					'googlesitekit_reset_session' => '1',
+					'googlesitekit_context'       => 'revoked',
+				),
+				$params,
+				'The splash screen should open in the `revoked` context, without checking the token again, after disconnect.'
+			);
 		}
 	}
 
 	public function test_get_proxy_setup_url() {
-		$class  = new \ReflectionClass( Authentication::class );
-		$method = $class->getMethod( 'get_proxy_setup_url' );
-		$method->setAccessible( true );
+		$method = $this->get_accessible_method( Authentication::class, 'get_proxy_setup_url' );
 
 		$url = $method->invokeArgs(
 			new Authentication( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) ),
@@ -1011,12 +1288,104 @@ class AuthenticationTest extends TestCase {
 		}
 	}
 
+	/**
+	 * Gets the query arguments of the proxy setup URL passed to JS for the current request.
+	 *
+	 * @since 1.190.0
+	 *
+	 * @return array Query arguments of `proxySetupURL`.
+	 */
+	private function get_proxy_setup_url_query_args() {
+		remove_all_filters( 'googlesitekit_inline_base_data' );
+		$this->fake_proxy_site_connection();
+
+		$auth = new Authentication( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE, new MutableInput() ) );
+		$auth->register();
+
+		$data = apply_filters( 'googlesitekit_inline_base_data', array() );
+		wp_parse_str( wp_parse_url( $data['proxySetupURL'], PHP_URL_QUERY ), $query_args );
+
+		return $query_args;
+	}
+
+	public function test_googlesitekit_inline_base_data__proxy_setup_url_with_intent_purpose() {
+		$_GET['purpose'] = 'intent';
+
+		$query_args = $this->get_proxy_setup_url_query_args();
+
+		$this->assertEquals( 'intent', $query_args['purpose'], 'The proxy setup URL should include `purpose=intent` when the request has it.' );
+	}
+
+	public function test_googlesitekit_inline_base_data__proxy_setup_url_without_purpose() {
+		$query_args = $this->get_proxy_setup_url_query_args();
+
+		$this->assertEquals( 'googlesitekit_proxy_setup_start', $query_args['action'], 'The proxy setup URL should point at the setup-start action.' );
+		$this->assertArrayNotHasKey( 'purpose', $query_args, 'The proxy setup URL should not include `purpose` when the request has none.' );
+	}
+
+	public function test_googlesitekit_inline_base_data__proxy_setup_url_with_other_purpose() {
+		$_GET['purpose'] = 'something-else';
+
+		$query_args = $this->get_proxy_setup_url_query_args();
+
+		$this->assertArrayNotHasKey( 'purpose', $query_args, 'The proxy setup URL should not include `purpose` when the request has a value other than `intent`.' );
+	}
+
+	public function test_googlesitekit_inline_base_data__setup_error_redo_url_after_proxy_code_exception() {
+		$admin_id = $this->factory()->user->create( array( 'role' => 'administrator' ) );
+		wp_set_current_user( $admin_id );
+
+		// The proxy rejected a token request for a missing requirement and returned an access code.
+		update_user_option( $admin_id, OAuth_Client::OPTION_ERROR_CODE, 'missing_delegation_consent' );
+		update_user_option( $admin_id, OAuth_Client::OPTION_PROXY_ACCESS_CODE, 'test-access-code' );
+
+		remove_all_filters( 'googlesitekit_inline_base_data' );
+		$this->fake_proxy_site_connection();
+
+		$auth = new Authentication( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) );
+		$auth->register();
+
+		$data = apply_filters( 'googlesitekit_inline_base_data', array() );
+		wp_parse_str( wp_parse_url( $data['setupErrorRedoURL'], PHP_URL_QUERY ), $query_args );
+
+		$this->assertEquals( 'missing_delegation_consent', $data['setupErrorCode'], 'The setup error code should be passed to JS.' );
+		$this->assertEquals( $data['proxySetupURL'], $data['setupErrorRedoURL'], 'The redo URL should start a new setup from the site.' );
+		$this->assertEquals( Google_Proxy::ACTION_SETUP_START, $query_args['action'], 'The redo URL should point at the setup-start action.' );
+		$this->assertNotEmpty( $query_args['nonce'], 'The redo URL should carry a nonce.' );
+		$this->assertArrayNotHasKey( 'code', $query_args, 'The redo URL should not reuse the access code.' );
+		$this->assertFalse( get_user_option( OAuth_Client::OPTION_PROXY_ACCESS_CODE, $admin_id ), 'The access code should be deleted.' );
+	}
+
+	public function test_googlesitekit_inline_base_data__proxy_support_link_url_with_own_oauth_client() {
+		remove_all_filters( 'googlesitekit_inline_base_data' );
+		$this->fake_site_connection();
+
+		$auth = new Authentication( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) );
+		$auth->register();
+
+		$data = apply_filters( 'googlesitekit_inline_base_data', array() );
+
+		$this->assertFalse( $data['usingProxy'], 'A site with its own OAuth client should not use the proxy.' );
+		$this->assertEquals( 'https://sitekit.withgoogle.com/support', $data['proxySupportLinkURL'], 'A site with its own OAuth client should get the Site Kit support URL.' );
+	}
+
+	public function test_googlesitekit_inline_base_data__proxy_support_link_url_with_proxy() {
+		remove_all_filters( 'googlesitekit_inline_base_data' );
+		$this->fake_proxy_site_connection();
+
+		$auth = new Authentication( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) );
+		$auth->register();
+
+		$data = apply_filters( 'googlesitekit_inline_base_data', array() );
+
+		$this->assertTrue( $data['usingProxy'], 'A site that signs in through the Site Kit service should use the proxy.' );
+		$this->assertEquals( 'https://sitekit.withgoogle.com/support', $data['proxySupportLinkURL'], 'A site that signs in through the Site Kit service should get the Site Kit support URL.' );
+	}
+
 	public function test_googlesitekit_inline_js_wp_version_non_standard_version() {
 		$version = '42';
 
-		$class  = new \ReflectionClass( Authentication::class );
-		$method = $class->getMethod( 'inline_js_wp_version' );
-		$method->setAccessible( true );
+		$method = $this->get_accessible_method( Authentication::class, 'inline_js_wp_version' );
 
 		$js_inline_wp_version = $method->invokeArgs(
 			new Authentication( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) ),

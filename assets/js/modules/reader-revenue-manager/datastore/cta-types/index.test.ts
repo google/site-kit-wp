@@ -19,7 +19,14 @@
 /**
  * Internal dependencies
  */
-import { CTA_TYPES, getCTATypeHandler, isCTAType } from './index';
+import { enabledFeatures } from '@/js/features';
+import {
+	CTA_STATES,
+	CTA_TYPES,
+	getCTATypeHandler,
+	isCTAState,
+	isCTAType,
+} from './index';
 
 describe( 'modules/reader-revenue-manager CTA types', () => {
 	describe( 'isCTAType', () => {
@@ -38,12 +45,46 @@ describe( 'modules/reader-revenue-manager CTA types', () => {
 		} );
 	} );
 
+	describe( 'isCTAState', () => {
+		it.each( [ CTA_STATES.ACTIVE, CTA_STATES.DRAFT ] )(
+			'should return true for %s',
+			( state ) => {
+				expect( isCTAState( state ) ).toBe( true );
+			}
+		);
+
+		it.each( [
+			[ 'an unsupported state', 'ENABLED' ],
+			[ 'undefined', undefined ],
+			[ 'a number', 123 ],
+		] )( 'should return false for %s', ( _, state ) => {
+			expect( isCTAState( state ) ).toBe( false );
+		} );
+	} );
+
 	describe( 'getCTATypeHandler', () => {
 		it( 'should return the handler for a supported type', () => {
 			const handler = getCTATypeHandler( CTA_TYPES.NEWSLETTER_SIGNUP );
 
 			expect( handler.type ).toBe( CTA_TYPES.NEWSLETTER_SIGNUP );
+			expect( handler.editPathSegment ).toBe( 'newsletter' );
 			expect( typeof handler.validateConfig ).toBe( 'function' );
+		} );
+
+		it( 'should return the survey handler when the rrmSurveyCTA feature flag is enabled', () => {
+			enabledFeatures.add( 'rrmSurveyCTA' );
+
+			const handler = getCTATypeHandler( CTA_TYPES.SURVEY );
+
+			expect( handler.type ).toBe( CTA_TYPES.SURVEY );
+			expect( handler.editPathSegment ).toBe( 'survey' );
+			expect( typeof handler.validateConfig ).toBe( 'function' );
+		} );
+
+		it( 'should throw for the survey type when the rrmSurveyCTA feature flag is disabled', () => {
+			expect( () => getCTATypeHandler( CTA_TYPES.SURVEY ) ).toThrow(
+				'type is not supported.'
+			);
 		} );
 
 		it( 'should throw for an unsupported type', () => {
@@ -70,6 +111,7 @@ describe( 'modules/reader-revenue-manager CTA types', () => {
 					title: 'Subscribe',
 					customMessage: 'Join our mailing list.',
 					nameRequired: true,
+					optInRequired: true,
 					customConsentText: 'I agree.',
 				} )
 			).not.toThrow();
@@ -115,10 +157,13 @@ describe( 'modules/reader-revenue-manager CTA types', () => {
 			}
 		);
 
-		it( 'should throw when nameRequired is not a boolean', () => {
-			expect( () => validateConfig( { nameRequired: 'yes' } ) ).toThrow(
-				'config.nameRequired must be a boolean.'
-			);
-		} );
+		it.each( [ 'nameRequired', 'optInRequired' ] )(
+			'should throw when %s is not a boolean',
+			( field ) => {
+				expect( () => validateConfig( { [ field ]: 'yes' } ) ).toThrow(
+					`config.${ field } must be a boolean.`
+				);
+			}
+		);
 	} );
 } );

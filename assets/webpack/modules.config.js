@@ -23,6 +23,7 @@ const CreateFileWebpack = require( 'create-file-webpack' );
 const ESLintPlugin = require( 'eslint-webpack-plugin' );
 const path = require( 'path' );
 const { DefinePlugin, ProvidePlugin, ProgressPlugin } = require( 'webpack' );
+const { BundleAnalyzerPlugin } = require( 'webpack-bundle-analyzer' );
 const { WebpackManifestPlugin } = require( 'webpack-manifest-plugin' );
 
 /**
@@ -54,7 +55,7 @@ const LAZY_PDF_REPORT_VENDOR_MODULES = [
 	/[\\/]node_modules[\\/]restructure[\\/]/,
 ];
 
-module.exports = function ( mode, rules ) {
+module.exports = function ( mode, rules, ANALYZE ) {
 	const isProduction = mode === 'production';
 
 	return {
@@ -75,6 +76,7 @@ module.exports = function ( mode, rules ) {
 			'googlesitekit-datastore-pdf':
 				'./js/googlesitekit-datastore-pdf.ts',
 			'googlesitekit-modules': './js/googlesitekit-modules.ts',
+			'googlesitekit-intents': './js/googlesitekit-intents.ts',
 			'googlesitekit-notifications':
 				'./js/googlesitekit-notifications.ts',
 			'googlesitekit-widgets': './js/googlesitekit-widgets.ts',
@@ -110,8 +112,8 @@ module.exports = function ( mode, rules ) {
 			// Old Modules
 			'googlesitekit-activation': './js/googlesitekit-activation.tsx',
 			'googlesitekit-adminbar': './js/googlesitekit-adminbar.tsx',
-			'googlesitekit-admin-pointers-tracking':
-				'./js/googlesitekit-admin-pointers-tracking.ts',
+			'googlesitekit-admin-pointers':
+				'./js/googlesitekit-admin-pointers.ts',
 			'googlesitekit-settings': './js/googlesitekit-settings.tsx',
 			'googlesitekit-main-dashboard':
 				'./js/googlesitekit-main-dashboard.tsx',
@@ -167,6 +169,10 @@ module.exports = function ( mode, rules ) {
 				emitError: true,
 				emitWarning: true,
 				failOnError: true,
+				// Enforced by `npm run lint:js` instead, since its `packageDir` resolves from the working directory and the build runs from `assets/`.
+				overrideConfig: {
+					rules: { 'import/no-extraneous-dependencies': 'off' },
+				},
 			} ),
 			// Warn if any of the disallowed PDF dependencies are bundled into the
 			// main `googlesitekit-vendor` chunk.
@@ -174,6 +180,17 @@ module.exports = function ( mode, rules ) {
 				chunkName: 'googlesitekit-vendor',
 				disallowed: LAZY_PDF_REPORT_VENDOR_MODULES,
 			} ),
+			...( ANALYZE
+				? [
+						new BundleAnalyzerPlugin( {
+							analyzerMode: 'static',
+							analyzerPort: 'auto',
+							openAnalyzer: true,
+							reportFilename: 'modules-report.html',
+							reportTitle: 'Module Entry Points',
+						} ),
+				  ]
+				: [] ),
 		],
 		optimization: {
 			minimizer: createMinimizerRules(),

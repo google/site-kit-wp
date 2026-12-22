@@ -19,10 +19,161 @@
 /**
  * External dependencies
  */
-import { FC } from 'react';
+import { FC, useMemo } from 'react';
 
-const TrafficChart: FC = () => {
-	return <div className="googlesitekit-traffic-overview__chart" />;
+/**
+ * WordPress dependencies
+ */
+import { _n, sprintf } from '@wordpress/i18n';
+
+/**
+ * Internal dependencies
+ */
+import { Select, useSelect } from 'googlesitekit-data';
+import GoogleChart from '@/js/components/GoogleChart';
+import VisuallyHidden from '@/js/components/VisuallyHidden';
+import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import {
+	TRAFFIC_CHART_OPTIONS,
+	getPropertyCreatedDateMarkers,
+	getPropertyCreatedMarkerDate,
+	getTrafficChartData,
+	getTrafficLegendItem,
+} from '@/js/modules/analytics-4/components/traffic-overview/utils';
+import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
+import { Report } from '@/js/modules/analytics-4/datastore/types';
+import { getPropertyCreateDate } from '@/js/modules/analytics-4/utils/property-create-date';
+import { getDateString, getLocale, numFmt, stringToDate } from '@/js/util';
+import ChartLegend from './ChartLegend';
+import PropertyCreatedScreenReaderText from './PropertyCreatedScreenReaderText';
+
+export interface TrafficChartProps {
+	/** The daily-visitors report for the selected range. */
+	report?: Report;
+	/** Whether the daily-visitors report has arrived. */
+	loaded?: boolean;
+	/** Whether the Analytics property is still gathering data. */
+	gatheringData?: boolean;
+}
+
+const TrafficChart: FC< TrafficChartProps > = ( {
+	report,
+	loaded = true,
+	gatheringData = false,
+} ) => {
+	const { startDate, endDate } = useSelect(
+		( select: Select ) => select( CORE_USER ).getDateRangeDates(),
+		[]
+	);
+
+	const daysInRange = useSelect(
+		( select: Select ) => select( CORE_USER ).getDateRangeNumberOfDays(),
+		[]
+	);
+
+	const propertyCreateTime = useSelect(
+		( select: Select ) =>
+			select( MODULES_ANALYTICS_4 ).getPropertyCreateTime(),
+		[]
+	);
+
+	const { chartData, ticks, hasVisitors } = getTrafficChartData( {
+		report,
+		startDate,
+		endDate,
+		gatheringData,
+	} );
+
+	const [ , ...points ] = chartData;
+
+	const options = {
+		...TRAFFIC_CHART_OPTIONS,
+		hAxis: {
+			...TRAFFIC_CHART_OPTIONS.hAxis,
+			ticks,
+			// A baseline on the last day draws the gray line along the right edge
+			// of the chart area.
+			baseline: points[ points.length - 1 ]?.[ 0 ],
+			// `getChartOptions()` drops the ticks while the property is gathering
+			// data unless the chart sets a horizontal view window of its own.
+			...( gatheringData && {
+				viewWindow: {
+					min: stringToDate( startDate ),
+					max: stringToDate( endDate ),
+				},
+			} ),
+		},
+		vAxis: {
+			...TRAFFIC_CHART_OPTIONS.vAxis,
+			// With no maximum, Google Charts draws a line of zeros across the
+			// middle of the chart area.
+			viewWindow: {
+				...TRAFFIC_CHART_OPTIONS.vAxis.viewWindow,
+				...( hasVisitors ? {} : { max: 100 } ),
+			},
+		},
+	};
+
+	const propertyCreateDate = getPropertyCreateDate( propertyCreateTime );
+
+	// `GoogleChart` draws a marker only for a day inside the selected range.
+	// The screen-reader sentence about that day follows the same rule.
+	const markerDate = getPropertyCreatedMarkerDate(
+		propertyCreateDate,
+		startDate,
+		endDate
+	);
+
+	const dayFormatter = useMemo(
+		() =>
+			new Intl.DateTimeFormat( getLocale(), {
+				year: 'numeric',
+				month: 'long',
+				day: 'numeric',
+			} ),
+		[]
+	);
+
+	return (
+		<div className="googlesitekit-traffic-overview__chart">
+			<GoogleChart
+				chartType="LineChart"
+				data={ chartData }
+				dateMarkers={ getPropertyCreatedDateMarkers( markerDate ) }
+				gatheringData={ gatheringData }
+				height="256px"
+				loaded={ loaded }
+				loadingHeight="276px"
+				options={ options }
+				width="100%"
+			/>
+			{ loaded && (
+				<ChartLegend
+					items={ [ getTrafficLegendItem( daysInRange ) ] }
+				/>
+			) }
+			{ loaded &&
+				! gatheringData &&
+				points.map( ( [ day, visitors ] ) => (
+					<VisuallyHidden key={ getDateString( day ) }>
+						{ sprintf(
+							/* translators: 1: a day, such as "January 15, 2025". 2: the visitors on that day, such as "1.2K" */
+							_n(
+								'%1$s: %2$s visitor',
+								'%1$s: %2$s visitors',
+								visitors,
+								'google-site-kit'
+							),
+							dayFormatter.format( day ),
+							numFmt( visitors )
+						) }
+					</VisuallyHidden>
+				) ) }
+			{ loaded && markerDate && (
+				<PropertyCreatedScreenReaderText date={ markerDate } />
+			) }
+		</div>
+	);
 };
 
 export default TrafficChart;

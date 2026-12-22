@@ -17,13 +17,10 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
+import GoogleChart from '@/js/components/GoogleChart';
 import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
@@ -49,16 +46,13 @@ import KeyActionChartTile, {
 
 type ChartInputs = Partial< Omit< KeyActionChartReportArgs, 'dates' > >;
 
-const mockGoogleChart = jest.fn();
+jest.mock( '@/js/components/GoogleChart', () =>
+	jest
+		.requireActual( '@tests/js/mock-google-chart-utils' )
+		.mockGoogleChartModule()
+);
 
-// Google Charts draws nothing under Jest, so this stub records the props a
-// test reads.
-jest.mock( '@/js/components/GoogleChart', () => {
-	return function GoogleChartStub( props: Record< string, unknown > ) {
-		mockGoogleChart( props );
-		return <div className="googlesitekit-chart" />;
-	};
-} );
+const mockGoogleChart = jest.mocked( GoogleChart );
 
 const dates = { startDate: '2020-08-11', endDate: '2020-09-07' };
 
@@ -78,7 +72,7 @@ const REPORT_ENDPOINT = new RegExp(
 /**
  * Builds the report options the tile asks for.
  *
- * @since n.e.x.t
+ * @since 1.188.0
  *
  * @param {Object} [inputs] Inputs that override `DEFAULT_INPUTS`.
  * @return {Object} The options to pass `getReport`.
@@ -94,7 +88,7 @@ function buildChartReportOptions( inputs: ChartInputs = {} ) {
 /**
  * Builds one report row per count, starting on `dates.startDate`.
  *
- * @since n.e.x.t
+ * @since 1.188.0
  *
  * @param {Array} counts The event count for each day, as strings.
  * @return {Array} One row per count, each holding its date and its count.
@@ -114,7 +108,7 @@ function buildDailyReportRows( counts: string[] ) {
 }
 
 describe( 'KeyActionChartTile', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();
@@ -137,7 +131,7 @@ describe( 'KeyActionChartTile', () => {
 	/**
 	 * Adds one report to the registry and marks its resolution finished.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.188.0
 	 *
 	 * @param {Object} options The options to store the report under.
 	 * @param {Object} report  The report the tile reads.
@@ -155,7 +149,7 @@ describe( 'KeyActionChartTile', () => {
 	/**
 	 * Renders the `KeyActionChartTile` component with the default title and inputs.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.188.0
 	 *
 	 * @param {Object} [props] Props that override the title and `DEFAULT_INPUTS`.
 	 * @return {Object} The render result, with its queries and `waitForRegistry`.
@@ -173,9 +167,9 @@ describe( 'KeyActionChartTile', () => {
 	}
 
 	/**
-	 * Waits for the tile to render `GoogleChartStub`, then reads what it passed.
+	 * Waits for the tile to render the chart, then reads what it passed.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.188.0
 	 *
 	 * @return {Object} The props the chart last received.
 	 */

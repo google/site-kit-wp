@@ -17,13 +17,10 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
+import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
 import {
 	createTestRegistry,
 	freezeFetch,
@@ -34,6 +31,7 @@ import {
 	FEATURE_CATEGORIES,
 	FEATURE_EFFORTS,
 	FEATURE_SETUP_TYPES,
+	SUCCEEDED_FEATURES_UI_KEY,
 } from './constants';
 import type { FeatureSettings } from './types';
 
@@ -55,7 +53,7 @@ function createSettings(
 }
 
 describe( 'core/feature-discovery selectors', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	function registerFeature(
 		slug: string,
@@ -108,6 +106,25 @@ describe( 'core/feature-discovery selectors', () => {
 				FEATURE_CATEGORIES.PRIVACY,
 				FEATURE_CATEGORIES.PERFORMANCE,
 				FEATURE_CATEGORIES.PRODUCTIVITY,
+			] );
+		} );
+
+		it( 'should return each category with its chip label', () => {
+			expect(
+				registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.getFeatureCategories()
+					.map(
+						( { chipLabel }: { chipLabel: string } ) => chipLabel
+					)
+			).toEqual( [
+				'Know your audience',
+				'Engage your visitors',
+				'Monetize',
+				'Drive traffic',
+				'Manage privacy',
+				'Improve site speed',
+				'Collaborate',
 			] );
 		} );
 	} );
@@ -306,6 +323,207 @@ describe( 'core/feature-discovery selectors', () => {
 		} );
 	} );
 
+	describe( 'isFeatureInProgress', () => {
+		it( 'should return undefined for an unregistered feature', () => {
+			expect(
+				registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.isFeatureInProgress( 'nope' )
+			).toBeUndefined();
+		} );
+
+		it( 'should return false when setup has no isInProgress callback', () => {
+			registerFeature( 'no-callback', {
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					isEnabled: () => false,
+				},
+			} );
+
+			expect(
+				registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.isFeatureInProgress( 'no-callback' )
+			).toBe( false );
+		} );
+
+		it( 'should return true when not connected and isInProgress returns true', () => {
+			registerFeature( 'in-progress', {
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					isEnabled: () => false,
+					isInProgress: () => true,
+				},
+			} );
+
+			expect(
+				registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.isFeatureInProgress( 'in-progress' )
+			).toBe( true );
+		} );
+
+		it( 'should return false when not connected and isInProgress returns false', () => {
+			registerFeature( 'not-in-progress', {
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					isEnabled: () => false,
+					isInProgress: () => false,
+				},
+			} );
+
+			expect(
+				registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.isFeatureInProgress( 'not-in-progress' )
+			).toBe( false );
+		} );
+
+		it( 'should return false when the feature is connected even if isInProgress returns true', () => {
+			registerFeature( 'connected', {
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					isEnabled: () => true,
+					isInProgress: () => true,
+				},
+			} );
+
+			expect(
+				registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.isFeatureInProgress( 'connected' )
+			).toBe( false );
+		} );
+
+		it( 'should return undefined while connection state is loading and isInProgress returns true', () => {
+			freezeModules();
+			registerFeature( 'connection-loading', {
+				setup: {
+					type: FEATURE_SETUP_TYPES.SETUP_FLOW,
+					moduleSlug: 'analytics-4',
+					isInProgress: () => true,
+				},
+			} );
+
+			expect(
+				registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.isFeatureInProgress( 'connection-loading' )
+			).toBeUndefined();
+		} );
+
+		it( 'should return undefined while in-progress state is unresolved', () => {
+			registerFeature( 'unresolved', {
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					isEnabled: () => false,
+					isInProgress: () => undefined,
+				},
+			} );
+
+			expect(
+				registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.isFeatureInProgress( 'unresolved' )
+			).toBeUndefined();
+		} );
+	} );
+
+	describe( 'isSetupInProgress', () => {
+		it( 'should require a slug', () => {
+			expect( () =>
+				registry.select( CORE_FEATURE_DISCOVERY ).isSetupInProgress()
+			).toThrow( 'slug is required to check setup progress.' );
+		} );
+
+		it( 'should return false when setup has not started', () => {
+			registerFeature( 'test-feature' );
+
+			expect(
+				registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.isSetupInProgress( 'test-feature' )
+			).toBe( false );
+
+			expect(
+				registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.isSetupInProgress( 'unknown-feature' )
+			).toBe( false );
+		} );
+	} );
+
+	describe( 'getFeatureResumeURL', () => {
+		it( 'should return undefined for an unregistered feature', () => {
+			expect(
+				registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.getFeatureResumeURL( 'nope' )
+			).toBeUndefined();
+		} );
+
+		it( 'should prefer getResumeURL over getSetupURL', () => {
+			registerFeature( 'resume-first', {
+				setup: {
+					type: FEATURE_SETUP_TYPES.SETUP_FLOW,
+					getSetupURL: () => 'https://example.test/setup',
+					getResumeURL: () => 'https://example.test/resume',
+				},
+			} );
+
+			expect(
+				registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.getFeatureResumeURL( 'resume-first' )
+			).toBe( 'https://example.test/resume' );
+		} );
+
+		it( 'should fall back to getSetupURL when no getResumeURL exists', () => {
+			registerFeature( 'setup-fallback', {
+				setup: {
+					type: FEATURE_SETUP_TYPES.SETUP_FLOW,
+					getSetupURL: () => 'https://example.test/setup',
+				},
+			} );
+
+			expect(
+				registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.getFeatureResumeURL( 'setup-fallback' )
+			).toBe( 'https://example.test/setup' );
+		} );
+
+		it( 'should return undefined when no URL callback exists', () => {
+			registerFeature( 'no-url-callback', {
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					isEnabled: () => false,
+				},
+			} );
+
+			expect(
+				registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.getFeatureResumeURL( 'no-url-callback' )
+			).toBeUndefined();
+		} );
+
+		it( 'should return undefined when getResumeURL is unresolved', () => {
+			registerFeature( 'unresolved-url', {
+				setup: {
+					type: FEATURE_SETUP_TYPES.SETUP_FLOW,
+					getResumeURL: () => undefined,
+				},
+			} );
+
+			expect(
+				registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.getFeatureResumeURL( 'unresolved-url' )
+			).toBeUndefined();
+		} );
+	} );
+
 	describe( 'getAvailableFeatures', () => {
 		beforeEach( () => {
 			provideModules( registry, [
@@ -341,6 +559,57 @@ describe( 'core/feature-discovery selectors', () => {
 			).toEqual( [] );
 		} );
 
+		it( 'should keep a set-up feature only while its success notice is shown', () => {
+			registerFeature( 'already-set-up', {
+				setup: {
+					type: FEATURE_SETUP_TYPES.SETUP_FLOW,
+					moduleSlug: 'search-console',
+				},
+			} );
+			registerFeature( 'not-set-up' );
+
+			function getAvailableSlugs() {
+				return registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.getAvailableFeatures()
+					.map( ( { slug }: { slug: string } ) => slug );
+			}
+
+			expect( getAvailableSlugs() ).toEqual( [ 'not-set-up' ] );
+
+			registry
+				.dispatch( CORE_UI )
+				.setValue( SUCCEEDED_FEATURES_UI_KEY, [ 'already-set-up' ] );
+
+			expect( getAvailableSlugs() ).toEqual( [
+				'already-set-up',
+				'not-set-up',
+			] );
+
+			registry
+				.dispatch( CORE_UI )
+				.setValue( SUCCEEDED_FEATURES_UI_KEY, [] );
+
+			expect( getAvailableSlugs() ).toEqual( [ 'not-set-up' ] );
+		} );
+
+		it( 'should not keep a feature whose connection state has not loaded, even while listed as succeeded', () => {
+			registerFeature( 'loading', {
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					isEnabled: () => undefined,
+				},
+			} );
+
+			registry
+				.dispatch( CORE_UI )
+				.setValue( SUCCEEDED_FEATURES_UI_KEY, [ 'loading' ] );
+
+			expect(
+				registry.select( CORE_FEATURE_DISCOVERY ).getAvailableFeatures()
+			).toEqual( [] );
+		} );
+
 		it( 'should exclude features whose prerequisite modules are not connected', () => {
 			registerFeature( 'needs-analytics', {
 				prerequisiteModules: [ 'analytics-4' ],
@@ -364,7 +633,7 @@ describe( 'core/feature-discovery selectors', () => {
 		} );
 	} );
 
-	describe( 'getFeaturesByGoal', () => {
+	describe( 'getFeaturesFilteredByGoal', () => {
 		beforeEach( () => {
 			provideModules( registry, [
 				{ slug: 'analytics-4', active: false, connected: false },
@@ -373,8 +642,12 @@ describe( 'core/feature-discovery selectors', () => {
 
 		it( 'should require a category', () => {
 			expect( () =>
-				registry.select( CORE_FEATURE_DISCOVERY ).getFeaturesByGoal()
-			).toThrow( 'category is required to get features by goal.' );
+				registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.getFeaturesFilteredByGoal()
+			).toThrow(
+				'category is required to get filtered features by goal.'
+			);
 		} );
 
 		it( 'should return features whose primary category matches, in registration order', () => {
@@ -387,9 +660,52 @@ describe( 'core/feature-discovery selectors', () => {
 			expect(
 				registry
 					.select( CORE_FEATURE_DISCOVERY )
-					.getFeaturesByGoal( FEATURE_CATEGORIES.AUDIENCE )
+					.getFeaturesFilteredByGoal( FEATURE_CATEGORIES.AUDIENCE )
 					.map( ( { slug }: { slug: string } ) => slug )
 			).toEqual( [ 'audience-one', 'audience-two' ] );
+		} );
+
+		it( 'should place in-progress features first and keep registration order within each group', () => {
+			registerFeature( 'not-started-first', {
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					isEnabled: () => false,
+					isInProgress: () => false,
+				},
+			} );
+			registerFeature( 'in-progress-first', {
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					isEnabled: () => false,
+					isInProgress: () => true,
+				},
+			} );
+			registerFeature( 'not-started-second', {
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					isEnabled: () => false,
+					isInProgress: () => false,
+				},
+			} );
+			registerFeature( 'in-progress-second', {
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					isEnabled: () => false,
+					isInProgress: () => true,
+				},
+			} );
+
+			expect(
+				registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.getFeaturesFilteredByGoal( FEATURE_CATEGORIES.AUDIENCE )
+					.map( ( { slug }: { slug: string } ) => slug )
+			).toEqual( [
+				'in-progress-first',
+				'in-progress-second',
+				'not-started-first',
+				'not-started-second',
+			] );
 		} );
 
 		it( 'should not match on a secondary category', () => {
@@ -403,7 +719,7 @@ describe( 'core/feature-discovery selectors', () => {
 			expect(
 				registry
 					.select( CORE_FEATURE_DISCOVERY )
-					.getFeaturesByGoal( FEATURE_CATEGORIES.AUDIENCE )
+					.getFeaturesFilteredByGoal( FEATURE_CATEGORIES.AUDIENCE )
 			).toEqual( [] );
 		} );
 
@@ -418,7 +734,7 @@ describe( 'core/feature-discovery selectors', () => {
 			expect(
 				registry
 					.select( CORE_FEATURE_DISCOVERY )
-					.getFeaturesByGoal( FEATURE_CATEGORIES.AUDIENCE )
+					.getFeaturesFilteredByGoal( FEATURE_CATEGORIES.AUDIENCE )
 			).toEqual( [] );
 		} );
 
@@ -434,7 +750,7 @@ describe( 'core/feature-discovery selectors', () => {
 			expect(
 				registry
 					.select( CORE_FEATURE_DISCOVERY )
-					.getFeaturesByGoal( FEATURE_CATEGORIES.AUDIENCE )
+					.getFeaturesFilteredByGoal( FEATURE_CATEGORIES.AUDIENCE )
 			).toEqual( [] );
 		} );
 
@@ -453,7 +769,7 @@ describe( 'core/feature-discovery selectors', () => {
 			expect(
 				registry
 					.select( CORE_FEATURE_DISCOVERY )
-					.getFeaturesByGoal( FEATURE_CATEGORIES.AUDIENCE )
+					.getFeaturesFilteredByGoal( FEATURE_CATEGORIES.AUDIENCE )
 					.map( ( { slug }: { slug: string } ) => slug )
 			).toEqual( [ 'needs-analytics' ] );
 		} );
@@ -466,7 +782,7 @@ describe( 'core/feature-discovery selectors', () => {
 			expect(
 				registry
 					.select( CORE_FEATURE_DISCOVERY )
-					.getFeaturesByGoal( FEATURE_CATEGORIES.AUDIENCE )
+					.getFeaturesFilteredByGoal( FEATURE_CATEGORIES.AUDIENCE )
 			).toEqual( [] );
 		} );
 
@@ -478,7 +794,7 @@ describe( 'core/feature-discovery selectors', () => {
 			expect(
 				registry
 					.select( CORE_FEATURE_DISCOVERY )
-					.getFeaturesByGoal( FEATURE_CATEGORIES.AUDIENCE )
+					.getFeaturesFilteredByGoal( FEATURE_CATEGORIES.AUDIENCE )
 					.map( ( { slug }: { slug: string } ) => slug )
 			).toEqual( [ 'visible' ] );
 			expect( checkRequirements ).toHaveBeenCalled();
@@ -490,7 +806,7 @@ describe( 'core/feature-discovery selectors', () => {
 			expect(
 				registry
 					.select( CORE_FEATURE_DISCOVERY )
-					.getFeaturesByGoal( FEATURE_CATEGORIES.AUDIENCE )
+					.getFeaturesFilteredByGoal( FEATURE_CATEGORIES.AUDIENCE )
 					.map( ( { slug }: { slug: string } ) => slug )
 			).toEqual( [ 'default-visible' ] );
 		} );
@@ -507,7 +823,71 @@ describe( 'core/feature-discovery selectors', () => {
 			expect(
 				loadingRegistry
 					.select( CORE_FEATURE_DISCOVERY )
-					.getFeaturesByGoal( FEATURE_CATEGORIES.AUDIENCE )
+					.getFeaturesFilteredByGoal( FEATURE_CATEGORIES.AUDIENCE )
+			).toEqual( [] );
+		} );
+
+		it( 'should match only primary category when no categories are selected', () => {
+			registerFeature( 'multi-goal', {
+				goalCategories: [
+					FEATURE_CATEGORIES.ENGAGEMENT,
+					FEATURE_CATEGORIES.AUDIENCE,
+				],
+			} );
+
+			expect(
+				registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.getFeaturesFilteredByGoal( FEATURE_CATEGORIES.ENGAGEMENT )
+					.map( ( { slug }: { slug: string } ) => slug )
+			).toEqual( [ 'multi-goal' ] );
+
+			expect(
+				registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.getFeaturesFilteredByGoal( FEATURE_CATEGORIES.AUDIENCE )
+			).toEqual( [] );
+		} );
+
+		it( 'should match on the first selected category in the feature goal order', () => {
+			registerFeature( 'multi-goal', {
+				goalCategories: [
+					FEATURE_CATEGORIES.ENGAGEMENT,
+					FEATURE_CATEGORIES.AUDIENCE,
+				],
+			} );
+
+			expect(
+				registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.getFeaturesFilteredByGoal( FEATURE_CATEGORIES.ENGAGEMENT, [
+						FEATURE_CATEGORIES.AUDIENCE,
+						FEATURE_CATEGORIES.ENGAGEMENT,
+					] )
+					.map( ( { slug }: { slug: string } ) => slug )
+			).toEqual( [ 'multi-goal' ] );
+
+			expect(
+				registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.getFeaturesFilteredByGoal( FEATURE_CATEGORIES.AUDIENCE, [
+						FEATURE_CATEGORIES.AUDIENCE,
+						FEATURE_CATEGORIES.ENGAGEMENT,
+					] )
+			).toEqual( [] );
+		} );
+
+		it( 'should not include a feature in unselected categories', () => {
+			registerFeature( 'audience-feature', {
+				goalCategories: [ FEATURE_CATEGORIES.AUDIENCE ],
+			} );
+
+			expect(
+				registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.getFeaturesFilteredByGoal( FEATURE_CATEGORIES.ENGAGEMENT, [
+						FEATURE_CATEGORIES.ENGAGEMENT,
+					] )
 			).toEqual( [] );
 		} );
 	} );

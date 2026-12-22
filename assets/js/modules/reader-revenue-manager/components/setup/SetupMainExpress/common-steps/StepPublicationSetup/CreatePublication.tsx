@@ -34,10 +34,9 @@ import { __, sprintf } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
-import { Checkbox, SpinnerButton, TextField } from 'googlesitekit-components';
+import { Checkbox, TextField } from 'googlesitekit-components';
 import { Select, useDispatch, useSelect } from 'googlesitekit-data';
 import DocumentationLink from '@/js/components/DocumentationLink';
-import StoreErrorNotices from '@/js/components/StoreErrorNotices';
 import Typography from '@/js/components/Typography';
 import {
 	SIZE_MEDIUM,
@@ -53,7 +52,10 @@ import {
 	ExpressSetupStepLanguageSelect,
 	ExpressSetupStepRegionSelect,
 } from '@/js/modules/reader-revenue-manager/components/common';
-import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
+import { CREATE_PUBLICATION_EVENT_LABEL } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/constants';
+import ExpressSetupStepActions from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupStepActions';
+import ExpressSetupStepErrorNotices from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupStepErrorNotices';
+import useExpressSetupTrackEvent from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks/useExpressSetupTrackEvent';
 import {
 	CREATE_PUBLICATION_FORM,
 	MODULES_READER_REVENUE_MANAGER,
@@ -63,14 +65,18 @@ import {
 
 interface CreatePublicationProps {
 	description?: string;
-	onComplete: ( hasAcceptedTerms: boolean ) => void;
+	onComplete: () => void;
+	onGoBack?: () => void;
 }
 
 const CreatePublication: FC< CreatePublicationProps > = ( {
 	description,
 	onComplete,
+	onGoBack,
 } ) => {
-	const [ isBusy, setIsBusy ] = useState( false );
+	const trackEvent = useExpressSetupTrackEvent();
+
+	const [ isSubmitting, setIsSubmitting ] = useState( false );
 
 	const defaultDescription = __(
 		'To use Reader Revenue Manager, you will need to create a publication.',
@@ -84,7 +90,18 @@ const CreatePublication: FC< CreatePublicationProps > = ( {
 			description || defaultDescription
 		),
 		{
-			a: <DocumentationLink slug="rrm-publication" external />,
+			a: (
+				<DocumentationLink
+					slug="rrm-publication"
+					onClick={ () =>
+						trackEvent(
+							'click_learn_more_link',
+							CREATE_PUBLICATION_EVENT_LABEL
+						)
+					}
+					external
+				/>
+			),
 		}
 	);
 
@@ -130,13 +147,13 @@ const CreatePublication: FC< CreatePublicationProps > = ( {
 		SHOW_PUBLICATION_CREATE
 	);
 
-	const isDoingSubmitChanges: boolean | undefined = useSelect(
+	const isDoingSubmitChanges: boolean = useSelect(
 		( select: Select ) =>
 			select( MODULES_READER_REVENUE_MANAGER ).isDoingSubmitChanges(),
 		[]
 	);
 
-	const isFetchingCreatePublication: boolean | undefined = useSelect(
+	const isFetchingCreatePublication: boolean = useSelect(
 		( select: Select ) =>
 			select(
 				MODULES_READER_REVENUE_MANAGER
@@ -162,7 +179,7 @@ const CreatePublication: FC< CreatePublicationProps > = ( {
 		async ( event ) => {
 			event.preventDefault();
 
-			setIsBusy( true );
+			setIsSubmitting( true );
 
 			const { response, error } = await createPublication( {
 				displayName,
@@ -171,7 +188,7 @@ const CreatePublication: FC< CreatePublicationProps > = ( {
 			} );
 
 			if ( error ) {
-				setIsBusy( false );
+				setIsSubmitting( false );
 				return;
 			}
 
@@ -179,14 +196,16 @@ const CreatePublication: FC< CreatePublicationProps > = ( {
 
 			const { error: submitChangesError } = await submitChanges();
 
+			// Switch to the connect form, which shows the error with the new
+			// publication selected. The submission stays in progress until
+			// then, so this form doesn't show the error, or track it, first.
 			if ( submitChangesError ) {
 				resetPublications();
 				setShowPublicationCreate( false );
-				setIsBusy( false );
 				return;
 			}
 
-			onComplete( false );
+			onComplete();
 		},
 		[
 			createPublication,
@@ -201,12 +220,15 @@ const CreatePublication: FC< CreatePublicationProps > = ( {
 		]
 	);
 
-	const isValid = certifyRegion && displayName && languageCode && regionCode;
+	const canGoForward = !! (
+		certifyRegion &&
+		displayName &&
+		languageCode &&
+		regionCode
+	);
 
-	const isSaving =
-		isDoingSubmitChanges || isFetchingCreatePublication || isBusy;
-
-	const isDisabled = isSaving || ! isValid;
+	const isBusy =
+		isDoingSubmitChanges || isFetchingCreatePublication || isSubmitting;
 
 	useEffect( () => {
 		if ( siteName && displayName === undefined ) {
@@ -224,10 +246,9 @@ const CreatePublication: FC< CreatePublicationProps > = ( {
 					{ __( "Let's get started!", 'google-site-kit' ) }
 				</ExpressSetupStepHeadline>
 
-				<StoreErrorNotices
-					moduleSlug={ MODULE_SLUG_READER_REVENUE_MANAGER }
-					storeName={ MODULES_READER_REVENUE_MANAGER }
-				/>
+				{ ! isSubmitting && (
+					<ExpressSetupStepErrorNotices scrollIntoView />
+				) }
 
 				<P
 					className="googlesitekit-rrm-express-setup-step__description"
@@ -289,14 +310,12 @@ const CreatePublication: FC< CreatePublicationProps > = ( {
 					</Typography>
 				</Checkbox>
 			</div>
-			{ /* @ts-expect-error - The `SpinnerButton` component is not typed yet. */ }
-			<SpinnerButton
-				disabled={ isDisabled }
-				isSaving={ isSaving }
-				type="submit"
-			>
-				{ __( 'Create publication', 'google-site-kit' ) }
-			</SpinnerButton>
+			<ExpressSetupStepActions
+				canGoForward={ canGoForward }
+				isGoingForward={ isBusy }
+				label={ __( 'Create publication', 'google-site-kit' ) }
+				onGoBack={ onGoBack }
+			/>
 		</form>
 	);
 };

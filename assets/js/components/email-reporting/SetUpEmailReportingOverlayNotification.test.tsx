@@ -24,13 +24,13 @@ import { waitFor } from '@testing-library/react';
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { FEATURES_MENU_BUTTON_CLASS } from '@/js/components/FeaturesMenu/constants';
 import Notifications from '@/js/components/notifications/Notifications';
 import {
 	VIEW_CONTEXT_MAIN_DASHBOARD,
 	VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY,
 } from '@/js/googlesitekit/constants';
-import type { Registry } from '@/js/googlesitekit/data/types';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
@@ -88,7 +88,7 @@ describe( 'SetUpEmailReportingOverlayNotification', () => {
 		 * @return {Object} Test registry.
 		 */
 		function createRegistry(): Registry {
-			const registry = createTestRegistry() as Registry;
+			const registry = createTestRegistry();
 
 			registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 			registry.dispatch( CORE_USER ).receiveGetDismissedPrompts( {} );
@@ -268,7 +268,7 @@ describe( 'SetUpEmailReportingOverlayNotification', () => {
 	} );
 
 	describe( 'rendering', () => {
-		let registry: ReturnType< typeof createTestRegistry >;
+		let registry: Registry;
 		let anchor: HTMLButtonElement | null = null;
 		let featuresMenuButton: HTMLButtonElement | null = null;
 

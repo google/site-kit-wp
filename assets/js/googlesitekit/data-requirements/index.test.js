@@ -23,15 +23,20 @@ import {
 	VIEW_CONTEXT_MAIN_DASHBOARD,
 	VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY,
 } from '@/js/googlesitekit/constants';
+import { getFeatureIncompleteSetupReminderKey } from '@/js/googlesitekit/datastore/feature-discovery/utils';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import {
 	CORE_USER,
+	INITIAL_SETUP_NOTIFICATION_TIMEOUT_SLUG,
 	PERMISSION_READ_SHARED_MODULE_DATA,
 	PERMISSION_UPDATE_PLUGINS,
 	WELCOME_GATHERING_DATA_DISMISSED_ITEM_SLUG,
 	WELCOME_WITH_TOUR_DISMISSED_ITEM_SLUG,
 } from '@/js/googlesitekit/datastore/user/constants';
 import { getMetaCapabilityPropertyName } from '@/js/googlesitekit/datastore/util/permissions';
+import { NOTIFICATION_GROUPS } from '@/js/googlesitekit/notifications/constants';
+import { CORE_NOTIFICATIONS } from '@/js/googlesitekit/notifications/datastore/constants';
+import { shouldHideSetupCTAs } from '@/js/googlesitekit/notifications/util/setup-cta-visibility';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { MODULE_SLUG_SEARCH_CONSOLE } from '@/js/modules/search-console/constants';
 import { MODULES_SEARCH_CONSOLE } from '@/js/modules/search-console/datastore/constants';
@@ -45,6 +50,7 @@ import {
 } from '@tests/js/test-utils';
 import {
 	requireAccessToFeatureTour,
+	requireAccessToShareableModule,
 	requireAdsConnected,
 	requireAnyGoogleTagGatewayModuleConnected,
 	requireAuthError,
@@ -57,10 +63,15 @@ import {
 	requireGTGScriptAccessEnabled,
 	requireGoogleTagGatewayEnabled,
 	requireHasRecoverableModules,
+	requireHomeURLUsingHTTPS,
+	requireModuleNotConnected,
 	requireModuleRecoverable,
 	requireModuleViewable,
 	requireModuleZeroData,
+	requireNoSetupHeaderNotification,
+	requirePromptDismissed,
 	requireQueryArg,
+	requireSetupCTAsNotHidden,
 	requireSetupError,
 	requireSiteEmailReportingNotDisabled,
 	requireSiteKitAutoUpdatesEnabled,
@@ -559,6 +570,50 @@ describe( 'data requirements', () => {
 		} );
 	} );
 
+	describe( 'requireModuleNotConnected', () => {
+		it( 'should return true when the module is not connected', async () => {
+			provideModules( registry, [
+				{
+					slug: MODULE_SLUG_ANALYTICS_4,
+					active: true,
+					connected: false,
+				},
+			] );
+
+			expect(
+				await requireModuleNotConnected( MODULE_SLUG_ANALYTICS_4 )(
+					registry
+				)
+			).toBe( true );
+		} );
+
+		it( 'should return false when the module is connected', async () => {
+			provideModules( registry, [
+				{
+					slug: MODULE_SLUG_ANALYTICS_4,
+					active: true,
+					connected: true,
+				},
+			] );
+
+			expect(
+				await requireModuleNotConnected( MODULE_SLUG_ANALYTICS_4 )(
+					registry
+				)
+			).toBe( false );
+		} );
+
+		it( 'should return false when the connection state is not available', async () => {
+			provideModules( registry );
+
+			expect(
+				await requireModuleNotConnected( 'non-existent-module' )(
+					registry
+				)
+			).toBe( false );
+		} );
+	} );
+
 	describe( 'requireModuleViewable', () => {
 		it( 'should return true when the module is shared with the user', async () => {
 			provideModules( registry, [
@@ -586,6 +641,63 @@ describe( 'data requirements', () => {
 
 			expect(
 				await requireModuleViewable( MODULE_SLUG_SEARCH_CONSOLE )(
+					registry
+				)
+			).toBe( false );
+		} );
+	} );
+
+	describe( 'requireAccessToShareableModule', () => {
+		it( 'should return true when the user is authenticated', async () => {
+			provideUserAuthentication( registry );
+			provideModules( registry );
+
+			expect(
+				await requireAccessToShareableModule(
+					MODULE_SLUG_SEARCH_CONSOLE
+				)( registry )
+			).toBe( true );
+		} );
+
+		it( 'should return true when the module is shared with the user', async () => {
+			provideUserAuthentication( registry, { authenticated: false } );
+			provideModules( registry, [
+				{ slug: MODULE_SLUG_SEARCH_CONSOLE, shareable: true },
+			] );
+			provideUserCapabilities( registry, {
+				[ getMetaCapabilityPropertyName(
+					PERMISSION_READ_SHARED_MODULE_DATA,
+					MODULE_SLUG_SEARCH_CONSOLE
+				) ]: true,
+			} );
+
+			expect(
+				await requireAccessToShareableModule(
+					MODULE_SLUG_SEARCH_CONSOLE
+				)( registry )
+			).toBe( true );
+		} );
+
+		it( 'should return false when the module is not shared with the user', async () => {
+			provideUserAuthentication( registry, { authenticated: false } );
+			provideModules( registry, [
+				{ slug: MODULE_SLUG_SEARCH_CONSOLE, shareable: true },
+			] );
+			provideUserCapabilities( registry );
+
+			expect(
+				await requireAccessToShareableModule(
+					MODULE_SLUG_SEARCH_CONSOLE
+				)( registry )
+			).toBe( false );
+		} );
+
+		it( 'should return false when the module is not available', async () => {
+			provideUserAuthentication( registry );
+			provideModules( registry );
+
+			expect(
+				await requireAccessToShareableModule( 'non-existent-module' )(
 					registry
 				)
 			).toBe( false );
@@ -693,6 +805,55 @@ describe( 'data requirements', () => {
 		} );
 	} );
 
+	describe( 'requirePromptDismissed', () => {
+		it( 'should return true when the prompt is dismissed', async () => {
+			registry.dispatch( CORE_USER ).receiveGetDismissedPrompts( {
+				'test-prompt': { expires: 0, count: 1 },
+			} );
+
+			expect(
+				await requirePromptDismissed( 'test-prompt' )( registry )
+			).toBe( true );
+		} );
+
+		it( 'should return false when the prompt is not dismissed', async () => {
+			registry.dispatch( CORE_USER ).receiveGetDismissedPrompts( {} );
+
+			expect(
+				await requirePromptDismissed( 'test-prompt' )( registry )
+			).toBe( false );
+		} );
+
+		it( 'should return false when the prompt dismissal has expired', async () => {
+			registry.dispatch( CORE_USER ).receiveGetDismissedPrompts( {
+				'test-prompt': {
+					expires: Math.floor( Date.now() / 1000 ) - 1,
+					count: 1,
+				},
+			} );
+
+			expect(
+				await requirePromptDismissed( 'test-prompt' )( registry )
+			).toBe( false );
+		} );
+	} );
+
+	describe( 'requireHomeURLUsingHTTPS', () => {
+		it( 'should return true when the home URL uses HTTPS', async () => {
+			provideSiteInfo( registry, { homeURL: 'https://example.com' } );
+
+			expect( await requireHomeURLUsingHTTPS()( registry ) ).toBe( true );
+		} );
+
+		it( 'should return false when the home URL does not use HTTPS', async () => {
+			provideSiteInfo( registry, { homeURL: 'http://example.com' } );
+
+			expect( await requireHomeURLUsingHTTPS()( registry ) ).toBe(
+				false
+			);
+		} );
+	} );
+
 	describe( 'requireQueryArg', () => {
 		let oldLocation;
 
@@ -743,6 +904,168 @@ describe( 'data requirements', () => {
 			global.location.href = 'http://example.com/wp-admin/admin.php';
 
 			expect( requireQueryArg( 'slug' )() ).toBe( false );
+		} );
+	} );
+
+	describe( 'requireSetupCTAsNotHidden', () => {
+		function callRequirement() {
+			return requireSetupCTAsNotHidden()(
+				registry,
+				VIEW_CONTEXT_MAIN_DASHBOARD
+			);
+		}
+
+		it( 'returns a callback rather than a verdict', () => {
+			expect( typeof requireSetupCTAsNotHidden() ).toBe( 'function' );
+		} );
+
+		it( 'resolves true when nothing suppresses the setup CTAs', async () => {
+			registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
+			registry.dispatch( CORE_USER ).receiveGetDismissedPrompts( {} );
+			registry
+				.dispatch( CORE_NOTIFICATIONS )
+				.receiveQueuedNotifications( [], NOTIFICATION_GROUPS.DEFAULT );
+
+			await expect( callRequirement() ).resolves.toBe( true );
+		} );
+
+		it( 'resolves false when the initial setup notification timeout is dismissed', async () => {
+			registry
+				.dispatch( CORE_USER )
+				.receiveGetDismissedItems( [
+					INITIAL_SETUP_NOTIFICATION_TIMEOUT_SLUG,
+				] );
+			registry.dispatch( CORE_USER ).receiveGetDismissedPrompts( {} );
+			registry
+				.dispatch( CORE_NOTIFICATIONS )
+				.receiveQueuedNotifications( [], NOTIFICATION_GROUPS.DEFAULT );
+
+			await expect( callRequirement() ).resolves.toBe( false );
+		} );
+
+		// The `await` is the only thing this adds over `shouldHideSetupCTAs`: both
+		// selectors it reads report `undefined` until they resolve, which reads as
+		// "nothing to hide" and would let the overlay through on the very load it is
+		// meant to stay off.
+		it( 'waits for the dismissed items to arrive before deciding', async () => {
+			// A delayed response is the whole point: read synchronously, the store
+			// still says nothing is dismissed, so an unawaited check would resolve
+			// `true` and let the overlay through.
+			// `get`, not `getOnce`: the synchronous read below starts the resolver,
+			// so the endpoint is asked for twice.
+			fetchMock.get(
+				new RegExp(
+					'^/google-site-kit/v1/core/user/data/dismissed-items'
+				),
+				() =>
+					new Promise( ( resolve ) =>
+						setTimeout(
+							() =>
+								resolve( {
+									body: [
+										INITIAL_SETUP_NOTIFICATION_TIMEOUT_SLUG,
+									],
+									status: 200,
+								} ),
+							50
+						)
+					)
+			);
+			registry.dispatch( CORE_USER ).receiveGetDismissedPrompts( {} );
+			registry
+				.dispatch( CORE_NOTIFICATIONS )
+				.receiveQueuedNotifications( [], NOTIFICATION_GROUPS.DEFAULT );
+			registry
+				.dispatch( CORE_NOTIFICATIONS )
+				.receiveQueuedNotifications(
+					[],
+					NOTIFICATION_GROUPS.SETUP_MODALS
+				);
+			registry
+				.dispatch( CORE_NOTIFICATIONS )
+				.finishResolution( 'getQueuedNotifications', [
+					VIEW_CONTEXT_MAIN_DASHBOARD,
+					NOTIFICATION_GROUPS.SETUP_MODALS,
+				] );
+
+			expect(
+				shouldHideSetupCTAs(
+					registry.select,
+					VIEW_CONTEXT_MAIN_DASHBOARD
+				)
+			).toBe( false );
+
+			await expect( callRequirement() ).resolves.toBe( false );
+		} );
+
+		it( 'resolves false while a setup modal is queued', async () => {
+			registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
+			registry.dispatch( CORE_USER ).receiveGetDismissedPrompts( {} );
+			registry
+				.dispatch( CORE_NOTIFICATIONS )
+				.receiveQueuedNotifications( [], NOTIFICATION_GROUPS.DEFAULT );
+			registry
+				.dispatch( CORE_NOTIFICATIONS )
+				.receiveQueuedNotifications(
+					[ { id: 'feature_discovery_callout_notification' } ],
+					NOTIFICATION_GROUPS.SETUP_MODALS
+				);
+			registry
+				.dispatch( CORE_NOTIFICATIONS )
+				.finishResolution( 'getQueuedNotifications', [
+					VIEW_CONTEXT_MAIN_DASHBOARD,
+					NOTIFICATION_GROUPS.SETUP_MODALS,
+				] );
+
+			await expect( callRequirement() ).resolves.toBe( false );
+		} );
+	} );
+
+	describe( 'requireNoSetupHeaderNotification', () => {
+		function callRequirement() {
+			return requireNoSetupHeaderNotification()(
+				registry,
+				VIEW_CONTEXT_MAIN_DASHBOARD
+			);
+		}
+
+		function receiveHeaderQueue( ids ) {
+			registry.dispatch( CORE_NOTIFICATIONS ).receiveQueuedNotifications(
+				ids.map( ( id ) => ( { id } ) ),
+				NOTIFICATION_GROUPS.DEFAULT
+			);
+			registry
+				.dispatch( CORE_NOTIFICATIONS )
+				.finishResolution( 'getQueuedNotifications', [
+					VIEW_CONTEXT_MAIN_DASHBOARD,
+					NOTIFICATION_GROUPS.DEFAULT,
+				] );
+		}
+
+		it( 'resolves true when the header queue is empty', async () => {
+			receiveHeaderQueue( [] );
+
+			await expect( callRequirement() ).resolves.toBe( true );
+		} );
+
+		it( 'resolves false when activate-analytics-notification is first in the header queue', async () => {
+			receiveHeaderQueue( [ 'activate-analytics-notification' ] );
+
+			await expect( callRequirement() ).resolves.toBe( false );
+		} );
+
+		it( 'resolves false when an incomplete setup reminder is first in the header queue', async () => {
+			receiveHeaderQueue( [
+				getFeatureIncompleteSetupReminderKey( 'newsletter-signup' ),
+			] );
+
+			await expect( callRequirement() ).resolves.toBe( false );
+		} );
+
+		it( 'resolves true when another notification is first in the header queue', async () => {
+			receiveHeaderQueue( [ 'some-other-notification' ] );
+
+			await expect( callRequirement() ).resolves.toBe( true );
 		} );
 	} );
 } );

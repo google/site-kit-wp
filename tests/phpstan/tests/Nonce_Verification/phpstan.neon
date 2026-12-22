@@ -1,0 +1,3 @@
+parameters:
+    bootstrapFiles:
+        - data/reads.php

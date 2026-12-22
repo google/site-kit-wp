@@ -22,6 +22,11 @@
 import { ElementType, FC } from 'react';
 
 /**
+ * WordPress dependencies
+ */
+import { useState } from '@wordpress/element';
+
+/**
  * Internal dependencies
  */
 import { Select, useDispatch, useSelect } from 'googlesitekit-data';
@@ -36,10 +41,16 @@ import { CORE_NOTIFICATIONS } from '@/js/googlesitekit/notifications/datastore/c
 import { useHasBeenViewed } from '@/js/googlesitekit/notifications/hooks/useHasBeenViewed';
 import useNotificationEvents from '@/js/googlesitekit/notifications/hooks/useNotificationEvents';
 import { useBreakpoint } from '@/js/hooks/useBreakpoint';
-import { getSiteGoalsTour } from '@/js/modules/analytics-4/components/site-goals/feature-tours/site-goals';
+import { useFeature } from '@/js/hooks/useFeature';
+import {
+	SITE_GOALS_INSIGHT_NOTICE_SELECTOR,
+	getSiteGoalsTour,
+	isSiteGoalsInsightLoading,
+	waitForSiteGoalsInsight,
+} from '@/js/modules/analytics-4/components/site-goals/feature-tours/site-goals';
 import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
+import { isSiteGoalsWidgetShowingContent } from '@/js/modules/analytics-4/components/site-goals/utils/isSiteGoalsWidgetShowingContent';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
-import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import { useSiteGoalsSectionReady } from '@/js/modules/analytics-4/hooks/useSiteGoalsSectionReady';
 import { getNavigationalScrollTop } from '@/js/util/scroll';
 import { hasGoalTypeBreakdownNotice } from './hasGoalTypeBreakdownNotice';
@@ -111,25 +122,27 @@ const IntroModal: FC< IntroModalProps > = ( { id, Notification } ) => {
 
 	const breakpoint = useBreakpoint();
 
+	const isSiteGoalsInsightsEnabled = useFeature( 'siteGoalsInsights' );
+
+	// Whether "Show me" waits for an insight that is still loading, before it
+	// starts the tour.
+	const [ isWaitingForInsight, setIsWaitingForInsight ] = useState( false );
+
 	const trackEvent = useNotificationEvents(
 		SITE_GOALS_INTRO_MODAL_BANNER
 	) as IntroModalTrackingEvents;
 
-	// Whether each goal type's widget renders. The modal introduces those
-	// widgets, so it follows the exact conditions they apply.
-	const isEcommerceWidgetRenderable = useSelect(
+	// The modal introduces the Site Goals widgets, so it leaves out a widget
+	// that doesn't render or shows the removal notice.
+	const isEcommerceWidgetShowingContent = useSelect(
 		( select: Select ) =>
-			select( MODULES_ANALYTICS_4 ).isSiteGoalsWidgetRenderable(
-				GOAL_TYPES.ECOMMERCE
-			),
+			isSiteGoalsWidgetShowingContent( select, GOAL_TYPES.ECOMMERCE ),
 		[]
 	);
 
-	const isLeadWidgetRenderable = useSelect(
+	const isLeadWidgetShowingContent = useSelect(
 		( select: Select ) =>
-			select( MODULES_ANALYTICS_4 ).isSiteGoalsWidgetRenderable(
-				GOAL_TYPES.LEAD
-			),
+			isSiteGoalsWidgetShowingContent( select, GOAL_TYPES.LEAD ),
 		[]
 	);
 
@@ -164,15 +177,15 @@ const IntroModal: FC< IntroModalProps > = ( { id, Notification } ) => {
 	}, [] );
 
 	// All the checks the modal needs, apart from the section being ready.
-	// At least one Site Goals widget must render. If none does, the modal never
-	// shows, so the hook below should not load the widget areas or wait.
+	// When no Site Goals widget shows its own content, the modal never shows,
+	// so `useSiteGoalsSectionReady()` shouldn't load the widget areas or wait.
 	//
 	// The dismissed-item check is intentionally omitted here: `isDismissible`
 	// on the notification registration keeps the framework from mounting this
 	// component while the modal is dismissed.
 	const canShowSiteGoalsIntroModal =
-		( isEcommerceWidgetRenderable === true ||
-			isLeadWidgetRenderable === true ) &&
+		( isEcommerceWidgetShowingContent === true ||
+			isLeadWidgetShowingContent === true ) &&
 		! hasInsufficientAnalyticsAccess;
 
 	// While the modal can show, the hook loads the widget areas above and
@@ -198,17 +211,36 @@ const IntroModal: FC< IntroModalProps > = ( { id, Notification } ) => {
 	}
 
 	async function handleShowMe() {
-		// Save the confirmed slug before the notification ID slug. Each save
-		// replaces the whole dismissed-items list with the server's copy, so
-		// two in parallel can overwrite each other and drop a slug. A dropped
-		// confirmed slug makes the survey triggers read the wrong segment.
-		await dismissItem( SITE_GOALS_INTRO_MODAL_BANNER_CONFIRMED );
-		await dismissNotification( id );
+		if ( isWaitingForInsight ) {
+			return;
+		}
 
-		triggerOnDemandTour(
+		// While an insight is still loading, wait for it, or for 5 seconds at
+		// most, so the tour can start at the insight step once it shows. The
+		// button shows a spinner while it waits.
+		if ( isSiteGoalsInsightsEnabled && isSiteGoalsInsightLoading() ) {
+			setIsWaitingForInsight( true );
+			await waitForSiteGoalsInsight();
+		}
+
+		// The modal can't select each widget's insight from the store, because
+		// the open tab lives in the widget's own state. So check the page, the
+		// way the tour finds its targets.
+		const hasInsightNotice =
+			isSiteGoalsInsightsEnabled &&
+			!! global.document.querySelector(
+				SITE_GOALS_INSIGHT_NOTICE_SELECTOR
+			);
+
+		// Start the tour before the modal leaves the queue. The dashboard
+		// hides the setup modals while a tour runs, so the next one in the
+		// queue, such as the Feature Discovery Hub callout, can't show while
+		// the dismissals below are saving.
+		const tourStarted = triggerOnDemandTour(
 			getSiteGoalsTour( {
 				hasEcommerceBreakdownNotice,
 				hasLeadBreakdownNotice,
+				hasInsightNotice,
 			} )
 		);
 
@@ -229,6 +261,15 @@ const IntroModal: FC< IntroModalProps > = ( { id, Notification } ) => {
 			),
 			behavior: 'smooth',
 		} );
+
+		await tourStarted;
+
+		// Save the confirmed slug before the notification ID slug. Each save
+		// replaces the whole dismissed-items list with the server's copy, so
+		// two in parallel can overwrite each other and drop a slug. A dropped
+		// confirmed slug makes the survey triggers read the wrong segment.
+		await dismissItem( SITE_GOALS_INTRO_MODAL_BANNER_CONFIRMED );
+		await dismissNotification( id );
 	}
 
 	if ( ! canShowSiteGoalsIntroModal || ! isSiteGoalsSectionReady ) {
@@ -257,38 +298,47 @@ const IntroModal: FC< IntroModalProps > = ( { id, Notification } ) => {
 		handleView
 	);
 
-	if ( isEcommerceWidgetRenderable && isLeadWidgetRenderable ) {
+	if ( isEcommerceWidgetShowingContent && isLeadWidgetShowingContent ) {
 		return (
 			<Notification
 				gaTrackingEventArgs={ {
 					label: INTRO_MODAL_VARIANTS.ECOMMERCE_AND_LEAD,
 				} }
 			>
-				<IntroModalEcommerceAndLead { ...ecommerceAndLeadHandlers } />
+				<IntroModalEcommerceAndLead
+					{ ...ecommerceAndLeadHandlers }
+					isConfirmInProgress={ isWaitingForInsight }
+				/>
 			</Notification>
 		);
 	}
 
-	if ( isEcommerceWidgetRenderable ) {
+	if ( isEcommerceWidgetShowingContent ) {
 		return (
 			<Notification
 				gaTrackingEventArgs={ {
 					label: INTRO_MODAL_VARIANTS.ECOMMERCE,
 				} }
 			>
-				<IntroModalEcommerce { ...ecommerceHandlers } />
+				<IntroModalEcommerce
+					{ ...ecommerceHandlers }
+					isConfirmInProgress={ isWaitingForInsight }
+				/>
 			</Notification>
 		);
 	}
 
-	if ( isLeadWidgetRenderable ) {
+	if ( isLeadWidgetShowingContent ) {
 		return (
 			<Notification
 				gaTrackingEventArgs={ {
 					label: INTRO_MODAL_VARIANTS.LEAD,
 				} }
 			>
-				<IntroModalLead { ...leadHandlers } />
+				<IntroModalLead
+					{ ...leadHandlers }
+					isConfirmInProgress={ isWaitingForInsight }
+				/>
 			</Notification>
 		);
 	}

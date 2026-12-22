@@ -1,4 +1,5 @@
 {
+	"root": true,
 	"extends": [
 		"plugin:@wordpress/eslint-plugin/recommended",
 		"plugin:jest/recommended",
@@ -14,6 +15,21 @@
 		"fetchMock": false
 	},
 	"rules": {
+		"import/no-extraneous-dependencies": [
+			"error",
+			{
+				"peerDependencies": true,
+				"packageDir": [
+					"./",
+					"./assets",
+					"./storybook",
+					"./tests/e2e",
+					"./tests/js",
+					"./tests/playwright",
+					"./tests/vrt"
+				]
+			}
+		],
 		"import/no-unresolved": [
 			"error",
 			{
@@ -50,11 +66,23 @@
 		"jsdoc/require-returns": "error",
 		"jsdoc/require-yields": "off",
 		"jsdoc/no-undefined-types": "error",
-		"jsdoc/tag-lines": "off",
+		"jsdoc/newline-after-description": "off",
+		"jsdoc/tag-lines": [
+			"error",
+			"any",
+			{
+				"startLines": 1,
+				"endLines": null
+			}
+		],
 		"jsdoc/valid-types": "error",
 		"lodash/import-scope": [
 			"error",
 			"member"
+		],
+		"react-hooks/exhaustive-deps": [
+			"warn",
+			{}
 		],
 		"require-await": "error",
 		"react/function-component-definition": [
@@ -168,10 +196,12 @@
 			"googlesitekit-widgets",
 			"googlesitekit-components",
 			"googlesitekit-notifications",
+			"googlesitekit-intents",
 			"googlesitekit-feature-discovery",
 			"@wordpress/i18n__non-shim",
 			"@wordpress/api-fetch__non-shim"
 		],
+		"import/internal-regex": "^(@wordpress/(?!(icons|interface|style-engine))|@/|@tests/)",
 		"import/parsers": {
 			"@typescript-eslint/parser": [
 				".ts",
@@ -230,7 +260,9 @@
 			},
 			"rules": {
 				"@typescript-eslint/ban-ts-comment": "off",
+				"@typescript-eslint/no-duplicate-imports": "off",
 				"@typescript-eslint/no-shadow": "error",
+				"no-duplicate-imports": "error",
 				"jsdoc/require-param-type": "off",
 				"jsdoc/require-returns-type": "off",
 				"no-shadow": "off",
@@ -286,6 +318,7 @@
 		{
 			"files": [
 				"webpack/*",
+				"tests/vrt/**/*.js",
 				"**/__factories__/*",
 				"*.stories.js",
 				"*.stories.tsx",

@@ -22,6 +22,7 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
 /**
  * Internal dependencies
  */
+import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { withWidgetComponentProps } from '@/js/googlesitekit/widgets/util';
 import getKeyActionChartReportOptions from '@/js/modules/analytics-4/components/site-goals/components/getKeyActionChartReportOptions';
@@ -31,6 +32,7 @@ import {
 	GOAL_DRIVER_ROW_LIMIT_EXPANDED,
 	GOAL_TYPES,
 } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
+import { buildTopTrafficChannelsSessionsReportOptions } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/report-utils/topTrafficChannelsRate';
 import { GoalDriverID } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
 import { SITE_GOALS_INTRO_MODAL_BANNER } from '@/js/modules/analytics-4/components/site-goals/notifications/IntroModalBanner';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
@@ -44,7 +46,6 @@ import {
 	provideAnalytics4MockReport,
 } from '@/js/modules/analytics-4/utils/data-mock';
 import { Story } from '@/js/types/Story';
-import { getPreviousDate } from '@/js/util';
 import { ERROR_REASON_INSUFFICIENT_PERMISSIONS } from '@/js/util/errors';
 import { replaceValuesInAnalytics4ReportWithZeroData } from '@/js/util/zero-reports';
 import {
@@ -52,23 +53,18 @@ import {
 	provideModuleRegistrations,
 	provideModules,
 	provideSiteInfo,
+	provideUserCapabilities,
 } from '@tests/js/utils';
 import WithRegistrySetup from '@tests/js/WithRegistrySetup';
 import OnlineStorePerformanceWidget from './OnlineStorePerformanceWidget';
-
-// Reference date: 2020-09-07, 28-day range with comparison.
-const dates = {
-	startDate: '2020-08-11',
-	endDate: '2020-09-07',
-	compareStartDate: '2020-07-14',
-	compareEndDate: '2020-08-10',
-};
-
-// The fixed 90-day window the breakdown tab structure is evaluated over.
-const discoveryDates = {
-	startDate: getPreviousDate( '2020-09-07', 90 ),
-	endDate: '2020-09-07',
-};
+import {
+	buildKeyActionSessionsReportOptions,
+	dates,
+	discoveryDates,
+	engagementReportOptions,
+	provideKeyActionSessionsReport,
+	provideSiteEngagementReport,
+} from './siteGoalsWidgetStoryReports';
 
 function buildPrimaryEventReportOptions(
 	primaryEvent: string,
@@ -107,11 +103,8 @@ function maybeEmptyRows< T >( empty: boolean, rows: T[] ) {
 	return empty ? [] : rows;
 }
 
-const engagementReportOptions = {
-	...dates,
-	metrics: [ { name: 'engagementRate' }, { name: 'sessions' } ],
-	reportID: 'analytics-4_site-goals_engagementReportOptions',
-};
+// Share of the site sessions with a store Key action, unless a story sets its own.
+const STORE_KEY_ACTION_SHARE = 0.032;
 
 const purchaseReportOptions = buildPrimaryEventReportOptions(
 	ENUM_CONVERSION_EVENTS.PURCHASE
@@ -177,6 +170,12 @@ function commonSetup( registry: WPDataRegistry ) {
 		.dispatch( CORE_USER )
 		.receiveGetDismissedItems( [ SITE_GOALS_INTRO_MODAL_BANNER ] );
 
+	// Plugin conversion tracking is on: the breakdown notice waits for the
+	// setting, and the gathering badge needs it on.
+	registry
+		.dispatch( CORE_SITE )
+		.receiveGetConversionTrackingSettings( { enabled: true } );
+
 	provideKeyMetrics( registry );
 
 	const discoveryDimension = 'customEvent:googlesitekit_event_provider';
@@ -236,7 +235,7 @@ function seedGoalDriverReports(
 	{
 		empty = false,
 		loading = false,
-		breakdownFilter = {},
+		breakdownFilter,
 	}: {
 		empty?: boolean;
 		loading?: boolean;
@@ -287,6 +286,15 @@ function seedGoalDriverReports(
 		reportID:
 			'analytics-4_goal-driver-reports_top-traffic-channels-rate_ecommerce',
 	};
+
+	const topTrafficSessionsOptions =
+		buildTopTrafficChannelsSessionsReportOptions( {
+			dates: goalDriverDates,
+			primaryEvent: eventNames,
+			breakdownFilter,
+			limit: GOAL_DRIVER_ROW_LIMIT_EXPANDED,
+			context: GOAL_TYPES.ECOMMERCE,
+		} );
 
 	const topPagesOptions = {
 		...goalDriverDates,
@@ -373,6 +381,7 @@ function seedGoalDriverReports(
 			topTrafficChannelsOptions,
 			topTrafficTotalOptions,
 			topTrafficRateOptions,
+			topTrafficSessionsOptions,
 			topPagesOptions,
 			pageTitlesOptions,
 			visitorTypeOptions,
@@ -481,15 +490,15 @@ function seedGoalDriverReports(
 			rows: maybeEmptyRows( empty, [
 				{
 					dimensionValues: [ { value: 'Direct' } ],
-					metricValues: [ { value: '75' }, { value: '1000' } ],
+					metricValues: [ { value: '75' }, { value: '75' } ],
 				},
 				{
 					dimensionValues: [ { value: 'Organic search' } ],
-					metricValues: [ { value: '47' }, { value: '1000' } ],
+					metricValues: [ { value: '47' }, { value: '47' } ],
 				},
 				{
 					dimensionValues: [ { value: 'Organic social' } ],
-					metricValues: [ { value: '12' }, { value: '1000' } ],
+					metricValues: [ { value: '12' }, { value: '12' } ],
 				},
 			] ),
 		},
@@ -498,6 +507,26 @@ function seedGoalDriverReports(
 	registry
 		.dispatch( MODULES_ANALYTICS_4 )
 		.finishResolution( 'getReport', [ topTrafficRateOptions ] );
+
+	// Every channel has 1,000 sessions, so the rates above read 7.5%, 4.7%
+	// and 1.2%.
+	registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetReport(
+		{
+			rows: maybeEmptyRows(
+				empty,
+				[ 'Direct', 'Organic search', 'Organic social' ].map(
+					( channel ) => ( {
+						dimensionValues: [ { value: channel } ],
+						metricValues: [ { value: '1000' } ],
+					} )
+				)
+			),
+		},
+		{ options: topTrafficSessionsOptions }
+	);
+	registry
+		.dispatch( MODULES_ANALYTICS_4 )
+		.finishResolution( 'getReport', [ topTrafficSessionsOptions ] );
 
 	registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetReport(
 		{
@@ -691,6 +720,8 @@ function seedTabbedBreakdown(
 		.dispatch( MODULES_ANALYTICS_4 )
 		.finishResolution( 'getReport', [ discoveryOptions ] );
 
+	provideUserCapabilities( registry );
+
 	// The breakdown custom dimensions exist and are done gathering, so neither
 	// the "enable breakdown" notice nor the gathering badge renders.
 	registry.dispatch( MODULES_ANALYTICS_4 ).setSettings( {
@@ -787,6 +818,13 @@ function seedTabbedBreakdown(
 				breakdownFilter
 			)
 		);
+		provideKeyActionSessionsReport(
+			registry,
+			ENUM_CONVERSION_EVENTS.PURCHASE,
+			0.018,
+			breakdownFilter
+		);
+		// The Engagement rate tile is scoped to the tab.
 		provideAnalytics4MockReport( registry, {
 			...engagementReportOptions,
 			dimensionFilters: breakdownFilter,
@@ -803,12 +841,18 @@ function seedTabbedBreakdown(
 		} );
 	} );
 
-	// Unfiltered reports back the "Other sources" tab's view.
+	// Unfiltered reports back the "Other sources" tab's view. The site
+	// sessions also back the Key action rate on every tab.
 	provideAnalytics4MockReport(
 		registry,
 		buildPrimaryEventReportOptions( ENUM_CONVERSION_EVENTS.PURCHASE )
 	);
-	provideAnalytics4MockReport( registry, engagementReportOptions );
+	provideKeyActionSessionsReport(
+		registry,
+		ENUM_CONVERSION_EVENTS.PURCHASE,
+		STORE_KEY_ACTION_SHARE
+	);
+	provideSiteEngagementReport( registry );
 }
 
 function Template( {
@@ -834,7 +878,12 @@ Ready.args = {
 	setupRegistry: ( registry ) => {
 		commonSetup( registry );
 		provideAnalytics4MockReport( registry, purchaseReportOptions );
-		provideAnalytics4MockReport( registry, engagementReportOptions );
+		provideKeyActionSessionsReport(
+			registry,
+			ENUM_CONVERSION_EVENTS.PURCHASE,
+			STORE_KEY_ACTION_SHARE
+		);
+		provideSiteEngagementReport( registry );
 		seedGoalDriverReports( registry, [ ENUM_CONVERSION_EVENTS.PURCHASE ] );
 	},
 };
@@ -850,8 +899,15 @@ GatheringBreakdownData.args = {
 	setupRegistry: ( registry ) => {
 		commonSetup( registry );
 		provideAnalytics4MockReport( registry, purchaseReportOptions );
-		provideAnalytics4MockReport( registry, engagementReportOptions );
+		provideKeyActionSessionsReport(
+			registry,
+			ENUM_CONVERSION_EVENTS.PURCHASE,
+			STORE_KEY_ACTION_SHARE
+		);
+		provideSiteEngagementReport( registry );
 		seedGoalDriverReports( registry, [ ENUM_CONVERSION_EVENTS.PURCHASE ] );
+
+		provideUserCapabilities( registry );
 
 		registry.dispatch( MODULES_ANALYTICS_4 ).setSettings( {
 			availableCustomDimensions: SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSIONS,
@@ -865,6 +921,10 @@ GatheringBreakdownData.args = {
 				} );
 		} );
 	},
+};
+GatheringBreakdownData.scenario = {
+	readySelector: '[id^="googlesitekit-chart-"] svg',
+	delay: 400,
 };
 
 export const TabbedBreakdown = Template.bind( {} ) as Story;
@@ -932,7 +992,12 @@ ReadyAddToCart.args = {
 			.dispatch( MODULES_ANALYTICS_4 )
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.ADD_TO_CART ] );
 		provideAnalytics4MockReport( registry, addToCartReportOptions );
-		provideAnalytics4MockReport( registry, engagementReportOptions );
+		provideKeyActionSessionsReport(
+			registry,
+			ENUM_CONVERSION_EVENTS.ADD_TO_CART,
+			0.087
+		);
+		provideSiteEngagementReport( registry );
 		seedGoalDriverReports( registry, [
 			ENUM_CONVERSION_EVENTS.ADD_TO_CART,
 		] );
@@ -977,6 +1042,13 @@ Loading.args = {
 			.startResolution( 'getReport', [ purchaseReportOptions ] );
 		registry
 			.dispatch( MODULES_ANALYTICS_4 )
+			.startResolution( 'getReport', [
+				buildKeyActionSessionsReportOptions(
+					ENUM_CONVERSION_EVENTS.PURCHASE
+				),
+			] );
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
 			.startResolution( 'getReport', [ engagementReportOptions ] );
 		registry
 			.dispatch( MODULES_ANALYTICS_4 )
@@ -1014,6 +1086,12 @@ ZeroData.args = {
 			.receiveGetReport( zeroSessionsReport, {
 				options: engagementReportOptions,
 			} );
+
+		provideKeyActionSessionsReport(
+			registry,
+			ENUM_CONVERSION_EVENTS.PURCHASE,
+			0
+		);
 
 		// An empty chart report makes the tile show its zero data message.
 		const chartReportOptions = getKeyActionChartReportOptions( {

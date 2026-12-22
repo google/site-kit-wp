@@ -22,18 +22,41 @@
 import { FC } from 'react';
 
 /**
+ * WordPress dependencies
+ */
+import { Fragment } from '@wordpress/element';
+
+/**
  * Internal dependencies
  */
+import { Select, useInViewSelect } from 'googlesitekit-data';
+import ReportError from '@/js/components/ReportError';
+import useCanViewSharedModule from '@/js/hooks/useCanViewSharedModule';
 import TrafficBreakdown from '@/js/modules/analytics-4/components/traffic-overview/breakdown/TrafficBreakdown';
 import TrafficChart from '@/js/modules/analytics-4/components/traffic-overview/charts/TrafficChart';
 import TotalVisitors from '@/js/modules/analytics-4/components/traffic-overview/components/TotalVisitors';
 import { TRAFFIC_OVERVIEW_TAB_ID } from '@/js/modules/analytics-4/components/traffic-overview/constants';
 import { useTrafficOverviewReports } from '@/js/modules/analytics-4/components/traffic-overview/hooks/useTrafficOverviewReports';
+import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
+import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 
 const TrafficOverviewPanel: FC = () => {
-	// `TrafficChart` is still a placeholder, so its `graphReport` is left
-	// unread here. The call sends all five report requests.
-	const { totalsReport, breakdownReports } = useTrafficOverviewReports();
+	const { totalsReport, graphReport, breakdownReports, loaded, errors } =
+		useTrafficOverviewReports();
+
+	const canViewSharedAnalytics4 = useCanViewSharedModule(
+		MODULE_SLUG_ANALYTICS_4
+	);
+
+	const isGatheringData = useInViewSelect< boolean | undefined >(
+		( select: Select ) =>
+			canViewSharedAnalytics4
+				? select( MODULES_ANALYTICS_4 ).isGatheringData()
+				: undefined,
+		[ canViewSharedAnalytics4 ]
+	);
+
+	const isLoading = ! loaded || isGatheringData === undefined;
 
 	return (
 		<div
@@ -41,9 +64,31 @@ const TrafficOverviewPanel: FC = () => {
 			role="tabpanel"
 			aria-labelledby={ TRAFFIC_OVERVIEW_TAB_ID }
 		>
-			<TotalVisitors report={ totalsReport } />
-			<TrafficChart />
-			<TrafficBreakdown reports={ breakdownReports } />
+			{ errors.length > 0 && (
+				<ReportError
+					moduleSlug={ MODULE_SLUG_ANALYTICS_4 }
+					error={ errors }
+				/>
+			) }
+			{ errors.length === 0 && (
+				<Fragment>
+					<TotalVisitors
+						report={ totalsReport }
+						loaded={ ! isLoading }
+						gatheringData={ isGatheringData }
+					/>
+					<TrafficChart
+						report={ graphReport }
+						loaded={ ! isLoading }
+						gatheringData={ isGatheringData }
+					/>
+					<TrafficBreakdown
+						reports={ breakdownReports }
+						loaded={ ! isLoading }
+						gatheringData={ isGatheringData }
+					/>
+				</Fragment>
+			) }
 		</div>
 	);
 };

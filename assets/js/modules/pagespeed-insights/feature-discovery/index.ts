@@ -24,19 +24,21 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
+import { ANCHOR_ID_SPEED } from '@/js/googlesitekit/constants';
 import {
 	FEATURE_CATEGORIES,
 	FEATURE_EFFORTS,
 	FEATURE_SETUP_TYPES,
 } from '@/js/googlesitekit/datastore/feature-discovery/constants';
+import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import type { FeatureDiscoveryAPI } from '@/js/googlesitekit/feature-discovery/types';
 import { MODULE_SLUG_PAGESPEED_INSIGHTS } from '@/js/modules/pagespeed-insights/constants';
-import splashScreenScreenshotURL from '@/svg/graphics/splash-screenshot-mobile.svg?path';
+import pageSpeedInsightsScreenshotURL from '@/svg/screenshots/pagespeed-insights-speed.svg?path';
 
 /**
  * Registers PageSpeed Insights module features in the Feature Discovery catalog.
  *
- * @since n.e.x.t
+ * @since 1.188.0
  *
  * @param {FeatureDiscoveryAPI} featureDiscoveryAPI Feature Discovery API instance.
  * @return {void}
@@ -45,6 +47,8 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 	const { registerFeature } = featureDiscoveryAPI;
 
 	registerFeature( 'pagespeed-insights', {
+		name: __( 'PageSpeed Insights', 'google-site-kit' ),
+		moduleSlug: MODULE_SLUG_PAGESPEED_INSIGHTS,
 		title: __(
 			'Make your web pages fast on all devices',
 			'google-site-kit'
@@ -65,24 +69,21 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 				),
 				whyUseList: [
 					{
-						term: __( 'Boost rankings:', 'google-site-kit' ),
+						term: __( 'Boost rankings', 'google-site-kit' ),
 						description: __(
 							'Improve search visibility and user satisfaction with faster load times',
 							'google-site-kit'
 						),
 					},
 					{
-						term: __( 'Retain visitors:', 'google-site-kit' ),
+						term: __( 'Retain visitors', 'google-site-kit' ),
 						description: __(
 							'Reduce bounce rates by keeping your site snappy and responsive',
 							'google-site-kit'
 						),
 					},
 					{
-						term: __(
-							'Fix performance issues:',
-							'google-site-kit'
-						),
+						term: __( 'Fix performance issues', 'google-site-kit' ),
 						description: __(
 							'Quickly identify and resolve bottlenecks for a competitive edge',
 							'google-site-kit'
@@ -91,6 +92,8 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 				],
 			},
 			requirements: {
+				documentationURL:
+					'https://sitekit.withgoogle.com/documentation/supported-services/pagespeed-insights/',
 				serviceRequirements: __(
 					'There are no service requirements for PageSpeed Insights',
 					'google-site-kit'
@@ -100,21 +103,21 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 						'Connect the PageSpeed Insights module',
 						'google-site-kit'
 					),
+					__(
+						'PageSpeed Insights is set up! You can now see your site’s load times and responsiveness for both mobile and desktop users.',
+						'google-site-kit'
+					),
 				],
-				setupComplete: __(
-					'PageSpeed Insights is set up! You can now see your site’s load times and responsiveness for both mobile and desktop users.',
-					'google-site-kit'
-				),
 			},
 			screenshots: [
 				{
-					src: splashScreenScreenshotURL,
+					src: pageSpeedInsightsScreenshotURL,
 					alt: __(
-						'Analytics 4 Key Metrics widget showing selected key metrics and trends',
+						'Screenshot of the speed section of the Site Kit dashboard showing field data from real users for Largest Contentful Paint, Cumulative Layout Shift, and Interaction to Next Paint, each colored by how well the page performs',
 						'google-site-kit'
 					),
-					width: 659,
-					height: 577,
+					width: 620,
+					height: 349,
 				},
 			],
 		},
@@ -125,6 +128,10 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 			),
 			cta: {
 				label: __( 'Show me', 'google-site-kit' ),
+				getURL: ( select ) =>
+					`${ select( CORE_SITE ).getAdminURL(
+						'googlesitekit-dashboard'
+					) }#${ ANCHOR_ID_SPEED }`,
 			},
 			dismissLabel: __( 'Got it', 'google-site-kit' ),
 		},
