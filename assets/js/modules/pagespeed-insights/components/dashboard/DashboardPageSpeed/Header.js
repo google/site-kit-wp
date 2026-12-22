@@ -104,7 +104,6 @@ const Header = forwardRef(
 						{ tabs.map( ( tab ) => (
 							<Tab
 								key={ tab.name }
-								focusOnActivate={ false }
 								aria-labelledby={ tab.ariaLabelledby }
 								disabled={ isFetching }
 							>

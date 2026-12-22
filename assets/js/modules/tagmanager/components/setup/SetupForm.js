@@ -32,9 +32,11 @@ import { __ } from '@wordpress/i18n';
  */
 import { Button, SpinnerButton } from 'googlesitekit-components';
 import { useDispatch, useSelect } from 'googlesitekit-data';
+import { MODULE_SLUG_TO_FEATURE_SLUG } from '@/js/components/feature-discovery/constants';
 import { setItem } from '@/js/googlesitekit/api/cache';
 import { CORE_LOCATION } from '@/js/googlesitekit/datastore/location/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import { transferPendingSetup } from '@/js/googlesitekit/feature-discovery/pending-setup';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import useFormValue from '@/js/hooks/useFormValue';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
@@ -46,6 +48,7 @@ import {
 	TagCheckProgress,
 	WebContainerSelect,
 } from '@/js/modules/tagmanager/components/common';
+import { MODULE_SLUG_TAGMANAGER } from '@/js/modules/tagmanager/constants';
 import {
 	EDIT_SCOPE,
 	FORM_SETUP,
@@ -140,6 +143,14 @@ export default function SetupForm( { finishSetup } ) {
 						'module_setup',
 						{ slug: MODULE_SLUG_ANALYTICS_4, options: {} },
 						{ ttl: 300 }
+					);
+
+					// Where this setup was started from the Feature Discovery Hub,
+					// hand the return to the hub over to Analytics, so that the
+					// user returns there once the Analytics setup completes.
+					await transferPendingSetup(
+						MODULE_SLUG_TO_FEATURE_SLUG[ MODULE_SLUG_TAGMANAGER ],
+						MODULE_SLUG_TO_FEATURE_SLUG[ MODULE_SLUG_ANALYTICS_4 ]
 					);
 
 					// Reauth/setup URL needs to come from async activateModule action to be fresh.

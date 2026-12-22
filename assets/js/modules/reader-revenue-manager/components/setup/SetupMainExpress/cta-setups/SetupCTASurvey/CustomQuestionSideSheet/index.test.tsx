@@ -169,7 +169,7 @@ describe( 'CustomQuestionSideSheet', () => {
 		).toHaveLength( 0 );
 	} );
 
-	it( 'should reorder answers with the keyboard and renumber them', () => {
+	it( 'should reorder answers with the keyboard and renumber them', async () => {
 		renderSideSheet( { question: existingQuestion } );
 
 		fireEvent.keyDown(
@@ -188,6 +188,12 @@ describe( 'CustomQuestionSideSheet', () => {
 
 		expect( getAnswerField( 'Answer 2' ) ).toHaveValue( 'Culture' );
 		expect( getAnswerField( 'Answer 3' ) ).toHaveValue( 'Politics' );
+
+		// Wait for the delayed move announcement, so its timer doesn't update
+		// the list outside `act()` once the test has finished.
+		expect(
+			await screen.findByText( 'Moved to position 2 of 3' )
+		).toBeInTheDocument();
 	} );
 
 	it( 'should count only the answers that have text', () => {
@@ -306,7 +312,7 @@ describe( 'CustomQuestionSideSheet', () => {
 		).not.toBeInTheDocument();
 	} );
 
-	it( 'should report the trimmed question in order, then close', () => {
+	it( 'should report the trimmed question in order, then close', async () => {
 		const onSave = jest.fn();
 		const onClose = jest.fn();
 
@@ -329,6 +335,13 @@ describe( 'CustomQuestionSideSheet', () => {
 		} );
 
 		expect( onClose ).toHaveBeenCalledTimes( 1 );
+
+		// `onClose` is a mock, so the sheet stays open. Wait for the delayed
+		// move announcement, so its timer doesn't update the list outside
+		// `act()` once the test has finished.
+		expect(
+			await screen.findByText( 'Moved to position 1 of 2' )
+		).toBeInTheDocument();
 	} );
 
 	it.each( [

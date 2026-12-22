@@ -171,7 +171,7 @@ export default function PanelContent( {
 								}
 								className="googlesitekit-tab-bar__subscriber-management googlesitekit-tab-bar--start-aligned-high-contrast"
 							>
-								<Tab focusOnActivate={ false }>
+								<Tab>
 									<span className="mdc-tab__text-label">
 										{ __(
 											'Invite others to subscribe',
@@ -179,7 +179,7 @@ export default function PanelContent( {
 										) }
 									</span>
 								</Tab>
-								<Tab focusOnActivate={ false }>
+								<Tab>
 									<span className="mdc-tab__text-label">
 										{ __(
 											'Subscribed users',

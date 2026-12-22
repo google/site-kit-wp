@@ -35,10 +35,9 @@ import { __, sprintf } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
-import { Checkbox, SpinnerButton } from 'googlesitekit-components';
+import { Checkbox } from 'googlesitekit-components';
 import { Select, useDispatch, useSelect } from 'googlesitekit-data';
 import DocumentationLink from '@/js/components/DocumentationLink';
-import StoreErrorNotices from '@/js/components/StoreErrorNotices';
 import Typography from '@/js/components/Typography';
 import {
 	SIZE_MEDIUM,
@@ -52,12 +51,13 @@ import {
 	ExpressSetupStepHeadline,
 	ExpressSetupStepPublicationTypeRadio,
 } from '@/js/modules/reader-revenue-manager/components/common';
+import ExpressSetupStepActions from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupStepActions';
+import ExpressSetupStepErrorNotices from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupStepErrorNotices';
 import useExpressSetupTrackEvent from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks/useExpressSetupTrackEvent';
 import {
 	SetupStep,
 	SetupStepProps,
 } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/types';
-import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
 import {
 	EXPRESS_SETUP_STEPS,
 	MODULES_READER_REVENUE_MANAGER,
@@ -75,12 +75,12 @@ interface StepTermsOfServiceProps extends SetupStepProps {
 const StepTermsOfService: FC< StepTermsOfServiceProps > = ( {
 	description,
 	onComplete,
+	onGoBack,
 } ) => {
 	const trackEvent = useExpressSetupTrackEvent();
 
 	const [ isLoading, setIsLoading ] = useState( true );
-	const [ isSaving, setIsSaving ] = useState( false );
-
+	const [ isSubmitting, setIsSubmitting ] = useState( false );
 	const defaultDescription = __(
 		'To create a publication, you need to accept the Reader Revenue Manager Terms of Service.',
 		'google-site-kit'
@@ -142,12 +142,11 @@ const StepTermsOfService: FC< StepTermsOfServiceProps > = ( {
 		[ tosURL ]
 	);
 
+	const hasTermsOfService = !! termsOfService;
+
 	const hasResolvedPublication: boolean = useSelect(
 		( select: Select ) =>
-			select( MODULES_READER_REVENUE_MANAGER ).hasFinishedResolution(
-				'getPublication',
-				[]
-			),
+			select( MODULES_READER_REVENUE_MANAGER ).hasResolvedPublication(),
 		[]
 	);
 
@@ -169,7 +168,7 @@ const StepTermsOfService: FC< StepTermsOfServiceProps > = ( {
 				return;
 			}
 
-			setIsSaving( true );
+			setIsSubmitting( true );
 
 			const { error } = await updatePublication( {
 				data: {
@@ -184,7 +183,7 @@ const StepTermsOfService: FC< StepTermsOfServiceProps > = ( {
 			} );
 
 			if ( error ) {
-				setIsSaving( false );
+				setIsSubmitting( false );
 				return;
 			}
 
@@ -234,12 +233,7 @@ const StepTermsOfService: FC< StepTermsOfServiceProps > = ( {
 						{ __( 'Terms of service', 'google-site-kit' ) }
 					</ExpressSetupStepHeadline>
 
-					<StoreErrorNotices
-						moduleSlug={ MODULE_SLUG_READER_REVENUE_MANAGER }
-						storeName={ MODULES_READER_REVENUE_MANAGER }
-						scrollIntoView
-						hasButton
-					/>
+					<ExpressSetupStepErrorNotices scrollIntoView hasButton />
 
 					<P
 						className="googlesitekit-rrm-express-setup-step__description"
@@ -285,7 +279,7 @@ const StepTermsOfService: FC< StepTermsOfServiceProps > = ( {
 								type={ TYPE_BODY }
 							>
 								{ __(
-									'Yes, send me customized help, performance suggestions and product updates for Reader Revenue Manager',
+									'Yes, send me customized help, performance suggestions, and product updates for Reader Revenue Manager',
 									'google-site-kit'
 								) }
 							</Typography>
@@ -293,14 +287,12 @@ const StepTermsOfService: FC< StepTermsOfServiceProps > = ( {
 					</div>
 				</div>
 
-				{ /* @ts-expect-error `SpinnerButton` component is not yet typed. */ }
-				<SpinnerButton
-					disabled={ ! termsOfService || isSaving }
-					isSaving={ isSaving }
-					type="submit"
-				>
-					{ __( 'I agree', 'google-site-kit' ) }
-				</SpinnerButton>
+				<ExpressSetupStepActions
+					canGoForward={ hasTermsOfService }
+					isGoingForward={ isSubmitting }
+					label={ __( 'I agree', 'google-site-kit' ) }
+					onGoBack={ onGoBack }
+				/>
 			</form>
 		</div>
 	);

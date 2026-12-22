@@ -36,30 +36,44 @@ import { EXPRESS_SETUP_STEP_UI_KEY } from '@/js/modules/reader-revenue-manager/c
  * hook provides a utility for using the UI datastore to manage the current
  * step while syncing it with the query arg.
  *
+ * Calling the setter without a value removes the step, including from the URL.
+ *
  * Which step a flow opens on, and where it navigates to, is owned by the flow
  * itself through `useSetupFlow()`.
  *
  * @since 1.187.0
  * @since 1.190.0 Reduced to reading and writing the step, without resolving it.
+ * @since n.e.x.t The setter removes the step when called without a value.
  *
  * @return {Array} Value and setter tuple.
  */
 export default function useStep(): [
 	string | undefined,
-	( newValue: string ) => void
+	( newValue?: string ) => void
 ] {
 	const { setValue } = useDispatch( CORE_UI );
 	const [ queryArg, setQueryArg ] = useQueryArg< string >( 'step' );
 
 	const step: string | undefined = useSelect(
-		( select: Select ) =>
-			select( CORE_UI ).getValue( EXPRESS_SETUP_STEP_UI_KEY ) || queryArg,
+		( select: Select ) => {
+			const value = select( CORE_UI ).getValue(
+				EXPRESS_SETUP_STEP_UI_KEY
+			);
+
+			// A removed step is stored as `null`, as each `useQueryArg()` call
+			// keeps its own copy of the query arg, which would still hold it.
+			if ( value === null ) {
+				return undefined;
+			}
+
+			return value || queryArg;
+		},
 		[ queryArg ]
 	);
 
 	const setStep = useCallback(
-		( newValue: string ) => {
-			setValue( EXPRESS_SETUP_STEP_UI_KEY, newValue );
+		( newValue?: string ) => {
+			setValue( EXPRESS_SETUP_STEP_UI_KEY, newValue ?? null );
 			setQueryArg( newValue );
 		},
 		[ setQueryArg, setValue ]

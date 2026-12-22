@@ -30,10 +30,8 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
-import { SpinnerButton } from 'googlesitekit-components';
 import { Select, useDispatch, useSelect } from 'googlesitekit-data';
 import DocumentationLink from '@/js/components/DocumentationLink';
-import StoreErrorNotices from '@/js/components/StoreErrorNotices';
 import { SIZE_MEDIUM } from '@/js/components/Typography/constants';
 import P from '@/js/components/Typography/P';
 import useFormValue from '@/js/hooks/useFormValue';
@@ -42,13 +40,14 @@ import { NEWSLETTER_SIGNUP_FORM } from '@/js/modules/reader-revenue-manager/comp
 import Preview from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTANewsletterSignup/Preview';
 import CTAPreview from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/CTAPreview';
 import CTAsPlacementFormSection from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/CTAsPlacementFormSection';
+import ExpressSetupStepActions from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupStepActions';
+import ExpressSetupStepErrorNotices from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupStepErrorNotices';
 import useCreateExpressSetupCTA from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks/useCreateExpressSetupCTA';
 import useExpressSetupTrackEvent from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks/useExpressSetupTrackEvent';
 import {
 	SetupStep,
 	SetupStepProps,
 } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/types';
-import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
 import {
 	EXPRESS_SETUP_CTA_FORMS,
 	EXPRESS_SETUP_STEPS,
@@ -60,10 +59,10 @@ import CTASettings from './CTASettings';
 import FormText from './FormText';
 import GeneralDetails from './GeneralDetails';
 
-const StepSignupForm: FC< SetupStepProps > = ( { onComplete } ) => {
+const StepSignupForm: FC< SetupStepProps > = ( { onComplete, onGoBack } ) => {
 	const trackEvent = useExpressSetupTrackEvent();
 
-	const [ isPublishing, setIsPublishing ] = useState( false );
+	const [ isSubmitting, setIsSubmitting ] = useState( false );
 
 	const { submitChanges } = useDispatch( MODULES_READER_REVENUE_MANAGER );
 	const createExpressSetupCTA = useCreateExpressSetupCTA();
@@ -125,13 +124,13 @@ const StepSignupForm: FC< SetupStepProps > = ( { onComplete } ) => {
 		nameRequired,
 	] );
 
-	const isDoingSubmitChanges = useSelect(
+	const isDoingSubmitChanges: boolean = useSelect(
 		( select: Select ) =>
 			select( MODULES_READER_REVENUE_MANAGER ).isDoingSubmitChanges(),
 		[]
 	);
 
-	const isFetchingCreateCTA = useSelect(
+	const isFetchingCreateCTA: boolean = useSelect(
 		( select: Select ) =>
 			select( MODULES_READER_REVENUE_MANAGER ).isFetchingCreateCTA(
 				createCTAParams
@@ -146,12 +145,12 @@ const StepSignupForm: FC< SetupStepProps > = ( { onComplete } ) => {
 	);
 
 	const publishChanges = useCallback( async () => {
-		setIsPublishing( true );
+		setIsSubmitting( true );
 
 		const { error: submitError } = await submitChanges();
 
 		if ( submitError ) {
-			setIsPublishing( false );
+			setIsSubmitting( false );
 			return;
 		}
 
@@ -159,13 +158,11 @@ const StepSignupForm: FC< SetupStepProps > = ( { onComplete } ) => {
 			createCTAParams
 		);
 
-		if ( createError ) {
-			setIsPublishing( false );
-			return;
-		}
+		setIsSubmitting( false );
 
-		setIsPublishing( false );
-		onComplete();
+		if ( ! createError ) {
+			onComplete();
+		}
 	}, [ createCTAParams, createExpressSetupCTA, onComplete, submitChanges ] );
 
 	const onSubmit = useCallback(
@@ -196,13 +193,11 @@ const StepSignupForm: FC< SetupStepProps > = ( { onComplete } ) => {
 		}
 	);
 
-	const isSaving =
-		isPublishing || isDoingSubmitChanges || isFetchingCreateCTA;
+	const canGoForward =
+		!! ( displayName || '' ).trim() &&
+		( ! consentEnabled || !! ( consentText || '' ).trim() );
 
-	const isPublishDisabled =
-		! ( displayName || '' ).trim() ||
-		( !! consentEnabled && ! ( consentText || '' ).trim() ) ||
-		isSaving;
+	const isBusy = isSubmitting || isDoingSubmitChanges || isFetchingCreateCTA;
 
 	return (
 		<div className="googlesitekit-rrm-express-setup-step googlesitekit-rrm-express-setup-step--cta-setup googlesitekit-rrm-newsletter-signup-setup">
@@ -215,12 +210,7 @@ const StepSignupForm: FC< SetupStepProps > = ( { onComplete } ) => {
 						{ __( 'Set up your sign-up form', 'google-site-kit' ) }
 					</ExpressSetupStepHeadline>
 
-					<StoreErrorNotices
-						moduleSlug={ MODULE_SLUG_READER_REVENUE_MANAGER }
-						storeName={ MODULES_READER_REVENUE_MANAGER }
-						scrollIntoView
-						hasButton
-					/>
+					<ExpressSetupStepErrorNotices scrollIntoView hasButton />
 
 					<P
 						className="googlesitekit-rrm-express-setup-step__description"
@@ -230,15 +220,14 @@ const StepSignupForm: FC< SetupStepProps > = ( { onComplete } ) => {
 					</P>
 
 					<div className="googlesitekit-rrm-express-setup-step__cta-setup-columns">
-						<div className="googlesitekit-rrm-express-setup-step__cta-setup-fields">
-							<div className="googlesitekit-rrm-express-setup-step__cta-setup-fields-primary">
-								<GeneralDetails />
-								<FormText />
-							</div>
-							<div className="googlesitekit-rrm-express-setup-step__cta-setup-fields-secondary">
-								<CTAsPlacementFormSection />
-								<CTASettings />
-							</div>
+						<div className="googlesitekit-rrm-express-setup-step__cta-setup-fields-primary">
+							<GeneralDetails />
+							<FormText />
+						</div>
+
+						<div className="googlesitekit-rrm-express-setup-step__cta-setup-fields-secondary">
+							<CTASettings />
+							<CTAsPlacementFormSection />
 						</div>
 
 						<CTAPreview>
@@ -252,14 +241,13 @@ const StepSignupForm: FC< SetupStepProps > = ( { onComplete } ) => {
 						</CTAPreview>
 					</div>
 				</div>
-				{ /* @ts-expect-error - The `SpinnerButton` component is not typed yet. */ }
-				<SpinnerButton
-					disabled={ isPublishDisabled }
-					isSaving={ isSaving }
-					type="submit"
-				>
-					{ __( 'Publish to your site', 'google-site-kit' ) }
-				</SpinnerButton>
+
+				<ExpressSetupStepActions
+					canGoForward={ canGoForward }
+					isGoingForward={ isBusy }
+					label={ __( 'Publish to your site', 'google-site-kit' ) }
+					onGoBack={ onGoBack }
+				/>
 			</form>
 		</div>
 	);

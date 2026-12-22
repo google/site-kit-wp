@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { getWidgetComponentProps } from '@/js/googlesitekit/widgets/util';
@@ -50,7 +46,7 @@ import {
 import ModulePopularPagesWidgetGA4 from '.';
 
 describe( 'ModulePopularPagesWidgetGA4', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const widgetComponentProps = getWidgetComponentProps(
 		'analyticsModulePopularPagesGA4'
@@ -116,6 +112,22 @@ describe( 'ModulePopularPagesWidgetGA4', () => {
 			'aria-labelledby',
 			'googlesitekit-top-content-tab'
 		);
+	} );
+
+	it( "should give the card's root element the `id` `googlesitekit-content-card`", async () => {
+		const { container, waitForRegistry } = render(
+			<ModulePopularPagesWidgetGA4 { ...widgetComponentProps } />,
+			{
+				registry,
+				viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
+			}
+		);
+
+		await waitForRegistry();
+
+		expect(
+			container.querySelector( '.googlesitekit-widget' )
+		).toHaveAttribute( 'id', 'googlesitekit-content-card' );
 	} );
 
 	it( 'should switch the panel and the header title when the Latest content tab is selected', async () => {

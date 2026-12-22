@@ -24,6 +24,7 @@ import { waitFor } from '@testing-library/react';
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import createFeatureTourNotification, {
 	TARGET_WAIT_TIMEOUT_MS,
 } from '@/js/components/notifications/FeatureTourNotification';
@@ -51,7 +52,7 @@ const tour = {
 };
 
 describe( 'FeatureTourNotification', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	const FeatureTourNotification = createFeatureTourNotification( tour );
 

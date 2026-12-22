@@ -12,7 +12,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # ratchet:google-github-actions/auth@v3
+    - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # ratchet:google-github-actions/auth@v3
       with:
         credentials_json: ${{ inputs.credentials-json }}
 
@@ -20,8 +20,10 @@ runs:
 
     - name: Validate path
       shell: bash
+      env:
+        GCS_PATH: ${{ inputs.path }}
       run: |
-        path="${{ inputs.path }}"
+        path="$GCS_PATH"
         if [ -z "$path" ]; then
           echo "::error::Path must not be empty."
           exit 1
@@ -35,4 +37,7 @@ runs:
 
     - name: Remove files
       shell: bash
-      run: gcloud storage rm "gs://site-kit-github-artifacts/${{ inputs.path }}/**"
+      env:
+        GCS_PATH: ${{ inputs.path }}
+      # --all-versions also removes noncurrent versions kept by bucket versioning.
+      run: gcloud storage rm --all-versions "gs://site-kit-github-artifacts/${GCS_PATH}/**"

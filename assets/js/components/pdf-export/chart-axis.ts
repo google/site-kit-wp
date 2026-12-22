@@ -193,16 +193,19 @@ export function getValueAxisGutter(
  * of the widest date label, plus the gap Google Charts needs between them.
  *
  * @since 1.190.0
+ * @since n.e.x.t Added the `maxLabels` parameter.
  *
  * @param {Date[]} dates          The dates on the chart, in order.
  * @param {number} chartAreaWidth The width of the chart area, in chart pixels.
  * @param {number} fontSize       The date label font size, in chart pixels.
+ * @param {number} [maxLabels]    The most labels the axis shows, counting the first and last. At least 3.
  * @return {DateTick[]} The date labels, in order.
  */
 export function pickDateTicks(
 	dates: Date[],
 	chartAreaWidth: number,
-	fontSize: number
+	fontSize: number,
+	maxLabels = Infinity
 ): DateTick[] {
 	const dateFormat = getChartLabelFormatter( 'DateFormat', 'MMM d' );
 	function toLabel( date: Date ) {
@@ -252,7 +255,10 @@ export function pickDateTicks(
 	// A step is the number of dates from one label to the next. When no date is
 	// missing, `minStep` is the smallest step with at least `labelDistance`
 	// between two labels.
-	const minStep = Math.ceil( ( labelDistance * lastIndex ) / chartAreaWidth );
+	const minStep = Math.max(
+		Math.ceil( ( labelDistance * lastIndex ) / chartAreaWidth ),
+		Math.ceil( lastIndex / ( maxLabels - 1 ) )
+	);
 
 	// Find the smallest step that splits the dates into equal parts, with at
 	// least `labelDistance` after the first label and before the last.
@@ -284,10 +290,13 @@ export function pickDateTicks(
 			const firstIndexWithRoom = indexesWithRoom[ 0 ];
 			const lastIndexWithRoom =
 				indexesWithRoom[ indexesWithRoom.length - 1 ];
-			const runLength =
+			const runLength = Math.min(
 				Math.floor(
 					( lastIndexWithRoom - firstIndexWithRoom ) / minStep
-				) * minStep;
+				) * minStep,
+				// Leave room in the run for the first and last labels.
+				Math.max( 0, maxLabels - 3 ) * minStep
+			);
 			const midpointIndex =
 				( ( firstCenter + lastCenter ) / 2 / chartAreaWidth ) *
 				lastIndex;

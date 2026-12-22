@@ -22,13 +22,9 @@
 import fetchMock from 'fetch-mock';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
@@ -59,7 +55,7 @@ import {
 import { useBreakdownEnableHandler } from './useBreakdownEnableHandler';
 
 describe( 'useBreakdownEnableHandler', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const createDimensionEndpoint = new RegExp(
 		'^/google-site-kit/v1/modules/analytics-4/data/create-custom-dimension'

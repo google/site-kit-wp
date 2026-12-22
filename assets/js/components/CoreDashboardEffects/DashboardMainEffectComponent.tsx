@@ -24,12 +24,16 @@ import { FC } from 'react';
 /**
  * Internal dependencies
  */
+import useFeatureDiscoveryNotOpenedSurveyTrigger from '@/js/components/feature-discovery/useFeatureDiscoveryNotOpenedSurveyTrigger';
+import useOpenDashboardSharingDialogEffect from '@/js/hooks/useOpenDashboardSharingDialogEffect';
 import useOpenEmailReportingSelectionPanelEffect from '@/js/hooks/useOpenEmailReportingSelectionPanelEffect';
 import useExpressSetupDashboardSurveyTriggers from '@/js/modules/reader-revenue-manager/hooks/useExpressSetupDashboardSurveyTriggers';
 
 const DashboardMainEffectComponent: FC = () => {
 	useOpenEmailReportingSelectionPanelEffect();
+	useOpenDashboardSharingDialogEffect();
 	useExpressSetupDashboardSurveyTriggers();
+	useFeatureDiscoveryNotOpenedSurveyTrigger();
 
 	return null;
 };

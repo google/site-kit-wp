@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { publications } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
 import {
 	EXPRESS_SETUP_CTAS,
@@ -34,6 +30,7 @@ import {
 	CTA_TYPES,
 } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 import { providePublication } from '@/js/modules/reader-revenue-manager/utils/test-utils';
+import { mockLocation } from '@tests/js/mock-browser-utils';
 import {
 	actHook as act,
 	createTestRegistry,
@@ -41,11 +38,20 @@ import {
 } from '@tests/js/test-utils';
 import useHasExistingCTAs from './useHasExistingCTAs';
 
-// eslint-disable-next-line sitekit/acronym-case -- `Id` is the identifier used by the API.
+/* eslint-disable sitekit/acronym-case -- `Id` is the identifier used by the API. */
+const ORGANIZATION_ID = publications[ 0 ].organizationId;
 const PUBLICATION_ID = publications[ 0 ].publicationId;
+/* eslint-enable sitekit/acronym-case */
+
+const PUBLICATION_PARAMS = {
+	organizationID: ORGANIZATION_ID,
+	publicationID: PUBLICATION_ID,
+};
 
 describe( 'useHasExistingCTAs', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
+
+	mockLocation();
 
 	const newsletterCTA = {
 		name: `organizations/ABCD1234/publications/${ PUBLICATION_ID }/ctas/1`,
@@ -54,15 +60,16 @@ describe( 'useHasExistingCTAs', () => {
 	};
 
 	function receiveCTAs( ctas: unknown[] ) {
-		registry.dispatch( MODULES_READER_REVENUE_MANAGER ).receiveGetCTAs( {
-			ctas,
-			params: { publicationID: PUBLICATION_ID },
-		} );
+		registry
+			.dispatch( MODULES_READER_REVENUE_MANAGER )
+			.receiveGetPublicationCTAs( ctas, PUBLICATION_PARAMS );
 	}
 
 	beforeEach( () => {
 		registry = createTestRegistry();
 		providePublication( registry, publications[ 0 ] );
+
+		global.location.href = 'http://example.com/';
 	} );
 
 	it.each( [
@@ -99,6 +106,80 @@ describe( 'useHasExistingCTAs', () => {
 		);
 
 		expect( result.current ).toBe( false );
+	} );
+
+	describe( 'survey', () => {
+		const surveyCTA = {
+			name: `organizations/ABCD1234/publications/${ PUBLICATION_ID }/ctas/2`,
+			type: CTA_TYPES.SURVEY,
+			state: CTA_STATES.DRAFT,
+		};
+
+		it.each( [
+			[
+				'a draft survey when there is no ctaID',
+				CTA_STATES.DRAFT,
+				'',
+				true,
+			],
+			[
+				'an active survey when there is no ctaID',
+				CTA_STATES.ACTIVE,
+				'',
+				true,
+			],
+			[
+				'a draft survey that the ctaID identifies',
+				CTA_STATES.DRAFT,
+				'&ctaID=2',
+				false,
+			],
+			[
+				'an active survey that the ctaID identifies',
+				CTA_STATES.ACTIVE,
+				'&ctaID=2',
+				true,
+			],
+			[
+				'a draft survey when the ctaID identifies another CTA',
+				CTA_STATES.DRAFT,
+				'&ctaID=3',
+				true,
+			],
+		] )(
+			'returns the expected result for %s',
+			( _, state, ctaIDQueryArg, expected ) => {
+				global.location.href = `http://example.com/?cta=survey${ ctaIDQueryArg }`;
+
+				receiveCTAs( [ { ...surveyCTA, state } ] );
+
+				const { result } = renderHook(
+					() =>
+						useHasExistingCTAs(
+							PUBLICATION_ID,
+							EXPRESS_SETUP_CTAS.SURVEY
+						),
+					{ registry }
+				);
+
+				expect( result.current ).toBe( expected );
+			}
+		);
+
+		it( 'returns false when the publication only has a newsletter sign-up CTA', () => {
+			receiveCTAs( [ newsletterCTA ] );
+
+			const { result } = renderHook(
+				() =>
+					useHasExistingCTAs(
+						PUBLICATION_ID,
+						EXPRESS_SETUP_CTAS.SURVEY
+					),
+				{ registry }
+			);
+
+			expect( result.current ).toBe( false );
+		} );
 	} );
 
 	it( 'returns the result on the first render when the CTAs are already loaded', () => {

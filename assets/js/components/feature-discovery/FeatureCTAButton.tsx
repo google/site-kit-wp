@@ -28,6 +28,8 @@ import { SpinnerButton } from 'googlesitekit-components';
 
 export interface FeatureCTAButtonProps {
 	isBusy?: boolean;
+	// Disables the button without the spinner that `isBusy` shows.
+	isDisabled?: boolean;
 	isTertiary?: boolean;
 	onClick?: (
 		event: MouseEvent< HTMLAnchorElement | HTMLButtonElement >
@@ -36,13 +38,14 @@ export interface FeatureCTAButtonProps {
 
 const FeatureCTAButton: FC< FeatureCTAButtonProps > = ( {
 	isBusy = false,
+	isDisabled = false,
 	isTertiary = false,
 	onClick,
 	children,
 } ) => (
 	// @ts-expect-error `SpinnerButton` component is not yet typed.
 	<SpinnerButton
-		disabled={ isBusy }
+		disabled={ isBusy || isDisabled }
 		isSaving={ isBusy }
 		onClick={ onClick }
 		tertiary={ isTertiary }

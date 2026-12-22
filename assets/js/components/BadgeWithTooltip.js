@@ -27,6 +27,8 @@ import PropTypes from 'prop-types';
  */
 import { BADGE_VARIANTS } from './Badge/constants';
 import InfoTooltip from './InfoTooltip';
+import Typography from './Typography';
+import { SIZE_SMALL, TYPE_LABEL } from './Typography/constants';
 
 export default function BadgeWithTooltip( {
 	className = '',
@@ -36,19 +38,21 @@ export default function BadgeWithTooltip( {
 	variant = BADGE_VARIANTS.WARNING,
 } ) {
 	return (
-		<span
+		<Typography
 			className={ classNames(
 				'googlesitekit-badge-with-tooltip',
 				'googlesitekit-badge',
 				`googlesitekit-badge--${ variant }`,
 				className
 			) }
+			size={ SIZE_SMALL }
+			type={ TYPE_LABEL }
 		>
 			{ label }
 			{ tooltipTitle && (
 				<InfoTooltip onOpen={ onTooltipOpen } title={ tooltipTitle } />
 			) }
-		</span>
+		</Typography>
 	);
 }
 

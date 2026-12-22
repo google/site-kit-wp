@@ -17,14 +17,10 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
 import { get } from 'googlesitekit-api';
+import { Registry } from 'googlesitekit-data';
 import {
 	VIEW_CONTEXT_MAIN_DASHBOARD,
 	VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY,
@@ -52,6 +48,7 @@ import {
 	freezeFetch,
 	provideSiteInfo,
 	provideUserAuthentication,
+	provideUserCapabilities,
 	waitForDefaultTimeouts,
 } from '@tests/js/utils';
 import InsightNotice from './InsightNotice';
@@ -66,7 +63,7 @@ const mockTrackEvent = jest.spyOn( tracking, 'trackEvent' );
 mockTrackEvent.mockImplementation( () => Promise.resolve() );
 
 describe( 'InsightNotice', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const reportEndpoint = new RegExp(
 		'^/google-site-kit/v1/modules/analytics-4/data/report'
@@ -86,6 +83,7 @@ describe( 'InsightNotice', () => {
 		registry = createTestRegistry();
 		provideSiteInfo( registry );
 		provideUserAuthentication( registry );
+		provideUserCapabilities( registry );
 		registry.dispatch( CORE_USER ).receiveGetSurveyTimeouts( [] );
 		registry.dispatch( CORE_USER ).setReferenceDate( '2025-02-05' );
 		registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSettings( {} );
@@ -319,7 +317,7 @@ describe( 'InsightNotice', () => {
 		).toHaveAttribute( 'aria-pressed', 'false' );
 	} );
 
-	it( 'should track `vote_up` with the category `mainDashboardViewOnly_recent-activity-survey` and still send feedback when a view-only user clicks "Yes, this was helpful"', async () => {
+	it( 'should track `vote_up` with the category `mainDashboardViewOnly_recent-activity-survey` and still send feedback when a view-only administrator clicks "Yes, this was helpful"', async () => {
 		fetchMock.post( feedbackEndpoint, {
 			status: 200,
 			body: { success: true },

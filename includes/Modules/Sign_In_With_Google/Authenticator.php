@@ -73,6 +73,13 @@ class Authenticator implements Authenticator_Interface {
 	const CONNECT_EXISTING_USER_NONCE_ACTION = 'googlesitekit_connect_existing_user';
 
 	/**
+	 * Action that fires when Sign in with Google has created a user account.
+	 *
+	 * @since n.e.x.t
+	 */
+	const ACTION_USER_CREATED = 'googlesitekit_sign_in_with_google_user_created';
+
+	/**
 	 * User options instance.
 	 *
 	 * @since 1.141.0
@@ -112,7 +119,7 @@ class Authenticator implements Authenticator_Interface {
 	 * @return string Redirect URL.
 	 */
 	public function authenticate_user( Input $input ) {
-		$credential = $input->filter( INPUT_POST, 'credential' );
+		$credential = $input->filter( INPUT_POST, 'credential' ); // @phpstan-ignore siteKit.nonceVerification (A Google ID token, whose nonce claim nonce_matches() checks against the nonce cookie.)
 
 		// Read and clear the nonce before anything else, so a given value can
 		// only ever be used for one sign-in attempt.
@@ -325,6 +332,7 @@ class Authenticator implements Authenticator_Interface {
 	 * Create a new user using the Google auth payload.
 	 *
 	 * @since 1.145.0
+	 * @since n.e.x.t Fires an action for the new user.
 	 *
 	 * @param array $payload Google auth payload.
 	 * @return WP_User|WP_Error User object if found or created, WP_Error otherwise.
@@ -362,6 +370,18 @@ class Authenticator implements Authenticator_Interface {
 		if ( is_multisite() ) {
 			add_user_to_blog( get_current_blog_id(), $user_id, $default_role );
 		}
+
+		/**
+		 * Fires when Sign in with Google has created a user account.
+		 *
+		 * The account's user meta is already saved. The user is signed in and the new user emails are sent after this
+		 * action, so an error while sending the emails does not stop the action.
+		 *
+		 * @since n.e.x.t
+		 *
+		 * @param int $user_id ID of the new user.
+		 */
+		do_action( self::ACTION_USER_CREATED, $user_id );
 
 		// Send the new user notification.
 		wp_send_new_user_notifications( $user_id );

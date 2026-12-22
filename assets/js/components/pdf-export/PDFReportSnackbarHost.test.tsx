@@ -17,6 +17,7 @@
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_PDF } from '@/js/googlesitekit/datastore/pdf/constants';
 import {
 	act,
@@ -28,7 +29,7 @@ import {
 import PDFReportSnackbarHost from './PDFReportSnackbarHost';
 
 describe( 'PDFReportSnackbarHost', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();

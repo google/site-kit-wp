@@ -256,3 +256,119 @@ export function mockIntersectionObserver() {
 		},
 	};
 }
+
+/**
+ * Mocks the `ResizeObserver` API in jsdom and provides helpers to inspect
+ * observed elements and simulate size changes.
+ *
+ * Sets up in beforeAll, resets observer state in beforeEach, and restores in
+ * afterAll.
+ *
+ * @since 1.193.0
+ *
+ * @return {{
+ *   getObservedElements: function(): Element[],
+ *   simulateResize: function(Element): void,
+ * }} Resize observer test helpers.
+ */
+export function mockResizeObserver() {
+	let oldResizeObserver;
+	let observers = [];
+
+	beforeAll( () => {
+		oldResizeObserver = global.ResizeObserver;
+
+		global.ResizeObserver = function MockResizeObserver( callback ) {
+			const instance = this;
+
+			this.observe = function observe( target ) {
+				observers.push( { callback, target, instance } );
+			};
+			this.unobserve = function unobserve( target ) {
+				observers = observers.filter(
+					( observer ) =>
+						observer.instance !== instance ||
+						observer.target !== target
+				);
+			};
+			this.disconnect = function disconnect() {
+				observers = observers.filter(
+					( observer ) => observer.instance !== instance
+				);
+			};
+		};
+	} );
+
+	beforeEach( () => {
+		observers = [];
+	} );
+
+	afterAll( () => {
+		if ( typeof oldResizeObserver === 'undefined' ) {
+			delete global.ResizeObserver;
+			return;
+		}
+
+		global.ResizeObserver = oldResizeObserver;
+	} );
+
+	return {
+		getObservedElements: () =>
+			observers.map( ( observer ) => observer.target ),
+		simulateResize: ( target ) => {
+			observers
+				.filter( ( observer ) => observer.target === target )
+				.forEach( ( { callback, instance } ) => {
+					callback( [ { target } ], instance );
+				} );
+		},
+	};
+}
+
+/**
+ * Mocks the `BroadcastChannel` API, which is missing from the jsdom
+ * environment.
+ *
+ * Every channel shares the returned mock methods, so tests can assert on them.
+ * Installs the mock and resets the methods in beforeEach, and restores the
+ * original in afterAll.
+ *
+ * @since 1.194.0
+ *
+ * @return {{
+ *   addEventListener: jest.Mock,
+ *   postMessage: jest.Mock,
+ *   close: jest.Mock,
+ * }} Mock methods shared by every channel.
+ */
+export function mockBroadcastChannel() {
+	let oldBroadcastChannel;
+
+	const channel = {
+		addEventListener: jest.fn(),
+		postMessage: jest.fn(),
+		close: jest.fn(),
+	};
+
+	beforeAll( () => {
+		oldBroadcastChannel = global.BroadcastChannel;
+	} );
+
+	beforeEach( () => {
+		Object.values( channel ).forEach( ( method ) => method.mockReset() );
+
+		// Installed before each test, so a test can replace it for itself.
+		global.BroadcastChannel = jest.fn( () => channel );
+	} );
+
+	afterAll( () => {
+		if ( typeof oldBroadcastChannel === 'undefined' ) {
+			delete global.BroadcastChannel;
+			return;
+		}
+
+		global.BroadcastChannel = oldBroadcastChannel;
+	} );
+
+	return channel;
+}

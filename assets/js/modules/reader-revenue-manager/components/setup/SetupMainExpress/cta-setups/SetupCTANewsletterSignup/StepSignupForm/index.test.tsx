@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
 import { NEWSLETTER_SIGNUP_FORM } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTANewsletterSignup/constants';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
@@ -114,7 +114,7 @@ function mockPostCreateRequests( { mockSettings = true } = {} ) {
 
 function renderStepSignupForm(
 	formValues: Record< string, string | boolean > = {},
-	registry: Registry = createTestRegistry() as Registry,
+	registry: Registry = createTestRegistry(),
 	onComplete: () => void = () => {}
 ) {
 	provideSiteInfo( registry );
@@ -157,9 +157,30 @@ describe( 'StepSignupForm', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 		global.location.href =
 			'http://example.com/?step=newsletter-signup-form';
+	} );
+
+	it( 'should render the CTA settings above the CTAs placement', () => {
+		renderStepSignupForm( {}, registry );
+
+		expect(
+			screen
+				.getAllByRole( 'heading', { level: 2 } )
+				.map( ( { textContent } ) => textContent )
+		).toEqual( [
+			'General details',
+			'Newsletter sign-up form text',
+			'CTA settings',
+			'CTAs placement',
+		] );
+
+		expect(
+			screen.getByText(
+				'You can always change your sign-up form settings in Publisher Center'
+			)
+		).toBeInTheDocument();
 	} );
 
 	it( 'should disable publish when the display name is empty', () => {
@@ -343,6 +364,8 @@ describe( 'StepSignupForm', () => {
 			expect( fetchMock ).toHaveFetched( createCTAEndpoint, {
 				body: {
 					data: {
+						organizationID: validSettings.organizationID,
+						publicationID: validSettings.publicationID,
 						data: {
 							displayName: 'My newsletter',
 							type: CTA_TYPES.NEWSLETTER_SIGNUP,
@@ -385,6 +408,8 @@ describe( 'StepSignupForm', () => {
 			expect( fetchMock ).toHaveFetched( createCTAEndpoint, {
 				body: {
 					data: {
+						organizationID: validSettings.organizationID,
+						publicationID: validSettings.publicationID,
 						data: {
 							displayName: 'My newsletter',
 							type: CTA_TYPES.NEWSLETTER_SIGNUP,

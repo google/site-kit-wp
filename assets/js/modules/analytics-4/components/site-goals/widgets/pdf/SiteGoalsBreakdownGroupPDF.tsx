@@ -35,13 +35,13 @@ import getPDFTileChange, {
 } from '@/js/components/pdf-export/getPDFTileChange';
 import { createPDFStyles } from '@/js/components/pdf-export/pdf-scale';
 import { PDF_COLORS } from '@/js/components/pdf-export/pdf-theme';
+import PDFConnector from '@/js/components/pdf-export/shared-react-pdf-components/PDFConnector';
 import PDFMetricTile from '@/js/components/pdf-export/shared-react-pdf-components/PDFMetricTile';
 import PDFTypography from '@/js/components/pdf-export/shared-react-pdf-components/PDFTypography';
 import { PDFChangeType } from '@/js/components/pdf-export/types';
 import { PERCENT_FORMAT } from '@/js/modules/analytics-4/components/site-goals/utils/formats';
 import { numFmt } from '@/js/util';
 import { SiteGoalsPDFGroup, SiteGoalsPDFMetric } from './shapeSiteGoalsPDFData';
-import SiteGoalsTileConnectorPDF from './SiteGoalsTileConnectorPDF';
 
 const styles = createPDFStyles( {
 	container: {
@@ -194,9 +194,14 @@ const SiteGoalsBreakdownGroupPDF: FC< SiteGoalsBreakdownGroupPDFProps > = ( {
 	comparisonLabel,
 	showLabel = true,
 } ) => {
-	const { label, rate, total, engagementRate, sessions } = group;
+	const { label, rate, total, engagementRate, sessions, engagementSessions } =
+		group;
 
+	// The rate is a share of the site's sessions, while the engagement rate is
+	// a share of the group's own sessions, as on the dashboard.
 	const sessionsSubtitle = getSessionsSubtitle( sessions );
+	const engagementSessionsSubtitle =
+		getSessionsSubtitle( engagementSessions );
 
 	return (
 		<View style={ styles.container }>
@@ -233,7 +238,7 @@ const SiteGoalsBreakdownGroupPDF: FC< SiteGoalsBreakdownGroupPDFProps > = ( {
 					</View>
 				) }
 				<View style={ [ styles.tile, styles.connectedTile ] }>
-					{ !! rate && <SiteGoalsTileConnectorPDF /> }
+					{ !! rate && <PDFConnector /> }
 					<View style={ [ styles.tile, styles.tileContent ] }>
 						<PDFMetricTile
 							title={ totalLabel }
@@ -246,7 +251,7 @@ const SiteGoalsBreakdownGroupPDF: FC< SiteGoalsBreakdownGroupPDFProps > = ( {
 				</View>
 				{ !! engagementRate && (
 					<View style={ [ styles.tile, styles.connectedTile ] }>
-						<SiteGoalsTileConnectorPDF />
+						<PDFConnector />
 						<View style={ [ styles.tile, styles.tileContent ] }>
 							<PDFMetricTile
 								title={ __(
@@ -258,7 +263,7 @@ const SiteGoalsBreakdownGroupPDF: FC< SiteGoalsBreakdownGroupPDFProps > = ( {
 									PERCENT_FORMAT
 								) }
 								valueSize="small"
-								subtitle={ sessionsSubtitle }
+								subtitle={ engagementSessionsSubtitle }
 								{ ...getTileChangeProps(
 									engagementRate,
 									comparisonLabel

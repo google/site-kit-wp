@@ -29,6 +29,7 @@ import {
 } from '@/js/modules/reader-revenue-manager/constants';
 import { publications } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
 import { MODULES_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/datastore/constants';
+import { CTA_TYPES } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 import * as tracking from '@/js/util/tracking';
 import {
 	act,
@@ -355,6 +356,115 @@ describe( 'SettingsEdit', () => {
 			expect(
 				getAllByRole( 'link', { name: /Manage settings/i } )
 			).toHaveLength( 2 );
+		} );
+
+		it( 'should render survey CTAs by name, or as "Survey" without one, with links to their edit screens when the `rrmSurveyCTA` feature flag is enabled', async () => {
+			registry = createTestRegistryWithFeatures( [
+				'rrmExpressSetup',
+				'rrmSurveyCTA',
+			] );
+
+			setupRegistry();
+
+			registry
+				.dispatch( MODULES_READER_REVENUE_MANAGER )
+				.receiveGetSettings( {
+					...settings,
+					configuredCTAs: {
+						'cta-1': {
+							type: 'newsletter-signup',
+							state: 'ACTIVE',
+							displayName: 'Weekly newsletter',
+						},
+						'cta-2': {
+							type: 'survey',
+							state: 'ACTIVE',
+							displayName: 'Reader survey',
+						},
+						'cta-3': {
+							type: 'survey',
+							state: 'DRAFT',
+							displayName: '',
+						},
+					},
+				} );
+
+			const { getByText, getAllByRole, waitForRegistry } = render(
+				<SettingsEdit />,
+				{
+					registry,
+					features: [ 'rrmExpressSetup', 'rrmSurveyCTA' ],
+				}
+			);
+
+			await waitForRegistry();
+
+			expect( getByText( 'Weekly newsletter' ) ).toBeInTheDocument();
+			expect( getByText( 'Reader survey' ) ).toBeInTheDocument();
+			expect( getByText( 'Survey' ) ).toBeInTheDocument();
+
+			const { getCTAEditLinkURL } = registry.select(
+				MODULES_READER_REVENUE_MANAGER
+			);
+
+			expect(
+				getAllByRole( 'link', { name: /Manage settings/i } ).map(
+					( link ) => link.getAttribute( 'href' )
+				)
+			).toEqual( [
+				getCTAEditLinkURL( 'cta-1', CTA_TYPES.NEWSLETTER_SIGNUP ),
+				getCTAEditLinkURL( 'cta-2', CTA_TYPES.SURVEY ),
+				getCTAEditLinkURL( 'cta-3', CTA_TYPES.SURVEY ),
+			] );
+
+			expect(
+				getAllByRole( 'link', { name: /Manage settings/i } )[ 1 ]
+			).toHaveAttribute(
+				'href',
+				expect.stringContaining(
+					encodeURIComponent( '/ctas/survey/cta-2' )
+				)
+			);
+		} );
+
+		it( 'should not render saved survey CTAs when the `rrmSurveyCTA` feature flag is disabled', async () => {
+			registry
+				.dispatch( MODULES_READER_REVENUE_MANAGER )
+				.receiveGetSettings( {
+					...settings,
+					configuredCTAs: {
+						'cta-1': {
+							type: 'newsletter-signup',
+							state: 'ACTIVE',
+							displayName: 'Weekly newsletter',
+						},
+						'cta-2': {
+							type: 'survey',
+							state: 'ACTIVE',
+							displayName: 'Reader survey',
+						},
+						'cta-3': {
+							type: 'survey',
+							state: 'DRAFT',
+							displayName: '',
+						},
+					},
+				} );
+
+			const { getByText, queryByText, getAllByRole, waitForRegistry } =
+				render( <SettingsEdit />, {
+					registry,
+					features: [ 'rrmExpressSetup' ],
+				} );
+
+			await waitForRegistry();
+
+			expect( getByText( 'Weekly newsletter' ) ).toBeInTheDocument();
+			expect( queryByText( 'Reader survey' ) ).not.toBeInTheDocument();
+			expect( queryByText( 'Survey' ) ).not.toBeInTheDocument();
+			expect(
+				getAllByRole( 'link', { name: /Manage settings/i } )
+			).toHaveLength( 1 );
 		} );
 
 		it( 'should not render the CTAs section when there are no configured CTAs', async () => {

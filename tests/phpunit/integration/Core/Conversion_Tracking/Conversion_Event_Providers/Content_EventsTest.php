@@ -15,6 +15,7 @@ use Google\Site_Kit\Core\Assets\Script;
 use Google\Site_Kit\Core\Conversion_Tracking\Conversion_Event_Providers\Content_Events;
 use Google\Site_Kit\Core\Conversion_Tracking\Conversion_Tracking;
 use Google\Site_Kit\Tests\TestCase;
+use IntlException;
 use WP_Query;
 
 class Content_EventsTest extends TestCase {
@@ -425,8 +426,8 @@ class Content_EventsTest extends TestCase {
 			array(
 				'read_article'        => 'single blog posts',
 				'pagination_click'    => 'posts split into pages',
-				'contact_link_click'  => 'email, phone, SMS and messaging-app links',
-				'outbound_link_click' => 'external links with rel="sponsored", rel="ugc" or rel="nofollow"',
+				'contact_link_click'  => 'email, phone, SMS, and messaging-app links',
+				'outbound_link_click' => 'external links with rel="sponsored", rel="ugc", or rel="nofollow"',
 				'video_start, video_progress, video_complete' => 'Vimeo embeds',
 			),
 			$this->content_events->get_eligible_events(),
@@ -1719,6 +1720,38 @@ class Content_EventsTest extends TestCase {
 		$config = $this->measure_as_post_content( $text );
 
 		$this->assertSame( $expected_word_count, $config['wordCount'], 'A space split should count an HTML entity as the character it stands for, never as a word of its own.' );
+	}
+
+	public function test_measure_content__keeps_the_english_word_count_and_estimate_when_intl_returns_no_word_splitter() {
+		// Without `intl`, the provider never creates a word splitter, so this
+		// test would pass whether or not the failing one is handled.
+		$this->skip_without_intl();
+		$this->content_events = new class( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) ) extends Content_Events {
+			protected function create_word_splitter() {
+				return null;
+			}
+		};
+
+		$config = $this->measure_as_post_content( 'The quick brown fox jumps over the lazy dog.' );
+
+		$this->assertSame( 9, $config['wordCount'], 'English should count the same when ICU returns no word splitter.' );
+		$this->assertSame( 2, $config['estimatedReadTimeSeconds'], 'The reading time for an English post should come from its word count when ICU returns no word splitter.' );
+	}
+
+	public function test_measure_content__keeps_the_english_word_count_and_estimate_when_intl_throws_while_creating_the_word_splitter() {
+		// Without `intl`, the provider never creates a word splitter, so this
+		// test would pass whether or not the failing one is handled.
+		$this->skip_without_intl();
+		$this->content_events = new class( new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE ) ) extends Content_Events {
+			protected function create_word_splitter() {
+				throw new IntlException( 'ICU could not create a word splitter.' );
+			}
+		};
+
+		$config = $this->measure_as_post_content( 'The quick brown fox jumps over the lazy dog.' );
+
+		$this->assertSame( 9, $config['wordCount'], 'English should count the same when ICU throws while it creates the word splitter.' );
+		$this->assertSame( 2, $config['estimatedReadTimeSeconds'], 'The reading time for an English post should come from its word count when ICU throws while it creates the word splitter.' );
 	}
 
 	public function test_conversion_event_enumerations__report_no_content_events() {

@@ -24,7 +24,11 @@ import {
 	VerifyPanelStateOptions,
 } from './email-reporting-page';
 
-const user = asUser( 'admin' );
+// The Feature Discovery Hub callout is pre-dismissed so it does not cover the
+// features menu.
+const user = asUser( 'admin', {
+	dismissedItems: [ 'feature_discovery_callout_notification' ],
+} );
 const plugins = withPlugins( 'proxy-auth.php', 'email-reporting.php' );
 
 test.describe( 'Email Reporting', { annotation: [ user, plugins ] }, () => {

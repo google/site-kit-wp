@@ -36,23 +36,36 @@ import { EXPRESS_SETUP_CTAS } from '@/js/modules/reader-revenue-manager/datastor
  * Like `useStep()`, this syncs the `ctaID` query arg with the UI datastore, as
  * setting the query arg alone does not trigger a re-render. The setter does
  * nothing unless the express setup was opened with a supported `cta` query arg.
+ * Calling the setter without a value removes the `ctaID`, including from the
+ * URL.
  *
  * @since 1.192.0
+ * @since n.e.x.t The setter removes the `ctaID` when called without a value.
  *
  * @return {Array} Value and setter tuple.
  */
 export default function useCTAID(): [
 	string | undefined,
-	( newValue: string ) => void
+	( newValue?: string ) => void
 ] {
 	const { setValue } = useDispatch( CORE_UI );
 	const [ cta ] = useQueryArg< string >( 'cta' );
 	const [ queryArg, setQueryArg ] = useQueryArg< string >( 'ctaID' );
 
 	const ctaID: string | undefined = useSelect(
-		( select: Select ) =>
-			select( CORE_UI ).getValue( EXPRESS_SETUP_CTA_ID_UI_KEY ) ||
-			queryArg,
+		( select: Select ) => {
+			const value = select( CORE_UI ).getValue(
+				EXPRESS_SETUP_CTA_ID_UI_KEY
+			);
+
+			// A removed `ctaID` is stored as `null`, as each `useQueryArg()` call
+			// keeps its own copy of the query arg, which would still hold it.
+			if ( value === null ) {
+				return undefined;
+			}
+
+			return value || queryArg;
+		},
 		[ queryArg ]
 	);
 
@@ -61,12 +74,12 @@ export default function useCTAID(): [
 	 ).includes( cta ?? '' );
 
 	const setCTAID = useCallback(
-		( newValue: string ) => {
+		( newValue?: string ) => {
 			if ( ! isValidCTA ) {
 				return;
 			}
 
-			setValue( EXPRESS_SETUP_CTA_ID_UI_KEY, newValue );
+			setValue( EXPRESS_SETUP_CTA_ID_UI_KEY, newValue ?? null );
 			setQueryArg( newValue );
 		},
 		[ isValidCTA, setQueryArg, setValue ]

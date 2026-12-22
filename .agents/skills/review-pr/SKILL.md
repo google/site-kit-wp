@@ -93,7 +93,7 @@ Grade the change against `review-checklist.md`:
   implements it. Call out anything missing or not complete. Confirm every **Test Coverage** item
   exists as a real test, find the test behind each criterion, and call out a test that expects
   the opposite of one. Call out each change that no criterion or checkbox covers, as work the
-  issue did not ask for. Skip only if no issue is linked.
+  issue did not ask for. If no issue is linked, skip §1 except the context doc check.
   - **A checkbox built another way, or left out.** The acceptance criteria are the contract, and
     the brief is one route to them (`.agents/skills/implement-issue/SKILL.md` Step 1). Such a
     difference is a finding where it breaks a criterion, removes something the code relies on,
@@ -133,6 +133,14 @@ One paragraph describing what this PR does and what areas it touches. Name the l
 Only when an issue is linked (Step 2). For each **Acceptance criterion** and **Implementation
 Brief** checkbox, state ✅ met / ⚠️ partial / ❌ missing, with the `file:line` that satisfies it
 (or what's absent). Note any **Test Coverage** item without a corresponding test.
+
+---
+
+#### Context Docs
+
+Name each context doc the PR leaves out of date (`review-checklist.md` §1). Give the line the change
+makes untrue, or what it adds that the doc lacks. Name them also when no issue is linked, because an
+out-of-date doc misleads the next agent either way.
 
 ---
 

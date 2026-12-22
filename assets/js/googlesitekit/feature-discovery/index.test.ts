@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import IncompleteSetupReminderNotification from '@/js/components/feature-discovery/IncompleteSetupReminderNotification';
 import { enabledFeatures } from '@/js/features';
 import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
@@ -45,7 +41,7 @@ import { createTestRegistry, provideUserCapabilities } from '@tests/js/utils';
 import { createFeatureDiscovery } from './index';
 
 describe( 'createFeatureDiscovery', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();
@@ -113,9 +109,7 @@ describe( 'createFeatureDiscovery', () => {
 		} );
 
 		describe( 'checkRequirements', () => {
-			let checkRequirements: (
-				registry: WPDataRegistry
-			) => Promise< boolean >;
+			let checkRequirements: ( registry: Registry ) => Promise< boolean >;
 
 			let resolveRequirements: jest.Mock;
 			let isInProgress: jest.Mock;

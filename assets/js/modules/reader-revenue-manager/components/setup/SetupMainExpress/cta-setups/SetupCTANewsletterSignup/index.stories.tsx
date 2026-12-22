@@ -44,7 +44,10 @@ import {
 	EXPRESS_SETUP_CTAS,
 	MODULES_READER_REVENUE_MANAGER,
 } from '@/js/modules/reader-revenue-manager/datastore/constants';
-import { CTA_TYPES } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
+import {
+	CTA_STATES,
+	CTA_TYPES,
+} from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 import { Publication } from '@/js/modules/reader-revenue-manager/datastore/publications';
 import { providePublications } from '@/js/modules/reader-revenue-manager/utils/test-utils';
 import { Story } from '@/js/types/Story';
@@ -63,14 +66,23 @@ import { signupFormStep } from './StepSignupForm';
 const ORGANIZATION_ID = 'ABCD1234';
 const PUBLICATION_ID = 'ABCD_123-4';
 
+const PUBLICATION_PARAMS = {
+	organizationID: ORGANIZATION_ID,
+	publicationID: PUBLICATION_ID,
+};
+
 const PRE_EXISTING_CTA = {
 	name: `organizations/${ ORGANIZATION_ID }/publications/${ PUBLICATION_ID }/ctas/1`,
 	type: CTA_TYPES.NEWSLETTER_SIGNUP,
+	state: CTA_STATES.ACTIVE,
 };
 
+const NEWSLETTER_CTA_ID = '5';
+
 const NEWSLETTER_CTA = {
-	name: `organizations/${ ORGANIZATION_ID }/publications/${ PUBLICATION_ID }/ctas/5`,
+	name: `organizations/${ ORGANIZATION_ID }/publications/${ PUBLICATION_ID }/ctas/${ NEWSLETTER_CTA_ID }`,
 	type: CTA_TYPES.NEWSLETTER_SIGNUP,
+	state: CTA_STATES.ACTIVE,
 };
 
 /* eslint-disable sitekit/acronym-case -- `Id` and `Url` are the identifiers used by the API. */
@@ -118,15 +130,14 @@ function setupBaseRegistry( registry: WPDataRegistry ) {
 	providePublications( registry, publications );
 
 	registry.dispatch( MODULES_READER_REVENUE_MANAGER ).receiveGetSettings( {
-		organizationID: ORGANIZATION_ID,
-		publicationID: PUBLICATION_ID,
+		...PUBLICATION_PARAMS,
 		snippetMode: 'sitewide',
 		postTypes: [],
 	} );
 
 	registry
 		.dispatch( MODULES_READER_REVENUE_MANAGER )
-		.receiveGetCTAs( { ctas: [ NEWSLETTER_CTA ], params: {} } );
+		.receiveGetPublicationCTAs( [ NEWSLETTER_CTA ], PUBLICATION_PARAMS );
 }
 
 function connectPublication(
@@ -141,7 +152,7 @@ function connectPublication(
 function provideNoCTAs( registry: WPDataRegistry ) {
 	registry
 		.dispatch( MODULES_READER_REVENUE_MANAGER )
-		.receiveGetCTAs( { ctas: [], params: {} } );
+		.receiveGetPublicationCTAs( [], PUBLICATION_PARAMS );
 }
 
 function Template() {
@@ -219,6 +230,7 @@ SetupComplete.parameters = {
 	query: {
 		...BASE_QUERY,
 		step: setupCompleteStep.slug,
+		ctaID: NEWSLETTER_CTA_ID,
 	},
 };
 SetupComplete.args = {
@@ -234,16 +246,19 @@ SetupCompleteWithPreExistingCTAs.parameters = {
 	query: {
 		...BASE_QUERY,
 		step: setupCompleteStep.slug,
+		ctaID: NEWSLETTER_CTA_ID,
 	},
 };
 SetupCompleteWithPreExistingCTAs.args = {
 	setupRegistry: ( registry: WPDataRegistry ) => {
 		connectPublication( registry, COMPLETE_PUBLICATION );
 
-		registry.dispatch( MODULES_READER_REVENUE_MANAGER ).receiveGetCTAs( {
-			ctas: [ PRE_EXISTING_CTA, NEWSLETTER_CTA ],
-			params: {},
-		} );
+		registry
+			.dispatch( MODULES_READER_REVENUE_MANAGER )
+			.receiveGetPublicationCTAs(
+				[ PRE_EXISTING_CTA, NEWSLETTER_CTA ],
+				PUBLICATION_PARAMS
+			);
 	},
 };
 SetupCompleteWithPreExistingCTAs.scenario = {};

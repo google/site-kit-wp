@@ -1,0 +1,85 @@
+/**
+ * Reader Revenue Manager express setup step actions styles.
+ *
+ * Site Kit by Google, Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+.googlesitekit-plugin {
+
+	.googlesitekit-rrm-express-setup-step-actions__buttons {
+		align-items: center;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 16px 10px;
+		reading-flow: flex-visual;
+
+		@media (min-width: $bp-desktop) {
+			flex-direction: row-reverse;
+		}
+
+		.MuiCircularProgress-colorPrimary {
+			color: inherit;
+
+			svg circle {
+				stroke: currentColor;
+			}
+		}
+	}
+
+	.googlesitekit-rrm-express-setup-step-actions__save-draft {
+		flex: 2 1 100%;
+
+		@media (min-width: $bp-nonTablet) {
+			flex: 2 1 auto;
+			order: 2;
+		}
+	}
+
+	// A panel at the bottom of the screen, which the step content scrolls under.
+	// It runs edge to edge across the content area, so it cancels the content
+	// area's padding and adds it back inside.
+	.googlesitekit-rrm-express-setup-step-actions--sticky {
+		justify-self: stretch;
+
+		@media (min-width: $bp-nonTablet) {
+			inset-block-end: 0;
+			margin-block-end: -$grid-gap-desktop;
+			margin-inline: -($grid-gap-desktop * 2);
+			position: sticky;
+			z-index: 2;
+
+			.googlesitekit-rrm-express-setup-step-actions__buttons {
+				background-color: $c-surfaces-surface;
+				border-block-start: 1px solid $c-utility-divider;
+				padding: 16px ($grid-gap-desktop * 2);
+			}
+		}
+	}
+
+	// The form fills the screen below the header, so the panel sits at the
+	// bottom of the screen when the step content is shorter than the screen.
+	.googlesitekit-rrm-express-setup-step__form:has(> .googlesitekit-rrm-express-setup-step-actions--sticky) {
+
+		@media (min-width: $bp-nonTablet) {
+			grid-template-rows: 1fr auto;
+			min-block-size: calc(100vh - var(--googlesitekit-rrm-express-setup-admin-bar-height) - var(--googlesitekit-rrm-express-setup-header-height) - #{$grid-gap-desktop * 2});
+		}
+
+		// Keep the extra height below the step content.
+		> .googlesitekit-rrm-express-setup-step__form-content {
+			align-content: start;
+		}
+	}
+}

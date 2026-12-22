@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import {
 	ADS_CONVERSION_TRACKING_INTENT_SLUG,
@@ -78,7 +74,7 @@ describe( 'modules/ads intents', () => {
 		data: { status: 500 },
 	};
 
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();
@@ -160,7 +156,7 @@ describe( 'modules/ads intents', () => {
 				} );
 			} );
 
-			it( 'should report success with an empty list of conversion events when the site tracks none', async () => {
+			it( 'should leave out the tracked conversion events when the site tracks none', async () => {
 				provideActiveAdsModule();
 				provideEnabledConversionTracking();
 				registry.dispatch( MODULES_ADS ).receiveModuleData( {
@@ -180,7 +176,7 @@ describe( 'modules/ads intents', () => {
 
 				expect( result ).toEqual( {
 					returnURL:
-						'https://ads.google.com/aw/conversions/sitekit?intent_code=abc123&sitekit_status=success&tracked_conversion_ids=',
+						'https://ads.google.com/aw/conversions/sitekit?intent_code=abc123&sitekit_status=success',
 				} );
 			} );
 

@@ -35,7 +35,7 @@ import { MODULE_SLUG_ADSENSE } from '@/js/modules/adsense/constants';
 import { MODULES_ADSENSE } from '@/js/modules/adsense/datastore/constants';
 import * as tracking from '@/js/util/tracking';
 import { mockLocation } from '@tests/js/mock-browser-utils';
-import { act, fireEvent, render } from '@tests/js/test-utils';
+import { act, fireEvent, render, within } from '@tests/js/test-utils';
 import {
 	createTestRegistry,
 	muteFetch,
@@ -53,6 +53,7 @@ describe( 'AdBlockingRecoverySetupCTAWidget - SetupMain', () => {
 	let registry;
 	let container;
 	let getByRole;
+	let queryByRole;
 
 	beforeEach( () => {
 		mockTrackEvent.mockClear();
@@ -76,6 +77,7 @@ describe( 'AdBlockingRecoverySetupCTAWidget - SetupMain', () => {
 
 		container = renderResult.container;
 		getByRole = renderResult.getByRole;
+		queryByRole = renderResult.queryByRole;
 	} );
 
 	afterEach( async () => {
@@ -259,6 +261,15 @@ describe( 'AdBlockingRecoverySetupCTAWidget - SetupMain', () => {
 				'adBlockingRecovery_adsense-abr',
 				'setup_create_message'
 			);
+		} );
+
+		it( 'should label the footer link `Cancel` before `Create message` is clicked', () => {
+			expect(
+				getByRole( 'button', { name: 'Cancel' } )
+			).toBeInTheDocument();
+			expect(
+				queryByRole( 'button', { name: 'Exit setup' } )
+			).not.toBeInTheDocument();
 		} );
 
 		it( 'should render the `Final (My message is ready)` step when `Create message` button is clicked', async () => {
@@ -720,14 +731,22 @@ describe( 'AdBlockingRecoverySetupCTAWidget - SetupMain', () => {
 			);
 		} );
 
-		it( 'should return to AdSense settings page when `Cancel` button is clicked', async () => {
+		it( 'should not render a `Cancel` link', () => {
+			expect(
+				queryByRole( 'button', { name: 'Cancel' } )
+			).not.toBeInTheDocument();
+		} );
+
+		it( 'should return to AdSense settings page when `Exit setup` button is clicked', async () => {
 			const adSenseSettingsURL = registry
 				.select( CORE_SITE )
 				.getModuleSettingsURL( MODULE_SLUG_ADSENSE );
 
 			// eslint-disable-next-line require-await
 			await act( async () => {
-				fireEvent.click( getByRole( 'button', { name: /cancel/i } ) );
+				fireEvent.click(
+					getByRole( 'button', { name: 'Exit setup' } )
+				);
 			} );
 
 			expect( mockTrackEvent ).toHaveBeenCalledWith(
@@ -739,6 +758,137 @@ describe( 'AdBlockingRecoverySetupCTAWidget - SetupMain', () => {
 			expect( global.location.assign ).toHaveBeenCalled();
 			expect( global.location.assign ).toHaveBeenCalledWith(
 				adSenseSettingsURL
+			);
+		} );
+	} );
+
+	describe( 'when the setup was started from the hub', () => {
+		let hubRegistry;
+		let hubQueries;
+
+		beforeEach( async () => {
+			await setPendingSetup(
+				'ad-blocking-recovery',
+				ALL_SERVICES_TAB_PATH
+			);
+
+			hubRegistry = createTestRegistry();
+			provideSiteInfo( hubRegistry );
+			provideModules( hubRegistry, [
+				{
+					active: true,
+					connected: true,
+					slug: MODULE_SLUG_ADSENSE,
+				},
+			] );
+			hubRegistry.dispatch( MODULES_ADSENSE ).setSettings( {
+				adBlockingRecoverySetupStatus: '',
+			} );
+
+			const { container: hubContainer } = render( <SetupMain />, {
+				registry: hubRegistry,
+				viewContext: VIEW_CONTEXT_AD_BLOCKING_RECOVERY,
+			} );
+
+			hubQueries = within( hubContainer );
+
+			// Let the pending setup lookup, which runs on mount, settle.
+			// eslint-disable-next-line require-await
+			await act( async () => {
+				await new Promise( ( resolve ) => setTimeout( resolve, 0 ) );
+			} );
+
+			muteFetch(
+				new RegExp(
+					'^/google-site-kit/v1/modules/adsense/data/sync-ad-blocking-recovery-tags'
+				)
+			);
+		} );
+
+		function getFeaturesURL() {
+			return hubRegistry
+				.select( CORE_SITE )
+				.getAdminURL( 'googlesitekit-features' );
+		}
+
+		async function clickButton( name ) {
+			// eslint-disable-next-line require-await
+			await act( async () => {
+				fireEvent.click( hubQueries.getByRole( 'button', { name } ) );
+			} );
+		}
+
+		it( 'should return to the hub when `Cancel` is clicked on the Place Tag step', async () => {
+			await clickButton( 'Cancel' );
+
+			expect( mockTrackEvent ).toHaveBeenCalledWith(
+				'adBlockingRecovery_adsense-abr',
+				'cancel_setup',
+				'on_place_tag_step'
+			);
+
+			expect( global.location.assign ).toHaveBeenCalledWith(
+				getFeaturesURL()
+			);
+		} );
+
+		it( 'should return to the hub when `Cancel` is clicked on the Create Message step', async () => {
+			muteFetch(
+				new RegExp(
+					'^/google-site-kit/v1/modules/adsense/data/settings'
+				)
+			);
+
+			await clickButton( /enable message/i );
+
+			fetchMock.postOnce(
+				/^\/google-site-kit\/v1\/modules\/adsense\/data\/settings/,
+				{ body: { success: true }, status: 200 }
+			);
+
+			await clickButton( 'Cancel' );
+
+			expect( mockTrackEvent ).toHaveBeenCalledWith(
+				'adBlockingRecovery_adsense-abr',
+				'cancel_setup',
+				'on_create_message_step'
+			);
+
+			// Rollback Ad Blocking Recovery Settings.
+			expect( JSON.parse( fetchMock.lastOptions().body ) ).toStrictEqual(
+				{
+					data: {
+						adBlockingRecoverySetupStatus: '',
+						useAdBlockingRecoveryErrorSnippet: false,
+						useAdBlockingRecoverySnippet: false,
+					},
+				}
+			);
+
+			expect( global.location.assign ).toHaveBeenCalledWith(
+				getFeaturesURL()
+			);
+		} );
+
+		it( 'should return to the hub when `Exit setup` is clicked after `Create message` is clicked', async () => {
+			muteFetch(
+				new RegExp(
+					'^/google-site-kit/v1/modules/adsense/data/settings'
+				)
+			);
+
+			await clickButton( /enable message/i );
+			await clickButton( /create message/i );
+			await clickButton( 'Exit setup' );
+
+			expect( mockTrackEvent ).toHaveBeenCalledWith(
+				'adBlockingRecovery_adsense-abr',
+				'cancel_setup',
+				'on_final_step'
+			);
+
+			expect( global.location.assign ).toHaveBeenCalledWith(
+				getFeaturesURL()
 			);
 		} );
 	} );

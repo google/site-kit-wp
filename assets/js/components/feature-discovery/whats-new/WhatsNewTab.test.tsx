@@ -24,14 +24,15 @@ import { HashRouter } from 'react-router-dom';
 /**
  * Internal dependencies
  */
+import { Registry, Select } from 'googlesitekit-data';
 import { WHATS_NEW_TAB_PATH } from '@/js/components/feature-discovery/constants';
 import EnableAutoUpdateBannerNotification, {
 	FEATURE_DISCOVERY_AUTO_UPDATES_BANNER_SLUG,
 } from '@/js/components/notifications/EnableAutoUpdateBannerNotification';
-import { Registry } from '@/js/googlesitekit-data';
 import { VIEW_CONTEXT_FEATURE_DISCOVERY } from '@/js/googlesitekit/constants';
 import {
 	CORE_FEATURE_DISCOVERY,
+	FEATURE_CATEGORIES,
 	FEATURE_SETUP_TYPES,
 	SUCCEEDED_FEATURES_UI_KEY,
 } from '@/js/googlesitekit/datastore/feature-discovery/constants';
@@ -49,6 +50,8 @@ import {
 import { CORE_NOTIFICATIONS } from '@/js/googlesitekit/notifications/datastore/constants';
 import { DEFAULT_NOTIFICATIONS } from '@/js/googlesitekit/notifications/register-defaults';
 import { WEEK_IN_SECONDS } from '@/js/util';
+import * as tracking from '@/js/util/tracking';
+import { mockIntersectionObserver } from '@tests/js/mock-browser-utils';
 import {
 	act,
 	createTestRegistry,
@@ -61,11 +64,18 @@ import {
 } from '@tests/js/test-utils';
 import WhatsNewTab from './WhatsNewTab';
 
+const mockTrackEvent = jest.spyOn( tracking, 'trackEvent' );
+mockTrackEvent.mockImplementation( () => Promise.resolve() );
+
 const TEST_INITIAL_VERSION = '1.186.0';
 const TEST_OLDER_VERSION = '1.186.0';
 const TEST_NEWER_VERSION = '1.188.0';
 
 const EMPTY_STATE_SELECTOR = '.googlesitekit-whats-new__empty-state';
+
+// UI store key a test feature reads its connected state from, so the state
+// stays `undefined` until the test sets it.
+const LATE_STATE_KEY = 'test-late-connected-state';
 
 const AUTO_UPDATES_TITLE = 'Unlock the latest Site Kit features!';
 const SUCCESS_TITLE = 'Success! Set up feature is set up';
@@ -170,7 +180,14 @@ describe( 'WhatsNewTab', () => {
 	}
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
+
+		// Dismissing a card with a reason sends a hub survey trigger, which
+		// `FeatureCard` tests cover.
+		jest.spyOn(
+			registry.dispatch( CORE_USER ),
+			'triggerSurvey'
+		).mockResolvedValue( {} );
 
 		fetchMock.get(
 			new RegExp(
@@ -266,6 +283,89 @@ describe( 'WhatsNewTab', () => {
 		expect( getListedTitles( container ) ).toEqual( INITIAL_ORDER );
 	} );
 
+	it( 'should list a feature whose connected state loads after the user state', async () => {
+		fetchMock.post( TIMERS_ENDPOINT, { body: {}, status: 200 } );
+
+		provideFeatures( registry, [
+			...TEST_FEATURES,
+			{
+				slug: 'late-feature',
+				title: 'Late feature',
+				addedInVersion: TEST_OLDER_VERSION,
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					// Stays `undefined` until the state is received.
+					isEnabled: ( select: Select ) =>
+						select( CORE_UI ).getValue( LATE_STATE_KEY ),
+				},
+			} as Partial< Feature >,
+		] );
+
+		const { container, waitForRegistry } = render( <WhatsNewTab />, {
+			registry,
+			viewContext: VIEW_CONTEXT_FEATURE_DISCOVERY,
+		} );
+
+		await waitForRegistry();
+
+		expect( getListedTitles( container ) ).toEqual( [] );
+
+		act( () => {
+			registry.dispatch( CORE_UI ).setValue( LATE_STATE_KEY, false );
+		} );
+
+		await waitForRegistry();
+
+		// Not in progress, so it is not moved to the first position. The late feature is unread so it's sorted before the seen features.
+		expect( getListedTitles( container ) ).toEqual( [
+			'Unread newer feature',
+			'Unread older feature',
+			'Late feature',
+			'Seen newer feature',
+			'Seen older feature',
+		] );
+	} );
+
+	it( 'should list a feature whose connected state loads after the user state in the first position when it is in progress', async () => {
+		fetchMock.post( TIMERS_ENDPOINT, { body: {}, status: 200 } );
+
+		provideFeatures( registry, [
+			...TEST_FEATURES,
+			{
+				slug: 'late-in-progress',
+				title: 'Late in-progress feature',
+				addedInVersion: TEST_OLDER_VERSION,
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					// Stays `undefined` until the state is received.
+					isEnabled: ( select: Select ) =>
+						select( CORE_UI ).getValue( LATE_STATE_KEY ),
+					isInProgress: () => true,
+				},
+			} as Partial< Feature >,
+		] );
+
+		const { container, waitForRegistry } = render( <WhatsNewTab />, {
+			registry,
+			viewContext: VIEW_CONTEXT_FEATURE_DISCOVERY,
+		} );
+
+		await waitForRegistry();
+
+		expect( getListedTitles( container ) ).toEqual( [] );
+
+		act( () => {
+			registry.dispatch( CORE_UI ).setValue( LATE_STATE_KEY, false );
+		} );
+
+		await waitForRegistry();
+
+		expect( getListedTitles( container ) ).toEqual( [
+			'Late in-progress feature',
+			...INITIAL_ORDER,
+		] );
+	} );
+
 	it( 'should render each listed feature with its dismiss control and without the New badge', async () => {
 		fetchMock.postOnce( TIMERS_ENDPOINT, { body: {}, status: 200 } );
 
@@ -334,7 +434,7 @@ describe( 'WhatsNewTab', () => {
 	} );
 
 	it( 'should list nothing while the newness state is loading', () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		provideModules( registry, [] );
 
@@ -515,7 +615,7 @@ describe( 'WhatsNewTab', () => {
 		);
 
 		fireEvent.click(
-			getByRole( 'menuitem', { name: 'Setup seems complex' } )
+			getByRole( 'menuitem', { name: 'I’m already using another tool' } )
 		);
 
 		await waitFor( () =>
@@ -528,7 +628,7 @@ describe( 'WhatsNewTab', () => {
 			namespace: 'feature_hub',
 			group: 'feature_relevancy_unread-newer',
 			key: 'dismiss_reason',
-			value: 'too_complicated',
+			value: 'already_using',
 		} );
 	} );
 
@@ -571,6 +671,114 @@ describe( 'WhatsNewTab', () => {
 			container.querySelector( EMPTY_STATE_SELECTOR )
 		).toBeInTheDocument();
 		expect( queryByText( 'Feedback unavailable' ) ).not.toBeInTheDocument();
+	} );
+
+	describe( 'with an in-progress feature', () => {
+		// The oldest, already seen feature, so being in progress is the only
+		// thing that can move it to the top.
+		const FEATURES_WITH_ONE_IN_PROGRESS: Partial< Feature >[] =
+			TEST_FEATURES.map( ( feature ) =>
+				feature.slug === 'seen-older'
+					? ( {
+							...feature,
+							setup: {
+								type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+								ctaLabel: 'Set up now',
+								isInProgress: () => true,
+							},
+					  } as Partial< Feature > )
+					: feature
+			);
+
+		it( 'should list the in-progress feature first, without an unread dot', async () => {
+			fetchMock.postOnce( TIMERS_ENDPOINT, { body: {}, status: 200 } );
+
+			provideFeatures( registry, FEATURES_WITH_ONE_IN_PROGRESS );
+
+			const { container, waitForRegistry } = render( <WhatsNewTab />, {
+				registry,
+				viewContext: VIEW_CONTEXT_FEATURE_DISCOVERY,
+			} );
+
+			await waitForRegistry();
+
+			expect( getListedTitles( container ) ).toEqual( [
+				'Seen older feature',
+				'Unread newer feature',
+				'Unread older feature',
+				'Seen newer feature',
+			] );
+
+			const [ firstCard ] = Array.from(
+				container.querySelectorAll( '.googlesitekit-feature-card' )
+			);
+
+			expect( firstCard ).toHaveClass(
+				'googlesitekit-feature-card--in-progress'
+			);
+			expect(
+				firstCard.querySelector(
+					'.googlesitekit-feature-card__dot--visible'
+				)
+			).not.toBeInTheDocument();
+		} );
+
+		it( 'should remove the dismissed in-progress feature from the "What’s new?" tab only', async () => {
+			fetchMock.postOnce( TIMERS_ENDPOINT, { body: {}, status: 200 } );
+			fetchMock.postOnce(
+				new RegExp(
+					'^/google-site-kit/v1/core/user/data/dismiss-item'
+				),
+				{
+					body: [ 'feature-discovery-dismissed-seen-older' ],
+					status: 200,
+				}
+			);
+
+			jest.spyOn(
+				registry.dispatch( CORE_USER ),
+				'sendFeedback'
+			).mockResolvedValue( {} );
+
+			provideFeatures( registry, FEATURES_WITH_ONE_IN_PROGRESS );
+
+			const { container, getByRole, waitForRegistry } = render(
+				<WhatsNewTab />,
+				{ registry, viewContext: VIEW_CONTEXT_FEATURE_DISCOVERY }
+			);
+
+			await waitForRegistry();
+
+			fireEvent.click(
+				getByRole( 'button', { name: 'Dismiss Seen older feature' } )
+			);
+
+			fireEvent.click(
+				getByRole( 'menuitem', { name: 'Just hide this suggestion' } )
+			);
+
+			await waitFor( () =>
+				expect( getListedTitles( container ) ).toEqual( [
+					'Unread newer feature',
+					'Unread older feature',
+					'Seen newer feature',
+				] )
+			);
+
+			// It is still the first feature of its goal group, as listed in
+			// the "All services and features" tab.
+			expect(
+				registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.getFeaturesFilteredByGoal( FEATURE_CATEGORIES.AUDIENCE )
+					.map( ( { slug }: Feature ) => slug )
+			).toEqual( [
+				'seen-older',
+				'seen-newer',
+				'unread-older',
+				'unread-newer',
+			] );
+		} );
 	} );
 
 	describe( 'with a feature set up from the tab', () => {
@@ -644,6 +852,66 @@ describe( 'WhatsNewTab', () => {
 			expect( getListedTitles( container ) ).toEqual( [
 				'Unread older feature',
 			] );
+		} );
+	} );
+
+	describe( 'GA event tracking', () => {
+		const { simulateAllIntersections } = mockIntersectionObserver();
+
+		const expectedCategory = `${ VIEW_CONTEXT_FEATURE_DISCOVERY }_whats-new`;
+
+		beforeEach( () => {
+			global.history.replaceState( {}, '', '/' );
+		} );
+
+		afterEach( () => {
+			mockTrackEvent.mockClear();
+		} );
+
+		it( 'should track the view_empty_state event once the empty state is in view', async () => {
+			const { waitForRegistry } = render(
+				<HashRouter>
+					<WhatsNewTab />
+				</HashRouter>,
+				{ registry, viewContext: VIEW_CONTEXT_FEATURE_DISCOVERY }
+			);
+
+			await waitForRegistry();
+
+			expect( mockTrackEvent ).not.toHaveBeenCalledWith(
+				expectedCategory,
+				'view_empty_state'
+			);
+
+			act( () => {
+				simulateAllIntersections( true );
+			} );
+
+			expect( mockTrackEvent ).toHaveBeenCalledWith(
+				expectedCategory,
+				'view_empty_state'
+			);
+		} );
+
+		it( 'should track the click_explore_features event when Explore features is clicked', async () => {
+			const { getByRole, waitForRegistry } = render(
+				<HashRouter>
+					<WhatsNewTab />
+				</HashRouter>,
+				{ registry, viewContext: VIEW_CONTEXT_FEATURE_DISCOVERY }
+			);
+
+			await waitForRegistry();
+
+			fireEvent.click(
+				getByRole( 'button', { name: 'Explore features' } )
+			);
+
+			expect( mockTrackEvent ).toHaveBeenCalledWith(
+				expectedCategory,
+				'click_explore_features'
+			);
+			expect( global.location.hash ).toBe( '#/all-services' );
 		} );
 	} );
 } );

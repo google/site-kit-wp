@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import {
 	CORE_FEATURE_DISCOVERY,
 	FEATURE_CATEGORIES,
@@ -49,7 +49,7 @@ describe( 'FeatureEffects', () => {
 	}
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 	} );
 
 	it( "should render a registered feature's effect component", () => {

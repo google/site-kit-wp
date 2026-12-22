@@ -22,11 +22,6 @@
 import invariant from 'invariant';
 
 /**
- * WordPress dependencies
- */
-import { __ } from '@wordpress/i18n';
-
-/**
  * Internal dependencies
  */
 import { Select, createRegistrySelector } from 'googlesitekit-data';
@@ -34,8 +29,9 @@ import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import {
 	CORE_FEATURE_DISCOVERY,
-	FEATURE_CATEGORIES,
+	FEATURE_CATEGORY_CHIP_LABELS,
 	FEATURE_CATEGORY_ORDER,
+	FEATURE_CATEGORY_TITLES,
 	SUCCEEDED_FEATURES_UI_KEY,
 } from './constants';
 import type {
@@ -95,72 +91,10 @@ export const selectors = {
 	 * @return {Array.<Object>} Categories, each with its `slug` and `title`.
 	 */
 	getFeatureCategories(): FeatureCategory[] {
-		const titles = {
-			[ FEATURE_CATEGORIES.AUDIENCE ]: __(
-				'Get to know your audience',
-				'google-site-kit'
-			),
-			[ FEATURE_CATEGORIES.ENGAGEMENT ]: __(
-				'Engage your visitors',
-				'google-site-kit'
-			),
-			[ FEATURE_CATEGORIES.MONETIZATION ]: __(
-				'Earn money from your content',
-				'google-site-kit'
-			),
-			[ FEATURE_CATEGORIES.TRAFFIC ]: __(
-				'Drive traffic to your site',
-				'google-site-kit'
-			),
-			[ FEATURE_CATEGORIES.PRIVACY ]: __(
-				'Manage privacy',
-				'google-site-kit'
-			),
-			[ FEATURE_CATEGORIES.PERFORMANCE ]: __(
-				'Improve your site speed and experience',
-				'google-site-kit'
-			),
-			[ FEATURE_CATEGORIES.PRODUCTIVITY ]: __(
-				'Collaborate and save time',
-				'google-site-kit'
-			),
-		};
-
-		const chipLabels = {
-			[ FEATURE_CATEGORIES.AUDIENCE ]: __(
-				'Know your audience',
-				'google-site-kit'
-			),
-			[ FEATURE_CATEGORIES.ENGAGEMENT ]: __(
-				'Engage your visitors',
-				'google-site-kit'
-			),
-			[ FEATURE_CATEGORIES.MONETIZATION ]: __(
-				'Monetize',
-				'google-site-kit'
-			),
-			[ FEATURE_CATEGORIES.TRAFFIC ]: __(
-				'Drive traffic',
-				'google-site-kit'
-			),
-			[ FEATURE_CATEGORIES.PRIVACY ]: __(
-				'Manage privacy',
-				'google-site-kit'
-			),
-			[ FEATURE_CATEGORIES.PERFORMANCE ]: __(
-				'Improve site speed',
-				'google-site-kit'
-			),
-			[ FEATURE_CATEGORIES.PRODUCTIVITY ]: __(
-				'Collaborate',
-				'google-site-kit'
-			),
-		};
-
 		return FEATURE_CATEGORY_ORDER.map( ( slug ) => ( {
 			slug,
-			title: titles[ slug ],
-			chipLabel: chipLabels[ slug ],
+			title: FEATURE_CATEGORY_TITLES[ slug ],
+			chipLabel: FEATURE_CATEGORY_CHIP_LABELS[ slug ],
 		} ) );
 	},
 
@@ -347,41 +281,49 @@ export const selectors = {
 	),
 
 	/**
-	 * Gets the features that are available to show.
+	 * Determines whether a feature is available to show.
 	 *
 	 * A feature is available while it is not set up, its prerequisite modules
 	 * are connected, and its own `checkRequirements()` passes. A feature that
 	 * was just set up without leaving the hub stays available while its success
 	 * notice is shown, so that the notice keeps the feature's place in the list.
 	 *
-	 * @since 1.186.0
+	 * @since 1.194.0
 	 *
-	 * @return {Array.<Object>} Available features, in registration order.
+	 * @param {Object} state Data store's state.
+	 * @param {string} slug  Feature's slug.
+	 * @return {boolean} Whether the feature is available, which is `false` for a feature that is not registered or whose state has not loaded.
 	 */
-	getAvailableFeatures: createRegistrySelector(
-		( select: Select ) => (): Feature[] => {
-			const {
-				getFeatures,
-				isFeatureConnected,
-				isFeaturePrerequisiteMet,
-			} = select( CORE_FEATURE_DISCOVERY );
+	isFeatureAvailable: createRegistrySelector(
+		( select: Select ) =>
+			( state: FeatureDiscoveryState, slug: string ): boolean => {
+				const feature = select( CORE_FEATURE_DISCOVERY ).getFeature(
+					slug
+				);
 
-			const succeededFeatures: string[] =
-				select( CORE_UI ).getValue( SUCCEEDED_FEATURES_UI_KEY ) || [];
+				if ( ! feature ) {
+					return false;
+				}
 
-			return getFeatures().filter( ( feature: Feature ) => {
-				const isConnected = isFeatureConnected( feature.slug );
+				const { isFeatureConnected, isFeaturePrerequisiteMet } = select(
+					CORE_FEATURE_DISCOVERY
+				);
+
+				const isConnected = isFeatureConnected( slug );
 
 				// A set-up feature is kept only while its success notice shows.
+				const succeededFeatures: string[] =
+					select( CORE_UI ).getValue( SUCCEEDED_FEATURES_UI_KEY ) ||
+					[];
+
 				const isShowingSuccess =
-					isConnected === true &&
-					succeededFeatures.includes( feature.slug );
+					isConnected === true && succeededFeatures.includes( slug );
 
 				if ( isConnected !== false && ! isShowingSuccess ) {
 					return false;
 				}
 
-				if ( isFeaturePrerequisiteMet( feature.slug ) !== true ) {
+				if ( isFeaturePrerequisiteMet( slug ) !== true ) {
 					return false;
 				}
 
@@ -395,7 +337,26 @@ export const selectors = {
 				}
 
 				return true;
-			} );
+			}
+	),
+
+	/**
+	 * Gets the features that are available to show.
+	 *
+	 * @since 1.186.0
+	 * @since 1.194.0 Uses `isFeatureAvailable()` for each feature.
+	 *
+	 * @return {Array.<Object>} Available features, in registration order.
+	 */
+	getAvailableFeatures: createRegistrySelector(
+		( select: Select ) => (): Feature[] => {
+			const { getFeatures, isFeatureAvailable } = select(
+				CORE_FEATURE_DISCOVERY
+			);
+
+			return getFeatures().filter( ( feature: Feature ) =>
+				isFeatureAvailable( feature.slug )
+			);
 		}
 	),
 

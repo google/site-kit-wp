@@ -24,9 +24,10 @@ import { HashRouter } from 'react-router-dom';
 /**
  * Internal dependencies
  */
-import { Select, useSelect } from 'googlesitekit-data';
+import { Registry, Select, useSelect } from 'googlesitekit-data';
 import { SETTINGS_DIALOG } from '@/js/components/dashboard-sharing/DashboardSharingSettings/constants';
 import { USER_SETTINGS_SELECTION_PANEL_OPENED_KEY } from '@/js/components/email-reporting/constants';
+import { FDH_OPENED_NO_INTERACTION_SURVEY_TRIGGER_ID } from '@/js/components/feature-discovery/constants';
 import { PDF_DOWNLOAD_PANEL_OPENED_KEY } from '@/js/components/pdf-export/constants';
 import { VIEW_CONTEXT_FEATURE_DISCOVERY } from '@/js/googlesitekit/constants';
 import {
@@ -35,19 +36,29 @@ import {
 } from '@/js/googlesitekit/datastore/feature-discovery/constants';
 import { provideFeatures } from '@/js/googlesitekit/datastore/feature-discovery/test-utils';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
-import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import {
+	CORE_USER,
+	SURVEY_TRIGGER_MAX_TTL,
+} from '@/js/googlesitekit/datastore/user/constants';
 import * as pendingSetupModule from '@/js/googlesitekit/feature-discovery/pending-setup';
+import * as tracking from '@/js/util/tracking';
 import { dismissItemEndpoint } from '@tests/js/mock-dismiss-item-endpoints';
+import { surveyTriggerEndpoint } from '@tests/js/mock-survey-endpoints';
 import {
 	act,
 	createTestRegistry,
 	fireEvent,
 	provideModules,
+	provideSiteInfo,
 	provideUserAuthentication,
+	provideUserCapabilities,
 	render,
 	waitFor,
 } from '@tests/js/test-utils';
 import FeatureDiscoveryApp from './FeatureDiscoveryApp';
+
+const mockTrackEvent = jest.spyOn( tracking, 'trackEvent' );
+mockTrackEvent.mockImplementation( () => Promise.resolve() );
 
 const consumePendingSetupSpy = jest.spyOn(
 	pendingSetupModule,
@@ -99,11 +110,17 @@ jest.mock(
 		}
 );
 
-function provideHeader( registry: ReturnType< typeof createTestRegistry > ) {
+function provideHeader( registry: Registry ) {
 	provideModules( registry );
+	provideSiteInfo( registry );
 	provideUserAuthentication( registry );
 
-	registry.dispatch( CORE_USER ).receiveGetCapabilities( {} );
+	// The hub sends survey triggers when it opens and when the user interacts
+	// with it.
+	registry.dispatch( CORE_USER ).receiveGetSurveyTimeouts( [] );
+	fetchMock.post( surveyTriggerEndpoint, { body: {} } );
+
+	provideUserCapabilities( registry );
 	registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 	registry.dispatch( CORE_USER ).receiveGetDismissedPrompts( {} );
 	fetchMock.post( dismissItemEndpoint, { body: [] } );
@@ -117,13 +134,12 @@ function provideHeader( registry: ReturnType< typeof createTestRegistry > ) {
 describe( 'FeatureDiscoveryApp', () => {
 	afterEach( () => {
 		global.history.replaceState( {}, '', '/' );
+		mockTrackEvent.mockClear();
 	} );
 
 	async function renderApp(
 		pathname = '/whats-new',
-		setupRegistry?: (
-			registry: ReturnType< typeof createTestRegistry >
-		) => void
+		setupRegistry?: ( registry: Registry ) => void
 	) {
 		const registry = createTestRegistry();
 
@@ -148,6 +164,33 @@ describe( 'FeatureDiscoveryApp', () => {
 		const { container } = await renderApp();
 
 		expect( container ).toMatchSnapshot();
+	} );
+
+	it( 'should send the hub opened survey trigger when the hub opens', async () => {
+		await renderApp();
+
+		await waitFor( () =>
+			expect( fetchMock ).toHaveFetched( surveyTriggerEndpoint, {
+				body: {
+					data: {
+						triggerID: FDH_OPENED_NO_INTERACTION_SURVEY_TRIGGER_ID,
+						ttl: SURVEY_TRIGGER_MAX_TTL,
+					},
+				},
+			} )
+		);
+	} );
+
+	it( 'should not send the hub opened survey trigger when it has already been sent', async () => {
+		await renderApp( '/whats-new', ( registry ) => {
+			registry
+				.dispatch( CORE_USER )
+				.receiveGetSurveyTimeouts( [
+					FDH_OPENED_NO_INTERACTION_SURVEY_TRIGGER_ID,
+				] );
+		} );
+
+		expect( fetchMock ).not.toHaveFetched( surveyTriggerEndpoint );
 	} );
 
 	it( 'should activate the correct tab for /all-services', async () => {
@@ -229,6 +272,26 @@ describe( 'FeatureDiscoveryApp', () => {
 		expect( global.location.hash ).toBe( '#/whats-new' );
 	} );
 
+	it.each( [
+		[ '/whats-new', 'All services and features', 'all-services' ],
+		[ '/all-services', 'What’s new?', 'whats-new' ],
+	] )(
+		'should track the tab_select event when selecting a tab from %s',
+		async ( pathname, tabName, eventLabel ) => {
+			const { getByRole, waitForRegistry } = await renderApp( pathname );
+
+			fireEvent.click( getByRole( 'tab', { name: tabName } ) );
+
+			await waitForRegistry();
+
+			expect( mockTrackEvent ).toHaveBeenCalledWith(
+				`${ VIEW_CONTEXT_FEATURE_DISCOVERY }_navigation`,
+				'tab_select',
+				eventLabel
+			);
+		}
+	);
+
 	it( 'should mount the PDF export root', async () => {
 		const { getByText } = await renderApp();
 
@@ -308,10 +371,7 @@ describe( 'FeatureDiscoveryApp', () => {
 			return `test-connected-${ slug }`;
 		}
 
-		function provideTestFeatures(
-			registry: ReturnType< typeof createTestRegistry >,
-			slugs: string[]
-		) {
+		function provideTestFeatures( registry: Registry, slugs: string[] ) {
 			provideFeatures(
 				registry,
 				slugs.map( ( slug ) => ( {
@@ -331,7 +391,7 @@ describe( 'FeatureDiscoveryApp', () => {
 		}
 
 		function setConnected(
-			registry: ReturnType< typeof createTestRegistry >,
+			registry: Registry,
 			slug: string,
 			isConnected: boolean
 		) {
@@ -342,9 +402,7 @@ describe( 'FeatureDiscoveryApp', () => {
 			} );
 		}
 
-		function getSucceededFeatures(
-			registry: ReturnType< typeof createTestRegistry >
-		) {
+		function getSucceededFeatures( registry: Registry ) {
 			return registry
 				.select( CORE_UI )
 				.getValue( SUCCEEDED_FEATURES_UI_KEY );

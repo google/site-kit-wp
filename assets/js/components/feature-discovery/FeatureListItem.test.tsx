@@ -304,7 +304,7 @@ describe( 'FeatureListItem', () => {
 					title: 'Visitor groups',
 					setup: {
 						type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
-						ctaLabel: 'Set up now',
+						ctaLabel: 'Enable visitor groups',
 						SetupComponent,
 					},
 				},
@@ -330,7 +330,7 @@ describe( 'FeatureListItem', () => {
 			expect( await findByText( 'Bespoke setup' ) ).toBeInTheDocument();
 		} );
 
-		it( 'should show the card with a busy CTA while the setup component loads', async () => {
+		it( 'should show the card with a busy CTA labelled for the card while the setup component loads', async () => {
 			let resolveComponent!: ( module: {
 				default: () => JSX.Element;
 			} ) => void;
@@ -343,13 +343,16 @@ describe( 'FeatureListItem', () => {
 				)
 			);
 
-			const { findByRole, findByText, getByRole } = render(
+			const { findByRole, findByText, getByRole, queryByRole } = render(
 				<FeatureListItem slug="test-feature" hideUnreadDot />,
 				{ registry }
 			);
 
 			const cta = await findByRole( 'button', { name: 'Set up now' } );
 			expect( cta ).toBeDisabled();
+			expect(
+				queryByRole( 'button', { name: 'Enable visitor groups' } )
+			).not.toBeInTheDocument();
 
 			resolveComponent( { default: () => <div>Bespoke setup</div> } );
 
@@ -417,6 +420,75 @@ describe( 'FeatureListItem', () => {
 		expect(
 			getByRole( 'button', { name: 'Set up now' } )
 		).toBeInTheDocument();
+	} );
+
+	describe( 'in-progress highlight', () => {
+		function setupRegistryWithInProgressFeature( isInProgress: boolean ) {
+			const registry = setupRegistryWithSetupFlowFeature();
+
+			provideFeatures( registry, [
+				{
+					slug: 'in-progress-feature',
+					title: 'Newsletter',
+					setup: {
+						type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+						ctaLabel: 'Set up now',
+						isInProgress: () => isInProgress,
+					},
+				},
+			] );
+
+			return registry;
+		}
+
+		it( 'should add the in-progress class to the item of an in-progress feature', () => {
+			const registry = setupRegistryWithInProgressFeature( true );
+
+			const { container } = render(
+				<FeatureListItem slug="in-progress-feature" hideUnreadDot />,
+				{ registry }
+			);
+
+			expect( container.firstChild ).toHaveClass(
+				'googlesitekit-feature-list-item',
+				'googlesitekit-feature-list-item--in-progress'
+			);
+		} );
+
+		it( 'should not add the in-progress class when the feature is not in progress', () => {
+			const registry = setupRegistryWithInProgressFeature( false );
+
+			const { container } = render(
+				<FeatureListItem slug="in-progress-feature" hideUnreadDot />,
+				{ registry }
+			);
+
+			expect( container.firstChild ).toHaveClass(
+				'googlesitekit-feature-list-item'
+			);
+			expect( container.firstChild ).not.toHaveClass(
+				'googlesitekit-feature-list-item--in-progress'
+			);
+		} );
+
+		it( 'should not add the in-progress class while a setup error notice replaces the card', () => {
+			const registry = setupRegistryWithInProgressFeature( true );
+
+			registry
+				.dispatch( CORE_FEATURE_DISCOVERY )
+				.setErrorForAction( SETUP_ERROR, 'setupFeature', [
+					'in-progress-feature',
+				] );
+
+			const { container } = render(
+				<FeatureListItem slug="in-progress-feature" hideUnreadDot />,
+				{ registry }
+			);
+
+			expect( container.firstChild ).not.toHaveClass(
+				'googlesitekit-feature-list-item--in-progress'
+			);
+		} );
 	} );
 
 	describe( 'success notice', () => {

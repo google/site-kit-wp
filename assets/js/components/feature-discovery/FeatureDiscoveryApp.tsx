@@ -26,7 +26,7 @@ import { Link, useLocation } from 'react-router-dom';
  * WordPress dependencies
  */
 import { usePrevious } from '@wordpress/compose';
-import { Fragment, useEffect } from '@wordpress/element';
+import { Fragment, useCallback, useEffect } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
 /**
@@ -38,6 +38,7 @@ import DashboardSharingDialog from '@/js/components/dashboard-sharing/DashboardS
 import UserSettingsSelectionPanel from '@/js/components/email-reporting/UserSettingsSelectionPanel';
 import {
 	ALL_SERVICES_TAB_PATH,
+	FDH_OPENED_NO_INTERACTION_SURVEY_TRIGGER_ID,
 	WHATS_NEW_TAB_PATH,
 } from '@/js/components/feature-discovery/constants';
 import useConsumePendingSetup from '@/js/components/feature-discovery/useConsumePendingSetup';
@@ -48,6 +49,7 @@ import Layout from '@/js/components/layout/Layout';
 import SetupCTAOverlays from '@/js/components/notifications/SetupCTAOverlays';
 import PDFExportRoot from '@/js/components/pdf-export/PDFExportRoot';
 import PDFSectionsSelectionPanel from '@/js/components/pdf-export/PDFSectionsSelectionPanel';
+import SurveyViewTrigger from '@/js/components/surveys/SurveyViewTrigger';
 import Typography from '@/js/components/Typography';
 import {
 	SIZE_MEDIUM,
@@ -62,8 +64,11 @@ import {
 } from '@/js/googlesitekit/datastore/feature-discovery/constants';
 import type { Feature } from '@/js/googlesitekit/datastore/feature-discovery/types';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
+import { SURVEY_TRIGGER_MAX_TTL } from '@/js/googlesitekit/datastore/user/constants';
 import { BREAKPOINT_SMALL, useBreakpoint } from '@/js/hooks/useBreakpoint';
+import useViewContext from '@/js/hooks/useViewContext';
 import { Cell, Grid, Row } from '@/js/material-components';
+import { trackEvent } from '@/js/util';
 import AllServicesTab from './all-services/AllServicesTab';
 import FeatureDetailPanel from './detail/FeatureDetailPanel';
 import FeatureDiscoveryContent, {
@@ -90,7 +95,7 @@ const FEATURE_DISCOVERY_TABS: FeatureDiscoveryTab[] = [
 ];
 
 const FeatureDiscoveryApp: FC = () => {
-	useFeatureCountCache();
+	useFeatureCountCache( { ignoreCache: true } );
 	const hasConsumedPendingSetup = useConsumePendingSetup();
 
 	// Watches every feature's connection state, so that a feature set up
@@ -147,6 +152,24 @@ const FeatureDiscoveryApp: FC = () => {
 
 	const breakpoint = useBreakpoint();
 	const location = useLocation();
+	const viewContext = useViewContext();
+
+	const handleTabChange = useCallback(
+		( index: number ) => {
+			const tab = FEATURE_DISCOVERY_TABS[ index ];
+
+			if ( ! tab ) {
+				return;
+			}
+
+			trackEvent(
+				`${ viewContext }_navigation`,
+				'tab_select',
+				tab.path.replace( /^\//, '' )
+			);
+		},
+		[ viewContext ]
+	);
 
 	const activeTabIndex = FEATURE_DISCOVERY_TABS.findIndex(
 		( { path } ) => path === location.pathname
@@ -160,6 +183,10 @@ const FeatureDiscoveryApp: FC = () => {
 	return (
 		<Fragment>
 			<FeatureEffects />
+			<SurveyViewTrigger
+				triggerID={ FDH_OPENED_NO_INTERACTION_SURVEY_TRIGGER_ID }
+				ttl={ SURVEY_TRIGGER_MAX_TTL }
+			/>
 			<Header>
 				<HelpMenu />
 			</Header>
@@ -191,13 +218,13 @@ const FeatureDiscoveryApp: FC = () => {
 								<TabBar
 									activeIndex={ activeIndex }
 									className="googlesitekit-tab-bar--start-aligned-high-contrast googlesitekit-feature-discovery__tab-bar"
+									handleActiveIndexUpdate={ handleTabChange }
 								>
 									{ FEATURE_DISCOVERY_TABS.map(
 										( { path, tabID, panelID, label } ) => (
 											<Tab
 												aria-controls={ panelID }
 												className="googlesitekit-feature-discovery__tab"
-												focusOnActivate={ false }
 												id={ tabID }
 												key={ path }
 												// @ts-expect-error Tab does not type the props forwarded to Link.

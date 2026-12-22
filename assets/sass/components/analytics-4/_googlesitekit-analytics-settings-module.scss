@@ -78,7 +78,7 @@
 	.googlesitekit-module-settings-group--improve-measurement {
 		gap: 10px;
 
-		.googlesitekit-typography {
+		.googlesitekit-typography:where(:not(.googlesitekit-badge)) {
 			margin-bottom: 10px;
 		}
 

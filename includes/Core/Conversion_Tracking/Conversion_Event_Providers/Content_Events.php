@@ -14,6 +14,7 @@ use Google\Site_Kit\Core\Assets\Script;
 use Google\Site_Kit\Core\Conversion_Tracking\Conversion_Events_Provider;
 use Google\Site_Kit\Core\Util\URL;
 use IntlBreakIterator;
+use IntlException;
 
 /**
  * Class for handling generic content engagement events.
@@ -192,8 +193,8 @@ class Content_Events extends Conversion_Events_Provider {
 			'pagination_click'                            => class_exists( 'bbPress' )
 				? __( 'posts split into pages, bbPress topics', 'google-site-kit' )
 				: __( 'posts split into pages', 'google-site-kit' ),
-			'contact_link_click'                          => __( 'email, phone, SMS and messaging-app links', 'google-site-kit' ),
-			'outbound_link_click'                         => __( 'external links with rel="sponsored", rel="ugc" or rel="nofollow"', 'google-site-kit' ),
+			'contact_link_click'                          => __( 'email, phone, SMS, and messaging-app links', 'google-site-kit' ),
+			'outbound_link_click'                         => __( 'external links with rel="sponsored", rel="ugc", or rel="nofollow"', 'google-site-kit' ),
 			'video_start, video_progress, video_complete' => __( 'Vimeo embeds', 'google-site-kit' ),
 		);
 	}
@@ -556,20 +557,46 @@ class Content_Events extends Conversion_Events_Provider {
 	 * the count.
 	 *
 	 * @since 1.189.0
+	 * @since n.e.x.t Returns `null` when ICU can't create a word splitter.
 	 *
 	 * @param string $text Text with the tags and shortcodes already removed.
-	 * @return int|null Word count, or `null` when ICU is missing.
+	 * @return int|null Word count, or `null` when ICU is missing or can't create
+	 *                  a word splitter.
 	 */
 	protected function count_words_with_intl( $text ) {
 		if ( ! class_exists( 'IntlBreakIterator' ) ) {
 			return null;
 		}
 
-		$iterator = IntlBreakIterator::createWordInstance( get_locale() );
+		try {
+			$iterator = $this->create_word_splitter();
+		} catch ( IntlException $e ) {
+			// PHP throws instead of returning `null` when `intl.use_exceptions` is on.
+			return null;
+		}
+
+		// ICU can fail to create a word splitter, e.g. when its data files are
+		// missing on the server.
+		if ( null === $iterator ) {
+			return null;
+		}
 
 		$iterator->setText( $text );
 
 		return $this->count_word_parts( $iterator->getPartsIterator() );
+	}
+
+	/**
+	 * Creates the word splitter of International Components for Unicode (ICU)
+	 * for the site locale.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return IntlBreakIterator|null Word splitter, or `null` when ICU can't create one.
+	 * @throws IntlException When ICU can't create one and `intl.use_exceptions` is on.
+	 */
+	protected function create_word_splitter() {
+		return IntlBreakIterator::createWordInstance( get_locale() );
 	}
 
 	/**

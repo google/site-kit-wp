@@ -118,3 +118,35 @@ export async function getPendingSetupReturnURL(
 
 	return select( CORE_SITE ).getAdminURL( 'googlesitekit-features' );
 }
+
+/**
+ * Hands the pending setup record over from one feature to another, keeping
+ * the tab to return to.
+ *
+ * This is for a setup flow that continues into the setup of another feature,
+ * so that the user returns to the hub once that second setup completes,
+ * rather than when the first one does.
+ *
+ * @since 1.194.0
+ *
+ * @param {string} fromFeatureSlug Slug of the feature the record must belong to.
+ * @param {string} toFeatureSlug   Slug of the feature to hand the record to.
+ * @return {Promise<void>} Resolves once the record has been handed over, or left as it is.
+ */
+export async function transferPendingSetup(
+	fromFeatureSlug: string,
+	toFeatureSlug: string
+): Promise< void > {
+	const { cacheHit, value } = await getItem(
+		FEATURE_DISCOVERY_SETUP_CACHE_KEY
+	);
+
+	if (
+		! cacheHit ||
+		( value as PendingSetup )?.featureSlug !== fromFeatureSlug
+	) {
+		return;
+	}
+
+	await setPendingSetup( toFeatureSlug, ( value as PendingSetup ).returnTab );
+}

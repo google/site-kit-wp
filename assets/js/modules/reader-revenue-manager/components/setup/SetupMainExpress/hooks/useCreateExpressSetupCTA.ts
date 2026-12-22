@@ -29,6 +29,9 @@ import { MODULES_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-mana
 import type { CreateCTAParams } from '@/js/modules/reader-revenue-manager/datastore/ctas';
 import { getCTAID } from '@/js/modules/reader-revenue-manager/utils/ctas';
 import useCTAID from './useCTAID';
+import useRefreshExpressSetupSettings, {
+	type RefreshExpressSetupSettingsOptions,
+} from './useRefreshExpressSetupSettings';
 
 interface CreateExpressSetupCTAResult {
 	response?: unknown;
@@ -41,7 +44,8 @@ type CreateExpressSetupCTACallback = (
 
 /**
  * Gets a callback that creates a CTA during express setup, then refreshes the
- * publication and CTAs and saves the resulting settings.
+ * publication and CTAs and saves the resulting settings, unless the
+ * `saveSettings` option is `false`.
  *
  * Creating the CTA may make the publication live, so the onboarding state
  * saved earlier in the flow can be out of date, and the new CTA is missing
@@ -49,18 +53,21 @@ type CreateExpressSetupCTACallback = (
  *
  * @since 1.191.0
  * @since 1.192.0 Sets the created CTA's identifier as the `ctaID` query arg.
+ * @since n.e.x.t Added the `saveSettings` option.
  *
+ * @param  options              Optional. Options.
+ * @param  options.saveSettings Optional. Whether to save the settings after
+ *                              the refresh. Default `true`.
  * @return {Function} Callback that takes the `createCTA()` params and resolves
  *                    to the `createCTA()` result.
  */
-export default function useCreateExpressSetupCTA(): CreateExpressSetupCTACallback {
-	const {
-		createCTA,
-		fetchGetPublication,
-		fetchGetCTAs,
-		setPublicationOnboardingStateChanged,
-		saveSettings,
-	} = useDispatch( MODULES_READER_REVENUE_MANAGER );
+export default function useCreateExpressSetupCTA(
+	options: RefreshExpressSetupSettingsOptions = {}
+): CreateExpressSetupCTACallback {
+	const { createCTA } = useDispatch( MODULES_READER_REVENUE_MANAGER );
+
+	const refreshExpressSetupSettings =
+		useRefreshExpressSetupSettings( options );
 
 	const [ , setCTAID ] = useCTAID();
 
@@ -80,25 +87,10 @@ export default function useCreateExpressSetupCTA(): CreateExpressSetupCTACallbac
 				setCTAID( ctaID );
 			}
 
-			// Dispatch the fetch actions rather than reading the selectors:
-			// the `getPublication` and `getCTAs` resolvers do nothing when the
-			// store already has data, so selecting would not refresh it.
-			await Promise.all( [ fetchGetPublication(), fetchGetCTAs() ] );
-
-			// Save only after both fetches finish, as `saveSettings()` sends
-			// the whole settings object from the store.
-			setPublicationOnboardingStateChanged( false );
-			await saveSettings();
+			await refreshExpressSetupSettings();
 
 			return result;
 		},
-		[
-			createCTA,
-			fetchGetCTAs,
-			fetchGetPublication,
-			saveSettings,
-			setCTAID,
-			setPublicationOnboardingStateChanged,
-		]
+		[ createCTA, refreshExpressSetupSettings, setCTAID ]
 	);
 }

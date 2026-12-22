@@ -16,21 +16,6 @@
  * limitations under the License.
  */
 
-@mixin mdc-button-tertiary-styles( $ink-color, $hover-bg, $focus-bg ) {
-	@include mdc-button-ink-color( $ink-color );
-
-	&:hover {
-		@include mdc-button-filled-accessible( $hover-bg );
-		@include mdc-button-ink-color( $ink-color );
-	}
-
-	&:active,
-	&:focus {
-		@include mdc-button-filled-accessible( $focus-bg );
-		@include mdc-button-ink-color( $ink-color );
-	}
-}
-
 @mixin narrow-notice-layout {
 	align-items: flex-start;
 	flex-direction: column;
@@ -46,7 +31,7 @@
 }
 
 .googlesitekit-notice-container {
-	container-type: inline-size;
+	container: notice / inline-size;
 	width: 100%; // Prevents shrinkage when the parent / wrapping container uses flexbox.
 }
 
@@ -57,7 +42,7 @@
 	color: $c-content-on-primary-container;
 	display: flex;
 
-	@container (width > #{$container-width-desktop}) {
+	@container notice (width > #{$container-width-desktop}) {
 		@include wide-notice-layout;
 	}
 
@@ -67,7 +52,7 @@
 
 	.googlesitekit-notice__content {
 
-		@container (width > #{$container-width-desktop}) {
+		@container notice (width > #{$container-width-desktop}) {
 			flex: 1;
 		}
 
@@ -119,7 +104,7 @@
 			color: $c-content-on-primary-container;
 		}
 
-		@container (width > #{$container-width-desktop}) {
+		@container notice (width > #{$container-width-desktop}) {
 			margin: 0;
 		}
 
@@ -136,7 +121,7 @@
 		justify-content: end;
 		width: 100%;
 
-		@container (width > #{$container-width-desktop}) {
+		@container notice (width > #{$container-width-desktop}) {
 			justify-content: initial;
 			width: initial;
 		}
@@ -161,6 +146,13 @@
 
 		.googlesitekit-notice__action {
 			width: initial;
+		}
+
+		.googlesitekit-notice__dismiss--icon {
+			background-color: transparent;
+			min-block-size: 0;
+			min-inline-size: 0;
+			padding: 0;
 		}
 	}
 
@@ -218,7 +210,7 @@
 		}
 
 		.mdc-button--tertiary {
-			@include mdc-button-tertiary-styles(
+			@include googlesitekit-mdc-button-tertiary-styles(
 				$c-surfaces-on-surface,
 				$c-interactive-tertiary-hover,
 				$c-interactive-tertiary-focus
@@ -251,7 +243,7 @@
 		}
 
 		.mdc-button--tertiary {
-			@include mdc-button-tertiary-styles(
+			@include googlesitekit-mdc-button-tertiary-styles(
 				$c-surfaces-background,
 				$c-interactive-tertiary-hover,
 				$c-interactive-tertiary-focus
@@ -273,7 +265,7 @@
 		}
 
 		.mdc-button--tertiary {
-			@include mdc-button-tertiary-styles(
+			@include googlesitekit-mdc-button-tertiary-styles(
 				$c-utility-on-warning-container,
 				$c-interactive-callout-warning-hover,
 				$c-interactive-callout-warning-focus
@@ -295,7 +287,7 @@
 		}
 
 		.mdc-button--tertiary {
-			@include mdc-button-tertiary-styles(
+			@include googlesitekit-mdc-button-tertiary-styles(
 				$c-utility-on-error-container,
 				$c-interactive-callout-error-hover,
 				$c-interactive-callout-error-focus
@@ -316,7 +308,7 @@
 		}
 
 		.mdc-button--tertiary {
-			@include mdc-button-tertiary-styles(
+			@include googlesitekit-mdc-button-tertiary-styles(
 				$c-violet-v-600,
 				$c-interactive-callout-new-hover,
 				$c-interactive-callout-new-focus

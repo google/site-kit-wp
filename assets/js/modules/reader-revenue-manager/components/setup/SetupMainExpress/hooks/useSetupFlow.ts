@@ -28,7 +28,7 @@ import { Registry, Select, useRegistry, useSelect } from 'googlesitekit-data';
 import { existingCTAStep } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/common-steps/StepExistingCTA';
 import { SetupStep } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/types';
 import {
-	EXPRESS_SETUP_CTAS,
+	ExpressSetupCTAType,
 	MODULES_READER_REVENUE_MANAGER,
 } from '@/js/modules/reader-revenue-manager/datastore/constants';
 import { Publication } from '@/js/modules/reader-revenue-manager/datastore/publications';
@@ -94,20 +94,29 @@ export function findBlockingStep(
  * flow opens the existing CTA step in place of any step between the first and
  * the last, as only one CTA of each type can be created.
  *
+ * While `waitForStep` is `true`, the flow sets no step and has no current
+ * step, so another hook can set the step it opens on first.
+ *
  * @since 1.190.0
  * @since 1.191.0 Returns no current step until the initial step resolves.
  * @since 1.192.0 Added the `ctaType` parameter and the existing CTA step.
+ * @since 1.193.0 Added the `goBack` callback.
+ * @since n.e.x.t Added the `waitForStep` option.
  *
- * @param {Array.<Object>} steps     Ordered step definitions. Must be referentially stable.
- * @param {string}         [ctaType] Optional. The express setup CTA type, one of `EXPRESS_SETUP_CTAS`.
- * @return {Object} The current step definition, and a callback that advances to the next step that is not yet complete.
+ * @param {Array.<Object>} steps                 Ordered step definitions. Must be referentially stable.
+ * @param {string}         [ctaType]             Optional. The express setup CTA type, one of `EXPRESS_SETUP_CTAS`.
+ * @param {Object}         [options]             Optional. Flow options.
+ * @param {boolean}        [options.waitForStep] Optional. Whether to wait before resolving the step. Default `false`.
+ * @return {Object} The current step definition, a callback that advances to the next step that is not yet complete, and a callback that opens the previous step.
  */
 export default function useSetupFlow(
 	steps: SetupStep[],
-	ctaType?: typeof EXPRESS_SETUP_CTAS[ keyof typeof EXPRESS_SETUP_CTAS ]
+	ctaType?: ExpressSetupCTAType,
+	{ waitForStep = false }: { waitForStep?: boolean } = {}
 ): {
 	currentStep: SetupStep | undefined;
-	advance: () => void;
+	goBack: () => void;
+	goForward: () => void;
 } {
 	// `@wordpress/data` types `useRegistry()` as returning `Function`.
 	const registry = useRegistry() as unknown as Registry;
@@ -164,7 +173,7 @@ export default function useSetupFlow(
 	);
 
 	useEffect( () => {
-		if ( isExistingCTAsStep ) {
+		if ( waitForStep || isExistingCTAsStep ) {
 			return;
 		}
 
@@ -228,15 +237,39 @@ export default function useSetupFlow(
 		resolvedSlug,
 		setStep,
 		steps,
+		waitForStep,
 	] );
 
-	// Reads the registry when called rather than a value captured at render,
-	// as steps call `onComplete` straight after saving their changes.
-	const advance = useCallback( () => {
+	const goTo = useCallback(
+		( step: SetupStep ) => {
+			// A stored error clears only when the same request runs again, so drop
+			// any errors the step being left shows, or the next step shows them.
+			const { clearActionErrors, clearSelectorErrors } =
+				registry.dispatch( MODULES_READER_REVENUE_MANAGER );
+
+			clearActionErrors();
+			clearSelectorErrors();
+
+			setStep( step.slug );
+		},
+		[ registry, setStep ]
+	);
+
+	const goBack = useCallback( () => {
+		if ( isExistingCTAsStep || currentIndex < 1 ) {
+			return;
+		}
+
+		goTo( steps[ currentIndex - 1 ] );
+	}, [ currentIndex, goTo, isExistingCTAsStep, steps ] );
+
+	const goForward = useCallback( () => {
 		if ( isExistingCTAsStep ) {
 			return;
 		}
 
+		// Reads the registry when called rather than a value captured at render,
+		// as steps call `onComplete` straight after saving their changes.
 		const nextStep = resolveStep(
 			steps,
 			registry.select as Select,
@@ -244,23 +277,17 @@ export default function useSetupFlow(
 		);
 
 		if ( nextStep ) {
-			// A stored error clears only when the same request runs again, so drop
-			// any errors the completed step left, or the next step shows them.
-			const { clearActionErrors, clearSelectorErrors } =
-				registry.dispatch( MODULES_READER_REVENUE_MANAGER );
-
-			clearActionErrors();
-			clearSelectorErrors();
-
-			setStep( nextStep.slug );
+			goTo( nextStep );
 		}
-	}, [ currentIndex, isExistingCTAsStep, registry, setStep, steps ] );
+	}, [ currentIndex, goTo, isExistingCTAsStep, registry, steps ] );
 
 	let currentStep: SetupStep | undefined;
 
 	// A step that opens with an existing CTA already found shows the existing
 	// CTA step straight away, before the effect sets it as the current step.
-	if (
+	if ( waitForStep ) {
+		currentStep = undefined;
+	} else if (
 		isExistingCTAsStep ||
 		( checkExistingCTAs && hasExistingCTAs && publication !== undefined )
 	) {
@@ -271,5 +298,5 @@ export default function useSetupFlow(
 		currentStep = steps[ currentIndex ];
 	}
 
-	return { currentStep, advance };
+	return { currentStep, goBack, goForward };
 }

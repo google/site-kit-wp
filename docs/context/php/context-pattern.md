@@ -376,6 +376,24 @@ $id = $context->input()->filter( INPUT_GET, 'id', FILTER_VALIDATE_INT );
 
 **Location**: `input()` (Context method) at `includes/Context.php`; `filter()` (Input class) at `includes/Core/Util/Input.php`
 
+#### Nonce Verification
+
+`composer analyze` runs a custom PHPStan rule, `siteKit.nonceVerification`. It reports an `INPUT_POST` or `INPUT_GET` read through `Input::filter()` or `filter_input()` when the function that contains the read does not verify a nonce.
+
+- A function verifies a nonce when it calls `wp_verify_nonce()`, `check_admin_referer()` or `check_ajax_referer()`, or calls a method that does, at any depth.
+- Each closure and arrow function is checked as a function of its own. A check in the method around a closure does not cover a read inside the closure.
+- The rule checks that a verifier is called. It does not check that the result is used, or that the check runs before the read.
+
+When a read needs no nonce, add an ignore comment on the same line, with the reason in parentheses:
+
+```php
+$page = $context->input()->filter( INPUT_GET, 'page' ); // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
+```
+
+PHPStan reports an ignore comment that no longer matches an error, so remove the comment when the function gains a nonce check.
+
+**Location**: `tests/phpstan/includes/Nonce_Verification/`
+
 ## Common Usage Patterns
 
 ### Pattern 1: Asset URL Generation

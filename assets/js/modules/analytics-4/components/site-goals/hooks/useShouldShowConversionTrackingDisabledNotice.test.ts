@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import {
 	CORE_USER,
@@ -49,7 +45,7 @@ import {
 import { useShouldShowConversionTrackingDisabledNotice } from './useShouldShowConversionTrackingDisabledNotice';
 
 describe( 'useShouldShowConversionTrackingDisabledNotice', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	function provideState( {
 		conversionTracking = false,

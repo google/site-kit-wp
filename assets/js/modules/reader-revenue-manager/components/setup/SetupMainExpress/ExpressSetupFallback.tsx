@@ -22,6 +22,11 @@
 import type { FC } from 'react';
 
 /**
+ * WordPress dependencies
+ */
+import { useCallback } from '@wordpress/element';
+
+/**
  * Internal dependencies
  */
 import { ProgressBar } from 'googlesitekit-components';
@@ -30,7 +35,11 @@ import StoreErrorNotices from '@/js/components/StoreErrorNotices';
 import { ExpressSetupStepHeadline } from '@/js/modules/reader-revenue-manager/components/common';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
 import { MODULES_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/datastore/constants';
+import { ErrorObject } from '@/js/util/errors';
 import ExpressSetupLayout from './ExpressSetupLayout';
+import { useExpressSetupTrackEvent } from './hooks';
+import ObservedStep from './ObservedStep';
+import { getSetupErrorEventLabel } from './utils';
 
 interface ExpressSetupFallbackProps {
 	showErrors: boolean;
@@ -40,26 +49,59 @@ interface ExpressSetupFallbackProps {
 const ExpressSetupFallback: FC< ExpressSetupFallbackProps > = ( {
 	showErrors,
 	errorTitle,
+	children,
 } ) => {
+	const trackEvent = useExpressSetupTrackEvent();
+
+	const firstError = useSelect(
+		( select: Select ): ErrorObject | undefined =>
+			(
+				select( MODULES_READER_REVENUE_MANAGER ).getErrors() as
+					| ErrorObject[]
+					| undefined
+			 )?.find( ( error ) => !! error?.message ),
+		[]
+	);
+
 	const hasErrors = useSelect(
 		( select: Select ): boolean =>
 			select( MODULES_READER_REVENUE_MANAGER ).hasErrors(),
 		[]
 	);
 
-	return (
-		<ExpressSetupLayout>
-			{ showErrors && hasErrors ? (
+	const onInView = useCallback( () => {
+		trackEvent( 'setup_error', getSetupErrorEventLabel( firstError ) );
+	}, [ trackEvent, firstError ] );
+
+	// Given content replaces the store errors and the progress bar.
+	if ( children ) {
+		return (
+			<ExpressSetupLayout>
 				<div className="googlesitekit-rrm-express-setup__error">
 					<ExpressSetupStepHeadline className="googlesitekit-rrm-express-setup-step__headline">
 						{ errorTitle }
 					</ExpressSetupStepHeadline>
-					<StoreErrorNotices
-						moduleSlug={ MODULE_SLUG_READER_REVENUE_MANAGER }
-						storeName={ MODULES_READER_REVENUE_MANAGER }
-						hasButton
-					/>
+					{ children }
 				</div>
+			</ExpressSetupLayout>
+		);
+	}
+
+	return (
+		<ExpressSetupLayout>
+			{ showErrors && hasErrors ? (
+				<ObservedStep onInView={ onInView }>
+					<div className="googlesitekit-rrm-express-setup__error">
+						<ExpressSetupStepHeadline className="googlesitekit-rrm-express-setup-step__headline">
+							{ errorTitle }
+						</ExpressSetupStepHeadline>
+						<StoreErrorNotices
+							moduleSlug={ MODULE_SLUG_READER_REVENUE_MANAGER }
+							storeName={ MODULES_READER_REVENUE_MANAGER }
+							hasButton
+						/>
+					</div>
+				</ObservedStep>
 			) : (
 				<ProgressBar />
 			) }

@@ -108,11 +108,13 @@ export default function KeyMetricsSetupApp() {
 		select( CORE_MODULES ).isModuleActive( MODULE_SLUG_ANALYTICS_4 )
 	);
 
+	// Only sync audiences and custom dimensions when Analytics is connected: the
+	// server refuses both sync requests while Analytics has no property.
 	const shouldSync = useSelect(
 		( select ) =>
-			isGA4Active &&
+			isGA4Connected &&
 			select( MODULES_ANALYTICS_4 ).getSettings() !== undefined,
-		[ isGA4Active ]
+		[ isGA4Connected ]
 	);
 
 	const saveUserInputError = useSelect( ( select ) =>
@@ -139,36 +141,54 @@ export default function KeyMetricsSetupApp() {
 	} = useDispatch( CORE_USER );
 
 	// Trigger resolution of data availability state before the user proceeds to the dashboard.
-	useSelect( ( select ) => {
-		select( MODULES_ANALYTICS_4 ).isGatheringData();
-		select( MODULES_SEARCH_CONSOLE ).isGatheringData();
-	} );
+	useSelect(
+		( select ) => {
+			// Only ask Analytics for data availability when it is connected: asking
+			// sends an Analytics report request, which the server refuses while
+			// Analytics is not connected.
+			if ( isGA4Connected ) {
+				select( MODULES_ANALYTICS_4 ).isGatheringData();
+			}
 
-	const isSyncing = useSelect( ( select ) => {
-		const isFetchingSyncAvailableCustomDimensions =
-			select(
-				MODULES_ANALYTICS_4
-			).isFetchingSyncAvailableCustomDimensions();
+			select( MODULES_SEARCH_CONSOLE ).isGatheringData();
+		},
+		[ isGA4Connected ]
+	);
 
-		const isSyncingAudiences =
-			select( MODULES_ANALYTICS_4 ).isSyncingAudiences();
+	const isSyncing = useSelect(
+		( select ) => {
+			const isFetchingSyncAvailableCustomDimensions =
+				select(
+					MODULES_ANALYTICS_4
+				).isFetchingSyncAvailableCustomDimensions();
 
-		const hasResolvedAnalytics4DataAvailability =
-			select( MODULES_ANALYTICS_4 ).hasFinishedResolution(
-				'isGatheringData'
+			const isSyncingAudiences =
+				select( MODULES_ANALYTICS_4 ).isSyncingAudiences();
+
+			// The data availability `useSelect()` above does not start the
+			// Analytics check while Analytics is not connected, so waiting for that
+			// check would keep the "Complete setup" button disabled permanently.
+			// While the module list is loading, `isGA4Connected` is `undefined`, so
+			// the button waits until the list shows whether Analytics is connected.
+			const hasResolvedAnalytics4DataAvailability =
+				isGA4Connected === false ||
+				select( MODULES_ANALYTICS_4 ).hasFinishedResolution(
+					'isGatheringData'
+				);
+
+			const hasResolvedSearchConsoleDataAvailability = select(
+				MODULES_SEARCH_CONSOLE
+			).hasFinishedResolution( 'isGatheringData' );
+
+			return (
+				isFetchingSyncAvailableCustomDimensions ||
+				isSyncingAudiences ||
+				! hasResolvedAnalytics4DataAvailability ||
+				! hasResolvedSearchConsoleDataAvailability
 			);
-
-		const hasResolvedSearchConsoleDataAvailability = select(
-			MODULES_SEARCH_CONSOLE
-		).hasFinishedResolution( 'isGatheringData' );
-
-		return (
-			isFetchingSyncAvailableCustomDimensions ||
-			isSyncingAudiences ||
-			! hasResolvedAnalytics4DataAvailability ||
-			! hasResolvedSearchConsoleDataAvailability
-		);
-	} );
+		},
+		[ isGA4Connected ]
+	);
 
 	const { navigateTo } = useDispatch( CORE_LOCATION );
 	const registry = useRegistry();

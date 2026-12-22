@@ -15,6 +15,7 @@ use Google\Site_Kit\Core\Email_Reporting\Email_Reporting_Scheduler;
 use Google\Site_Kit\Core\Authentication\Google_Proxy;
 use Google\Site_Kit\Core\Storage\Options;
 use Google\Site_Kit\Core\Util\Uninstallation;
+use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Sync_Measurement_Protocol_Secret;
 use Google\Site_Kit\Tests\TestCase;
 use Google\Site_Kit\Tests\Fake_Site_Connection_Trait;
 use Google\Site_Kit\Core\User\Email_Reporting_Settings as User_Email_Reporting_Settings;
@@ -52,6 +53,10 @@ class UninstallationTest extends TestCase {
 		$this->assertContains( Email_Reporting_Scheduler::ACTION_FALLBACK, Uninstallation::SCHEDULED_EVENTS, 'Fallback hook should be cleared on uninstall/reset/deactivation.' );
 		$this->assertContains( Email_Reporting_Scheduler::ACTION_MONITOR, Uninstallation::SCHEDULED_EVENTS, 'Monitor hook should be cleared on uninstall/reset/deactivation.' );
 		$this->assertContains( Email_Reporting_Scheduler::ACTION_CLEANUP, Uninstallation::SCHEDULED_EVENTS, 'Cleanup hook should be cleared on uninstall/reset/deactivation.' );
+	}
+
+	public function test_scheduled_events_include_measurement_protocol_secret_sync() {
+		$this->assertContains( Sync_Measurement_Protocol_Secret::CRON_ACTION, Uninstallation::SCHEDULED_EVENTS, 'The Measurement Protocol secret check should be cleared on uninstall/reset/deactivation.' );
 	}
 
 	public function test_uninstall_using_proxy() {

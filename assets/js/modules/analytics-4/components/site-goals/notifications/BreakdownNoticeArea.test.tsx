@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { deleteItem, setItem } from '@/js/googlesitekit/api/cache';
 import { VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY } from '@/js/googlesitekit/constants';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
@@ -66,7 +62,7 @@ import BreakdownNoticeArea, {
 } from './BreakdownNoticeArea';
 
 describe( 'BreakdownNoticeArea', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	function seedAvailableCustomDimensions(
 		availableCustomDimensions: string[]
@@ -232,6 +228,14 @@ describe( 'BreakdownNoticeArea', () => {
 		// Not synced within the throttle window yet.
 		await deleteItem( AVAILABILITY_SYNC_CACHE_KEY );
 
+		const syncEndpoint = new RegExp(
+			'^/google-site-kit/v1/modules/analytics-4/data/sync-custom-dimensions'
+		);
+		fetchMock.postOnce( syncEndpoint, {
+			body: ALL_CUSTOM_DIMENSIONS,
+			status: 200,
+		} );
+
 		render(
 			<BreakdownNoticeArea
 				origin={ BREAKDOWN_ORIGIN_WIDGET }
@@ -248,6 +252,22 @@ describe( 'BreakdownNoticeArea', () => {
 					.isSyncingAvailableCustomDimensions()
 			).toBe( true );
 		} );
+
+		// Wait for the scheduled sync to run. The datastore schedules it two
+		// seconds out, and its timer outlives this test, so it would otherwise
+		// fire during a later test, after `fetchMock` has been reset.
+		await waitFor(
+			() => {
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.isSyncingAvailableCustomDimensions()
+				).toBe( false );
+			},
+			{ timeout: 5000 }
+		);
+
+		expect( fetchMock ).toHaveFetched( syncEndpoint );
 	} );
 
 	it( 'does not sync for users who cannot manage the module (e.g. view-only)', async () => {

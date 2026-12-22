@@ -36,7 +36,7 @@ class Settings_Golink_Handler implements Golink_Handler_Interface {
 		$settings_url = $context->admin_url( 'settings' );
 
 		$module = sanitize_key(
-			(string) $context->input()->filter( INPUT_GET, 'module', FILTER_DEFAULT )
+			(string) $context->input()->filter( INPUT_GET, 'module', FILTER_DEFAULT ) // @phpstan-ignore siteKit.nonceVerification (Golinks are external links, which cannot carry a nonce. Only builds the redirect URL.)
 		);
 
 		if ( ! empty( $module ) ) {

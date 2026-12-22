@@ -30,9 +30,12 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
  * Internal dependencies
  */
 import { FEATURE_DETAIL_PANEL_FEATURE_SLUG_KEY } from '@/js/components/feature-discovery/constants';
+import { FEATURE_SETUP_TYPES } from '@/js/googlesitekit/datastore/feature-discovery/constants';
+import { provideFeatures } from '@/js/googlesitekit/datastore/feature-discovery/test-utils';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { createFeatureDiscovery } from '@/js/googlesitekit/feature-discovery';
+import { registerFeatures as registerAdsFeatures } from '@/js/modules/ads/feature-discovery';
 import { registerFeatures } from '@/js/modules/analytics-4/feature-discovery';
 import { Story } from '@/js/types/Story';
 import { feedbackEndpoint } from '@tests/js/mock-feedback-endpoint';
@@ -88,11 +91,75 @@ RelevancyConfirmation.scenario = {
 	postInteractionWait: 200,
 };
 
+export const RequirementsNotMet = Template.bind(
+	{}
+) as Story< FeatureDetailPanelProps >;
+RequirementsNotMet.storyName = 'Requirements Not Met';
+RequirementsNotMet.parameters = {
+	setupRegistry: ( registry: WPDataRegistry ) => {
+		registerAdsFeatures( createFeatureDiscovery( registry ) );
+
+		// Fails the Ads module's requirements check.
+		registry.dispatch( CORE_USER ).receiveIsAdBlockerActive( true );
+
+		registry
+			.dispatch( CORE_UI )
+			.setValue( FEATURE_DETAIL_PANEL_FEATURE_SLUG_KEY, 'ads' );
+	},
+};
+RequirementsNotMet.scenario = {};
+
+export const SetupInProgress = Template.bind(
+	{}
+) as Story< FeatureDetailPanelProps >;
+SetupInProgress.storyName = 'Setup In Progress';
+SetupInProgress.parameters = {
+	setupRegistry: ( registry: WPDataRegistry ) => {
+		provideFeatures( registry, [
+			{
+				slug: 'in-progress-feature',
+				title: 'Newsletter sign-up form',
+				detail: {
+					description: {
+						whatIs: 'Add a sign-up form to collect reader emails.',
+					},
+				},
+				setup: {
+					type: FEATURE_SETUP_TYPES.SETUP_FLOW,
+					ctaLabel: 'Set up a sign-up form',
+					resumeCTALabel: 'Complete sign-up form setup',
+					getSetupURL: () => 'http://example.com/setup',
+					getResumeURL: () => 'http://example.com/resume',
+					isEnabled: () => false,
+					isInProgress: () => true,
+				},
+			},
+		] );
+
+		registry
+			.dispatch( CORE_UI )
+			.setValue(
+				FEATURE_DETAIL_PANEL_FEATURE_SLUG_KEY,
+				'in-progress-feature'
+			);
+	},
+};
+SetupInProgress.scenario = {};
+
 export default {
 	title: 'Components/Feature Discovery/FeatureDetailPanel',
 	component: FeatureDetailPanel,
 	decorators: [
-		( StoryComponent: Story ) => {
+		(
+			StoryComponent: Story,
+			{
+				parameters,
+			}: {
+				parameters: {
+					setupRegistry?: ( registry: WPDataRegistry ) => void;
+				};
+			}
+		) => {
 			function setupRegistry( registry: WPDataRegistry ) {
 				const dismissedItems = new Set< string >();
 
@@ -145,6 +212,8 @@ export default {
 						FEATURE_DETAIL_PANEL_FEATURE_SLUG_KEY,
 						'analytics'
 					);
+
+				parameters.setupRegistry?.( registry );
 			}
 			return (
 				<WithRegistrySetup func={ setupRegistry }>

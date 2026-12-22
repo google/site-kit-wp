@@ -20,6 +20,7 @@ use Google\Site_Kit\Core\Email_Reporting\Email_Reporting_Scheduler;
 use Google\Site_Kit\Core\Remote_Features\Remote_Features_Cron;
 use Google\Site_Kit\Core\Tags\Google_Tag_Gateway\Google_Tag_Gateway_Cron;
 use Google\Site_Kit\Modules\Analytics_4\Conversion_Reporting\Conversion_Reporting_Cron;
+use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Sync_Measurement_Protocol_Secret;
 use Google\Site_Kit\Modules\Analytics_4\Synchronize_AdSenseLinked;
 use Google\Site_Kit\Modules\Analytics_4\Synchronize_AdsLinked;
 use Google\Site_Kit\Modules\Analytics_4\Synchronize_Property;
@@ -65,6 +66,7 @@ class Uninstallation {
 		OAuth_Client::CRON_REFRESH_PROFILE_DATA,
 		Plugin_Update::CRON_ACTION,
 		Remote_Features_Cron::CRON_ACTION,
+		Sync_Measurement_Protocol_Secret::CRON_ACTION,
 		Synchronize_AdSenseLinked::CRON_SYNCHRONIZE_ADSENSE_LINKED,
 		Synchronize_AdsLinked::CRON_SYNCHRONIZE_ADS_LINKED,
 		Synchronize_Property::CRON_SYNCHRONIZE_PROPERTY,

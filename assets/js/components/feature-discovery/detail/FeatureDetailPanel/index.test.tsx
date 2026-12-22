@@ -17,6 +17,11 @@
  */
 
 /**
+ * External dependencies
+ */
+import type { RenderResult } from '@testing-library/react';
+
+/**
  * WordPress dependencies
  */
 import { ESCAPE } from '@wordpress/keycodes';
@@ -34,9 +39,17 @@ import { provideFeatures } from '@/js/googlesitekit/datastore/feature-discovery/
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
+import { MODULE_SLUG_SIGN_IN_WITH_GOOGLE } from '@/js/modules/sign-in-with-google/constants';
+import * as tracking from '@/js/util/tracking';
 import AnalyticsIcon from '@/svg/graphics/analytics.svg';
-import { mockBrowserScrolling } from '@tests/js/mock-browser-utils';
-import { surveyTriggerEndpoint } from '@tests/js/mock-survey-endpoints';
+import {
+	mockBrowserScrolling,
+	mockLocation,
+} from '@tests/js/mock-browser-utils';
+import {
+	surveyTriggerEndpoint,
+	waitForSurveyTrigger,
+} from '@tests/js/mock-survey-endpoints';
 import {
 	act,
 	createTestRegistry,
@@ -45,19 +58,27 @@ import {
 	provideModules,
 	provideSiteInfo,
 	provideUserAuthentication,
+	provideUserCapabilities,
 	render,
 	waitFor,
 	within,
 } from '@tests/js/test-utils';
 import FeatureDetailPanel from './';
 
+const mockTrackEvent = jest.spyOn( tracking, 'trackEvent' );
+mockTrackEvent.mockImplementation( () => Promise.resolve() );
+
 describe( 'FeatureDetailPanel', () => {
 	let registry: Registry;
 
 	mockBrowserScrolling();
+	mockLocation();
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		// The mocked location has no hash, which the hub's current tab is read from.
+		global.location.hash = '';
+
+		registry = createTestRegistry();
 		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 
 		provideModules( registry, [
@@ -100,6 +121,7 @@ describe( 'FeatureDetailPanel', () => {
 	} );
 
 	afterEach( () => {
+		mockTrackEvent.mockClear();
 		document.body.classList.remove(
 			'googlesitekit-side-sheet-scroll-lock'
 		);
@@ -164,6 +186,69 @@ describe( 'FeatureDetailPanel', () => {
 		const { queryByRole } = render( <FeatureDetailPanel />, { registry } );
 
 		expect( queryByRole( 'dialog' ) ).not.toBeInTheDocument();
+	} );
+
+	it( 'should label its CTA with the feature-specific label rather than the card label', () => {
+		provideFeatures( registry, [
+			{
+				slug: 'setup-flow-feature',
+				title: 'Setup flow feature',
+				setup: {
+					type: FEATURE_SETUP_TYPES.SETUP_FLOW,
+					ctaLabel: 'Set up the feature',
+				},
+			},
+		] );
+
+		setFeature( 'setup-flow-feature' );
+
+		const { getByRole } = render( <FeatureDetailPanel />, { registry } );
+
+		const dialog = within( getByRole( 'dialog' ) );
+
+		expect(
+			dialog.getByRole( 'button', { name: 'Set up the feature' } )
+		).toBeInTheDocument();
+		expect(
+			dialog.queryByRole( 'button', { name: 'Set up now' } )
+		).not.toBeInTheDocument();
+	} );
+
+	it( 'should show the in-progress badge and the resume label for a feature in progress', () => {
+		provideFeatures( registry, [
+			{
+				slug: 'in-progress-feature',
+				title: 'In progress feature',
+				setup: {
+					type: FEATURE_SETUP_TYPES.SETUP_FLOW,
+					ctaLabel: 'Set up the feature',
+					resumeCTALabel: 'Finish the feature',
+					getSetupURL: () => 'http://example.com/setup',
+					isEnabled: () => false,
+					isInProgress: () => true,
+					getResumeURL: () => 'http://example.com/resume',
+				},
+			},
+		] );
+
+		setFeature( 'in-progress-feature' );
+
+		const { getByRole } = render( <FeatureDetailPanel />, { registry } );
+
+		const dialog = within( getByRole( 'dialog' ) );
+
+		expect( dialog.getByText( 'Setup in progress' ) ).toBeInTheDocument();
+		expect(
+			dialog.getByRole( 'button', { name: 'Finish the feature' } )
+		).toBeInTheDocument();
+	} );
+
+	it( 'should not show the in-progress badge for a feature that is not in progress', () => {
+		setFeature( 'first' );
+
+		const { queryByText } = render( <FeatureDetailPanel />, { registry } );
+
+		expect( queryByText( 'Setup in progress' ) ).not.toBeInTheDocument();
 	} );
 
 	it( 'should clear the feature slug when the sheet closes', () => {
@@ -337,6 +422,7 @@ describe( 'FeatureDetailPanel', () => {
 	it( 'should keep the panel open during setup and close after it completes', async () => {
 		provideSiteInfo( registry );
 		provideUserAuthentication( registry );
+		provideUserCapabilities( registry );
 
 		registry.dispatch( CORE_USER ).receiveGetSurveyTimeouts( [] );
 
@@ -373,7 +459,10 @@ describe( 'FeatureDetailPanel', () => {
 
 		fireEvent.click( getByRole( 'button', { name: 'Set up now' } ) );
 
-		expect( setupFeature ).toHaveBeenCalledWith( 'background' );
+		// The setup starts once the survey trigger has been recorded.
+		await waitFor( () =>
+			expect( setupFeature ).toHaveBeenCalledWith( 'background' )
+		);
 		expect( getByRole( 'dialog' ) ).toBeInTheDocument();
 		expect( getByRole( 'button', { name: 'Set up now' } ) ).toBeDisabled();
 
@@ -406,6 +495,7 @@ describe( 'FeatureDetailPanel', () => {
 	it( 'should close and open an in-place feature’s panel over the hub, as the card does', async () => {
 		provideSiteInfo( registry );
 		provideUserAuthentication( registry );
+		provideUserCapabilities( registry );
 
 		registry.dispatch( CORE_USER ).receiveGetSurveyTimeouts( [] );
 
@@ -452,7 +542,9 @@ describe( 'FeatureDetailPanel', () => {
 			expect( queryByRole( 'dialog' ) ).not.toBeInTheDocument()
 		);
 
-		expect( setupFeature ).toHaveBeenCalledWith( 'in-place' );
+		await waitFor( () =>
+			expect( setupFeature ).toHaveBeenCalledWith( 'in-place' )
+		);
 		expect( open ).toHaveBeenCalledTimes( 1 );
 
 		// The detail panel was already closed when the feature's panel opened.
@@ -466,5 +558,260 @@ describe( 'FeatureDetailPanel', () => {
 				body: { data: { triggerID: 'setup:feature_setup_in-place' } },
 			} )
 		);
+	} );
+
+	describe( 'event tracking', () => {
+		const viewContext = 'testViewContext';
+		const category = `${ viewContext }_feature-detail-panel`;
+
+		it.each( [
+			[
+				'the header close control',
+				( { getByRole }: RenderResult ) =>
+					fireEvent.click( getByRole( 'button', { name: 'Close' } ) ),
+			],
+			[
+				'Cancel',
+				( { getByRole }: RenderResult ) =>
+					fireEvent.click(
+						getByRole( 'button', { name: 'Cancel' } )
+					),
+			],
+			[
+				'ESC',
+				() =>
+					fireEvent.keyDown( document, {
+						key: 'Escape',
+						keyCode: ESCAPE,
+					} ),
+			],
+			[ 'a click outside', () => fireEvent.mouseDown( document.body ) ],
+		] )( 'should track close_panel when closed with %s', ( _, close ) => {
+			setFeature( 'first' );
+
+			const result = render( <FeatureDetailPanel />, {
+				registry,
+				viewContext,
+			} );
+
+			close( result );
+
+			expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+			expect( mockTrackEvent ).toHaveBeenCalledWith(
+				category,
+				'close_panel',
+				'first'
+			);
+		} );
+
+		it( 'should not track close_panel for a click outside while the panel is closed', () => {
+			render( <FeatureDetailPanel />, { registry, viewContext } );
+
+			fireEvent.mouseDown( document.body );
+
+			expect( mockTrackEvent ).not.toHaveBeenCalled();
+		} );
+
+		it( 'should track tab_select with the feature slug and tab name, and nothing for the active tab', () => {
+			setFeature( 'first' );
+
+			const { getByRole } = render( <FeatureDetailPanel />, {
+				registry,
+				viewContext,
+			} );
+
+			fireEvent.click( getByRole( 'tab', { name: 'Description' } ) );
+
+			expect( mockTrackEvent ).not.toHaveBeenCalled();
+
+			for ( const [ name, tab ] of [
+				[ 'Requirements', 'requirements' ],
+				[ 'Screenshots', 'screenshots' ],
+				[ 'Description', 'description' ],
+			] ) {
+				mockTrackEvent.mockClear();
+
+				fireEvent.click( getByRole( 'tab', { name } ) );
+
+				expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+				expect( mockTrackEvent ).toHaveBeenCalledWith(
+					category,
+					'tab_select',
+					`first:${ tab }`
+				);
+			}
+		} );
+
+		it( 'should track the CTA and nothing on close after the setup completes', async () => {
+			provideSiteInfo( registry );
+			provideUserAuthentication( registry );
+			provideUserCapabilities( registry );
+			registry.dispatch( CORE_USER ).receiveGetSurveyTimeouts( [] );
+
+			fetchMock.post( surveyTriggerEndpoint, { body: {} } );
+
+			provideFeatures( registry, [
+				{
+					slug: 'background',
+					setup: {
+						type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+						activate: jest.fn().mockResolvedValue( {} ),
+					},
+				},
+			] );
+
+			setFeature( 'background' );
+
+			const { getByRole, queryByRole } = render( <FeatureDetailPanel />, {
+				registry,
+				viewContext,
+			} );
+
+			fireEvent.click( getByRole( 'button', { name: 'Set up now' } ) );
+
+			await waitFor( () =>
+				expect( queryByRole( 'dialog' ) ).not.toBeInTheDocument()
+			);
+
+			expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+			expect( mockTrackEvent ).toHaveBeenCalledWith(
+				category,
+				'click_setup_cta',
+				'background'
+			);
+
+			await waitForSurveyTrigger();
+		} );
+
+		it( 'should track click_resume_setup_cta for a feature in progress', async () => {
+			provideSiteInfo( registry );
+			provideUserAuthentication( registry );
+			provideUserCapabilities( registry );
+			registry.dispatch( CORE_USER ).receiveGetSurveyTimeouts( [] );
+
+			fetchMock.post( surveyTriggerEndpoint, { body: {} } );
+
+			provideFeatures( registry, [
+				{
+					slug: 'resumable',
+					setup: {
+						type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+						activate: jest.fn().mockResolvedValue( {} ),
+						isEnabled: () => false,
+						isInProgress: () => true,
+						getResumeURL: () => 'http://example.com/resume',
+					},
+				},
+			] );
+
+			setFeature( 'resumable' );
+
+			const { getByRole, queryByRole } = render( <FeatureDetailPanel />, {
+				registry,
+				viewContext,
+			} );
+
+			fireEvent.click(
+				getByRole( 'button', { name: 'Complete setup' } )
+			);
+
+			await waitFor( () =>
+				expect( queryByRole( 'dialog' ) ).not.toBeInTheDocument()
+			);
+
+			expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+			expect( mockTrackEvent ).toHaveBeenCalledWith(
+				category,
+				'click_resume_setup_cta',
+				'resumable'
+			);
+
+			await waitForSurveyTrigger();
+		} );
+	} );
+
+	describe( 'setup requirements', () => {
+		beforeEach( () => {
+			provideUserAuthentication( registry );
+			provideUserCapabilities( registry );
+			provideModules( registry, [
+				{ slug: MODULE_SLUG_ANALYTICS_4, name: 'Analytics' },
+				{
+					slug: MODULE_SLUG_SIGN_IN_WITH_GOOGLE,
+					name: 'Sign in with Google',
+				},
+			] );
+
+			provideFeatures( registry, [
+				{
+					slug: 'sign-in-with-google',
+					title: 'Sign in with Google',
+					moduleSlug: MODULE_SLUG_SIGN_IN_WITH_GOOGLE,
+					setup: {
+						type: FEATURE_SETUP_TYPES.SETUP_FLOW,
+						ctaLabel: 'Set up Sign in with Google',
+						moduleSlug: MODULE_SLUG_SIGN_IN_WITH_GOOGLE,
+					},
+				},
+			] );
+
+			setFeature( 'sign-in-with-google' );
+		} );
+
+		it( 'should render the CTA disabled with a notice above the footer buttons when the module’s requirements check fails', async () => {
+			provideSiteInfo( registry, { homeURL: 'http://example.com' } );
+
+			const { findByText, getByRole } = render( <FeatureDetailPanel />, {
+				registry,
+			} );
+
+			const notice = await findByText(
+				'The site should use HTTPS to set up Sign in with Google'
+			);
+
+			expect( notice ).toBeInTheDocument();
+
+			const dialog = within( getByRole( 'dialog' ) );
+
+			expect(
+				dialog.getByRole( 'button', {
+					name: 'Set up Sign in with Google',
+				} )
+			).toBeDisabled();
+
+			// The notice sits directly above the footer buttons.
+			const noticeContainer = notice.closest(
+				'.googlesitekit-notice-container'
+			);
+
+			expect(
+				noticeContainer?.querySelector(
+					'.googlesitekit-feature-details-panel__requirements-notice'
+				)
+			).toBeInTheDocument();
+			expect( noticeContainer?.nextElementSibling ).toHaveClass(
+				'googlesitekit-feature-details-panel__actions'
+			);
+		} );
+
+		it( 'should render the CTA enabled with no notice when the module’s requirements check passes', async () => {
+			provideSiteInfo( registry, { homeURL: 'https://example.com' } );
+
+			const { findByRole, queryByText } = render(
+				<FeatureDetailPanel />,
+				{ registry }
+			);
+
+			expect(
+				await findByRole( 'button', {
+					name: 'Set up Sign in with Google',
+				} )
+			).toBeEnabled();
+			expect(
+				queryByText(
+					'The site should use HTTPS to set up Sign in with Google'
+				)
+			).not.toBeInTheDocument();
+		} );
 	} );
 } );

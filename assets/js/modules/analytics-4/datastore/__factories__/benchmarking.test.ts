@@ -17,19 +17,15 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import { createTestRegistry } from '@tests/js/utils';
-import { provideBenchmarkingData } from '.';
+import { availabilityWithoutTraffic, provideBenchmarkingData } from '.';
 
 describe( 'provideBenchmarkingData', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();
@@ -61,8 +57,19 @@ describe( 'provideBenchmarkingData', () => {
 			{ startDate: '2026-08-19', endDate: '2026-09-15' },
 			{
 				visits: { current: 0, previous: 0 },
-				dailyTraffic: [ { date: '2025-08-18', visits: 0 } ],
+				dailyTraffic: [
+					{
+						date: '2025-08-18',
+						visits: 0,
+						expectedMin: null,
+						expectedMax: null,
+					},
+				],
+				availability: availabilityWithoutTraffic,
+				bandReferenceDays: null,
 				keyFactors: [],
+				steadyTraffic: false,
+				contentMarkers: [],
 			}
 		);
 
@@ -72,8 +79,19 @@ describe( 'provideBenchmarkingData', () => {
 				.getBenchmarkingData( '2026-08-19', '2026-09-15' )
 		).toEqual( {
 			visits: { current: 0, previous: 0 },
-			dailyTraffic: [ { date: '2025-08-18', visits: 0 } ],
+			dailyTraffic: [
+				{
+					date: '2025-08-18',
+					visits: 0,
+					expectedMin: null,
+					expectedMax: null,
+				},
+			],
+			availability: availabilityWithoutTraffic,
+			bandReferenceDays: null,
 			keyFactors: [],
+			steadyTraffic: false,
+			contentMarkers: [],
 		} );
 	} );
 

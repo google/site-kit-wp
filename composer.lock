@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4285314dbd05856a65268dfa9faa6d2a",
+    "content-hash": "ea78d23d9874e11d9579b74d97499a6e",
     "packages": [
         {
             "name": "firebase/php-jwt",
@@ -144,11 +144,11 @@
             "dist": {
                 "type": "path",
                 "url": "packages/apiclient-services-adsense.v2",
-                "reference": "7fcfa35ee98cea13edc63a8c7422d5a3fcd4fce9"
+                "reference": "913ff73ddfe9f01a7836dd7f053c68727e9ac093"
             },
             "type": "library",
             "extra": {
-                "identifier": "e06975b053e1ba2f25d079c33f0413a2:4152583d88e5adcc6454220f6063f82b2ae650b6"
+                "identifier": "e06975b053e1ba2f25d079c33f0413a2:2fef2f9b6f077300be78318b1304da4f905a93ff"
             },
             "description": "This package is @generated automatically",
             "transport-options": {
@@ -162,11 +162,11 @@
             "dist": {
                 "type": "path",
                 "url": "packages/apiclient-services-analyticsadmin.v1alpha",
-                "reference": "910c9019596c82c689cb53822ac102036d3f2042"
+                "reference": "743b64d8ed2dd27e9882929ecaa2d9ab214d8415"
             },
             "type": "library",
             "extra": {
-                "identifier": "2b9a8a97999406ab0b72db4ba2994b2f:4152583d88e5adcc6454220f6063f82b2ae650b6"
+                "identifier": "2b9a8a97999406ab0b72db4ba2994b2f:2fef2f9b6f077300be78318b1304da4f905a93ff"
             },
             "description": "This package is @generated automatically",
             "transport-options": {
@@ -180,11 +180,11 @@
             "dist": {
                 "type": "path",
                 "url": "packages/apiclient-services-analyticsadmin.v1beta",
-                "reference": "2169ce06ed8d509cfdc00a88ce0c52f7dd32de16"
+                "reference": "c7ad268c4a7fde3c570eaf45f83462e78a6612f3"
             },
             "type": "library",
             "extra": {
-                "identifier": "19741ac801de942fe0b571f2f1ce3ad6:4152583d88e5adcc6454220f6063f82b2ae650b6"
+                "identifier": "19741ac801de942fe0b571f2f1ce3ad6:2fef2f9b6f077300be78318b1304da4f905a93ff"
             },
             "description": "This package is @generated automatically",
             "transport-options": {
@@ -198,11 +198,11 @@
             "dist": {
                 "type": "path",
                 "url": "packages/apiclient-services-analyticsdata.v1beta",
-                "reference": "d096860e77d244ad368324c592b0c5475ce23a47"
+                "reference": "9990321b033ba07071eb41d222b5f1a0a9db9379"
             },
             "type": "library",
             "extra": {
-                "identifier": "ec31555f6c296ce182352dca942473c3:4152583d88e5adcc6454220f6063f82b2ae650b6"
+                "identifier": "ec31555f6c296ce182352dca942473c3:2fef2f9b6f077300be78318b1304da4f905a93ff"
             },
             "description": "This package is @generated automatically",
             "transport-options": {
@@ -216,11 +216,11 @@
             "dist": {
                 "type": "path",
                 "url": "packages/apiclient-services-pagespeedonline.v5",
-                "reference": "93aecf5535823f22edd5a056bb1514dbc016ae62"
+                "reference": "27a942ce6bc366f9b9be480dd4f81ea4c7f99859"
             },
             "type": "library",
             "extra": {
-                "identifier": "1e92de2f9c5671e58549319af317041a:4152583d88e5adcc6454220f6063f82b2ae650b6"
+                "identifier": "1e92de2f9c5671e58549319af317041a:2fef2f9b6f077300be78318b1304da4f905a93ff"
             },
             "description": "This package is @generated automatically",
             "transport-options": {
@@ -234,11 +234,11 @@
             "dist": {
                 "type": "path",
                 "url": "packages/apiclient-services-people.v1",
-                "reference": "726bb3b14f6be714a5eea59ae63bbc184a75c5fe"
+                "reference": "ab8ed9e4c2f91c4e58f4a4a21b723faf2892ccd6"
             },
             "type": "library",
             "extra": {
-                "identifier": "54b2c4f145bff325ba642936a9a1dda8:4152583d88e5adcc6454220f6063f82b2ae650b6"
+                "identifier": "54b2c4f145bff325ba642936a9a1dda8:2fef2f9b6f077300be78318b1304da4f905a93ff"
             },
             "description": "This package is @generated automatically",
             "transport-options": {
@@ -252,11 +252,11 @@
             "dist": {
                 "type": "path",
                 "url": "packages/apiclient-services-searchconsole.v1",
-                "reference": "e98d943124392f3cfd568d68e8396ccdde4af6a5"
+                "reference": "e78c5ecb150aeb517f6e07dfa9fccc8d9fbdd87a"
             },
             "type": "library",
             "extra": {
-                "identifier": "f4f47d6d2f92339eaa802ed6e18100e9:4152583d88e5adcc6454220f6063f82b2ae650b6"
+                "identifier": "f4f47d6d2f92339eaa802ed6e18100e9:2fef2f9b6f077300be78318b1304da4f905a93ff"
             },
             "description": "This package is @generated automatically",
             "transport-options": {
@@ -270,11 +270,11 @@
             "dist": {
                 "type": "path",
                 "url": "packages/apiclient-services-siteverification.v1",
-                "reference": "af9f2742e58964bfb58c245d92d5c5969719bc04"
+                "reference": "e981e8c2763d039aac2247970d1a088af65f3e78"
             },
             "type": "library",
             "extra": {
-                "identifier": "3c142f4ef823f9916dd64b677d7eee50:4152583d88e5adcc6454220f6063f82b2ae650b6"
+                "identifier": "3c142f4ef823f9916dd64b677d7eee50:2fef2f9b6f077300be78318b1304da4f905a93ff"
             },
             "description": "This package is @generated automatically",
             "transport-options": {
@@ -306,11 +306,11 @@
             "dist": {
                 "type": "path",
                 "url": "packages/apiclient-services-tagmanager.v2",
-                "reference": "ccea4d2ea7997980fa49729de74c3062cab0dd9e"
+                "reference": "c53fdbd697896c3f6e779f76c451d3e5fd7fb6f1"
             },
             "type": "library",
             "extra": {
-                "identifier": "a88ea608334d76b4412e61bc886eb914:4152583d88e5adcc6454220f6063f82b2ae650b6"
+                "identifier": "a88ea608334d76b4412e61bc886eb914:2fef2f9b6f077300be78318b1304da4f905a93ff"
             },
             "description": "This package is @generated automatically",
             "transport-options": {
@@ -324,11 +324,11 @@
             "dist": {
                 "type": "path",
                 "url": "packages/apiclient-services-webcontentpublisher.v1",
-                "reference": "358c4689138654437763272593f5af413f7348d9"
+                "reference": "7e44fd36a02f17c17f2976101a1eb4a11acd9eaf"
             },
             "type": "library",
             "extra": {
-                "identifier": "a82b9e14bbbf283e165a7fba5b72a4ac:4152583d88e5adcc6454220f6063f82b2ae650b6"
+                "identifier": "a82b9e14bbbf283e165a7fba5b72a4ac:2fef2f9b6f077300be78318b1304da4f905a93ff"
             },
             "description": "This package is @generated automatically",
             "transport-options": {
@@ -396,22 +396,22 @@
         },
         {
             "name": "guzzlehttp/guzzle",
-            "version": "7.15.2",
+            "version": "7.17.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/guzzle.git",
-                "reference": "744101956d78b7c1384d0cbf379db13e859167bf"
+                "reference": "12219cc5a3dbfa40f1795d1aefc8a610c2be2dc3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/744101956d78b7c1384d0cbf379db13e859167bf",
-                "reference": "744101956d78b7c1384d0cbf379db13e859167bf",
+                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/12219cc5a3dbfa40f1795d1aefc8a610c2be2dc3",
+                "reference": "12219cc5a3dbfa40f1795d1aefc8a610c2be2dc3",
                 "shasum": ""
             },
             "require": {
                 "ext-json": "*",
-                "guzzlehttp/promises": "^2.5.1",
-                "guzzlehttp/psr7": "^2.13",
+                "guzzlehttp/promises": "^2.6.2",
+                "guzzlehttp/psr7": "^2.13.7",
                 "php": "^7.2.5 || ^8.0",
                 "psr/http-client": "^1.0",
                 "symfony/deprecation-contracts": "^2.5 || ^3.0",
@@ -504,7 +504,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/guzzle/issues",
-                "source": "https://github.com/guzzle/guzzle/tree/7.15.2"
+                "source": "https://github.com/guzzle/guzzle/tree/7.17.4"
             },
             "funding": [
                 {
@@ -520,20 +520,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-07-26T23:23:20+00:00"
+            "time": "2026-12-07T03:06:33+00:00",
+            "published-time": "2026-12-07T03:08:09+00:00"
         },
         {
             "name": "guzzlehttp/promises",
-            "version": "2.5.3",
+            "version": "2.6.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/promises.git",
-                "reference": "cde49999552d185d64715fe9c1f77a2aadd2f9f1"
+                "reference": "72e93ed2b1f3d8c09d1460c950bd5726face7ccd"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/promises/zipball/cde49999552d185d64715fe9c1f77a2aadd2f9f1",
-                "reference": "cde49999552d185d64715fe9c1f77a2aadd2f9f1",
+                "url": "https://api.github.com/repos/guzzle/promises/zipball/72e93ed2b1f3d8c09d1460c950bd5726face7ccd",
+                "reference": "72e93ed2b1f3d8c09d1460c950bd5726face7ccd",
                 "shasum": ""
             },
             "require": {
@@ -588,7 +589,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/promises/issues",
-                "source": "https://github.com/guzzle/promises/tree/2.5.3"
+                "source": "https://github.com/guzzle/promises/tree/2.6.2"
             },
             "funding": [
                 {
@@ -604,20 +605,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-08-24T09:11:28+00:00"
+            "time": "2026-11-21T03:45:23+00:00",
+            "published-time": "2026-11-21T03:46:19+00:00"
         },
         {
             "name": "guzzlehttp/psr7",
-            "version": "2.13.1",
+            "version": "2.13.7",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/psr7.git",
-                "reference": "95e7828100de18b4e269fb1703be530082d5166d"
+                "reference": "efbd6638fa19e42cefbe89ed4f3467ed473991bb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/psr7/zipball/95e7828100de18b4e269fb1703be530082d5166d",
-                "reference": "95e7828100de18b4e269fb1703be530082d5166d",
+                "url": "https://api.github.com/repos/guzzle/psr7/zipball/efbd6638fa19e42cefbe89ed4f3467ed473991bb",
+                "reference": "efbd6638fa19e42cefbe89ed4f3467ed473991bb",
                 "shasum": ""
             },
             "require": {
@@ -707,7 +709,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/psr7/issues",
-                "source": "https://github.com/guzzle/psr7/tree/2.13.1"
+                "source": "https://github.com/guzzle/psr7/tree/2.13.7"
             },
             "funding": [
                 {
@@ -723,7 +725,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-08-24T09:13:11+00:00"
+            "time": "2026-12-06T00:13:21+00:00",
+            "published-time": "2026-12-06T00:14:32+00:00"
         },
         {
             "name": "monolog/monolog",
@@ -892,20 +895,21 @@
                 "issues": "https://github.com/paragonie/constant_time_encoding/issues",
                 "source": "https://github.com/paragonie/constant_time_encoding"
             },
-            "time": "2025-09-24T15:12:37+00:00"
+            "time": "2025-09-24T15:12:37+00:00",
+            "published-time": "2025-09-24T15:13:04+00:00"
         },
         {
             "name": "phpseclib/phpseclib",
-            "version": "3.0.57",
+            "version": "3.0.59",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phpseclib/phpseclib.git",
-                "reference": "d17e0ddaeaf6f22f7e007cbb437d78792fe2a0e4"
+                "reference": "527959f6f26591d532c07cf1c426585ef7279fa9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpseclib/phpseclib/zipball/d17e0ddaeaf6f22f7e007cbb437d78792fe2a0e4",
-                "reference": "d17e0ddaeaf6f22f7e007cbb437d78792fe2a0e4",
+                "url": "https://api.github.com/repos/phpseclib/phpseclib/zipball/527959f6f26591d532c07cf1c426585ef7279fa9",
+                "reference": "527959f6f26591d532c07cf1c426585ef7279fa9",
                 "shasum": ""
             },
             "require": {
@@ -986,7 +990,7 @@
             ],
             "support": {
                 "issues": "https://github.com/phpseclib/phpseclib/issues",
-                "source": "https://github.com/phpseclib/phpseclib/tree/3.0.57"
+                "source": "https://github.com/phpseclib/phpseclib/tree/3.0.59"
             },
             "funding": [
                 {
@@ -1002,7 +1006,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-08-26T12:13:21+00:00"
+            "time": "2026-11-20T07:39:42+00:00",
+            "published-time": "2026-11-20T07:45:20+00:00"
         },
         {
             "name": "psr/cache",
@@ -1103,7 +1108,8 @@
             "support": {
                 "source": "https://github.com/php-fig/http-client"
             },
-            "time": "2023-09-23T14:17:50+00:00"
+            "time": "2023-09-23T14:17:50+00:00",
+            "published-time": "2023-09-23T14:18:12+00:00"
         },
         {
             "name": "psr/http-factory",
@@ -1158,7 +1164,8 @@
             "support": {
                 "source": "https://github.com/php-fig/http-factory"
             },
-            "time": "2024-04-15T12:06:14+00:00"
+            "time": "2024-04-15T12:06:14+00:00",
+            "published-time": "2024-05-10T07:32:19+00:00"
         },
         {
             "name": "psr/http-message",
@@ -1211,7 +1218,8 @@
             "support": {
                 "source": "https://github.com/php-fig/http-message/tree/2.0"
             },
-            "time": "2023-04-04T09:54:51+00:00"
+            "time": "2023-04-04T09:54:51+00:00",
+            "published-time": "2023-04-04T09:55:35+00:00"
         },
         {
             "name": "psr/log",
@@ -1305,7 +1313,8 @@
                 "issues": "https://github.com/ralouphie/getallheaders/issues",
                 "source": "https://github.com/ralouphie/getallheaders/tree/develop"
             },
-            "time": "2019-03-08T08:55:37+00:00"
+            "time": "2019-03-08T08:55:37+00:00",
+            "published-time": "2019-03-08T09:01:32+00:00"
         },
         {
             "name": "symfony/deprecation-contracts",
@@ -1372,7 +1381,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2024-09-25T14:11:13+00:00"
+            "time": "2024-09-25T14:11:13+00:00",
+            "published-time": "2024-11-27T12:25:26+00:00"
         },
         {
             "name": "symfony/polyfill-intl-idn",
@@ -1628,7 +1638,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-25T15:50:05+00:00"
+            "time": "2026-09-25T15:50:05+00:00",
+            "published-time": "2026-09-30T10:23:35+00:00"
         }
     ],
     "packages-dev": [
@@ -1837,9 +1848,10 @@
             "dist": {
                 "type": "path",
                 "url": "packages/phpcs-standards",
-                "reference": "d3e4e3b3be9354261e7373581ea3aa6a568dd0e3"
+                "reference": "ebeb2c4951a8d3d9c3ac717de83d833264ce3b8d"
             },
             "require": {
+                "phpcsstandards/phpcsutils": "^1.0",
                 "squizlabs/php_codesniffer": "^3.7"
             },
             "type": "phpcodesniffer-standard",
@@ -2687,7 +2699,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-02-23T15:04:35+00:00"
+            "time": "2026-02-23T15:04:35+00:00",
+            "published-time": "2026-02-23T15:04:46+00:00"
         },
         {
             "name": "phpunit/php-code-coverage",
@@ -4761,11 +4774,11 @@
         "php": ">=7.4",
         "ext-json": "*",
         "ext-openssl": "*",
-        "composer-plugin-api": ">=2.9.0"
+        "composer-plugin-api": ">=2.11.0"
     },
     "platform-dev": {},
     "platform-overrides": {
         "php": "7.4.33"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

@@ -11,6 +11,7 @@
 namespace Google\Site_Kit\Modules\Analytics_4;
 
 use Google\Site_Kit\Context;
+use Google\Site_Kit\Core\Util\Post_Title;
 use Google\Site_Kit\Core\Util\URL;
 use Google\Site_Kit\Core\Util\WP_Query_Factory;
 use WP_Post;
@@ -92,7 +93,7 @@ final class Plain_Permalink_Top_Posts {
 
 			$top_posts[] = array(
 				'id'       => $post_id,
-				'title'    => $this->get_plain_title( $post ),
+				'title'    => Post_Title::get_plain_title( $post ),
 				'url'      => $permalink,
 				// A page path of the report can have extra public query vars, such
 				// as `order-received`, so `pagePath` comes from the permalink.
@@ -239,24 +240,5 @@ final class Plain_Permalink_Top_Posts {
 		}
 
 		return $post;
-	}
-
-	/**
-	 * Gets the title of a post as plain text, with no HTML and no `Protected:` prefix.
-	 *
-	 * `get_the_title()` adds that prefix to a post with a password in a REST
-	 * request, so we run the `the_title` filters here.
-	 *
-	 * @since 1.191.0
-	 *
-	 * @param WP_Post $post The post.
-	 * @return string The title, or an empty string for a post with no title.
-	 */
-	private function get_plain_title( WP_Post $post ) {
-		$title = apply_filters( 'the_title', $post->post_title, $post->ID );
-
-		// `wptexturize()`, which runs on `the_title`, writes an apostrophe as
-		// `&#8217;` and an ampersand as `&#038;`.
-		return html_entity_decode( wp_strip_all_tags( $title ), ENT_QUOTES | ENT_HTML5, get_bloginfo( 'charset' ) );
 	}
 }

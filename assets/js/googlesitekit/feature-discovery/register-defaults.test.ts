@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Registry } from 'googlesitekit-data';
+import { Registry, Select } from 'googlesitekit-data';
 import { SETTINGS_DIALOG } from '@/js/components/dashboard-sharing/DashboardSharingSettings/constants';
 import { USER_SETTINGS_SELECTION_PANEL_OPENED_KEY } from '@/js/components/email-reporting/constants';
 import { PDF_DOWNLOAD_PANEL_OPENED_KEY } from '@/js/components/pdf-export/constants';
@@ -35,6 +35,7 @@ import {
 	createTestRegistry,
 	freezeFetch,
 	provideModules,
+	provideSiteInfo,
 } from '@tests/js/utils';
 import { registerDefaults } from './register-defaults';
 
@@ -58,7 +59,7 @@ describe( 'registerDefaults', () => {
 		let registry: Registry;
 
 		beforeEach( () => {
-			registry = createTestRegistry() as Registry;
+			registry = createTestRegistry();
 
 			registerDefaults( createFeatureDiscovery( registry ) );
 		} );
@@ -140,6 +141,20 @@ describe( 'registerDefaults', () => {
 					false
 				);
 			} );
+
+			it( 'should link the success notice CTA to the dashboard with the sharing dialog open', () => {
+				provideSiteInfo( registry );
+
+				const { successNotice } = registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.getFeature( 'dashboard-sharing' );
+
+				expect(
+					successNotice.cta.getURL( registry.select as Select )
+				).toBe(
+					'http://example.com/wp-admin/admin.php?page=googlesitekit-dashboard&panel=dashboard-sharing'
+				);
+			} );
 		} );
 
 		describe( 'email-reports', () => {
@@ -178,6 +193,16 @@ describe( 'registerDefaults', () => {
 
 				expect( setup.isEnabled ).toBeUndefined();
 				expect( isFeatureConnected( 'pdf-report' ) ).toBe( false );
+			} );
+
+			it( 'should describe what the feature is', () => {
+				const { detail } = registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.getFeature( 'pdf-report' );
+
+				expect( detail?.description?.whatIs ).toBe(
+					'In just a couple of clicks, you can export a snapshot of the Site Kit dashboard, selecting what you wish to be included, into a PDF document. By generating PDF reports, you can easily share, print, or review how your site is performing, similar to how it appears on the Site Kit dashboard.'
+				);
 			} );
 		} );
 	} );

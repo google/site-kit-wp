@@ -25,6 +25,7 @@ import { DOWN, ENTER } from '@wordpress/keycodes';
 /**
  * Internal dependencies
  */
+import { Corner, MDCMenu } from '@/js/material-components';
 import { act, fireEvent, render, waitFor } from '@tests/js/test-utils';
 import FeedbackMenu, { FeedbackMenuOption } from './FeedbackMenu';
 
@@ -68,6 +69,123 @@ describe( 'FeedbackMenu', () => {
 		);
 
 		expect( queryByRole( 'menu' ) ).not.toBeInTheDocument();
+	} );
+
+	it( 'should label the menu with a given heading in place of "Help us improve"', () => {
+		const { getByRole, queryByRole } = render(
+			<FeedbackMenu
+				id="feedback-menu"
+				heading="What seems off?"
+				onClose={ jest.fn() }
+				options={ options }
+				isOpen
+			/>
+		);
+
+		expect(
+			getByRole( 'menu', { name: 'What seems off?' } )
+		).toBeInTheDocument();
+		expect(
+			queryByRole( 'heading', { name: 'Help us improve' } )
+		).not.toBeInTheDocument();
+	} );
+
+	it( 'should render a given heading, and a notice below the options that describes the list', () => {
+		const { getByRole, getByText } = render(
+			<FeedbackMenu
+				id="feedback-menu"
+				heading="Is this accurate?"
+				notice="Your feedback is sent to Google."
+				onClose={ jest.fn() }
+				options={ options }
+				isOpen
+			/>
+		);
+
+		const menu = getByRole( 'menu', { name: 'Is this accurate?' } );
+		const notice = getByText( 'Your feedback is sent to Google.' );
+
+		expect(
+			getByRole( 'heading', { name: 'Is this accurate?' } )
+		).toBeInTheDocument();
+		expect( menu ).toHaveAccessibleDescription(
+			'Your feedback is sent to Google.'
+		);
+		expect( menu ).not.toContainElement( notice );
+		expect( menu.compareDocumentPosition( notice ) ).toBe(
+			Node.DOCUMENT_POSITION_FOLLOWING
+		);
+		expect( menu.closest( '.googlesitekit-feedback-menu' ) ).toHaveClass(
+			'googlesitekit-feedback-menu--has-notice'
+		);
+	} );
+
+	it( 'should render nothing below the options, and no description on the list, without a notice', () => {
+		const { getByRole } = render(
+			<FeedbackMenu
+				id="feedback-menu"
+				onClose={ jest.fn() }
+				options={ options }
+				isOpen
+			/>
+		);
+
+		const menu = getByRole( 'menu' );
+
+		expect( menu ).not.toHaveAttribute( 'aria-describedby' );
+		expect( menu.parentElement?.lastElementChild ).toBe( menu );
+		expect(
+			menu.closest( '.googlesitekit-feedback-menu' )
+		).not.toHaveClass( 'googlesitekit-feedback-menu--has-notice' );
+	} );
+
+	describe( 'anchor corner', () => {
+		let setAnchorCorner: jest.SpyInstance;
+
+		beforeEach( () => {
+			setAnchorCorner = jest.spyOn(
+				MDCMenu.prototype,
+				'setAnchorCorner'
+			);
+		} );
+
+		afterEach( () => {
+			setAnchorCorner.mockRestore();
+		} );
+
+		it( 'should anchor an `auto-end` menu at the bottom start corner of its anchor, and add the `auto-end` class', () => {
+			const { getByRole } = render(
+				<FeedbackMenu
+					id="feedback-menu"
+					onClose={ jest.fn() }
+					options={ options }
+					placement="auto-end"
+					isOpen
+				/>
+			);
+
+			expect( setAnchorCorner ).toHaveBeenCalledTimes( 1 );
+			expect( setAnchorCorner ).toHaveBeenCalledWith(
+				Corner.BOTTOM_START
+			);
+			expect(
+				getByRole( 'menu' ).closest( '.googlesitekit-feedback-menu' )
+			).toHaveClass( 'googlesitekit-feedback-menu--auto-end' );
+		} );
+
+		it( 'should leave the anchor corner of a menu with another placement to MDC', () => {
+			render(
+				<FeedbackMenu
+					id="feedback-menu"
+					onClose={ jest.fn() }
+					options={ options }
+					placement="bottom-end"
+					isOpen
+				/>
+			);
+
+			expect( setAnchorCorner ).not.toHaveBeenCalled();
+		} );
 	} );
 
 	it.each( [

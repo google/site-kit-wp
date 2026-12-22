@@ -1,6 +1,6 @@
 {
     "require": {
-        "composer-plugin-api": ">=2.9.0",
+        "composer-plugin-api": ">=2.11.0",
         "humbug/php-scoper": "^0.18.8"
     },
     "config": {

@@ -24,11 +24,17 @@ import { createElement } from '@wordpress/element';
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
 import { EXPRESS_SETUP_STEP_UI_KEY } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/constants';
 import { mockLocation } from '@tests/js/mock-browser-utils';
-import { createTestRegistry, fireEvent, render } from '@tests/js/test-utils';
+import {
+	actHook as act,
+	createTestRegistry,
+	fireEvent,
+	render,
+	renderHook,
+} from '@tests/js/test-utils';
 import useStep from './useStep';
 
 function TestComponent() {
@@ -50,7 +56,7 @@ describe( 'useStep', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 	} );
 
 	it( 'should use the step query argument as the initial value', () => {
@@ -100,5 +106,25 @@ describe( 'useStep', () => {
 			registry.select( CORE_UI ).getValue( EXPRESS_SETUP_STEP_UI_KEY )
 		).toBe( 'terms-of-service' );
 		expect( global.location.href ).toContain( 'step=terms-of-service' );
+	} );
+
+	it( 'should remove the step from every call to the hook and the query argument when set without a value', () => {
+		global.location.href = 'http://example.com/?step=connect-publication';
+
+		const { result } = renderHook( () => useStep(), { registry } );
+		const { result: otherResult } = renderHook( () => useStep(), {
+			registry,
+		} );
+
+		act( () => {
+			result.current[ 1 ]();
+		} );
+
+		expect( result.current[ 0 ] ).toBeUndefined();
+		expect( otherResult.current[ 0 ] ).toBeUndefined();
+		expect(
+			registry.select( CORE_UI ).getValue( EXPRESS_SETUP_STEP_UI_KEY )
+		).toBeNull();
+		expect( global.location.href ).not.toContain( 'step=' );
 	} );
 } );

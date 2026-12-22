@@ -19,6 +19,7 @@
 /**
  * External dependencies
  */
+import classnames from 'classnames';
 import { FC } from 'react';
 
 /**
@@ -42,6 +43,7 @@ import FeatureCard, { FeatureCardProps } from './FeatureCard';
 import FeatureCTAButton from './FeatureCTAButton';
 import FeatureSetupErrorNotice from './FeatureSetupErrorNotice';
 import FeatureSuccessNotice from './FeatureSuccessNotice';
+import getFeatureCardCTALabel from './getFeatureCardCTALabel';
 
 const FeatureListItem: FC< FeatureCardProps > = ( { slug, ...props } ) => {
 	const [ isRetrying, setIsRetrying ] = useState( false );
@@ -119,6 +121,18 @@ const FeatureListItem: FC< FeatureCardProps > = ( { slug, ...props } ) => {
 		);
 	}, [ setValue, slug, succeededFeatures ] );
 
+	const isFeatureInProgress = useSelect(
+		( select: Select ) =>
+			select( CORE_FEATURE_DISCOVERY ).isFeatureInProgress( slug ) ===
+			true,
+		[ slug ]
+	);
+
+	// Only an item that shows the feature's card carries its highlight.
+	const cardItemClassName = classnames( 'googlesitekit-feature-list-item', {
+		'googlesitekit-feature-list-item--in-progress': isFeatureInProgress,
+	} );
+
 	if ( isConnected === true ) {
 		return (
 			<article className="googlesitekit-feature-list-item">
@@ -134,9 +148,9 @@ const FeatureListItem: FC< FeatureCardProps > = ( { slug, ...props } ) => {
 	// how its setup errors are reported.
 	const SetupComponent = feature?.setup?.SetupComponent;
 
-	if ( SetupComponent ) {
+	if ( feature && SetupComponent ) {
 		return (
-			<div className="googlesitekit-feature-list-item">
+			<div className={ cardItemClassName }>
 				<Suspense
 					fallback={
 						<FeatureCard
@@ -144,7 +158,7 @@ const FeatureListItem: FC< FeatureCardProps > = ( { slug, ...props } ) => {
 							{ ...props }
 							ctaButton={
 								<FeatureCTAButton isBusy isTertiary>
-									{ feature?.setup?.ctaLabel }
+									{ getFeatureCardCTALabel( feature ) }
 								</FeatureCTAButton>
 							}
 						/>
@@ -176,7 +190,7 @@ const FeatureListItem: FC< FeatureCardProps > = ( { slug, ...props } ) => {
 	}
 
 	return (
-		<div className="googlesitekit-feature-list-item">
+		<div className={ cardItemClassName }>
 			<FeatureCard slug={ slug } { ...props } />
 		</div>
 	);

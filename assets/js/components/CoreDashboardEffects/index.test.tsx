@@ -19,6 +19,7 @@
 /**
  * Internal dependencies
  */
+import { SETTINGS_DIALOG } from '@/js/components/dashboard-sharing/DashboardSharingSettings/constants';
 import { USER_SETTINGS_SELECTION_PANEL_OPENED_KEY } from '@/js/components/email-reporting/constants';
 import {
 	VIEW_CONTEXT_ENTITY_DASHBOARD,
@@ -48,7 +49,7 @@ describe( 'CoreDashboardEffects', () => {
 			VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY,
 		],
 	] )(
-		'should open the email reporting selection panel and remove the `panel` query arg on the main dashboard (%s)',
+		'should open only the email reporting selection panel and remove the `panel` query arg on the main dashboard (%s)',
 		async ( _testName, viewContext ) => {
 			global.history.replaceState(
 				{},
@@ -71,6 +72,9 @@ describe( 'CoreDashboardEffects', () => {
 			expect( global.location.href ).not.toContain(
 				'panel=email-reporting'
 			);
+			expect(
+				registry.select( CORE_UI ).getValue( SETTINGS_DIALOG )
+			).toBeUndefined();
 		}
 	);
 
@@ -92,6 +96,51 @@ describe( 'CoreDashboardEffects', () => {
 		).toBeUndefined();
 
 		expect( global.location.href ).toContain( 'panel=email-reporting' );
+	} );
+
+	it( 'should open only the dashboard sharing dialog and remove the `panel` query arg on the main dashboard', async () => {
+		global.history.replaceState(
+			{},
+			'',
+			'/wp-admin/admin.php?page=googlesitekit-dashboard&panel=dashboard-sharing'
+		);
+
+		const { registry } = render( <CoreDashboardEffects />, {
+			viewContext: VIEW_CONTEXT_MAIN_DASHBOARD,
+		} );
+
+		await waitFor( () =>
+			expect(
+				registry.select( CORE_UI ).getValue( SETTINGS_DIALOG )
+			).toBe( true )
+		);
+
+		expect( global.location.href ).not.toContain(
+			'panel=dashboard-sharing'
+		);
+		expect(
+			registry
+				.select( CORE_UI )
+				.getValue( USER_SETTINGS_SELECTION_PANEL_OPENED_KEY )
+		).toBeUndefined();
+	} );
+
+	it( 'should not open the dashboard sharing dialog on the entity dashboard', () => {
+		global.history.replaceState(
+			{},
+			'',
+			'/wp-admin/admin.php?page=googlesitekit-dashboard&panel=dashboard-sharing'
+		);
+
+		const { registry } = render( <CoreDashboardEffects />, {
+			viewContext: VIEW_CONTEXT_ENTITY_DASHBOARD,
+		} );
+
+		expect(
+			registry.select( CORE_UI ).getValue( SETTINGS_DIALOG )
+		).toBeUndefined();
+
+		expect( global.location.href ).toContain( 'panel=dashboard-sharing' );
 	} );
 
 	it.each( [

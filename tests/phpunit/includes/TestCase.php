@@ -83,7 +83,7 @@ class TestCase extends WP_UnitTestCase {
 	public function tear_down() {
 		parent::tear_down();
 		// Clear screen related globals.
-		unset( $GLOBALS['current_screen'], $GLOBALS['taxnow'], $GLOBALS['typenow'] );
+		unset( $GLOBALS['current_screen'], $GLOBALS['taxnow'], $GLOBALS['typenow'], $GLOBALS['hook_suffix'] );
 
 		// Clean up scripts and styles hooks to avoid interference between tests.
 		global $wp_scripts, $wp_styles;
@@ -435,5 +435,39 @@ class TestCase extends WP_UnitTestCase {
 		return function () use ( $capture_callback ) {
 			remove_filter( 'pre_http_request', $capture_callback, 0 );
 		};
+	}
+
+	/**
+	 * Captures the HTTP requests made via WP HTTP and answers them with the given reply.
+	 *
+	 * @since 1.189.0
+	 * @since n.e.x.t Moved from `REST_Intents_ControllerTest::mock_service_response()`, and returns the captured requests.
+	 *
+	 * @param int   $status Reply status.
+	 * @param array $body   Reply body, encoded as JSON.
+	 * @return \ArrayObject The captured requests, each with its `url` and `args`.
+	 */
+	protected function capture_http_requests( $status, array $body ) {
+		$http_requests = new \ArrayObject();
+
+		$this->subscribe_to_wp_http_requests(
+			function ( $url, $args ) use ( $http_requests ) {
+				$http_requests[] = array(
+					'url'  => $url,
+					'args' => $args,
+				);
+			},
+			array(
+				'headers'  => array(),
+				'body'     => wp_json_encode( $body ),
+				'response' => array(
+					'code'    => $status,
+					'message' => get_status_header_desc( $status ),
+				),
+				'cookies'  => array(),
+			)
+		);
+
+		return $http_requests;
 	}
 }

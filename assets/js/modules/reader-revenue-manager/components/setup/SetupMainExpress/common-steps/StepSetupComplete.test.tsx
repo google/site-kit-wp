@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { deleteItem } from '@/js/googlesitekit/api/cache';
 import {
 	FEATURE_DISCOVERY_SETUP_CACHE_KEY,
@@ -43,7 +39,7 @@ import StepSetupComplete from './StepSetupComplete';
 describe( 'StepSetupComplete', () => {
 	mockLocation();
 
-	let registry: WPDataRegistry;
+	let registry: Registry;
 	let onComplete: jest.Mock;
 
 	const dashboardURL =
@@ -147,14 +143,14 @@ describe( 'StepSetupComplete', () => {
 		expect( getByText( 'View on your site' ) ).toBeInTheDocument();
 	} );
 
-	it( 'should complete the step and navigate to the Site Kit dashboard from the Return to Dashboard button', async () => {
+	it( 'should complete the step and navigate to the Site Kit dashboard from the Return to dashboard button', async () => {
 		const { getByRole } = render(
 			<StepSetupComplete onComplete={ onComplete } />,
 			{ registry }
 		);
 
 		fireEvent.click(
-			getByRole( 'button', { name: /Return to Dashboard/i } )
+			getByRole( 'button', { name: /Return to dashboard/i } )
 		);
 
 		expect( onComplete ).toHaveBeenCalledTimes( 1 );
@@ -181,7 +177,7 @@ describe( 'StepSetupComplete', () => {
 		);
 
 		fireEvent.click(
-			getByRole( 'button', { name: /Return to Dashboard/i } )
+			getByRole( 'button', { name: /Return to dashboard/i } )
 		);
 
 		await act( () => Promise.resolve() );
@@ -207,30 +203,38 @@ describe( 'StepSetupComplete', () => {
 			await deleteItem( FEATURE_DISCOVERY_SETUP_CACHE_KEY );
 		} );
 
-		it( 'should return to the hub when the newsletter sign-up setup was started there', async () => {
-			global.location.href = 'http://example.com/?cta=newsletter-signup';
-			await setPendingSetup( 'newsletter-signup', '/whats-new' );
+		it.each( [
+			[ 'newsletter sign-up', 'newsletter-signup' ],
+			[ 'survey', 'survey' ],
+		] )(
+			'should return to the hub when the %s setup was started there',
+			async ( _, cta ) => {
+				global.location.href = `http://example.com/?cta=${ cta }`;
+				await setPendingSetup( cta, '/whats-new' );
 
-			const { findByRole, queryByRole } = render(
-				<StepSetupComplete onComplete={ onComplete } />,
-				{ registry }
-			);
+				const { findByRole, queryByRole } = render(
+					<StepSetupComplete onComplete={ onComplete } />,
+					{ registry }
+				);
 
-			fireEvent.click(
-				await findByRole( 'button', {
-					name: /Return to features page/i,
-				} )
-			);
+				fireEvent.click(
+					await findByRole( 'button', {
+						name: /Return to features page/i,
+					} )
+				);
 
-			expect(
-				queryByRole( 'button', { name: /Return to Dashboard/i } )
-			).not.toBeInTheDocument();
+				expect(
+					queryByRole( 'button', { name: /Return to dashboard/i } )
+				).not.toBeInTheDocument();
 
-			await waitFor( () =>
-				expect( global.location.assign ).toHaveBeenCalledWith( hubURL )
-			);
-			expect( global.location.assign ).toHaveBeenCalledTimes( 1 );
-		} );
+				await waitFor( () =>
+					expect( global.location.assign ).toHaveBeenCalledWith(
+						hubURL
+					)
+				);
+				expect( global.location.assign ).toHaveBeenCalledTimes( 1 );
+			}
+		);
 
 		it( 'should go to the dashboard when there is no pending setup', async () => {
 			global.location.href = 'http://example.com/?cta=newsletter-signup';
@@ -241,7 +245,7 @@ describe( 'StepSetupComplete', () => {
 			);
 
 			fireEvent.click(
-				getByRole( 'button', { name: /Return to Dashboard/i } )
+				getByRole( 'button', { name: /Return to dashboard/i } )
 			);
 
 			await waitFor( () =>

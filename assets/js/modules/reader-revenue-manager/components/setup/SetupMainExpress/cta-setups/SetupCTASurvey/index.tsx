@@ -24,14 +24,18 @@ import type { FC } from 'react';
 /**
  * WordPress dependencies
  */
-import { createInterpolateElement } from '@wordpress/element';
+import {
+	createInterpolateElement,
+	useCallback,
+	useEffect,
+} from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
 /**
  * Internal dependencies
  */
-import { SIZE_MEDIUM } from '@/js/components/Typography/constants';
-import P from '@/js/components/Typography/P';
+import { Select, useDispatch, useSelect } from 'googlesitekit-data';
+import { CORE_FEATURE_DISCOVERY } from '@/js/googlesitekit/datastore/feature-discovery/constants';
 import {
 	existingCTAStep,
 	publicationPoliciesStep,
@@ -42,15 +46,30 @@ import {
 import ExpressSetupLayout from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupLayout';
 import ExpressSetupSteps from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupSteps';
 import {
+	useEditedCTA,
+	useExpressSetupFlowEvents,
 	useExpressSetupScopes,
+	useRecordExpressSetupProgress,
 	useSetupFlow,
 } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks';
+import ObservedStep from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ObservedStep';
 import PublisherCenterLink from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/PublisherCenterLink';
 import { SetupStep } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/types';
 import ViewOnSiteCTA from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ViewOnSiteCTA';
-import { EXPRESS_SETUP_CTAS } from '@/js/modules/reader-revenue-manager/datastore/constants';
+import {
+	EXPRESS_SETUP_CTAS,
+	EXPRESS_SETUP_STEPS,
+	MODULES_READER_REVENUE_MANAGER,
+} from '@/js/modules/reader-revenue-manager/datastore/constants';
+import { FEATURE_SLUG_SURVEY } from '@/js/modules/reader-revenue-manager/feature-discovery/constants';
+import useSurveyAdditionalScopes from './hooks/useSurveyAdditionalScopes';
+import useSurveyAnalyticsGate from './hooks/useSurveyAnalyticsGate';
+import useSurveyCTAForm from './hooks/useSurveyCTAForm';
+import useSurveyCustomDimensions from './hooks/useSurveyCustomDimensions';
+import StepSetupCompleteSurvey from './StepSetupCompleteSurvey';
 import { surveyCTAStep } from './StepSurveyCTA';
 import { surveyQuestionsStep } from './StepSurveyQuestions';
+import SurveySetupFallback from './SurveySetupFallback';
 
 const STEPS: SetupStep[] = [
 	publicationSetupStep,
@@ -61,13 +80,100 @@ const STEPS: SetupStep[] = [
 	setupCompleteStep,
 ];
 
-const SetupCTASurvey: FC = () => {
-	useExpressSetupScopes();
+const NO_ADDITIONAL_SCOPES: string[] = [];
 
-	const { currentStep, advance } = useSetupFlow(
-		STEPS,
-		EXPRESS_SETUP_CTAS.SURVEY
+const SetupCTASurvey: FC = () => {
+	const { resetIncompleteSetupReminder } = useDispatch(
+		CORE_FEATURE_DISCOVERY
 	);
+
+	const gate = useSurveyAnalyticsGate();
+	const isReady = gate.status === 'ready';
+
+	const fillForm = useSurveyCTAForm();
+	const editedCTA = useEditedCTA( EXPRESS_SETUP_CTAS.SURVEY, { fillForm } );
+
+	// The flow resolves its step only once `useEditedCTA()` has set the step
+	// the CTA opens on.
+	const { currentStep, goBack, goForward } = useSetupFlow(
+		STEPS,
+		EXPRESS_SETUP_CTAS.SURVEY,
+		{ waitForStep: editedCTA === undefined }
+	);
+
+	const hasExpressSetupScopes: boolean | undefined = useSelect(
+		( select: Select ) =>
+			select( MODULES_READER_REVENUE_MANAGER ).hasExpressSetupScopes(),
+		[]
+	);
+
+	// The flow has no step while it checks the publication for an existing
+	// survey, and moves to the existing CTA step if it finds one. So the
+	// setup continues only on a step in the sequence, and only those steps
+	// show in the stepper.
+	const isStepInSequence = STEPS.some(
+		( { slug } ) => slug === currentStep?.slug
+	);
+
+	// Stays undefined until the gate is ready, the publication has no
+	// existing survey, and the property's custom dimensions are read. This way
+	// the Analytics edit scope is requested only when a dimension is missing,
+	// and no scope is requested on the error and existing CTA screens. Without
+	// the express setup scopes, the publication's CTAs can't be read, so every
+	// scope is requested at once, before the check.
+	const additionalScopes = useSurveyAdditionalScopes(
+		isReady && ( hasExpressSetupScopes === false || isStepInSequence )
+	);
+
+	const hasRequiredScopes = useExpressSetupScopes(
+		additionalScopes ?? NO_ADDITIONAL_SCOPES,
+		{ isRequestDeferred: additionalScopes === undefined }
+	);
+	const customDimensionsState = useSurveyCustomDimensions(
+		isReady && hasRequiredScopes === true
+	);
+
+	// The existing CTA step doesn't request the survey's scopes, so
+	// `hasRequiredScopes` stays undefined there. On that step, the setup's start
+	// is tracked once the express setup scopes are granted, as in the newsletter
+	// sign-up setup.
+	const isExistingCTAStep = currentStep?.slug === existingCTAStep.slug;
+
+	// Called before the early returns below, so the setup's start is tracked
+	// once the scopes are granted, even when the custom dimensions setup fails.
+	const { trackStepInView, trackStepComplete } = useExpressSetupFlowEvents( {
+		steps: STEPS,
+		currentStep,
+		hasRequiredScopes: isExistingCTAStep
+			? hasExpressSetupScopes
+			: hasRequiredScopes,
+	} );
+
+	// Returns the tracking promise for the setup complete and existing CTA
+	// steps, which leave the page once it settles. Other steps advance without
+	// waiting for it.
+	const onStepComplete = useCallback( () => {
+		const tracking = trackStepComplete();
+
+		goForward();
+
+		return tracking;
+	}, [ goForward, trackStepComplete ] );
+
+	useRecordExpressSetupProgress(
+		EXPRESS_SETUP_CTAS.SURVEY,
+		currentStep?.slug
+	);
+
+	useEffect( () => {
+		const slug = currentStep?.slug;
+
+		if ( ! slug || slug === EXPRESS_SETUP_STEPS.SETUP_COMPLETE ) {
+			return;
+		}
+
+		resetIncompleteSetupReminder( FEATURE_SLUG_SURVEY );
+	}, [ currentStep?.slug, resetIncompleteSetupReminder ] );
 
 	// Copy this flow overrides on the shared steps, keyed by step slug.
 	const stepProps: Record< string, object > = {
@@ -86,6 +192,12 @@ const SetupCTASurvey: FC = () => {
 				'To set up a survey using Reader Revenue Manager, you will need to add URLs to your publication’s policies.',
 				'google-site-kit'
 			),
+		},
+		[ surveyQuestionsStep.slug ]: {
+			onGoBack: goBack,
+		},
+		[ surveyCTAStep.slug ]: {
+			onGoBack: goBack,
 		},
 		[ existingCTAStep.slug ]: {
 			title: __(
@@ -118,21 +230,37 @@ const SetupCTASurvey: FC = () => {
 		[ setupCompleteStep.slug ]: {
 			title: __( 'Your survey is published!', 'google-site-kit' ),
 			secondaryCTA: <ViewOnSiteCTA />,
-			children: (
-				<P size={ SIZE_MEDIUM }>
-					{ __( 'Survey details placeholder', 'google-site-kit' ) }
-				</P>
-			),
+			children: <StepSetupCompleteSurvey />,
 		},
 	};
 
-	const StepComponent = currentStep?.Component;
+	// Only the steps in the sequence need the scopes and the survey custom
+	// dimensions. The existing CTA step shows without them.
+	const isStepReady =
+		! isStepInSequence ||
+		( hasRequiredScopes === true &&
+			customDimensionsState.status === 'ready' );
 
-	// Steps outside the sequence, like the existing CTA step, have no place in
-	// the stepper. The sidebar shows while the step resolves.
-	const isStepInSequence =
-		! currentStep ||
-		STEPS.some( ( { slug } ) => slug === currentStep.slug );
+	// A notice, an error, or the progress bar shows until the CTA to edit, if
+	// any, is read and the step is ready. An error reading the CTAs or the CTA
+	// to edit shows with an action to read it again.
+	if (
+		! isReady ||
+		customDimensionsState.status === 'failed' ||
+		editedCTA === undefined ||
+		currentStep === undefined ||
+		! isStepReady
+	) {
+		return (
+			<SurveySetupFallback
+				gate={ gate }
+				customDimensionsState={ customDimensionsState }
+				showErrors={ hasExpressSetupScopes === true }
+			/>
+		);
+	}
+
+	const StepComponent = currentStep.Component;
 
 	return (
 		<ExpressSetupLayout
@@ -140,17 +268,18 @@ const SetupCTASurvey: FC = () => {
 				isStepInSequence ? (
 					<ExpressSetupSteps
 						steps={ STEPS }
-						activeSlug={ currentStep?.slug }
+						activeSlug={ currentStep.slug }
 					/>
 				) : undefined
 			}
 		>
-			{ StepComponent ? (
+			{ /* Keyed by step, so each step is observed from when it renders. */ }
+			<ObservedStep key={ currentStep.slug } onInView={ trackStepInView }>
 				<StepComponent
 					{ ...stepProps[ currentStep.slug ] }
-					onComplete={ advance }
+					onComplete={ onStepComplete }
 				/>
-			) : null }
+			</ObservedStep>
 		</ExpressSetupLayout>
 	);
 };

@@ -58,7 +58,7 @@
 				}
 
 				.mdc-button--tertiary {
-					@include mdc-button-tertiary-styles(
+					@include googlesitekit-mdc-button-tertiary-styles(
 						$c-utility-on-warning-container,
 						$c-interactive-callout-warning-hover,
 						$c-interactive-callout-warning-focus

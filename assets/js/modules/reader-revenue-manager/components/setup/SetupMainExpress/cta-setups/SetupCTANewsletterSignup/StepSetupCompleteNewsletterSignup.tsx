@@ -24,102 +24,28 @@ import { FC } from 'react';
 /**
  * WordPress dependencies
  */
-import {
-	Fragment,
-	createInterpolateElement,
-	useCallback,
-} from '@wordpress/element';
+import { Fragment, createInterpolateElement } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
 /**
  * Internal dependencies
  */
-import { type Select, useSelect } from 'googlesitekit-data';
-import Link from '@/js/components/Link';
-import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
+import { SUPPORT_URL } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/constants';
+import CTAEditLink from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/CTAEditLink';
+import ExpressSetupStepLink from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupStepLink';
 import {
-	useExpressSetupTrackEvent,
+	useCTAID,
 	useHasPreExistingCTAs,
-	useStep,
 } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks';
+import ModuleSettingsLink from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ModuleSettingsLink';
+import PublisherCenterLink from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/PublisherCenterLink';
 import StepSetupCompleteDetail from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/StepSetupCompleteDetail';
-import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
-import { MODULES_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/datastore/constants';
-import {
-	CTA,
-	CTA_TYPES,
-} from '@/js/modules/reader-revenue-manager/datastore/cta-types';
-
-const SUPPORT_URL = 'https://wordpress.org/support/plugin/google-site-kit/';
+import { CTA_TYPES } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 
 const StepSetupCompleteNewsletterSignup: FC = () => {
-	const [ stepSlug ] = useStep();
-
-	const trackEvent = useExpressSetupTrackEvent();
+	const [ ctaID ] = useCTAID();
 
 	const hasPreExistingCTAs = useHasPreExistingCTAs();
-
-	/*
-	 * The newsletter CTA created in this flow is the most recent one of its
-	 * type; its identifier is the last segment of the CTA resource name.
-	 *
-	 * @todo: This should be improved when implementing the survey CTA setup,
-	 * which will introduce the concept of a draft CTA with an ID that can be
-	 * referenced in the setup steps.
-	 */
-	const newsletterCTAID = useSelect( ( select: Select ) => {
-		const ctas: CTA[] | undefined = select(
-			MODULES_READER_REVENUE_MANAGER
-		).getCTAs();
-
-		const newsletterCTA = ctas
-			?.filter( ( { type } ) => type === CTA_TYPES.NEWSLETTER_SIGNUP )
-			.pop();
-
-		return newsletterCTA?.name?.split( '/' ).pop();
-	}, [] );
-
-	const publisherCenterOverviewURL = useSelect(
-		( select: Select ) =>
-			select(
-				MODULES_READER_REVENUE_MANAGER
-			).getPublisherCenterOverviewURL(),
-		[]
-	);
-
-	const publisherCenterCTAEditURL = useSelect(
-		( select: Select ) =>
-			newsletterCTAID
-				? select( MODULES_READER_REVENUE_MANAGER ).getCTAEditLinkURL(
-						newsletterCTAID
-				  )
-				: undefined,
-		[ newsletterCTAID ]
-	);
-
-	const rrmSettingsURL = useSelect(
-		( select: Select ) =>
-			select( CORE_SITE ).getModuleSettingsEditURL(
-				MODULE_SLUG_READER_REVENUE_MANAGER
-			),
-		[]
-	);
-
-	const onClickChangeDisplayOrder = useCallback( () => {
-		trackEvent( 'click_change_display_order_link', stepSlug );
-	}, [ trackEvent, stepSlug ] );
-
-	const onClickChangePlacementSettings = useCallback( () => {
-		trackEvent( 'click_change_placement_settings_link', stepSlug );
-	}, [ trackEvent, stepSlug ] );
-
-	const onClickContactSupport = useCallback( () => {
-		trackEvent( 'click_contact_support_link', stepSlug );
-	}, [ trackEvent, stepSlug ] );
-
-	const onClickEditContent = useCallback( () => {
-		trackEvent( 'click_edit_content_link', stepSlug );
-	}, [ trackEvent, stepSlug ] );
 
 	return (
 		<Fragment>
@@ -129,23 +55,19 @@ const StepSetupCompleteNewsletterSignup: FC = () => {
 				>
 					{ createInterpolateElement(
 						__(
-							'Because you already have other CTAs active, this new form will be displayed last. You can reorder your CTAs at any time in the <a>Publisher center</a>',
+							'Because you already have other CTAs active, this new form will be displayed last. You can reorder your CTAs at any time in the <a>Publisher Center</a>',
 							'google-site-kit'
 						),
 						{
 							a: (
-								<Link
-									href={ publisherCenterOverviewURL }
-									onClick={ onClickChangeDisplayOrder }
-									external
-								/>
+								<PublisherCenterLink eventName="click_change_display_order_link" />
 							),
 						}
 					) }
 				</StepSetupCompleteDetail>
 			) }
 			<StepSetupCompleteDetail
-				title={ __( 'Placement settings', 'google-site-kit' ) }
+				title={ __( 'Placement', 'google-site-kit' ) }
 			>
 				{ createInterpolateElement(
 					__(
@@ -154,11 +76,7 @@ const StepSetupCompleteNewsletterSignup: FC = () => {
 					),
 					{
 						a: (
-							<Link
-								href={ rrmSettingsURL }
-								onClick={ onClickChangePlacementSettings }
-								external
-							/>
+							<ModuleSettingsLink eventName="click_change_placement_settings_link" />
 						),
 					}
 				) }
@@ -168,18 +86,15 @@ const StepSetupCompleteNewsletterSignup: FC = () => {
 			>
 				{ createInterpolateElement(
 					__(
-						'You can edit the content of the CTA any time in <a>Publisher center</a>',
+						'You can edit the content of the CTA any time in <a>Publisher Center</a>',
 						'google-site-kit'
 					),
 					{
 						a: (
-							<Link
-								href={
-									publisherCenterCTAEditURL ||
-									publisherCenterOverviewURL
-								}
-								onClick={ onClickEditContent }
-								external
+							<CTAEditLink
+								eventName="click_edit_content_link"
+								ctaID={ ctaID }
+								ctaType={ CTA_TYPES.NEWSLETTER_SIGNUP }
 							/>
 						),
 					}
@@ -195,10 +110,11 @@ const StepSetupCompleteNewsletterSignup: FC = () => {
 					),
 					{
 						a: (
-							<Link
+							<ExpressSetupStepLink
 								href={ SUPPORT_URL }
-								onClick={ onClickContactSupport }
+								eventName="click_contact_support_link"
 								external
+								hideExternalIndicator
 							/>
 						),
 					}

@@ -126,7 +126,7 @@ exports[`SetupUsingProxyWithSignIn should have only the initial stub segment in 
                     <span
                       class="googlesitekit-user-menu__item-label"
                     >
-                      Manage Sites
+                      Manage sites
                     </span>
                   </div>
                 </li>
@@ -208,7 +208,7 @@ exports[`SetupUsingProxyWithSignIn should have only the initial stub segment in 
                     Analytics
                   </span>
                   <span
-                    class="googlesitekit-badge googlesitekit-badge--recommendation googlesitekit-splash__analytics-recommended-badge"
+                    class="googlesitekit-typography googlesitekit-badge googlesitekit-badge--recommendation googlesitekit-splash__analytics-recommended-badge googlesitekit-typography--label googlesitekit-typography--small"
                   >
                     Recommended
                   </span>
@@ -516,7 +516,7 @@ exports[`SetupUsingProxyWithSignIn should not render the Activate Analytics noti
                     <span
                       class="googlesitekit-user-menu__item-label"
                     >
-                      Manage Sites
+                      Manage sites
                     </span>
                   </div>
                 </li>
@@ -826,7 +826,7 @@ exports[`SetupUsingProxyWithSignIn should not render the Analytics checkbox when
                     <span
                       class="googlesitekit-user-menu__item-label"
                     >
-                      Manage Sites
+                      Manage sites
                     </span>
                   </div>
                 </li>
@@ -1136,7 +1136,7 @@ exports[`SetupUsingProxyWithSignIn should render the progress indicator 1`] = `
                     <span
                       class="googlesitekit-user-menu__item-label"
                     >
-                      Manage Sites
+                      Manage sites
                     </span>
                   </div>
                 </li>
@@ -1218,7 +1218,7 @@ exports[`SetupUsingProxyWithSignIn should render the progress indicator 1`] = `
                     Analytics
                   </span>
                   <span
-                    class="googlesitekit-badge googlesitekit-badge--recommendation googlesitekit-splash__analytics-recommended-badge"
+                    class="googlesitekit-typography googlesitekit-badge googlesitekit-badge--recommendation googlesitekit-splash__analytics-recommended-badge googlesitekit-typography--label googlesitekit-typography--small"
                   >
                     Recommended
                   </span>
@@ -1526,7 +1526,7 @@ exports[`SetupUsingProxyWithSignIn should render the setup page correctly 1`] = 
                     <span
                       class="googlesitekit-user-menu__item-label"
                     >
-                      Manage Sites
+                      Manage sites
                     </span>
                   </div>
                 </li>
@@ -1608,7 +1608,7 @@ exports[`SetupUsingProxyWithSignIn should render the setup page correctly 1`] = 
                     Analytics
                   </span>
                   <span
-                    class="googlesitekit-badge googlesitekit-badge--recommendation googlesitekit-splash__analytics-recommended-badge"
+                    class="googlesitekit-typography googlesitekit-badge googlesitekit-badge--recommendation googlesitekit-splash__analytics-recommended-badge googlesitekit-typography--label googlesitekit-typography--small"
                   >
                     Recommended
                   </span>
@@ -1916,7 +1916,7 @@ exports[`SetupUsingProxyWithSignIn should render the setup page with the Analyti
                     <span
                       class="googlesitekit-user-menu__item-label"
                     >
-                      Manage Sites
+                      Manage sites
                     </span>
                   </div>
                 </li>
@@ -1998,7 +1998,7 @@ exports[`SetupUsingProxyWithSignIn should render the setup page with the Analyti
                     Analytics
                   </span>
                   <span
-                    class="googlesitekit-badge googlesitekit-badge--recommendation googlesitekit-splash__analytics-recommended-badge"
+                    class="googlesitekit-typography googlesitekit-badge googlesitekit-badge--recommendation googlesitekit-splash__analytics-recommended-badge googlesitekit-typography--label googlesitekit-typography--small"
                   >
                     Recommended
                   </span>
@@ -2306,7 +2306,7 @@ exports[`SetupUsingProxyWithSignIn should render the setup page, including the A
                     <span
                       class="googlesitekit-user-menu__item-label"
                     >
-                      Manage Sites
+                      Manage sites
                     </span>
                   </div>
                 </li>
@@ -2388,7 +2388,7 @@ exports[`SetupUsingProxyWithSignIn should render the setup page, including the A
                     Analytics
                   </span>
                   <span
-                    class="googlesitekit-badge googlesitekit-badge--recommendation googlesitekit-splash__analytics-recommended-badge"
+                    class="googlesitekit-typography googlesitekit-badge googlesitekit-badge--recommendation googlesitekit-splash__analytics-recommended-badge googlesitekit-typography--label googlesitekit-typography--small"
                   >
                     Recommended
                   </span>

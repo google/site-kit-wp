@@ -24,7 +24,7 @@ import { createElement } from '@wordpress/element';
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import { setupCompleteStep } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/common-steps';
 import { EXPRESS_SETUP_CTAS } from '@/js/modules/reader-revenue-manager/datastore/constants';
 import { mockLocation } from '@tests/js/mock-browser-utils';
@@ -37,6 +37,7 @@ import {
 	fireEvent,
 	provideSiteInfo,
 	provideUserAuthentication,
+	provideUserCapabilities,
 	render,
 	waitForDefaultTimeouts,
 } from '@tests/js/test-utils';
@@ -84,9 +85,10 @@ describe( 'useExpressSetupSurveyTriggers', () => {
 	}
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		provideUserAuthentication( registry );
+		provideUserCapabilities( registry );
 		provideSiteInfo( registry );
 
 		// Not the shared `mockSurveyEndpoints()` helper: it mocks a single

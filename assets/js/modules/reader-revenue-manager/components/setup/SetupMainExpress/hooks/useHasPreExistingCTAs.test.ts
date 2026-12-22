@@ -17,16 +17,17 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { publications } from '@/js/modules/reader-revenue-manager/datastore/__fixtures__';
 import { MODULES_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/datastore/constants';
+import {
+	CTA_STATES,
+	CTA_TYPES,
+} from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 import { providePublication } from '@/js/modules/reader-revenue-manager/utils/test-utils';
+import { mockLocation } from '@tests/js/mock-browser-utils';
 import {
 	createTestRegistry,
 	muteFetch,
@@ -34,29 +35,56 @@ import {
 } from '@tests/js/test-utils';
 import useHasPreExistingCTAs from './useHasPreExistingCTAs';
 
-// eslint-disable-next-line sitekit/acronym-case -- `Id` is the identifier used by the API.
+/* eslint-disable sitekit/acronym-case -- `Id` is the identifier used by the API. */
+const ORGANIZATION_ID = publications[ 0 ].organizationId;
 const PUBLICATION_ID = publications[ 0 ].publicationId;
+/* eslint-enable sitekit/acronym-case */
+
+const PUBLICATION_PARAMS = {
+	organizationID: ORGANIZATION_ID,
+	publicationID: PUBLICATION_ID,
+};
 
 describe( 'useHasPreExistingCTAs', () => {
-	let registry: WPDataRegistry;
+	mockLocation();
+
+	let registry: Registry;
 
 	const ctasEndpoint = new RegExp(
 		'^/google-site-kit/v1/modules/reader-revenue-manager/data/ctas'
 	);
 
+	// The CTA being set up, identified by the `ctaID` query argument.
 	const cta = {
 		name: `organizations/ABCD1234/publications/${ PUBLICATION_ID }/ctas/9d2418415-ab3a`,
-		type: 'NEWSLETTER_SIGNUP',
+		type: CTA_TYPES.NEWSLETTER_SIGNUP,
+		state: CTA_STATES.ACTIVE,
 	};
 
-	const otherCTA = {
+	const otherActiveCTA = {
 		name: `organizations/ABCD1234/publications/${ PUBLICATION_ID }/ctas/8j8152411-cd4b`,
-		type: 'NEWSLETTER_SIGNUP',
+		type: CTA_TYPES.NEWSLETTER_SIGNUP,
+		state: CTA_STATES.ACTIVE,
 	};
+
+	const otherDraftCTA = {
+		name: `organizations/ABCD1234/publications/${ PUBLICATION_ID }/ctas/7k7041311-ef5c`,
+		type: CTA_TYPES.SURVEY,
+		state: CTA_STATES.DRAFT,
+	};
+
+	function receiveCTAs( ctas: object[] ) {
+		registry
+			.dispatch( MODULES_READER_REVENUE_MANAGER )
+			.receiveGetPublicationCTAs( ctas, PUBLICATION_PARAMS );
+	}
 
 	beforeEach( () => {
 		registry = createTestRegistry();
 		providePublication( registry, publications[ 0 ] );
+
+		global.location.href =
+			'http://example.com/?cta=newsletter-signup&step=setup-complete&ctaID=9d2418415-ab3a';
 	} );
 
 	it( 'returns undefined while the CTAs are loading', () => {
@@ -71,11 +99,8 @@ describe( 'useHasPreExistingCTAs', () => {
 		unmount();
 	} );
 
-	it( 'returns false when there are no configured CTAs', () => {
-		registry.dispatch( MODULES_READER_REVENUE_MANAGER ).receiveGetCTAs( {
-			ctas: [],
-			params: { publicationID: PUBLICATION_ID },
-		} );
+	it( 'returns false when there are no CTAs', () => {
+		receiveCTAs( [] );
 
 		const { result } = renderHook( () => useHasPreExistingCTAs(), {
 			registry,
@@ -84,11 +109,8 @@ describe( 'useHasPreExistingCTAs', () => {
 		expect( result.current ).toBe( false );
 	} );
 
-	it( 'returns false when there is only the CTA just created in this setup flow', () => {
-		registry.dispatch( MODULES_READER_REVENUE_MANAGER ).receiveGetCTAs( {
-			ctas: [ cta ],
-			params: { publicationID: PUBLICATION_ID },
-		} );
+	it( 'returns false when there is only the CTA being set up', () => {
+		receiveCTAs( [ cta ] );
 
 		const { result } = renderHook( () => useHasPreExistingCTAs(), {
 			registry,
@@ -97,11 +119,44 @@ describe( 'useHasPreExistingCTAs', () => {
 		expect( result.current ).toBe( false );
 	} );
 
-	it( 'returns true when there is more than one configured CTA', () => {
-		registry.dispatch( MODULES_READER_REVENUE_MANAGER ).receiveGetCTAs( {
-			ctas: [ cta, otherCTA ],
-			params: { publicationID: PUBLICATION_ID },
+	it( 'returns false when the other CTAs are not active', () => {
+		receiveCTAs( [ cta, otherDraftCTA ] );
+
+		const { result } = renderHook( () => useHasPreExistingCTAs(), {
+			registry,
 		} );
+
+		expect( result.current ).toBe( false );
+	} );
+
+	it( 'returns false when another CTA has no state', () => {
+		receiveCTAs( [
+			cta,
+			{ name: otherActiveCTA.name, type: otherActiveCTA.type },
+		] );
+
+		const { result } = renderHook( () => useHasPreExistingCTAs(), {
+			registry,
+		} );
+
+		expect( result.current ).toBe( false );
+	} );
+
+	it( 'returns true when there is another active CTA', () => {
+		receiveCTAs( [ cta, otherDraftCTA, otherActiveCTA ] );
+
+		const { result } = renderHook( () => useHasPreExistingCTAs(), {
+			registry,
+		} );
+
+		expect( result.current ).toBe( true );
+	} );
+
+	it( 'counts every active CTA when there is no `ctaID` query argument', () => {
+		global.location.href =
+			'http://example.com/?cta=newsletter-signup&step=setup-complete';
+
+		receiveCTAs( [ cta ] );
 
 		const { result } = renderHook( () => useHasPreExistingCTAs(), {
 			registry,

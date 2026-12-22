@@ -35,12 +35,14 @@ export interface TileShellProps {
 	className?: string;
 	/** Tile title, shown as the heading element that `titleAs` sets. */
 	title: ReactNode;
-	/** Heading element of the title, `h3` by default, or `h4` for a tile under an `h3` heading. */
+	/** Heading element of the title, `h3` by default. */
 	titleAs?: 'h3' | 'h4';
 	/** Label at the end of the header, such as a column name. */
 	headerLabel?: string;
 	/** Tooltip content shown next to the title. */
 	infoTooltip?: ReactNode;
+	/** Extra class for the tooltip's popup, e.g. to set its width. */
+	infoTooltipClassName?: string;
 	/** Extra class for the body element. */
 	bodyClassName?: string;
 }
@@ -52,6 +54,7 @@ const TileShell: FC< TileShellProps > = ( {
 	titleAs = 'h3',
 	headerLabel,
 	infoTooltip,
+	infoTooltipClassName,
 	bodyClassName,
 	children,
 } ) => {
@@ -61,14 +64,19 @@ const TileShell: FC< TileShellProps > = ( {
 				<div className={ `${ baseClassName }__header` }>
 					<Typography
 						as={ titleAs }
-						type="title"
+						type="body"
 						size="small"
 						className={ `${ baseClassName }__title` }
 					>
 						{ title }
 					</Typography>
 
-					{ !! infoTooltip && <InfoTooltip title={ infoTooltip } /> }
+					{ !! infoTooltip && (
+						<InfoTooltip
+							title={ infoTooltip }
+							tooltipClassName={ infoTooltipClassName }
+						/>
+					) }
 
 					{ !! headerLabel && (
 						<Typography

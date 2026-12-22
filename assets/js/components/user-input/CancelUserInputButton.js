@@ -33,18 +33,24 @@ import { Button } from 'googlesitekit-components';
 import { useDispatch, useSelect } from 'googlesitekit-data';
 import { CORE_LOCATION } from '@/js/googlesitekit/datastore/location/constants';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
+import usePendingSetupReturnURL from '@/js/hooks/usePendingSetupReturnURL';
+import { KEY_METRICS_FEATURE_SLUG } from '@/js/modules/analytics-4/feature-discovery/constants';
 
 export default function CancelUserInputButton( { disabled } ) {
 	const dashboardURL = useSelect( ( select ) =>
 		select( CORE_SITE ).getAdminURL( 'googlesitekit-dashboard' )
 	);
 
+	// Where the questionnaire was started from the hub, cancelling returns the
+	// user there rather than to the dashboard.
+	const hubURL = usePendingSetupReturnURL( KEY_METRICS_FEATURE_SLUG );
+
 	const { navigateTo } = useDispatch( CORE_LOCATION );
 
 	return (
 		<Button
 			className="googlesitekit-user-input__buttons--cancel"
-			onClick={ () => navigateTo( dashboardURL ) }
+			onClick={ () => navigateTo( hubURL || dashboardURL ) }
 			disabled={ disabled }
 			tertiary
 		>

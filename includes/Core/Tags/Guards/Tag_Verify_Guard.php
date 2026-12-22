@@ -49,6 +49,6 @@ class Tag_Verify_Guard implements Guard_Interface {
 	 * @return bool|\WP_Error TRUE if guarded tag can be activated, otherwise FALSE or an error.
 	 */
 	public function can_activate() {
-		return ! $this->input->filter( INPUT_GET, 'tagverify', FILTER_VALIDATE_BOOLEAN );
+		return ! $this->input->filter( INPUT_GET, 'tagverify', FILTER_VALIDATE_BOOLEAN ); // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
 	}
 }

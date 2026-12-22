@@ -18,6 +18,7 @@
 
 export const CTA_TYPES = {
 	NEWSLETTER_SIGNUP: 'NEWSLETTER_SIGNUP',
+	SURVEY: 'SURVEY',
 } as const;
 
 export type CallToActionType = typeof CTA_TYPES[ keyof typeof CTA_TYPES ];
@@ -40,5 +41,7 @@ export interface CallToActionTypeHandler<
 	Type extends CallToActionType = CallToActionType
 > {
 	type: Type;
+	// The path segment of the type's CTA edit screen in the Publisher Center.
+	editPathSegment: string;
 	validateConfig: ( config: unknown ) => void;
 }

@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Select } from 'googlesitekit-data';
+import { Registry, Select } from 'googlesitekit-data';
 import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
 import { getFeatureIncompleteSetupReminderKey } from '@/js/googlesitekit/datastore/feature-discovery/utils';
 import {
@@ -30,12 +30,12 @@ import { NOTIFICATION_GROUPS } from '@/js/googlesitekit/notifications/constants'
 import { CORE_NOTIFICATIONS } from '@/js/googlesitekit/notifications/datastore/constants';
 import { createTestRegistry } from '@tests/js/utils';
 import {
-	requireSetupCTAsNotHidden,
+	isSetupHeaderNotificationFirst,
 	shouldHideSetupCTAs,
 } from './setup-cta-visibility';
 
 describe( 'shouldHideSetupCTAs', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
+	let registry: Registry;
 
 	function callHelper() {
 		return shouldHideSetupCTAs(
@@ -53,10 +53,24 @@ describe( 'shouldHideSetupCTAs', () => {
 			);
 	}
 
+	function receiveSetupModalsQueue( ids: string[] ) {
+		registry.dispatch( CORE_NOTIFICATIONS ).receiveQueuedNotifications(
+			ids.map( ( id ) => ( { id } ) ),
+			NOTIFICATION_GROUPS.SETUP_MODALS
+		);
+		registry
+			.dispatch( CORE_NOTIFICATIONS )
+			.finishResolution( 'getQueuedNotifications', [
+				VIEW_CONTEXT_MAIN_DASHBOARD,
+				NOTIFICATION_GROUPS.SETUP_MODALS,
+			] );
+	}
+
 	beforeEach( () => {
 		registry = createTestRegistry();
 		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
 		registry.dispatch( CORE_USER ).receiveGetDismissedPrompts( {} );
+		receiveSetupModalsQueue( [] );
 	} );
 
 	it( 'returns false when nothing suppresses the setup CTAs', () => {
@@ -79,8 +93,76 @@ describe( 'shouldHideSetupCTAs', () => {
 		expect( callHelper() ).toBe( true );
 	} );
 
-	it( 'returns true when connect-more-services-notification is first in the header queue', () => {
-		receiveFirstHeaderNotification( 'connect-more-services-notification' );
+	it( 'returns true when an incomplete setup reminder is first in the header queue', () => {
+		receiveFirstHeaderNotification(
+			getFeatureIncompleteSetupReminderKey( 'newsletter-signup' )
+		);
+
+		expect( callHelper() ).toBe( true );
+	} );
+
+	it( 'returns false when another notification is first in the header queue', () => {
+		receiveFirstHeaderNotification( 'some-other-notification' );
+
+		expect( callHelper() ).toBe( false );
+	} );
+
+	it( 'returns true while a setup modal is queued', () => {
+		receiveSetupModalsQueue( [ 'feature_discovery_callout_notification' ] );
+
+		expect( callHelper() ).toBe( true );
+	} );
+
+	it( 'returns true while the setup modals queue is still resolving', () => {
+		registry
+			.dispatch( CORE_NOTIFICATIONS )
+			.invalidateResolution( 'getQueuedNotifications', [
+				VIEW_CONTEXT_MAIN_DASHBOARD,
+				NOTIFICATION_GROUPS.SETUP_MODALS,
+			] );
+		// While the queue fills it reads as empty.
+		registry
+			.dispatch( CORE_NOTIFICATIONS )
+			.startResolution( 'getQueuedNotifications', [
+				VIEW_CONTEXT_MAIN_DASHBOARD,
+				NOTIFICATION_GROUPS.SETUP_MODALS,
+			] );
+
+		expect( callHelper() ).toBe( true );
+	} );
+} );
+
+describe( 'isSetupHeaderNotificationFirst', () => {
+	let registry: Registry;
+
+	function callHelper() {
+		return isSetupHeaderNotificationFirst(
+			registry.select as Select,
+			VIEW_CONTEXT_MAIN_DASHBOARD
+		);
+	}
+
+	function receiveFirstHeaderNotification( id: string ) {
+		registry
+			.dispatch( CORE_NOTIFICATIONS )
+			.receiveQueuedNotifications(
+				[ { id } ],
+				NOTIFICATION_GROUPS.DEFAULT
+			);
+	}
+
+	beforeEach( () => {
+		registry = createTestRegistry();
+		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
+		registry.dispatch( CORE_USER ).receiveGetDismissedPrompts( {} );
+	} );
+
+	it( 'returns false when the header queue is empty', () => {
+		expect( callHelper() ).toBe( false );
+	} );
+
+	it( 'returns true when activate-analytics-notification is first in the header queue', () => {
+		receiveFirstHeaderNotification( 'activate-analytics-notification' );
 
 		expect( callHelper() ).toBe( true );
 	} );
@@ -98,88 +180,14 @@ describe( 'shouldHideSetupCTAs', () => {
 
 		expect( callHelper() ).toBe( false );
 	} );
-} );
 
-describe( 'requireSetupCTAsNotHidden', () => {
-	let registry: ReturnType< typeof createTestRegistry >;
-
-	function callRequirement() {
-		return requireSetupCTAsNotHidden()(
-			registry as never,
-			VIEW_CONTEXT_MAIN_DASHBOARD
-		);
-	}
-
-	beforeEach( () => {
-		registry = createTestRegistry();
-	} );
-
-	it( 'returns a callback rather than a verdict', () => {
-		expect( typeof requireSetupCTAsNotHidden() ).toBe( 'function' );
-	} );
-
-	it( 'resolves true when nothing suppresses the setup CTAs', async () => {
-		registry.dispatch( CORE_USER ).receiveGetDismissedItems( [] );
-		registry.dispatch( CORE_USER ).receiveGetDismissedPrompts( {} );
-		registry
-			.dispatch( CORE_NOTIFICATIONS )
-			.receiveQueuedNotifications( [], NOTIFICATION_GROUPS.DEFAULT );
-
-		await expect( callRequirement() ).resolves.toBe( true );
-	} );
-
-	it( 'resolves false when the initial setup notification timeout is dismissed', async () => {
+	it( 'ignores the initial setup notification timeout', () => {
 		registry
 			.dispatch( CORE_USER )
 			.receiveGetDismissedItems( [
 				INITIAL_SETUP_NOTIFICATION_TIMEOUT_SLUG,
 			] );
-		registry.dispatch( CORE_USER ).receiveGetDismissedPrompts( {} );
-		registry
-			.dispatch( CORE_NOTIFICATIONS )
-			.receiveQueuedNotifications( [], NOTIFICATION_GROUPS.DEFAULT );
 
-		await expect( callRequirement() ).resolves.toBe( false );
-	} );
-
-	// The `await` is the only thing this adds over `shouldHideSetupCTAs`: both
-	// selectors it reads report `undefined` until they resolve, which reads as
-	// "nothing to hide" and would let the overlay through on the very load it is
-	// meant to stay off.
-	it( 'waits for the dismissed items to arrive before deciding', async () => {
-		// A delayed response is the whole point: read synchronously, the store
-		// still says nothing is dismissed, so an unawaited check would resolve
-		// `true` and let the overlay through.
-		// `get`, not `getOnce`: the synchronous read below starts the resolver,
-		// so the endpoint is asked for twice.
-		fetchMock.get(
-			new RegExp( '^/google-site-kit/v1/core/user/data/dismissed-items' ),
-			() =>
-				new Promise( ( resolve ) =>
-					setTimeout(
-						() =>
-							resolve( {
-								body: [
-									INITIAL_SETUP_NOTIFICATION_TIMEOUT_SLUG,
-								],
-								status: 200,
-							} ),
-						50
-					)
-				)
-		);
-		registry.dispatch( CORE_USER ).receiveGetDismissedPrompts( {} );
-		registry
-			.dispatch( CORE_NOTIFICATIONS )
-			.receiveQueuedNotifications( [], NOTIFICATION_GROUPS.DEFAULT );
-
-		expect(
-			shouldHideSetupCTAs(
-				registry.select as Select,
-				VIEW_CONTEXT_MAIN_DASHBOARD
-			)
-		).toBe( false );
-
-		await expect( callRequirement() ).resolves.toBe( false );
+		expect( callHelper() ).toBe( false );
 	} );
 } );

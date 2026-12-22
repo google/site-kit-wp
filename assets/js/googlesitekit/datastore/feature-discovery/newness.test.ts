@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { WEEK_IN_SECONDS } from '@/js/util';
 import {
@@ -58,7 +54,7 @@ function createSettings(
 }
 
 describe( 'core/feature-discovery newness', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	function registerFeature(
 		slug: string,
@@ -332,6 +328,100 @@ describe( 'core/feature-discovery newness', () => {
 					.map( ( { slug }: { slug: string } ) => slug )
 			).toEqual( [ 'eligible-in-progress' ] );
 		} );
+
+		it( 'should return undefined while a new, undismissed feature’s isEnabled() is undefined', () => {
+			provideNewnessState();
+			registerFeature( 'loading-feature', {
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					isEnabled: () => undefined,
+				},
+			} );
+
+			expect(
+				registry.select( CORE_FEATURE_DISCOVERY ).getWhatsNewFeatures()
+			).toBeUndefined();
+		} );
+
+		it( 'should include a new, undismissed feature once its isEnabled() returns false', () => {
+			provideNewnessState();
+			registerFeature( 'loaded-feature', {
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					isEnabled: () => false,
+				},
+			} );
+
+			expect(
+				registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.getWhatsNewFeatures()
+					.map( ( { slug }: { slug: string } ) => slug )
+			).toEqual( [ 'loaded-feature' ] );
+		} );
+
+		it( 'should return undefined while a new, undismissed feature’s isInProgress() is undefined', () => {
+			provideNewnessState();
+			registerFeature( 'loading-progress', {
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					isEnabled: () => false,
+					isInProgress: () => undefined,
+				},
+			} );
+
+			expect(
+				registry.select( CORE_FEATURE_DISCOVERY ).getWhatsNewFeatures()
+			).toBeUndefined();
+		} );
+
+		it( 'should return undefined while a new, undismissed feature’s prerequisite module state is loading', () => {
+			// Use a registry without the modules `beforeEach()` provides.
+			registry = createTestRegistry();
+			freezeFetch(
+				new RegExp( '^/google-site-kit/v1/core/modules/data/list' )
+			);
+			provideNewnessState();
+			registerFeature( 'needs-module', {
+				prerequisiteModules: [ 'analytics-4' ],
+			} );
+
+			expect(
+				registry.select( CORE_FEATURE_DISCOVERY ).getWhatsNewFeatures()
+			).toBeUndefined();
+		} );
+
+		it( 'should not wait on features that are dismissed, not new, or missing prerequisite modules', () => {
+			provideModules( registry, [
+				{ slug: 'analytics-4', active: false, connected: false },
+			] );
+			provideNewnessState( {
+				dismissedItems: [ getFeatureDismissalKey( 'dismissed' ) ],
+			} );
+			const loadingSetup = {
+				type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+				isEnabled: () => undefined,
+				isInProgress: () => undefined,
+			};
+
+			registerFeature( 'ready' );
+			registerFeature( 'dismissed', { setup: loadingSetup } );
+			registerFeature( 'not-new', {
+				setup: loadingSetup,
+				addedInVersion: '1.100.0',
+			} );
+			registerFeature( 'no-prerequisite', {
+				setup: loadingSetup,
+				prerequisiteModules: [ 'analytics-4' ],
+			} );
+
+			expect(
+				registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.getWhatsNewFeatures()
+					.map( ( { slug }: { slug: string } ) => slug )
+			).toEqual( [ 'ready' ] );
+		} );
 	} );
 
 	describe( 'isFeatureUnread', () => {
@@ -434,6 +524,44 @@ describe( 'core/feature-discovery newness', () => {
 			expect(
 				registry.select( CORE_FEATURE_DISCOVERY ).getNewFeatureCount()
 			).toBe( 0 );
+		} );
+
+		it( 'should not check the setup state of features that are not new or are dismissed', () => {
+			provideNewnessState( {
+				dismissedItems: [ getFeatureDismissalKey( 'dismissed' ) ],
+			} );
+
+			const isNewFeatureEnabled = jest.fn( () => false );
+			const isOldFeatureEnabled = jest.fn( () => false );
+			const isDismissedFeatureEnabled = jest.fn( () => false );
+
+			registerFeature( 'new', {
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					isEnabled: isNewFeatureEnabled,
+				},
+			} );
+			registerFeature( 'old', {
+				addedInVersion: '1.113.0',
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					isEnabled: isOldFeatureEnabled,
+				},
+			} );
+			registerFeature( 'dismissed', {
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					isEnabled: isDismissedFeatureEnabled,
+				},
+			} );
+
+			expect(
+				registry.select( CORE_FEATURE_DISCOVERY ).getNewFeatureCount()
+			).toBe( 1 );
+
+			expect( isNewFeatureEnabled ).toHaveBeenCalled();
+			expect( isOldFeatureEnabled ).not.toHaveBeenCalled();
+			expect( isDismissedFeatureEnabled ).not.toHaveBeenCalled();
 		} );
 	} );
 

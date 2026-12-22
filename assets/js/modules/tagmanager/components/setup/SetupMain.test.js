@@ -19,15 +19,23 @@
 /**
  * Internal dependencies
  */
+import { getItem } from '@/js/googlesitekit/api/cache';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
 import {
 	AMP_MODE_PRIMARY,
 	AMP_MODE_SECONDARY,
 } from '@/js/googlesitekit/datastore/site/constants';
+import {
+	FEATURE_DISCOVERY_SETUP_CACHE_KEY,
+	consumePendingSetup,
+	setPendingSetup,
+} from '@/js/googlesitekit/feature-discovery/pending-setup';
 import { withActive } from '@/js/googlesitekit/modules/datastore/__fixtures__';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
+import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { MODULE_SLUG_TAGMANAGER } from '@/js/modules/tagmanager/constants';
 import { buildAccountWithContainers } from '@/js/modules/tagmanager/datastore/__factories__';
+import * as fixtures from '@/js/modules/tagmanager/datastore/__fixtures__';
 import {
 	CONTAINER_CREATE,
 	CONTEXT_AMP,
@@ -35,8 +43,17 @@ import {
 	FORM_SETUP,
 	MODULES_TAGMANAGER,
 } from '@/js/modules/tagmanager/datastore/constants';
-import { createTestRegistry, render } from '@tests/js/test-utils';
-import { provideSiteInfo, provideUserAuthentication } from '@tests/js/utils';
+import {
+	createTestRegistry,
+	fireEvent,
+	render,
+	waitFor,
+} from '@tests/js/test-utils';
+import {
+	provideModules,
+	provideSiteInfo,
+	provideUserAuthentication,
+} from '@tests/js/utils';
 import SetupMain from './SetupMain';
 
 describe( 'SetupMain', () => {
@@ -264,6 +281,99 @@ describe( 'SetupMain', () => {
 					)
 				).toHaveClass( 'mdc-text-field--error' );
 			} );
+		} );
+	} );
+
+	describe( 'continue to Analytics setup', () => {
+		beforeEach( () => {
+			const webContainerVersion =
+				fixtures.liveContainerVersions.web.googleTag;
+			const accountID = webContainerVersion.accountId; // eslint-disable-line sitekit/acronym-case
+			const internalContainerID = webContainerVersion.containerId; // eslint-disable-line sitekit/acronym-case
+
+			provideModules( registry, [
+				{
+					slug: MODULE_SLUG_TAGMANAGER,
+					active: true,
+					connected: false,
+				},
+				{
+					slug: MODULE_SLUG_ANALYTICS_4,
+					active: false,
+					connected: false,
+				},
+			] );
+
+			registry
+				.dispatch( MODULES_TAGMANAGER )
+				.receiveGetAccounts( fixtures.accounts );
+			registry
+				.dispatch( MODULES_TAGMANAGER )
+				.receiveGetContainers( [ webContainerVersion.container ], {
+					accountID,
+				} );
+			registry
+				.dispatch( MODULES_TAGMANAGER )
+				.receiveGetLiveContainerVersion( webContainerVersion, {
+					accountID,
+					internalContainerID,
+				} );
+			registry.dispatch( MODULES_TAGMANAGER ).setAccountID( accountID );
+			registry
+				.dispatch( MODULES_TAGMANAGER )
+				// eslint-disable-next-line sitekit/acronym-case
+				.setContainerID( webContainerVersion.container.publicId );
+			registry
+				.dispatch( MODULES_TAGMANAGER )
+				.setInternalContainerID( internalContainerID );
+
+			fetchMock.postOnce( new RegExp( 'tagmanager/data/settings' ), {
+				body: registry.select( MODULES_TAGMANAGER ).getSettings(),
+				status: 200,
+			} );
+			fetchMock.postOnce( new RegExp( 'core/modules/data/activation' ), {
+				body: { success: true },
+				status: 200,
+			} );
+			fetchMock.getOnce( new RegExp( 'core/user/data/authentication' ), {
+				body: {},
+				status: 200,
+			} );
+		} );
+
+		afterEach( async () => {
+			await consumePendingSetup();
+		} );
+
+		it( 'should move a pending Tag Manager setup record to Analytics before navigating to the Analytics setup', async () => {
+			await setPendingSetup( 'tagmanager', '/whats-new' );
+
+			let recordWhenFinishing;
+			const finishSetup = jest.fn( async () => {
+				const { value } = await getItem(
+					FEATURE_DISCOVERY_SETUP_CACHE_KEY
+				);
+				recordWhenFinishing = value;
+			} );
+
+			const { getByRole, waitForRegistry } = render(
+				<SetupMain finishSetup={ finishSetup } />,
+				{ registry }
+			);
+			await waitForRegistry();
+
+			fireEvent.click(
+				getByRole( 'button', { name: /continue to analytics setup/i } )
+			);
+
+			await waitFor( () => expect( finishSetup ).toHaveBeenCalled() );
+			await waitFor( () =>
+				expect( recordWhenFinishing ).toEqual( {
+					featureSlug: 'analytics',
+					returnTab: '/whats-new',
+				} )
+			);
+			expect( finishSetup ).toHaveBeenCalledTimes( 1 );
 		} );
 	} );
 } );

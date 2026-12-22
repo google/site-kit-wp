@@ -22,6 +22,7 @@ use Google\Site_Kit\Core\Permissions\Permissions;
 use Google\Site_Kit\Core\Storage\Options;
 use Google\Site_Kit\Core\Storage\User_Options;
 use Google\Site_Kit\Core\User\Initial_Setup_Settings;
+use Google\Site_Kit\Core\User_Input\Site_Specific_Answers;
 use Google\Site_Kit\Core\Util\Feature_Flags;
 
 /**
@@ -177,6 +178,10 @@ final class Screens {
 					#adminmenu .toplevel_page_googlesitekit-dashboard.wp-has-current-submenu img {
 						opacity: 1;
 					}
+					/* WordPress places its own menu icons 7px from the top of the icon box. */
+					#adminmenu .toplevel_page_googlesitekit-dashboard div.wp-menu-image.svg {
+						background-position: center 7px;
+					}
 				</style>
 				<?php
 			}
@@ -225,7 +230,7 @@ final class Screens {
 	 * Gets the Screen instance for a given hook suffix.
 	 *
 	 * @since 1.11.0
-	 * @since n.e.x.t Returns null for an empty hook suffix.
+	 * @since 1.193.0 Returns null for an empty hook suffix.
 	 *
 	 * @param string|null $hook_suffix The hook suffix associated with the screen to retrieve.
 	 * @return Screen|null Screen instance if available, otherwise null;
@@ -312,8 +317,8 @@ final class Screens {
 		}
 
 		if ( current_user_can( Permissions::VIEW_SPLASH ) ) {
-			$notification = $this->context->input()->filter( INPUT_GET, 'notification' );
-			$panel        = $this->context->input()->filter( INPUT_GET, 'panel' );
+			$notification = $this->context->input()->filter( INPUT_GET, 'notification' ); // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
+			$panel        = $this->context->input()->filter( INPUT_GET, 'panel' ); // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
 
 			// The splash only needs the purpose to sign the user in for the intent:
 			// the service adds the intent arguments back when it returns the user.
@@ -357,7 +362,7 @@ final class Screens {
 			return;
 		}
 
-		if ( Google_Proxy::PURPOSE_INTENT !== $this->context->input()->filter( INPUT_GET, Google_Proxy::PARAM_PURPOSE ) ) {
+		if ( Google_Proxy::PURPOSE_INTENT !== $this->context->input()->filter( INPUT_GET, Google_Proxy::PARAM_PURPOSE ) ) { // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
 			return;
 		}
 
@@ -402,8 +407,8 @@ final class Screens {
 		}
 
 		if ( current_user_can( Permissions::VIEW_DASHBOARD ) ) {
-			$notification = $this->context->input()->filter( INPUT_GET, 'notification' );
-			$panel        = $this->context->input()->filter( INPUT_GET, 'panel' );
+			$notification = $this->context->input()->filter( INPUT_GET, 'notification' ); // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
+			$panel        = $this->context->input()->filter( INPUT_GET, 'panel' ); // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
 
 			wp_safe_redirect(
 				$this->context->admin_url(
@@ -464,6 +469,7 @@ final class Screens {
 	 *
 	 * @since 1.183.0
 	 * @since 1.190.0 Moved from the dashboard screen's `initialize_callback` and skipped for requests with an intent.
+	 * @since n.e.x.t Skips the site purpose step when the site already has a purpose answer.
 	 */
 	private function redirect_dashboard_to_unfinished_setup_step() {
 		if ( ! $this->authentication->is_authenticated() ) {
@@ -483,7 +489,16 @@ final class Screens {
 			return;
 		}
 
-		if ( false === $has_site_purpose_answer ) {
+		if ( false !== $has_site_purpose_answer ) {
+			return;
+		}
+
+		// The splash screen sets this user's `hasSitePurposeAnswer` to `false` on
+		// every sign-in outside an intent, but the purpose answer is saved for the
+		// whole site, so only ask when the site has no answer yet.
+		$site_answers = ( new Site_Specific_Answers( new Options( $this->context ) ) )->get();
+
+		if ( empty( $site_answers['purpose']['values'] ) ) {
 			$this->no_site_purpose_answer_redirect_dashboard_to_setup();
 		}
 	}
@@ -512,9 +527,9 @@ final class Screens {
 	 * @since 1.183.0
 	 */
 	private function analytics_setup_incomplete_redirect_dashboard_to_setup() {
-		$slug          = $this->context->input()->filter( INPUT_GET, 'slug' );
-		$show_progress = $this->context->input()->filter( INPUT_GET, 'showProgress', FILTER_VALIDATE_BOOLEAN );
-		$re_auth       = $this->context->input()->filter( INPUT_GET, 'reAuth', FILTER_VALIDATE_BOOLEAN );
+		$slug          = $this->context->input()->filter( INPUT_GET, 'slug' ); // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
+		$show_progress = $this->context->input()->filter( INPUT_GET, 'showProgress', FILTER_VALIDATE_BOOLEAN ); // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
+		$re_auth       = $this->context->input()->filter( INPUT_GET, 'reAuth', FILTER_VALIDATE_BOOLEAN ); // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
 
 		if ( 'analytics-4' === $slug && $re_auth && $show_progress ) {
 			return;
@@ -553,8 +568,8 @@ final class Screens {
 	 *                  the `intent_code` argument under `code`.
 	 */
 	private function get_intent_attributes( Context $context ) {
-		$intent = $context->input()->filter( INPUT_GET, 'intent' ) ?: '';
-		$code   = $context->input()->filter( INPUT_GET, 'intent_code' ) ?: '';
+		$intent = $context->input()->filter( INPUT_GET, 'intent' ) ?: ''; // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
+		$code   = $context->input()->filter( INPUT_GET, 'intent_code' ) ?: ''; // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
 
 		if (
 			! $intent
@@ -591,7 +606,7 @@ final class Screens {
 					'title'               => __( 'Dashboard', 'google-site-kit' ),
 					'capability'          => Permissions::VIEW_DASHBOARD,
 					'enqueue_callback'    => function ( Assets $assets ) {
-						if ( $this->context->input()->filter( INPUT_GET, 'permaLink' ) ) {
+						if ( $this->context->input()->filter( INPUT_GET, 'permaLink' ) ) { // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
 							$assets->enqueue_asset( 'googlesitekit-entity-dashboard' );
 						} else {
 							$assets->enqueue_asset( 'googlesitekit-main-dashboard' );
@@ -603,9 +618,9 @@ final class Screens {
 					'render_callback'     => function ( Context $context ) {
 						$is_view_only = ! $this->authentication->is_authenticated();
 
-						$setup_slug = htmlspecialchars( $context->input()->filter( INPUT_GET, 'slug' ) ?: '', ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401 );
-						$reauth = $context->input()->filter( INPUT_GET, 'reAuth', FILTER_VALIDATE_BOOLEAN );
-						if ( $context->input()->filter( INPUT_GET, 'permaLink' ) ) {
+						$setup_slug = htmlspecialchars( $context->input()->filter( INPUT_GET, 'slug' ) ?: '', ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401 ); // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
+						$reauth = $context->input()->filter( INPUT_GET, 'reAuth', FILTER_VALIDATE_BOOLEAN ); // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
+						if ( $context->input()->filter( INPUT_GET, 'permaLink' ) ) { // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
 							?>
 							<div id="js-googlesitekit-entity-dashboard" data-view-only="<?php echo esc_attr( $is_view_only ); ?>" class="googlesitekit-page"></div>
 							<?php
@@ -648,15 +663,18 @@ final class Screens {
 						$user_options = new User_Options( $context );
 						$dismissed_items = new Dismissed_Items( $user_options );
 
-						$splash_context = $context->input()->filter( INPUT_GET, 'googlesitekit_context' );
-						$reset_session  = $context->input()->filter( INPUT_GET, 'googlesitekit_reset_session', FILTER_VALIDATE_BOOLEAN );
+						$splash_context = $context->input()->filter( INPUT_GET, 'googlesitekit_context' ); // @phpstan-ignore siteKit.nonceVerification (The proxy links here after the user revokes access, and cannot add a nonce (#724).)
+						$reset_session  = $context->input()->filter( INPUT_GET, 'googlesitekit_reset_session', FILTER_VALIDATE_BOOLEAN ); // @phpstan-ignore siteKit.nonceVerification (The proxy links here after the user revokes access, and cannot add a nonce (#724).)
 
-						// If the user is authenticated, redirect them to the disconnect URL and then send them back here.
+						// The proxy's permissions page links here after the user revokes access, and that link can't carry
+						// a nonce. So anyone could send a user here, and only a token Google refuses to refresh is removed.
 						if ( ! $reset_session && 'revoked' === $splash_context && $this->authentication->is_authenticated() ) {
-							$this->authentication->disconnect();
+							$this->authentication->maybe_remove_revoked_token();
 
-							wp_safe_redirect( add_query_arg( array( 'googlesitekit_reset_session' => 1 ) ) );
-							exit;
+							if ( ! $this->authentication->is_authenticated() ) {
+								wp_safe_redirect( add_query_arg( array( 'googlesitekit_reset_session' => 1 ) ) );
+								exit;
+							}
 						}
 
 						// Don't consider redirect if the current user cannot access the dashboard (yet).
@@ -680,8 +698,8 @@ final class Screens {
 									array_filter(
 										array(
 											// Pass through supported params, or remove if none.
-											'notification' => $context->input()->filter( INPUT_GET, 'notification' ),
-											'panel'        => $context->input()->filter( INPUT_GET, 'panel' ),
+											'notification' => $context->input()->filter( INPUT_GET, 'notification' ), // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
+											'panel'        => $context->input()->filter( INPUT_GET, 'panel' ), // @phpstan-ignore siteKit.nonceVerification (Read-only; changes nothing on the site.)
 										),
 										function ( $value ) {
 											return null !== $value && '' !== $value;

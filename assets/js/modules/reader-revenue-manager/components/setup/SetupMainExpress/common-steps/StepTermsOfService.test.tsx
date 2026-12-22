@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import { VIEW_CONTEXT_MODULE_SETUP } from '@/js/googlesitekit/constants';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
 import {
@@ -51,6 +51,13 @@ import StepTermsOfService from './StepTermsOfService';
 
 const TEST_PUBLICATION: Publication = publications[ 3 ];
 
+const PUBLICATION_PARAMS = {
+	/* eslint-disable sitekit/acronym-case -- `Id` is the identifier used by the API. */
+	organizationID: TEST_PUBLICATION.organizationId,
+	publicationID: TEST_PUBLICATION.publicationId,
+	/* eslint-enable sitekit/acronym-case */
+};
+
 function provideTermsOfService( registry: Registry ) {
 	registry
 		.dispatch( MODULES_READER_REVENUE_MANAGER )
@@ -81,7 +88,7 @@ describe( 'StepTermsOfService', () => {
 	);
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		const moduleData = [
 			{
@@ -199,7 +206,7 @@ describe( 'StepTermsOfService', () => {
 			).toBeChecked();
 			expect(
 				getByRole( 'checkbox', {
-					name: 'Yes, send me customized help, performance suggestions and product updates for Reader Revenue Manager',
+					name: 'Yes, send me customized help, performance suggestions, and product updates for Reader Revenue Manager',
 				} )
 			).toBeChecked();
 		} );
@@ -223,7 +230,7 @@ describe( 'StepTermsOfService', () => {
 
 		fireEvent.click(
 			getByRole( 'checkbox', {
-				name: 'Yes, send me customized help, performance suggestions and product updates for Reader Revenue Manager',
+				name: 'Yes, send me customized help, performance suggestions, and product updates for Reader Revenue Manager',
 			} )
 		);
 
@@ -236,6 +243,7 @@ describe( 'StepTermsOfService', () => {
 		expect( fetchMock ).toHaveFetched( publicationEndpoint, {
 			body: {
 				data: {
+					...PUBLICATION_PARAMS,
 					data: {
 						publicationType: PUBLICATION_TYPES.NON_PROFIT,
 						rrmProduct: {

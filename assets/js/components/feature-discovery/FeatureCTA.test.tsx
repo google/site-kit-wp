@@ -19,8 +19,11 @@
 /**
  * Internal dependencies
  */
-import { FEATURE_DETAIL_PANEL_FEATURE_SLUG_KEY } from '@/js/components/feature-discovery/constants';
-import { Registry, Select } from '@/js/googlesitekit-data';
+import { Registry, Select } from 'googlesitekit-data';
+import {
+	FDH_OPENED_WITH_INTERACTION_SURVEY_TRIGGER_ID,
+	FEATURE_DETAIL_PANEL_FEATURE_SLUG_KEY,
+} from '@/js/components/feature-discovery/constants';
 import {
 	CORE_FEATURE_DISCOVERY,
 	FEATURE_CATEGORIES,
@@ -29,10 +32,18 @@ import {
 } from '@/js/googlesitekit/datastore/feature-discovery/constants';
 import { provideFeatures } from '@/js/googlesitekit/datastore/feature-discovery/test-utils';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
-import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import {
+	CORE_USER,
+	SURVEY_TRIGGER_MAX_TTL,
+} from '@/js/googlesitekit/datastore/user/constants';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
-import { surveyTriggerEndpoint } from '@tests/js/mock-survey-endpoints';
+import * as tracking from '@/js/util/tracking';
+import { mockLocation } from '@tests/js/mock-browser-utils';
+import {
+	surveyTriggerEndpoint,
+	waitForSurveyTrigger,
+} from '@tests/js/mock-survey-endpoints';
 import {
 	act,
 	createTestRegistry,
@@ -40,19 +51,33 @@ import {
 	provideModules,
 	provideSiteInfo,
 	provideUserAuthentication,
+	provideUserCapabilities,
 	render,
 	waitFor,
 } from '@tests/js/test-utils';
 import FeatureCTA from './FeatureCTA';
 
+const mockTrackEvent = jest.spyOn( tracking, 'trackEvent' );
+mockTrackEvent.mockImplementation( () => Promise.resolve() );
+
 describe( 'FeatureCTA', () => {
+	mockLocation();
+
 	let registry: Registry;
 
+	afterEach( () => {
+		mockTrackEvent.mockClear();
+	} );
+
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		// The mocked location has no hash, which the hub's current tab is read from.
+		global.location.hash = '';
+
+		registry = createTestRegistry();
 
 		provideSiteInfo( registry );
 		provideUserAuthentication( registry );
+		provideUserCapabilities( registry );
 		provideModules( registry, [
 			{ slug: MODULE_SLUG_ANALYTICS_4, name: 'Analytics' },
 		] );
@@ -71,9 +96,12 @@ describe( 'FeatureCTA', () => {
 			},
 		] );
 
-		const { getByRole } = render( <FeatureCTA slug="test-feature" />, {
-			registry,
-		} );
+		const { getByRole } = render(
+			<FeatureCTA gaEventCategory="test_category" slug="test-feature" />,
+			{
+				registry,
+			}
+		);
 
 		expect(
 			getByRole( 'button', { name: 'Try it now' } )
@@ -81,9 +109,15 @@ describe( 'FeatureCTA', () => {
 	} );
 
 	it( 'should render nothing for a feature that is not registered', () => {
-		const { queryByRole } = render( <FeatureCTA slug="absent-feature" />, {
-			registry,
-		} );
+		const { queryByRole } = render(
+			<FeatureCTA
+				gaEventCategory="test_category"
+				slug="absent-feature"
+			/>,
+			{
+				registry,
+			}
+		);
 
 		expect( queryByRole( 'button' ) ).not.toBeInTheDocument();
 	} );
@@ -101,24 +135,239 @@ describe( 'FeatureCTA', () => {
 				setup: { type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE },
 			} );
 
-		const { queryByRole } = render( <FeatureCTA slug="test-feature" />, {
-			registry,
-		} );
+		const { queryByRole } = render(
+			<FeatureCTA gaEventCategory="test_category" slug="test-feature" />,
+			{
+				registry,
+			}
+		);
 
 		expect( queryByRole( 'button' ) ).not.toBeInTheDocument();
 	} );
 
-	it( 'should apply the tertiary button style when isTertiary is set', () => {
+	it( 'should apply the tertiary button style when isFeatureCardCTA is set', () => {
 		provideFeatures( registry, [ { slug: 'test-feature' } ] );
 
 		const { getByRole } = render(
-			<FeatureCTA slug="test-feature" isTertiary />,
+			<FeatureCTA
+				gaEventCategory="test_category"
+				slug="test-feature"
+				isFeatureCardCTA
+			/>,
 			{ registry }
 		);
 
 		expect( getByRole( 'button', { name: 'Set up now' } ) ).toHaveClass(
 			'mdc-button--tertiary'
 		);
+	} );
+
+	it( 'should show the card label instead of the feature’s CTA label when isFeatureCardCTA is set', () => {
+		provideFeatures( registry, [
+			{
+				slug: 'test-feature',
+				setup: {
+					type: FEATURE_SETUP_TYPES.SETUP_FLOW,
+					ctaLabel: 'Set up Analytics',
+				},
+			},
+		] );
+
+		const { getByRole, queryByRole } = render(
+			<FeatureCTA
+				gaEventCategory="test_category"
+				slug="test-feature"
+				isFeatureCardCTA
+			/>,
+			{ registry }
+		);
+
+		expect(
+			getByRole( 'button', { name: 'Set up now' } )
+		).toBeInTheDocument();
+
+		expect(
+			queryByRole( 'button', { name: 'Set up Analytics' } )
+		).not.toBeInTheDocument();
+	} );
+
+	it( 'should show the feature’s CTA label when isFeatureCardCTA is not set', () => {
+		provideFeatures( registry, [
+			{
+				slug: 'test-feature',
+				setup: {
+					type: FEATURE_SETUP_TYPES.SETUP_FLOW,
+					ctaLabel: 'Set up Analytics',
+				},
+			},
+		] );
+
+		const { getByRole, queryByRole } = render(
+			<FeatureCTA gaEventCategory="test_category" slug="test-feature" />,
+			{ registry }
+		);
+
+		expect(
+			getByRole( 'button', { name: 'Set up Analytics' } )
+		).toBeInTheDocument();
+
+		expect(
+			queryByRole( 'button', { name: 'Set up now' } )
+		).not.toBeInTheDocument();
+	} );
+
+	describe( 'for an in-progress feature', () => {
+		it.each( [
+			[ 'setup flow', FEATURE_SETUP_TYPES.SETUP_FLOW, 'Set up now' ],
+			[
+				'in-place panel',
+				FEATURE_SETUP_TYPES.IN_PLACE_PANEL,
+				'Try it now',
+			],
+		] )(
+			'should show "Complete setup" on the card for a %s feature',
+			( _, type, setupLabel ) => {
+				provideFeatures( registry, [
+					{
+						slug: 'test-feature',
+						setup: {
+							type,
+							ctaLabel: 'Set up test feature',
+							// The card shows its own label, not the resume label.
+							resumeCTALabel: 'Resume test feature',
+							isInProgress: () => true,
+							getResumeURL: () => 'http://example.com/resume',
+						},
+					},
+				] );
+
+				const { getByRole, queryByRole } = render(
+					<FeatureCTA
+						gaEventCategory="test_category"
+						slug="test-feature"
+						isFeatureCardCTA
+					/>,
+					{ registry }
+				);
+
+				expect(
+					getByRole( 'button', { name: 'Complete setup' } )
+				).toBeInTheDocument();
+				expect(
+					queryByRole( 'button', { name: setupLabel } )
+				).not.toBeInTheDocument();
+			}
+		);
+
+		it( 'should keep the card label when the feature is not in progress', () => {
+			provideFeatures( registry, [
+				{
+					slug: 'test-feature',
+					setup: {
+						type: FEATURE_SETUP_TYPES.SETUP_FLOW,
+						ctaLabel: 'Set up test feature',
+						isInProgress: () => false,
+					},
+				},
+			] );
+
+			const { getByRole, queryByRole } = render(
+				<FeatureCTA
+					gaEventCategory="test_category"
+					slug="test-feature"
+					isFeatureCardCTA
+				/>,
+				{ registry }
+			);
+
+			expect(
+				getByRole( 'button', { name: 'Set up now' } )
+			).toBeInTheDocument();
+			expect(
+				queryByRole( 'button', { name: 'Complete setup' } )
+			).not.toBeInTheDocument();
+		} );
+	} );
+
+	describe( 'event tracking', () => {
+		it( 'should track click_setup_cta with the given category and the feature slug', async () => {
+			fetchMock.post( surveyTriggerEndpoint, { body: {} } );
+
+			provideFeatures( registry, [
+				{
+					slug: 'test-feature',
+					setup: {
+						type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+						activate: jest.fn().mockResolvedValue( {} ),
+					},
+				},
+			] );
+
+			const { getByRole } = render(
+				<FeatureCTA
+					gaEventCategory="test_category"
+					slug="test-feature"
+				/>,
+				{ registry }
+			);
+
+			const button = getByRole( 'button', { name: 'Set up now' } );
+
+			fireEvent.click( button );
+
+			// Let the setup finish so that no update lands after the test.
+			await waitFor( () => expect( button ).not.toBeDisabled() );
+
+			expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+			expect( mockTrackEvent ).toHaveBeenCalledWith(
+				'test_category',
+				'click_setup_cta',
+				'test-feature'
+			);
+
+			await waitForSurveyTrigger();
+		} );
+
+		it( 'should track click_resume_setup_cta when the feature is in progress', async () => {
+			fetchMock.post( surveyTriggerEndpoint, { body: {} } );
+
+			provideFeatures( registry, [
+				{
+					slug: 'test-feature',
+					setup: {
+						type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+						activate: jest.fn().mockResolvedValue( {} ),
+						isEnabled: () => false,
+						isInProgress: () => true,
+						getResumeURL: () => 'http://example.com/resume',
+					},
+				},
+			] );
+
+			const { getByRole } = render(
+				<FeatureCTA
+					gaEventCategory="test_category"
+					slug="test-feature"
+				/>,
+				{ registry }
+			);
+
+			const button = getByRole( 'button', { name: 'Complete setup' } );
+
+			fireEvent.click( button );
+
+			// Let the setup finish so that no update lands after the test.
+			await waitFor( () => expect( button ).not.toBeDisabled() );
+
+			expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+			expect( mockTrackEvent ).toHaveBeenCalledWith(
+				'test_category',
+				'click_resume_setup_cta',
+				'test-feature'
+			);
+
+			await waitForSurveyTrigger();
+		} );
 	} );
 
 	describe( 'availability', () => {
@@ -143,16 +392,19 @@ describe( 'FeatureCTA', () => {
 				.dispatch( CORE_MODULES )
 				.receiveCheckRequirementsSuccess( MODULE_SLUG_ANALYTICS_4 );
 
-			const { getByRole } = render( <FeatureCTA slug="analytics" />, {
-				registry,
-			} );
+			const { getByRole } = render(
+				<FeatureCTA gaEventCategory="test_category" slug="analytics" />,
+				{
+					registry,
+				}
+			);
 
 			expect(
 				getByRole( 'button', { name: 'Set up Analytics' } )
 			).toBeInTheDocument();
 		} );
 
-		it( 'should render nothing when the feature’s service cannot be connected', () => {
+		it( 'should render the CTA disabled when the feature’s service cannot be connected', () => {
 			provideSetupFlowFeature();
 
 			registry
@@ -163,20 +415,38 @@ describe( 'FeatureCTA', () => {
 					data: { inactiveModules: [ 'Analytics' ] },
 				} );
 
-			const { queryByRole } = render( <FeatureCTA slug="analytics" />, {
-				registry,
-			} );
+			const setupFeatureSpy = jest.spyOn(
+				registry.dispatch( CORE_FEATURE_DISCOVERY ),
+				'setupFeature'
+			);
 
-			expect( queryByRole( 'button' ) ).not.toBeInTheDocument();
+			const { getByRole } = render(
+				<FeatureCTA gaEventCategory="test_category" slug="analytics" />,
+				{
+					registry,
+				}
+			);
+
+			const button = getByRole( 'button', { name: 'Set up Analytics' } );
+
+			expect( button ).toBeDisabled();
+
+			fireEvent.click( button );
+
+			expect( setupFeatureSpy ).not.toHaveBeenCalled();
+			expect( mockTrackEvent ).not.toHaveBeenCalled();
 		} );
 
 		it( 'should render nothing while the service’s requirements are still resolving', () => {
 			provideSetupFlowFeature();
 
 			// No `receiveCheckRequirements*`, so `canActivateModule` is `undefined`.
-			const { queryByRole } = render( <FeatureCTA slug="analytics" />, {
-				registry,
-			} );
+			const { queryByRole } = render(
+				<FeatureCTA gaEventCategory="test_category" slug="analytics" />,
+				{
+					registry,
+				}
+			);
 
 			expect( queryByRole( 'button' ) ).not.toBeInTheDocument();
 		} );
@@ -190,7 +460,10 @@ describe( 'FeatureCTA', () => {
 			] );
 
 			const { queryByRole } = render(
-				<FeatureCTA slug="test-feature" />,
+				<FeatureCTA
+					gaEventCategory="test_category"
+					slug="test-feature"
+				/>,
 				{
 					registry,
 				}
@@ -210,9 +483,15 @@ describe( 'FeatureCTA', () => {
 				},
 			] );
 
-			const { getByRole } = render( <FeatureCTA slug="key-metrics" />, {
-				registry,
-			} );
+			const { getByRole } = render(
+				<FeatureCTA
+					gaEventCategory="test_category"
+					slug="key-metrics"
+				/>,
+				{
+					registry,
+				}
+			);
 
 			expect(
 				getByRole( 'button', { name: 'Set up Key metrics' } )
@@ -231,7 +510,10 @@ describe( 'FeatureCTA', () => {
 			] );
 
 			const { queryByRole } = render(
-				<FeatureCTA slug="test-feature" />,
+				<FeatureCTA
+					gaEventCategory="test_category"
+					slug="test-feature"
+				/>,
 				{
 					registry,
 				}
@@ -248,9 +530,15 @@ describe( 'FeatureCTA', () => {
 				},
 			] );
 
-			const { getByRole } = render( <FeatureCTA slug="test-feature" />, {
-				registry,
-			} );
+			const { getByRole } = render(
+				<FeatureCTA
+					gaEventCategory="test_category"
+					slug="test-feature"
+				/>,
+				{
+					registry,
+				}
+			);
 
 			expect(
 				getByRole( 'button', { name: 'Set up now' } )
@@ -277,9 +565,15 @@ describe( 'FeatureCTA', () => {
 				body: {},
 			} );
 
-			const { getByRole } = render( <FeatureCTA slug="test-feature" />, {
-				registry,
-			} );
+			const { getByRole } = render(
+				<FeatureCTA
+					gaEventCategory="test_category"
+					slug="test-feature"
+				/>,
+				{
+					registry,
+				}
+			);
 
 			fireEvent.click( getByRole( 'button', { name: 'Set up now' } ) );
 
@@ -294,15 +588,50 @@ describe( 'FeatureCTA', () => {
 			);
 		} );
 
+		it( 'should send the hub interaction survey trigger', async () => {
+			fetchMock.post( surveyTriggerEndpoint, {
+				status: 200,
+				body: {},
+			} );
+
+			const { getByRole } = render(
+				<FeatureCTA
+					gaEventCategory="test_category"
+					slug="test-feature"
+				/>,
+				{ registry }
+			);
+
+			fireEvent.click( getByRole( 'button', { name: 'Set up now' } ) );
+
+			await waitFor( () =>
+				expect( fetchMock ).toHaveFetched( surveyTriggerEndpoint, {
+					body: {
+						data: {
+							triggerID:
+								FDH_OPENED_WITH_INTERACTION_SURVEY_TRIGGER_ID,
+							ttl: SURVEY_TRIGGER_MAX_TTL,
+						},
+					},
+				} )
+			);
+		} );
+
 		it( 'should show the in-progress state while the setup it is waiting on runs', async () => {
 			fetchMock.post( surveyTriggerEndpoint, {
 				status: 200,
 				body: {},
 			} );
 
-			const { getByRole } = render( <FeatureCTA slug="test-feature" />, {
-				registry,
-			} );
+			const { getByRole } = render(
+				<FeatureCTA
+					gaEventCategory="test_category"
+					slug="test-feature"
+				/>,
+				{
+					registry,
+				}
+			);
 
 			const button = getByRole( 'button', { name: 'Set up now' } );
 
@@ -321,6 +650,8 @@ describe( 'FeatureCTA', () => {
 			expect( button ).not.toHaveClass(
 				'googlesitekit-button-icon--spinner__running'
 			);
+
+			await waitForSurveyTrigger();
 		} );
 
 		it( 'should fire the setup complete callback when setup completes', async () => {
@@ -330,6 +661,7 @@ describe( 'FeatureCTA', () => {
 
 			const { getByRole } = render(
 				<FeatureCTA
+					gaEventCategory="test_category"
 					slug="test-feature"
 					onSetupComplete={ onSetupComplete }
 				/>,
@@ -347,6 +679,8 @@ describe( 'FeatureCTA', () => {
 			);
 
 			expect( onSetupComplete ).toHaveBeenCalledTimes( 1 );
+
+			await waitForSurveyTrigger();
 		} );
 	} );
 
@@ -365,9 +699,12 @@ describe( 'FeatureCTA', () => {
 
 		fetchMock.post( surveyTriggerEndpoint, { body: {} } );
 
-		const { getByRole } = render( <FeatureCTA slug="test-feature" />, {
-			registry,
-		} );
+		const { getByRole } = render(
+			<FeatureCTA gaEventCategory="test_category" slug="test-feature" />,
+			{
+				registry,
+			}
+		);
 
 		const button = getByRole( 'button', { name: 'Set up now' } );
 
@@ -382,6 +719,8 @@ describe( 'FeatureCTA', () => {
 				.select( CORE_FEATURE_DISCOVERY )
 				.getErrorForAction( 'setupFeature', [ 'test-feature' ] )
 		).toBe( error );
+
+		await waitForSurveyTrigger();
 	} );
 
 	it( 'should share progress across CTAs mounted during externally started setup', async () => {
@@ -410,9 +749,19 @@ describe( 'FeatureCTA', () => {
 
 		const { getAllByRole } = render(
 			<div>
-				<FeatureCTA slug="test-feature" />
-				<FeatureCTA slug="test-feature" isTertiary />
-				<FeatureCTA slug="other-feature" />
+				<FeatureCTA
+					gaEventCategory="test_category"
+					slug="test-feature"
+				/>
+				<FeatureCTA
+					gaEventCategory="test_category"
+					slug="test-feature"
+					isFeatureCardCTA
+				/>
+				<FeatureCTA
+					gaEventCategory="test_category"
+					slug="other-feature"
+				/>
 			</div>,
 			{ registry }
 		);
@@ -448,6 +797,260 @@ describe( 'FeatureCTA', () => {
 		}
 	} );
 
+	describe( 'for a feature that is in progress', () => {
+		const resumeURL = 'http://example.com/resume';
+
+		it( 'should render nothing while the feature’s progress is still resolving', () => {
+			provideFeatures( registry, [
+				{
+					slug: 'test-feature',
+					setup: {
+						type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+						activate: jest.fn().mockResolvedValue( {} ),
+						isEnabled: () => false,
+						isInProgress: () => undefined,
+						getResumeURL: () => resumeURL,
+					},
+				},
+			] );
+
+			const { container } = render(
+				<FeatureCTA
+					gaEventCategory="test_category"
+					slug="test-feature"
+				/>,
+				{ registry }
+			);
+
+			expect( container ).toBeEmptyDOMElement();
+		} );
+
+		function provideInProgressFeatureWithLabels( resumeCTALabel?: string ) {
+			provideFeatures( registry, [
+				{
+					slug: 'test-feature',
+					setup: {
+						type: FEATURE_SETUP_TYPES.SETUP_FLOW,
+						ctaLabel: 'Set up the feature',
+						resumeCTALabel,
+						getSetupURL: () => 'http://example.com/setup',
+						isEnabled: () => false,
+						isInProgress: () => true,
+						getResumeURL: () => resumeURL,
+					},
+				},
+			] );
+		}
+
+		it( 'should use the feature’s resume label', () => {
+			provideInProgressFeatureWithLabels( 'Finish the feature' );
+
+			const { getByRole } = render(
+				<FeatureCTA
+					gaEventCategory="test_category"
+					slug="test-feature"
+				/>,
+				{ registry }
+			);
+
+			expect(
+				getByRole( 'button', { name: 'Finish the feature' } )
+			).toBeInTheDocument();
+		} );
+
+		it( 'should fall back to “Complete setup” when the feature has no resume label', () => {
+			provideInProgressFeatureWithLabels();
+
+			const { getByRole } = render(
+				<FeatureCTA
+					gaEventCategory="test_category"
+					slug="test-feature"
+				/>,
+				{ registry }
+			);
+
+			expect(
+				getByRole( 'button', { name: 'Complete setup' } )
+			).toBeInTheDocument();
+		} );
+
+		it( 'should render nothing while the resume URL has not resolved', () => {
+			provideFeatures( registry, [
+				{
+					slug: 'test-feature',
+					setup: {
+						type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+						activate: jest.fn().mockResolvedValue( {} ),
+						isEnabled: () => false,
+						isInProgress: () => true,
+						getResumeURL: () => undefined,
+					},
+				},
+			] );
+
+			const { container } = render(
+				<FeatureCTA
+					gaEventCategory="test_category"
+					slug="test-feature"
+				/>,
+				{ registry }
+			);
+
+			expect( container ).toBeEmptyDOMElement();
+		} );
+
+		it( 'should fire the resume survey trigger and resume the setup instead of setting it up', async () => {
+			fetchMock.post( surveyTriggerEndpoint, { body: {} } );
+
+			const activate = jest.fn().mockResolvedValue( {} );
+			provideFeatures( registry, [
+				{
+					slug: 'test-feature',
+					setup: {
+						type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+						activate,
+						isEnabled: () => false,
+						isInProgress: () => true,
+						getResumeURL: () => resumeURL,
+					},
+				},
+			] );
+
+			const { getByRole } = render(
+				<FeatureCTA
+					gaEventCategory="test_category"
+					slug="test-feature"
+				/>,
+				{ registry }
+			);
+
+			fireEvent.click(
+				getByRole( 'button', { name: 'Complete setup' } )
+			);
+
+			await waitFor( () =>
+				expect( global.location.assign ).toHaveBeenCalledWith(
+					resumeURL
+				)
+			);
+
+			await waitFor( () =>
+				expect( fetchMock ).toHaveFetched( surveyTriggerEndpoint, {
+					body: {
+						data: {
+							triggerID: 'setup:feature_resume_test-feature',
+						},
+					},
+				} )
+			);
+			expect( fetchMock ).not.toHaveFetched( surveyTriggerEndpoint, {
+				body: {
+					data: {
+						triggerID: 'setup:feature_setup_test-feature',
+					},
+				},
+			} );
+			expect( activate ).not.toHaveBeenCalled();
+		} );
+
+		it( 'should wait for the resume survey trigger to finish before navigating away', async () => {
+			let respond: ( () => void ) | undefined;
+			fetchMock.post(
+				surveyTriggerEndpoint,
+				new Promise( ( resolve ) => {
+					respond = () => resolve( { body: {} } );
+				} )
+			);
+
+			provideFeatures( registry, [
+				{
+					slug: 'test-feature',
+					setup: {
+						type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+						activate: jest.fn().mockResolvedValue( {} ),
+						isEnabled: () => false,
+						isInProgress: () => true,
+						getResumeURL: () => resumeURL,
+					},
+				},
+			] );
+
+			const { getByRole } = render(
+				<FeatureCTA
+					gaEventCategory="test_category"
+					slug="test-feature"
+				/>,
+				{ registry }
+			);
+
+			fireEvent.click(
+				getByRole( 'button', { name: 'Complete setup' } )
+			);
+
+			await waitFor( () =>
+				expect( fetchMock ).toHaveFetched( surveyTriggerEndpoint, {
+					body: {
+						data: {
+							triggerID: 'setup:feature_resume_test-feature',
+						},
+					},
+				} )
+			);
+
+			// The trigger request has not finished, so the page must not change.
+			expect( global.location.assign ).not.toHaveBeenCalled();
+
+			respond?.();
+
+			await waitFor( () =>
+				expect( global.location.assign ).toHaveBeenCalledWith(
+					resumeURL
+				)
+			);
+		} );
+
+		it( 'should keep the setup survey trigger and setupFeature for a feature that is not in progress', async () => {
+			fetchMock.post( surveyTriggerEndpoint, { body: {} } );
+
+			const activate = jest.fn().mockResolvedValue( {} );
+			provideFeatures( registry, [
+				{
+					slug: 'test-feature',
+					setup: {
+						type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+						activate,
+						isEnabled: () => false,
+						isInProgress: () => false,
+						getResumeURL: () => resumeURL,
+					},
+				},
+			] );
+
+			const { getByRole } = render(
+				<FeatureCTA
+					gaEventCategory="test_category"
+					slug="test-feature"
+				/>,
+				{ registry }
+			);
+
+			fireEvent.click( getByRole( 'button', { name: 'Set up now' } ) );
+
+			await waitFor( () =>
+				expect( fetchMock ).toHaveFetched( surveyTriggerEndpoint, {
+					body: {
+						data: {
+							triggerID: 'setup:feature_setup_test-feature',
+						},
+					},
+				} )
+			);
+
+			expect( activate ).toHaveBeenCalled();
+			expect( global.location.assign ).not.toHaveBeenCalled();
+		} );
+	} );
+
 	describe( 'for an in-place-panel feature', () => {
 		it( 'should open the feature’s panel over the hub', async () => {
 			fetchMock.post( surveyTriggerEndpoint, { body: {} } );
@@ -471,6 +1074,7 @@ describe( 'FeatureCTA', () => {
 
 			const { getByRole } = render(
 				<FeatureCTA
+					gaEventCategory="test_category"
 					slug="test-feature"
 					onSetupComplete={ onSetupComplete }
 				/>,

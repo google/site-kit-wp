@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { mockLocation } from '@tests/js/mock-browser-utils';
 import { renderHook } from '@tests/js/test-utils';
@@ -41,7 +37,7 @@ const WELCOME_MODAL_URL = `${ DASHBOARD_URL }&notification=initial_setup_success
 describe( 'useChangeMetricsFeatureTourEffect', () => {
 	mockLocation();
 
-	let registry: WPDataRegistry;
+	let registry: Registry;
 	let dismissTourSpy: jest.SpyInstance;
 
 	beforeEach( () => {

@@ -24,7 +24,7 @@ import fetchMock from 'fetch-mock-jest';
 /**
  * Internal dependencies
  */
-import { GetPDFDataParams } from '@/js/googlesitekit/widgets/types';
+import { Registry } from 'googlesitekit-data';
 import { MODULES_ADSENSE } from '@/js/modules/adsense/datastore/constants';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import {
@@ -33,10 +33,6 @@ import {
 	waitForDefaultTimeouts,
 } from '@tests/js/utils';
 import getPDFData from './getPDFData';
-
-// The registry `getPDFData` receives: the WordPress data registry with
-// `resolveSelect` added.
-type Registry = GetPDFDataParams[ 'registry' ];
 
 /**
  * Matches the GA4 report REST endpoint.
@@ -147,7 +143,7 @@ describe( 'DashboardTopEarningPagesWidgetGA4 getPDFData', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 		provideUserInfo( registry );
 		registry
 			.dispatch( MODULES_ADSENSE )
@@ -253,7 +249,7 @@ describe( 'DashboardTopEarningPagesWidgetGA4 getPDFData', () => {
 		// matching an export that starts before the AdSense store has loaded
 		// them. The user info and the Analytics property go back in, so the
 		// page links build without their own settings fetch.
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 		provideUserInfo( registry );
 		registry
 			.dispatch( MODULES_ANALYTICS_4 )
@@ -286,7 +282,7 @@ describe( 'DashboardTopEarningPagesWidgetGA4 getPDFData', () => {
 		// Fresh registry without the Analytics settings from `beforeEach`, so the
 		// export starts before the Analytics store has loaded the property. The
 		// AdSense settings go back in, so the main report builds on its own.
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 		provideUserInfo( registry );
 		registry
 			.dispatch( MODULES_ADSENSE )
@@ -320,7 +316,7 @@ describe( 'DashboardTopEarningPagesWidgetGA4 getPDFData', () => {
 	it( 'does not resolve the Analytics settings on a view-only dashboard', async () => {
 		// Fresh registry without the Analytics settings, and a view-only export,
 		// which builds no page links and so never reads the property.
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 		provideUserInfo( registry );
 		registry
 			.dispatch( MODULES_ADSENSE )

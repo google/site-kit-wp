@@ -138,6 +138,12 @@ jobs:
       - name: Run Analysis
         run: composer analyze
 
+      # The custom PHPStan rules are tested here, next to the analysis that runs them, and not in
+      # php-tests: they need no WordPress or database, the matrix would repeat the same result, and
+      # its oldest cell installs PHPUnit 7, which PHPStan's RuleTestCase does not support.
+      - name: Test PHPStan Rules
+        run: composer test:phpstan-rules
+
   php-tests:
     name: PHP Tests (PHP ${{ matrix.php_version }}, WordPress ${{ matrix.wp_version }}${{ matrix.wp_multisite && ', Multisite' }})
     runs-on: ubuntu-latest
@@ -211,7 +217,7 @@ jobs:
       - name: Configure Composer Dev Packages
         if: ${{ matrix.composer_dev_require }}
         run: |
-          composer config audit.ignore '{"PKSA-z3gr-8qht-p93v": "Necessary to install PHPUnit 7"}' --json --merge
+          composer config policy.advisories.ignore-id '{"PKSA-z3gr-8qht-p93v": "Necessary to install PHPUnit 7"}' --json --merge
           composer require ${{ matrix.composer_dev_require }} --dev --with-dependencies --no-install --no-scripts
 
       - name: Composer Install

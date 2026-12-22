@@ -26,7 +26,7 @@ import { FC, ReactNode } from 'react';
  * Internal dependencies
  */
 import Typography from '@/js/components/Typography';
-import { SIZE_SMALL, TYPE_TITLE } from '@/js/components/Typography/constants';
+import { SIZE_MEDIUM, TYPE_LABEL } from '@/js/components/Typography/constants';
 
 interface FormSectionProps {
 	children: ReactNode;
@@ -49,8 +49,8 @@ const FormSection: FC< FormSectionProps > = ( {
 			<Typography
 				as="h2"
 				className="googlesitekit-rrm-express-setup-step__section-title"
-				size={ SIZE_SMALL }
-				type={ TYPE_TITLE }
+				size={ SIZE_MEDIUM }
+				type={ TYPE_LABEL }
 			>
 				{ title }
 			</Typography>

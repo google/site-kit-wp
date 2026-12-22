@@ -20,7 +20,6 @@
  * External dependencies
  */
 import type { FC } from 'react';
-import { useMount } from 'react-use';
 
 /**
  * WordPress dependencies
@@ -29,8 +28,6 @@ import {
 	createInterpolateElement,
 	useCallback,
 	useEffect,
-	useRef,
-	useState,
 } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
@@ -50,15 +47,15 @@ import ExpressSetupFallback from '@/js/modules/reader-revenue-manager/components
 import ExpressSetupLayout from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupLayout';
 import ExpressSetupSteps from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupSteps';
 import {
+	useExpressSetupFlowEvents,
 	useExpressSetupScopes,
-	useExpressSetupStepEventLabel,
-	useExpressSetupTrackEvent,
 	useRecordExpressSetupProgress,
 	useSetupFlow,
 } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks';
 import ObservedStep from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ObservedStep';
 import PublisherCenterLink from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/PublisherCenterLink';
 import { SetupStep } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/types';
+import ViewOnSiteCTA from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ViewOnSiteCTA';
 import {
 	EXPRESS_SETUP_CTAS,
 	EXPRESS_SETUP_STEPS,
@@ -66,7 +63,6 @@ import {
 import { FEATURE_SLUG_NEWSLETTER_SIGNUP } from '@/js/modules/reader-revenue-manager/feature-discovery/constants';
 import StepSetupCompleteNewsletterSignup from './StepSetupCompleteNewsletterSignup';
 import { signupFormStep } from './StepSignupForm';
-import ViewOnSiteCTANewsletterSignup from './ViewOnSiteCTANewsletterSignup';
 
 const STEPS: SetupStep[] = [
 	publicationSetupStep,
@@ -83,7 +79,7 @@ const SetupCTANewsletterSignup: FC = () => {
 
 	const hasRequiredScopes = useExpressSetupScopes();
 
-	const { currentStep, advance } = useSetupFlow(
+	const { currentStep, goForward } = useSetupFlow(
 		STEPS,
 		EXPRESS_SETUP_CTAS.NEWSLETTER_SIGNUP
 	);
@@ -93,39 +89,11 @@ const SetupCTANewsletterSignup: FC = () => {
 		currentStep?.slug
 	);
 
-	const trackEvent = useExpressSetupTrackEvent();
-	const stepEventLabel = useExpressSetupStepEventLabel( currentStep?.slug );
-
-	// Each step's start is tracked once, when it is first in view.
-	const [ stepInView, setStepInView ] = useState< string >();
-	const trackedStartStepRef = useRef< string >();
-
-	useMount( () => {
-		trackEvent( 'start_setup' );
+	const { trackStepInView, trackStepComplete } = useExpressSetupFlowEvents( {
+		steps: STEPS,
+		currentStep,
+		hasRequiredScopes,
 	} );
-
-	// Waits for the label as well as the step being in view, as the publication
-	// setup step only knows its label once its publications have loaded.
-	useEffect( () => {
-		const slug = currentStep?.slug;
-
-		if (
-			! slug ||
-			! stepEventLabel ||
-			stepInView !== slug ||
-			trackedStartStepRef.current === slug
-		) {
-			return;
-		}
-
-		trackedStartStepRef.current = slug;
-
-		trackEvent( 'start_step', stepEventLabel );
-
-		if ( slug === EXPRESS_SETUP_STEPS.SETUP_COMPLETE ) {
-			trackEvent( 'complete_setup' );
-		}
-	}, [ currentStep?.slug, stepEventLabel, stepInView, trackEvent ] );
 
 	useEffect( () => {
 		const slug = currentStep?.slug;
@@ -137,19 +105,16 @@ const SetupCTANewsletterSignup: FC = () => {
 		resetIncompleteSetupReminder( FEATURE_SLUG_NEWSLETTER_SIGNUP );
 	}, [ currentStep?.slug, resetIncompleteSetupReminder ] );
 
-	const onStepInView = useCallback( () => {
-		setStepInView( currentStep?.slug );
-	}, [ currentStep?.slug ] );
-
-	// Returns the tracking promise for the setup complete step, which leaves
-	// the page once it settles. Other steps advance without waiting for it.
+	// Returns the tracking promise for the setup complete and existing CTA
+	// steps, which leave the page once it settles. Other steps advance without
+	// waiting for it.
 	const onStepComplete = useCallback( () => {
-		const tracking = trackEvent( 'complete_step', stepEventLabel );
+		const tracking = trackStepComplete();
 
-		advance();
+		goForward();
 
 		return tracking;
-	}, [ advance, stepEventLabel, trackEvent ] );
+	}, [ goForward, trackStepComplete ] );
 
 	// Copy this flow overrides on the shared steps, keyed by step slug.
 	const stepProps: Record< string, object > = {
@@ -202,7 +167,7 @@ const SetupCTANewsletterSignup: FC = () => {
 				'Your newsletter signup form is ready!',
 				'google-site-kit'
 			),
-			secondaryCTA: <ViewOnSiteCTANewsletterSignup />,
+			secondaryCTA: <ViewOnSiteCTA />,
 			children: <StepSetupCompleteNewsletterSignup />,
 		},
 	};
@@ -239,7 +204,7 @@ const SetupCTANewsletterSignup: FC = () => {
 			}
 		>
 			{ /* Keyed by step, so each step is observed from when it renders. */ }
-			<ObservedStep key={ currentStep.slug } onInView={ onStepInView }>
+			<ObservedStep key={ currentStep.slug } onInView={ trackStepInView }>
 				<StepComponent
 					{ ...stepProps[ currentStep.slug ] }
 					onComplete={ onStepComplete }

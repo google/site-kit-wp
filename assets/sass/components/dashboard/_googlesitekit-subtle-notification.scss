@@ -16,21 +16,6 @@
  * limitations under the License.
  */
 
-@mixin mdc-button-tertiary-styles( $ink-color, $hover-bg, $focus-bg ) {
-	@include mdc-button-ink-color( $ink-color );
-
-	&:hover {
-		@include mdc-button-filled-accessible( $hover-bg );
-		@include mdc-button-ink-color( $ink-color );
-	}
-
-	&:active,
-	&:focus {
-		@include mdc-button-filled-accessible( $focus-bg );
-		@include mdc-button-ink-color( $ink-color );
-	}
-}
-
 .googlesitekit-subtle-notification {
 	align-items: flex-start;
 	background-color: $c-content-primary-container;

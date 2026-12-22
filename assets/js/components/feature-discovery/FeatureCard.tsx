@@ -38,10 +38,13 @@ import Badge from '@/js/components/Badge';
 import EffortIndicator from '@/js/components/feature-discovery/EffortIndicator';
 import FeatureCTA from '@/js/components/feature-discovery/FeatureCTA';
 import FeatureServiceIdentity from '@/js/components/feature-discovery/FeatureServiceIdentity';
+import FeatureSetupRequirementsNotice from '@/js/components/feature-discovery/FeatureSetupRequirementsNotice';
+import useFeatureDiscoveryInteractionSurveyTrigger from '@/js/components/feature-discovery/useFeatureDiscoveryInteractionSurveyTrigger';
 import FeedbackMenu, {
 	FeedbackMenuOption,
 } from '@/js/components/feedback/FeedbackMenu';
 import Link from '@/js/components/Link';
+import { NOTICE_TYPES } from '@/js/components/Notice/constants';
 import Typography from '@/js/components/Typography';
 import {
 	SIZE_LARGE,
@@ -57,10 +60,15 @@ import {
 	FEATURE_RELEVANCY_FEEDBACK_KEYS,
 	FEATURE_RELEVANCY_REASONS,
 } from '@/js/googlesitekit/datastore/feature-discovery/constants';
-import { Feature } from '@/js/googlesitekit/datastore/feature-discovery/types';
+import {
+	Feature,
+	FeatureBadge,
+} from '@/js/googlesitekit/datastore/feature-discovery/types';
 import { getFeatureRelevancyFeedbackGroup } from '@/js/googlesitekit/datastore/feature-discovery/utils';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import useViewContext from '@/js/hooks/useViewContext';
+import { trackEvent } from '@/js/util';
 import CloseIcon from '@/svg/icons/close.svg';
 import { FEATURE_DETAIL_PANEL_FEATURE_SLUG_KEY } from './constants';
 
@@ -81,6 +89,9 @@ const FeatureCard: FC< FeatureCardProps > = ( {
 	hideUnreadDot = false,
 	ctaButton,
 } ) => {
+	const viewContext = useViewContext();
+	const gaEventCategory = `${ viewContext }_feature-card`;
+
 	const [ showUnreadDot, setShowUnreadDot ] = useState( false );
 	const [ isFeedbackMenuOpen, setIsFeedbackMenuOpen ] = useState( false );
 	const dismissButtonRef = useRef< HTMLButtonElement >( null );
@@ -92,6 +103,8 @@ const FeatureCard: FC< FeatureCardProps > = ( {
 	const { dismissFeature } = useDispatch( CORE_FEATURE_DISCOVERY );
 	const { setValue } = useDispatch( CORE_UI );
 	const { sendFeedback } = useDispatch( CORE_USER );
+	const triggerInteractionSurvey =
+		useFeatureDiscoveryInteractionSurveyTrigger();
 
 	const feedbackOptions = useMemo< FeedbackMenuOption[] >(
 		() => [
@@ -115,11 +128,6 @@ const FeatureCard: FC< FeatureCardProps > = ( {
 				),
 				value: FEATURE_RELEVANCY_REASONS.ALREADY_USING,
 			},
-			{
-				id: FEATURE_RELEVANCY_REASONS.TOO_COMPLICATED,
-				label: __( 'Setup seems complex', 'google-site-kit' ),
-				value: FEATURE_RELEVANCY_REASONS.TOO_COMPLICATED,
-			},
 		],
 		[]
 	);
@@ -140,9 +148,13 @@ const FeatureCard: FC< FeatureCardProps > = ( {
 					key: FEATURE_RELEVANCY_FEEDBACK_KEYS.DISMISS_REASON,
 					value,
 				} );
+
+				// Only a dismissal with a reason counts as an interaction, so
+				// "Just hide this suggestion", which has no value, does not.
+				triggerInteractionSurvey();
 			}
 		},
-		[ dismissFeature, sendFeedback, slug ]
+		[ dismissFeature, sendFeedback, slug, triggerInteractionSurvey ]
 	);
 
 	const isFeatureNew = useSelect(
@@ -157,6 +169,13 @@ const FeatureCard: FC< FeatureCardProps > = ( {
 		[ slug ]
 	);
 
+	const isFeatureInProgress = useSelect(
+		( select: Select ) =>
+			select( CORE_FEATURE_DISCOVERY ).isFeatureInProgress( slug ) ===
+			true,
+		[ slug ]
+	);
+
 	const feature = useSelect(
 		( select: Select ): Feature | null =>
 			select( CORE_FEATURE_DISCOVERY ).getFeature( slug ),
@@ -164,12 +183,19 @@ const FeatureCard: FC< FeatureCardProps > = ( {
 	);
 
 	const onClickDismiss = useCallback( () => {
+		if ( ! isFeedbackMenuOpen ) {
+			trackEvent( gaEventCategory, 'open_dismiss_menu', slug );
+		}
+
 		setIsFeedbackMenuOpen( ( isOpen ) => ! isOpen );
-	}, [] );
+	}, [ gaEventCategory, isFeedbackMenuOpen, slug ] );
 
 	const onClickReadMore = useCallback( () => {
+		trackEvent( gaEventCategory, 'click_read_more', slug );
+		triggerInteractionSurvey();
+
 		setValue( FEATURE_DETAIL_PANEL_FEATURE_SLUG_KEY, slug );
-	}, [ setValue, slug ] );
+	}, [ gaEventCategory, setValue, slug, triggerInteractionSurvey ] );
 
 	useEffect( () => {
 		if ( isFeatureUnread ) {
@@ -192,102 +218,127 @@ const FeatureCard: FC< FeatureCardProps > = ( {
 
 	const { title, shortDescription, effort, badges = [] } = feature;
 
-	const userBadges =
-		isFeatureNew && ! hideNewBadge ? [ FEATURE_BADGES.NEW ] : [];
+	let userBadges: FeatureBadge[] = [];
+
+	if ( isFeatureInProgress ) {
+		userBadges = [ FEATURE_BADGES.IN_PROGRESS ];
+	} else if ( isFeatureNew && ! hideNewBadge ) {
+		userBadges = [ FEATURE_BADGES.NEW ];
+	}
 
 	const allBadges = [ ...userBadges, ...badges ];
 
+	const hasMeta = allBadges.length > 0 || isDismissible;
+
 	return (
-		<article className="googlesitekit-feature-card">
-			<div className="googlesitekit-feature-card__status">
-				<span
-					aria-hidden="true"
-					className={ classnames( 'googlesitekit-feature-card__dot', {
-						'googlesitekit-feature-card__dot--visible':
-							showUnreadDot && ! hideUnreadDot,
-					} ) }
-				/>
-			</div>
+		<article
+			className={ classnames( 'googlesitekit-feature-card', {
+				'googlesitekit-feature-card--in-progress': isFeatureInProgress,
+			} ) }
+		>
+			<div className="googlesitekit-feature-card__layout">
+				<div className="googlesitekit-feature-card__status">
+					<span
+						aria-hidden="true"
+						className={ classnames(
+							'googlesitekit-feature-card__dot',
+							{
+								'googlesitekit-feature-card__dot--visible':
+									showUnreadDot && ! hideUnreadDot,
+							}
+						) }
+					/>
+				</div>
 
-			<div className="googlesitekit-feature-card__content">
-				<div className="googlesitekit-feature-card__header">
-					<div className="googlesitekit-feature-card__title">
-						<Typography
-							as="h3"
-							className="googlesitekit-feature-card__heading"
-							size={ SIZE_LARGE }
-							type={ TYPE_TITLE }
-						>
-							{ title }
-						</Typography>
-
+				{ hasMeta ? (
+					<div className="googlesitekit-feature-card__meta">
 						{ allBadges.map( ( badge ) => (
 							<Badge
 								{ ...FEATURE_BADGE_PROPS[ badge ] }
 								key={ badge }
 							/>
 						) ) }
-					</div>
-
-					{ isDismissible && (
-						<div
-							ref={ menuWrapperRef }
-							className="googlesitekit-feature-card__dismiss-menu mdc-menu-surface--anchor"
-						>
-							<Link
-								aria-controls={ menuID }
-								aria-expanded={ isFeedbackMenuOpen }
-								aria-haspopup="menu"
-								ref={ dismissButtonRef }
-								aria-label={ sprintf(
-									/* translators: %s: feature name */
-									__( 'Dismiss %s', 'google-site-kit' ),
-									title
-								) }
-								className="googlesitekit-feature-card__dismiss"
-								onClick={ onClickDismiss }
-								linkButton
+						{ isDismissible && (
+							<div
+								ref={ menuWrapperRef }
+								className="googlesitekit-feature-card__dismiss-menu mdc-menu-surface--anchor"
 							>
-								<CloseIcon width={ 12 } height={ 12 } />
-							</Link>
-							<FeedbackMenu
-								id={ menuID }
-								isOpen={ isFeedbackMenuOpen }
-								onClose={ onCloseFeedbackMenu }
-								onSelect={ onSelectFeedback }
-								options={ feedbackOptions }
-								placement="top-end"
-								sourceRef={ dismissButtonRef }
-								wrapperRef={ menuWrapperRef }
-							/>
+								<Link
+									aria-controls={ menuID }
+									aria-expanded={ isFeedbackMenuOpen }
+									aria-haspopup="menu"
+									ref={ dismissButtonRef }
+									aria-label={ sprintf(
+										/* translators: %s: feature name */
+										__( 'Dismiss %s', 'google-site-kit' ),
+										title
+									) }
+									className="googlesitekit-feature-card__dismiss"
+									onClick={ onClickDismiss }
+									linkButton
+								>
+									<CloseIcon width={ 12 } height={ 12 } />
+								</Link>
+								<FeedbackMenu
+									id={ menuID }
+									isOpen={ isFeedbackMenuOpen }
+									onClose={ onCloseFeedbackMenu }
+									onSelect={ onSelectFeedback }
+									options={ feedbackOptions }
+									placement="top-end"
+									sourceRef={ dismissButtonRef }
+									wrapperRef={ menuWrapperRef }
+								/>
+							</div>
+						) }
+					</div>
+				) : null }
+				<Typography
+					as="h3"
+					className="googlesitekit-feature-card__heading"
+					size={ SIZE_LARGE }
+					type={ TYPE_TITLE }
+				>
+					{ title }
+				</Typography>
+				<div className="googlesitekit-feature-card__content">
+					<div className="googlesitekit-feature-card__details">
+						<P
+							className="googlesitekit-feature-card__description"
+							size={ SIZE_MEDIUM }
+						>
+							{ shortDescription }
+						</P>
+
+						<EffortIndicator effort={ effort } />
+					</div>
+					<footer className="googlesitekit-feature-card__footer">
+						<FeatureServiceIdentity feature={ feature } />
+
+						<div className="googlesitekit-feature-card__actions">
+							{ ctaButton ?? (
+								<FeatureCTA
+									gaEventCategory={ gaEventCategory }
+									slug={ slug }
+									isFeatureCardCTA
+								/>
+							) }
+							{ /* @ts-expect-error - The `Button` component is not typed yet. */ }
+							<Button onClick={ onClickReadMore }>
+								{ __( 'Read more', 'google-site-kit' ) }
+							</Button>
 						</div>
-					) }
-				</div>
 
-				<div className="googlesitekit-feature-card__details">
-					<P
-						className="googlesitekit-feature-card__description"
-						size={ SIZE_MEDIUM }
-					>
-						{ shortDescription }
-					</P>
-
-					<EffortIndicator effort={ effort } />
+						{ ! ctaButton && (
+							<FeatureSetupRequirementsNotice
+								className="googlesitekit-feature-card__requirements-notice"
+								slug={ slug }
+								type={ NOTICE_TYPES.INFO_CIRCLE }
+							/>
+						) }
+					</footer>
 				</div>
 			</div>
-
-			<footer className="googlesitekit-feature-card__footer">
-				<FeatureServiceIdentity feature={ feature } />
-
-				<div className="googlesitekit-feature-card__actions">
-					{ ctaButton ?? <FeatureCTA slug={ slug } isTertiary /> }
-
-					{ /* @ts-expect-error - The `Button` component is not typed yet. */ }
-					<Button onClick={ onClickReadMore }>
-						{ __( 'Read more', 'google-site-kit' ) }
-					</Button>
-				</div>
-			</footer>
 		</article>
 	);
 };
