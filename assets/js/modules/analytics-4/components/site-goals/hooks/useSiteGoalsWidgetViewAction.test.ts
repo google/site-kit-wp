@@ -22,8 +22,12 @@
 import { Registry } from 'googlesitekit-data';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
-import { SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSIONS } from '@/js/modules/analytics-4/components/site-goals/constants';
+import {
+	SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSIONS,
+	SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE,
+} from '@/js/modules/analytics-4/components/site-goals/constants';
 import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
+import { GoalType } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
 import {
 	seedSiteGoalsBreakdownValuesReport,
 	seedSiteGoalsEventCountReport,
@@ -40,43 +44,47 @@ import {
 import { useSiteGoalsWidgetViewAction } from './useSiteGoalsWidgetViewAction';
 
 describe( 'useSiteGoalsWidgetViewAction', () => {
-	const breakdownDimension = 'googlesitekit_form_id';
-
 	let registry: Registry;
 
 	/**
-	 * Stores the lead generation widget's breakdown state.
+	 * Stores the breakdown state of a goal type's widget, the only active one.
 	 *
 	 * @since n.e.x.t
 	 *
 	 * @param {Object}        args                             The state to store.
+	 * @param {string}        [args.goalType]                  Optional. The goal type of the widget. Defaults to lead generation.
 	 * @param {Array<string>} [args.availableCustomDimensions] Optional. The custom dimensions the property has. Defaults to both breakdown dimensions.
 	 * @param {boolean}       [args.conversionTracking]        Optional. Whether plugin conversion tracking is on. Defaults to `true`.
-	 * @param {boolean}       [args.gatheringData]             Optional. Whether the form ID dimension is still gathering data. Defaults to `false`.
-	 * @param {number}        [args.availableSince]            Optional. The date the form ID dimension has data since, as `YYYYMMDD`. Defaults to long before the selected date range.
-	 * @param {Array<string>} [args.breakdownValues]           Optional. The form IDs the breakdown values report returns. Defaults to none.
+	 * @param {boolean}       [args.gatheringData]             Optional. Whether the goal type's dimension is still gathering data. Defaults to `false`.
+	 * @param {number}        [args.availableSince]            Optional. The date the goal type's dimension has data since, as `YYYYMMDD`. Defaults to long before the selected date range.
+	 * @param {Array<string>} [args.breakdownValues]           Optional. The values the breakdown values report returns. Defaults to none.
 	 * @return {void}
 	 */
 	function provideBreakdownState( {
+		goalType = GOAL_TYPES.LEAD,
 		availableCustomDimensions = SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSIONS,
 		conversionTracking = true,
 		gatheringData = false,
 		availableSince = 20200101,
 		breakdownValues = [],
 	}: {
+		goalType?: GoalType;
 		availableCustomDimensions?: string[];
 		conversionTracking?: boolean;
 		gatheringData?: boolean;
 		availableSince?: number;
 		breakdownValues?: string[];
 	} = {} ) {
+		const breakdownDimension =
+			SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE[ goalType ];
+
 		registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSettings( {
 			propertyID: '12345',
 			availableCustomDimensions,
-			detectedEvents: [ 'contact' ],
+			detectedEvents: [ 'purchase', 'contact' ],
 		} );
 		registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSiteGoalsSettings( {
-			activeWidgets: [ GOAL_TYPES.LEAD ],
+			activeWidgets: [ goalType ],
 		} );
 		registry.dispatch( CORE_SITE ).receiveGetConversionTrackingSettings( {
 			enabled: conversionTracking,
@@ -99,7 +107,7 @@ describe( 'useSiteGoalsWidgetViewAction', () => {
 		} );
 		seedSiteGoalsBreakdownValuesReport(
 			registry,
-			GOAL_TYPES.LEAD,
+			goalType,
 			breakdownValues
 		);
 	}
@@ -165,6 +173,20 @@ describe( 'useSiteGoalsWidgetViewAction', () => {
 
 		const { result } = renderHook(
 			() => useSiteGoalsWidgetViewAction( GOAL_TYPES.LEAD ),
+			{ registry }
+		);
+
+		expect( result.current ).toBe( 'view_widget_breakdown' );
+	} );
+
+	it( 'should return view_widget_breakdown when only the Online store widget shows tabs', () => {
+		provideBreakdownState( {
+			goalType: GOAL_TYPES.ECOMMERCE,
+			breakdownValues: [ 'woocommerce' ],
+		} );
+
+		const { result } = renderHook(
+			() => useSiteGoalsWidgetViewAction( GOAL_TYPES.ECOMMERCE ),
 			{ registry }
 		);
 
