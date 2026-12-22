@@ -31,7 +31,7 @@ jobs:
       - name: Check if branch exists
         id: check-branch
         continue-on-error: true
-        uses: fjogeleit/http-request-action@c0b95d02a088b47c1f2f4db04fd8af8bd19eee54 # ratchet:fjogeleit/http-request-action@v1
+        uses: fjogeleit/http-request-action@f98bb26551cd1af7d3eb2674578a80754ece88db # ratchet:fjogeleit/http-request-action@v2
         with:
           url: 'https://api.github.com/repos/${{ github.repository }}/git/ref/heads/${{ env.branch-name }}'
           method: 'GET'
@@ -41,7 +41,7 @@ jobs:
       - name: Delete branch
         id: delete-branch
         if: steps.check-branch.outcome == 'success'
-        uses: fjogeleit/http-request-action@c0b95d02a088b47c1f2f4db04fd8af8bd19eee54 # ratchet:fjogeleit/http-request-action@v1
+        uses: fjogeleit/http-request-action@f98bb26551cd1af7d3eb2674578a80754ece88db # ratchet:fjogeleit/http-request-action@v2
         with:
           url: 'https://api.github.com/repos/${{ github.repository }}/git/refs/heads/${{ env.branch-name }}'
           method: 'DELETE'
