@@ -24,8 +24,10 @@ import fetchMock from 'fetch-mock';
 /**
  * Internal dependencies
  */
+import { Select } from 'googlesitekit-data';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import { selectSiteGoalsDateRangeDates } from '@/js/modules/analytics-4/components/site-goals/utils/dateRange';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import {
 	ALL_CUSTOM_DIMENSIONS,
@@ -249,7 +251,9 @@ describe( 'TopAuthorsGoalDriver', () => {
 			{ propertyID: '12345' }
 		);
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates();
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select
+		);
 
 		registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetReport(
 			{
