@@ -20,11 +20,13 @@ use Google\Site_Kit\Modules\Analytics_4\Settings as Analytics_Settings;
 /**
  * Class Migration_N_E_X_T.
  *
- * Earlier versions stored the day the Analytics property was created, or its
- * busiest day, rather than its first day with users, and the busiest day of
- * each Site Kit custom dimension, rather than its first day with a value. This
- * migration deletes those dates, so the dashboard looks them up again. Audience
- * dates were already right and are kept.
+ * Earlier versions stored the wrong date for the Analytics property: the day it
+ * was created, or its busiest day if it had users every day, rather than its
+ * first day with users. For each Site Kit custom dimension, they stored the
+ * busiest day rather than the first day with a value.
+ *
+ * This migration deletes those dates, so the dashboard looks them up again.
+ * Audience dates were already right and are kept.
  *
  * @since n.e.x.t
  * @access private
@@ -33,11 +35,15 @@ use Google\Site_Kit\Modules\Analytics_4\Settings as Analytics_Settings;
 class Migration_N_E_X_T {
 	/**
 	 * Target DB version.
+	 *
+	 * @since n.e.x.t
 	 */
 	const DB_VERSION = 'n.e.x.t';
 
 	/**
 	 * DB version option name.
+	 *
+	 * @since n.e.x.t
 	 */
 	const DB_VERSION_OPTION = 'googlesitekit_db_version';
 
@@ -104,9 +110,9 @@ class Migration_N_E_X_T {
 	 * @since n.e.x.t
 	 */
 	public function migrate() {
-		// A site with no stored version gets `false`, which `version_compare()`
-		// sorts below every version, so the migration runs there too.
-		if ( version_compare( $this->options->get( self::DB_VERSION_OPTION ), static::DB_VERSION, '<' ) ) {
+		$db_version = $this->options->get( self::DB_VERSION_OPTION );
+
+		if ( ! $db_version || version_compare( $db_version, static::DB_VERSION, '<' ) ) {
 			$this->reset_property_and_custom_dimension_dates();
 
 			$this->options->set( self::DB_VERSION_OPTION, static::DB_VERSION );
