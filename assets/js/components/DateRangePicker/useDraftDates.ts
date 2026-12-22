@@ -42,8 +42,10 @@ import {
 import {
 	FOCUS_TARGET_START_DATE,
 	FORM_DATE_RANGE_PICKER,
+	FORM_KEY_END_DATE_INVALID,
 	FORM_KEY_FOCUS_TARGET,
 	FORM_KEY_SELECTION,
+	FORM_KEY_START_DATE_INVALID,
 	FORM_KEY_VISIBLE_MONTH,
 } from './constants';
 
@@ -55,6 +57,7 @@ export interface DraftDates {
 	visibleMonth: string | undefined;
 	setVisibleMonth: ( visibleMonth: string ) => void;
 	isDraftValid: boolean;
+	hasInvalidField: boolean;
 	seedDraft: () => void;
 	discardDraft: () => void;
 	applyDraft: () => void;
@@ -81,6 +84,14 @@ export function useDraftDates(): DraftDates {
 		FORM_DATE_RANGE_PICKER,
 		FORM_KEY_VISIBLE_MONTH
 	);
+	const [ isStartDateInvalid ] = useFormValue< boolean >(
+		FORM_DATE_RANGE_PICKER,
+		FORM_KEY_START_DATE_INVALID
+	);
+	const [ isEndDateInvalid ] = useFormValue< boolean >(
+		FORM_DATE_RANGE_PICKER,
+		FORM_KEY_END_DATE_INVALID
+	);
 
 	const committedSelection = useSelect(
 		( select: Select ) => select( CORE_USER ).getDateRangeSelection(),
@@ -105,6 +116,8 @@ export function useDraftDates(): DraftDates {
 			[ FORM_KEY_SELECTION ]: committedSelection,
 			[ FORM_KEY_FOCUS_TARGET ]: FOCUS_TARGET_START_DATE,
 			[ FORM_KEY_VISIBLE_MONTH ]: startDate.slice( 0, 7 ),
+			[ FORM_KEY_START_DATE_INVALID ]: false,
+			[ FORM_KEY_END_DATE_INVALID ]: false,
 		} );
 	}, [ committedSelection, referenceDate, setValues ] );
 
@@ -113,10 +126,14 @@ export function useDraftDates(): DraftDates {
 			[ FORM_KEY_SELECTION ]: undefined,
 			[ FORM_KEY_FOCUS_TARGET ]: undefined,
 			[ FORM_KEY_VISIBLE_MONTH ]: undefined,
+			[ FORM_KEY_START_DATE_INVALID ]: undefined,
+			[ FORM_KEY_END_DATE_INVALID ]: undefined,
 		} );
 	}, [ setValues ] );
 
 	const isDraftValid = isValidDateRangeSelection( selection, referenceDate );
+
+	const hasInvalidField = !! isStartDateInvalid || !! isEndDateInvalid;
 
 	const applyDraft = useCallback( () => {
 		if ( ! isDraftValid || isEqual( selection, committedSelection ) ) {
@@ -141,6 +158,7 @@ export function useDraftDates(): DraftDates {
 		visibleMonth,
 		setVisibleMonth,
 		isDraftValid,
+		hasInvalidField,
 		seedDraft,
 		discardDraft,
 		applyDraft,

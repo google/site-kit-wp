@@ -33,21 +33,24 @@ import {
 	FORM_DATE_RANGE_PICKER,
 	FORM_KEY_FOCUS_TARGET,
 	FORM_KEY_SELECTION,
+	FORM_KEY_START_DATE_INVALID,
 	FORM_KEY_VISIBLE_MONTH,
 } from './constants';
 import DateFields from './DateFields';
 
 interface StoryArgs {
 	selection: DateRangeSelection;
+	isStartDateInvalid?: boolean;
 }
 
-function Template( { selection }: StoryArgs ) {
+function Template( { selection, isStartDateInvalid = false }: StoryArgs ) {
 	function setupRegistry( registry: WPDataRegistry ) {
 		registry.dispatch( CORE_USER ).setReferenceDate( '2026-08-20' );
 		registry.dispatch( CORE_FORMS ).setValues( FORM_DATE_RANGE_PICKER, {
 			[ FORM_KEY_SELECTION ]: selection,
 			[ FORM_KEY_FOCUS_TARGET ]: FOCUS_TARGET_START_DATE,
 			[ FORM_KEY_VISIBLE_MONTH ]: '2026-08',
+			[ FORM_KEY_START_DATE_INVALID ]: isStartDateInvalid,
 		} );
 	}
 
@@ -102,6 +105,14 @@ EmptyStartDate.args = {
 	},
 };
 EmptyStartDate.scenario = {};
+
+export const InvalidStartDate = Template.bind( {} );
+InvalidStartDate.storyName = 'Invalid start date';
+InvalidStartDate.args = {
+	...Default.args,
+	isStartDateInvalid: true,
+};
+InvalidStartDate.scenario = {};
 
 export default {
 	title: 'Components/DateRangePicker/DateFields',

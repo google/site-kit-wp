@@ -33,7 +33,9 @@ import {
 import {
 	DATE_RANGE_PICKER_PANEL_ID,
 	FORM_DATE_RANGE_PICKER,
+	FORM_KEY_END_DATE_INVALID,
 	FORM_KEY_SELECTION,
+	FORM_KEY_START_DATE_INVALID,
 } from './constants';
 import DateRangePicker from './index';
 
@@ -284,6 +286,76 @@ describe( 'DateRangePicker', () => {
 			expect(
 				getByRole( 'button', { name: 'Aug 25, 2026 - Aug 31, 2026' } )
 			).toBeInTheDocument();
+		} );
+
+		it.each( [
+			[ 'Start date', FORM_KEY_START_DATE_INVALID ],
+			[ 'End date', FORM_KEY_END_DATE_INVALID ],
+		] )(
+			'should be disabled while the %s field is in error',
+			( _, invalidKey ) => {
+				const { getByRole } = render( <DateRangePicker />, {
+					registry,
+				} );
+
+				function setInvalid( isInvalid: boolean ) {
+					act( () => {
+						registry
+							.dispatch( CORE_FORMS )
+							.setValues( FORM_DATE_RANGE_PICKER, {
+								[ invalidKey ]: isInvalid,
+							} );
+					} );
+				}
+
+				openPanel( getByRole );
+				expect(
+					getByRole( 'button', { name: 'Apply' } )
+				).toBeEnabled();
+
+				setInvalid( true );
+				expect(
+					getByRole( 'button', { name: 'Apply' } )
+				).toBeDisabled();
+
+				setInvalid( false );
+				expect(
+					getByRole( 'button', { name: 'Apply' } )
+				).toBeEnabled();
+			}
+		);
+
+		it( 'should be enabled again when the draft selection changes while both fields are in error', () => {
+			const { getByRole } = render( <DateRangePicker />, { registry } );
+
+			openPanel( getByRole );
+
+			[ 'Start date', 'End date' ].forEach( ( name ) => {
+				const input = getByRole( 'textbox', { name } );
+				fireEvent.change( input, { target: { value: 'not a date' } } );
+				fireEvent.keyDown( input, { key: 'Enter' } );
+				expect( input ).toHaveAttribute( 'aria-invalid', 'true' );
+			} );
+			expect( getByRole( 'button', { name: 'Apply' } ) ).toBeDisabled();
+
+			act( () => {
+				registry
+					.dispatch( CORE_FORMS )
+					.setValues( FORM_DATE_RANGE_PICKER, {
+						[ FORM_KEY_SELECTION ]: {
+							type: 'custom',
+							startDate: '2026-08-10',
+							endDate: '2026-08-12',
+						},
+					} );
+			} );
+
+			[ 'Start date', 'End date' ].forEach( ( name ) =>
+				expect( getByRole( 'textbox', { name } ) ).not.toHaveAttribute(
+					'aria-invalid'
+				)
+			);
+			expect( getByRole( 'button', { name: 'Apply' } ) ).toBeEnabled();
 		} );
 
 		it( 'should close without committing when the selection is unchanged', () => {

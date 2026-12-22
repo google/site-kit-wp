@@ -30,19 +30,30 @@ import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
  * Internal dependencies
  */
 import { Option, Select } from 'googlesitekit-components';
-import { Select as DataSelect, useSelect } from 'googlesitekit-data';
+import {
+	Select as DataSelect,
+	useDispatch,
+	useSelect,
+} from 'googlesitekit-data';
+import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { formatDate } from '@/js/util/dates';
 import {
 	DATE_RANGE_PICKER_MONTH_OPTION_CLASS,
 	FOCUS_TARGET_START_DATE,
+	FORM_DATE_RANGE_PICKER,
+	FORM_KEY_END_DATE_INVALID,
+	FORM_KEY_FOCUS_TARGET,
+	FORM_KEY_SELECTION,
+	FORM_KEY_START_DATE_INVALID,
+	FORM_KEY_VISIBLE_MONTH,
 } from './constants';
 import { useDraftDates } from './useDraftDates';
 import { getMonthMenu } from './utils';
 
 const CalendarMonthSelect: FC = () => {
-	const { selection, setSelection, setFocusTarget, setVisibleMonth } =
-		useDraftDates();
+	const { selection } = useDraftDates();
+	const { setValues } = useDispatch( CORE_FORMS );
 
 	const months = useSelect(
 		( select: DataSelect ) =>
@@ -140,11 +151,15 @@ const CalendarMonthSelect: FC = () => {
 			}
 
 			setShownMonth( month );
-			setSelection( { type: 'calendarMonth', month } );
-			setFocusTarget( FOCUS_TARGET_START_DATE );
-			setVisibleMonth( month );
+			setValues( FORM_DATE_RANGE_PICKER, {
+				[ FORM_KEY_SELECTION ]: { type: 'calendarMonth', month },
+				[ FORM_KEY_FOCUS_TARGET ]: FOCUS_TARGET_START_DATE,
+				[ FORM_KEY_VISIBLE_MONTH ]: month,
+				[ FORM_KEY_START_DATE_INVALID ]: false,
+				[ FORM_KEY_END_DATE_INVALID ]: false,
+			} );
 		},
-		[ setSelection, setFocusTarget, setVisibleMonth ]
+		[ setValues ]
 	);
 
 	return (

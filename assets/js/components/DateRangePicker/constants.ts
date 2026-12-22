@@ -21,6 +21,8 @@ export const FORM_DATE_RANGE_PICKER = 'dateRangePicker';
 export const FORM_KEY_FOCUS_TARGET = 'focusTarget';
 export const FORM_KEY_SELECTION = 'selection';
 export const FORM_KEY_VISIBLE_MONTH = 'visibleMonth';
+export const FORM_KEY_START_DATE_INVALID = 'startDateInvalid';
+export const FORM_KEY_END_DATE_INVALID = 'endDateInvalid';
 
 export const FOCUS_TARGET_START_DATE = 'startDate';
 export const FOCUS_TARGET_END_DATE = 'endDate';
