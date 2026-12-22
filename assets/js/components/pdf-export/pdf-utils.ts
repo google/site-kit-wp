@@ -58,9 +58,8 @@ function isControlCharacter( character: string ): boolean {
  */
 export function capitalizeWords( label: string ): string {
 	return label.replace(
-		/(^|\s)([^\s\w]*)(\w)/g,
-		( match, space, punctuation, letter ) =>
-			`${ space }${ punctuation }${ letter.toUpperCase() }`
+		/(^|[^\p{L}\p{N}_'’])(\p{L})/gu,
+		( match, boundary, letter ) => `${ boundary }${ letter.toUpperCase() }`
 	);
 }
 

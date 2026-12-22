@@ -150,6 +150,21 @@ describe( 'capitalizeWords', () => {
 		expect( capitalizeWords( '(not set)' ) ).toBe( '(Not Set)' );
 	} );
 
+	it( 'should capitalize the letter after a hyphen', () => {
+		expect( capitalizeWords( 'Cross-network' ) ).toBe( 'Cross-Network' );
+	} );
+
+	it( 'should capitalize a word that starts with a non-ASCII letter', () => {
+		expect( capitalizeWords( 'Övrigt' ) ).toBe( 'Övrigt' );
+		expect( capitalizeWords( 'notre école' ) ).toBe( 'Notre École' );
+	} );
+
+	it( 'should not capitalize the letter after an apostrophe or a digit', () => {
+		expect( capitalizeWords( "l'autre" ) ).toBe( "L'autre" );
+		expect( capitalizeWords( 'l’autre' ) ).toBe( 'L’autre' );
+		expect( capitalizeWords( '2nd screen' ) ).toBe( '2nd Screen' );
+	} );
+
 	it( 'should leave letters after the first one unchanged', () => {
 		expect( capitalizeWords( 'Organic Search' ) ).toBe( 'Organic Search' );
 		expect( capitalizeWords( 'cpc ADS' ) ).toBe( 'Cpc ADS' );

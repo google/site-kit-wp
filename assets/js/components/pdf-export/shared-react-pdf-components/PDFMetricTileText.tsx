@@ -102,6 +102,8 @@ const PDFMetricTileText: FC< PDFMetricTileTextProps > = ( {
 			<PDFTypography type="body" size="small" style={ styles.title }>
 				{ title }
 			</PDFTypography>
+			{ /* The dashboard tile capitalizes GA4's value, such as "(not set)",
+			     so the PDF prints it the same way. */ }
 			<PDFTypography type="title" size="medium" style={ styles.value }>
 				{ capitalizeWords( value ) }
 			</PDFTypography>

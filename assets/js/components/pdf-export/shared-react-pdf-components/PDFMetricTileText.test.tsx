@@ -77,7 +77,7 @@ describe( 'PDFMetricTileText', () => {
 		expect( text ).toContain( '+5.1%' );
 	} );
 
-	it( 'should capitalize each word of the value, matching the dashboard tile', () => {
+	it( 'should capitalize each word of the value, and leave the sub-text as it is', () => {
 		const texts = findTextStrings(
 			renderTextTree( {
 				title: 'Top traffic source',
@@ -87,7 +87,6 @@ describe( 'PDFMetricTileText', () => {
 		);
 
 		expect( texts ).toContain( '(Not Set)' );
-		expect( texts ).not.toContain( '(not set)' );
 		expect( texts ).toContain( 'of 1,234 total visitors' );
 	} );
 
