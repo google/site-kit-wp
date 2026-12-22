@@ -33,6 +33,7 @@ import { __ } from '@wordpress/i18n';
  */
 import { createPDFStyles } from '@/js/components/pdf-export/pdf-scale';
 import { PDF_COLORS } from '@/js/components/pdf-export/pdf-theme';
+import { capitalizeWords } from '@/js/components/pdf-export/pdf-utils';
 import PDFCard from '@/js/components/pdf-export/shared-react-pdf-components/PDFCard';
 import PDFMetricTileTable from '@/js/components/pdf-export/shared-react-pdf-components/PDFMetricTileTable';
 import PDFTypography from '@/js/components/pdf-export/shared-react-pdf-components/PDFTypography';
@@ -94,22 +95,6 @@ const styles = createPDFStyles( {
 		marginTop: 16,
 	},
 } );
-
-/**
- * Capitalizes the first letter of each word, as CSS `text-transform: capitalize` does.
- *
- * @since 1.194.0
- *
- * @param {string} label A dimension value, such as `smart tv`.
- * @return {string} The label with each word capitalized, such as `Smart Tv`.
- */
-function capitalizeWords( label: string ): string {
-	return label.replace(
-		/(^|\s)([^\s\w]*)(\w)/g,
-		( match, space, punctuation, letter ) =>
-			`${ space }${ punctuation }${ letter.toUpperCase() }`
-	);
-}
 
 /**
  * Maps a breakdown's rows to `PDFMetricTileTable` rows.
