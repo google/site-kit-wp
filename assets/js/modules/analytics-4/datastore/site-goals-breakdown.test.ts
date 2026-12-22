@@ -36,6 +36,7 @@ import {
 } from '@/js/modules/analytics-4/components/site-goals/test-utils';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { getPreviousDate } from '@/js/util';
+import { waitFor } from '@tests/js/test-utils';
 import {
 	createTestRegistry,
 	freezeFetch,
@@ -60,6 +61,9 @@ describe( 'modules/analytics-4 site goals breakdown', () => {
 	);
 	const conversionTrackingEndpoint = new RegExp(
 		'^/google-site-kit/v1/core/site/data/conversion-tracking'
+	);
+	const syncCustomDimensionsEndpoint = new RegExp(
+		'^/google-site-kit/v1/modules/analytics-4/data/sync-custom-dimensions'
 	);
 	const reportError = {
 		code: 'internal_server_error',
@@ -420,15 +424,25 @@ describe( 'modules/analytics-4 site goals breakdown', () => {
 				).toBeUndefined();
 			} );
 
-			it( 'should return undefined while the dimensions load', () => {
-				// A signed-out user can't sync the dimensions, so they stay unset.
-				provideUserAuthentication( registry, { authenticated: false } );
+			it( 'should return undefined while the dimensions load', async () => {
+				// The property's dimensions were never synced, and the sync an
+				// admin starts has not answered yet.
+				freezeFetch( syncCustomDimensionsEndpoint );
 				registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSettings( {
 					availableCustomDimensions: null,
 				} );
 				registry
 					.dispatch( CORE_SITE )
 					.receiveGetConversionTrackingSettings( { enabled: true } );
+
+				registry
+					.select( MODULES_ANALYTICS_4 )
+					.isSiteGoalsBreakdownEnabled( GOAL_TYPES.LEAD );
+				await waitFor( () =>
+					expect( fetchMock ).toHaveFetched(
+						syncCustomDimensionsEndpoint
+					)
+				);
 
 				expect(
 					registry
@@ -583,12 +597,9 @@ describe( 'modules/analytics-4 site goals breakdown', () => {
 				registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSettings( {
 					availableCustomDimensions: null,
 				} );
-				fetchMock.postOnce(
-					new RegExp(
-						'^/google-site-kit/v1/modules/analytics-4/data/sync-custom-dimensions'
-					),
-					{ body: [ formDimension ] }
-				);
+				fetchMock.postOnce( syncCustomDimensionsEndpoint, {
+					body: [ formDimension ],
+				} );
 				fetchMock.getOnce( reportEndpoint, {
 					body: {
 						rows: [
