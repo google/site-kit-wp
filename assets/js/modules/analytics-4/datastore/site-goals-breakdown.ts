@@ -940,7 +940,7 @@ const baseSelectors = {
 	 *
 	 * @since n.e.x.t
 	 *
-	 * @return {(boolean|undefined)} `true` when the notice shows, `false` when it does not, and `undefined` while loading.
+	 * @return {(boolean|undefined)} `true` when the notice shows, `false` when it does not, and `undefined` while loading or when a failed values report leaves it unknown.
 	 */
 	shouldShowSiteGoalsConversionTrackingDisabledNotice: createRegistrySelector(
 		( select: Select ) => (): boolean | undefined => {
@@ -955,17 +955,17 @@ const baseSelectors = {
 					: false;
 			}
 
-			let isLoading = false;
+			let isUnknown = false;
 
 			for ( const goalType of Object.values( GOAL_TYPES ) ) {
 				// Only a breakdown whose dimension exists can be paused, so a
 				// goal type without one needs no breakdown state to load.
-				const hasBreakdownDimension = select(
-					MODULES_ANALYTICS_4
-				).hasCustomDimensions(
-					SITE_GOALS_BREAKDOWN_CONFIG_BY_GOAL_TYPE[ goalType ]
-						.customDimension
-				);
+				const { customDimension, eventNames } =
+					SITE_GOALS_BREAKDOWN_CONFIG_BY_GOAL_TYPE[ goalType ];
+				const hasBreakdownDimension =
+					select( MODULES_ANALYTICS_4 ).hasCustomDimensions(
+						customDimension
+					);
 
 				if ( hasBreakdownDimension === false ) {
 					continue;
@@ -981,11 +981,24 @@ const baseSelectors = {
 				}
 
 				if ( breakdownState === undefined ) {
-					isLoading = true;
+					isUnknown = true;
+				}
+
+				// A failed values report reads as no tab values, so a breakdown
+				// that was in use looks like one that was never enabled.
+				if (
+					breakdownState ===
+						SITE_GOALS_BREAKDOWN_STATES.NOT_ENABLED &&
+					select( MODULES_ANALYTICS_4 ).getBreakdownValues(
+						customDimension,
+						eventNames
+					) === undefined
+				) {
+					isUnknown = true;
 				}
 			}
 
-			return isLoading ? undefined : false;
+			return isUnknown ? undefined : false;
 		}
 	),
 

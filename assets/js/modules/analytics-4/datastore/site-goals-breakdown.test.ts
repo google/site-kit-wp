@@ -869,6 +869,35 @@ describe( 'modules/analytics-4 site goals breakdown', () => {
 				).toBeUndefined();
 			} );
 
+			it( 'should return undefined when a values report fails', async () => {
+				provideBreakdownState( { conversionTracking: false } );
+				seedSiteGoalsBreakdownValuesReport(
+					registry,
+					GOAL_TYPES.ECOMMERCE,
+					[]
+				);
+				fetchMock.getOnce( reportEndpoint, {
+					body: reportError,
+					status: 500,
+				} );
+
+				await registry
+					.resolveSelect( MODULES_ANALYTICS_4 )
+					.getSiteGoalsBreakdownTabValues( GOAL_TYPES.LEAD );
+
+				expect( console ).toHaveErrored();
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getSiteGoalsBreakdownState( GOAL_TYPES.LEAD )
+				).toBe( SITE_GOALS_BREAKDOWN_STATES.NOT_ENABLED );
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.shouldShowSiteGoalsConversionTrackingDisabledNotice()
+				).toBeUndefined();
+			} );
+
 			it( 'should return undefined while a breakdown state loads', () => {
 				provideBreakdownState( { conversionTracking: false } );
 				seedSiteGoalsBreakdownValuesReport(
