@@ -256,7 +256,7 @@ describe( 'modules/analytics-4 site goals breakdown', () => {
 		 *
 		 * @param {Object}        args                             The state to store.
 		 * @param {Array<string>} [args.availableCustomDimensions] Optional. The custom dimensions the property has. Defaults to both breakdown dimensions.
-		 * @param {boolean}       [args.conversionTracking]        Optional. Whether plugin conversion tracking is on. Defaults to `true`.
+		 * @param {?boolean}      [args.conversionTracking]        Optional. Whether plugin conversion tracking is on, or `null` to leave the setting unloaded. Defaults to `true`.
 		 * @return {void}
 		 */
 		function provideBreakdownState( {
@@ -264,7 +264,7 @@ describe( 'modules/analytics-4 site goals breakdown', () => {
 			conversionTracking = true,
 		}: {
 			availableCustomDimensions?: string[];
-			conversionTracking?: boolean;
+			conversionTracking?: boolean | null;
 		} = {} ) {
 			registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSettings( {
 				propertyID: '12345',
@@ -277,11 +277,14 @@ describe( 'modules/analytics-4 site goals breakdown', () => {
 				.receiveGetSiteGoalsSettings( {
 					activeWidgets: [ GOAL_TYPES.ECOMMERCE, GOAL_TYPES.LEAD ],
 				} );
-			registry
-				.dispatch( CORE_SITE )
-				.receiveGetConversionTrackingSettings( {
-					enabled: conversionTracking,
-				} );
+
+			if ( conversionTracking !== null ) {
+				registry
+					.dispatch( CORE_SITE )
+					.receiveGetConversionTrackingSettings( {
+						enabled: conversionTracking,
+					} );
+			}
 		}
 
 		/**
@@ -756,6 +759,20 @@ describe( 'modules/analytics-4 site goals breakdown', () => {
 			it( 'should return undefined while the values report loads', () => {
 				provideBreakdownState( { conversionTracking: false } );
 				startLoadingBreakdownValues( GOAL_TYPES.LEAD );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getSiteGoalsBreakdownState( GOAL_TYPES.LEAD )
+				).toBeUndefined();
+			} );
+
+			it( 'should return undefined while the conversion tracking setting loads, even with tab values', () => {
+				freezeFetch( conversionTrackingEndpoint );
+				provideBreakdownState( { conversionTracking: null } );
+				seedSiteGoalsBreakdownValuesReport( registry, GOAL_TYPES.LEAD, [
+					'5',
+				] );
 
 				expect(
 					registry
