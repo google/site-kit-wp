@@ -42,6 +42,7 @@ import { useHasBeenViewed } from '@/js/googlesitekit/notifications/hooks/useHasB
 import useNotificationEvents from '@/js/googlesitekit/notifications/hooks/useNotificationEvents';
 import { useBreakpoint } from '@/js/hooks/useBreakpoint';
 import { useFeature } from '@/js/hooks/useFeature';
+import useViewOnly from '@/js/hooks/useViewOnly';
 import {
 	SITE_GOALS_INSIGHT_NOTICE_SELECTOR,
 	getSiteGoalsTour,
@@ -121,6 +122,7 @@ const IntroModal: FC< IntroModalProps > = ( { id, Notification } ) => {
 	const { setValue } = useDispatch( CORE_UI );
 
 	const breakpoint = useBreakpoint();
+	const isViewOnly = useViewOnly();
 
 	const isSiteGoalsInsightsEnabled = useFeature( 'siteGoalsInsights' );
 
@@ -151,16 +153,19 @@ const IntroModal: FC< IntroModalProps > = ( { id, Notification } ) => {
 	);
 
 	// Read the notice per widget, so the tour's breakdown step knows which one
-	// it lands on and takes that widget's copy.
+	// it lands on and takes that widget's copy. A view-only user never sees the
+	// notice, so their tour leaves the step out.
 	const hasEcommerceBreakdownNotice = useSelect(
 		( select: Select ) =>
+			! isViewOnly &&
 			hasGoalTypeBreakdownNotice( select, GOAL_TYPES.ECOMMERCE ),
-		[]
+		[ isViewOnly ]
 	);
 	const hasLeadBreakdownNotice = useSelect(
 		( select: Select ) =>
+			! isViewOnly &&
 			hasGoalTypeBreakdownNotice( select, GOAL_TYPES.LEAD ),
-		[]
+		[ isViewOnly ]
 	);
 
 	const hasInsufficientAnalyticsAccess = useSelect( ( select: Select ) => {
