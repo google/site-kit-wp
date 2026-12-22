@@ -206,6 +206,66 @@ ThumbsUpMenu.scenario = {
 	postInteractionWait: 200,
 };
 
+export const ThumbsUpMenuRightToLeft = Template.bind(
+	{}
+) as Story< InsightNoticeStoryProps >;
+ThumbsUpMenuRightToLeft.storyName = 'Thumbs up menu, right to left';
+ThumbsUpMenuRightToLeft.args = ThumbsUpMenu.args;
+ThumbsUpMenuRightToLeft.decorators = [
+	( StoryComponent: ComponentType ) => (
+		<div dir="rtl">
+			<StoryComponent />
+		</div>
+	),
+];
+ThumbsUpMenuRightToLeft.parameters = {
+	padding: '24px 24px 320px',
+};
+ThumbsUpMenuRightToLeft.scenario = {
+	clickSelector: '.googlesitekit-thumbs-feedback__button--up',
+	postInteractionWait: 200,
+};
+
+// This story runs its visual check at a phone's width alone, because the
+// notice gets `position: relative` only below 600px.
+export const ThankYouMessageRightToLeft = Template.bind(
+	{}
+) as Story< InsightNoticeStoryProps >;
+ThankYouMessageRightToLeft.storyName = 'Thank-you message, right to left';
+ThankYouMessageRightToLeft.args = ThumbsUpMenu.args;
+ThankYouMessageRightToLeft.decorators = [
+	( StoryComponent: ComponentType ) => (
+		// The card has the widget's `overflow: hidden`, which cuts off the left
+		// side of the message if the notice still has `position: relative`
+		// after the menu closes. The padding leaves room for the menu inside
+		// the card.
+		<div
+			dir="rtl"
+			className="googlesitekit-widget"
+			style={ { paddingBottom: '320px' } }
+		>
+			<StoryComponent />
+		</div>
+	),
+];
+// The message closes on its own, so the scenario picks the reason just before
+// the screenshot. A scenario can click only once, so the menu opens here.
+ThankYouMessageRightToLeft.play = async () => {
+	await new Promise( ( resolve ) => setTimeout( resolve, 100 ) );
+
+	document
+		.querySelector< HTMLButtonElement >(
+			'.googlesitekit-thumbs-feedback__button--up'
+		)
+		?.click();
+};
+ThankYouMessageRightToLeft.scenario = {
+	viewport: 'small',
+	readySelector: '.googlesitekit-feedback-menu.mdc-menu-surface--open',
+	clickSelector: '.googlesitekit-feedback-menu .mdc-list-item',
+	postInteractionWait: 200,
+};
+
 // This story runs its visual check at one width alone, because only the
 // reasons are different from `ThumbsUpMenu`.
 export const ThumbsDownMenu = Template.bind(
