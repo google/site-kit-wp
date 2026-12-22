@@ -798,7 +798,27 @@ describe( 'modules/analytics-4 site goals breakdown', () => {
 		} );
 
 		describe( 'shouldShowSiteGoalsConversionTrackingDisabledNotice', () => {
-			it( 'should return true when the breakdown of either goal type is paused', () => {
+			it( 'should return true when only the Online store breakdown is paused', () => {
+				provideBreakdownState( { conversionTracking: false } );
+				seedSiteGoalsBreakdownValuesReport(
+					registry,
+					GOAL_TYPES.ECOMMERCE,
+					[ 'woocommerce' ]
+				);
+				seedSiteGoalsBreakdownValuesReport(
+					registry,
+					GOAL_TYPES.LEAD,
+					[]
+				);
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.shouldShowSiteGoalsConversionTrackingDisabledNotice()
+				).toBe( true );
+			} );
+
+			it( 'should return true when only the Lead generation breakdown is paused', () => {
 				provideBreakdownState( { conversionTracking: false } );
 				seedSiteGoalsBreakdownValuesReport(
 					registry,
