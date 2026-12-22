@@ -72,6 +72,11 @@ class Migration_N_E_X_TTest extends TestCase {
 	}
 
 	public function test_migrate__deletes_the_property_and_custom_dimension_dates() {
+		$this->assertSame( 20240105, $this->resource_data_availability_date->get_resource_date( '987654321', Resource_Data_Availability_Date::RESOURCE_TYPE_PROPERTY ), 'A property date should be stored before the migration.' );
+		$this->assertSame( 20240210, $this->resource_data_availability_date->get_resource_date( 'googlesitekit_post_type', Resource_Data_Availability_Date::RESOURCE_TYPE_CUSTOM_DIMENSION ), 'A `googlesitekit_post_type` date should be stored before the migration.' );
+		$this->assertSame( 20240211, $this->resource_data_availability_date->get_resource_date( 'googlesitekit_event_provider', Resource_Data_Availability_Date::RESOURCE_TYPE_CUSTOM_DIMENSION ), 'A `googlesitekit_event_provider` date should be stored before the migration.' );
+		$this->assertSame( 20240212, $this->resource_data_availability_date->get_resource_date( 'googlesitekit_form_id', Resource_Data_Availability_Date::RESOURCE_TYPE_CUSTOM_DIMENSION ), 'A `googlesitekit_form_id` date should be stored before the migration.' );
+
 		$this->get_new_migration_instance()->migrate();
 
 		$this->assertSame( 0, $this->resource_data_availability_date->get_resource_date( '987654321', Resource_Data_Availability_Date::RESOURCE_TYPE_PROPERTY ), 'The migration should delete the date stored for the connected property.' );
@@ -81,31 +86,14 @@ class Migration_N_E_X_TTest extends TestCase {
 	}
 
 	public function test_migrate__runs_without_a_warning_when_analytics_is_not_an_available_module() {
-		// When Analytics is not an available module, `Modules::register()` does not
-		// register its settings, so `get()` returns `false` if they were never saved.
 		remove_all_filters( 'default_option_' . Analytics_Settings::OPTION );
 		remove_all_filters( 'option_' . Analytics_Settings::OPTION );
 		$this->options->delete( Analytics_Settings::OPTION );
-		$warnings = array();
-		// PHPUnit turns a warning into an exception that ends the test before any
-		// assertion, so the test records warnings itself and asserts there are none.
-		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler
-		set_error_handler(
-			function ( $level, $message ) use ( &$warnings ) {
-				$warnings[] = $message;
 
-				return true;
-			},
-			E_WARNING | E_NOTICE
-		);
+		$this->assertSame( 20240210, $this->resource_data_availability_date->get_resource_date( 'googlesitekit_post_type', Resource_Data_Availability_Date::RESOURCE_TYPE_CUSTOM_DIMENSION ), 'A `googlesitekit_post_type` date should be stored before the migration.' );
 
-		try {
-			$this->get_new_migration_instance()->migrate();
-		} finally {
-			restore_error_handler();
-		}
+		$this->get_new_migration_instance()->migrate();
 
-		$this->assertSame( array(), $warnings, 'The migration should raise no PHP warning or notice when the Analytics settings read as `false`.' );
 		$this->assertSame( 0, $this->resource_data_availability_date->get_resource_date( 'googlesitekit_post_type', Resource_Data_Availability_Date::RESOURCE_TYPE_CUSTOM_DIMENSION ), 'The migration should delete the custom dimension dates when the Analytics settings read as `false`.' );
 	}
 
