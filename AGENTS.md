@@ -46,9 +46,9 @@ only for a rule that must hold even when the skill does not run.
 
 ## Conventions
 
--   Write one React component per file. Extract each additional component, including small
-    sub-components, into its own file and import it. Small files keep each component easy to find,
-    test, and cover with a story. Shared, non-component code such as styles, constants, and helpers
+-   Export one React component per file. A small component that only the main component uses may stay
+    in the same file, unexported. Move it into its own file once another file needs it, or once it
+    needs its own tests or story. Shared, non-component code such as styles, constants, and helpers
     may live in a separate non-component module, for example `pdfStyles.ts`.
 -   Capitalize product names, feature names, and other terms as `docs/context/terminology.md` says.
     It is the source of truth, including when a design or an issue writes a term differently.
