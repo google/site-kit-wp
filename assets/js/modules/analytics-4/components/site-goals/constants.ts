@@ -56,9 +56,6 @@ export const SITE_GOALS_BREAKDOWN_ECOMMERCE_PROVIDERS = Object.keys(
 	SITE_GOALS_BREAKDOWN_ECOMMERCE_PROVIDER_LABELS
 );
 
-// Each goal type's breakdown: the custom dimension its tabs come from, the
-// events its values are read from (none means every event), and the values
-// that get a tab (none means every value).
 export const SITE_GOALS_BREAKDOWN_CONFIG_BY_GOAL_TYPE: Record<
 	GoalType,
 	SiteGoalsBreakdownConfig
