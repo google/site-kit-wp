@@ -24,8 +24,9 @@ import fetchMock from 'fetch-mock';
 /**
  * Internal dependencies
  */
-import { Registry } from 'googlesitekit-data';
+import { Registry, Select } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import { selectSiteGoalsDateRangeDates } from '@/js/modules/analytics-4/components/site-goals/utils/dateRange';
 import { getPreviousDate } from '@/js/util';
 import { createTestRegistry, untilResolved } from '@tests/js/utils';
 import { MODULES_ANALYTICS_4 } from './constants';
@@ -610,9 +611,10 @@ describe( 'modules/analytics-4 site goals breakdown', () => {
 		const LEAD_EVENTS = [ 'generate_lead' ];
 
 		function seedTotalsReport( attributed: boolean, current: number ) {
-			const dates = registry
-				.select( CORE_USER )
-				.getDateRangeDates( { compare: true } );
+			const dates = selectSiteGoalsDateRangeDates(
+				registry.select as Select,
+				{ compare: true }
+			);
 			const dimension = `customEvent:${ FORM_SLUG }`;
 			const options = {
 				...dates,
@@ -680,6 +682,26 @@ describe( 'modules/analytics-4 site goals breakdown', () => {
 						'12',
 					] )
 			).toEqual( { currentCount: 10, previousCount: 0 } );
+		} );
+
+		it( 'should only request reports that end on the day before the reference date', async () => {
+			const reportEndpoint = new RegExp(
+				'^/google-site-kit/v1/modules/analytics-4/data/report'
+			);
+
+			fetchMock.get( reportEndpoint, { body: {} } );
+
+			registry
+				.select( MODULES_ANALYTICS_4 )
+				.getUnattributedEventCounts( FORM_SLUG, LEAD_EVENTS, [ '5' ] );
+			await resolved().getUnattributedEventCounts(
+				FORM_SLUG,
+				LEAD_EVENTS,
+				[ '5' ]
+			);
+
+			expect( fetchMock ).toHaveFetchedTimes( 2, reportEndpoint );
+			expect( fetchMock ).toHaveFetchedTimes( 2, /endDate=2020-09-07/ );
 		} );
 
 		it( 'returns zero counts when there are no attributed values', () => {
