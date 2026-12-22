@@ -175,9 +175,11 @@
 		"archiver": {
 			"readdir-glob": "^4.0.0"
 		},
+		"css-select": "^7.0.0",
 		"css-what": "^8.1.0",
+		"domutils": "^4.1.0",
 		"parse5": "^8.1.1",
-		"postcss-selector-parser": "^7.1.6",
+		"postcss-selector-parser": "^7.1.8",
 		"prismjs": "^1.30.0",
 		"telejson": "^6.0.0",
 		"uuid": "^11.1.1"
