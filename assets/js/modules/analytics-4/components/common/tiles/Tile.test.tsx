@@ -19,7 +19,8 @@
 /**
  * Internal dependencies
  */
-import { render } from '@tests/js/test-utils';
+import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import { createTestRegistry, render } from '@tests/js/test-utils';
 import { Tile, TileProps } from './Tile';
 
 describe( 'Tile', () => {
@@ -63,6 +64,27 @@ describe( 'Tile', () => {
 
 		expect( getByText( '+12.2%' ) ).toBeInTheDocument();
 		expect( getByText( /Vs\. prev\./ ) ).toBeInTheDocument();
+	} );
+
+	it( 'should show "Vs. prev. 27 days" for a 28-day custom range that ends today', () => {
+		const registry = createTestRegistry();
+		registry.dispatch( CORE_USER ).setReferenceDate( '2020-09-08' );
+		registry.dispatch( CORE_USER ).setDateRangeSelection( {
+			type: 'custom',
+			startDate: '2020-08-12',
+			endDate: '2020-09-08',
+		} );
+
+		const { getByText } = render(
+			<Tile
+				{ ...baseProps }
+				currentValue={ 1234 }
+				previousValue={ 1100 }
+			/>,
+			{ registry }
+		);
+
+		expect( getByText( 'Vs. prev. 27 days' ) ).toBeInTheDocument();
 	} );
 
 	it( 'renders the "No change" badge instead of "0%" when the current value equals the previous value and the previous value is above zero', () => {
