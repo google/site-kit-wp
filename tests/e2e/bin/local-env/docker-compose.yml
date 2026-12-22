@@ -49,6 +49,13 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: example
       MYSQL_DATABASE: wordpress_test
+    healthcheck:
+      # Connect over TCP. The temporary server that sets up a new database
+      # answers on `localhost` before the real server is ready.
+      test: ['CMD', 'mysqladmin', 'ping', '-h', '127.0.0.1', '-u', 'root', '-pexample']
+      interval: 2s
+      timeout: 5s
+      retries: 30
 
 volumes:
   wordpress_data:

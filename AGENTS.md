@@ -33,9 +33,9 @@ only for a rule that must hold even when the skill does not run.
     and its test library. The tests connect by default to the `wordpress_test` database in the E2E
     environment's `mysql` service. Start only that service, because `npm run env:start` also sets
     up WordPress and takes much longer:
-    `docker compose -p googlesitekit-e2e -f tests/e2e/bin/local-env/docker-compose.yml up -d mysql`.
-    To use another database, set
-    `WORDPRESS_DB_USER`, `WORDPRESS_DB_PASSWORD`, or `WORDPRESS_DB_HOST`.
+    `docker compose -p googlesitekit-e2e -f tests/e2e/bin/local-env/docker-compose.yml up -d --wait mysql`.
+    With `--wait`, the command returns once the database accepts connections. To use another
+    database, set `WORDPRESS_DB_USER`, `WORDPRESS_DB_PASSWORD`, or `WORDPRESS_DB_HOST`.
 -   JS lint: `npm run lint:js:files -- <path>` for the files you changed. `npm run lint` checks the
     whole codebase.
 -   PHP lint: `composer lint -- <path>`. PHPStan: `composer analyze`.
