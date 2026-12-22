@@ -163,17 +163,7 @@ const baseResolvers = {
 				resolveSelect( CORE_USER ).getAuthentication()
 			);
 
-			// Return early if user is not authenticated.
-			if ( ! select( CORE_USER ).isAuthenticated() ) {
-				yield dispatch(
-					MODULES_ANALYTICS_4
-				).setResourceDataAvailabilityDate(
-					resourceSlug,
-					resourceType,
-					0
-				);
-				return;
-			}
+			const isAuthenticated = select( CORE_USER ).isAuthenticated();
 
 			const reportArgs = yield commonActions.await(
 				resolveSelect(
@@ -183,6 +173,18 @@ const baseResolvers = {
 
 			// Return early if reportArgs is not available.
 			if ( ! reportArgs ) {
+				// The report starts on the day the property was created. When that day is
+				// not stored, only a user signed in to Google can look it up, so for
+				// anyone else the date stays unknown.
+				if ( ! isAuthenticated ) {
+					yield dispatch(
+						MODULES_ANALYTICS_4
+					).setResourceDataAvailabilityDate(
+						resourceSlug,
+						resourceType,
+						0
+					);
+				}
 				return;
 			}
 
@@ -211,11 +213,14 @@ const baseResolvers = {
 					dataAvailabilityDate
 				);
 
-				yield fetchSaveResourceDataAvailabilityDateStore.actions.fetchSaveResourceDataAvailabilityDate(
-					resourceSlug,
-					resourceType,
-					dataAvailabilityDate
-				);
+				// A view-only user can read the shared report, but can't save the date.
+				if ( isAuthenticated ) {
+					yield fetchSaveResourceDataAvailabilityDateStore.actions.fetchSaveResourceDataAvailabilityDate(
+						resourceSlug,
+						resourceType,
+						dataAvailabilityDate
+					);
+				}
 			} else {
 				yield dispatch(
 					MODULES_ANALYTICS_4
@@ -529,12 +534,6 @@ const baseSelectors = {
 	 */
 	getPartialDataReportOptions: createRegistrySelector(
 		( select ) => ( state, resourceSlug, resourceType ) => {
-			const propertyID = select( MODULES_ANALYTICS_4 ).getPropertyID();
-
-			if ( ! propertyID ) {
-				return undefined;
-			}
-
 			const propertyCreateTime =
 				select( MODULES_ANALYTICS_4 ).getPropertyCreateTime();
 
@@ -544,6 +543,7 @@ const baseSelectors = {
 
 			const startDate = getPropertyCreateDate( propertyCreateTime );
 			const endDate = select( CORE_USER ).getReferenceDate();
+			const orderby = [ { dimension: { dimensionName: 'date' } } ];
 
 			switch ( resourceType ) {
 				case RESOURCE_TYPE_AUDIENCE:
@@ -555,13 +555,7 @@ const baseSelectors = {
 							audienceResourceName: resourceSlug,
 						},
 						metrics: [ 'totalUsers' ],
-						orderby: [
-							{
-								dimension: {
-									dimensionName: 'date',
-								},
-							},
-						],
+						orderby,
 						limit: 1,
 						reportID:
 							'analytics-4_get-partial-data-report-options_store:selector_RESOURCE_TYPE_AUDIENCE',
@@ -581,13 +575,7 @@ const baseSelectors = {
 							},
 						},
 						metrics: [ 'eventCount' ],
-						orderby: [
-							{
-								dimension: {
-									dimensionName: 'date',
-								},
-							},
-						],
+						orderby,
 						limit: 1,
 						reportID:
 							'analytics-4_get-partial-data-report-options_store:selector_RESOURCE_TYPE_CUSTOM_DIMENSION',
@@ -603,13 +591,7 @@ const baseSelectors = {
 						// dimension, here `deviceCategory`, stops that.
 						dimensions: [ 'date', 'deviceCategory' ],
 						metrics: [ 'totalUsers' ],
-						orderby: [
-							{
-								dimension: {
-									dimensionName: 'date',
-								},
-							},
-						],
+						orderby,
 						limit: 1,
 						reportID:
 							'analytics-4_get-partial-data-report-options_store:selector_RESOURCE_TYPE_PROPERTY',
