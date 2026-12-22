@@ -499,7 +499,7 @@ describe( 'modules/analytics-4 site goals breakdown', () => {
 				).toEqual( [ '5' ] );
 			} );
 
-			it( 'should return no values without requesting the report when the dimension is missing', () => {
+			it( 'should return no values without requesting the report when the dimension is missing', async () => {
 				provideBreakdownState( { availableCustomDimensions: [] } );
 
 				expect(
@@ -507,6 +507,9 @@ describe( 'modules/analytics-4 site goals breakdown', () => {
 						.select( MODULES_ANALYTICS_4 )
 						.getSiteGoalsBreakdownTabValues( GOAL_TYPES.LEAD )
 				).toEqual( [] );
+
+				await waitForDefaultTimeouts();
+
 				expect( hasRequestedBreakdownValues( GOAL_TYPES.LEAD ) ).toBe(
 					false
 				);
@@ -637,7 +640,7 @@ describe( 'modules/analytics-4 site goals breakdown', () => {
 				).toBe( SITE_GOALS_BREAKDOWN_STATES.UNAVAILABLE );
 			} );
 
-			it( 'should return `not_enabled` without requesting the values report when the dimension is missing', () => {
+			it( 'should return `not_enabled` without requesting the values report when the dimension is missing', async () => {
 				provideBreakdownState( { availableCustomDimensions: [] } );
 
 				expect(
@@ -645,6 +648,9 @@ describe( 'modules/analytics-4 site goals breakdown', () => {
 						.select( MODULES_ANALYTICS_4 )
 						.getSiteGoalsBreakdownState( GOAL_TYPES.LEAD )
 				).toBe( SITE_GOALS_BREAKDOWN_STATES.NOT_ENABLED );
+
+				await waitForDefaultTimeouts();
+
 				expect( hasRequestedBreakdownValues( GOAL_TYPES.LEAD ) ).toBe(
 					false
 				);
@@ -852,7 +858,7 @@ describe( 'modules/analytics-4 site goals breakdown', () => {
 				).toBe( false );
 			} );
 
-			it( 'should return false without requesting a values report while conversion tracking is on', () => {
+			it( 'should return false without requesting a values report while conversion tracking is on', async () => {
 				provideBreakdownState();
 
 				expect(
@@ -860,6 +866,9 @@ describe( 'modules/analytics-4 site goals breakdown', () => {
 						.select( MODULES_ANALYTICS_4 )
 						.shouldShowSiteGoalsConversionTrackingDisabledNotice()
 				).toBe( false );
+
+				await waitForDefaultTimeouts();
+
 				expect(
 					hasRequestedBreakdownValues( GOAL_TYPES.ECOMMERCE )
 				).toBe( false );
@@ -868,7 +877,7 @@ describe( 'modules/analytics-4 site goals breakdown', () => {
 				);
 			} );
 
-			it( 'should return false without loading the breakdown states while neither breakdown dimension exists', () => {
+			it( 'should return false without loading the breakdown states while neither breakdown dimension exists', async () => {
 				registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSettings( {
 					propertyID: '12345',
 					availableCustomDimensions: [],
@@ -882,6 +891,9 @@ describe( 'modules/analytics-4 site goals breakdown', () => {
 						.select( MODULES_ANALYTICS_4 )
 						.shouldShowSiteGoalsConversionTrackingDisabledNotice()
 				).toBe( false );
+
+				await waitForDefaultTimeouts();
+
 				expect( fetchMock ).not.toHaveFetched();
 			} );
 
