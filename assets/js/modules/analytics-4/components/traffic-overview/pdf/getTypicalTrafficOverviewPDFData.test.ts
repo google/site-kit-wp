@@ -519,7 +519,7 @@ describe( 'Typical Traffic Overview getTypicalTrafficOverviewPDFData', () => {
 			).toBe( 'LineChart' );
 		} );
 
-		it( 'should write the value labels in short form, make their space 45 pixels wide, and label every day of a 7-day range', async () => {
+		it( 'should write the value labels in short form, make their space 64 pixels wide, and label every other day of a 7-day range', async () => {
 			const sevenDays = {
 				startDate: '2025-01-08',
 				endDate: '2025-01-14',
@@ -547,20 +547,107 @@ describe( 'Typical Traffic Overview getTypicalTrafficOverviewPDFData', () => {
 			expect(
 				mockRenderGoogleChartToDataURI.mock.calls[ 0 ][ 0 ].options
 			).toMatchObject( {
-				chartArea: { right: 45 },
+				chartArea: { right: 64 },
 				hAxis: {
 					ticks: [
 						{ f: 'Jan 8' },
-						{ f: 'Jan 9' },
 						{ f: 'Jan 10' },
-						{ f: 'Jan 11' },
 						{ f: 'Jan 12' },
-						{ f: 'Jan 13' },
 						{ f: 'Jan 14' },
 					],
 				},
 				vAxis: { format: 'short' },
 			} );
+		} );
+
+		it( 'should style the gridlines, baseline, line and axis labels as in the design, at twice the size', async () => {
+			seedReports( registry, {
+				dailyVisits: createDailyVisitsReport( [
+					[ '20250108', 39 ],
+					[ '20250204', 152 ],
+				] ),
+			} );
+
+			await getTypicalTrafficOverviewPDFData( {
+				registry,
+				dates: DATES,
+				signal: new AbortController().signal,
+			} );
+
+			expect(
+				mockRenderGoogleChartToDataURI.mock.calls[ 0 ][ 0 ].options
+			).toMatchObject( {
+				chartArea: { left: 0, top: 16, bottom: 40 },
+				hAxis: {
+					textStyle: {
+						color: '#6c726e',
+						fontName: 'Google Sans Text',
+						fontSize: 20,
+					},
+				},
+				vAxis: {
+					baselineColor: '#7b807d',
+					gridlines: { color: '#ebeef0', count: 5 },
+					minorGridlines: { count: 0 },
+					textStyle: {
+						color: '#6c726e',
+						fontName: 'Google Sans Text',
+						fontSize: 20,
+					},
+				},
+				series: { 0: { color: '#462083', lineWidth: 6 } },
+			} );
+		} );
+
+		it( 'should run the line from the first day of the range to the last', async () => {
+			seedReports( registry, {
+				dailyVisits: createDailyVisitsReport( [
+					[ '20250108', 39 ],
+					[ '20250204', 152 ],
+				] ),
+			} );
+
+			await getTypicalTrafficOverviewPDFData( {
+				registry,
+				dates: DATES,
+				signal: new AbortController().signal,
+			} );
+
+			expect(
+				mockRenderGoogleChartToDataURI.mock.calls[ 0 ][ 0 ].options
+			).toMatchObject( {
+				hAxis: {
+					viewWindow: {
+						min: new Date( 2025, 0, 8 ),
+						max: new Date( 2025, 1, 4 ),
+					},
+				},
+			} );
+		} );
+
+		it( 'should give the chart no view window for a one-day range', async () => {
+			const oneDay = {
+				startDate: '2025-02-04',
+				endDate: '2025-02-04',
+				compareStartDate: '2025-02-03',
+				compareEndDate: '2025-02-03',
+			};
+
+			provideNoBenchmarkingResponse( registry, oneDay );
+			seedReports( registry, {
+				dates: oneDay,
+				dailyVisits: createDailyVisitsReport( [ [ '20250204', 152 ] ] ),
+			} );
+
+			await getTypicalTrafficOverviewPDFData( {
+				registry,
+				dates: oneDay,
+				signal: new AbortController().signal,
+			} );
+
+			expect(
+				mockRenderGoogleChartToDataURI.mock.calls[ 0 ][ 0 ].options
+			).not.toHaveProperty( 'hAxis.viewWindow' );
 		} );
 
 		it( 'should draw the line chart with one point for each day of the range', async () => {
@@ -607,7 +694,7 @@ describe( 'Typical Traffic Overview getTypicalTrafficOverviewPDFData', () => {
 
 			expect( renderArgs.chartType ).toBe( 'LineChart' );
 			expect( renderArgs.width ).toBe( 1085 );
-			expect( renderArgs.height ).toBe( 133 );
+			expect( renderArgs.height ).toBe( 252 );
 			expect( renderArgs.signal ).toBe( signal );
 			expect( renderArgs.dataTable ).toBe( dataTable );
 			expect( renderArgs.options ).toMatchObject( {
@@ -815,7 +902,7 @@ describe( 'Typical Traffic Overview getTypicalTrafficOverviewPDFData', () => {
 			expect( result.data?.uniqueVisitors ).toBe( 100 );
 		} );
 
-		it( 'should draw the typical traffic range behind the line, as the dashboard chart does', async () => {
+		it( 'should draw the typical traffic range as an opaque band on a hidden copy of the visits, with the line drawn over it', async () => {
 			const response = provideResponse();
 
 			await getTypicalTrafficOverviewPDFData( {
@@ -824,7 +911,7 @@ describe( 'Typical Traffic Overview getTypicalTrafficOverviewPDFData', () => {
 				signal: new AbortController().signal,
 			} );
 
-			expect( dataTable.addColumn ).toHaveBeenCalledTimes( 4 );
+			expect( dataTable.addColumn ).toHaveBeenCalledTimes( 5 );
 			expect( dataTable.addColumn ).toHaveBeenNthCalledWith( 3, {
 				type: 'number',
 				role: 'interval',
@@ -833,6 +920,11 @@ describe( 'Typical Traffic Overview getTypicalTrafficOverviewPDFData', () => {
 				type: 'number',
 				role: 'interval',
 			} );
+			expect( dataTable.addColumn ).toHaveBeenNthCalledWith(
+				5,
+				'number',
+				'Visits'
+			);
 
 			const [ rows ] = dataTable.addRows.mock.calls[ 0 ];
 			const [ firstDay ] = response.dailyTraffic;
@@ -842,14 +934,19 @@ describe( 'Typical Traffic Overview getTypicalTrafficOverviewPDFData', () => {
 				firstDay.visits,
 				firstDay.expectedMin,
 				firstDay.expectedMax,
+				firstDay.visits,
 			] );
 			expect(
 				mockRenderGoogleChartToDataURI.mock.calls[ 0 ][ 0 ].options
 			).toMatchObject( {
+				series: {
+					0: { color: '#f1e8ff', lineWidth: 0, targetAxisIndex: 1 },
+					1: { color: '#462083', lineWidth: 6, targetAxisIndex: 1 },
+				},
 				intervals: {
 					style: 'area',
-					color: '#e3d1ff',
-					fillOpacity: 0.5,
+					color: '#f1e8ff',
+					fillOpacity: 1,
 					lineWidth: 0,
 				},
 			} );
@@ -900,9 +997,14 @@ describe( 'Typical Traffic Overview getTypicalTrafficOverviewPDFData', () => {
 			} );
 
 			expect( dataTable.addColumn ).toHaveBeenCalledTimes( 2 );
-			expect(
-				mockRenderGoogleChartToDataURI.mock.calls[ 0 ][ 0 ].options
-			).not.toHaveProperty( 'intervals' );
+
+			const { options } =
+				mockRenderGoogleChartToDataURI.mock.calls[ 0 ][ 0 ];
+
+			expect( options ).not.toHaveProperty( 'intervals' );
+			expect( options ).toHaveProperty( 'series', {
+				0: { color: '#462083', lineWidth: 6, targetAxisIndex: 1 },
+			} );
 		} );
 
 		it( 'should give the key factor cards with the names and changes the dashboard shows, and no notice', async () => {
