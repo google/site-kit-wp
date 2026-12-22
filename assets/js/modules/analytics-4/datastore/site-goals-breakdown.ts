@@ -850,9 +850,8 @@ const baseSelectors = {
 	/**
 	 * Gets the breakdown state of a goal type's Site Goals widget.
 	 *
-	 * Every Site Goals surface that depends on the breakdown reads it from
-	 * here: the widgets, the PDF report, the badges, the view events, the
-	 * survey triggers, the notices and the tour.
+	 * The gathering data badges, the view events, the conversion tracking
+	 * disabled notice and the tour read the breakdown state from here.
 	 *
 	 * @since n.e.x.t
 	 *
