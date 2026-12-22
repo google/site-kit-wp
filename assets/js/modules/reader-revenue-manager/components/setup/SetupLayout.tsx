@@ -38,6 +38,7 @@ import {
 import ExitSetup from '@/js/components/setup/ExitSetup';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
+import usePendingSetupReturnURL from '@/js/hooks/usePendingSetupReturnURL';
 import useQueryArg from '@/js/hooks/useQueryArg';
 import {
 	useExpressSetupEventCategory,
@@ -45,9 +46,11 @@ import {
 	useStep,
 } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks';
 import { MODULE_SLUG_READER_REVENUE_MANAGER } from '@/js/modules/reader-revenue-manager/constants';
+import { EXPRESS_SETUP_CTA_TO_FEATURE_SLUG } from '@/js/modules/reader-revenue-manager/feature-discovery/constants';
 
 const SetupLayout: FC = () => {
 	const [ expressSetup ] = useQueryArg( 'expressSetup' );
+	const [ cta ] = useQueryArg( 'cta' );
 	const finishSetup = useFinishSetup( MODULE_SLUG_READER_REVENUE_MANAGER );
 
 	const [ step ] = useStep();
@@ -65,6 +68,12 @@ const SetupLayout: FC = () => {
 		( select: Select ) =>
 			select( CORE_SITE ).getAdminURL( 'googlesitekit-dashboard' ),
 		[]
+	);
+
+	// Where the express setup for a feature's CTA was started from the hub,
+	// exiting it returns the user there rather than to the dashboard.
+	const hubURL = usePendingSetupReturnURL(
+		cta ? EXPRESS_SETUP_CTA_TO_FEATURE_SLUG[ cta ] : undefined
 	);
 
 	if ( ! module?.SetupComponent ) {
@@ -87,7 +96,7 @@ const SetupLayout: FC = () => {
 								  }
 								: {}
 						}
-						url={ dashboardURL }
+						url={ hubURL || dashboardURL }
 					/>
 				</SetupHeader>
 				<SetupComponent module={ module } finishSetup={ finishSetup } />

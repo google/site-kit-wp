@@ -1,5 +1,6 @@
 /**
- * Site Goals tile connector PDF component.
+ * A grey vertical line, broken by a dot near its top, for the left edge of a
+ * PDF report column.
  *
  * Site Kit by Google, Copyright 2026 Google LLC
  *
@@ -20,12 +21,16 @@
  * External dependencies
  */
 import { View } from '@react-pdf/renderer';
+import type { Style } from '@react-pdf/stylesheet';
 import { FC } from 'react';
 
 /**
  * Internal dependencies
  */
-import { createPDFStyles } from '@/js/components/pdf-export/pdf-scale';
+import {
+	createPDFStyles,
+	scalePDFValue,
+} from '@/js/components/pdf-export/pdf-scale';
 import { PDF_COLORS } from '@/js/components/pdf-export/pdf-theme';
 
 const styles = createPDFStyles( {
@@ -39,9 +44,6 @@ const styles = createPDFStyles( {
 		backgroundColor: PDF_COLORS.SURFACES_SURFACE_1,
 		width: 2,
 	},
-	lineAboveDot: {
-		height: 12,
-	},
 	lineBelowDot: {
 		flex: 1,
 	},
@@ -53,12 +55,31 @@ const styles = createPDFStyles( {
 	},
 } );
 
-const SiteGoalsTileConnectorPDF: FC = () => (
-	<View style={ styles.container }>
-		<View style={ [ styles.line, styles.lineAboveDot ] } />
-		<View style={ styles.dot } />
-		<View style={ [ styles.line, styles.lineBelowDot ] } />
-	</View>
-);
+export interface PDFConnectorProps {
+	/** The height of the line above the dot, in pixels. Defaults to `12`. */
+	lineAboveDotHeight?: number;
+	/** Styles to merge onto the outer view's base styles. */
+	style?: Style | Style[];
+}
 
-export default SiteGoalsTileConnectorPDF;
+const PDFConnector: FC< PDFConnectorProps > = ( {
+	lineAboveDotHeight = 12,
+	style,
+} ) => {
+	const baseStyles: Style[] = [ styles.container ];
+
+	return (
+		<View style={ style ? baseStyles.concat( style ) : baseStyles }>
+			<View
+				style={ [
+					styles.line,
+					{ height: scalePDFValue( lineAboveDotHeight ) },
+				] }
+			/>
+			<View style={ styles.dot } />
+			<View style={ [ styles.line, styles.lineBelowDot ] } />
+		</View>
+	);
+};
+
+export default PDFConnector;

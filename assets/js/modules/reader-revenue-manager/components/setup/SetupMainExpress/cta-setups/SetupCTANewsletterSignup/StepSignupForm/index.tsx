@@ -244,7 +244,7 @@ const StepSignupForm: FC< SetupStepProps > = ( { onComplete, onGoBack } ) => {
 
 				<ExpressSetupStepActions
 					canGoForward={ canGoForward }
-					isBusy={ isBusy }
+					isGoingForward={ isBusy }
 					label={ __( 'Publish to your site', 'google-site-kit' ) }
 					onGoBack={ onGoBack }
 				/>

@@ -36,11 +36,13 @@ import {
 	PDFAudienceMetricIconVisitsPerVisitor,
 	PDFChevronRight,
 	PDFLogoG,
+	PDFMagnifyingGlassChartIcon,
 	PDFNavContentIcon,
 	PDFNavKeyMetricsIcon,
 	PDFNavMonetizationIcon,
 	PDFNavSpeedIcon,
 	PDFNavTrafficIcon,
+	PDFSparkleIcon,
 	PDFStarFill,
 	SECTION_ICONS,
 } from './pdf-icons';
@@ -62,6 +64,8 @@ const ALL_ICONS = [
 	[ 'monetization section', PDFNavMonetizationIcon ],
 	[ 'filled star', PDFStarFill ],
 	[ 'right-facing chevron', PDFChevronRight ],
+	[ 'sparkle', PDFSparkleIcon ],
+	[ 'magnifying glass chart', PDFMagnifyingGlassChartIcon ],
 ] as const;
 
 const ICON_DEFAULT_COLORS = [
@@ -80,6 +84,12 @@ const ICON_DEFAULT_COLORS = [
 	],
 	[ 'filled star', PDFStarFill, PDF_COLORS.VIOLET_V_600 ],
 	[ 'right-facing chevron', PDFChevronRight, PDF_COLORS.CONTENT_SECONDARY ],
+	[ 'sparkle', PDFSparkleIcon, PDF_COLORS.BLUE_B_500 ],
+	[
+		'magnifying glass chart',
+		PDFMagnifyingGlassChartIcon,
+		PDF_COLORS.BLUE_B_500,
+	],
 ] as const;
 
 describe( 'PDF icons', () => {

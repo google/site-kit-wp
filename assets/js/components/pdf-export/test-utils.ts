@@ -19,6 +19,7 @@
 /**
  * External dependencies
  */
+import { View } from '@react-pdf/renderer';
 import { ReactElement } from 'react';
 import TestRenderer from 'react-test-renderer';
 
@@ -26,6 +27,7 @@ import TestRenderer from 'react-test-renderer';
  * Internal dependencies
  */
 import { Registry } from 'googlesitekit-data';
+import PDFConnector from '@/js/components/pdf-export/shared-react-pdf-components/PDFConnector';
 import { CORE_PDF } from '@/js/googlesitekit/datastore/pdf/constants';
 import { PDFStatus } from '@/js/googlesitekit/datastore/pdf/pdf';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
@@ -219,6 +221,27 @@ export function renderPDFChildStyles(
 			( child as TestRenderer.ReactTestRendererJSON ).props.style
 		)
 	);
+}
+
+/**
+ * Renders a PDF element and flattens the styles of each `PDFConnector` in it.
+ *
+ * @since n.e.x.t
+ *
+ * @param element The PDF element to render.
+ * @return For each connector, in render order, the style of its outer view and of the line above its dot.
+ */
+export function renderPDFConnectorStyles( element: ReactElement ) {
+	return TestRenderer.create( element )
+		.root.findAllByType( PDFConnector )
+		.map( ( connector ) => {
+			const [ container, lineAboveDot ] = connector.findAllByType( View );
+
+			return {
+				container: flattenPDFStyle( container.props.style ),
+				lineAboveDot: flattenPDFStyle( lineAboveDot.props.style ),
+			};
+		} );
 }
 
 /**

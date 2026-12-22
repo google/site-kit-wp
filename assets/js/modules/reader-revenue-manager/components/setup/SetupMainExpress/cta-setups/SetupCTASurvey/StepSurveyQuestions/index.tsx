@@ -24,7 +24,7 @@ import { FC, FormEvent } from 'react';
 /**
  * WordPress dependencies
  */
-import { Fragment, useState } from '@wordpress/element';
+import { Fragment, useMemo, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
 /**
@@ -41,12 +41,17 @@ import {
 	MAX_SELECTED_QUESTIONS,
 	SURVEY_FORM,
 } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/constants';
+import useSaveSurveyDraft from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/hooks/useSaveSurveyDraft';
 import useSaveSurveyQuestions from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/hooks/useSaveSurveyQuestions';
 import SelectedQuestionsPane from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/SelectedQuestionsPane';
 import { SelectedSurveyQuestion } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/SelectedQuestionsPane/types';
-import { getQuestionText } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/utils';
+import {
+	getQuestionText,
+	getSurveyConfig,
+} from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/utils';
 import ExpressSetupStepActions from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupStepActions';
 import ExpressSetupStepErrorNotices from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupStepErrorNotices';
+import useExpressSetupTrackEvent from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks/useExpressSetupTrackEvent';
 import {
 	SetupStep,
 	SetupStepProps,
@@ -70,12 +75,32 @@ const StepSurveyQuestions: FC< SetupStepProps > = ( {
 		IdentifiedSurveyQuestion[]
 	>( EXPRESS_SETUP_CTA_FORMS.SURVEY, SURVEY_FORM.SELECTED_QUESTIONS );
 
+	const [ surveyText ] = useFormValue< string >(
+		EXPRESS_SETUP_CTA_FORMS.SURVEY,
+		SURVEY_FORM.SURVEY_TEXT
+	);
+
+	const draftValues = useMemo(
+		() => ( {
+			config: getSurveyConfig( selectedQuestions, surveyText ),
+		} ),
+		[ selectedQuestions, surveyText ]
+	);
+
 	// Only one question is expanded at a time. It is highlighted in the
 	// selected questions pane while it is selected.
 	const [ expandedID, setExpandedID ] = useState< string >();
 	const [ isSubmitting, setIsSubmitting ] = useState( false );
 
+	const {
+		draftSavedNoticeProps,
+		hasUnsavedChanges,
+		isSavingDraft,
+		onSaveDraft,
+	} = useSaveSurveyDraft( draftValues );
+
 	const saveSurveyQuestions = useSaveSurveyQuestions();
+	const trackEvent = useExpressSetupTrackEvent();
 
 	const catalog = useSelect(
 		( select: Select ): CatalogQuestion[] | undefined =>
@@ -104,7 +129,10 @@ const StepSurveyQuestions: FC< SetupStepProps > = ( {
 
 	const hasCatalog = catalog !== undefined;
 	const canGoForward =
-		hasCatalog && selectedQuestions.length > 0 && ! isSubmitting;
+		hasCatalog &&
+		selectedQuestions.length > 0 &&
+		! isSubmitting &&
+		! isSavingDraft;
 
 	async function onSubmit( event: FormEvent< HTMLFormElement > ) {
 		event.preventDefault();
@@ -115,9 +143,6 @@ const StepSurveyQuestions: FC< SetupStepProps > = ( {
 			return;
 		}
 
-		// Other buttons in this form submit it too, such as the error notice's
-		// Retry button, which has no `type`. Complete the step only when "Next"
-		// is enabled.
 		if ( ! canGoForward ) {
 			return;
 		}
@@ -136,11 +161,19 @@ const StepSurveyQuestions: FC< SetupStepProps > = ( {
 
 	function addQuestion( entry: IdentifiedSurveyQuestion ) {
 		setSelectedQuestions( [ ...selectedQuestions, entry ] );
+		trackEvent(
+			'click_add_question',
+			EXPRESS_SETUP_STEPS.SURVEY_QUESTIONS
+		);
 	}
 
 	function removeQuestion( id: string ) {
 		setSelectedQuestions(
 			selectedQuestions.filter( ( entry ) => entry.id !== id )
+		);
+		trackEvent(
+			'click_remove_question',
+			EXPRESS_SETUP_STEPS.SURVEY_QUESTIONS
 		);
 	}
 
@@ -253,9 +286,13 @@ const StepSurveyQuestions: FC< SetupStepProps > = ( {
 
 				<ExpressSetupStepActions
 					canGoForward={ canGoForward }
-					isBusy={ isSubmitting }
+					canSaveDraft={ hasUnsavedChanges }
+					isGoingForward={ isSubmitting }
+					isSavingDraft={ isSavingDraft }
 					label={ __( 'Next', 'google-site-kit' ) }
+					noticeProps={ draftSavedNoticeProps }
 					onGoBack={ onGoBack }
+					onSaveDraft={ onSaveDraft }
 					isSticky
 				/>
 			</form>

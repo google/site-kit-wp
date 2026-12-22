@@ -20,6 +20,7 @@ JavaScript (`docs/context/js/`):
 - `utils.md` — shared utilities.
 - `feature-flags.md`, `feature-tours.md` — feature gating and tours.
 - `notifications.md`, `event-tracking.md` — notifications and analytics events.
+- `data-requirements.md` — `require*` data requirements and how `checkRequirements` combines them.
 - `tests.md`, `storybook.md` — JS test and Storybook conventions.
 
 PHP (`docs/context/php/`):
@@ -30,6 +31,7 @@ PHP (`docs/context/php/`):
 - `storage-patterns.md`, `settings-management.md` — options and settings storage.
 - `rest-api.md` — REST route registration and conventions.
 - `asset-management.md`, `admin-features.md`, `prompts-and-dismissals.md` — assets, admin, and prompts.
+- `server-side-events.md` — server-side events, their providers, and the Measurement Protocol secret.
 - `phpunit.md` — PHP test conventions.
 
 User-facing copy (`docs/context/`):

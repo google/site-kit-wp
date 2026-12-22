@@ -289,7 +289,7 @@ const StepTermsOfService: FC< StepTermsOfServiceProps > = ( {
 
 				<ExpressSetupStepActions
 					canGoForward={ hasTermsOfService }
-					isBusy={ isSubmitting }
+					isGoingForward={ isSubmitting }
 					label={ __( 'I agree', 'google-site-kit' ) }
 					onGoBack={ onGoBack }
 				/>

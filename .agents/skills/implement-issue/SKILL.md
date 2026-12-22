@@ -104,6 +104,7 @@ Read **only** what the issue touches. Map:
 | Reusable utilities | `utils.md` |
 | Dashboard widgets (context/area/widget) | `widgets.md` |
 | Notifications / banners | `notifications.md` |
+| `checkRequirements`, `require*` data requirements, `asyncRequire*` | `data-requirements.md` |
 | Feature tours | `feature-tours.md` |
 | Feature flags | `feature-flags.md` |
 | `trackEvent` / `trackEventOnce` | `event-tracking.md` |
@@ -127,6 +128,7 @@ Read **only** what the issue touches. Map:
 | Script/stylesheet registration | `asset-management.md` |
 | Admin screens / notices / pointers | `admin-features.md` |
 | Prompts & dismissals | `prompts-and-dismissals.md` |
+| Server-side events, event providers, the Measurement Protocol secret | `server-side-events.md` |
 | PHPUnit integration tests | `phpunit.md` |
 
 **User-facing copy (`docs/context/`)**
