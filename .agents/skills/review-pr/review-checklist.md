@@ -59,6 +59,10 @@ the file + section when flagging a violation.
 - **Capitalization** — added or edited strings write each listed term in its listed form. Flag a term that is not listed when the change writes it in more than one form (`terminology.md`).
 - **Spelling and punctuation** — added or edited strings use American English spelling and the Oxford comma (`terminology.md`).
 
+**Prose for engineers** (see `docs/context/writing.md`)
+
+- **Plain words** — added or edited context docs use short sentences and simple words, explain technical terms, and use no idioms (`writing.md`).
+
 ## 3. Code quality
 
 - Structure & readability; targeted changes (no gratuitous refactors).
