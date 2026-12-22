@@ -888,8 +888,8 @@ const baseSelectors = {
 					return undefined;
 				}
 
-				// An enabled breakdown still gathering data gets no values
-				// report yet.
+				// This state reads no values report while the breakdown gathers
+				// data.
 				if ( isEnabled ) {
 					const isGatheringData = select(
 						MODULES_ANALYTICS_4
