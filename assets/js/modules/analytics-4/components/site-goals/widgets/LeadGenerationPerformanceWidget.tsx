@@ -708,6 +708,9 @@ const LeadGenerationPerformanceWidget = forwardRef<
 									),
 								}
 							) }
+							// `includes/Modules/Analytics_4/Site_Goals/Metric_Labels.php`
+							// has a copy of the rate and total titles. When one
+							// changes here, change it there too.
 							rateTitle={ __(
 								'Form completion rate',
 								'google-site-kit'
