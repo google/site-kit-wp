@@ -712,47 +712,34 @@ describe( 'modules/tagmanager versions', () => {
 				expect( googleTagIDs ).toEqual( [ 'G-ABC12DE34F' ] );
 			} );
 
-			it( 'returns an empty array if the live container version has no Google tags', () => {
-				const liveContainerVersion =
-					fixtures.liveContainerVersions.web.customEventTriggers;
-				const { accountID, internalContainerID } =
-					parseIDs( liveContainerVersion );
-				registry
-					.dispatch( MODULES_TAGMANAGER )
-					.receiveGetLiveContainerVersion( liveContainerVersion, {
-						accountID,
-						internalContainerID,
-					} );
+			it.each( [
+				[
+					'the live container version has no Google tags',
+					fixtures.liveContainerVersions.web.customEventTriggers,
+				],
+				[ 'no live container version exists', null ],
+			] )(
+				'returns an empty array if %s',
+				( _, liveContainerVersion ) => {
+					const accountID = '100';
+					const internalContainerID = '301';
+					registry
+						.dispatch( MODULES_TAGMANAGER )
+						.receiveGetLiveContainerVersion( liveContainerVersion, {
+							accountID,
+							internalContainerID,
+						} );
 
-				const googleTagIDs = registry
-					.select( MODULES_TAGMANAGER )
-					.getLiveContainerGoogleTagIDs(
-						accountID,
-						internalContainerID
-					);
+					const googleTagIDs = registry
+						.select( MODULES_TAGMANAGER )
+						.getLiveContainerGoogleTagIDs(
+							accountID,
+							internalContainerID
+						);
 
-				expect( googleTagIDs ).toEqual( [] );
-			} );
-
-			it( 'returns an empty array if no live container version exists', () => {
-				const accountID = '12345';
-				const internalContainerID = '9876';
-				registry
-					.dispatch( MODULES_TAGMANAGER )
-					.receiveGetLiveContainerVersion( null, {
-						accountID,
-						internalContainerID,
-					} );
-
-				const googleTagIDs = registry
-					.select( MODULES_TAGMANAGER )
-					.getLiveContainerGoogleTagIDs(
-						accountID,
-						internalContainerID
-					);
-
-				expect( googleTagIDs ).toEqual( [] );
-			} );
+					expect( googleTagIDs ).toEqual( [] );
+				}
+			);
 
 			it( 'returns undefined if the live container version is not loaded yet', async () => {
 				muteFetch(
@@ -806,47 +793,34 @@ describe( 'modules/tagmanager versions', () => {
 				] );
 			} );
 
-			it( 'returns an empty array if the live container version has no triggers', () => {
-				const liveContainerVersion =
-					fixtures.liveContainerVersions.web.googleTag;
-				const { accountID, internalContainerID } =
-					parseIDs( liveContainerVersion );
-				registry
-					.dispatch( MODULES_TAGMANAGER )
-					.receiveGetLiveContainerVersion( liveContainerVersion, {
-						accountID,
-						internalContainerID,
-					} );
+			it.each( [
+				[
+					'the live container version has no triggers',
+					fixtures.liveContainerVersions.web.googleTag,
+				],
+				[ 'no live container version exists', null ],
+			] )(
+				'returns an empty array if %s',
+				( _, liveContainerVersion ) => {
+					const accountID = '100';
+					const internalContainerID = '301';
+					registry
+						.dispatch( MODULES_TAGMANAGER )
+						.receiveGetLiveContainerVersion( liveContainerVersion, {
+							accountID,
+							internalContainerID,
+						} );
 
-				const customEventNames = registry
-					.select( MODULES_TAGMANAGER )
-					.getLiveContainerCustomEventNames(
-						accountID,
-						internalContainerID
-					);
+					const customEventNames = registry
+						.select( MODULES_TAGMANAGER )
+						.getLiveContainerCustomEventNames(
+							accountID,
+							internalContainerID
+						);
 
-				expect( customEventNames ).toEqual( [] );
-			} );
-
-			it( 'returns an empty array if no live container version exists', () => {
-				const accountID = '12345';
-				const internalContainerID = '9876';
-				registry
-					.dispatch( MODULES_TAGMANAGER )
-					.receiveGetLiveContainerVersion( null, {
-						accountID,
-						internalContainerID,
-					} );
-
-				const customEventNames = registry
-					.select( MODULES_TAGMANAGER )
-					.getLiveContainerCustomEventNames(
-						accountID,
-						internalContainerID
-					);
-
-				expect( customEventNames ).toEqual( [] );
-			} );
+					expect( customEventNames ).toEqual( [] );
+				}
+			);
 
 			it( 'returns undefined if the live container version is not loaded yet', async () => {
 				muteFetch(
@@ -960,23 +934,31 @@ describe( 'modules/tagmanager versions', () => {
 				provideConversionTracking( true );
 			} );
 
-			it( 'returns true when the container has a Google tag for the connected measurement ID', () => {
-				provideConversionTracking( false );
-				selectContainer( googleTagContainer );
+			it.each( [
+				[
+					'measurement ID',
+					{
+						measurementID: 'G-ABC12DE34F',
+						googleTagID: 'GT-ABC1234',
+					},
+				],
+				[
+					'Google tag ID',
+					{
+						measurementID: 'G-1234567890',
+						googleTagID: 'G-ABC12DE34F',
+					},
+				],
+			] )(
+				'returns true when the container has a Google tag for the connected %s',
+				( _, analyticsIDs ) => {
+					provideConversionTracking( false );
+					provideAnalytics( analyticsIDs );
+					selectContainer( googleTagContainer );
 
-				expect( hasOverlap() ).toBe( true );
-			} );
-
-			it( 'returns true when the container has a Google tag for the connected Google tag ID', () => {
-				provideConversionTracking( false );
-				provideAnalytics( {
-					measurementID: 'G-1234567890',
-					googleTagID: 'G-ABC12DE34F',
-				} );
-				selectContainer( googleTagContainer );
-
-				expect( hasOverlap() ).toBe( true );
-			} );
+					expect( hasOverlap() ).toBe( true );
+				}
+			);
 
 			it( 'returns false when the container has a Google tag for another property', () => {
 				provideAnalytics( {

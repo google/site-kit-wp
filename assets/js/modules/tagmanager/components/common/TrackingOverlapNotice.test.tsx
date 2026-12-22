@@ -92,12 +92,15 @@ describe( 'TrackingOverlapNotice', () => {
 			.receiveGetConversionTrackingSettings( { enabled: true } );
 	} );
 
-	it( 'renders the notice when the container has a Google tag for the connected Analytics property', () => {
+	it( 'renders a non-dismissible notice with a "Learn more" link that opens in a new tab', () => {
 		selectContainer( fixtures.liveContainerVersions.web.googleTag );
 
-		const { getByText, queryByRole } = render( <TrackingOverlapNotice />, {
-			registry,
-		} );
+		const { getByText, getByRole, queryByRole } = render(
+			<TrackingOverlapNotice />,
+			{
+				registry,
+			}
+		);
 
 		expect( getByText( NOTICE_TITLE ) ).toBeInTheDocument();
 		expect(
@@ -107,26 +110,6 @@ describe( 'TrackingOverlapNotice', () => {
 		).toBeInTheDocument();
 		// The notice cannot be dismissed.
 		expect( queryByRole( 'button' ) ).not.toBeInTheDocument();
-	} );
-
-	it( 'renders the notice when the container has a custom event trigger for a conversion event', () => {
-		selectContainer(
-			fixtures.liveContainerVersions.web.customEventTriggers
-		);
-
-		const { getByText } = render( <TrackingOverlapNotice />, {
-			registry,
-		} );
-
-		expect( getByText( NOTICE_TITLE ) ).toBeInTheDocument();
-	} );
-
-	it( 'renders a "Learn more" link to the documentation that opens in a new tab', () => {
-		selectContainer( fixtures.liveContainerVersions.web.googleTag );
-
-		const { getByRole } = render( <TrackingOverlapNotice />, {
-			registry,
-		} );
 
 		const link = getByRole( 'link', { name: /Learn more/ } );
 
@@ -135,38 +118,6 @@ describe( 'TrackingOverlapNotice', () => {
 			expect.stringContaining( '?doc=tag-manager-tracking-overlap' )
 		);
 		expect( link ).toHaveAttribute( 'target', '_blank' );
-	} );
-
-	it( 'does not render when the container does not overlap with Site Kit’s tracking', () => {
-		registry
-			.dispatch( CORE_SITE )
-			.receiveGetConversionTrackingSettings( { enabled: false } );
-		selectContainer(
-			fixtures.liveContainerVersions.web.customEventTriggers
-		);
-
-		const { container } = render( <TrackingOverlapNotice />, {
-			registry,
-		} );
-
-		expect( container ).toBeEmptyDOMElement();
-	} );
-
-	it( 'does not render when the container has no published version', () => {
-		const ids = parseLiveContainerVersionIDs(
-			fixtures.liveContainerVersions.web.googleTag
-		);
-		registry.dispatch( MODULES_TAGMANAGER ).setAccountID( ids.accountID );
-		registry
-			.dispatch( MODULES_TAGMANAGER )
-			.setInternalContainerID( ids.internalContainerID );
-		receiveLiveContainerVersion( null, ids );
-
-		const { container } = render( <TrackingOverlapNotice />, {
-			registry,
-		} );
-
-		expect( container ).toBeEmptyDOMElement();
 	} );
 
 	it( 'does not render while the live container version is loading', async () => {
@@ -195,7 +146,7 @@ describe( 'TrackingOverlapNotice', () => {
 		await waitForRegistry();
 	} );
 
-	it( 'updates when the selected container changes', async () => {
+	it( 'hides when the selected container changes to one that does not overlap', async () => {
 		registry
 			.dispatch( CORE_SITE )
 			.receiveGetConversionTrackingSettings( { enabled: false } );

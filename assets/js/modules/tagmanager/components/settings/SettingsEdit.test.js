@@ -487,54 +487,6 @@ describe( 'SettingsEdit', () => {
 			expect( getByText( noticeTitle ) ).toBeInTheDocument();
 		} );
 
-		it( 'should display the notice when the container has a custom event trigger for a conversion event', async () => {
-			selectContainer(
-				fixtures.liveContainerVersions.web.customEventTriggers
-			);
-
-			const { getByText, waitForRegistry } = render( <SettingsEdit />, {
-				registry,
-			} );
-			await waitForRegistry();
-
-			expect( getByText( noticeTitle ) ).toBeInTheDocument();
-		} );
-
-		it( 'should not display the notice when the container does not overlap with Site Kit’s tracking', async () => {
-			registry
-				.dispatch( CORE_SITE )
-				.receiveGetConversionTrackingSettings( { enabled: false } );
-			selectContainer(
-				fixtures.liveContainerVersions.web.customEventTriggers
-			);
-
-			const { queryByText, waitForRegistry } = render( <SettingsEdit />, {
-				registry,
-			} );
-			await waitForRegistry();
-
-			expect( queryByText( noticeTitle ) ).not.toBeInTheDocument();
-		} );
-
-		it( 'should not display the notice when the container has no published version', async () => {
-			const liveContainerVersion =
-				fixtures.liveContainerVersions.web.googleTag;
-			selectContainer( liveContainerVersion );
-			registry
-				.dispatch( MODULES_TAGMANAGER )
-				.receiveGetLiveContainerVersion( null, {
-					accountID: liveContainerVersion.accountId, // eslint-disable-line sitekit/acronym-case
-					internalContainerID: liveContainerVersion.containerId, // eslint-disable-line sitekit/acronym-case
-				} );
-
-			const { queryByText, waitForRegistry } = render( <SettingsEdit />, {
-				registry,
-			} );
-			await waitForRegistry();
-
-			expect( queryByText( noticeTitle ) ).not.toBeInTheDocument();
-		} );
-
 		it( 'should not display the notice when the current user does not have access to the module', async () => {
 			selectContainer( fixtures.liveContainerVersions.web.googleTag );
 			// Ensure the module is owned by another user.

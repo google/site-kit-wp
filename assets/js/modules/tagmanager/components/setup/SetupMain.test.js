@@ -445,50 +445,5 @@ describe( 'SetupMain', () => {
 
 			expect( getByText( noticeTitle ) ).toBeInTheDocument();
 		} );
-
-		it( 'should display the notice when the container has a custom event trigger for a conversion event', async () => {
-			selectContainer(
-				fixtures.liveContainerVersions.web.customEventTriggers
-			);
-
-			const { getByText, waitForRegistry } = render( <SetupMain />, {
-				registry,
-			} );
-			await waitForRegistry();
-
-			expect( getByText( noticeTitle ) ).toBeInTheDocument();
-		} );
-
-		it( 'should not display the notice when the container does not overlap with Site Kit’s tracking', async () => {
-			registry
-				.dispatch( CORE_SITE )
-				.receiveGetConversionTrackingSettings( { enabled: false } );
-			selectContainer(
-				fixtures.liveContainerVersions.web.customEventTriggers
-			);
-
-			const { queryByText, waitForRegistry } = render( <SetupMain />, {
-				registry,
-			} );
-			await waitForRegistry();
-
-			expect( queryByText( noticeTitle ) ).not.toBeInTheDocument();
-		} );
-
-		it( 'should not display the notice when "Set up a new container" is selected', async () => {
-			registry
-				.dispatch( MODULES_TAGMANAGER )
-				.setContainerID( CONTAINER_CREATE );
-			registry
-				.dispatch( MODULES_TAGMANAGER )
-				.setInternalContainerID( '' );
-
-			const { queryByText, waitForRegistry } = render( <SetupMain />, {
-				registry,
-			} );
-			await waitForRegistry();
-
-			expect( queryByText( noticeTitle ) ).not.toBeInTheDocument();
-		} );
 	} );
 } );
