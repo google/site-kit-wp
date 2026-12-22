@@ -12,8 +12,10 @@ namespace Google\Site_Kit\Modules\Analytics_4\Email_Reporting;
 
 use Google\Site_Kit\Core\Conversion_Tracking\Conversion_Event_Providers\Easy_Digital_Downloads;
 use Google\Site_Kit\Core\Conversion_Tracking\Conversion_Event_Providers\WooCommerce;
+use Google\Site_Kit\Core\Conversion_Tracking\Conversion_Events_Provider;
 use Google\Site_Kit\Core\Email_Reporting\Email_Report_Payload_Processor;
 use Google\Site_Kit\Modules\Analytics_4;
+use Google\Site_Kit\Modules\Analytics_4\Site_Goals\Metric_Labels;
 
 /**
  * Builds the Site Goals section payloads for the Analytics 4 email report.
@@ -218,7 +220,7 @@ class Site_Goals_Section_Builder {
 					array_keys( $group_labels )
 				),
 				'other_sources_counts' => $this->count_other_sources( $site_wide_rows, $report_period_counts, array_keys( $group_labels ) ),
-				'metric_labels'        => $this->get_online_store_metric_labels( $primary_event ),
+				'metric_labels'        => Metric_Labels::get( Conversion_Events_Provider::CATEGORY_ECOMMERCE, $primary_event ),
 				'prompt'               => $is_split_by_provider ? array() : $this->build_breakdown_prompt(
 					/* translators: %s: link text, "enable data breakdown". */
 					__( 'Your events data may be grouped together across plugins. To see separate results by plugin, %s.', 'google-site-kit' )
@@ -289,10 +291,7 @@ class Site_Goals_Section_Builder {
 					array_keys( $group_labels )
 				),
 				'other_sources_counts' => $this->count_other_sources( $site_wide_rows, $report_period_counts, array_keys( $group_labels ) ),
-				'metric_labels'        => array(
-					'rate'  => __( 'Form completion rate', 'google-site-kit' ),
-					'total' => __( 'Total form completions', 'google-site-kit' ),
-				),
+				'metric_labels'        => Metric_Labels::get( Conversion_Events_Provider::CATEGORY_LEAD ),
 				'prompt'               => $is_split_by_form ? array() : $this->build_breakdown_prompt(
 					/* translators: %s: link text, "enable data breakdown". */
 					__( 'Your events data may be grouped together across forms. To see separate results by form, %s.', 'google-site-kit' )
@@ -646,28 +645,6 @@ class Site_Goals_Section_Builder {
 		);
 
 		return $group_names;
-	}
-
-	/**
-	 * Gets the tile labels for the event the online store report counted.
-	 *
-	 * @since 1.187.0
-	 *
-	 * @param string $primary_event Event name the report counted, `purchase` or `add_to_cart`.
-	 * @return array Tile labels, holding `rate` and `total`.
-	 */
-	private function get_online_store_metric_labels( $primary_event ) {
-		if ( 'purchase' === $primary_event ) {
-			return array(
-				'rate'  => __( 'Sales rate', 'google-site-kit' ),
-				'total' => __( 'Total sales', 'google-site-kit' ),
-			);
-		}
-
-		return array(
-			'rate'  => __( 'Add to cart rate', 'google-site-kit' ),
-			'total' => __( 'Products added to cart', 'google-site-kit' ),
-		);
 	}
 
 	/**
