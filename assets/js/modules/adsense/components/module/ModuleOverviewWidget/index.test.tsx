@@ -266,6 +266,7 @@ describe( 'ModuleOverviewWidget', () => {
 			queryByText( /Data error in AdSense/i )
 		).not.toBeInTheDocument();
 	} );
+
 	describe( 'with no data in either date range', () => {
 		beforeEach( () => {
 			const dates = registry
@@ -307,20 +308,7 @@ describe( 'ModuleOverviewWidget', () => {
 			);
 		} );
 
-		/**
-		 * Reads the vertical axis maximum the chart last received.
-		 *
-		 * @since n.e.x.t
-		 *
-		 * @return The `vAxis.viewWindow.max` option of the last chart render.
-		 */
-		function getLastChartAxisMax() {
-			const { calls } = mockGoogleChart.mock;
-
-			return calls[ calls.length - 1 ][ 0 ].options.vAxis.viewWindow.max;
-		}
-
-		it( 'should set the Page CTR chart vertical axis maximum to 1, which shows as 100%', async () => {
+		it( 'should set the vertical axis maximum to 1 when the "Page CTR" tab is selected', async () => {
 			const { getByRole, waitForRegistry } = render(
 				<ModuleOverviewWidget { ...widgetComponentProps } />,
 				{ registry }
@@ -330,10 +318,13 @@ describe( 'ModuleOverviewWidget', () => {
 
 			fireEvent.click( getByRole( 'button', { name: 'Page CTR' } ) );
 
-			expect( getLastChartAxisMax() ).toBe( 1 );
+			expect(
+				mockGoogleChart.mock.lastCall?.[ 0 ].options.vAxis.viewWindow
+					.max
+			).toBe( 1 );
 		} );
 
-		it( 'should keep the Earnings chart vertical axis maximum at 100', async () => {
+		it( 'should keep the vertical axis maximum at 100 on the default "Earnings" tab', async () => {
 			const { waitForRegistry } = render(
 				<ModuleOverviewWidget { ...widgetComponentProps } />,
 				{ registry }
@@ -341,7 +332,10 @@ describe( 'ModuleOverviewWidget', () => {
 
 			await waitForRegistry();
 
-			expect( getLastChartAxisMax() ).toBe( 100 );
+			expect(
+				mockGoogleChart.mock.lastCall?.[ 0 ].options.vAxis.viewWindow
+					.max
+			).toBe( 100 );
 		} );
 	} );
 } );
