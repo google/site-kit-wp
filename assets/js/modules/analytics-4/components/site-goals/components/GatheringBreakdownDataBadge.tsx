@@ -34,7 +34,11 @@ import { Select, useInViewSelect, useSelect } from 'googlesitekit-data';
 import BadgeWithTooltip from '@/js/components/BadgeWithTooltip';
 import Link from '@/js/components/Link';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
-import { SITE_GOALS_BREAKDOWN_STATES } from '@/js/modules/analytics-4/components/site-goals/constants';
+import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
+import {
+	SITE_GOALS_BREAKDOWN_STATES,
+	SITE_GOALS_SELECTION_PANEL_OPENED_KEY,
+} from '@/js/modules/analytics-4/components/site-goals/constants';
 import {
 	GoalType,
 	SiteGoalsBreakdownState,
@@ -56,7 +60,8 @@ const GatheringBreakdownDataBadge: FC< GatheringBreakdownDataBadgeProps > = ( {
 	// dimension, plugin conversion tracking and the dimension's data. In a
 	// widget header the state waits for the widget to be in view, like the
 	// widget's own reports. The selection panel sits outside every widget's
-	// in-view context, so it reads the state directly.
+	// in-view context, and renders its content while closed, so its badge waits
+	// for the panel to open.
 	const widgetBreakdownState = useInViewSelect(
 		( select: Select ) =>
 			isWidgetVariant
@@ -68,11 +73,12 @@ const GatheringBreakdownDataBadge: FC< GatheringBreakdownDataBadgeProps > = ( {
 	) as SiteGoalsBreakdownState | undefined;
 	const panelBreakdownState = useSelect(
 		( select: Select ) =>
-			isWidgetVariant
-				? undefined
-				: select( MODULES_ANALYTICS_4 ).getSiteGoalsBreakdownState(
+			! isWidgetVariant &&
+			select( CORE_UI ).getValue( SITE_GOALS_SELECTION_PANEL_OPENED_KEY )
+				? select( MODULES_ANALYTICS_4 ).getSiteGoalsBreakdownState(
 						goalType
-				  ),
+				  )
+				: undefined,
 		[ goalType, isWidgetVariant ]
 	) as SiteGoalsBreakdownState | undefined;
 	const breakdownState = isWidgetVariant

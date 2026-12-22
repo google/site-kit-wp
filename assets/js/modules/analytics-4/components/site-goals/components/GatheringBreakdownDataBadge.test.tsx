@@ -17,12 +17,21 @@
  */
 
 /**
+ * External dependencies
+ */
+import fetchMock from 'fetch-mock';
+
+/**
  * Internal dependencies
  */
 import { Registry } from 'googlesitekit-data';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
+import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
-import { SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSIONS } from '@/js/modules/analytics-4/components/site-goals/constants';
+import {
+	SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSIONS,
+	SITE_GOALS_SELECTION_PANEL_OPENED_KEY,
+} from '@/js/modules/analytics-4/components/site-goals/constants';
 import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
 import {
 	seedSiteGoalsBreakdownValuesReport,
@@ -85,6 +94,9 @@ describe( 'GatheringBreakdownDataBadge', () => {
 		registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSiteGoalsSettings( {
 			activeWidgets: [ GOAL_TYPES.LEAD ],
 		} );
+		registry
+			.dispatch( CORE_UI )
+			.setValue( SITE_GOALS_SELECTION_PANEL_OPENED_KEY, true );
 	} );
 
 	// Let the resolvers each badge starts finish within its own test.
@@ -142,6 +154,24 @@ describe( 'GatheringBreakdownDataBadge', () => {
 		);
 
 		expect( getByText( 'Gathering data' ) ).toBeInTheDocument();
+	} );
+
+	it( 'requests no report for the panel variant while the selection panel is closed', async () => {
+		registry
+			.dispatch( CORE_UI )
+			.setValue( SITE_GOALS_SELECTION_PANEL_OPENED_KEY, false );
+		seedAvailableCustomDimensions( SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSIONS );
+		seedGatheringData( false );
+
+		const { container } = render(
+			<GatheringBreakdownDataBadge goalType={ GOAL_TYPES.LEAD } />,
+			{ registry }
+		);
+
+		await waitForDefaultTimeouts();
+
+		expect( container ).toBeEmptyDOMElement();
+		expect( fetchMock ).not.toHaveFetched();
 	} );
 
 	it( 'does not render when the section breakdown dimension does not exist', () => {
