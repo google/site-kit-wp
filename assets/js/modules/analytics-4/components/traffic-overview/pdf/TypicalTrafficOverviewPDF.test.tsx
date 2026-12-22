@@ -113,7 +113,7 @@ describe( 'Typical Traffic Overview PDF', () => {
 		expect( renderTree( {} ) ).toBeNull();
 	} );
 
-	it( 'renders the heading and the Total visits tile with its value, change, unique visitors and line chart', () => {
+	it( 'should render the heading, "Total visits" and "Unique visitors" as two figures, and the line chart', () => {
 		const json = JSON.stringify(
 			renderTree( {
 				data: DEFAULT_REPORTS,
@@ -128,16 +128,22 @@ describe( 'Typical Traffic Overview PDF', () => {
 		expect( json ).toContain( '1.2K' );
 		expect( json ).toContain( '+23.4%' );
 		expect( json ).toContain( 'Vs. prev. 28 days' );
-		expect( json ).toContain( '870 unique visitors' );
 		expect( json ).toContain( LINE_CHART_DATA_URI );
+
+		const texts = renderPDFText(
+			<TypicalTrafficOverviewPDF data={ DEFAULT_REPORTS } />
+		);
+		const uniqueVisitorsIndex = texts.indexOf( 'Unique visitors' );
+
+		expect( texts[ uniqueVisitorsIndex - 1 ] ).toBe( '870' );
+		expect( texts.join( ' ' ) ).not.toContain( 'unique visitor' );
 	} );
 
-	it( 'names a single day and a single unique visitor in the singular', () => {
+	it( 'should name a single day in the singular', () => {
 		const texts = renderPDFText(
 			<TypicalTrafficOverviewPDF
 				data={ {
 					...DEFAULT_REPORTS,
-					uniqueVisitors: 1,
 					dailyTraffic: getPlaceholderDailyTraffic(
 						'2025-02-04',
 						'2025-02-04'
@@ -147,7 +153,71 @@ describe( 'Typical Traffic Overview PDF', () => {
 		);
 
 		expect( texts ).toContain( 'Vs. prev. 1 day' );
-		expect( texts ).toContain( '1 unique visitor' );
+	} );
+
+	it( 'should render the legend below the chart with "Typical traffic range" when every day has a typical range', () => {
+		const props = {
+			data: {
+				...DEFAULT_REPORTS,
+				dailyTraffic: DEFAULT_REPORTS.dailyTraffic.map( ( day ) => ( {
+					...day,
+					expectedMin: 10,
+					expectedMax: 50,
+				} ) ),
+			},
+			chartImages: { lineChart: LINE_CHART_DATA_URI },
+		};
+		const json = JSON.stringify( renderTree( props ) );
+		const texts = renderPDFText(
+			<TypicalTrafficOverviewPDF { ...props } />
+		);
+
+		expect( json ).toContain( LINE_CHART_DATA_URI );
+		expect( json.indexOf( LINE_CHART_DATA_URI ) ).toBeLessThan(
+			json.indexOf( 'Last 28 days traffic' )
+		);
+		expect( texts ).toContain( 'Last 28 days traffic' );
+		expect( texts ).toContain( 'Typical traffic range' );
+		expect( texts ).toContain( 'Beta' );
+	} );
+
+	it( 'should render the legend without "Typical traffic range" when a day has no typical range', () => {
+		const texts = renderPDFText(
+			<TypicalTrafficOverviewPDF
+				data={ {
+					...DEFAULT_REPORTS,
+					dailyTraffic: DEFAULT_REPORTS.dailyTraffic.map(
+						( day, index ) =>
+							index === 0
+								? day
+								: { ...day, expectedMin: 10, expectedMax: 50 }
+					),
+				} }
+				chartImages={ { lineChart: LINE_CHART_DATA_URI } }
+			/>
+		);
+
+		expect( texts ).toContain( 'Last 28 days traffic' );
+		expect( texts ).not.toContain( 'Typical traffic range' );
+	} );
+
+	it( 'should render no legend when the chart image is missing', () => {
+		const texts = renderPDFText(
+			<TypicalTrafficOverviewPDF data={ DEFAULT_REPORTS } />
+		);
+
+		expect( texts.join( ' ' ) ).not.toMatch( /Last \d+ days? traffic/ );
+	} );
+
+	it( 'should render no legend when there are no days of traffic', () => {
+		const texts = renderPDFText(
+			<TypicalTrafficOverviewPDF
+				data={ { ...DEFAULT_REPORTS, dailyTraffic: [] } }
+				chartImages={ { lineChart: LINE_CHART_DATA_URI } }
+			/>
+		);
+
+		expect( texts.join( ' ' ) ).not.toMatch( /Last \d+ days? traffic/ );
 	} );
 
 	it( 'renders the Total visits tile without a chart when the chart image is missing', () => {

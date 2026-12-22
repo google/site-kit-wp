@@ -71,8 +71,10 @@ export const PDF_COLORS = {
 	RED_R_10: '#fff8f6', // $c-red-r-10
 	SURFACES_INVERSE_ON_SURFACE: '#ebeef0', // $c-surfaces-inverse-on-surface
 	NEUTRAL_N_10: '#f3f5f7', // $c-neutral-n-10
+	NEUTRAL_N_400: '#7b807d', // $c-neutral-n-400
 	NEUTRAL_N_700: '#333935', // $c-neutral-n-700
 	VIOLET_V_50: '#e3d1ff', // $c-violet-v-50
+	VIOLET_V_500: '#573195', // $c-violet-v-500
 	VIOLET_V_600: '#462083', // $c-violet-v-600
 	YELLOW_Y_50: '#ffe4b1', // $c-yellow-y-50
 	YELLOW_Y_500: '#895a00', // $c-yellow-y-500
@@ -83,4 +85,9 @@ export const PDF_COLORS = {
 	TEAL_T_300: '#4bbbbb', // $c-teal-t-300
 	SITE_KIT_SK_500: '#3c7251', // $c-site-kit-sk-500
 	VIOLET_V_300: '#8e68cb', // $c-violet-v-300
+	BLUE_B_50: '#dce8ff', // $c-blue-b-50
+	BLUE_B_100: '#bed4ff', // $c-blue-b-100
+	BLUE_B_500: '#446199', // $c-blue-b-500
+	BLUE_B_700: '#1b3870', // $c-blue-b-700
+	VIOLET_V_200: '#a983e6', // $c-violet-v-200
 } as const;

@@ -19,6 +19,7 @@
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	audienceFeature,
 	monetizationFeature,
@@ -34,7 +35,6 @@ import {
 	ALL_SERVICES_TAB_PATH,
 	FDH_OPENED_WITH_INTERACTION_SURVEY_TRIGGER_ID,
 } from '@/js/components/feature-discovery/constants';
-import { Registry } from '@/js/googlesitekit-data';
 import { VIEW_CONTEXT_FEATURE_DISCOVERY } from '@/js/googlesitekit/constants';
 import {
 	CORE_FEATURE_DISCOVERY,
@@ -100,7 +100,7 @@ describe( 'AllServicesTab', () => {
 	}
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		triggerSurvey = jest
 			.spyOn( registry.dispatch( CORE_USER ), 'triggerSurvey' )

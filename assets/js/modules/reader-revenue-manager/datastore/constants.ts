@@ -128,6 +128,9 @@ export const READONLY_SCOPE =
 export const MANAGE_SCOPE =
 	'https://www.googleapis.com/auth/webcontentpublisher.publications.manage';
 
+// The common scopes every express setup flow needs.
+export const EXPRESS_SETUP_SCOPES = [ READONLY_SCOPE, MANAGE_SCOPE ];
+
 // Event-scoped custom dimensions that Reader Revenue Manager records survey
 // responses with. They are created only for the survey setup, so they are not
 // part of the Analytics module's `CUSTOM_DIMENSION_DEFINITIONS`.

@@ -1,7 +1,7 @@
 /**
- * CircularProgress component.
+ * Data requirement types.
  *
- * Site Kit by Google, Copyright 2023 Google LLC
+ * Site Kit by Google, Copyright 2026 Google LLC
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,10 +17,20 @@
  */
 
 /**
- * External dependencies
+ * Internal dependencies
  */
-import { CircularProgress as MuiCircularProgress } from '@material-ui/core';
+import { Registry } from 'googlesitekit-data';
 
-export default function CircularProgress( props ) {
-	return <MuiCircularProgress { ...props } />;
-}
+/**
+ * Defines a data requirement check.
+ *
+ * A data requirement factory (a `require*` function) returns a check of this
+ * type. Notifications pass the current view context as the second argument;
+ * other callers do not pass it.
+ *
+ * @since n.e.x.t
+ */
+export type DataRequirement = (
+	registry: Registry,
+	viewContext?: string
+) => boolean | Promise< boolean >;

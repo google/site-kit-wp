@@ -17,15 +17,19 @@
  */
 
 /**
- * WordPress dependencies
+ * External dependencies
  */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
+import { intersectionObserver } from '@shopify/jest-dom-mocks';
 
 /**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
+import { VIEW_CONTEXT_MODULE_SETUP } from '@/js/googlesitekit/constants';
+import * as tracking from '@/js/util/tracking';
 import { mockLocation } from '@tests/js/mock-browser-utils';
 import {
+	act,
 	createTestRegistry,
 	fireEvent,
 	provideSiteInfo,
@@ -33,14 +37,30 @@ import {
 } from '@tests/js/test-utils';
 import SurveyInsufficientPermissionsNotice from './SurveyInsufficientPermissionsNotice';
 
+const EVENT_CATEGORY = `${ VIEW_CONTEXT_MODULE_SETUP }_rrm-express-setup_survey`;
+
 describe( 'SurveyInsufficientPermissionsNotice', () => {
 	mockLocation();
 
-	let registry: WPDataRegistry;
+	let registry: Registry;
+	let mockTrackEvent: jest.SpyInstance;
 
 	beforeEach( () => {
+		global.location.href = 'http://example.com/?cta=survey';
+
 		registry = createTestRegistry();
 		provideSiteInfo( registry );
+
+		intersectionObserver.mock();
+
+		mockTrackEvent = jest
+			.spyOn( tracking, 'trackEvent' )
+			.mockImplementation( () => Promise.resolve() );
+	} );
+
+	afterEach( () => {
+		intersectionObserver.restore();
+		mockTrackEvent.mockRestore();
 	} );
 
 	it( 'renders the title, the text and the troubleshooting link', () => {
@@ -78,6 +98,46 @@ describe( 'SurveyInsufficientPermissionsNotice', () => {
 
 		expect( global.location.assign ).toHaveBeenCalledWith(
 			'http://example.com/wp-admin/admin.php?page=googlesitekit-dashboard'
+		);
+	} );
+
+	it( 'sends `setup_error` once when the notice is in view', () => {
+		render( <SurveyInsufficientPermissionsNotice />, {
+			registry,
+			viewContext: VIEW_CONTEXT_MODULE_SETUP,
+		} );
+
+		expect( mockTrackEvent ).not.toHaveBeenCalled();
+
+		act( () => {
+			intersectionObserver.simulate( { isIntersecting: true } );
+		} );
+
+		act( () => {
+			intersectionObserver.simulate( { isIntersecting: true } );
+		} );
+
+		expect( mockTrackEvent ).toHaveBeenCalledTimes( 1 );
+
+		expect( mockTrackEvent ).toHaveBeenCalledWith(
+			EVENT_CATEGORY,
+			'setup_error',
+			'insufficient-permissions'
+		);
+	} );
+
+	it( 'sends `click_get_help_link` when "get help" is clicked', () => {
+		const { getByRole } = render( <SurveyInsufficientPermissionsNotice />, {
+			registry,
+			viewContext: VIEW_CONTEXT_MODULE_SETUP,
+		} );
+
+		fireEvent.click( getByRole( 'link', { name: /get help/ } ) );
+
+		expect( mockTrackEvent ).toHaveBeenCalledWith(
+			EVENT_CATEGORY,
+			'click_get_help_link',
+			'insufficient-permissions'
 		);
 	} );
 } );

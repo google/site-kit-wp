@@ -24,7 +24,7 @@ import { mocked } from 'jest-mock';
 /**
  * Internal dependencies
  */
-import { Registry } from '@/js/googlesitekit-data';
+import { Registry } from 'googlesitekit-data';
 import {
 	MODULES_READER_REVENUE_MANAGER,
 	PUBLICATION_ONBOARDING_STATES,
@@ -78,7 +78,7 @@ describe( 'useCreateExpressSetupCTA', () => {
 	let refreshExpressSetupSettings: jest.Mock;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		registry
 			.dispatch( MODULES_READER_REVENUE_MANAGER )
@@ -117,6 +117,27 @@ describe( 'useCreateExpressSetupCTA', () => {
 		expect( fetchMock ).toHaveFetchedTimes( 1, createCTAEndpoint );
 		expect( refreshExpressSetupSettings ).toHaveBeenCalledTimes( 1 );
 	} );
+
+	it.each( [
+		[ 'no options', undefined, {} ],
+		[
+			'the given options',
+			{ saveSettings: false },
+			{ saveSettings: false },
+		],
+	] )(
+		'should pass %s to useRefreshExpressSetupSettings',
+		( _, options, expected ) => {
+			renderHook( () => useCreateExpressSetupCTA( options ), {
+				registry,
+				features: [ 'rrmExpressSetup' ],
+			} );
+
+			expect( useRefreshExpressSetupSettings ).toHaveBeenCalledWith(
+				expected
+			);
+		}
+	);
 
 	it( 'should resolve to the created CTA', async () => {
 		mockSuccessfulRequests();

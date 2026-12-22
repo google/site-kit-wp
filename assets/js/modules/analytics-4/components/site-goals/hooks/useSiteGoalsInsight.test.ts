@@ -17,15 +17,12 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
+import { conversionInsightsEndpoint } from '@/js/modules/analytics-4/components/site-goals/test-utils';
 import { conversionInsight } from '@/js/modules/analytics-4/datastore/__fixtures__';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import {
@@ -38,7 +35,7 @@ import { waitForDefaultTimeouts } from '@tests/js/utils';
 import { useSiteGoalsInsight } from './useSiteGoalsInsight';
 
 describe( 'useSiteGoalsInsight', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeEach( () => {
 		registry = createTestRegistry();
@@ -67,11 +64,7 @@ describe( 'useSiteGoalsInsight', () => {
 	} );
 
 	it( 'should return `undefined` while the insight of the whole widget loads, and request it for the day before the reference date', async () => {
-		freezeFetch(
-			new RegExp(
-				'^/google-site-kit/v1/modules/analytics-4/data/conversion-insights'
-			)
-		);
+		freezeFetch( conversionInsightsEndpoint );
 
 		const { result } = renderHook(
 			() => useSiteGoalsInsight( GOAL_TYPES.LEAD, '' ),
@@ -81,30 +74,20 @@ describe( 'useSiteGoalsInsight', () => {
 		expect( result.current ).toBeUndefined();
 
 		await waitFor( () =>
-			expect( fetchMock ).toHaveFetched(
-				new RegExp(
-					'^/google-site-kit/v1/modules/analytics-4/data/conversion-insights'
-				),
-				{
-					body: {
-						data: {
-							goalType: 'lead',
-							tab: '',
-							endDate: '2026-11-24',
-						},
+			expect( fetchMock ).toHaveFetched( conversionInsightsEndpoint, {
+				body: {
+					data: {
+						goalType: 'lead',
+						tab: '',
+						endDate: '2026-11-24',
 					},
-				}
-			)
+				},
+			} )
 		);
 	} );
 
 	it( 'should return `undefined` and request no insight while the widget is out of view', async () => {
-		fetchMock.post(
-			new RegExp(
-				'^/google-site-kit/v1/modules/analytics-4/data/conversion-insights'
-			),
-			{ body: {}, status: 200 }
-		);
+		fetchMock.post( conversionInsightsEndpoint, { body: {}, status: 200 } );
 
 		const { result } = renderHook(
 			() => useSiteGoalsInsight( GOAL_TYPES.LEAD, '' ),
@@ -115,11 +98,7 @@ describe( 'useSiteGoalsInsight', () => {
 		await waitForDefaultTimeouts();
 
 		expect( result.current ).toBeUndefined();
-		expect( fetchMock ).not.toHaveFetched(
-			new RegExp(
-				'^/google-site-kit/v1/modules/analytics-4/data/conversion-insights'
-			)
-		);
+		expect( fetchMock ).not.toHaveFetched( conversionInsightsEndpoint );
 	} );
 
 	it( 'should request the insight of the whole widget while its breakdown data is still being gathered', async () => {
@@ -129,11 +108,7 @@ describe( 'useSiteGoalsInsight', () => {
 				customDimension: { googlesitekit_form_id: 0 },
 			},
 		} );
-		freezeFetch(
-			new RegExp(
-				'^/google-site-kit/v1/modules/analytics-4/data/conversion-insights'
-			)
-		);
+		freezeFetch( conversionInsightsEndpoint );
 
 		const { result } = renderHook(
 			() => useSiteGoalsInsight( GOAL_TYPES.LEAD, '' ),
@@ -145,9 +120,7 @@ describe( 'useSiteGoalsInsight', () => {
 		await waitFor( () =>
 			expect( fetchMock ).toHaveFetchedTimes(
 				1,
-				new RegExp(
-					'^/google-site-kit/v1/modules/analytics-4/data/conversion-insights'
-				)
+				conversionInsightsEndpoint
 			)
 		);
 	} );
@@ -158,11 +131,7 @@ describe( 'useSiteGoalsInsight', () => {
 				customDimension: { googlesitekit_form_id: 20260101 },
 			},
 		} );
-		freezeFetch(
-			new RegExp(
-				'^/google-site-kit/v1/modules/analytics-4/data/conversion-insights'
-			)
-		);
+		freezeFetch( conversionInsightsEndpoint );
 
 		const { result } = renderHook(
 			() => useSiteGoalsInsight( GOAL_TYPES.LEAD, 'contact-form' ),
@@ -172,30 +141,20 @@ describe( 'useSiteGoalsInsight', () => {
 		expect( result.current ).toBeUndefined();
 
 		await waitFor( () =>
-			expect( fetchMock ).toHaveFetched(
-				new RegExp(
-					'^/google-site-kit/v1/modules/analytics-4/data/conversion-insights'
-				),
-				{
-					body: {
-						data: {
-							goalType: 'lead',
-							tab: 'contact-form',
-							endDate: '2026-11-24',
-						},
+			expect( fetchMock ).toHaveFetched( conversionInsightsEndpoint, {
+				body: {
+					data: {
+						goalType: 'lead',
+						tab: 'contact-form',
+						endDate: '2026-11-24',
 					},
-				}
-			)
+				},
+			} )
 		);
 	} );
 
 	it( 'should return `undefined` and request no insight while it is not known whether the widget has tabs', async () => {
-		fetchMock.post(
-			new RegExp(
-				'^/google-site-kit/v1/modules/analytics-4/data/conversion-insights'
-			),
-			{ body: {}, status: 200 }
-		);
+		fetchMock.post( conversionInsightsEndpoint, { body: {}, status: 200 } );
 
 		const { result } = renderHook(
 			() => useSiteGoalsInsight( GOAL_TYPES.LEAD, undefined ),
@@ -205,20 +164,11 @@ describe( 'useSiteGoalsInsight', () => {
 		await waitForDefaultTimeouts();
 
 		expect( result.current ).toBeUndefined();
-		expect( fetchMock ).not.toHaveFetched(
-			new RegExp(
-				'^/google-site-kit/v1/modules/analytics-4/data/conversion-insights'
-			)
-		);
+		expect( fetchMock ).not.toHaveFetched( conversionInsightsEndpoint );
 	} );
 
 	it( 'should return `undefined` and request no insight while it is not known whether the open tab is in the partial data state', async () => {
-		fetchMock.post(
-			new RegExp(
-				'^/google-site-kit/v1/modules/analytics-4/data/conversion-insights'
-			),
-			{ body: {}, status: 200 }
-		);
+		fetchMock.post( conversionInsightsEndpoint, { body: {}, status: 200 } );
 
 		const { result } = renderHook(
 			() => useSiteGoalsInsight( GOAL_TYPES.LEAD, 'contact-form' ),
@@ -232,11 +182,7 @@ describe( 'useSiteGoalsInsight', () => {
 				.isCustomDimensionPartialData( 'googlesitekit_form_id' )
 		).toBeUndefined();
 		expect( result.current ).toBeUndefined();
-		expect( fetchMock ).not.toHaveFetched(
-			new RegExp(
-				'^/google-site-kit/v1/modules/analytics-4/data/conversion-insights'
-			)
-		);
+		expect( fetchMock ).not.toHaveFetched( conversionInsightsEndpoint );
 	} );
 
 	it.each( [
@@ -283,12 +229,10 @@ describe( 'useSiteGoalsInsight', () => {
 		'should return `false` and request no insight when %s',
 		async ( _description, setUp, tabID ) => {
 			setUp();
-			fetchMock.post(
-				new RegExp(
-					'^/google-site-kit/v1/modules/analytics-4/data/conversion-insights'
-				),
-				{ body: {}, status: 200 }
-			);
+			fetchMock.post( conversionInsightsEndpoint, {
+				body: {},
+				status: 200,
+			} );
 
 			const { result } = renderHook(
 				() => useSiteGoalsInsight( GOAL_TYPES.LEAD, tabID ),
@@ -298,11 +242,7 @@ describe( 'useSiteGoalsInsight', () => {
 			await waitForDefaultTimeouts();
 
 			expect( result.current ).toBe( false );
-			expect( fetchMock ).not.toHaveFetched(
-				new RegExp(
-					'^/google-site-kit/v1/modules/analytics-4/data/conversion-insights'
-				)
-			);
+			expect( fetchMock ).not.toHaveFetched( conversionInsightsEndpoint );
 		}
 	);
 } );

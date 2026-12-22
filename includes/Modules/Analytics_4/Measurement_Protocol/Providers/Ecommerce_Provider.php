@@ -26,13 +26,6 @@ use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Event_Collector;
 abstract class Ecommerce_Provider extends Server_Events_Provider {
 
 	/**
-	 * Provider slug, which each plugin's provider sets.
-	 *
-	 * @since n.e.x.t
-	 */
-	const SLUG = '';
-
-	/**
 	 * Gets the names of the events that the provider sends.
 	 *
 	 * @since n.e.x.t
@@ -61,12 +54,13 @@ abstract class Ecommerce_Provider extends Server_Events_Provider {
 			return;
 		}
 
-		$collector->add( new Event( 'sign_up', $this->get_event_params(), "sign_up:user:{$user_id}", 10 ) );
+		$collector->add( new Event( 'sign_up', $this->get_event_params( static::SLUG ), "sign_up:user:{$user_id}", 10 ) );
 	}
 
 	/**
-	 * Adds `product_download` for a purchased file that a customer downloads, unless the request asks for a later part
-	 * of the file.
+	 * Adds `product_download` for a purchased file that a customer downloads.
+	 *
+	 * It adds nothing when the request asks for a later part of the file or comes from Apple's media player.
 	 *
 	 * @since n.e.x.t
 	 *
@@ -79,24 +73,13 @@ abstract class Ecommerce_Provider extends Server_Events_Provider {
 			return;
 		}
 
-		$collector->add( new Event( 'product_download', $this->get_event_params(), "product_download:download:{$download_id}" ) );
-	}
+		// When a customer opens a video in Safari, Apple's media player asks for it again from its first byte, more
+		// than once. Only the player's requests have this header, so Safari's own first request alone adds the event.
+		// Do not check for a `Range` header instead: that would miss a download whose first request has one.
+		if ( $this->context->input()->filter( INPUT_SERVER, 'HTTP_X_PLAYBACK_SESSION_ID' ) ) {
+			return;
+		}
 
-	/**
-	 * Gets the params of the provider's events.
-	 *
-	 * @since n.e.x.t
-	 *
-	 * @return array Params `method` and `googlesitekit_event_provider`, both the provider's slug, and the params of the
-	 *               page the referer names.
-	 */
-	private function get_event_params() {
-		return array_merge(
-			array(
-				'method'                       => static::SLUG,
-				'googlesitekit_event_provider' => static::SLUG,
-			),
-			$this->get_referer_params()
-		);
+		$collector->add( new Event( 'product_download', $this->get_event_params( static::SLUG ), "product_download:download:{$download_id}" ) );
 	}
 }

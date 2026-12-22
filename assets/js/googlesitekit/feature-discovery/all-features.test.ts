@@ -25,7 +25,6 @@ import path from 'path';
 /**
  * Internal dependencies
  */
-import { Registry } from 'googlesitekit-data';
 import { enabledFeatures } from '@/js/features';
 import { CORE_FEATURE_DISCOVERY } from '@/js/googlesitekit/datastore/feature-discovery/constants';
 import type { Feature } from '@/js/googlesitekit/datastore/feature-discovery/types';
@@ -35,7 +34,7 @@ import { createTestRegistry } from '@tests/js/utils';
 import { registerDefaults } from './register-defaults';
 
 // Feature flags that gate features, so that every feature is registered.
-const FEATURE_FLAGS = [ 'rrmExpressSetup' ];
+const FEATURE_FLAGS = [ 'rrmExpressSetup', 'rrmSurveyCTA' ];
 
 const MODULES_DIR = path.join( __dirname, '../../modules' );
 
@@ -67,7 +66,7 @@ function countSentences( text: string ): number {
 // features are registered when this file loads, rather than in a hook.
 FEATURE_FLAGS.forEach( ( flag ) => enabledFeatures.add( flag ) );
 
-const registry = createTestRegistry() as Registry;
+const registry = createTestRegistry();
 const featureDiscovery = createFeatureDiscovery( registry );
 
 registerDefaults( featureDiscovery );
@@ -88,6 +87,7 @@ describe( 'all Feature Discovery features', () => {
 			expect.arrayContaining( [
 				'dashboard-sharing',
 				'newsletter-signup',
+				'survey',
 				'visitor-groups',
 			] )
 		);

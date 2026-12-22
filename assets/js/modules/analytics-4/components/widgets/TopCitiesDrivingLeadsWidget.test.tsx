@@ -17,13 +17,9 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
+import { Registry } from 'googlesitekit-data';
 import {
 	CORE_USER,
 	KM_ANALYTICS_TOP_CITIES_DRIVING_LEADS,
@@ -50,7 +46,7 @@ import {
 import TopCitiesDrivingLeadsWidget from './TopCitiesDrivingLeadsWidget';
 
 describe( 'TopCitiesDrivingLeadsWidget', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	const widgetProps = getWidgetComponentProps(
 		KM_ANALYTICS_TOP_CITIES_DRIVING_LEADS

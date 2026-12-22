@@ -17,14 +17,10 @@
  */
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
 import { setUsingCache } from 'googlesitekit-api';
+import { Registry } from 'googlesitekit-data';
 import { createCacheKey } from '@/js/googlesitekit/api';
 import {
 	getItem,
@@ -101,7 +97,7 @@ describe( 'modules/analytics-4 benchmarking', () => {
 		'^/google-site-kit/v1/modules/analytics-4/data/benchmarking-data'
 	);
 
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeAll( () => {
 		// The cache keeps the items of one tab in `sessionStorage`, and the
@@ -1700,11 +1696,12 @@ describe( 'modules/analytics-4 benchmarking', () => {
 		 * Checks whether the resolution of the insight has finished.
 		 *
 		 * @since 1.194.0
+		 * @since n.e.x.t Takes the shared `Registry` type.
 		 *
 		 * @param {Object} targetRegistry The registry to check.
 		 * @return {boolean} Whether it has finished.
 		 */
-		function hasResolved( targetRegistry: WPDataRegistry ) {
+		function hasResolved( targetRegistry: Registry ) {
 			return targetRegistry
 				.select( MODULES_ANALYTICS_4 )
 				.hasFinishedResolution( 'getBenchmarkingInsight', [
@@ -1718,13 +1715,14 @@ describe( 'modules/analytics-4 benchmarking', () => {
 		 * insight has finished.
 		 *
 		 * @since 1.194.0
+		 * @since n.e.x.t Takes the shared `Registry` type.
 		 *
 		 * @param {Object} targetRegistry        The registry that resolves the insight.
 		 * @param {number} remainingMilliseconds The longest time to run the timers for.
 		 * @return {Promise} A promise that resolves once the resolution has finished.
 		 */
 		async function runTimersUntilResolved(
-			targetRegistry: WPDataRegistry,
+			targetRegistry: Registry,
 			remainingMilliseconds: number
 		): Promise< void > {
 			if ( hasResolved( targetRegistry ) ) {

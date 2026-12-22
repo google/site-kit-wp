@@ -356,7 +356,7 @@ final class Site_Verification extends Module implements Module_With_Scopes {
 			'name'        => _x( 'Site Verification', 'Service name', 'google-site-kit' ),
 			'description' => __( 'Google Site Verification allows you to manage ownership of your site.', 'google-site-kit' ),
 			'order'       => 0,
-			'homepage'    => __( 'https://www.google.com/webmasters/verification/home', 'google-site-kit' ),
+			'homepage'    => 'https://www.google.com/webmasters/verification/home',
 			'internal'    => true,
 		);
 	}

@@ -33,7 +33,7 @@ describe( 'ads data requirements', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 	} );
 
 	function providePlugins( plugins: Record< string, unknown > ) {

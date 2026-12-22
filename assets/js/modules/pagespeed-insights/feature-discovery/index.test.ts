@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { Registry, Select } from '@/js/googlesitekit-data';
+import { Registry, Select } from 'googlesitekit-data';
 import { CORE_FEATURE_DISCOVERY } from '@/js/googlesitekit/datastore/feature-discovery/constants';
 import type { Feature } from '@/js/googlesitekit/datastore/feature-discovery/types';
 import { createFeatureDiscovery } from '@/js/googlesitekit/feature-discovery';
@@ -30,7 +30,7 @@ describe( 'PageSpeed Insights feature discovery', () => {
 	let registry: Registry;
 
 	beforeEach( () => {
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 
 		provideSiteInfo( registry );
 

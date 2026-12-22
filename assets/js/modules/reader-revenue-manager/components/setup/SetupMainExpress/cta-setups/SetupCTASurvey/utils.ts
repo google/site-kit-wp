@@ -22,7 +22,7 @@
 /**
  * External dependencies
  */
-import { uniqueId } from 'lodash';
+import { isEqual, uniqueId } from 'lodash';
 
 /**
  * WordPress dependencies
@@ -36,6 +36,7 @@ import {
 	type CustomQuestion,
 	type IdentifiedSurveyQuestion,
 	type SurveyConfig,
+	type SurveyConfigResponse,
 	type SurveyQuestionResponse,
 } from '@/js/modules/reader-revenue-manager/datastore/cta-types';
 import { type SurveyQuestion as CatalogQuestion } from '@/js/modules/reader-revenue-manager/datastore/types';
@@ -381,4 +382,36 @@ export function getSurveyConfig(
 		questions: selectedQuestions.map( ( { question } ) => question ),
 		customMessage: surveyText?.trim() || getDefaultSurveyText(),
 	};
+}
+
+/**
+ * Checks whether a survey configuration differs from the one last saved.
+ *
+ * The survey text and the questions, in order, are compared. The `id` the API
+ * sets on each custom question is left out of the comparison.
+ *
+ * @since n.e.x.t
+ *
+ * @param  savedConfig Survey configuration as the API returns it.
+ * @param  config      Survey configuration to compare.
+ * @return {boolean} Whether the configuration differs from the saved one.
+ */
+export function hasSurveyConfigChanged(
+	savedConfig: SurveyConfigResponse | undefined,
+	config: SurveyConfig
+): boolean {
+	if (
+		( savedConfig?.customMessage || '' ) !== ( config.customMessage || '' )
+	) {
+		return true;
+	}
+
+	return ! isEqual(
+		( savedConfig?.questions || [] ).map(
+			( question ) => toSurveyFormEntry( question ).question
+		),
+		config.questions.map(
+			( question ) => toSurveyFormEntry( question ).question
+		)
+	);
 }

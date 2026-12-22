@@ -16,14 +16,21 @@ use Google\Site_Kit\Modules\Analytics_4\Measurement_Protocol\Providers\Server_Ev
 /**
  * Provider that is never active, because it keeps the base class's `is_active()`.
  *
- * Its public methods call the protected `get_referer_params()`, `is_request_for_later_part()` and `run_safely()` of the base
- * class.
+ * Its public methods call the protected `get_event_params()`, `get_referer_params()`, `is_request_for_later_part()` and
+ * `run_safely()` of the base class.
  *
  * @since n.e.x.t
  * @access private
  * @ignore
  */
 class FakeServerEventsProvider extends Server_Events_Provider {
+
+	/**
+	 * Provider slug.
+	 *
+	 * @since n.e.x.t
+	 */
+	const SLUG = 'fake';
 
 	/**
 	 * Gets the names of the events that the provider sends.
@@ -44,6 +51,18 @@ class FakeServerEventsProvider extends Server_Events_Provider {
 	 * @param Event_Collector $collector Collector of the request's server-side events.
 	 */
 	public function register_hooks( Event_Collector $collector ) {
+	}
+
+	/**
+	 * Gets the params of `Server_Events_Provider::get_event_params()`.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param string $method Value of the `method` param.
+	 * @return array Params of an event that has a `method`.
+	 */
+	public function call_get_event_params( $method ) {
+		return $this->get_event_params( $method );
 	}
 
 	/**

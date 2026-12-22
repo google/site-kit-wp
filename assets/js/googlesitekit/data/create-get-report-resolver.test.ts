@@ -23,15 +23,15 @@ import invariant from 'invariant';
 import { isPlainObject } from 'lodash';
 
 /**
- * WordPress dependencies
- */
-import { WPDataRegistry } from '@wordpress/data/build-types/registry';
-
-/**
  * Internal dependencies
  */
 import { get, setUsingCache } from 'googlesitekit-api';
-import { combineStores, commonStore, createReducer } from 'googlesitekit-data';
+import {
+	Registry,
+	combineStores,
+	commonStore,
+	createReducer,
+} from 'googlesitekit-data';
 import {
 	ReportRequestOptions,
 	getCacheableReportOptions,
@@ -125,7 +125,7 @@ function createReportStore() {
 }
 
 describe( 'createGetReportResolver', () => {
-	let registry: WPDataRegistry;
+	let registry: Registry;
 
 	beforeAll( () => {
 		setUsingCache( false );

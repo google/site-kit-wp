@@ -60,6 +60,7 @@ exports[`AdBlockingRecoverySetupSuccessNotification should render notification a
                 <button
                   class="mdc-button mdc-button--tertiary"
                   target="_self"
+                  type="button"
                 >
                   <span
                     class="mdc-button__label"

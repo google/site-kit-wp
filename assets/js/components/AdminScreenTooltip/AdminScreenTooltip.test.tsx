@@ -52,7 +52,7 @@ describe( 'AdminMenuTooltip', () => {
 
 	beforeEach( () => {
 		mockTrackEvent.mockClear();
-		registry = createTestRegistry() as Registry;
+		registry = createTestRegistry();
 		jest.useFakeTimers();
 	} );
 
