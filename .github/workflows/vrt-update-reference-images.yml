@@ -94,7 +94,7 @@ jobs:
         working-directory: tests/vrt
         run: echo "version=$(node -p "require( '@playwright/test/package.json' ).version")" >> "$GITHUB_OUTPUT"
       - name: Upload Storybook build
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # ratchet:actions/upload-artifact@v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # ratchet:actions/upload-artifact@v7
         with:
           name: storybook-vrt-update
           path: |
@@ -102,7 +102,7 @@ jobs:
             !storybook-static/**/*.map
           retention-days: 1
       - name: Upload orphan list
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # ratchet:actions/upload-artifact@v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # ratchet:actions/upload-artifact@v7
         with:
           name: vrt-orphans
           path: ${{ runner.temp }}/orphans/deleted.txt
@@ -125,7 +125,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Download Storybook build
-        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # ratchet:actions/download-artifact@v7
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # ratchet:actions/download-artifact@v8
         with:
           name: storybook-vrt-update
           path: storybook-static
@@ -154,7 +154,7 @@ jobs:
             xargs -0 -r cp --parents --target-directory="$RUNNER_TEMP/reference-images"
           find "$RUNNER_TEMP/reference-images" -type f | sed "s#^$RUNNER_TEMP/reference-images/##"
       - name: Upload changed reference images
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # ratchet:actions/upload-artifact@v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # ratchet:actions/upload-artifact@v7
         with:
           name: vrt-reference-images-${{ matrix.shard }}
           path: ${{ runner.temp }}/reference-images
@@ -175,13 +175,13 @@ jobs:
           sudo apt-get install --yes --only-upgrade ca-certificates
 
       - name: Download changed reference images
-        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # ratchet:actions/download-artifact@v7
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # ratchet:actions/download-artifact@v8
         with:
           pattern: vrt-reference-images-*
           path: ${{ runner.temp }}/reference-images
           merge-multiple: true
       - name: Download orphan list
-        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # ratchet:actions/download-artifact@v7
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # ratchet:actions/download-artifact@v8
         with:
           name: vrt-orphans
           path: ${{ runner.temp }}/orphans
