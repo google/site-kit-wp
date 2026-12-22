@@ -457,7 +457,7 @@ final class Search_Console extends Module implements Module_With_Scopes, Module_
 			'name'        => _x( 'Search Console', 'Service name', 'google-site-kit' ),
 			'description' => __( 'Google Search Console and helps you understand how Google views your site and optimize its performance in search results.', 'google-site-kit' ),
 			'order'       => 1,
-			'homepage'    => __( 'https://search.google.com/search-console', 'google-site-kit' ),
+			'homepage'    => 'https://search.google.com/search-console',
 		);
 	}
 
