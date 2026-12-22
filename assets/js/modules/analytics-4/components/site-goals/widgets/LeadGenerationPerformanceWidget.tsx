@@ -39,7 +39,6 @@ import { __, sprintf } from '@wordpress/i18n';
 import { Select, useInViewSelect, useSelect } from 'googlesitekit-data';
 import PreviewBlock from '@/js/components/PreviewBlock';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
-import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import WidgetHeaderTitle from '@/js/googlesitekit/widgets/components/WidgetHeaderTitle';
 import { getWidgetComponentProps } from '@/js/googlesitekit/widgets/util';
 import { useFeature } from '@/js/hooks/useFeature';
@@ -76,6 +75,10 @@ import { useShouldShowSiteGoalsRemovalNotice } from '@/js/modules/analytics-4/co
 import { useSiteGoalsBreakdown } from '@/js/modules/analytics-4/components/site-goals/hooks/useSiteGoalsBreakdown';
 import { useSiteGoalsWidgetViewAction } from '@/js/modules/analytics-4/components/site-goals/hooks/useSiteGoalsWidgetViewAction';
 import BreakdownNoticeArea from '@/js/modules/analytics-4/components/site-goals/notifications/BreakdownNoticeArea';
+import {
+	selectSiteGoalsDateRangeDates,
+	selectSiteGoalsDateRangeDays,
+} from '@/js/modules/analytics-4/components/site-goals/utils/dateRange';
 import { buildKeyActionSessionsReportOptions } from '@/js/modules/analytics-4/components/site-goals/utils/headlineMetrics';
 import { getLeadEventsSubtitle } from '@/js/modules/analytics-4/components/site-goals/utils/keyActionText';
 import {
@@ -383,17 +386,14 @@ const LeadGenerationPerformanceWidget = forwardRef<
 
 		const dates = useSelect(
 			( select: Select ) =>
-				select( CORE_USER ).getDateRangeDates( {
-					compare: true,
-				} ),
+				selectSiteGoalsDateRangeDates( select, { compare: true } ),
 			[]
 		);
 
 		const dateRangeDays = useSelect(
-			( select: Select ) =>
-				select( CORE_USER ).getDateRangeNumberOfDays(),
+			( select: Select ) => selectSiteGoalsDateRangeDays( select ),
 			[]
-		) as number;
+		);
 
 		const {
 			breakdownDimension,
@@ -720,7 +720,7 @@ const LeadGenerationPerformanceWidget = forwardRef<
 								detectedLeadEvents
 							) }
 							chartTitle={ sprintf(
-								/* translators: %d: number of days in the selected date range, e.g. 28. */
+								/* translators: %d: number of days the widget shows, e.g. 28. */
 								__(
 									'Total form completions in the last %d days',
 									'google-site-kit'
