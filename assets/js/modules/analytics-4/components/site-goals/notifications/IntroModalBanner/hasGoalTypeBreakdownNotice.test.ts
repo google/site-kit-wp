@@ -29,7 +29,6 @@ import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import {
 	SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSIONS,
-	SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE,
 	SITE_GOALS_BREAKDOWN_NOTICE,
 } from '@/js/modules/analytics-4/components/site-goals/constants';
 import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
@@ -203,10 +202,7 @@ describe( 'hasGoalTypeBreakdownNotice', () => {
 	} );
 
 	it( 'returns false for a goal type whose breakdown is enabled', () => {
-		const ecommerceDimension =
-			SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE[
-				GOAL_TYPES.ECOMMERCE
-			];
+		const ecommerceDimension = 'googlesitekit_event_provider';
 
 		provideNoticeState( {
 			availableCustomDimensions: [ ecommerceDimension ],

@@ -27,10 +27,7 @@ import fetchMock from 'fetch-mock';
 import { Registry } from 'googlesitekit-data';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
-import {
-	SITE_GOALS_BREAKDOWN_CONFIG_BY_GOAL_TYPE,
-	SITE_GOALS_BREAKDOWN_STATES,
-} from '@/js/modules/analytics-4/components/site-goals/constants';
+import { SITE_GOALS_BREAKDOWN_STATES } from '@/js/modules/analytics-4/components/site-goals/constants';
 import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
 import {
 	buildSiteGoalsBreakdownValuesReportOptions,
@@ -91,10 +88,11 @@ describe( 'modules/analytics-4 site goals breakdown', () => {
 		return { startDate: getPreviousDate( endDate, 90 ), endDate };
 	}
 
-	const { customDimension: providerDimension, eventNames: ecommerceEvents } =
-		SITE_GOALS_BREAKDOWN_CONFIG_BY_GOAL_TYPE[ GOAL_TYPES.ECOMMERCE ];
-	const { customDimension: formDimension } =
-		SITE_GOALS_BREAKDOWN_CONFIG_BY_GOAL_TYPE[ GOAL_TYPES.LEAD ];
+	// Written out rather than read from the breakdown config, so these tests
+	// fail when the config changes.
+	const providerDimension = 'googlesitekit_event_provider';
+	const formDimension = 'googlesitekit_form_id';
+	const ecommerceEvents = [ 'purchase', 'add_to_cart' ];
 
 	beforeEach( () => {
 		registry = createTestRegistry();
