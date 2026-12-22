@@ -15,6 +15,8 @@ These rules apply whether or not a skill runs:
 -   **Never commit, push, or open a PR** unless explicitly asked.
 -   **Never write to GitHub** unless explicitly asked: do not create or edit issues, post comments,
     approve a pull request, or change its state.
+-   **`gh` reads the repository from the checkout.** Where it picks the wrong one, as in a
+    checkout with several remotes, run `gh repo set-default google/site-kit-wp` once.
 
 ### Adding a skill
 
@@ -45,7 +47,7 @@ only for a rule that must hold even when the skill does not run.
 
 -   `npm run build` / `npm run dev` - Asset builds
 -   `npm run lint` / `composer run lint` - Code quality
--   `npm run test` / `composer run test` - Run tests
+-   `npm -w tests/js run test:js -- <test files>` / `composer test -- --filter <TestClassName>` - Run the tests of the files you changed
 -   `npm run watch` - Development auto-rebuild
 
 ### Key Config Files
