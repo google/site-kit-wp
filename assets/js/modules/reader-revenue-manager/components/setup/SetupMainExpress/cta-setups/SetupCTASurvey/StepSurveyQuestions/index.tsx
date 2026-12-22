@@ -51,6 +51,7 @@ import {
 } from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/cta-setups/SetupCTASurvey/utils';
 import ExpressSetupStepActions from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupStepActions';
 import ExpressSetupStepErrorNotices from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/ExpressSetupStepErrorNotices';
+import useExpressSetupTrackEvent from '@/js/modules/reader-revenue-manager/components/setup/SetupMainExpress/hooks/useExpressSetupTrackEvent';
 import {
 	SetupStep,
 	SetupStepProps,
@@ -99,6 +100,7 @@ const StepSurveyQuestions: FC< SetupStepProps > = ( {
 	} = useSaveSurveyDraft( draftValues );
 
 	const saveSurveyQuestions = useSaveSurveyQuestions();
+	const trackEvent = useExpressSetupTrackEvent();
 
 	const catalog = useSelect(
 		( select: Select ): CatalogQuestion[] | undefined =>
@@ -141,9 +143,6 @@ const StepSurveyQuestions: FC< SetupStepProps > = ( {
 			return;
 		}
 
-		// Other buttons in this form submit it too, such as the error notice's
-		// Retry button, which has no `type`. Complete the step only when "Next"
-		// is enabled.
 		if ( ! canGoForward ) {
 			return;
 		}
@@ -162,11 +161,19 @@ const StepSurveyQuestions: FC< SetupStepProps > = ( {
 
 	function addQuestion( entry: IdentifiedSurveyQuestion ) {
 		setSelectedQuestions( [ ...selectedQuestions, entry ] );
+		trackEvent(
+			'click_add_question',
+			EXPRESS_SETUP_STEPS.SURVEY_QUESTIONS
+		);
 	}
 
 	function removeQuestion( id: string ) {
 		setSelectedQuestions(
 			selectedQuestions.filter( ( entry ) => entry.id !== id )
+		);
+		trackEvent(
+			'click_remove_question',
+			EXPRESS_SETUP_STEPS.SURVEY_QUESTIONS
 		);
 	}
 

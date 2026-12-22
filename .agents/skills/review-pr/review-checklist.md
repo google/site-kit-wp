@@ -51,6 +51,7 @@ the file + section when flagging a violation.
 - **Trait composition** — traits for horizontal reuse, not deep inheritance (`trait-composition.md`).
 - **Asset management** — assets registered via the module interface, not hardcoded enqueues (`asset-management.md`).
 - **Prompts & dismissals** — correct system used and stored (`prompts-and-dismissals.md`).
+- **Server-side events** — a provider adds its actions with `add_action_safely()` and gets the parameters of an event that has a `method` from `get_event_params()`. It gives each event the dedupe key `<event name>:<object type>:<object ID>` (`server-side-events.md`).
 - **Tests** — integration tests (not unit mocks); correct test traits/fakes (`phpunit.md`).
 
 **User-facing copy** (see `docs/context/terminology.md`)

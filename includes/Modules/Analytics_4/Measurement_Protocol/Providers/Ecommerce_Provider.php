@@ -58,8 +58,9 @@ abstract class Ecommerce_Provider extends Server_Events_Provider {
 	}
 
 	/**
-	 * Adds `product_download` for a purchased file that a customer downloads, unless the request asks for a later part
-	 * of the file.
+	 * Adds `product_download` for a purchased file that a customer downloads.
+	 *
+	 * It adds nothing when the request asks for a later part of the file or comes from Apple's media player.
 	 *
 	 * @since n.e.x.t
 	 *
@@ -69,6 +70,13 @@ abstract class Ecommerce_Provider extends Server_Events_Provider {
 	protected function add_product_download( Event_Collector $collector, $download_id ) {
 		// The plugin's action fires again for each request of a later part of the file.
 		if ( $this->is_request_for_later_part() ) {
+			return;
+		}
+
+		// When a customer opens a video in Safari, Apple's media player asks for it again from its first byte, more
+		// than once. Only the player's requests have this header, so Safari's own first request alone adds the event.
+		// Do not check for a `Range` header instead: that would miss a download whose first request has one.
+		if ( $this->context->input()->filter( INPUT_SERVER, 'HTTP_X_PLAYBACK_SESSION_ID' ) ) {
 			return;
 		}
 

@@ -42,7 +42,7 @@ class Easy_Digital_DownloadsTest extends TestCase {
 	}
 
 	public function tear_down() {
-		unset( $_SERVER['HTTP_REFERER'], $_SERVER['HTTP_RANGE'] );
+		unset( $_SERVER['HTTP_REFERER'], $_SERVER['HTTP_RANGE'], $_SERVER['HTTP_X_PLAYBACK_SESSION_ID'] );
 
 		parent::tear_down();
 	}
@@ -153,6 +153,16 @@ class Easy_Digital_DownloadsTest extends TestCase {
 		do_action( 'edd_process_download_headers', 'http://example.org/wp-content/uploads/edd/guide.pdf', '34', 'customer@example.com', 56 );
 
 		$this->assertSame( array(), $this->added_events, 'A request for a later part of the file should add no `product_download`.' );
+	}
+
+	public function test_register_hooks__adds_no_product_download_event_for_request_from_apple_media_player() {
+		$this->edd->register_hooks( $this->create_event_collector_mock() );
+		$_SERVER['HTTP_RANGE']                 = 'bytes=0-1';
+		$_SERVER['HTTP_X_PLAYBACK_SESSION_ID'] = '7413D8AD-9E39-4817-884B-9DDF16DDF58F';
+
+		do_action( 'edd_process_download_headers', 'http://example.org/wp-content/uploads/edd/lesson.mp4', '34', 'customer@example.com', 56 );
+
+		$this->assertSame( array(), $this->added_events, "A request from Apple's media player, with an `X-Playback-Session-Id` header, should add no `product_download`." );
 	}
 
 	/**

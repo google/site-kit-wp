@@ -53,6 +53,7 @@ exports[`Analytics EnhancedConversionsNotification should render the notice 1`] 
         <button
           class="mdc-button mdc-button--tertiary"
           target="_self"
+          type="button"
         >
           <span
             class="mdc-button__label"

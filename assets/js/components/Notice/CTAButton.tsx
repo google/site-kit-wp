@@ -18,7 +18,7 @@
  * External dependencies
  */
 import classNames from 'classnames';
-import PropTypes from 'prop-types';
+import { FC, MouseEvent } from 'react';
 
 /**
  * Internal dependencies
@@ -26,7 +26,22 @@ import PropTypes from 'prop-types';
 import { SpinnerButton } from 'googlesitekit-components';
 import ExternalIcon from '@/svg/icons/external.svg';
 
-export default function CTAButton( {
+// eslint-disable-next-line sitekit/acronym-case
+export interface CTAButtonProps {
+	label: string;
+	disabled?: boolean;
+	inProgress?: boolean;
+	onClick?: (
+		event: MouseEvent< HTMLAnchorElement | HTMLButtonElement >
+	) => void;
+	href?: string;
+	external?: boolean;
+	hideExternalIndicator?: boolean;
+	tertiary?: boolean;
+}
+
+// eslint-disable-next-line sitekit/acronym-case
+const CTAButton: FC< CTAButtonProps > = ( {
 	label,
 	disabled,
 	inProgress,
@@ -35,12 +50,13 @@ export default function CTAButton( {
 	external = false,
 	hideExternalIndicator = false,
 	tertiary = false,
-} ) {
+} ) => {
 	let trailingIconToUse;
 	if ( external && ! hideExternalIndicator ) {
 		trailingIconToUse = <ExternalIcon width={ 14 } height={ 14 } />;
 	}
 	return (
+		// @ts-expect-error - `SpinnerButton` component is not typed yet.
 		<SpinnerButton
 			className={ classNames( 'googlesitekit-notice__cta', {
 				'googlesitekit-notice__cta--spinner__running': inProgress,
@@ -52,19 +68,11 @@ export default function CTAButton( {
 			target={ external ? '_blank' : undefined }
 			trailingIcon={ trailingIconToUse }
 			tertiary={ tertiary }
+			type={ href ? undefined : 'button' }
 		>
 			{ label }
 		</SpinnerButton>
 	);
-}
-
-CTAButton.propTypes = {
-	label: PropTypes.string.isRequired,
-	disabled: PropTypes.bool,
-	inProgress: PropTypes.bool,
-	onClick: PropTypes.func,
-	href: PropTypes.string,
-	external: PropTypes.bool,
-	hideExternalIndicator: PropTypes.bool,
-	tertiary: PropTypes.bool,
 };
+
+export default CTAButton;

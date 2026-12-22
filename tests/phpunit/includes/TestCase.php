@@ -83,7 +83,7 @@ class TestCase extends WP_UnitTestCase {
 	public function tear_down() {
 		parent::tear_down();
 		// Clear screen related globals.
-		unset( $GLOBALS['current_screen'], $GLOBALS['taxnow'], $GLOBALS['typenow'] );
+		unset( $GLOBALS['current_screen'], $GLOBALS['taxnow'], $GLOBALS['typenow'], $GLOBALS['hook_suffix'] );
 
 		// Clean up scripts and styles hooks to avoid interference between tests.
 		global $wp_scripts, $wp_styles;

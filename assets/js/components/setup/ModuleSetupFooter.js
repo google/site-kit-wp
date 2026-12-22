@@ -33,10 +33,12 @@ import { __ } from '@wordpress/i18n';
  */
 import { SpinnerButton } from 'googlesitekit-components';
 import { useSelect } from 'googlesitekit-data';
+import { MODULE_SLUG_TO_FEATURE_SLUG } from '@/js/components/feature-discovery/constants';
 import Link from '@/js/components/Link';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import useForwardableParams from '@/js/hooks/useForwardableParams';
+import usePendingSetupReturnURL from '@/js/hooks/usePendingSetupReturnURL';
 import { Cell, Grid, Row } from '@/js/material-components';
 
 export default function ModuleSetupFooter( { module, onCancel, onComplete } ) {
@@ -48,6 +50,11 @@ export default function ModuleSetupFooter( { module, onCancel, onComplete } ) {
 			'googlesitekit-settings',
 			forwardableParams
 		)
+	);
+	// Where the setup was started from the hub, cancelling returns the user
+	// there rather than to the Settings screen.
+	const hubURL = usePendingSetupReturnURL(
+		MODULE_SLUG_TO_FEATURE_SLUG[ module?.slug ]
 	);
 	const isSetupBlocked = useSelect( ( select ) =>
 		select( module?.storeName )?.isSetupBlocked?.()
@@ -81,7 +88,7 @@ export default function ModuleSetupFooter( { module, onCancel, onComplete } ) {
 					<Cell smSize={ 2 } mdSize={ 4 } lgSize={ 6 } alignMiddle>
 						<Link
 							id={ `setup-${ module.slug }-cancel` }
-							href={ settingsPageURL }
+							href={ hubURL || settingsPageURL }
 							onClick={ onCancel }
 						>
 							{ isSetupBlocked
