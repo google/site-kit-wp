@@ -41,6 +41,7 @@ import { ESCAPE } from '@wordpress/keycodes';
  */
 import { Button } from '@/js/googlesitekit-components';
 import { useKeyCodesInside } from '@/js/hooks/useKeyCodesInside';
+import Calendar from './Calendar';
 import {
 	DATE_RANGE_PICKER_PANEL_ID,
 	DATE_RANGE_PICKER_PANEL_MIN_HEIGHT,
@@ -68,6 +69,7 @@ const DateRangePickerPanel: FC< DateRangePickerPanelProps > = ( {
 	onClose,
 } ) => {
 	const panelRef = useRef< HTMLDivElement >( null );
+
 	const [ focusTrapContainers, setFocusTrapContainers ] = useState<
 		HTMLElement[] | undefined // eslint-disable-line sitekit/acronym-case -- Native DOM type name.
 	>();
@@ -137,7 +139,7 @@ const DateRangePickerPanel: FC< DateRangePickerPanelProps > = ( {
 				</div>
 				<div className="googlesitekit-date-range-picker__calendar-pane">
 					<DateFields />
-					<div className="googlesitekit-date-range-picker__calendar" />
+					<Calendar />
 					<div className="googlesitekit-date-range-picker__footer">
 						{ /* @ts-expect-error - The `Button` component is not typed yet. */ }
 						<Button onClick={ onClose } tertiary>

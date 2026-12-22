@@ -27,15 +27,19 @@ import {
 	addMonths,
 	dateSub,
 	formatDate,
+	getCalendarDays,
 	getDateString,
 	getDayCount,
 	getMonthEnd,
 	getMonthStart,
 	getMonthsInRange,
 	getPreviousDate,
+	getWeekStart,
+	getWeekdayLabels,
 	isValidDateRange,
 	isValidDateString,
 	resolveDateRangeSelection,
+	shiftMonth,
 	stringToDate,
 } from './dates';
 
@@ -643,4 +647,143 @@ describe( 'addDays', () => {
 			);
 		}
 	);
+} );
+
+describe( 'shiftMonth', () => {
+	it.each( [
+		[ 'forwards', '2026-08', 1, '2026-09' ],
+		[ 'backwards', '2026-08', -1, '2026-07' ],
+		[ 'across a year boundary forwards', '2026-12', 1, '2027-01' ],
+		[ 'across a year boundary backwards', '2026-01', -13, '2024-12' ],
+	] )( 'should shift a month %s', ( _label, month, months, expected ) => {
+		expect( shiftMonth( month as string, months as number ) ).toBe(
+			expected
+		);
+	} );
+} );
+
+describe( 'getWeekStart', () => {
+	// 9 September 2026 is a Wednesday.
+	it.each( [
+		[ 'Sunday', 0, '2026-09-06' ],
+		[ 'Monday', 1, '2026-09-07' ],
+		[ 'Wednesday', 3, '2026-09-09' ],
+		[ 'Saturday', 6, '2026-09-05' ],
+	] )(
+		'should get the start of a week starting on %s',
+		( _label, startOfWeek, expected ) => {
+			expect( getWeekStart( '2026-09-09', startOfWeek as number ) ).toBe(
+				expected
+			);
+		}
+	);
+
+	it( 'should cross a month boundary', () => {
+		// 1 August 2026 is a Saturday.
+		expect( getWeekStart( '2026-08-01', 0 ) ).toBe( '2026-07-26' );
+	} );
+} );
+
+describe( 'getWeekdayLabels', () => {
+	it( 'should name the same weekdays whichever week the date is in', () => {
+		expect( getWeekdayLabels( '2025-08-14', 0 ) ).toEqual(
+			getWeekdayLabels( '2026-09-07', 0 )
+		);
+	} );
+
+	beforeEach( () => {
+		Object.assign( global._googlesitekitLegacyData, { locale: 'en_US' } );
+	} );
+
+	afterEach( () => {
+		Object.assign( global._googlesitekitLegacyData, { locale: 'en_US' } );
+	} );
+
+	it( 'should start the week on Sunday for a `startOfWeek` of 0', () => {
+		expect( getWeekdayLabels( '2026-09-07', 0 ) ).toEqual( [
+			{ short: 'S', long: 'Sunday' },
+			{ short: 'M', long: 'Monday' },
+			{ short: 'T', long: 'Tuesday' },
+			{ short: 'W', long: 'Wednesday' },
+			{ short: 'T', long: 'Thursday' },
+			{ short: 'F', long: 'Friday' },
+			{ short: 'S', long: 'Saturday' },
+		] );
+	} );
+
+	it( 'should start the week on Monday for a `startOfWeek` of 1', () => {
+		expect(
+			getWeekdayLabels( '2026-09-07', 1 ).map( ( { long } ) => long )
+		).toEqual( [
+			'Monday',
+			'Tuesday',
+			'Wednesday',
+			'Thursday',
+			'Friday',
+			'Saturday',
+			'Sunday',
+		] );
+	} );
+
+	it( 'should localize the labels in the user locale', () => {
+		Object.assign( global._googlesitekitLegacyData, { locale: 'de_DE' } );
+
+		expect( getWeekdayLabels( '2026-09-07', 1 )[ 0 ] ).toEqual( {
+			short: 'M',
+			long: 'Montag',
+		} );
+	} );
+} );
+
+describe( 'getCalendarDays', () => {
+	function getDayNumbers( days: Array< string | null > ) {
+		return days.map( ( day ) => ( day ? Number( day.slice( 8 ) ) : null ) );
+	}
+
+	it( 'should lay out a short month with no padding when it fills whole weeks', () => {
+		// February 2026 starts on a Sunday and has 28 days.
+		const days = getCalendarDays( '2026-02', 0 );
+
+		expect( days ).toHaveLength( 28 );
+		expect( days[ 0 ] ).toBe( '2026-02-01' );
+		expect( days[ 27 ] ).toBe( '2026-02-28' );
+	} );
+
+	it( 'should start a month in the first column when it begins on the first weekday', () => {
+		// June 2026 starts on a Monday.
+		const days = getCalendarDays( '2026-06', 1 );
+
+		expect( days[ 0 ] ).toBe( '2026-06-01' );
+		expect( getDayNumbers( days.slice( 28 ) ) ).toEqual( [
+			29,
+			30,
+			null,
+			null,
+			null,
+			null,
+			null,
+		] );
+		expect( days ).toHaveLength( 35 );
+	} );
+
+	it( 'should pad a month starting mid-week with leading and trailing null cells', () => {
+		// August 2026 starts on a Saturday and has 31 days.
+		const days = getCalendarDays( '2026-08', 0 );
+
+		expect( days ).toHaveLength( 42 );
+		expect( days.slice( 0, 6 ) ).toEqual( Array( 6 ).fill( null ) );
+		expect( days[ 6 ] ).toBe( '2026-08-01' );
+		expect( days[ 36 ] ).toBe( '2026-08-31' );
+		expect( days.slice( 37 ) ).toEqual( Array( 5 ).fill( null ) );
+	} );
+
+	it( 'should shift the leading cells for the configured start of the week', () => {
+		// August 2026 starts on a Saturday, the sixth column of a Monday week.
+		const days = getCalendarDays( '2026-08', 1 );
+
+		expect( days.slice( 0, 5 ) ).toEqual( Array( 5 ).fill( null ) );
+		expect( days[ 5 ] ).toBe( '2026-08-01' );
+		expect( days[ 35 ] ).toBe( '2026-08-31' );
+		expect( days ).toHaveLength( 42 );
+	} );
 } );

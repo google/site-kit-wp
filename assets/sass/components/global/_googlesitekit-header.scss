@@ -136,7 +136,7 @@
 				background: none;
 			}
 
-			svg {
+			.googlesitekit-header__date-range-selector-menu svg {
 				margin-right: 0;
 
 				@media (min-width: $bp-tablet) {
@@ -331,6 +331,7 @@
 			height: 52px;
 			letter-spacing: $ls-s;
 			line-height: $lh-body-md;
+			min-inline-size: 0;
 			padding-bottom: 16px;
 			padding-top: 16px;
 		}
@@ -355,7 +356,6 @@
 		align-items: center;
 		display: flex;
 		gap: 12px;
-		padding: 20px 24px 0;
 	}
 
 	.googlesitekit-date-range-picker__date-field {
@@ -394,6 +394,10 @@
 		&:hover {
 			background-color: $c-utility-divider;
 		}
+
+		&[hidden] {
+			display: none;
+		}
 	}
 
 	.googlesitekit-date-range-picker__date-fields-separator {
@@ -405,11 +409,10 @@
 		display: flex;
 		flex: 1 1 auto;
 		flex-direction: column;
+		gap: $grid-gap-phone;
 		min-width: 0;
-	}
 
-	.googlesitekit-date-range-picker__calendar {
-		flex: 1 1 auto;
+		padding: 20px $grid-gap-desktop $grid-gap-phone;
 	}
 
 	.googlesitekit-date-range-picker__footer {
@@ -417,7 +420,7 @@
 		display: flex;
 		gap: $grid-gap-phone * 0.5;
 		justify-content: flex-end;
-		padding: $grid-gap-phone;
+		margin-block-start: auto;
 	}
 }
 
