@@ -169,15 +169,17 @@ class Has_Multiple_AdminsTest extends TestCase {
 		$this->assertEquals( 2, $this->transients->get( Has_Multiple_Admins::OPTION ), 'Transient should reflect two admins' );
 	}
 
+	/**
+	 * @group ms-required
+	 */
 	public function test_get__multisite_sparse_super_admins() {
-		if ( ! is_multisite() ) {
-			$this->markTestSkipped( 'This test only runs on multisite.' );
-		}
+		// Verify we have only one admin user to start with.
+		$this->assertCount( 1, get_users( array( 'role' => 'administrator' ) ), 'There should be one admin user to begin with' );
 
 		$super_admin = $this->factory()->user->create_and_get( array( 'role' => 'administrator' ) );
 		$this->factory()->user->create( array( 'role' => 'administrator' ) );
 
-		// Force a super admin list that has no index `0`, as another plugin might.
+		// Force a super admin list that has no index `0`.
 		add_filter(
 			'pre_site_option_site_admins',
 			function () use ( $super_admin ) {
