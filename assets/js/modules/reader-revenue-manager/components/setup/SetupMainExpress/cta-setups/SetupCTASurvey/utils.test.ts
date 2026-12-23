@@ -600,6 +600,35 @@ describe( 'SetupCTASurvey utils', () => {
 			}
 		);
 
+		it( 'should not count an empty category the API returns for a custom question without one as a change', () => {
+			const questionWithoutCategory = fromSideSheetQuestion( {
+				question: 'How did you find us?',
+				answers: [ 'Search', 'A friend' ],
+				category: '',
+			} );
+
+			expect(
+				hasSurveyConfigChanged(
+					{
+						questions: [
+							{
+								customQuestion: {
+									...questionWithoutCategory,
+									id: '1a2b3c4d',
+									categoryLabel: '',
+								},
+							},
+						],
+					},
+					{
+						questions: [
+							{ customQuestion: questionWithoutCategory },
+						],
+					}
+				)
+			).toBe( false );
+		} );
+
 		it( 'should match a saved configuration with no questions to an empty list', () => {
 			expect(
 				hasSurveyConfigChanged(
