@@ -96,12 +96,27 @@
 	}
 
 	.googlesitekit-feedback-menu__item-label {
-		display: block;
+		display: grid;
 		@include googlesitekit-typography( body, medium );
+
+		// Hover and focus make the text heavier, so it can need one more line.
+		// This hidden copy is always that heavy, so the row keeps its height.
+		&::before {
+			content: attr(data-label);
+			font-weight: $fw-medium;
+			grid-area: 1 / 1;
+
+			// Hides the copy from screen readers too, and keeps its room.
+			visibility: hidden;
+		}
 
 		&:is(.mdc-list-item:is(:focus,:hover) *) {
 			font-weight: $fw-medium;
 		}
+	}
+
+	.googlesitekit-feedback-menu__item-label-text {
+		grid-area: 1 / 1;
 	}
 
 	// A divider separates the last option from the notice below it.
