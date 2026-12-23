@@ -25,6 +25,7 @@ use Google\Site_Kit\Core\Authentication\Profile;
 use Google\Site_Kit\Core\Authentication\Verification;
 use Google\Site_Kit\Core\Authentication\Verification_Meta;
 use Google\Site_Kit\Core\Modules\Module_Sharing_Settings;
+use Google\Site_Kit\Core\Modules\Modules;
 use Google\Site_Kit\Core\Permissions\Permissions;
 use Google\Site_Kit\Core\Storage\Options;
 use Google\Site_Kit\Core\Storage\User_Options;
@@ -552,6 +553,34 @@ class AuthenticationTest extends TestCase {
 			'widget disabled by setting' => array( false, true, 'test-access-token' ),
 			'widget disabled by filter'  => array( true, false, 'test-access-token' ),
 		);
+	}
+
+	public function test_get_modules__asks_for_the_given_modules_only_when_needed() {
+		$context      = new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE );
+		$user_options = new User_Options( $context, $this->factory()->user->create( array( 'role' => 'editor' ) ) );
+		$calls        = 0;
+		$modules      = null;
+
+		$auth    = new Authentication(
+			$context,
+			null,
+			$user_options,
+			null,
+			null,
+			function () use ( &$calls, &$modules ) {
+				++$calls;
+				return $modules;
+			}
+		);
+		$modules = new Modules( $context, null, $user_options, $auth );
+		$auth->register();
+
+		$this->assertSame( 0, $calls, 'Authentication should not ask for Modules when it is built.' );
+
+		do_action( 'current_screen', WP_Screen::get( 'toplevel_page_googlesitekit-dashboard' ) );
+		do_action( 'current_screen', WP_Screen::get( 'toplevel_page_googlesitekit-dashboard' ) );
+
+		$this->assertSame( 1, $calls, 'Authentication should ask for the given Modules once, when refreshing shared module owner tokens.' );
 	}
 
 	public function test_register_maybe_refresh_token_for_screen__editor_with_shared_modules() {

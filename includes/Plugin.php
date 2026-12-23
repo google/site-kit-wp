@@ -175,7 +175,18 @@ final class Plugin {
 
 				$user_input = new Core\User_Input\User_Input( $this->context, $options, $user_options, $survey_queue );
 
-				$authentication = new Core\Authentication\Authentication( $this->context, $options, $user_options, $transients, $user_input );
+				$modules        = null;
+				$authentication = new Core\Authentication\Authentication(
+					$this->context,
+					$options,
+					$user_options,
+					$transients,
+					$user_input,
+					// Modules is built below and depends on Authentication, so it is looked up on first use.
+					function () use ( &$modules ) {
+						return $modules;
+					}
+				);
 				$authentication->register();
 
 				$user_input->register();
@@ -214,7 +225,7 @@ final class Plugin {
 				// Assets must be registered after Modules instance is registered.
 				$assets->register();
 
-				$screens = new Core\Admin\Screens( $this->context, $assets, $modules, $authentication, $intents );
+				$screens = new Core\Admin\Screens( $this->context, $assets, $modules, $authentication, $intents, $user_options );
 				$screens->register();
 
 				$user_surveys = new Core\User_Surveys\User_Surveys( $authentication, $user_options, $survey_queue );
@@ -230,11 +241,11 @@ final class Plugin {
 				( new Core\Tracking\Tracking( $this->context, $user_options, $screens ) )->register();
 				( new Core\REST_API\REST_Routes( $this->context ) )->register();
 				( new Core\Util\REST_Entity_Search_Controller( $this->context ) )->register();
-				( new Core\Admin_Bar\Admin_Bar( $this->context, $assets, $modules ) )->register();
+				( new Core\Admin_Bar\Admin_Bar( $this->context, $assets, $modules, $authentication ) )->register();
 				( new Core\Admin\Available_Tools() )->register();
 				( new Core\Admin\Notices() )->register();
 				( new Core\Admin\Pointers() )->register();
-				( new Core\Admin\Dashboard( $this->context, $assets, $modules, $dismissed_items ) )->register();
+				( new Core\Admin\Dashboard( $this->context, $assets, $modules, $dismissed_items, $authentication ) )->register();
 				( new Core\Admin\Authorize_Application( $this->context, $assets ) )->register();
 				( new Core\Notifications\Notifications( $this->context, $options, $authentication ) )->register();
 				( new Core\Site_Health\Site_Health( $this->context, $options, $user_options, $authentication, $modules, $permissions ) )->register();

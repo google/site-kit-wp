@@ -94,18 +94,20 @@ final class Dashboard {
 	 * @param Assets          $assets          Optional. Assets API instance. Default is a new instance.
 	 * @param Modules         $modules         Optional. Modules instance. Default is a new instance.
 	 * @param Dismissed_Items $dismissed_items Optional. Dismissed_Items instance. Default is a new instance.
+	 * @param Authentication  $authentication  Optional. Authentication instance. Default is a new instance.
 	 */
 	public function __construct(
 		Context $context,
 		?Assets $assets = null,
 		?Modules $modules = null,
-		?Dismissed_Items $dismissed_items = null
+		?Dismissed_Items $dismissed_items = null,
+		?Authentication $authentication = null
 	) {
-		$this->context = $context;
-		$this->assets  = $assets ?: new Assets( $this->context );
-		$this->modules = $modules ?: new Modules( $this->context );
+		$this->context        = $context;
+		$this->assets         = $assets ?: new Assets( $this->context );
+		$this->authentication = $authentication ?: new Authentication( $this->context );
+		$this->modules        = $modules ?: new Modules( $this->context, null, null, $this->authentication, $this->assets );
 
-		$this->authentication  = new Authentication( $this->context );
 		$this->dismissed_items = $dismissed_items;
 
 		$options                        = new Options( $this->context );
