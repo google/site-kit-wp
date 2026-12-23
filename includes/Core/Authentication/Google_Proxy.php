@@ -972,7 +972,7 @@ class Google_Proxy {
 	 *
 	 * @param Credentials $credentials  Credentials instance.
 	 * @param string      $access_token Access token.
-	 * @param array       $payload      Conversion insight request payload.
+	 * @param array       $payload      Conversion insight request payload: the `events` the insight is written from, and the names of the widget's two key action tiles in the user's language, `count_label`, such as `Total sales`, and `rate_label`, such as `Sales rate`.
 	 * @param string      $language_tag Language tag for the generated insight, such as `de-DE`.
 	 * @return array|WP_Error Operation, or generated insight when the proxy returns it from its cache, with the response's `Retry-After` header as `retryAfter` when it has one, or WP_Error on failure.
 	 */
