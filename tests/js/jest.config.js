@@ -62,7 +62,13 @@ module.exports = {
 				'<rootDir>/build',
 				'<rootDir>/packages/eslint-plugin',
 			],
-			modulePathIgnorePatterns: [ '<rootDir>/.vscode' ],
+			roots: [
+				'<rootDir>/__mocks__',
+				'<rootDir>/assets',
+				'<rootDir>/packages',
+				'<rootDir>/storybook',
+				'<rootDir>/tests',
+			],
 			transformIgnorePatterns: [ '<rootDir>/assets/node_modules/' ],
 			// Matches aliases in webpack.config.js.
 			moduleNameMapper: {
@@ -107,7 +113,7 @@ module.exports = {
 				'<rootDir>/node_modules',
 				'<rootDir>/build',
 			],
-			modulePathIgnorePatterns: [ '<rootDir>/.vscode' ],
+			roots: [ '<rootDir>/packages/eslint-plugin' ],
 		},
 	],
 };

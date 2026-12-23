@@ -24,7 +24,13 @@ import { ChangeEvent, FC, FocusEvent, KeyboardEvent, MouseEvent } from 'react';
 /**
  * WordPress dependencies
  */
-import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
+import {
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 
 /**
@@ -54,6 +60,9 @@ import {
 } from './createDateInputMatcher';
 import { useDraftDates } from './useDraftDates';
 
+const CLEAR_BUTTON_CLASS_NAME =
+	'googlesitekit-date-range-picker__date-field-clear';
+
 export interface DateFieldProps {
 	label: string;
 	value: string;
@@ -65,7 +74,6 @@ const DateField: FC< DateFieldProps > = ( { label, value, endpoint } ) => {
 	const inputRef = useRef< HTMLInputElement | HTMLTextAreaElement | null >(
 		null
 	);
-	const [ isFocused, setIsFocused ] = useState( false );
 
 	// The text being typed, or `null` while the field shows the draft's date.
 	const [ inputText, setInputText ] = useState< string | null >( null );
@@ -178,7 +186,7 @@ const DateField: FC< DateFieldProps > = ( { label, value, endpoint } ) => {
 		setValues,
 	] );
 
-	// Lets the delayed blur handler below use the latest text and draft.
+	// Lets the delayed call in `onBlur` use the latest text and draft.
 	const resolveInputTextRef = useRef( resolveInputText );
 	useEffect( () => {
 		resolveInputTextRef.current = resolveInputText;
@@ -192,7 +200,10 @@ const DateField: FC< DateFieldProps > = ( { label, value, endpoint } ) => {
 	);
 
 	const fieldText = inputText ?? formatDate( value );
-	const showClearButton = isFocused && !! fieldText && ! isInvalid;
+
+	// The clear button is only visible while focus is in the field, but it
+	// stays in the document so that Shift+Tab can reach it from outside.
+	const hasClearButton = !! fieldText && ! isInvalid;
 
 	const onChange = useCallback(
 		( event: ChangeEvent< HTMLInputElement > ) =>
@@ -211,48 +222,58 @@ const DateField: FC< DateFieldProps > = ( { label, value, endpoint } ) => {
 
 	const onFocus = useCallback( () => {
 		setFocusTarget( endpoint );
-		setIsFocused( true );
 	}, [ endpoint, setFocusTarget ] );
 
-	// Resolve immediately, so that Apply uses the typed date when clicking it is
-	// what moves focus. Focus moving to the clear button stays in the field.
-	const onInputBlur = useCallback(
-		( event: FocusEvent< HTMLInputElement > ) => {
-			if (
-				! fieldRef.current?.contains(
-					event.relatedTarget as Node | null
-				)
-			) {
-				resolveInputText();
+	const resolveTimeoutRef = useRef< ReturnType< typeof setTimeout > >();
+
+	useEffect( () => () => clearTimeout( resolveTimeoutRef.current ), [] );
+
+	const isClearButtonFocusedRef = useRef( false );
+
+	const onClearButtonFocus = useCallback( () => {
+		isClearButtonFocusedRef.current = true;
+	}, [] );
+
+	// A date typed in the other field can empty this one, which removes the
+	// clear button. Keep focus in the field if the button had it.
+	useLayoutEffect( () => {
+		if ( ! hasClearButton && isClearButtonFocusedRef.current ) {
+			isClearButtonFocusedRef.current = false;
+			inputRef.current?.focus();
+		}
+	}, [ hasClearButton ] );
+
+	const onBlur = useCallback(
+		( event: FocusEvent< HTMLInputElement | HTMLButtonElement > ) => {
+			const nextElement = event.relatedTarget as Element | null;
+
+			isClearButtonFocusedRef.current = false;
+
+			// Focus moving between the input and its clear button stays in the
+			// field.
+			if ( fieldRef.current?.contains( nextElement ) ) {
+				return;
 			}
+
+			// Resolving can remove a clear button, and removing one while focus
+			// is moving from or to it loses focus. Wait for the move to finish.
+			if (
+				event.target !== inputRef.current ||
+				nextElement?.classList?.contains( CLEAR_BUTTON_CLASS_NAME )
+			) {
+				clearTimeout( resolveTimeoutRef.current );
+				resolveTimeoutRef.current = setTimeout( () =>
+					resolveInputTextRef.current()
+				);
+				return;
+			}
+
+			// Otherwise resolve immediately, so that Apply uses the typed date
+			// when clicking it is what moves focus.
+			resolveInputText();
 		},
 		[ resolveInputText ]
 	);
-
-	const blurTimeoutRef = useRef< ReturnType< typeof setTimeout > >();
-
-	useEffect( () => () => clearTimeout( blurTimeoutRef.current ), [] );
-
-	// Focus moving between the input and its clear button stays in the field.
-	// The clear button is removed only once focus has finished moving: removing
-	// the focused button while the browser moves focus with Tab sends focus to
-	// the page, and the panel's focus trap then moves it to the first preset.
-	const onBlur = useCallback( ( event: FocusEvent< HTMLDivElement > ) => {
-		const field = event.currentTarget;
-
-		if ( field.contains( event.relatedTarget as Node | null ) ) {
-			return;
-		}
-
-		clearTimeout( blurTimeoutRef.current );
-		blurTimeoutRef.current = setTimeout( () => {
-			if ( ! field.contains( field.ownerDocument.activeElement ) ) {
-				setIsFocused( false );
-				// Text is still unresolved if focus left from the clear button.
-				resolveInputTextRef.current();
-			}
-		} );
-	}, [] );
 
 	const onClear = useCallback( () => {
 		if ( selection ) {
@@ -282,7 +303,6 @@ const DateField: FC< DateFieldProps > = ( { label, value, endpoint } ) => {
 		<div
 			ref={ fieldRef }
 			className="googlesitekit-date-range-picker__date-field"
-			onBlur={ onBlur }
 		>
 			<TextField
 				label={ label }
@@ -291,7 +311,7 @@ const DateField: FC< DateFieldProps > = ( { label, value, endpoint } ) => {
 				onChange={ onChange }
 				onKeyDown={ onKeyDown }
 				onFocus={ onFocus }
-				onBlur={ onInputBlur }
+				onBlur={ onBlur }
 				errorMessage={
 					isInvalid
 						? sprintf(
@@ -306,22 +326,24 @@ const DateField: FC< DateFieldProps > = ( { label, value, endpoint } ) => {
 						: undefined
 				}
 				trailingIcon={
-					showClearButton ? (
+					hasClearButton ? (
 						<button
 							type="button"
-							className="googlesitekit-date-range-picker__date-field-clear"
+							className={ CLEAR_BUTTON_CLASS_NAME }
 							aria-label={ sprintf(
 								/* translators: %s: date field label, such as "Start date". */
 								__( 'Clear %s', 'google-site-kit' ),
 								label
 							) }
 							onMouseDown={ preventFocusChange }
+							onFocus={ onClearButtonFocus }
+							onBlur={ onBlur }
 						>
 							<CloseIcon width={ 10 } height={ 10 } />
 						</button>
 					) : undefined
 				}
-				onTrailingIconSelect={ showClearButton ? onClear : undefined }
+				onTrailingIconSelect={ hasClearButton ? onClear : undefined }
 				outlined
 			/>
 		</div>

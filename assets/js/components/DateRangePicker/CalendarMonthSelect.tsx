@@ -49,7 +49,9 @@ import {
 	FORM_KEY_VISIBLE_MONTH,
 } from './constants';
 import { useDraftDates } from './useDraftDates';
-import { getMonthMenu } from './utils';
+import { getOpenMonthMenu } from './utils';
+
+const SELECT_TRIGGER_SELECTOR = '.mdc-select__selected-text';
 
 const CalendarMonthSelect: FC = () => {
 	const { selection } = useDraftDates();
@@ -80,11 +82,8 @@ const CalendarMonthSelect: FC = () => {
 		function onPointerDown( event: Event ) {
 			isOpeningPress =
 				!! ( event.target as Element ).closest(
-					'.mdc-select__selected-text'
-				) &&
-				! getMonthMenu()?.classList.contains(
-					'mdc-menu-surface--open'
-				);
+					SELECT_TRIGGER_SELECTOR
+				) && ! getOpenMonthMenu();
 		}
 
 		function onClick( event: Event ) {
@@ -108,10 +107,10 @@ const CalendarMonthSelect: FC = () => {
 	// keeps it open.
 	useEffect( () => {
 		function closeMenu( event: Event ) {
-			const menu = getMonthMenu();
+			const menu = getOpenMonthMenu();
 
 			if (
-				! menu?.classList.contains( 'mdc-menu-surface--open' ) ||
+				! menu ||
 				( event.target instanceof Node &&
 					menu.contains( event.target ) )
 			) {
@@ -121,11 +120,9 @@ const CalendarMonthSelect: FC = () => {
 			// Move focus out of the menu first, so the panel's focus trap
 			// does not send it to the first preset.
 			if ( menu.contains( menu.ownerDocument.activeElement ) ) {
-				(
-					wrapperRef.current?.querySelector(
-						'.mdc-select__selected-text'
-					) as HTMLDivElement | null
-				 )?.focus();
+				wrapperRef.current
+					?.querySelector< HTMLDivElement >( SELECT_TRIGGER_SELECTOR )
+					?.focus();
 			}
 
 			// The menu closes on a click outside it.

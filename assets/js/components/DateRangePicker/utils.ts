@@ -103,3 +103,17 @@ export function getMonthMenu(): HTMLElement | null | undefined {
 			?.closest< HTMLElement >( '.mdc-select__menu' )
 	);
 }
+
+/**
+ * Gets the month select's menu if it is open.
+ *
+ * @since n.e.x.t
+ *
+ * @return {HTMLElement|null} The menu element, or null when the menu is closed or not mounted.
+ */
+// eslint-disable-next-line sitekit/acronym-case -- Native DOM type name.
+export function getOpenMonthMenu(): HTMLElement | null {
+	const menu = getMonthMenu();
+
+	return menu?.classList.contains( 'mdc-menu-surface--open' ) ? menu : null;
+}

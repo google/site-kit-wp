@@ -51,9 +51,12 @@
 
 		// The 32px thumb buttons reach 6px past their 20px icons. This margin
 		// puts the thumbs down icon on the notice's padding, and keeps the
-		// row of the icon and the thumbs 30px tall on phones.
+		// row of the icon and the thumbs 30px tall on phones. Its logical
+		// properties keep the thumbs at the end of the row in a right-to-left
+		// language too.
 		.googlesitekit-thumbs-feedback {
-			margin: -1px -6px -1px auto;
+			margin-block: -1px;
+			margin-inline: auto -6px;
 
 			// With the gap, the thumbs up icon starts 24px after the text.
 			@media (min-width: $bp-tablet) {
@@ -67,14 +70,38 @@
 			inline-size: 456px;
 			margin-block-start: 4px;
 
-			// On phones the menu is no wider than the notice.
-			max-inline-size: calc(100vw - 64px);
-
 			// The frames give the reasons and the notice 12px of padding, where
 			// the other feedback menus keep the list's 16px.
 			.mdc-list .mdc-list-item,
 			.googlesitekit-feedback-menu__notice {
 				padding-inline: 12px;
+			}
+		}
+
+		// On phones the menu is positioned against the notice instead of the
+		// thumbs, so it never starts outside the notice. Only an open menu
+		// makes the notice `relative`. Otherwise the thank-you message would be
+		// positioned against the notice too. A message wider than the notice
+		// would then wrap, and in a right-to-left language the widget's
+		// `overflow: hidden` would cut off the message's left side.
+		@media (max-width: $bp-mobileOnly) {
+			&:has(.googlesitekit-feedback-menu) {
+				position: relative;
+
+				.googlesitekit-thumbs-feedback.mdc-menu-surface--anchor {
+					position: static;
+				}
+
+				// The menu opens at the bottom and the end of the thumbs. The
+				// thumbs are 32px tall, and reach into the notice's padding by
+				// 1px at the top and 6px at the end.
+				.googlesitekit-feedback-menu--bottom-end {
+					$thumbs-inset-end: $grid-gap-phone - 6px;
+
+					inset-block-start: 12px - 1px + 32px !important;
+					inset-inline-end: $thumbs-inset-end !important;
+					max-inline-size: calc(100% - #{$thumbs-inset-end});
+				}
 			}
 		}
 	}

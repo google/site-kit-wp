@@ -31,11 +31,16 @@ PHP (`docs/context/php/`):
 - `storage-patterns.md`, `settings-management.md` — options and settings storage.
 - `rest-api.md` — REST route registration and conventions.
 - `asset-management.md`, `admin-features.md`, `prompts-and-dismissals.md` — assets, admin, and prompts.
+- `server-side-events.md` — server-side events, their providers, and the Measurement Protocol secret.
 - `phpunit.md` — PHP test conventions.
 
 User-facing copy (`docs/context/`):
 
 - `terminology.md` — capitalization of product names, feature names, and other terms; American English spelling; the Oxford comma.
+
+Prose for engineers (`docs/context/`):
+
+- `writing.md` — plain-language rules for issues, implementation briefs, and context docs.
 
 If a suggestion would contradict one of these docs, do not make it.
 
