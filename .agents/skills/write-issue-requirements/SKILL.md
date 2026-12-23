@@ -55,6 +55,9 @@ a bug, even when the user calls it a fix. Point that out when you ask.
 When the source is an existing issue, its type is already decided: read the issue and match it.
 Do not convert one type into the other.
 
+**When the type is a bug report, read `.agents/skills/write-issue-requirements/bug-report.md`
+before Step 2.** It adds the bug-only guidance to Steps 2 to 7.
+
 ### The source and the mode
 
 Source material arrives one of three ways, and only the user can tell you which:
@@ -90,9 +93,6 @@ breakdown: one issue per row, with its title and its point estimate. Do not re-s
   wins; where the design doc and the code disagree on *how*, the code wins (Step 3).
 - **Sibling issues already written for the same epic.** They set the level of detail and show
   where this issue's scope stops and the next one begins.
-- **For a bug report, the whole report as the user gave it** — the plugin version, the module
-  state, the browser, the exact values they saw. Read whatever the report names as evidence: a
-  support thread, a linked issue, or the pull request the user says introduced the problem.
 
 ## Step 3 — Verify everything against the code
 
@@ -106,11 +106,6 @@ confirm, by reading them:
   registry, a new item in a walk. That is what tells you which "must stay unchanged" criteria
   are real rather than imagined.
 - That behavior the design doc treats as already existing actually exists.
-- **For a bug report, that the wrong behavior is really what the code does today**, and where.
-  Read until you can point at the lines that produce the symptom, and check whether the same
-  code serves other cases that still work. A bug written from a guess sends the implementer to
-  the wrong file, and its criteria describe a fix for something that was never broken. When you
-  cannot find the symptom in the code, say so (Step 7) instead of writing the issue around it.
 
 Where the code contradicts the design doc, the code wins: write the criteria against reality and
 report the discrepancy (Step 7).
@@ -136,11 +131,6 @@ request's brief says "implement the feature" where the bug report's says "resolv
 copy them from the file rather than carrying them over from the other type. Replace a placeholder
 with your own content only in the sections the type gives you (Step 1).
 
-**Screenshots** and **Additional Context** on a bug report are the reporter's evidence, not yours.
-Leave both as the template gives them, and fill in only the environment facts the user actually
-stated — a plugin version they named, the browser they used. Never invent a version number, an
-operating system or a device, and never describe a screenshot you have not seen.
-
 **Title** — for a feature request, name the deliverable, not the activity. Lead with the feature
 or surface the user sees, then the scope in a short clause: `Visitor Groups tiles — no-data and
 partial-data states`. For a bug report, name the symptom and where it happens: `Visitor Groups
@@ -154,25 +144,8 @@ inside the description, by real GitHub issue number.
 
 ## Referencing another issue — always ask for the number
 
-Every reference to another issue, in any section you write, is a real GitHub number (`#12345`).
-This applies to dependencies, prerequisites, siblings in the same epic and follow-ups alike. There
-is no acceptable indirect form — not "issue 5" from the design doc's ordering, not "the next
-issue", not "the issue that adds the store".
-
-**Ask the user for the number.** Never infer it from the design doc's ordering, never guess it
-from a nearby issue number, and never leave a placeholder to be filled in later:
-
-- **The issue is already in GitHub** — ask the user for its number, then confirm it is the issue
-  you mean with `gh issue view <number> --json title` before citing it.
-- **The issue only exists locally** — a markdown file you or the user wrote that has not been
-  filed yet. Say so, and ask the user to create it in GitHub and give you the new number. Wait
-  for it: a cross-reference is the one thing you cannot write around.
-- **The user has no number to give** — drop the cross-reference and name the deliverable instead
-  (``the store introduced with `getAudienceSettings` ``). Report the dropped reference in
-  Step 7.
-
-Work out every issue you will need to cite before you start writing, and ask for all of the
-numbers in one message rather than stopping repeatedly.
+Every reference to another issue is a real GitHub number that the user gave you. Before you write,
+read `.agents/skills/write-issue-requirements/issue-references.md` and follow it.
 
 ## Step 5 — Write the description
 
@@ -200,67 +173,14 @@ support thread. Write the sections that belong to the type you settled in Step 1
 
 ### A bug report: the Bug Description and Steps to reproduce
 
-The **Bug Description** is prose, and it is short. Three things, in this order:
-
-- **The bug, in one bold sentence**: what is wrong and what it should be instead, at the level
-  that tells a reader what the issue is about: "**In Visitor Groups, a group's tile shows
-  `Gathering data` for a group that has visitors; it should show the group's visitor count.**"
-  Explain a term the sentence needs in a clause, or in the sentence after it.
-- **The symptom.** What the plugin does today, as someone sees it, on the real surface: the
-  widget, the page, the event, the API response, the option value. Give one example of each
-  wrong behavior, with the wrong value and the value that was expected instead. A made-up
-  example is fine when it reads as one ("for a property created on 1 March…"); never present
-  made-up values as something seen on a real site.
-- **When it happens.** The conditions the symptom needs and the ones it does not survive: which
-  module is connected, which user role, which date range, which setting value, which screen size,
-  which browser. Say plainly when the symptom appears every time.
-
-Add the cause in one clause **only when you verified it in the code** in Step 3 — "the value is
-read before the settings are loaded, so it is always the default". Do not prescribe the fix; that
-is the Implementation Brief's job. When you did not find the cause, leave it out rather than
-guessing at it.
-
-Find the other places the same wrong behavior reaches — another widget served by the same code,
-another module with the same shape. Whether this issue covers them is a scope decision, so it is
-settled in the criteria (Step 6): the ones it covers get their corrected outcome, and the ones it
-leaves get the outcome that still holds at the edge. Name in the description only the places the
-fix reaches, and a place it leaves alone only when the description cannot explain the issue
-without it. Report the split in your reply (Step 7) so the user can move the line.
-
-The **Steps to reproduce** are the numbered list a tester follows with nothing but the plugin:
-
-- **Start from a state the tester can reach.** A fresh install, a connected module, a setting at a
-  named value. Make the starting state step 1 when the bug needs one.
-- **One action per step**, with the real thing to click, type or paste — the page, the menu item,
-  the URL, the value in the field. "Set the date range to `Last 28 days`", not "choose a date
-  range".
-- **End with the observation.** The last step is what the tester sees and what they should have
-  seen instead: "The tile shows `Gathering data`, though the group had 412 visitors."
-- **No mechanism.** No "check the store", no "read the network response", no breakpoints — unless
-  the symptom genuinely cannot be seen any other way, in which case give the exact thing to open
-  and the exact value to look at.
+Write both as `.agents/skills/write-issue-requirements/bug-report.md` says, in its Step 5
+sections.
 
 ### Write in plain, simple words
 
-This matters more than anything else in these sections. The description is read by people:
-reviewers, moderators, engineers picking the issue up months later. Many of them do not speak
-English as a first language, and none of them should have to read a sentence twice.
-
-- **Use the simplest word that is still accurate.** Short sentences, one idea each. No
-  decoration, no "notably", "crucially", "simply", "of course", "elegant", "robust".
-- **No idioms, metaphors, or cultural references.** "A WhatsApp button is now standard furniture
-  on business sites" is a phrase a reviewer has to decode; "A WhatsApp button is common on
-  business sites" is not. The same goes for "under the hood", "out of the box", "for free",
-  "dead weight", "poisoned", "leaks into".
-- **Explain a technical term the first time you use it, or leave it out.**
-- **Finish every sentence, and name who does what to what.** "the classifier short-circuits
-  `outbound_link_click`" can be read in two opposite directions. "when a link is classified as a
-  contact link, the listener emits `contact_link_click` and stops, so the same click is never
-  also reported as an outbound click" can be read in only one.
-- **Cut the sentence that only sounds good.** If removing it loses no information, remove it.
-
-Read the finished description once more and rewrite every sentence that needs a second reading.
-The same rules apply to the acceptance criteria (Step 6) and to your reply to the user (Step 7).
+This matters more than anything else in these sections. Before you write, read
+`docs/context/writing.md` and follow it. The same rules apply to the acceptance criteria (Step 6)
+and to your reply to the user (Step 7).
 
 Do **not** include, in either type of description:
 
@@ -301,12 +221,8 @@ the parsed `URL.hostname` against an allowlist" tells a tester nothing; "clickin
 `https://notwa.me/1555` sends no event" tells them exactly what to try and what to expect. When
 the criteria drop a rule the implementer still needs, put it in the brief.
 
-**On a bug report** the criteria are the corrected behavior, not the bug. Write the outcome the
-steps in the description must produce once the issue is done — "the tile shows the group's 412
-visitors" — never "the tile no longer shows `Gathering data` incorrectly", which cannot be graded
-without the reader deciding what "incorrectly" meant. Then write the cases that already work and
-run through the same code, so the fix is not allowed to trade one symptom for another. The cause
-and the fix stay out of the criteria, in the same way technique does for a feature.
+On a bug report, the criteria are the corrected behavior, as
+`.agents/skills/write-issue-requirements/bug-report.md` Step 6 says.
 
 ### Shape
 
@@ -404,9 +320,7 @@ Everything you decided, cut or discovered belongs in your reply to the user — 
   user can overrule them.
 - **Discrepancies** between the design doc and the code, with the `file:line` you checked.
 - **Anything you added** beyond the design doc's scope for this issue, so the user can drop it.
-- **On a bug report**: the cause you found, with its `file:line`; anything in the report you could
-  not confirm in the code; and the environment facts you left blank because the user did not
-  state them.
+- **On a bug report**, what `.agents/skills/write-issue-requirements/bug-report.md` Step 7 lists.
 - **Cross-references** — every issue number you were given and what you cited it for, any
   reference you dropped because no number was available, and any locally-written issue that still
   has to be filed before this issue's text is final.
@@ -415,31 +329,8 @@ Everything you decided, cut or discovered belongs in your reply to the user — 
 
 ## Guardrails
 
-- **Ask which type of issue it is** when the user's message does not make it clear, and wait for
-  the answer. A feature request and a bug report use different templates and different description
-  sections — guessing wrong means writing the issue twice.
-- **The authoring sections only.** A feature request: the Feature Description and the Acceptance
-  criteria. A bug report: the Bug Description, the Steps to reproduce and the Acceptance criteria.
-  Leave Implementation Brief, Test Coverage, QA Brief and Changelog entry as the template's
-  placeholder comments, and leave a bug report's Screenshots and Additional Context as the
-  template gives them, except for environment facts the user actually stated.
-- **Lead with the point.** The description opens with one bold sentence saying what the issue
-  adds, or what is wrong and what it should be — not with how things work today.
-- **Plain, simple words.** No idioms, no metaphors, no unexplained jargon, no half sentences.
-  Name who does what to what, and list the members of every set you name — see Steps 5 and 6.
-- **Nothing said twice.** The description does not restate the criteria, no criterion restates
-  another or a prerequisite issue's behavior, and you cut both before reporting (Step 6).
-- **Criteria are observable behavior.** Written for whoever verifies the feature by using it, not
-  for whoever writes the code. Anything that can only be checked by reading the source belongs in
-  the Implementation Brief.
-- **An existing description is untouchable.** When asked to add criteria to an issue that already
-  has a Feature Description, or a Bug Description with its Steps to reproduce, read it and leave it
-  exactly as it is unless explicitly told otherwise.
-- **Don't publish.** Never run `gh issue create` or `gh issue edit`, and never post a comment,
-  unless the user explicitly asks. Produce the markdown file and let them place it.
-- **No local paths anywhere in the sections you write, and no indirect issue references** — every
-  cross-reference is a real GitHub number you asked the user for, never a design-doc position,
-  a relative pointer or a placeholder.
-- **Verify before naming.** Never reference a symbol, path or hook you have not opened.
+- **Produce a file, don't publish.** Write the issue as a markdown file and let the user place it.
+  Never run `gh issue create` or `gh issue edit`, and never post a comment, unless the user asks.
+- **No local paths** anywhere in the sections you write. A reader on GitHub cannot open them.
 - **One issue per unit of work.** If the source material describes more, write them as separate
   files rather than merging them.

@@ -137,6 +137,12 @@ Read **only** what the issue touches. Map:
 | --- | --- |
 | Any user-facing string: labels, headings, notices, help text, errors | `terminology.md` |
 
+**Prose for engineers (`docs/context/`)**
+
+| If the issue involves… | Read |
+| --- | --- |
+| Issue descriptions, acceptance criteria, implementation briefs, or context docs | `writing.md` |
+
 ### Context docs the change makes out of date
 
 Judge each doc the map gives for this change against the changed code once you have made that
