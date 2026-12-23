@@ -373,6 +373,13 @@
 		.mdc-text-field:not(.mdc-text-field--focused) .mdc-floating-label {
 			color: $c-surfaces-on-surface-variant;
 		}
+
+		// Only leave room for the clear button while it is visible, so that
+		// longer dates are not cut off, such as "28 de ago. de 2026".
+		&:not(:focus-within) .mdc-text-field__input {
+			padding-left: 16px;
+			padding-right: 16px;
+		}
 	}
 
 	.googlesitekit-date-range-picker__date-field-clear {
@@ -385,7 +392,11 @@
 		display: flex;
 		height: 24px;
 		justify-content: center;
+
+		// Hidden with opacity so that Shift+Tab can still reach the button.
+		opacity: 0;
 		padding: 0;
+		pointer-events: none;
 
 		// Center the button in the 48px field; MDC's offset assumes a 56px field.
 		top: 12px;
@@ -394,6 +405,11 @@
 		&:hover {
 			background-color: $c-utility-divider;
 		}
+	}
+
+	.googlesitekit-date-range-picker__date-field:focus-within .googlesitekit-date-range-picker__date-field-clear {
+		opacity: 1;
+		pointer-events: auto;
 	}
 
 	.googlesitekit-date-range-picker__date-fields-separator {

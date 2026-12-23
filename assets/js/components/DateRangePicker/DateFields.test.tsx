@@ -60,13 +60,6 @@ describe( 'DateFields', () => {
 		return screen.getByRole( 'textbox', { name } ) as HTMLInputElement;
 	}
 
-	// The clear button is removed once focus has finished moving.
-	async function waitForFocusMove() {
-		await act(
-			() => new Promise< void >( ( resolve ) => setTimeout( resolve ) )
-		);
-	}
-
 	beforeEach( () => {
 		registry = createTestRegistry();
 		registry.dispatch( CORE_USER ).setReferenceDate( '2026-08-31' );
@@ -136,37 +129,20 @@ describe( 'DateFields', () => {
 		expect( getField( 'End date' ).value ).toBe( 'Aug 20, 2026' );
 	} );
 
-	it( 'should set the focus target and show the clear button for the focused field only', async () => {
+	it( 'should set the focus target to the focused field', () => {
 		render( <DateFields />, { registry } );
-
-		expect(
-			screen.queryByRole( 'button', { name: /^Clear/ } )
-		).not.toBeInTheDocument();
 
 		act( () => {
 			getField( 'Start date' ).focus();
 		} );
 
 		expect( getDraftValue( FORM_KEY_FOCUS_TARGET ) ).toBe( 'startDate' );
-		expect(
-			screen.getByRole( 'button', { name: 'Clear Start date' } )
-		).toBeInTheDocument();
-		expect(
-			screen.queryByRole( 'button', { name: 'Clear End date' } )
-		).not.toBeInTheDocument();
 
 		act( () => {
 			getField( 'End date' ).focus();
 		} );
-		await waitForFocusMove();
 
 		expect( getDraftValue( FORM_KEY_FOCUS_TARGET ) ).toBe( 'endDate' );
-		expect(
-			screen.queryByRole( 'button', { name: 'Clear Start date' } )
-		).not.toBeInTheDocument();
-		expect(
-			screen.getByRole( 'button', { name: 'Clear End date' } )
-		).toBeInTheDocument();
 	} );
 
 	it( 'should empty only the cleared field, set it as the focus target and keep focus in it', () => {
@@ -195,7 +171,7 @@ describe( 'DateFields', () => {
 		).not.toBeInTheDocument();
 	} );
 
-	it( 'should not show the clear button for a focused empty field', () => {
+	it( 'should not have a clear button for an empty field', () => {
 		setDraftSelection( {
 			type: 'custom',
 			startDate: '',
@@ -210,56 +186,19 @@ describe( 'DateFields', () => {
 
 		expect( getDraftValue( FORM_KEY_FOCUS_TARGET ) ).toBe( 'startDate' );
 		expect(
-			screen.queryByRole( 'button', { name: /^Clear/ } )
-		).not.toBeInTheDocument();
-	} );
-
-	it( 'should keep the clear button until focus has moved from it to the next field', async () => {
-		render( <DateFields />, { registry } );
-
-		act( () => {
-			getField( 'Start date' ).focus();
-		} );
-		act( () => {
-			screen.getByRole( 'button', { name: 'Clear Start date' } ).focus();
-		} );
-		act( () => {
-			getField( 'End date' ).focus();
-		} );
-
-		// Removing the focused button while focus moves with Tab would send
-		// focus out of the field row.
-		expect(
-			screen.getByRole( 'button', { name: 'Clear Start date' } )
-		).toBeInTheDocument();
-		expect( getField( 'End date' ) ).toHaveFocus();
-
-		await waitForFocusMove();
-
-		expect(
 			screen.queryByRole( 'button', { name: 'Clear Start date' } )
 		).not.toBeInTheDocument();
-		expect(
-			screen.getByRole( 'button', { name: 'Clear End date' } )
-		).toBeInTheDocument();
-		expect( getField( 'End date' ) ).toHaveFocus();
 	} );
 
-	it( 'should keep the clear button when focus moves away and back before it is removed', async () => {
+	it( 'should keep both clear buttons in the tab order while neither field has focus', () => {
 		render( <DateFields />, { registry } );
 
-		act( () => {
-			getField( 'Start date' ).focus();
-		} );
-		act( () => {
-			getField( 'Start date' ).blur();
-			getField( 'Start date' ).focus();
-		} );
-		await waitForFocusMove();
+		// Shift+Tab can only reach a button that is there before focus moves.
+		expect( document.body ).toHaveFocus();
 
-		expect(
-			screen.getByRole( 'button', { name: 'Clear Start date' } )
-		).toBeInTheDocument();
+		[ 'Clear Start date', 'Clear End date' ].forEach( ( name ) => {
+			expect( screen.getByRole( 'button', { name } ).tabIndex ).toBe( 0 );
+		} );
 	} );
 
 	it( 'should keep focus in the field when the clear button is pressed with a pointer', () => {
