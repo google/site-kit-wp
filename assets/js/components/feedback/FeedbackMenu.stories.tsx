@@ -57,6 +57,7 @@ Default.storyName = 'FeedbackMenu';
 Default.parameters = {
 	pseudo: {
 		hover: [ '.mdc-list-item:first-child' ],
+		focus: [ '.mdc-list-item:nth-child(2)' ],
 	},
 };
 Default.scenario = {};
