@@ -76,6 +76,7 @@ import Notifications from './notifications/Notifications';
 import OfflineNotification from './notifications/OfflineNotification';
 import SetupCTAOverlays from './notifications/SetupCTAOverlays';
 import PageHeader from './PageHeader';
+import ToolsAdapters from './ToolsAdapters';
 import P from './Typography/P';
 import VisuallyHidden from './VisuallyHidden';
 
@@ -239,6 +240,7 @@ function DashboardEntityApp() {
 
 	return (
 		<Fragment>
+			<ToolsAdapters />
 			<CoreDashboardEffects />
 			<ModuleDashboardEffects />
 			<Header showNavigation>

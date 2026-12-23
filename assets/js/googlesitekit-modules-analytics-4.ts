@@ -23,12 +23,14 @@ import Data from 'googlesitekit-data';
 import FeatureDiscovery from 'googlesitekit-feature-discovery';
 import Modules from 'googlesitekit-modules';
 import Notifications from 'googlesitekit-notifications';
+import Tools from 'googlesitekit-tools';
 import Widgets from 'googlesitekit-widgets';
 import {
 	registerFeatures,
 	registerModule,
 	registerNotifications,
 	registerStore,
+	registerTools,
 	registerWidgets,
 } from './modules/analytics-4';
 
@@ -37,3 +39,4 @@ registerModule( Modules );
 registerWidgets( Widgets );
 registerNotifications( Notifications );
 registerFeatures( FeatureDiscovery );
+registerTools( Tools );

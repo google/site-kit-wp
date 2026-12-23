@@ -31,11 +31,11 @@ import { __ } from '@wordpress/i18n';
  * Internal dependencies
  */
 import { Button } from 'googlesitekit-components';
-import { useDispatch, useSelect } from 'googlesitekit-data';
+import { useRegistry, useSelect } from 'googlesitekit-data';
+import { inviteEmailReportsSubscriber } from '@/js/components/email-reporting/email-reporting-actions';
 import Link from '@/js/components/Link';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import useViewContext from '@/js/hooks/useViewContext';
-import { trackEvent } from '@/js/util';
 import MailIcon from '@/svg/icons/manage-email-reports.svg';
 import TickIcon from '@/svg/icons/tick.svg';
 
@@ -48,26 +48,25 @@ export default function InviteUserRow( {
 
 	const { id, name, email, role } = user;
 
-	const { inviteUser } = useDispatch( CORE_SITE );
+	const registry = useRegistry();
 
 	const isInviting = useSelect( ( select ) =>
 		select( CORE_SITE ).isInvitingUser( id )
 	);
 
 	const handleInvite = useCallback( async () => {
-		trackEvent(
-			`${ viewContext }_email_reports_user_settings-sidebar`,
-			'send_invite'
+		const { error } = await inviteEmailReportsSubscriber(
+			registry,
+			id,
+			viewContext
 		);
-
-		const { error } = await inviteUser( id );
 
 		if ( error ) {
 			onInviteResult( id, { status: 'error', message: error.message } );
 		} else {
 			onInviteResult( id, { status: 'success' } );
 		}
-	}, [ viewContext, id, inviteUser, onInviteResult ] );
+	}, [ registry, id, viewContext, onInviteResult ] );
 
 	function renderAction() {
 		if ( inviteResult?.status === 'success' || user.invited ) {

@@ -30,21 +30,17 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
-import { invalidateCache } from 'googlesitekit-api';
-import { useDispatch, useSelect } from 'googlesitekit-data';
+import { useRegistry, useSelect } from 'googlesitekit-data';
 import Link from '@/js/components/Link';
 import Spinner from '@/js/components/Spinner';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
 import ReportDetailsLink from '@/js/modules/pagespeed-insights/components/common/ReportDetailsLink';
-import { MODULE_SLUG_PAGESPEED_INSIGHTS } from '@/js/modules/pagespeed-insights/constants';
 import {
 	DATA_SRC_LAB,
-	MODULES_PAGESPEED_INSIGHTS,
-	STRATEGY_DESKTOP,
-	STRATEGY_MOBILE,
 	UI_DATA_SOURCE,
 } from '@/js/modules/pagespeed-insights/datastore/constants';
+import { rerunPageSpeedReport } from '@/js/modules/pagespeed-insights/utils/rerun-report';
 
 export default function Footer( { isFetching } ) {
 	const referenceURL = useSelect( ( select ) =>
@@ -56,30 +52,15 @@ export default function Footer( { isFetching } ) {
 			select( CORE_UI ).getValue( UI_DATA_SOURCE )
 		) || DATA_SRC_LAB;
 
-	const { invalidateResolution } = useDispatch( MODULES_PAGESPEED_INSIGHTS );
+	const registry = useRegistry();
 
 	const updateReport = useCallback(
 		async ( event ) => {
 			event.preventDefault();
 
-			// Invalidate the PageSpeed API request caches.
-			await invalidateCache(
-				'modules',
-				MODULE_SLUG_PAGESPEED_INSIGHTS,
-				'pagespeed'
-			);
-
-			// Invalidate the cached resolver.
-			invalidateResolution( 'getReport', [
-				referenceURL,
-				STRATEGY_DESKTOP,
-			] );
-			invalidateResolution( 'getReport', [
-				referenceURL,
-				STRATEGY_MOBILE,
-			] );
+			await rerunPageSpeedReport( registry, referenceURL );
 		},
-		[ invalidateResolution, referenceURL ]
+		[ registry, referenceURL ]
 	);
 
 	return (

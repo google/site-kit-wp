@@ -36,6 +36,9 @@
       "googlesitekit-intents": [
         "./assets/js/googlesitekit-intents"
       ],
+      "googlesitekit-tools": [
+        "./assets/js/googlesitekit-tools"
+      ],
       "googlesitekit-widgets": [
         "./assets/js/googlesitekit-widgets"
       ],

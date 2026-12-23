@@ -33,12 +33,12 @@ import { ESCAPE, TAB } from '@wordpress/keycodes';
  * Internal dependencies
  */
 import { Button, Menu } from 'googlesitekit-components';
-import { useDispatch, useSelect } from 'googlesitekit-data';
-import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
+import { useRegistry, useSelect } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { useKeyCodesInside } from '@/js/hooks/useKeyCodesInside';
 import useViewContext from '@/js/hooks/useViewContext';
 import { getAvailableDateRanges, trackEvent } from '@/js/util';
+import { setDashboardDateRange } from '@/js/util/dashboard-date-range';
 import DateRangeIcon from '@/svg/icons/date-range.svg';
 
 export default function DateRangeSelector() {
@@ -46,8 +46,7 @@ export default function DateRangeSelector() {
 	const dateRange = useSelect( ( select ) =>
 		select( CORE_USER ).getDateRange()
 	);
-	const { setDateRange } = useDispatch( CORE_USER );
-	const { resetInViewHook } = useDispatch( CORE_UI );
+	const registry = useRegistry();
 
 	const [ menuOpen, setMenuOpen ] = useState( false );
 	const menuWrapperRef = useRef();
@@ -75,11 +74,10 @@ export default function DateRangeSelector() {
 				);
 			}
 
-			resetInViewHook();
-			setDateRange( newDateRange );
+			setDashboardDateRange( registry, newDateRange );
 			setMenuOpen( false );
 		},
-		[ ranges, dateRange, resetInViewHook, setDateRange, viewContext ]
+		[ ranges, dateRange, registry, viewContext ]
 	);
 
 	const currentDateRangeLabel = ranges[ dateRange ]?.label;

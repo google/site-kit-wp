@@ -30,6 +30,53 @@ import { MODULE_SLUG_SEARCH_CONSOLE } from '@/js/modules/search-console/constant
 import { MODULES_SEARCH_CONSOLE } from '@/js/modules/search-console/datastore/constants';
 
 /**
+ * Determines whether the key metrics setup CTA widget should be displayed.
+ *
+ * @since n.e.x.t
+ *
+ * @param {Function} select Data registry `select` function.
+ * @return {boolean} Whether the CTA widget should be displayed.
+ */
+export function shouldDisplayKeyMetricsCTAWidget( select ) {
+	const keepKeyMetricsSetupCTAWidgetVisible = select( CORE_UI ).getValue(
+		'keepKeyMetricsSetupCTAWidgetVisible'
+	);
+
+	const isDismissed = select( CORE_USER ).isItemDismissed(
+		KEY_METRICS_SETUP_CTA_WIDGET_SLUG
+	);
+
+	const isDismissingItem = select( CORE_USER ).isDismissingItem(
+		KEY_METRICS_SETUP_CTA_WIDGET_SLUG
+	);
+
+	// We call isGatheringData() within this function for completeness as we do
+	// not want to rely on it being called in other components. This selector
+	// makes report requests—if they return data, the `data-available`
+	// transients are set.
+	//
+	// These transients are prefetched as a global on the next page load.
+	const searchConsoleDataAvailableOnLoad = isModuleDataAvailableOnLoad(
+		select,
+		MODULE_SLUG_SEARCH_CONSOLE,
+		MODULES_SEARCH_CONSOLE
+	);
+	const analyticsDataAvailableOnLoad = isModuleDataAvailableOnLoad(
+		select,
+		MODULE_SLUG_ANALYTICS_4,
+		MODULES_ANALYTICS_4
+	);
+
+	return (
+		keepKeyMetricsSetupCTAWidgetVisible ||
+		( isDismissed === false &&
+			isDismissingItem === false &&
+			searchConsoleDataAvailableOnLoad &&
+			analyticsDataAvailableOnLoad )
+	);
+}
+
+/**
  * Determines whether the CTA widget should be displayed.
  *
  * @since 1.140.0
@@ -37,45 +84,7 @@ import { MODULES_SEARCH_CONSOLE } from '@/js/modules/search-console/datastore/co
  * @return {boolean} Whether the CTA widget should be displayed.
  */
 export default function useDisplayCTAWidget() {
-	const keepKeyMetricsSetupCTAWidgetVisible = useSelect( ( select ) =>
-		select( CORE_UI ).getValue( 'keepKeyMetricsSetupCTAWidgetVisible' )
-	);
-
-	const shouldDisplayCTAWidget = useSelect( ( select ) => {
-		const isDismissed = select( CORE_USER ).isItemDismissed(
-			KEY_METRICS_SETUP_CTA_WIDGET_SLUG
-		);
-
-		const isDismissingItem = select( CORE_USER ).isDismissingItem(
-			KEY_METRICS_SETUP_CTA_WIDGET_SLUG
-		);
-
-		// We call isGatheringData() within this hook for completeness as we do
-		// not want to rely on it being called in other components. This selector
-		// makes report requests—if they return data, the `data-available`
-		// transients are set.
-		//
-		// These transients are prefetched as a global on the next page load.
-		const searchConsoleDataAvailableOnLoad = isModuleDataAvailableOnLoad(
-			select,
-			MODULE_SLUG_SEARCH_CONSOLE,
-			MODULES_SEARCH_CONSOLE
-		);
-		const analyticsDataAvailableOnLoad = isModuleDataAvailableOnLoad(
-			select,
-			MODULE_SLUG_ANALYTICS_4,
-			MODULES_ANALYTICS_4
-		);
-
-		return (
-			isDismissed === false &&
-			isDismissingItem === false &&
-			searchConsoleDataAvailableOnLoad &&
-			analyticsDataAvailableOnLoad
-		);
-	}, [] );
-
-	return keepKeyMetricsSetupCTAWidgetVisible || shouldDisplayCTAWidget;
+	return useSelect( shouldDisplayKeyMetricsCTAWidget );
 }
 
 function isModuleDataAvailableOnLoad( select, slug, storeName ) {

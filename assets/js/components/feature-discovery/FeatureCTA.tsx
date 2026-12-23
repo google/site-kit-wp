@@ -30,20 +30,19 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
-import { Select, useDispatch, useSelect } from 'googlesitekit-data';
+import {
+	type Registry,
+	Select,
+	useRegistry,
+	useSelect,
+} from 'googlesitekit-data';
 import FeatureCTAButton from '@/js/components/feature-discovery/FeatureCTAButton';
 import getFeatureCardCTALabel from '@/js/components/feature-discovery/getFeatureCardCTALabel';
-import useFeatureDiscoveryInteractionSurveyTrigger from '@/js/components/feature-discovery/useFeatureDiscoveryInteractionSurveyTrigger';
 import { CORE_FEATURE_DISCOVERY } from '@/js/googlesitekit/datastore/feature-discovery/constants';
 import { Feature } from '@/js/googlesitekit/datastore/feature-discovery/types';
-import {
-	getFeatureResumeSurveyTriggerID,
-	getFeatureSetupModuleSlug,
-	getFeatureSetupSurveyTriggerID,
-} from '@/js/googlesitekit/datastore/feature-discovery/utils';
-import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import { getFeatureSetupModuleSlug } from '@/js/googlesitekit/datastore/feature-discovery/utils';
+import { startFeatureSetup } from '@/js/googlesitekit/feature-discovery/start-feature-setup';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
-import { trackEvent } from '@/js/util';
 
 export interface FeatureCTAProps {
 	gaEventCategory: string;
@@ -107,10 +106,8 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 		[ isFeatureInProgress, slug ]
 	);
 
-	const { triggerSurvey } = useDispatch( CORE_USER );
-	const { setupFeature, resumeSetup } = useDispatch( CORE_FEATURE_DISCOVERY );
-	const triggerInteractionSurvey =
-		useFeatureDiscoveryInteractionSurveyTrigger();
+	// `@wordpress/data` types `useRegistry()` as returning `Function`.
+	const registry = useRegistry() as unknown as Registry;
 
 	// Covers the whole setup or resume, including the wait for the survey
 	// trigger before `setupFeature` or `resumeSetup` starts and sets its own
@@ -119,26 +116,10 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 	const isMounted = useMountedState();
 
 	const onClick = useCallback( async () => {
-		trackEvent(
-			gaEventCategory,
-			isFeatureInProgress ? 'click_resume_setup_cta' : 'click_setup_cta',
-			slug
-		);
-
-		triggerInteractionSurvey();
-
 		try {
 			setIsStartingSetup( true );
 
-			// The survey trigger is awaited, because a setup or a resume can navigate
-			// away at once, which would cancel a request that is still in flight.
-			if ( isFeatureInProgress ) {
-				await triggerSurvey( getFeatureResumeSurveyTriggerID( slug ) );
-				await resumeSetup( slug );
-			} else {
-				await triggerSurvey( getFeatureSetupSurveyTriggerID( slug ) );
-				await setupFeature( slug );
-			}
+			await startFeatureSetup( registry, slug, { gaEventCategory } );
 		} finally {
 			// An in-place setup closes the panel that holds this CTA.
 			if ( isMounted() ) {
@@ -147,17 +128,7 @@ const FeatureCTA: FC< FeatureCTAProps > = ( {
 		}
 
 		onSetupComplete?.();
-	}, [
-		gaEventCategory,
-		isFeatureInProgress,
-		isMounted,
-		onSetupComplete,
-		resumeSetup,
-		setupFeature,
-		slug,
-		triggerInteractionSurvey,
-		triggerSurvey,
-	] );
+	}, [ gaEventCategory, isMounted, onSetupComplete, registry, slug ] );
 
 	if ( ! feature?.setup?.ctaLabel ) {
 		return null;

@@ -38,10 +38,10 @@ import { END, ENTER, ESCAPE, HOME } from '@wordpress/keycodes';
 /**
  * Internal dependencies
  */
-import { get } from 'googlesitekit-api';
 import { useSelect } from 'googlesitekit-data';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { useDebouncedState } from '@/js/hooks/useDebouncedState';
+import { searchEntities } from '@/js/util/entity-search';
 
 function noop() {}
 
@@ -154,12 +154,9 @@ export default function PostSearcherAutoSuggest( {
 			( async function request() {
 				setIsLoading( true );
 
-				const fetchPromise = get(
-					'core',
-					'search',
-					'entity-search',
-					{ query: encodeURIComponent( debouncedValue ) },
-					{ useCache: false, signal: controller?.signal }
+				const fetchPromise = searchEntities(
+					debouncedValue,
+					controller?.signal
 				);
 				lastFetchRequest.current = fetchPromise;
 

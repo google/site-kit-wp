@@ -40,7 +40,6 @@ import {
 	ANCHOR_ID_SPEED,
 	ANCHOR_ID_TRAFFIC,
 } from '@/js/googlesitekit/constants';
-import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import {
 	CORE_USER,
 	FORM_TEMPORARY_PERSIST_PERMISSION_ERROR,
@@ -88,7 +87,7 @@ import { MAIN_DASHBOARD_FEATURES_MENU_COLLAPSE_WIDTH } from './FeaturesMenu/cons
 import useShouldCollapseFeatureActions from './FeaturesMenu/useShouldCollapseFeatureActions';
 import Header from './Header';
 import HelpMenu from './help/HelpMenu';
-import useDisplayCTAWidget from './KeyMetrics/hooks/useDisplayCTAWidget';
+import { isKeyMetricsSelectionPanelAvailable } from './KeyMetrics/key-metrics-selection';
 import MetricsSelectionPanel from './KeyMetrics/MetricsSelectionPanel';
 import ModuleDashboardEffects from './ModuleDashboardEffects';
 import Notifications from './notifications/Notifications';
@@ -99,6 +98,7 @@ import PDFExportRoot from './pdf-export/PDFExportRoot';
 import PDFSectionsSelectionPanel from './pdf-export/PDFSectionsSelectionPanel';
 import CurrentSurveyPortal from './surveys/CurrentSurveyPortal';
 import SurveyViewTrigger from './surveys/SurveyViewTrigger';
+import ToolsAdapters from './ToolsAdapters';
 
 function getLastWidgetAnchor( {
 	isMonetizationActive,
@@ -291,22 +291,9 @@ export default function DashboardMainApp() {
 		select( CORE_USER ).isKeyMetricsWidgetHidden()
 	);
 
-	const displayCTAWidget = useDisplayCTAWidget();
-
-	const showKeyMetricsSelectionPanel = useSelect( ( select ) => {
-		if (
-			select( CORE_SITE ).isKeyMetricsSetupCompleted() === true &&
-			isKeyMetricsWidgetHidden === false
-		) {
-			return true;
-		}
-
-		return (
-			select( CORE_USER ).isAuthenticated() &&
-			select( CORE_SITE ).isKeyMetricsSetupCompleted() === false &&
-			displayCTAWidget
-		);
-	} );
+	const showKeyMetricsSelectionPanel = useSelect(
+		isKeyMetricsSelectionPanelAvailable
+	);
 
 	const hasAccessToFeatureTour = useSelect( ( select ) =>
 		select( CORE_USER ).hasAccessToFeatureTour()
@@ -342,6 +329,7 @@ export default function DashboardMainApp() {
 
 	return (
 		<Fragment>
+			<ToolsAdapters />
 			<CoreDashboardEffects />
 			<ModuleDashboardEffects />
 

@@ -29,7 +29,7 @@ import { useCallback } from '@wordpress/element';
 /**
  * Internal dependencies
  */
-import { useDispatch, useInViewSelect, useSelect } from 'googlesitekit-data';
+import { useRegistry, useSelect } from 'googlesitekit-data';
 import { SelectionPanelFooter } from '@/js/components/SelectionPanel';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import useFormValue from '@/js/hooks/useFormValue';
@@ -43,9 +43,11 @@ import {
 	MAX_SELECTED_AUDIENCES_COUNT,
 	MIN_SELECTED_AUDIENCES_COUNT,
 } from './constants';
+import { saveConfiguredAudiences } from './save-configured-audiences';
 
 export default function Footer( { isOpen, closePanel, savedItemSlugs } ) {
 	const viewContext = useViewContext();
+	const registry = useRegistry();
 
 	const [ selectedItems ] = useFormValue(
 		AUDIENCE_SELECTION_FORM,
@@ -59,19 +61,9 @@ export default function Footer( { isOpen, closePanel, savedItemSlugs } ) {
 	const isSavingSettings = useSelect( ( select ) =>
 		select( CORE_USER ).isSavingUserAudienceSettings()
 	);
-	const hiddenTileDismissedItems = useInViewSelect( ( select ) => {
-		const dismissedItems = select( CORE_USER ).getDismissedItems();
-
-		return dismissedItems?.filter( ( item ) =>
-			item.startsWith( 'audience-tile-' )
-		);
-	} );
 	const availableAudiences = useSelect( ( select ) =>
 		select( MODULES_ANALYTICS_4 ).getOrSyncAvailableAudiences()
 	);
-
-	const { saveUserAudienceSettings, removeDismissedItems } =
-		useDispatch( CORE_USER );
 
 	const { getConfiguredAudiences } = useSelect( CORE_USER );
 
@@ -79,55 +71,16 @@ export default function Footer( { isOpen, closePanel, savedItemSlugs } ) {
 		async ( selectedAudiences ) => {
 			setDismissedItemsErrorSlug( null );
 
-			let { error } = await saveUserAudienceSettings( {
-				configuredAudiences: selectedAudiences,
-			} );
+			const { error, dismissedItemsError } =
+				await saveConfiguredAudiences( registry, selectedAudiences );
 
-			if ( ! error ) {
-				// Determine the list of hidden audiences that have been unselected and need their dismissed state to be cleared.
-				const hiddenAudienceDismissedItemsToClear =
-					hiddenTileDismissedItems?.filter( ( item ) => {
-						const audienceResourceName = item.replace(
-							'audience-tile-',
-							''
-						);
-						return ! selectedAudiences.includes(
-							audienceResourceName
-						);
-					} ) || [];
-
-				// If all configured audiences are hidden, clear the dismissed state for the first one to unhide it
-				if (
-					selectedAudiences.every( ( audienceResourceName ) =>
-						hiddenTileDismissedItems?.includes(
-							`audience-tile-${ audienceResourceName }`
-						)
-					)
-				) {
-					hiddenAudienceDismissedItemsToClear.push(
-						`audience-tile-${ selectedAudiences[ 0 ] }`
-					);
-				}
-
-				if ( hiddenAudienceDismissedItemsToClear?.length > 0 ) {
-					( { error } = await removeDismissedItems(
-						...hiddenAudienceDismissedItemsToClear
-					) );
-
-					if ( error ) {
-						setDismissedItemsErrorSlug( error );
-					}
-				}
+			if ( dismissedItemsError ) {
+				setDismissedItemsErrorSlug( dismissedItemsError );
 			}
 
-			return { error };
+			return { error: error || dismissedItemsError };
 		},
-		[
-			hiddenTileDismissedItems,
-			removeDismissedItems,
-			saveUserAudienceSettings,
-			setDismissedItemsErrorSlug,
-		]
+		[ registry, setDismissedItemsErrorSlug ]
 	);
 
 	const onSaveSuccess = useCallback( () => {

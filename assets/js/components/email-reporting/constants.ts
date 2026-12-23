@@ -19,6 +19,9 @@
 export const USER_SETTINGS_SELECTION_PANEL_OPENED_KEY =
 	'emailReportingUserSettingsSelectionPanelOpened';
 
+export const USER_SETTINGS_SELECTION_PANEL_NOTICE_KEY =
+	'emailReportingUserSettingsSelectionPanelNotice';
+
 /**
  * Class name on the header button that opens the email reports panel.
  *

@@ -36,6 +36,7 @@ import Header from '@/js/components/Header';
 import HelpMenu from '@/js/components/help/HelpMenu';
 import Layout from '@/js/components/layout/Layout';
 import PageHeader from '@/js/components/PageHeader';
+import ToolsAdapters from '@/js/components/ToolsAdapters';
 import useOpenEmailReportingSelectionPanelEffect from '@/js/hooks/useOpenEmailReportingSelectionPanelEffect';
 import useViewContext from '@/js/hooks/useViewContext';
 import { Cell, Grid, Row } from '@/js/material-components';
@@ -62,6 +63,7 @@ function SettingsApp() {
 
 	return (
 		<Fragment>
+			<ToolsAdapters />
 			<Header>
 				<HelpMenu />
 			</Header>

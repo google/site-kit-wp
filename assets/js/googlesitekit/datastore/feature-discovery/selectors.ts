@@ -41,6 +41,7 @@ import type {
 	FeatureDiscoveryState,
 	PendingSetup,
 } from './types';
+import { getFeatureSetupModuleSlug } from './utils';
 
 export const selectors = {
 	/**
@@ -357,6 +358,65 @@ export const selectors = {
 			return getFeatures().filter( ( feature: Feature ) =>
 				isFeatureAvailable( feature.slug )
 			);
+		}
+	),
+
+	/**
+	 * Gets the available features whose setup CTA can be used right now.
+	 *
+	 * A feature is left out while its CTA would be hidden, disabled, or busy,
+	 * or once its setup has failed.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return {Array.<Object>} Features with an actionable setup CTA, in registration order.
+	 */
+	getFeaturesWithActionableSetupCTA: createRegistrySelector(
+		( select: Select ) => (): Feature[] => {
+			const {
+				getAvailableFeatures,
+				getErrorForAction,
+				getFeatureResumeURL,
+				isFeatureConnected,
+				isFeatureInProgress,
+				isSetupInProgress,
+			} = select( CORE_FEATURE_DISCOVERY );
+
+			return getAvailableFeatures().filter( ( feature: Feature ) => {
+				const { slug } = feature;
+
+				// A set-up feature stays available while its success notice shows.
+				if (
+					isFeatureConnected( slug ) === true ||
+					! feature.setup.ctaLabel
+				) {
+					return false;
+				}
+
+				const inProgress = isFeatureInProgress( slug );
+
+				if (
+					inProgress === undefined ||
+					( inProgress && getFeatureResumeURL( slug ) === undefined )
+				) {
+					return false;
+				}
+
+				const moduleSlug = getFeatureSetupModuleSlug( feature );
+
+				if (
+					moduleSlug &&
+					select( CORE_MODULES ).canActivateModule( moduleSlug ) !==
+						true
+				) {
+					return false;
+				}
+
+				return (
+					! isSetupInProgress( slug ) &&
+					! getErrorForAction( 'setupFeature', [ slug ] )
+				);
+			} );
 		}
 	),
 

@@ -50,6 +50,7 @@ import SetupCTAOverlays from '@/js/components/notifications/SetupCTAOverlays';
 import PDFExportRoot from '@/js/components/pdf-export/PDFExportRoot';
 import PDFSectionsSelectionPanel from '@/js/components/pdf-export/PDFSectionsSelectionPanel';
 import SurveyViewTrigger from '@/js/components/surveys/SurveyViewTrigger';
+import ToolsAdapters from '@/js/components/ToolsAdapters';
 import Typography from '@/js/components/Typography';
 import {
 	SIZE_MEDIUM,
@@ -182,6 +183,7 @@ const FeatureDiscoveryApp: FC = () => {
 
 	return (
 		<Fragment>
+			<ToolsAdapters />
 			<FeatureEffects />
 			<SurveyViewTrigger
 				triggerID={ FDH_OPENED_NO_INTERACTION_SURVEY_TRIGGER_ID }

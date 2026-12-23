@@ -167,6 +167,7 @@ final class PageSpeed_Insights extends Module implements Module_With_Scopes, Mod
 						'googlesitekit-notifications',
 						'googlesitekit-datastore-site',
 						'googlesitekit-components',
+						'googlesitekit-tools',
 					),
 				)
 			),

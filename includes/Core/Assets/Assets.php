@@ -360,6 +360,7 @@ final class Assets {
 			'googlesitekit-widgets',
 			'googlesitekit-notifications',
 			'googlesitekit-intents',
+			'googlesitekit-tools',
 		);
 
 		if ( 'dashboard' === $context || 'dashboard-sharing' === $context ) {
@@ -667,6 +668,17 @@ final class Assets {
 						'googlesitekit-data',
 						'googlesitekit-i18n',
 						'googlesitekit-notifications',
+					),
+				)
+			),
+			new Script(
+				'googlesitekit-tools',
+				array(
+					'src'          => $base_url . 'js/googlesitekit-tools.js',
+					'dependencies' => array(
+						'googlesitekit-api',
+						'googlesitekit-data',
+						'googlesitekit-i18n',
 					),
 				)
 			),

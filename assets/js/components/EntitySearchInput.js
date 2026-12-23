@@ -32,14 +32,14 @@ import { __ } from '@wordpress/i18n';
  * Internal dependencies
  */
 import { Button, ProgressBar } from 'googlesitekit-components';
-import { useDispatch, useSelect } from 'googlesitekit-data';
-import { CORE_LOCATION } from '@/js/googlesitekit/datastore/location/constants';
+import { useRegistry, useSelect } from 'googlesitekit-data';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import useDashboardType, {
 	DASHBOARD_TYPE_ENTITY,
 } from '@/js/hooks/useDashboardType';
 import useViewContext from '@/js/hooks/useViewContext';
 import { trackEvent } from '@/js/util';
+import { navigateToEntityDashboard } from '@/js/util/entity-search';
 import CloseDark from '@/svg/icons/close-dark.svg';
 import MagnifyingGlass from '@/svg/icons/magnifying-glass.svg';
 import PostSearcherAutoSuggest from './PostSearcherAutoSuggest';
@@ -75,7 +75,7 @@ function EntitySearchInput() {
 			: null
 	);
 
-	const { navigateTo } = useDispatch( CORE_LOCATION );
+	const registry = useRegistry();
 
 	useEffect( () => {
 		if ( detailsURL ) {
@@ -83,10 +83,10 @@ function EntitySearchInput() {
 				`${ viewContext }_headerbar_urlsearch`,
 				'open_urldetails'
 			).finally( () => {
-				navigateTo( detailsURL );
+				navigateToEntityDashboard( registry, match.url );
 			} );
 		}
-	}, [ detailsURL, navigateTo, viewContext ] );
+	}, [ detailsURL, match?.url, registry, viewContext ] );
 
 	useMount( () => {
 		if ( dashboardType === DASHBOARD_TYPE_ENTITY ) {

@@ -79,6 +79,7 @@ module.exports = function ( mode, rules, ANALYZE ) {
 			'googlesitekit-intents': './js/googlesitekit-intents.ts',
 			'googlesitekit-notifications':
 				'./js/googlesitekit-notifications.ts',
+			'googlesitekit-tools': './js/googlesitekit-tools.ts',
 			'googlesitekit-widgets': './js/googlesitekit-widgets.ts',
 			'googlesitekit-feature-discovery':
 				'./js/googlesitekit-feature-discovery.ts',

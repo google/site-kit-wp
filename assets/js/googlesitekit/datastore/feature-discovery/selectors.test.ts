@@ -21,6 +21,7 @@
  */
 import { Registry } from 'googlesitekit-data';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
+import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import {
 	createTestRegistry,
 	freezeFetch,
@@ -889,6 +890,113 @@ describe( 'core/feature-discovery selectors', () => {
 						FEATURE_CATEGORIES.ENGAGEMENT,
 					] )
 			).toEqual( [] );
+		} );
+	} );
+
+	describe( 'getFeaturesWithActionableSetupCTA', () => {
+		beforeEach( () => {
+			provideModules( registry, [
+				{ slug: 'analytics-4', active: false, connected: false },
+			] );
+			registry
+				.dispatch( CORE_MODULES )
+				.receiveCheckRequirementsSuccess( 'analytics-4' );
+		} );
+
+		function registerCTAFeature(
+			overrides: Partial< FeatureSettings[ 'setup' ] > = {}
+		) {
+			registerFeature( 'feat', {
+				setup: {
+					type: FEATURE_SETUP_TYPES.SETUP_FLOW,
+					moduleSlug: 'analytics-4',
+					ctaLabel: 'Set up feature',
+					...overrides,
+				},
+			} );
+		}
+
+		function getSlugs() {
+			return registry
+				.select( CORE_FEATURE_DISCOVERY )
+				.getFeaturesWithActionableSetupCTA()
+				.map( ( { slug }: { slug: string } ) => slug );
+		}
+
+		it( 'should include an available feature with a CTA label whose module can be activated', () => {
+			registerCTAFeature();
+
+			expect( getSlugs() ).toEqual( [ 'feat' ] );
+		} );
+
+		it( 'should exclude a feature without a ctaLabel', () => {
+			registerFeature( 'feat' );
+
+			expect( getSlugs() ).toEqual( [] );
+		} );
+
+		it( 'should exclude a feature whose module cannot be activated', () => {
+			registry
+				.dispatch( CORE_MODULES )
+				.receiveCheckRequirementsError( 'analytics-4', {
+					code: 'x',
+					message: 'x',
+				} );
+			registerCTAFeature();
+
+			expect( getSlugs() ).toEqual( [] );
+		} );
+
+		it( 'should exclude a connected feature even while its success notice shows', () => {
+			registerCTAFeature( { isEnabled: () => true } );
+			registry
+				.dispatch( CORE_UI )
+				.setValue( SUCCEEDED_FEATURES_UI_KEY, [ 'feat' ] );
+
+			expect( getSlugs() ).toEqual( [] );
+		} );
+
+		it( 'should exclude an in-progress feature without a resume URL', () => {
+			registerFeature( 'feat', {
+				setup: {
+					type: FEATURE_SETUP_TYPES.BACKGROUND_TOGGLE,
+					ctaLabel: 'Set up feature',
+					isEnabled: () => false,
+					isInProgress: () => true,
+				},
+			} );
+
+			expect( getSlugs() ).toEqual( [] );
+		} );
+
+		it( 'should exclude a feature while its setup is running', () => {
+			registerCTAFeature();
+			// The setup state has no public action to set it directly.
+			const { stores } = registry as unknown as {
+				stores: Record<
+					string,
+					{ store: { dispatch: ( action: object ) => void } }
+				>;
+			};
+			stores[ CORE_FEATURE_DISCOVERY ].store.dispatch( {
+				type: 'START_FEATURE_SETUP',
+				payload: { slug: 'feat' },
+			} );
+
+			expect( getSlugs() ).toEqual( [] );
+		} );
+
+		it( 'should exclude a feature after a setup error', () => {
+			registerCTAFeature();
+			registry
+				.dispatch( CORE_FEATURE_DISCOVERY )
+				.setErrorForAction(
+					{ code: 'x', message: 'x' },
+					'setupFeature',
+					[ 'feat' ]
+				);
+
+			expect( getSlugs() ).toEqual( [] );
 		} );
 	} );
 } );

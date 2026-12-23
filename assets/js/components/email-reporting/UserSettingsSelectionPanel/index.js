@@ -20,15 +20,22 @@
  * WordPress dependencies
  */
 import { usePrevious } from '@wordpress/compose';
-import { useCallback, useEffect, useState } from '@wordpress/element';
+import { useCallback, useEffect } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
 /**
  * Internal dependencies
  */
-import { useDispatch, useSelect } from 'googlesitekit-data';
+import { useDispatch, useRegistry, useSelect } from 'googlesitekit-data';
 import { useHideTooltip } from '@/js/components/AdminScreenTooltip';
-import { USER_SETTINGS_SELECTION_PANEL_OPENED_KEY } from '@/js/components/email-reporting/constants';
+import {
+	USER_SETTINGS_SELECTION_PANEL_NOTICE_KEY,
+	USER_SETTINGS_SELECTION_PANEL_OPENED_KEY,
+} from '@/js/components/email-reporting/constants';
+import {
+	subscribeToEmailReports,
+	unsubscribeFromEmailReports,
+} from '@/js/components/email-reporting/email-reporting-actions';
 import { NOTICE_TYPES } from '@/js/components/Notice/constants';
 import SelectionPanel from '@/js/components/SelectionPanel';
 import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
@@ -39,6 +46,7 @@ import PanelContent from './PanelContent';
 
 export default function UserSettingsSelectionPanel() {
 	const viewContext = useViewContext();
+	const registry = useRegistry();
 
 	const isOpen = useSelect( ( select ) =>
 		select( CORE_UI ).getValue( USER_SETTINGS_SELECTION_PANEL_OPENED_KEY )
@@ -82,14 +90,19 @@ export default function UserSettingsSelectionPanel() {
 		select( CORE_USER ).getEmailReportingFrequency()
 	);
 
-	const [ notice, setNotice ] = useState( null );
+	const notice = useSelect(
+		( select ) =>
+			select( CORE_UI ).getValue(
+				USER_SETTINGS_SELECTION_PANEL_NOTICE_KEY
+			) ?? null
+	);
 
 	const closePanel = useCallback( () => {
 		if ( isOpen ) {
 			setTimeout( () => {
 				// Clear state to ensure settings are re-fetched when opening the panel next time.
 				resetEmailReportingSettings();
-				setNotice( null );
+				setValue( USER_SETTINGS_SELECTION_PANEL_NOTICE_KEY, null );
 			}, 310 ); // Wait until after the panel close animation.
 			setValue( USER_SETTINGS_SELECTION_PANEL_OPENED_KEY, false );
 			trackEvent(
@@ -109,7 +122,7 @@ export default function UserSettingsSelectionPanel() {
 		);
 
 		if ( ! error ) {
-			setNotice( {
+			setValue( USER_SETTINGS_SELECTION_PANEL_NOTICE_KEY, {
 				type: NOTICE_TYPES.SUCCESS,
 				text: __(
 					'You’ve successfully updated frequency settings!',
@@ -117,77 +130,29 @@ export default function UserSettingsSelectionPanel() {
 				),
 			} );
 		} else {
-			setNotice( {
+			setValue( USER_SETTINGS_SELECTION_PANEL_NOTICE_KEY, {
 				type: NOTICE_TYPES.ERROR,
 				text:
 					error?.message ||
 					__( 'An error occurred.', 'google-site-kit' ),
 			} );
 		}
-	}, [ saveEmailReportingSettings, viewContext, frequency ] );
+	}, [ saveEmailReportingSettings, setValue, viewContext, frequency ] );
 
-	const onSubscribe = useCallback( async () => {
-		const { error } = await saveEmailReportingSettings( {
-			subscribed: true,
-		} );
+	const onSubscribe = useCallback(
+		() => subscribeToEmailReports( registry, viewContext ),
+		[ registry, viewContext ]
+	);
 
-		trackEvent(
-			`${ viewContext }_email_reports_user_settings-sidebar`,
-			'subscribe',
-			frequency
-		);
+	const onUnsubscribe = useCallback(
+		() => unsubscribeFromEmailReports( registry, viewContext ),
+		[ registry, viewContext ]
+	);
 
-		if ( ! error ) {
-			setNotice( {
-				type: NOTICE_TYPES.SUCCESS,
-				title: __(
-					'You’ve successfully subscribed to email reports!',
-					'google-site-kit'
-				),
-				text: __(
-					'Look for a confirmation email in your inbox. If you don’t see it, check your spam folder.',
-					'google-site-kit'
-				),
-			} );
-		} else {
-			setNotice( {
-				type: NOTICE_TYPES.ERROR,
-				text:
-					error?.message ||
-					__( 'An error occurred.', 'google-site-kit' ),
-			} );
-		}
-	}, [ saveEmailReportingSettings, viewContext, frequency ] );
-
-	const onUnsubscribe = useCallback( async () => {
-		const { error } = await saveEmailReportingSettings( {
-			subscribed: false,
-		} );
-
-		trackEvent(
-			`${ viewContext }_email_reports_user_settings-sidebar`,
-			'unsubscribe'
-		);
-
-		if ( ! error ) {
-			setNotice( {
-				type: NOTICE_TYPES.INFO_ALT_2,
-				text: __(
-					'You’ve unsubscribed from email reports',
-					'google-site-kit'
-				),
-			} );
-		} else {
-			setNotice( {
-				type: NOTICE_TYPES.ERROR,
-				text:
-					error?.message ||
-					__( 'An error occurred.', 'google-site-kit' ),
-			} );
-		}
-	}, [ saveEmailReportingSettings, viewContext ] );
-
-	const onNoticeDismiss = useCallback( () => setNotice( null ), [] );
+	const onNoticeDismiss = useCallback(
+		() => setValue( USER_SETTINGS_SELECTION_PANEL_NOTICE_KEY, null ),
+		[ setValue ]
+	);
 	const hideTooltip = useHideTooltip();
 
 	useEffect( () => {
