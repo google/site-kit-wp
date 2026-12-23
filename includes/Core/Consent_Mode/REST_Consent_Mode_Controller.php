@@ -12,17 +12,11 @@
 
 namespace Google\Site_Kit\Core\Consent_Mode;
 
-use Google\Site_Kit\Core\Modules\Modules;
 use Google\Site_Kit\Core\Permissions\Permissions;
 use Google\Site_Kit\Core\REST_API\REST_Route;
 use Google\Site_Kit\Core\REST_API\REST_Routes;
 use Google\Site_Kit\Core\Storage\Options;
 use Google\Site_Kit\Core\Util\Plugin_Status;
-use Google\Site_Kit\Modules\Ads;
-use Google\Site_Kit\Modules\Analytics_4;
-use Google\Site_Kit\Modules\Analytics_4\Settings as Analytics_Settings;
-use Google\Site_Kit\Modules\Tag_Manager\Settings as Tag_Manager_Settings;
-use Google\Site_Kit\Modules\Tag_Manager;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_REST_Server;
@@ -46,14 +40,6 @@ class REST_Consent_Mode_Controller {
 	private $consent_mode_settings;
 
 	/**
-	 * Modules instance.
-	 *
-	 * @since 1.142.0
-	 * @var Modules
-	 */
-	protected $modules;
-
-	/**
 	 * Options instance.
 	 *
 	 * @since 1.142.0
@@ -61,22 +47,20 @@ class REST_Consent_Mode_Controller {
 	 */
 	protected $options;
 
-		/**
-		 * Constructor.
-		 *
-		 * @since 1.122.0
-		 * @since 1.142.0 Introduces Modules as an argument.
-		 *
-		 * @param Modules               $modules               Modules instance.
-		 * @param Consent_Mode_Settings $consent_mode_settings Consent_Mode_Settings instance.
-		 * @param Options               $options               Optional. Option API instance. Default is a new instance.
-		 */
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.122.0
+	 * @since 1.142.0 Introduces Modules as an argument.
+	 * @since n.e.x.t Removes the unused Modules argument.
+	 *
+	 * @param Consent_Mode_Settings $consent_mode_settings Consent_Mode_Settings instance.
+	 * @param Options               $options               Option API instance.
+	 */
 	public function __construct(
-		Modules $modules,
 		Consent_Mode_Settings $consent_mode_settings,
 		Options $options
 	) {
-		$this->modules               = $modules;
 		$this->consent_mode_settings = $consent_mode_settings;
 		$this->options               = $options;
 	}
