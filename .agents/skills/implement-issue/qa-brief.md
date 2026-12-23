@@ -18,8 +18,9 @@ read the code.
 - **Read the diff against the merge base of the branch.** The brief covers this change alone, and
   not the later changes to the base branch. `git diff $(git merge-base origin/develop HEAD)`
   shows it, with the work that is not committed yet.
-- **Read each new file too.** The diff leaves out a file that git does not track yet, such as a
-  new test. `git status --short` marks each such file with `??`.
+- **Read each new file that belongs to the change too.** The diff leaves out a file that git does
+  not track yet, such as a new test. `git status --short` marks each such file or folder with `??`.
+  Judge by the path whether it is part of the change, and leave the rest unopened.
 
 ## Step 2 — Find what the change reaches
 
@@ -35,16 +36,20 @@ read the code.
 
 ## Step 3 — Choose the QA steps
 
-- **Give a QA step to each acceptance criterion that a tester can see.**
+- **Give a QA step to each acceptance criterion that a tester can see, and point at the criterion
+  for what it already says.** The tester has the issue open, and a copy goes out of date when the
+  criterion changes. Write only what the criterion leaves out, such as how to reach the state. Name
+  the criterion by its first few words.
 - **Give a QA step to each negative case that the change creates, such as a notice that must stay
   hidden.** A criterion seldom names what must not happen.
 - **Where a test proves a case too, keep its QA step.** A test runs on fixtures, and the tester runs
   a real site.
 - **Give the tests and the lint no QA step.** The checks on the issue's pull request run them.
-- **Keep each case of an earlier QA Brief that still holds in the code.** Name each case you drop
-  in the summary.
-- **For a bug, turn the issue's `Steps to reproduce` into QA steps that end on the fixed result.**
-  Add a QA step for each other way into the same code. That section comes from
+- **Keep each case of an earlier QA Brief, unless a criterion made it obsolete.** A case that no
+  longer holds in the code can be a bug in the change. Name each case you drop in the summary.
+- **For a bug, point at the issue's `Steps to reproduce`, and at the criterion for the fixed
+  result.** Write the result out where no criterion gives it. Write out only a step that is missing
+  or wrong. Add a QA step for each other way into the same code. That section comes from
   `.github/ISSUE_TEMPLATE/bug_report.md`.
 - **Where a change shows nothing new, as a refactor does, give three or four smoke QA steps on the
   screens its code reaches.** A smoke QA step checks that a screen still loads and works.
@@ -102,7 +107,8 @@ below. Leave out each heading that has nothing under it.
 - **Write each QA step as a `*` bullet.**
 - **Give one action, with the real thing to click, type, or paste, and then one expected result.**
   The real thing can be a page, a menu item, a URL, or the value for a field. The tester passes or
-  fails each QA step on what they see.
+  fails each QA step on what they see. The action or the expected result can point at the issue,
+  as in "Follow the `Steps to reproduce`. The notice does not show."
 - **Give no reason in a QA step.**
 - **Name only what the tester sees on the screen.** A function or a class stays out. A feature flag
   or a line of the page source can stay. Where no screen shows the result, name the exact thing to
@@ -114,16 +120,19 @@ below. Leave out each heading that has nothing under it.
 ## Step 6 — Check the brief against the code
 
 - **Check each value that a QA step expects, such as a width or a message, against the code or the
-  test that sets it.** A value from the issue or from memory can be out of date.
+  test that sets it.** A value from memory can be wrong. Where the value differs from a criterion,
+  follow the last rule of this step.
 - **Read the newest commits of the base branch to the files that the QA steps reach.** A later
   issue merged there can make a QA step untrue. `git log origin/develop -- <path>` lists those
   commits, after a `git fetch`.
-- **Where an acceptance criterion and the change say two things, write the QA step for what the
-  change does.** The tester runs the code that ships.
+- **Where an acceptance criterion and the change say two things, ask the user which one is right.**
+  Say which one looks wrong. Edit the change only where the user asks for it. Where the criterion is
+  wrong, write the QA step for what the change does. The tester runs the code that ships. Name that
+  criterion in the summary, as one to update.
 
 ## Step 7 — Report to the person who posts the brief
 
-- **Name each of these in the summary, and not in the brief.** The person who posts the brief acts
+- **Name each of these in the summary.** The person who posts the brief acts
   on each one.
   - Each difference from an acceptance criterion
   - Each QA step under `QA: Eng`

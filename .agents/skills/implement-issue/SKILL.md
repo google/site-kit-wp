@@ -208,10 +208,13 @@ Run, and fix anything that fails:
 ## Step 7 — Wrap up
 
 Summarize what changed: files created/modified/deleted, how acceptance criteria are met,
-and verification results.
+and verification results. Name each difference from an acceptance criterion, with which of the two
+looks wrong.
 
-Then draft the issue's QA Brief by the steps in `.agents/skills/implement-issue/qa-brief.md`.
-Give the brief after your summary.
+Then stop, and ask the user to check the change. Offer to draft the issue's QA Brief once they are
+happy with it. A change they ask for now would make a brief out of date.
+
+When they agree, draft it by the steps in `.agents/skills/implement-issue/qa-brief.md`.
 
 ---
 
