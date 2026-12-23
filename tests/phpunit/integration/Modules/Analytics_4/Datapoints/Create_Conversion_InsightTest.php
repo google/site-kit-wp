@@ -182,8 +182,8 @@ class Create_Conversion_InsightTest extends TestCase {
 	 */
 	public function test_rest_endpoint__sends_the_labels_of_the_tiles( array $detected_events, $goal_type, $tab, array $key_action_row, $count_label, $rate_label ) {
 		$this->enable_conversion_insights();
-		// Fails if the datapoint sends no labels for a user in English. The service
-		// then writes its own English names, not the names of the tiles.
+		// The user is in English, because the names have to be sent in English too.
+		// Without them, the service writes names of its own.
 		update_user_meta( $this->admin_id, 'locale', 'en_US' );
 		$this->analytics->get_settings()->merge( array( 'detectedEvents' => $detected_events ) );
 		$this->report_rows = array( 'key_actions' => array( $key_action_row ) );
