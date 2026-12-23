@@ -71,6 +71,27 @@ describe( 'FeedbackMenu', () => {
 		expect( queryByRole( 'menu' ) ).not.toBeInTheDocument();
 	} );
 
+	it.each( [ 'Just hide this suggestion', 'Give feedback' ] )(
+		'should render "%s" as text once, with a copy in `data-label` for the stylesheet',
+		( label ) => {
+			const { getByText } = render(
+				<FeedbackMenu
+					id="feedback-menu"
+					onClose={ jest.fn() }
+					options={ options }
+					isOpen
+				/>
+			);
+
+			// `getByText()` fails if the copy is in the page's text too.
+			expect(
+				getByText( label ).closest(
+					'.googlesitekit-feedback-menu__item-label'
+				)
+			).toHaveAttribute( 'data-label', label );
+		}
+	);
+
 	it( 'should label the menu with a given heading in place of "Help us improve"', () => {
 		const { getByRole, queryByRole } = render(
 			<FeedbackMenu

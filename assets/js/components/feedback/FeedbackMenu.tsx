@@ -20,7 +20,7 @@
  * External dependencies
  */
 import classnames from 'classnames';
-import { FC, ReactNode, RefObject } from 'react';
+import { FC, RefObject } from 'react';
 import { useClickAway, useKey } from 'react-use';
 
 /**
@@ -46,7 +46,11 @@ import { Corner } from '@/js/material-components';
 
 export interface FeedbackMenuOption {
 	id: string;
-	label: ReactNode;
+	/**
+	 * The option's text, which the menu also copies into the `data-label`
+	 * attribute for the stylesheet.
+	 */
+	label: string;
 	value?: string;
 }
 
@@ -168,14 +172,16 @@ const FeedbackMenu: FC< FeedbackMenuProps > = ( {
 			ref={ menuRef }
 		>
 			{ options.map( ( option ) => (
-				<MenuItem
-					id={ option.id }
-					itemClassName="googlesitekit-feedback-menu__item"
-					key={ option.id }
-					// @ts-expect-error - The `MenuItem` component is not typed yet.
-					label={ option.label }
-					labelClassName="googlesitekit-feedback-menu__item-label"
-				/>
+				<MenuItem key={ option.id }>
+					<span
+						className="googlesitekit-feedback-menu__item-label"
+						data-label={ option.label }
+					>
+						<span className="googlesitekit-feedback-menu__item-label-text">
+							{ option.label }
+						</span>
+					</span>
+				</MenuItem>
 			) ) }
 		</Menu>
 	);
