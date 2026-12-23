@@ -1,20 +1,20 @@
 <?php
 /**
- * Class Google\Site_Kit\Tests\Modules\Analytics_4\Benchmarking\Typical_Traffic_AvailabilityTest
+ * Class Google\Site_Kit\Tests\Unit\Modules\Analytics_4\Benchmarking\Typical_Traffic_AvailabilityTest
  *
- * @package   Google\Site_Kit\Tests\Modules\Analytics_4\Benchmarking
+ * @package   Google\Site_Kit\Tests\Unit\Modules\Analytics_4\Benchmarking
  * @copyright 2026 Google LLC
  * @license   https://www.apache.org/licenses/LICENSE-2.0 Apache License 2.0
  * @link      https://sitekit.withgoogle.com
  */
 
-namespace Google\Site_Kit\Tests\Modules\Analytics_4\Benchmarking;
+namespace Google\Site_Kit\Tests\Unit\Modules\Analytics_4\Benchmarking;
 
 use DateTimeImmutable;
 use DateTimeZone;
 use Google\Site_Kit\Modules\Analytics_4\Benchmarking\Period_Baseline;
 use Google\Site_Kit\Modules\Analytics_4\Benchmarking\Typical_Traffic_Availability;
-use Google\Site_Kit\Tests\TestCase;
+use Google\Site_Kit\Tests\Unit\TestCase;
 
 /**
  * @group Analytics_4

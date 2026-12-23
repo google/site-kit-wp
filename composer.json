@@ -57,6 +57,7 @@
   "autoload-dev": {
     "psr-4": {
       "Google\\Site_Kit\\Tests\\": "tests/phpunit/includes",
+      "Google\\Site_Kit\\Tests\\Unit\\": "tests/phpunit/unit",
       "Google\\Site_Kit\\PHPStan\\": "tests/phpstan/includes"
     }
   },
@@ -143,9 +144,14 @@
     "lint": "phpcs",
     "lint-fix": "phpcbf",
     "lint:autoload": "@composer dump-autoload --dry-run --optimize --strict-psr",
-    "test": "phpunit",
-    "test:multisite": "@test --configuration=phpunit.multisite.xml",
-    "test:phpstan-rules": "@test --configuration=tests/phpstan/phpunit.xml.dist"
+    "test": [
+      "@test:unit",
+      "@test:integration"
+    ],
+    "test:unit": "phpunit --configuration=phpunit.unit.xml",
+    "test:integration": "phpunit",
+    "test:multisite": "phpunit --configuration=phpunit.multisite.xml",
+    "test:phpstan-rules": "phpunit --configuration=tests/phpstan/phpunit.xml.dist"
   },
   "scripts-descriptions": {
     "prefix-dependencies": "Prefix third-party dependencies with PHP-Scoper into third-party/ and regenerate all autoloaders.",
@@ -155,8 +161,10 @@
     "lint": "Check PHP coding standards with PHPCS.",
     "lint-fix": "Fix PHP coding standards violations with PHPCBF.",
     "lint:autoload": "Check that every class follows PSR-4 autoloading rules.",
-    "test": "Run the PHPUnit test suite.",
-    "test:multisite": "Run the PHPUnit test suite in multisite mode.",
+    "test": "Run the PHPUnit unit tests, then the integration tests.",
+    "test:unit": "Run the PHPUnit unit tests, without WordPress.",
+    "test:integration": "Run the PHPUnit integration tests.",
+    "test:multisite": "Run the PHPUnit integration tests in multisite mode.",
     "test:phpstan-rules": "Run the tests for the custom PHPStan rules."
   }
 }

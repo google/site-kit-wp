@@ -1,17 +1,17 @@
 <?php
 /**
- * Class Google\Site_Kit\Tests\Modules\Analytics_4\Benchmarking\Content_ScreenTest
+ * Class Google\Site_Kit\Tests\Unit\Modules\Analytics_4\Benchmarking\Content_ScreenTest
  *
- * @package   Google\Site_Kit\Tests\Modules\Analytics_4\Benchmarking
+ * @package   Google\Site_Kit\Tests\Unit\Modules\Analytics_4\Benchmarking
  * @copyright 2026 Google LLC
  * @license   https://www.apache.org/licenses/LICENSE-2.0 Apache License 2.0
  * @link      https://sitekit.withgoogle.com
  */
 
-namespace Google\Site_Kit\Tests\Modules\Analytics_4\Benchmarking;
+namespace Google\Site_Kit\Tests\Unit\Modules\Analytics_4\Benchmarking;
 
 use Google\Site_Kit\Modules\Analytics_4\Benchmarking\Content_Screen;
-use Google\Site_Kit\Tests\TestCase;
+use Google\Site_Kit\Tests\Unit\TestCase;
 
 /**
  * The cases are the service's own, from `internal/utils/sanitizer`'s

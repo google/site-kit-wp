@@ -1,19 +1,19 @@
 <?php
 /**
- * Class Google\Site_Kit\Tests\Modules\Analytics_4\Benchmarking\Period_BaselineTest
+ * Class Google\Site_Kit\Tests\Unit\Modules\Analytics_4\Benchmarking\Period_BaselineTest
  *
- * @package   Google\Site_Kit\Tests\Modules\Analytics_4\Benchmarking
+ * @package   Google\Site_Kit\Tests\Unit\Modules\Analytics_4\Benchmarking
  * @copyright 2026 Google LLC
  * @license   https://www.apache.org/licenses/LICENSE-2.0 Apache License 2.0
  * @link      https://sitekit.withgoogle.com
  */
 
-namespace Google\Site_Kit\Tests\Modules\Analytics_4\Benchmarking;
+namespace Google\Site_Kit\Tests\Unit\Modules\Analytics_4\Benchmarking;
 
 use DateTimeImmutable;
 use DateTimeZone;
 use Google\Site_Kit\Modules\Analytics_4\Benchmarking\Period_Baseline;
-use Google\Site_Kit\Tests\TestCase;
+use Google\Site_Kit\Tests\Unit\TestCase;
 
 /**
  * @group Analytics_4
