@@ -22,7 +22,7 @@ import fetchMock from 'fetch-mock';
 /**
  * Internal dependencies
  */
-import { Registry } from 'googlesitekit-data';
+import { Registry, Select } from 'googlesitekit-data';
 import { setItem } from '@/js/googlesitekit/api/cache';
 import {
 	VIEW_CONTEXT_MAIN_DASHBOARD,
@@ -55,10 +55,10 @@ import {
 	conversionInsightsEndpoint,
 	seedSiteGoalsEventCountReport,
 } from '@/js/modules/analytics-4/components/site-goals/test-utils';
+import { selectSiteGoalsDateRangeDates } from '@/js/modules/analytics-4/components/site-goals/utils/dateRange';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { conversionInsight } from '@/js/modules/analytics-4/datastore/__fixtures__';
 import {
-	DATE_RANGE_OFFSET,
 	ENUM_CONVERSION_EVENTS,
 	FORM_CUSTOM_DIMENSIONS_CREATE,
 	MODULES_ANALYTICS_4,
@@ -171,7 +171,9 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 		provideAnalytics4MockReport(
 			registry,
 			getKeyActionChartReportOptions( {
-				dates: registry.select( CORE_USER ).getDateRangeDates(),
+				dates: selectSiteGoalsDateRangeDates(
+					registry.select as Select
+				),
 				eventNames: leadEvents,
 				goalType: GOAL_TYPES.LEAD,
 				breakdownFilter,
@@ -207,7 +209,9 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 			breakdownFilter?: Record< string, unknown >;
 		} = {}
 	) {
-		const dates = registry.select( CORE_USER ).getDateRangeDates();
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select
+		);
 
 		const dimensionFilters = {
 			eventName: {
@@ -700,9 +704,10 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 			);
 
 			// Displayed count over the current compare range.
-			const compareDates = registry
-				.select( CORE_USER )
-				.getDateRangeDates( { compare: true } );
+			const compareDates = selectSiteGoalsDateRangeDates(
+				registry.select as Select,
+				{ compare: true }
+			);
 			seedReport(
 				buildOtherSourcesOptions( compareDates, 'all' ),
 				buildTotals( allCount )
@@ -906,10 +911,10 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 			{ body: [], status: 200 }
 		);
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			offsetDays: DATE_RANGE_OFFSET,
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 		const leadEventsReport = buildLeadEventsReportOptions( dates, [
 			ENUM_CONVERSION_EVENTS.GENERATE_LEAD,
 		] );
@@ -946,9 +951,10 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 			.dispatch( MODULES_ANALYTICS_4 )
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		const leadEventsReport = buildLeadEventsReportOptions( dates, [
 			ENUM_CONVERSION_EVENTS.GENERATE_LEAD,
@@ -1021,9 +1027,10 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 			.dispatch( MODULES_ANALYTICS_4 )
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		const leadEventsReport = buildLeadEventsReportOptions( dates, [
 			ENUM_CONVERSION_EVENTS.GENERATE_LEAD,
@@ -1090,9 +1097,10 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 			.dispatch( MODULES_ANALYTICS_4 )
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		provideAnalytics4MockReport(
 			registry,
@@ -1127,14 +1135,63 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 		).toBeInTheDocument();
 	} );
 
+	it( 'should show "Total form completions in the last 27 days" for a 28-day custom range that ends today', async () => {
+		registry.dispatch( CORE_USER ).setDateRangeSelection( {
+			type: 'custom',
+			startDate: '2020-08-12',
+			endDate: '2020-09-08',
+		} );
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
+
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
+
+		provideAnalytics4MockReport(
+			registry,
+			buildLeadEventsReportOptions( dates, [
+				ENUM_CONVERSION_EVENTS.GENERATE_LEAD,
+			] )
+		);
+		provideAnalytics4MockReport(
+			registry,
+			toKeyActionSessionsReportOptions(
+				buildLeadEventsReportOptions( dates, [
+					ENUM_CONVERSION_EVENTS.GENERATE_LEAD,
+				] )
+			)
+		);
+		provideAnalytics4MockReport(
+			registry,
+			buildEngagementReportOptions( dates )
+		);
+		seedGoalDriverReports( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
+		seedSiteGoalsEventCountReport( registry, 'lead', '5' );
+		receiveKeyActionChartReport( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
+
+		const { getByText, waitForRegistry } = render(
+			<LeadGenerationPerformanceWidget { ...widgetProps } />,
+			{ registry }
+		);
+		await waitForRegistry();
+
+		expect(
+			getByText( 'Total form completions in the last 27 days' )
+		).toBeInTheDocument();
+	} );
+
 	it( 'renders a collapsible widget', async () => {
 		registry
 			.dispatch( MODULES_ANALYTICS_4 )
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		const leadEventsReport = buildLeadEventsReportOptions( dates, [
 			ENUM_CONVERSION_EVENTS.GENERATE_LEAD,
@@ -1170,9 +1227,10 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 				ENUM_CONVERSION_EVENTS.GENERATE_LEAD,
 			] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		const leadEventsReport = buildLeadEventsReportOptions( dates, [
 			ENUM_CONVERSION_EVENTS.CONTACT,
@@ -1297,9 +1355,10 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 			.dispatch( MODULES_ANALYTICS_4 )
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.SUBMIT_LEAD_FORM ] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		const leadEventsReport = buildLeadEventsReportOptions( dates, [
 			ENUM_CONVERSION_EVENTS.SUBMIT_LEAD_FORM,
@@ -1352,9 +1411,10 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 			.dispatch( MODULES_ANALYTICS_4 )
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		const leadEventsReport = buildLeadEventsReportOptions( dates, [
 			ENUM_CONVERSION_EVENTS.GENERATE_LEAD,
@@ -1402,10 +1462,10 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 			.dispatch( MODULES_ANALYTICS_4 )
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			offsetDays: DATE_RANGE_OFFSET,
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 		seedGoalDriverReports( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
 
 		const primaryReport = buildLeadEventsReportOptions( dates, [
@@ -1445,10 +1505,10 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 			.dispatch( MODULES_ANALYTICS_4 )
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			offsetDays: DATE_RANGE_OFFSET,
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 		seedGoalDriverReports( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
 
 		const primaryReport = buildLeadEventsReportOptions( dates, [
@@ -1496,9 +1556,10 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 			.dispatch( MODULES_ANALYTICS_4 )
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		const leadEventsReport = buildLeadEventsReportOptions( dates, [
 			ENUM_CONVERSION_EVENTS.GENERATE_LEAD,
@@ -1544,12 +1605,13 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 			.dispatch( MODULES_ANALYTICS_4 )
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
-		const goalDriverDates = registry
-			.select( CORE_USER )
-			.getDateRangeDates();
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
+		const goalDriverDates = selectSiteGoalsDateRangeDates(
+			registry.select as Select
+		);
 
 		const leadEventsReport = buildLeadEventsReportOptions( dates, [
 			ENUM_CONVERSION_EVENTS.GENERATE_LEAD,
@@ -1627,9 +1689,10 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 			.dispatch( MODULES_ANALYTICS_4 )
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.GENERATE_LEAD ] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		const leadEventsReport = buildLeadEventsReportOptions( dates, [
 			ENUM_CONVERSION_EVENTS.GENERATE_LEAD,
@@ -1665,9 +1728,10 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 				ENUM_CONVERSION_EVENTS.ADD_TO_CART,
 			] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		const leadEventsReport = buildLeadEventsReportOptions( dates, [
 			ENUM_CONVERSION_EVENTS.GENERATE_LEAD,
@@ -1708,9 +1772,10 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 			.dispatch( MODULES_ANALYTICS_4 )
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.CONTACT ] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		const leadEventsReport = buildLeadEventsReportOptions( dates, [
 			ENUM_CONVERSION_EVENTS.CONTACT,
@@ -1768,9 +1833,10 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 			.dispatch( MODULES_ANALYTICS_4 )
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.CONTACT ] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		const leadEventsReport = buildLeadEventsReportOptions( dates, [
 			ENUM_CONVERSION_EVENTS.CONTACT,
@@ -1819,9 +1885,10 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 	} );
 
 	function seedReadyReports() {
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		provideAnalytics4MockReport(
 			registry,
@@ -1927,9 +1994,10 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 	// Seeds the Key action, engagement, and goal driver reports for a breakdown
 	// tab whose section reports use the given form filter.
 	function seedTabbedReports( breakdownFilter: Record< string, unknown > ) {
-		const dates = registry
-			.select( CORE_USER )
-			.getDateRangeDates( { compare: true } );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		provideAnalytics4MockReport(
 			registry,
@@ -2162,9 +2230,10 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 		const breakdownFilter = { [ FORM_DIMENSION ]: '5' };
 		seedTabbedReports( breakdownFilter );
 
-		const dates = registry
-			.select( CORE_USER )
-			.getDateRangeDates( { compare: true } );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		function totals( current: string[], previous: string[] ) {
 			return {
@@ -2275,9 +2344,10 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 		seedTabbedReports( { [ FORM_DIMENSION ]: '5' } );
 		// The Other sources tab applies no section filter (its single metric comes
 		// from the breakdown report), so it falls back to the unfiltered reports.
-		const otherTabDates = registry
-			.select( CORE_USER )
-			.getDateRangeDates( { compare: true } );
+		const otherTabDates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 		provideAnalytics4MockReport(
 			registry,
 			buildLeadEventsReportOptions( otherTabDates, [
@@ -2487,9 +2557,10 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 			status: 200,
 		} );
 		seedTabbedReports( { [ FORM_DIMENSION ]: '5' } );
-		const otherTabDates = registry
-			.select( CORE_USER )
-			.getDateRangeDates( { compare: true } );
+		const otherTabDates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 		provideAnalytics4MockReport(
 			registry,
 			buildLeadEventsReportOptions( otherTabDates, [
@@ -2539,9 +2610,10 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 			.setDetectedEvents( [ 'generate_lead' ] );
 		seedSiteGoalsEventCountReport( registry, 'lead', '0' );
 
-		const dates = registry
-			.select( CORE_USER )
-			.getDateRangeDates( { compare: true } );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 		provideAnalytics4MockReport(
 			registry,
 			buildLeadEventsReportOptions( dates, [ 'generate_lead' ] )

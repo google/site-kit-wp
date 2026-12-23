@@ -24,10 +24,12 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
 /**
  * Internal dependencies
  */
+import { Select } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE } from '@/js/modules/analytics-4/components/site-goals/constants';
 import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
 import { GoalType } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
+import { selectSiteGoalsDateRangeDates } from '@/js/modules/analytics-4/components/site-goals/utils/dateRange';
 import {
 	CONVERSION_REPORTING_ECOMMERCE_EVENTS,
 	MODULES_ANALYTICS_4,
@@ -61,9 +63,9 @@ export function buildSiteGoalsEventCountReportOptions(
 	registry: WPDataRegistry,
 	goalType: GoalType
 ): ReportOptions {
-	const { startDate, endDate } = registry
-		.select( CORE_USER )
-		.getDateRangeDates( { compare: false } );
+	const { startDate, endDate } = selectSiteGoalsDateRangeDates(
+		registry.select as Select
+	);
 
 	return {
 		startDate,

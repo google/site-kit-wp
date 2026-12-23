@@ -21,11 +21,11 @@
  */
 import { Select } from 'googlesitekit-data';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
-import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
 import { GoalType } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import { isZeroReport } from '@/js/modules/analytics-4/utils/is-zero-report';
+import { selectSiteGoalsDateRangeDates } from './dateRange';
 import { getSiteGoalsEventCountReportOptions } from './getSiteGoalsEventCountReportOptions';
 
 interface IsSiteGoalsWidgetShowingContentOptions {
@@ -41,6 +41,7 @@ interface IsSiteGoalsWidgetShowingContentOptions {
  * selected date range has no event of that type.
  *
  * @since 1.190.0
+ * @since n.e.x.t Ended the date range on the day before the reference date.
  *
  * @param {Select}   select                      The registry `select` function.
  * @param {GoalType} goalType                    The goal type of the widget to check.
@@ -74,7 +75,7 @@ export function isSiteGoalsWidgetShowingContent(
 	}
 
 	const reportOptions = getSiteGoalsEventCountReportOptions(
-		select( CORE_USER ).getDateRangeDates( { compare: false } ),
+		selectSiteGoalsDateRangeDates( select ),
 		goalType
 	);
 

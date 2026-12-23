@@ -1103,6 +1103,10 @@ describe( 'IntroModal', () => {
 			);
 
 			expect( isActive ).toBe( true );
+			// One request per goal type. `checkRequirements()` and
+			// `isSiteGoalsWidgetShowingContent()` both ask for each report. If
+			// they used different dates, there would be four requests.
+			expect( fetchMock ).toHaveFetchedTimes( 2, reportEndpoint );
 		} );
 
 		describe( 'before the site info loads', () => {

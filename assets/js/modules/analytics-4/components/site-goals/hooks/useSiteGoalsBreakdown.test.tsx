@@ -24,7 +24,7 @@ import { act } from '@testing-library/react-hooks';
 /**
  * Internal dependencies
  */
-import { Registry } from 'googlesitekit-data';
+import { Registry, Select } from 'googlesitekit-data';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { SITE_GOALS_BREAKDOWN_OTHER_SOURCES_TAB_ID } from '@/js/modules/analytics-4/components/site-goals/constants';
@@ -33,6 +33,7 @@ import {
 	buildSiteGoalsBreakdownValuesReportOptions,
 	seedSiteGoalsBreakdownValuesReport,
 } from '@/js/modules/analytics-4/components/site-goals/test-utils';
+import { selectSiteGoalsDateRangeDates } from '@/js/modules/analytics-4/components/site-goals/utils/dateRange';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import { getPreviousDate } from '@/js/util';
@@ -113,9 +114,10 @@ describe( 'useSiteGoalsBreakdown', () => {
 		} );
 
 		// Displayed count over the current compare range.
-		const compareDates = registry
-			.select( CORE_USER )
-			.getDateRangeDates( { compare: true } );
+		const compareDates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		function compareTotals( count: number ) {
 			return {
