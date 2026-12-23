@@ -222,8 +222,7 @@ export function createPresetQuestionEntry(
  * Converts a survey question as the API returns it to a survey form entry.
  *
  * A custom question gets a new local ID, and its server-assigned `id` is
- * left out. So are its empty optional fields, which the API can return as empty
- * strings, as `fromSideSheetQuestion()` leaves them out too.
+ * left out.
  *
  * @since n.e.x.t
  *
@@ -241,8 +240,8 @@ export function toSurveyFormEntry(
 			id: createCustomQuestionID(),
 			question: {
 				customQuestion: {
-					...( displayText && { displayText } ),
-					...( categoryLabel && { categoryLabel } ),
+					...( displayText !== undefined && { displayText } ),
+					...( categoryLabel !== undefined && { categoryLabel } ),
 					answerChoices: ( answerChoices || [] ).map(
 						( { displayText: answerText } ) => ( {
 							displayText: answerText,
