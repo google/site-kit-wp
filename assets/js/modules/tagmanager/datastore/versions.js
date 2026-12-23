@@ -32,6 +32,13 @@ import {
 	createRegistrySelector,
 } from 'googlesitekit-data';
 import { createFetchStore } from '@/js/googlesitekit/data/create-fetch-store';
+import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
+import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
+import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
+import {
+	ENUM_CONVERSION_EVENTS,
+	MODULES_ANALYTICS_4,
+} from '@/js/modules/analytics-4/datastore/constants';
 import { isValidGoogleTagID } from '@/js/modules/analytics-4/utils/validation';
 import { MODULE_SLUG_TAGMANAGER } from '@/js/modules/tagmanager/constants';
 import {
@@ -39,6 +46,147 @@ import {
 	isValidInternalContainerID,
 } from '@/js/modules/tagmanager/util/validation';
 import { MODULES_TAGMANAGER } from './constants';
+
+// The conversion events Site Kit sends that a container's custom event triggers can also fire on.
+const OVERLAPPING_CONVERSION_EVENTS = [
+	ENUM_CONVERSION_EVENTS.PURCHASE,
+	ENUM_CONVERSION_EVENTS.ADD_TO_CART,
+	ENUM_CONVERSION_EVENTS.SUBMIT_LEAD_FORM,
+	ENUM_CONVERSION_EVENTS.CONTACT,
+];
+
+/**
+ * Gets the value of a parameter by key from a Tag Manager parameter list.
+ *
+ * @since n.e.x.t
+ * @private
+ *
+ * @param {Array.<Object>} parameters Tag Manager parameter objects.
+ * @param {string}         key        Parameter key to get the value for.
+ * @return {(string|undefined)} Parameter value, or `undefined` if there is no parameter with the given key.
+ */
+function getParameterValue( parameters, key ) {
+	return parameters.find( ( parameter ) => parameter.key === key )?.value;
+}
+
+/**
+ * Resolves the Google Tag ID of a Google Tag object within a live container.
+ *
+ * @since n.e.x.t
+ * @private
+ *
+ * @param {Function} select              Registry select function.
+ * @param {string}   accountID           Account ID the container belongs to.
+ * @param {string}   internalContainerID Internal container ID the Google Tag belongs to.
+ * @param {Object}   googleTag           Google Tag object from the live container version.
+ * @return {(string|null)} Google Tag ID if present and valid, otherwise `null`.
+ */
+function resolveGoogleTagID(
+	select,
+	accountID,
+	internalContainerID,
+	googleTag
+) {
+	if ( ! googleTag?.parameter ) {
+		return null;
+	}
+
+	// Check if the tag ID is provided directly on the tag first.
+	let tagID = getParameterValue( googleTag.parameter, 'tagId' );
+
+	// If the tag ID is a variable, parse out the name and look up its value.
+	if ( tagID?.startsWith( '{{' ) ) {
+		tagID = tagID.replace( /(\{\{|\}\})/g, '' );
+		const constantVariable = select(
+			MODULES_TAGMANAGER
+		).getLiveContainerVariable( accountID, internalContainerID, tagID );
+		tagID = constantVariable?.parameter.find(
+			( { key } ) => key === 'value'
+		)?.value;
+	}
+
+	// Finally, check that whatever was found is a valid Google Tag ID.
+	return isValidGoogleTagID( tagID ) ? tagID : null;
+}
+
+/**
+ * Checks whether a live container has a Google Tag for the connected Analytics property.
+ *
+ * @since n.e.x.t
+ * @private
+ *
+ * @param {Function} select              Registry select function.
+ * @param {string}   accountID           Account ID the container belongs to.
+ * @param {string}   internalContainerID Internal container ID to check.
+ * @return {(boolean|undefined)} `true` if the container has a Google Tag for the connected Analytics property's measurement ID or Google Tag ID, `false` if not or if Analytics is not connected, or `undefined` if not loaded yet.
+ */
+function hasAnalyticsGoogleTag( select, accountID, internalContainerID ) {
+	const isAnalyticsConnected = select( CORE_MODULES ).isModuleConnected(
+		MODULE_SLUG_ANALYTICS_4
+	);
+
+	if ( isAnalyticsConnected === undefined ) {
+		return undefined;
+	}
+
+	if ( ! isAnalyticsConnected ) {
+		return false;
+	}
+
+	const measurementID = select( MODULES_ANALYTICS_4 ).getMeasurementID();
+	const googleTagID = select( MODULES_ANALYTICS_4 ).getGoogleTagID();
+	const containerGoogleTagIDs = select(
+		MODULES_TAGMANAGER
+	).getLiveContainerGoogleTagIDs( accountID, internalContainerID );
+
+	if (
+		measurementID === undefined ||
+		googleTagID === undefined ||
+		containerGoogleTagIDs === undefined
+	) {
+		return undefined;
+	}
+
+	return containerGoogleTagIDs.some( ( tagID ) =>
+		[ measurementID, googleTagID ].includes( tagID )
+	);
+}
+
+/**
+ * Checks whether a live container has a custom event trigger for a conversion event Site Kit sends.
+ *
+ * @since n.e.x.t
+ * @private
+ *
+ * @param {Function} select              Registry select function.
+ * @param {string}   accountID           Account ID the container belongs to.
+ * @param {string}   internalContainerID Internal container ID to check.
+ * @return {(boolean|undefined)} `true` if plugin conversion tracking is on and the container has a custom event trigger for one of its events, `false` if not, or `undefined` if not loaded yet.
+ */
+function hasConversionEventTrigger( select, accountID, internalContainerID ) {
+	const isConversionTrackingEnabled =
+		select( CORE_SITE ).isConversionTrackingEnabled();
+
+	if ( isConversionTrackingEnabled === undefined ) {
+		return undefined;
+	}
+
+	if ( ! isConversionTrackingEnabled ) {
+		return false;
+	}
+
+	const customEventNames = select(
+		MODULES_TAGMANAGER
+	).getLiveContainerCustomEventNames( accountID, internalContainerID );
+
+	if ( customEventNames === undefined ) {
+		return undefined;
+	}
+
+	return customEventNames.some( ( eventName ) =>
+		OVERLAPPING_CONVERSION_EVENTS.includes( eventName )
+	);
+}
 
 const fetchGetLiveContainerVersionStore = createFetchStore( {
 	baseName: 'getLiveContainerVersion',
@@ -174,34 +322,97 @@ const baseSelectors = {
 					return undefined;
 				}
 
-				if ( googleTag?.parameter ) {
-					// Check if the tag ID is provided directly on the tag first.
-					let tagID = googleTag.parameter.find(
-						( { key } ) => key === 'tagId'
-					)?.value;
+				return resolveGoogleTagID(
+					select,
+					accountID,
+					internalContainerID,
+					googleTag
+				);
+			}
+	),
 
-					// If the tag ID is a variable, parse out the name and look up its value.
-					if ( tagID?.startsWith( '{{' ) ) {
-						tagID = tagID.replace( /(\{\{|\}\})/g, '' );
-						const constantVariable = select(
-							MODULES_TAGMANAGER
-						).getLiveContainerVariable(
-							accountID,
-							internalContainerID,
-							tagID
-						);
-						tagID = constantVariable?.parameter.find(
-							( { key } ) => key === 'value'
-						)?.value;
-					}
+	/**
+	 * Gets the IDs of all Google Tags within the live container for the given account and container ID.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param {Object} state               Data store's state.
+	 * @param {string} accountID           Account ID the container belongs to.
+	 * @param {string} internalContainerID Internal container ID to get the Google Tag IDs for.
+	 * @return {(Array.<string>|undefined)} Valid Google Tag IDs, an empty array if there is no live container version or it has no Google Tags, or `undefined` if not loaded yet.
+	 */
+	getLiveContainerGoogleTagIDs: createRegistrySelector(
+		( select ) =>
+			function ( state, accountID, internalContainerID ) {
+				const liveContainerVersion = select(
+					MODULES_TAGMANAGER
+				).getLiveContainerVersion( accountID, internalContainerID );
 
-					// Finally, check that whatever was found is a valid Google Tag ID.
-					if ( isValidGoogleTagID( tagID ) ) {
-						return tagID;
-					}
+				if ( liveContainerVersion === undefined ) {
+					return undefined;
 				}
 
-				return null;
+				if ( ! Array.isArray( liveContainerVersion?.tag ) ) {
+					return [];
+				}
+
+				return liveContainerVersion.tag
+					.filter( ( { type } ) => type === 'googtag' )
+					.map( ( googleTag ) =>
+						resolveGoogleTagID(
+							select,
+							accountID,
+							internalContainerID,
+							googleTag
+						)
+					)
+					.filter( Boolean );
+			}
+	),
+
+	/**
+	 * Gets the event names of the custom event triggers within the live container for the given account and container ID.
+	 *
+	 * Only triggers that fire on an exact event name match are included, i.e. those with
+	 * an `equals` condition on the built-in `{{_event}}` variable.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param {Object} state               Data store's state.
+	 * @param {string} accountID           Account ID the container belongs to.
+	 * @param {string} internalContainerID Internal container ID to get the custom event names for.
+	 * @return {(Array.<string>|undefined)} Custom event names, an empty array if there is no live container version or it has no triggers, or `undefined` if not loaded yet.
+	 */
+	getLiveContainerCustomEventNames: createRegistrySelector(
+		( select ) =>
+			function ( state, accountID, internalContainerID ) {
+				const liveContainerVersion = select(
+					MODULES_TAGMANAGER
+				).getLiveContainerVersion( accountID, internalContainerID );
+
+				if ( liveContainerVersion === undefined ) {
+					return undefined;
+				}
+
+				if ( ! Array.isArray( liveContainerVersion?.trigger ) ) {
+					return [];
+				}
+
+				return liveContainerVersion.trigger
+					.filter( ( { type } ) => type === 'customEvent' )
+					.flatMap( ( { customEventFilter = [] } ) =>
+						customEventFilter
+							.filter(
+								( { type, parameter = [] } ) =>
+									type === 'equals' &&
+									getParameterValue( parameter, 'arg0' ) ===
+										'{{_event}}'
+							)
+							.map( ( { parameter } ) =>
+								getParameterValue( parameter, 'arg1' )
+							)
+					)
+					.filter( Boolean );
 			}
 	),
 
@@ -232,6 +443,69 @@ const baseSelectors = {
 					accountID,
 					internalContainerID
 				);
+			}
+	),
+
+	/**
+	 * Checks whether the live container of the currently selected GTM account and container overlaps with Site Kit's tracking.
+	 *
+	 * The container overlaps when it has a Google Tag for the connected Analytics property's
+	 * measurement ID or Google Tag ID, or, while plugin conversion tracking is on, a custom
+	 * event trigger for one of the conversion events Site Kit sends.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return {(boolean|undefined)} `true` if the container overlaps with Site Kit's tracking, `false` if not or if no valid container is selected, or `undefined` if not fully loaded.
+	 */
+	hasCurrentContainerTrackingOverlap: createRegistrySelector(
+		( select ) =>
+			function () {
+				const accountID = select( MODULES_TAGMANAGER ).getAccountID();
+				const internalContainerID =
+					select( MODULES_TAGMANAGER ).getInternalContainerID();
+
+				if (
+					! isValidAccountID( accountID ) ||
+					! isValidInternalContainerID( internalContainerID )
+				) {
+					return false;
+				}
+
+				const liveContainerVersion = select(
+					MODULES_TAGMANAGER
+				).getLiveContainerVersion( accountID, internalContainerID );
+
+				if ( liveContainerVersion === undefined ) {
+					return undefined;
+				}
+
+				if ( ! liveContainerVersion ) {
+					return false;
+				}
+
+				const hasGoogleTagOverlap = hasAnalyticsGoogleTag(
+					select,
+					accountID,
+					internalContainerID
+				);
+				const hasConversionEventOverlap = hasConversionEventTrigger(
+					select,
+					accountID,
+					internalContainerID
+				);
+
+				if ( hasGoogleTagOverlap || hasConversionEventOverlap ) {
+					return true;
+				}
+
+				if (
+					hasGoogleTagOverlap === undefined ||
+					hasConversionEventOverlap === undefined
+				) {
+					return undefined;
+				}
+
+				return false;
 			}
 	),
 

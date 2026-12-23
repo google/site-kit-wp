@@ -32,6 +32,8 @@ import {
 } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import { Cell, Grid, Row } from '@/js/material-components';
+import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
+import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import { MODULE_SLUG_TAGMANAGER } from '@/js/modules/tagmanager/constants';
 import * as fixtures from '@/js/modules/tagmanager/datastore/__fixtures__';
 import {
@@ -494,6 +496,64 @@ GTGDisabledWithWarning.decorators = [
 		);
 	},
 ];
+
+export const TrackingOverlapWithSiteKit = Template.bind( {} );
+TrackingOverlapWithSiteKit.storyName = 'Tracking overlap with Site Kit';
+TrackingOverlapWithSiteKit.scenario = {};
+TrackingOverlapWithSiteKit.args = {
+	setupRegistry: ( registry ) => {
+		const webContainerVersion =
+			fixtures.liveContainerVersions.web.googleTag;
+		const accountID = webContainerVersion.accountId; // eslint-disable-line sitekit/acronym-case
+		const internalContainerID = webContainerVersion.containerId; // eslint-disable-line sitekit/acronym-case
+
+		provideModules( registry, [
+			{
+				slug: MODULE_SLUG_TAGMANAGER,
+				active: true,
+				connected: true,
+			},
+			{
+				slug: MODULE_SLUG_ANALYTICS_4,
+				active: true,
+				connected: true,
+			},
+		] );
+		registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSettings( {
+			measurementID: 'G-ABC12DE34F',
+			googleTagID: 'GT-ABC1234',
+		} );
+		registry
+			.dispatch( CORE_SITE )
+			.receiveGetConversionTrackingSettings( { enabled: true } );
+
+		registry
+			.dispatch( MODULES_TAGMANAGER )
+			.receiveGetAccounts( fixtures.accounts );
+		registry
+			.dispatch( MODULES_TAGMANAGER )
+			.receiveGetContainers( [ webContainerVersion.container ], {
+				accountID,
+			} );
+		registry
+			.dispatch( MODULES_TAGMANAGER )
+			.receiveGetLiveContainerVersion( webContainerVersion, {
+				accountID,
+				internalContainerID,
+			} );
+		registry.dispatch( MODULES_TAGMANAGER ).setAccountID( accountID );
+		registry
+			.dispatch( MODULES_TAGMANAGER )
+			// eslint-disable-next-line sitekit/acronym-case
+			.setContainerID( webContainerVersion.container.publicId );
+		registry
+			.dispatch( MODULES_TAGMANAGER )
+			.setInternalContainerID( internalContainerID );
+		registry
+			.dispatch( MODULES_TAGMANAGER )
+			.receiveGetSettings( defaultSettings );
+	},
+};
 
 export default {
 	title: 'Modules/TagManager/Settings/SettingsEdit',

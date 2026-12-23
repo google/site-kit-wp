@@ -20,16 +20,20 @@
  * Internal dependencies
  */
 import { setUsingCache } from 'googlesitekit-api';
+import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
+import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
+import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import {
 	createTestRegistry,
 	muteFetch,
+	provideModules,
 	untilResolved,
 	waitForDefaultTimeouts,
 } from '@tests/js/utils';
 import * as factories from './__factories__';
 import { parseLiveContainerVersionIDs as parseIDs } from './__factories__/utils';
 import * as fixtures from './__fixtures__';
-import { MODULES_TAGMANAGER } from './constants';
+import { CONTAINER_CREATE, MODULES_TAGMANAGER } from './constants';
 
 describe( 'modules/tagmanager versions', () => {
 	let registry;
@@ -634,6 +638,215 @@ describe( 'modules/tagmanager versions', () => {
 			} );
 		} );
 
+		describe( 'getLiveContainerGoogleTagIDs', () => {
+			it( 'returns the IDs of all valid Google tags in the live container', () => {
+				const liveContainerVersion =
+					fixtures.liveContainerVersions.web.googleTag;
+				const { accountID, internalContainerID } =
+					parseIDs( liveContainerVersion );
+				const [ googleTag ] = liveContainerVersion.tag;
+				registry
+					.dispatch( MODULES_TAGMANAGER )
+					.receiveGetLiveContainerVersion(
+						{
+							...liveContainerVersion,
+							tag: [
+								googleTag,
+								{
+									...googleTag,
+									parameter: [
+										{
+											key: 'tagId',
+											type: 'template',
+											value: 'GT-ABC1234',
+										},
+									],
+								},
+								{
+									...googleTag,
+									parameter: [
+										{
+											key: 'tagId',
+											type: 'template',
+											value: 'not-a-tag-id',
+										},
+									],
+								},
+							],
+						},
+						{ accountID, internalContainerID }
+					);
+
+				const googleTagIDs = registry
+					.select( MODULES_TAGMANAGER )
+					.getLiveContainerGoogleTagIDs(
+						accountID,
+						internalContainerID
+					);
+
+				expect( googleTagIDs ).toEqual( [
+					'G-ABC12DE34F',
+					'GT-ABC1234',
+				] );
+			} );
+
+			it( 'resolves Google tag IDs set through a constant variable', () => {
+				const liveContainerVersion =
+					fixtures.liveContainerVersions.web.googleTagWithVariable;
+				const { accountID, internalContainerID } =
+					parseIDs( liveContainerVersion );
+				registry
+					.dispatch( MODULES_TAGMANAGER )
+					.receiveGetLiveContainerVersion( liveContainerVersion, {
+						accountID,
+						internalContainerID,
+					} );
+
+				const googleTagIDs = registry
+					.select( MODULES_TAGMANAGER )
+					.getLiveContainerGoogleTagIDs(
+						accountID,
+						internalContainerID
+					);
+
+				expect( googleTagIDs ).toEqual( [ 'G-ABC12DE34F' ] );
+			} );
+
+			it.each( [
+				[
+					'the live container version has no Google tags',
+					fixtures.liveContainerVersions.web.customEventTriggers,
+				],
+				[ 'no live container version exists', null ],
+			] )(
+				'returns an empty array if %s',
+				( _, liveContainerVersion ) => {
+					const accountID = '100';
+					const internalContainerID = '301';
+					registry
+						.dispatch( MODULES_TAGMANAGER )
+						.receiveGetLiveContainerVersion( liveContainerVersion, {
+							accountID,
+							internalContainerID,
+						} );
+
+					const googleTagIDs = registry
+						.select( MODULES_TAGMANAGER )
+						.getLiveContainerGoogleTagIDs(
+							accountID,
+							internalContainerID
+						);
+
+					expect( googleTagIDs ).toEqual( [] );
+				}
+			);
+
+			it( 'returns undefined if the live container version is not loaded yet', async () => {
+				muteFetch(
+					new RegExp(
+						'^/google-site-kit/v1/modules/tagmanager/data/live-container-version'
+					)
+				);
+				const accountID = '12345';
+				const internalContainerID = '9876';
+
+				const googleTagIDs = registry
+					.select( MODULES_TAGMANAGER )
+					.getLiveContainerGoogleTagIDs(
+						accountID,
+						internalContainerID
+					);
+
+				expect( googleTagIDs ).toBeUndefined();
+
+				await untilResolved(
+					registry,
+					MODULES_TAGMANAGER
+				).getLiveContainerVersion( accountID, internalContainerID );
+			} );
+		} );
+
+		describe( 'getLiveContainerCustomEventNames', () => {
+			it( 'returns the event names of custom event triggers that match an exact event name', () => {
+				const liveContainerVersion =
+					fixtures.liveContainerVersions.web.customEventTriggers;
+				const { accountID, internalContainerID } =
+					parseIDs( liveContainerVersion );
+				registry
+					.dispatch( MODULES_TAGMANAGER )
+					.receiveGetLiveContainerVersion( liveContainerVersion, {
+						accountID,
+						internalContainerID,
+					} );
+
+				const customEventNames = registry
+					.select( MODULES_TAGMANAGER )
+					.getLiveContainerCustomEventNames(
+						accountID,
+						internalContainerID
+					);
+
+				expect( customEventNames ).toEqual( [
+					'add_to_cart',
+					'purchase',
+					'newsletter_signup',
+				] );
+			} );
+
+			it.each( [
+				[
+					'the live container version has no triggers',
+					fixtures.liveContainerVersions.web.googleTag,
+				],
+				[ 'no live container version exists', null ],
+			] )(
+				'returns an empty array if %s',
+				( _, liveContainerVersion ) => {
+					const accountID = '100';
+					const internalContainerID = '301';
+					registry
+						.dispatch( MODULES_TAGMANAGER )
+						.receiveGetLiveContainerVersion( liveContainerVersion, {
+							accountID,
+							internalContainerID,
+						} );
+
+					const customEventNames = registry
+						.select( MODULES_TAGMANAGER )
+						.getLiveContainerCustomEventNames(
+							accountID,
+							internalContainerID
+						);
+
+					expect( customEventNames ).toEqual( [] );
+				}
+			);
+
+			it( 'returns undefined if the live container version is not loaded yet', async () => {
+				muteFetch(
+					new RegExp(
+						'^/google-site-kit/v1/modules/tagmanager/data/live-container-version'
+					)
+				);
+				const accountID = '12345';
+				const internalContainerID = '9876';
+
+				const customEventNames = registry
+					.select( MODULES_TAGMANAGER )
+					.getLiveContainerCustomEventNames(
+						accountID,
+						internalContainerID
+					);
+
+				expect( customEventNames ).toBeUndefined();
+
+				await untilResolved(
+					registry,
+					MODULES_TAGMANAGER
+				).getLiveContainerVersion( accountID, internalContainerID );
+			} );
+		} );
+
 		describe( 'getCurrentGTMGoogleTagID', () => {
 			it( 'gets the googleTagID associated with the currently selected GTM account and container', () => {
 				const liveContainerVersion =
@@ -656,6 +869,235 @@ describe( 'modules/tagmanager versions', () => {
 					.getCurrentGTMGoogleTagID( accountID, internalContainerID );
 
 				expect( googleTagID ).toBe( 'G-ABC12DE34F' );
+			} );
+		} );
+
+		describe( 'hasCurrentContainerTrackingOverlap', () => {
+			const googleTagContainer =
+				fixtures.liveContainerVersions.web.googleTag;
+			const customEventTriggersContainer =
+				fixtures.liveContainerVersions.web.customEventTriggers;
+
+			function selectContainer( liveContainerVersion ) {
+				const { accountID, internalContainerID } =
+					parseIDs( liveContainerVersion );
+				registry.dispatch( MODULES_TAGMANAGER ).receiveGetSettings( {
+					accountID,
+					internalContainerID,
+				} );
+				registry
+					.dispatch( MODULES_TAGMANAGER )
+					.receiveGetLiveContainerVersion( liveContainerVersion, {
+						accountID,
+						internalContainerID,
+					} );
+			}
+
+			function provideAnalytics( {
+				connected = true,
+				measurementID = 'G-ABC12DE34F',
+				googleTagID = 'GT-ABC1234',
+			} = {} ) {
+				provideModules( registry, [
+					{
+						slug: MODULE_SLUG_ANALYTICS_4,
+						active: connected,
+						connected,
+					},
+				] );
+				registry
+					.dispatch( MODULES_ANALYTICS_4 )
+					.receiveGetSettings( {} );
+				// Set the IDs directly, as `receiveGetSettings()` keeps any settings already received.
+				registry
+					.dispatch( MODULES_ANALYTICS_4 )
+					.setMeasurementID( measurementID );
+				registry
+					.dispatch( MODULES_ANALYTICS_4 )
+					.setGoogleTagID( googleTagID );
+			}
+
+			function provideConversionTracking( enabled ) {
+				registry
+					.dispatch( CORE_SITE )
+					.receiveGetConversionTrackingSettings( { enabled } );
+			}
+
+			function hasOverlap() {
+				return registry
+					.select( MODULES_TAGMANAGER )
+					.hasCurrentContainerTrackingOverlap();
+			}
+
+			beforeEach( () => {
+				provideAnalytics();
+				provideConversionTracking( true );
+			} );
+
+			it.each( [
+				[
+					'measurement ID',
+					{
+						measurementID: 'G-ABC12DE34F',
+						googleTagID: 'GT-ABC1234',
+					},
+				],
+				[
+					'Google tag ID',
+					{
+						measurementID: 'G-1234567890',
+						googleTagID: 'G-ABC12DE34F',
+					},
+				],
+			] )(
+				'returns true when the container has a Google tag for the connected %s',
+				( _, analyticsIDs ) => {
+					provideConversionTracking( false );
+					provideAnalytics( analyticsIDs );
+					selectContainer( googleTagContainer );
+
+					expect( hasOverlap() ).toBe( true );
+				}
+			);
+
+			it( 'returns false when the container has a Google tag for another property', () => {
+				provideAnalytics( {
+					measurementID: 'G-1234567890',
+					googleTagID: 'GT-ABC1234',
+				} );
+				selectContainer( googleTagContainer );
+
+				expect( hasOverlap() ).toBe( false );
+			} );
+
+			it( 'returns false when the container has a matching Google tag but Analytics is not connected', () => {
+				provideAnalytics( { connected: false } );
+				selectContainer( googleTagContainer );
+
+				expect( hasOverlap() ).toBe( false );
+			} );
+
+			it( 'returns true when the container has a custom event trigger for a conversion event and conversion tracking is on', () => {
+				selectContainer( customEventTriggersContainer );
+
+				expect( hasOverlap() ).toBe( true );
+			} );
+
+			it( 'returns false when the container has a custom event trigger for a conversion event but conversion tracking is off', () => {
+				provideConversionTracking( false );
+				selectContainer( customEventTriggersContainer );
+
+				expect( hasOverlap() ).toBe( false );
+			} );
+
+			it( 'returns false when the container has custom event triggers for other events only', () => {
+				const { accountID, internalContainerID } = parseIDs(
+					customEventTriggersContainer
+				);
+				registry.dispatch( MODULES_TAGMANAGER ).receiveGetSettings( {
+					accountID,
+					internalContainerID,
+				} );
+				registry
+					.dispatch( MODULES_TAGMANAGER )
+					.receiveGetLiveContainerVersion(
+						{
+							...customEventTriggersContainer,
+							// Keep only the `newsletter_signup` and the non-matching triggers.
+							trigger:
+								customEventTriggersContainer.trigger.slice( 2 ),
+						},
+						{ accountID, internalContainerID }
+					);
+
+				expect( hasOverlap() ).toBe( false );
+			} );
+
+			it( 'returns false when the container has no published version', () => {
+				const { accountID, internalContainerID } =
+					parseIDs( googleTagContainer );
+				registry.dispatch( MODULES_TAGMANAGER ).receiveGetSettings( {
+					accountID,
+					internalContainerID,
+				} );
+				registry
+					.dispatch( MODULES_TAGMANAGER )
+					.receiveGetLiveContainerVersion( null, {
+						accountID,
+						internalContainerID,
+					} );
+
+				expect( hasOverlap() ).toBe( false );
+			} );
+
+			it( 'returns false when "Set up a new container" is selected', () => {
+				registry.dispatch( MODULES_TAGMANAGER ).receiveGetSettings( {
+					accountID: '100',
+					containerID: CONTAINER_CREATE,
+					internalContainerID: '',
+				} );
+
+				expect( hasOverlap() ).toBe( false );
+			} );
+
+			it( 'returns undefined while the live container version is loading', async () => {
+				muteFetch(
+					new RegExp(
+						'^/google-site-kit/v1/modules/tagmanager/data/live-container-version'
+					)
+				);
+				const { accountID, internalContainerID } =
+					parseIDs( googleTagContainer );
+				registry.dispatch( MODULES_TAGMANAGER ).receiveGetSettings( {
+					accountID,
+					internalContainerID,
+				} );
+
+				expect( hasOverlap() ).toBeUndefined();
+
+				await untilResolved(
+					registry,
+					MODULES_TAGMANAGER
+				).getLiveContainerVersion( accountID, internalContainerID );
+			} );
+
+			it( 'returns undefined while the conversion tracking settings are loading', async () => {
+				registry = createTestRegistry();
+				provideAnalytics( {
+					measurementID: 'G-1234567890',
+					googleTagID: 'GT-ABC1234',
+				} );
+				muteFetch(
+					new RegExp(
+						'^/google-site-kit/v1/core/site/data/conversion-tracking'
+					)
+				);
+				selectContainer( googleTagContainer );
+
+				expect( hasOverlap() ).toBeUndefined();
+
+				await untilResolved(
+					registry,
+					CORE_SITE
+				).getConversionTrackingSettings();
+			} );
+
+			it( 'returns true as soon as one condition holds while the other is still loading', async () => {
+				registry = createTestRegistry();
+				provideAnalytics();
+				muteFetch(
+					new RegExp(
+						'^/google-site-kit/v1/core/site/data/conversion-tracking'
+					)
+				);
+				selectContainer( googleTagContainer );
+
+				expect( hasOverlap() ).toBe( true );
+
+				await untilResolved(
+					registry,
+					CORE_SITE
+				).getConversionTrackingSettings();
 			} );
 		} );
 	} );

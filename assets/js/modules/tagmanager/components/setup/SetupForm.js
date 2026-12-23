@@ -46,6 +46,7 @@ import {
 	ContainerNames,
 	FormInstructions,
 	TagCheckProgress,
+	TrackingOverlapNotice,
 	WebContainerSelect,
 } from '@/js/modules/tagmanager/components/common';
 import { MODULE_SLUG_TAGMANAGER } from '@/js/modules/tagmanager/constants';
@@ -227,6 +228,8 @@ export default function SetupForm( { finishSetup } ) {
 
 				<TagCheckProgress />
 			</div>
+
+			<TrackingOverlapNotice />
 
 			<ContainerNames />
 

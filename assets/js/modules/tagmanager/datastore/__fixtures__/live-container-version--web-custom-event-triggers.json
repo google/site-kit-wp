@@ -1,0 +1,295 @@
+{
+  "accountId": "100",
+  "containerId": "301",
+  "containerVersionId": "1",
+  "deleted": null,
+  "description": null,
+  "fingerprint": "1704574515138",
+  "name": "Live Version with custom event triggers",
+  "path": "accounts/100/containers/301/versions/1",
+  "tagManagerUrl": "https://tagmanager.google.com/#/versions/accounts/100/containers/301/versions/1?apiLink=version",
+  "container": {
+    "accountId": "100",
+    "containerId": "301",
+    "domainName": null,
+    "fingerprint": "1656459960111",
+    "name": "Test Web with Custom Event Triggers",
+    "notes": null,
+    "path": "accounts/100/containers/301",
+    "publicId": "GTM-E000EV1",
+    "tagIds": [
+      "GTM-E000EV1"
+    ],
+    "tagManagerUrl": "https://tagmanager.google.com/#/container/accounts/100/containers/301/workspaces?apiLink=container",
+    "taggingServerUrls": null,
+    "usageContext": [
+      "web"
+    ],
+    "features": {
+      "supportBuiltInVariables": true,
+      "supportClients": false,
+      "supportEnvironments": true,
+      "supportFolders": true,
+      "supportGtagConfigs": false,
+      "supportTags": true,
+      "supportTemplates": true,
+      "supportTriggers": true,
+      "supportUserPermissions": true,
+      "supportVariables": true,
+      "supportVersions": true,
+      "supportWorkspaces": true,
+      "supportZones": true
+    }
+  },
+  "tag": [
+    {
+      "accountId": "100",
+      "blockingRuleId": null,
+      "blockingTriggerId": null,
+      "containerId": "301",
+      "fingerprint": "1704031882618",
+      "firingRuleId": null,
+      "firingTriggerId": [
+        "5",
+        "6",
+        "7"
+      ],
+      "liveOnly": null,
+      "monitoringMetadataTagNameKey": null,
+      "name": "Ads conversion pixel",
+      "notes": null,
+      "parentFolderId": null,
+      "path": null,
+      "paused": null,
+      "scheduleEndMs": null,
+      "scheduleStartMs": null,
+      "tagFiringOption": "oncePerEvent",
+      "tagId": "4",
+      "tagManagerUrl": null,
+      "type": "html",
+      "workspaceId": null,
+      "parameter": [
+        {
+          "key": "html",
+          "type": "template",
+          "value": "<script>window.conversionPixel && window.conversionPixel();</script>"
+        }
+      ],
+      "monitoringMetadata": {
+        "key": null,
+        "type": "map",
+        "value": null
+      },
+      "consentSettings": {
+        "consentStatus": "notSet"
+      }
+    }
+  ],
+  "builtInVariable": [
+    {
+      "accountId": "100",
+      "containerId": "301",
+      "name": "Page URL",
+      "path": null,
+      "type": "pageUrl",
+      "workspaceId": null
+    },
+    {
+      "accountId": "100",
+      "containerId": "301",
+      "name": "Page Hostname",
+      "path": null,
+      "type": "pageHostname",
+      "workspaceId": null
+    },
+    {
+      "accountId": "100",
+      "containerId": "301",
+      "name": "Page Path",
+      "path": null,
+      "type": "pagePath",
+      "workspaceId": null
+    },
+    {
+      "accountId": "100",
+      "containerId": "301",
+      "name": "Referrer",
+      "path": null,
+      "type": "referrer",
+      "workspaceId": null
+    },
+    {
+      "accountId": "100",
+      "containerId": "301",
+      "name": "Event",
+      "path": null,
+      "type": "event",
+      "workspaceId": null
+    }
+  ],
+  "trigger": [
+    {
+      "accountId": "100",
+      "containerId": "301",
+      "fingerprint": "1704031882618",
+      "name": "Add to cart",
+      "notes": null,
+      "parentFolderId": null,
+      "path": null,
+      "tagManagerUrl": null,
+      "triggerId": "5",
+      "type": "customEvent",
+      "workspaceId": null,
+      "customEventFilter": [
+        {
+          "type": "equals",
+          "parameter": [
+            {
+              "key": "arg0",
+              "type": "template",
+              "value": "{{_event}}"
+            },
+            {
+              "key": "arg1",
+              "type": "template",
+              "value": "add_to_cart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "accountId": "100",
+      "containerId": "301",
+      "fingerprint": "1704031882618",
+      "name": "Purchase",
+      "notes": null,
+      "parentFolderId": null,
+      "path": null,
+      "tagManagerUrl": null,
+      "triggerId": "6",
+      "type": "customEvent",
+      "workspaceId": null,
+      "customEventFilter": [
+        {
+          "type": "equals",
+          "parameter": [
+            {
+              "key": "arg0",
+              "type": "template",
+              "value": "{{_event}}"
+            },
+            {
+              "key": "arg1",
+              "type": "template",
+              "value": "purchase"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "accountId": "100",
+      "containerId": "301",
+      "fingerprint": "1704031882618",
+      "name": "Newsletter signup",
+      "notes": null,
+      "parentFolderId": null,
+      "path": null,
+      "tagManagerUrl": null,
+      "triggerId": "7",
+      "type": "customEvent",
+      "workspaceId": null,
+      "customEventFilter": [
+        {
+          "type": "equals",
+          "parameter": [
+            {
+              "key": "arg0",
+              "type": "template",
+              "value": "{{_event}}"
+            },
+            {
+              "key": "arg1",
+              "type": "template",
+              "value": "newsletter_signup"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "accountId": "100",
+      "containerId": "301",
+      "fingerprint": "1704031882618",
+      "name": "Contact (regex)",
+      "notes": null,
+      "parentFolderId": null,
+      "path": null,
+      "tagManagerUrl": null,
+      "triggerId": "8",
+      "type": "customEvent",
+      "workspaceId": null,
+      "customEventFilter": [
+        {
+          "type": "matchRegex",
+          "parameter": [
+            {
+              "key": "arg0",
+              "type": "template",
+              "value": "{{_event}}"
+            },
+            {
+              "key": "arg1",
+              "type": "template",
+              "value": "contact|submit_lead_form"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "accountId": "100",
+      "containerId": "301",
+      "fingerprint": "1704031882618",
+      "name": "Lead form page",
+      "notes": null,
+      "parentFolderId": null,
+      "path": null,
+      "tagManagerUrl": null,
+      "triggerId": "9",
+      "type": "customEvent",
+      "workspaceId": null,
+      "customEventFilter": [
+        {
+          "type": "equals",
+          "parameter": [
+            {
+              "key": "arg0",
+              "type": "template",
+              "value": "{{Page URL}}"
+            },
+            {
+              "key": "arg1",
+              "type": "template",
+              "value": "submit_lead_form"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "accountId": "100",
+      "containerId": "301",
+      "fingerprint": "1704031882618",
+      "name": "All pages",
+      "notes": null,
+      "parentFolderId": null,
+      "path": null,
+      "tagManagerUrl": null,
+      "triggerId": "10",
+      "type": "pageview",
+      "workspaceId": null
+    }
+  ]
+}
