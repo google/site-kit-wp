@@ -128,11 +128,14 @@ const StepSurveyQuestions: FC< SetupStepProps > = ( {
 	}
 
 	const hasCatalog = catalog !== undefined;
+
 	const canGoForward =
 		hasCatalog &&
 		selectedQuestions.length > 0 &&
 		! isSubmitting &&
 		! isSavingDraft;
+
+	const canSaveDraft = hasCatalog && hasUnsavedChanges;
 
 	async function onSubmit( event: FormEvent< HTMLFormElement > ) {
 		event.preventDefault();
@@ -286,7 +289,7 @@ const StepSurveyQuestions: FC< SetupStepProps > = ( {
 
 				<ExpressSetupStepActions
 					canGoForward={ canGoForward }
-					canSaveDraft={ hasUnsavedChanges }
+					canSaveDraft={ canSaveDraft }
 					isGoingForward={ isSubmitting }
 					isSavingDraft={ isSavingDraft }
 					label={ __( 'Next', 'google-site-kit' ) }
