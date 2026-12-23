@@ -530,17 +530,7 @@ $this->assertWPErrorWithMessage( 'Invalid module', $result );
 
 ### Using force_get_property and force_set_property
 
-Test private/protected properties:
-
-```php
-// Set protected property
-$this->force_set_property( $object, 'private_property', 'test_value' );
-
-// Get protected property
-$value = $this->force_get_property( $object, 'private_property' );
-
-$this->assertEquals( 'test_value', $value );
-```
+`TestCase` can read and set private and protected properties through reflection. Existing tests use these helpers, but do not add new calls to them. A test that reads private state breaks when the class is refactored, even when its behavior stays the same. Assert behavior through the public API instead. See [Reflection on private state](#reflection-on-private-state).
 
 ### Calling non-public methods
 
@@ -554,6 +544,40 @@ it on PHP versions older than 8.1, which still need it.
 $method = $this->get_accessible_method( $object, 'private_method' );
 $result = $method->invoke( $object, 'argument' );
 ```
+
+## What to Assert
+
+### Assert behavior first
+
+A test checks what the code does: its return value, its output, the REST response, the stored option or user option, the redirect, or the HTTP request it makes. A test that checks behavior keeps passing when the code is refactored. Check wiring or internals only when behavior cannot show the result.
+
+### Asserting hooks
+
+The test bootstrap loads and boots the whole plugin, so Site Kit's own hooks already exist in every test. A bare `has_action( $hook )` or `has_filter( $hook )` checks only that some callback is on the hook. It can pass because the booted plugin added the same hook, even when the class under test added nothing.
+
+When you assert a hook, pass the callback, and compare the result with `false` or with the expected priority:
+
+```php
+$migration->register();
+
+$this->assertNotFalse( has_action( 'admin_init', array( $migration, 'migrate' ) ) );
+```
+
+When the callback is a closure or a private method proxy, the test cannot pass the same callback. Fire the hook with `do_action()` or `apply_filters()` instead, and assert the behavior.
+
+### Reflection on private state
+
+Do not add new calls to `force_get_property()` or `force_set_property()`. Set up state through the constructor or the public API, and assert through the public API. When a class gives a test no way to observe a result, add a constructor argument the test can pass, such as a collaborator that records calls.
+
+### Assertions in refactoring pull requests
+
+A pull request that only moves code, without changing behavior, treats each kind of assertion differently:
+
+| Assertion                                                  | Example                                                                         | In a pull request that moves code                                                                                                 |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Behavior: output, REST responses, stored values, redirects | A redirect caught as a `RedirectException`                                      | Unchanged.                                                                                                                        |
+| Wiring: which hooks a class adds                           | `has_action( 'admin_init', array( $migration, 'migrate' ) )` after `register()` | Moves with the responsibility to the new class's test, with the same expectations. Every removed wiring assertion has a new home. |
+| Internals: private state read or set through reflection    | `force_get_property( $screens, 'screens' )`                                     | Rewritten to assert behavior, in a separate pull request before the move.                                                         |
 
 ## Testing Patterns
 
@@ -574,10 +598,12 @@ public function test_register() {
         $routes
     );
 
-    // Verify hooks registered
-    $this->assertTrue( has_action( 'wp_head' ) );
+    // Verify the hook and its callback
+    $this->assertNotFalse( has_action( 'template_redirect', array( $this->module, 'register_tag' ) ) );
 }
 ```
+
+Pass the callback to `has_action()`. See [Asserting hooks](#asserting-hooks).
 
 ### Testing Settings
 
@@ -740,18 +766,20 @@ public function test_single_site_only_feature() {
 
 ### Testing Feature Flags
 
+The test bootstrap boots the plugin with every feature flag off, so anything wired behind a flag at boot is not registered. Turn the flag on with `enable_feature()` before you create and register the class under test:
+
 ```php
-public function test_feature_flag_enabled() {
-    $reset = $this->enable_feature( 'userInput' );
+public function test_register__with_flag_enabled() {
+    $this->enable_feature( 'googleTagGateway' );
 
-    $this->assertTrue( Feature_Flags::enabled( 'userInput' ) );
+    $google_tag_gateway = new Google_Tag_Gateway( $this->context, $this->options );
+    $google_tag_gateway->register();
 
-    // Reset feature flag after test
-    $reset();
-
-    $this->assertFalse( Feature_Flags::enabled( 'userInput' ) );
+    // Assert on the behavior the flag enables.
 }
 ```
+
+`enable_feature()` returns a callback that turns the flag off again. Hooks are isolated between tests, so call it only to turn the flag off within the same test. See [feature-flags.md](feature-flags.md#testing-flagged-code).
 
 ### Testing with Constants
 
