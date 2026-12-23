@@ -70,8 +70,8 @@ class Create_Conversion_InsightTest extends TestCase {
 
 	public function tear_down() {
 		parent::tear_down();
-		// Leave no server behind for the next test class.
-		unset( $GLOBALS['wp_rest_server'] );
+		// Leave no server and no `Accept` header behind for the next test class.
+		unset( $GLOBALS['wp_rest_server'], $_SERVER['HTTP_ACCEPT'] );
 	}
 
 	/**
@@ -159,12 +159,134 @@ class Create_Conversion_InsightTest extends TestCase {
 						),
 					),
 				),
+				'count_label' => 'Total form completions',
+				'rate_label'  => 'Form completion rate',
 				'async'       => true,
 				'site_id'     => $site_id,
 				'site_secret' => $site_secret,
 			),
 			json_decode( $service_request['args']['body'], true ),
-			'The body should be the entry the payload builder built from the reports of `2026-09-15`, with `async` set to true and the site credentials.'
+			'The body should be the entry the payload builder built from the reports of `2026-09-15`, with the labels of the Leads tiles, `async` set to true, and the site credentials.'
+		);
+	}
+
+	/**
+	 * @dataProvider data_tile_labels
+	 *
+	 * @param array  $detected_events The events Analytics has found on the site.
+	 * @param string $goal_type       The goal type of the widget.
+	 * @param string $tab             The tab of the request, or an empty string for the whole widget.
+	 * @param array  $key_action_row  The row of the key action report that counts the widget's event.
+	 * @param string $count_label     The title of the widget's total tile.
+	 * @param string $rate_label      The title of the widget's rate tile.
+	 */
+	public function test_rest_endpoint__sends_the_labels_of_the_tiles( array $detected_events, $goal_type, $tab, array $key_action_row, $count_label, $rate_label ) {
+		$this->enable_conversion_insights();
+		// The user is in English, because the names have to be sent in English too.
+		// Without them, the service writes names of its own.
+		update_user_meta( $this->admin_id, 'locale', 'en_US' );
+		$this->analytics->get_settings()->merge( array( 'detectedEvents' => $detected_events ) );
+		$this->report_rows = array( 'key_actions' => array( $key_action_row ) );
+
+		$this->request(
+			array(
+				'goalType' => $goal_type,
+				'tab'      => $tab,
+				'endDate'  => '2026-09-15',
+			)
+		);
+
+		$this->assertCount( 1, $this->service_requests, 'One request should reach the service for a widget or a tab with conversions.' );
+		$this->assertArrayIntersection(
+			array(
+				'count_label' => $count_label,
+				'rate_label'  => $rate_label,
+			),
+			json_decode( $this->service_requests[0]['args']['body'], true ),
+			'The labels should be the titles of the total tile and the rate tile of the widget.'
+		);
+	}
+
+	public function data_tile_labels() {
+		return array(
+			'a store with purchases and adds to cart' => array(
+				array( 'purchase', 'add_to_cart' ),
+				'ecommerce',
+				'',
+				array( 'purchase', 'date_range_0', '20' ),
+				'Total sales',
+				'Sales rate',
+			),
+			'a store with adds to cart only'          => array(
+				array( 'add_to_cart' ),
+				'ecommerce',
+				'',
+				array( 'add_to_cart', 'date_range_0', '20' ),
+				'Products added to cart',
+				'Add to cart rate',
+			),
+			'a provider tab with purchases and adds to cart' => array(
+				array( 'purchase', 'add_to_cart' ),
+				'ecommerce',
+				'woocommerce',
+				array( 'purchase', 'woocommerce', 'date_range_0', '20' ),
+				'Total sales',
+				'Sales rate',
+			),
+			'a provider tab with adds to cart only'   => array(
+				array( 'add_to_cart' ),
+				'ecommerce',
+				'woocommerce',
+				array( 'add_to_cart', 'woocommerce', 'date_range_0', '20' ),
+				'Products added to cart',
+				'Add to cart rate',
+			),
+			'a form tab'                              => array(
+				array( 'contact' ),
+				'lead',
+				'123',
+				array( 'contact', '123', 'date_range_0', '20' ),
+				'Total form completions',
+				'Form completion rate',
+			),
+		);
+	}
+
+	public function test_rest_endpoint__sends_the_labels_in_the_language_of_a_view_only_user() {
+		$view_only_user_id = $this->create_view_only_user_of_analytics();
+
+		update_user_meta( $view_only_user_id, 'locale', 'fr_FR' );
+		$this->switch_to_user( $view_only_user_id );
+		$this->enable_conversion_insights();
+
+		// The browser sends both with each request.
+		$_GET['_locale']        = 'user';
+		$_SERVER['HTTP_ACCEPT'] = 'application/json, */*;q=0.1';
+
+		// Stands in for the language packs: adds the locale of the request to each
+		// text of the plugin, such as "Form completion rate in fr_FR".
+		add_filter(
+			'gettext',
+			fn( $translation, $text, $domain ) => 'google-site-kit' === $domain ? "$text in " . determine_locale() : $translation,
+			10,
+			3
+		);
+
+		$this->request(
+			array(
+				'goalType' => 'lead',
+				'endDate'  => '2026-09-15',
+			)
+		);
+
+		$this->assertCount( 1, $this->service_requests, 'The request of a view-only user should reach the service.' );
+		$this->assertArrayIntersection(
+			array(
+				'count_label' => 'Total form completions in fr_FR',
+				'rate_label'  => 'Form completion rate in fr_FR',
+			),
+			json_decode( $this->service_requests[0]['args']['body'], true ),
+			'The labels should be in the language of the view-only user, not in the language of the site or of the administrator who owns Analytics.'
 		);
 	}
 

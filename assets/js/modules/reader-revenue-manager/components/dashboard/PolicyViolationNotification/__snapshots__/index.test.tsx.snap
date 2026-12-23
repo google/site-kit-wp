@@ -46,6 +46,7 @@ exports[`PolicyViolationNotification should render error notification for immedi
                 <button
                   class="mdc-button mdc-button--tertiary"
                   target="_self"
+                  type="button"
                 >
                   <span
                     class="mdc-button__label"
@@ -123,6 +124,7 @@ exports[`PolicyViolationNotification should render warning notification for pend
                 <button
                   class="mdc-button mdc-button--tertiary"
                   target="_self"
+                  type="button"
                 >
                   <span
                     class="mdc-button__label"

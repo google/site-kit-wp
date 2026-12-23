@@ -43,13 +43,13 @@ import { Button } from '@/js/googlesitekit-components';
 import { useKeyCodesInside } from '@/js/hooks/useKeyCodesInside';
 import Calendar from './Calendar';
 import {
-	DATE_RANGE_PICKER_MONTH_OPTION_CLASS,
 	DATE_RANGE_PICKER_PANEL_ID,
 	DATE_RANGE_PICKER_PANEL_MIN_HEIGHT,
 	DATE_RANGE_PICKER_PANEL_WIDTH,
 } from './constants';
 import DateFields from './DateFields';
 import PresetRail from './PresetRail';
+import { getMonthMenu } from './utils';
 
 interface DateRangePickerPanelProps {
 	anchorTop: number;
@@ -83,10 +83,7 @@ const DateRangePickerPanel: FC< DateRangePickerPanelProps > = ( {
 			return;
 		}
 
-		const monthMenu = document
-			.querySelector( `.${ DATE_RANGE_PICKER_MONTH_OPTION_CLASS }` )
-			// eslint-disable-next-line sitekit/acronym-case -- Native DOM type name.
-			?.closest< HTMLElement >( '.mdc-select__menu' );
+		const monthMenu = getMonthMenu();
 
 		if ( panelRef.current && monthMenu ) {
 			setFocusTrapContainers( [ panelRef.current, monthMenu ] );

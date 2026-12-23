@@ -25,25 +25,28 @@ import { FC } from 'react';
 /**
  * WordPress dependencies
  */
-import { __, _n, sprintf } from '@wordpress/i18n';
+import { Fragment } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 
 /**
  * Internal dependencies
  */
-import getPDFTileChange from '@/js/components/pdf-export/getPDFTileChange';
 import { createPDFStyles } from '@/js/components/pdf-export/pdf-scale';
 import { PDF_COLORS } from '@/js/components/pdf-export/pdf-theme';
+import { capitalizeWords } from '@/js/components/pdf-export/pdf-utils';
 import PDFCard from '@/js/components/pdf-export/shared-react-pdf-components/PDFCard';
-import PDFMetricTile from '@/js/components/pdf-export/shared-react-pdf-components/PDFMetricTile';
 import PDFMetricTileTable from '@/js/components/pdf-export/shared-react-pdf-components/PDFMetricTileTable';
 import PDFTypography from '@/js/components/pdf-export/shared-react-pdf-components/PDFTypography';
 import { PDFWidgetComponentProps } from '@/js/googlesitekit/widgets/types';
 import { TYPICAL_TRAFFIC_BREAKDOWN_COLUMNS } from '@/js/modules/analytics-4/components/traffic-overview/breakdown/typicalColumns';
-import { numFmt } from '@/js/util';
+import { TYPICAL_TRAFFIC_PDF_LINE_CHART_HEIGHT } from '@/js/modules/analytics-4/components/traffic-overview/constants';
+import { hasTypicalTrafficRange } from '@/js/modules/analytics-4/components/traffic-overview/utils';
 import {
 	TrafficBreakdownRow,
 	TypicalTrafficOverviewPDFData,
 } from './getTypicalTrafficOverviewPDFData';
+import TrafficChartLegendPDF from './TrafficChartLegendPDF';
+import TrafficHeaderMetricsPDF from './TrafficHeaderMetricsPDF';
 import TrafficOverviewKeyFactorsPDF from './TrafficOverviewKeyFactorsPDF';
 import TrafficOverviewNoticePDF from './TrafficOverviewNoticePDF';
 
@@ -54,9 +57,12 @@ const styles = createPDFStyles( {
 	chart: {
 		width: '100%',
 		// Fit the line chart to the card width without stretching it.
-		height: 133,
+		height: TYPICAL_TRAFFIC_PDF_LINE_CHART_HEIGHT,
 		objectFit: 'contain',
 		marginTop: 7,
+	},
+	legend: {
+		marginTop: 9,
 	},
 	breakdowns: {
 		flexDirection: 'row',
@@ -89,22 +95,6 @@ const styles = createPDFStyles( {
 		marginTop: 16,
 	},
 } );
-
-/**
- * Capitalizes the first letter of each word, as CSS `text-transform: capitalize` does.
- *
- * @since 1.194.0
- *
- * @param {string} label A dimension value, such as `smart tv`.
- * @return {string} The label with each word capitalized, such as `Smart Tv`.
- */
-function capitalizeWords( label: string ): string {
-	return label.replace(
-		/(^|\s)([^\s\w]*)(\w)/g,
-		( match, space, punctuation, letter ) =>
-			`${ space }${ punctuation }${ letter.toUpperCase() }`
-	);
-}
 
 /**
  * Maps a breakdown's rows to `PDFMetricTileTable` rows.
@@ -146,26 +136,7 @@ const TypicalTrafficOverviewPDF: FC< PDFWidgetComponentProps > = ( {
 		deviceBreakdown,
 	} = trafficData;
 
-	// No previous visits print no change, as on the dashboard.
-	const { change, changeType } = getPDFTileChange(
-		totalVisits.previous || 0,
-		totalVisits.current
-	);
-
 	const dayCount = dailyTraffic.length;
-	const comparisonLabel =
-		dayCount > 0
-			? sprintf(
-					/* translators: %d: number of days in the comparison period */
-					_n(
-						'Vs. prev. %d day',
-						'Vs. prev. %d days',
-						dayCount,
-						'google-site-kit'
-					),
-					dayCount
-			  )
-			: undefined;
 
 	// The analysis compares the visits with their typical range, so it prints
 	// only where the chart draws the band. Otherwise, the notice of what the
@@ -200,25 +171,25 @@ const TypicalTrafficOverviewPDF: FC< PDFWidgetComponentProps > = ( {
 						style={ styles.summaryNotice }
 					/>
 				) }
-				<PDFMetricTile
-					title={ __( 'Total visits', 'google-site-kit' ) }
-					value={ numFmt( totalVisits.current ) }
-					subtitle={ sprintf(
-						/* translators: %s: the number of people who visited the site, counting each person once, such as "1.2K" */
-						_n(
-							'%s unique visitor',
-							'%s unique visitors',
-							uniqueVisitors,
-							'google-site-kit'
-						),
-						numFmt( uniqueVisitors )
-					) }
-					change={ change }
-					changeType={ changeType }
-					changeLabel={ change ? comparisonLabel : undefined }
+				<TrafficHeaderMetricsPDF
+					totalVisits={ totalVisits }
+					uniqueVisitors={ uniqueVisitors }
+					dayCount={ dayCount }
 				/>
 				{ lineChartImage && (
-					<Image src={ lineChartImage } style={ styles.chart } />
+					<Fragment>
+						<Image src={ lineChartImage } style={ styles.chart } />
+						{ dayCount > 0 && (
+							<View style={ styles.legend }>
+								<TrafficChartLegendPDF
+									dayCount={ dayCount }
+									hasTypicalTrafficRange={ hasTypicalTrafficRange(
+										dailyTraffic
+									) }
+								/>
+							</View>
+						) }
+					</Fragment>
 				) }
 			</PDFCard>
 			{ typicalTraffic?.keyFactorsAvailable && (

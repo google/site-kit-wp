@@ -215,3 +215,9 @@ export const TRAFFIC_CARD_VISIT_COUNT_PROMPT_SLUG =
  * @since 1.192.0
  */
 export const RECENT_ACTIVITY_ZERO_INTERACTION_VISIT_COUNT = 3;
+
+/**
+ * The height of the line chart in the PDF report's Traffic section, as in the
+ * Figma design: the gridlines, and the date labels below them.
+ */
+export const TYPICAL_TRAFFIC_PDF_LINE_CHART_HEIGHT = 252;

@@ -193,14 +193,7 @@ When a system needs a new file:
 ## Step 7 — Write in plain words
 
 The readers include engineers whose first language is not English, and AI tools that take every
-sentence literally. Follow the plain-words rules in
-`.agents/skills/write-implementation-brief/SKILL.md` Step 5 ("Content"). In short:
-
-- Short sentences, one idea each. Use the simplest accurate word.
-- No idioms or metaphors. Say what the code does.
-- Name who does what: "`Notices` renders each active notice", not "notices are rendered".
-- List the members of any set you name, such as the tags an allowlist keeps.
-- Spell names exactly as the code does.
+sentence literally. Read `docs/context/writing.md` and follow it.
 
 ## Step 8 — Verify and report
 
