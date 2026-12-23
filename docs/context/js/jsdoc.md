@@ -66,7 +66,7 @@ function myFunction( paramName, optionalParam = defaultValue ) {
  */
 ```
 
-A block can have more than one `\@since` tag. The first tag is the version that introduced the code. Each later tag is the version of a change, followed by a description of the change. The `jsdoc-requires-since` rule requires that description on every tag after the first, starting with a capital letter and ending with a period. The rule also requires the tags in version order, with `n.e.x.t` last.
+A block can have more than one `\@since` tag. The first tag is the version that introduced the code. Each later tag is the version of a change, followed by a description of the change. The `jsdoc-requires-since` rule requires that description on every tag after the first, starting with a capital letter and ending with a period. The rule also requires the released versions in order. It doesn't check where an `n.e.x.t` tag sits, so put it last yourself.
 
 Give a block **at most one `\@since n.e.x.t` tag**. All unreleased changes ship in the same version, so a second `n.e.x.t` tag adds nothing:
 

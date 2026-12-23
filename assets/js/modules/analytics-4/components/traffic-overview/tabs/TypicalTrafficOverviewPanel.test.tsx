@@ -351,7 +351,7 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 			] );
 		} );
 
-		it( 'should say that the site has no visitors in a column whose breakdown report has no rows', async () => {
+		it( 'should say that the site has no visits in a column whose breakdown report has no rows', async () => {
 			provideTypicalTrafficBreakdownReports( registry, {
 				channels: [ [ 'Direct', 10 ] ],
 				locations: [],
@@ -365,7 +365,7 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 			expect(
 				getByRole( 'region', { name: 'Visits by locations' } )
 			).toHaveTextContent(
-				'No data to display: your site hasn’t received any visitors yet'
+				'No data to display: your site hasn’t received any visits yet'
 			);
 		} );
 
@@ -1354,7 +1354,7 @@ describe( 'TypicalTrafficOverviewPanel', () => {
 			).toHaveTextContent( '0' );
 			expect(
 				getAllByText(
-					'No data to display: your site hasn’t received any visitors yet'
+					'No data to display: your site hasn’t received any visits yet'
 				)
 			).toHaveLength( 3 );
 			expect(
