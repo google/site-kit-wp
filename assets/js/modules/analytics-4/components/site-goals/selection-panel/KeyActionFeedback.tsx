@@ -97,6 +97,7 @@ interface KeyActionFeedbackProps {
  * each vote.
  *
  * @since 1.194.0
+ * @since n.e.x.t Named the thumbs with the answers to the question.
  *
  * @param props          Component props.
  * @param props.goalType Goal type (`ecommerce` or `lead`).
@@ -136,6 +137,14 @@ const KeyActionFeedback: FC< KeyActionFeedbackProps > = ( { goalType } ) => {
 				feedbackOptions={ FEEDBACK_OPTIONS }
 				onVote={ handleVote }
 				ariaLabel={ __( 'Is this a key action?', 'google-site-kit' ) }
+				upvoteAriaLabel={ __(
+					'Yes, this is a key action',
+					'google-site-kit'
+				) }
+				downvoteAriaLabel={ __(
+					'No, this is not a key action',
+					'google-site-kit'
+				) }
 				popperPlacement="bottom-end"
 				feedbackMenuPlacement="bottom-end"
 			/>

@@ -275,7 +275,7 @@ describe( 'InsightNotice', () => {
 			);
 
 			fireEvent.click(
-				getByRole( 'button', { name: 'No, this was not helpful' } )
+				getByRole( 'button', { name: 'No, this is not accurate' } )
 			);
 
 			expect( mockTrackEvent ).toHaveBeenCalledWith(
@@ -353,7 +353,7 @@ describe( 'InsightNotice', () => {
 		);
 
 		fireEvent.click(
-			getByRole( 'button', { name: 'Yes, this was helpful' } )
+			getByRole( 'button', { name: 'Yes, this is accurate' } )
 		);
 
 		await waitFor( () =>
@@ -374,13 +374,13 @@ describe( 'InsightNotice', () => {
 
 		expect(
 			getByRole( 'button', {
-				name: 'Yes, this was helpful',
+				name: 'Yes, this is accurate',
 				pressed: false,
 			} )
 		).toBeInTheDocument();
 
 		fireEvent.click(
-			getByRole( 'button', { name: 'No, this was not helpful' } )
+			getByRole( 'button', { name: 'No, this is not accurate' } )
 		);
 
 		await waitFor( () =>
@@ -404,13 +404,13 @@ describe( 'InsightNotice', () => {
 
 		expect(
 			getByRole( 'button', {
-				name: 'Yes, this was helpful',
+				name: 'Yes, this is accurate',
 				pressed: true,
 			} )
 		).toBeInTheDocument();
 
 		fireEvent.click(
-			getByRole( 'button', { name: 'No, this was not helpful' } )
+			getByRole( 'button', { name: 'No, this is not accurate' } )
 		);
 		await waitForRegistry();
 
@@ -446,7 +446,7 @@ describe( 'InsightNotice', () => {
 			);
 
 		fireEvent.click(
-			getByRole( 'button', { name: 'Yes, this was helpful' } )
+			getByRole( 'button', { name: 'Yes, this is accurate' } )
 		);
 		fireEvent.click(
 			getByRole( 'menuitem', {
@@ -493,7 +493,7 @@ describe( 'InsightNotice', () => {
 		);
 
 		fireEvent.click(
-			getByRole( 'button', { name: 'Yes, this was helpful' } )
+			getByRole( 'button', { name: 'Yes, this is accurate' } )
 		);
 		fireEvent.click(
 			getByRole( 'menuitem', {

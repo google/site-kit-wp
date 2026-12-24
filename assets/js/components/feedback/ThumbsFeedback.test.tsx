@@ -31,6 +31,7 @@ import {
 	provideUserCapabilities,
 	render,
 	waitFor,
+	waitForTimeouts,
 } from '../../../../tests/js/test-utils';
 import { VoteDirection } from './constants';
 import ThumbsFeedback from './ThumbsFeedback';
@@ -69,6 +70,45 @@ describe( 'ThumbsFeedback', () => {
 			getByRole( 'button', { name: 'No, this was not helpful' } )
 		).toBeInTheDocument();
 	} );
+
+	it( 'should name each thumb by the label passed for it', () => {
+		const { getByRole } = render(
+			<ThumbsFeedback
+				upvoteAriaLabel="Yes, this is accurate"
+				downvoteAriaLabel="No, this is not accurate"
+			/>,
+			{ registry }
+		);
+
+		expect(
+			getByRole( 'button', { name: 'Yes, this is accurate' } )
+		).toHaveClass( 'googlesitekit-thumbs-feedback__button--up' );
+		expect(
+			getByRole( 'button', { name: 'No, this is not accurate' } )
+		).toHaveClass( 'googlesitekit-thumbs-feedback__button--down' );
+	} );
+
+	it.each( [ 'Yes, this is accurate', 'No, this is not accurate' ] )(
+		'should show no tooltip when the pointer is over "%s"',
+		async ( name ) => {
+			const { getByRole, queryByRole } = render(
+				<ThumbsFeedback
+					upvoteAriaLabel="Yes, this is accurate"
+					downvoteAriaLabel="No, this is not accurate"
+				/>,
+				{ registry }
+			);
+
+			fireEvent.mouseOver( getByRole( 'button', { name } ) );
+
+			// A `Button` opens its tooltip 100ms after the pointer reaches it.
+			await act( async () => {
+				await waitForTimeouts( 150 );
+			} );
+
+			expect( queryByRole( 'tooltip' ) ).not.toBeInTheDocument();
+		}
+	);
 
 	it( 'dispatches sendFeedback with the up payload on thumbs-up click', async () => {
 		mockSendFeedback();
