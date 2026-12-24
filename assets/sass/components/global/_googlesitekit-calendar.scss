@@ -50,7 +50,6 @@
 	.googlesitekit-calendar__month-header {
 		align-items: center;
 		display: flex;
-		grid-auto-rows: max-content;
 		grid-column: 1 / -1;
 
 		&:has(.googlesitekit-calendar__month-nav ~ .googlesitekit-calendar__month-nav) {
