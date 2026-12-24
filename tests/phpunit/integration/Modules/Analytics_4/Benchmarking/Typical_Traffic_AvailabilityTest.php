@@ -170,16 +170,16 @@ class Typical_Traffic_AvailabilityTest extends TestCase {
 	 *
 	 * @param int $period_days The period's length in days.
 	 */
-	public function test_get__has_low_traffic_under_3_visits_on_every_day_of_the_period( $period_days ) {
+	public function test_get__has_low_traffic_under_3_visits_on_every_day_of_the_period_and_the_period_before_it( $period_days ) {
 		// A year of 100 visits a day, then 0, 1 or 2 visits on each day of the
-		// period.
+		// period before the period and of the period.
 		$availability = Typical_Traffic_Availability::get(
-			new Period_Baseline( $this->get_rows_with_visits( '2026-09-15', array_merge( array_fill( 0, 365, 100 ), array_map( fn( $day ) => $day % 3, range( 1, $period_days ) ) ) ) ),
+			new Period_Baseline( $this->get_rows_with_visits( '2026-09-15', array_merge( array_fill( 0, 365, 100 ), array_map( fn( $day ) => $day % 3, range( 1, 2 * $period_days ) ) ) ) ),
 			'2026-09-15',
 			$period_days
 		);
 
-		$this->assertTrue( $availability['low_traffic'], "A $period_days-day period should have low traffic with under 3 visits on every day, whatever the history before it." );
+		$this->assertTrue( $availability['low_traffic'], "A $period_days-day period should have low traffic with under 3 visits on every day of it and of the period before it, whatever the history before them." );
 		$this->assertFalse( $availability['band_available'], "A $period_days-day period of a site with low traffic should have no band." );
 		$this->assertFalse( $availability['key_factors_available'], "A $period_days-day period of a site with low traffic should have no key factors." );
 		$this->assertFalse( $availability['insight_request_allowed'], "A $period_days-day period of a site with low traffic should get no insight request." );
@@ -194,15 +194,36 @@ class Typical_Traffic_AvailabilityTest extends TestCase {
 	 * @param int $period_days The period's length in days.
 	 */
 	public function test_get__has_no_low_traffic_with_3_visits_on_a_day_of_the_period( $period_days ) {
-		// A year of 100 visits a day, then 2 visits on each day of the period
+		// A year of 2 visits a day, then 2 visits on each day of the period
 		// but its first, which has 3.
 		$availability = Typical_Traffic_Availability::get(
-			new Period_Baseline( $this->get_rows_with_visits( '2026-09-15', array_merge( array_fill( 0, 365, 100 ), array( 3 ), array_fill( 0, $period_days - 1, 2 ) ) ) ),
+			new Period_Baseline( $this->get_rows_with_visits( '2026-09-15', array_merge( array_fill( 0, 365, 2 ), array( 3 ), array_fill( 0, $period_days - 1, 2 ) ) ) ),
 			'2026-09-15',
 			$period_days
 		);
 
 		$this->assertFalse( $availability['low_traffic'], "A $period_days-day period with 3 visits on one of its days should not have low traffic." );
+		$this->assertTrue( $availability['band_available'], "A $period_days-day period should have its band." );
+		$this->assertTrue( $availability['key_factors_available'], "A $period_days-day period should have its key factors." );
+		$this->assertTrue( $availability['insight_request_allowed'], "A $period_days-day period should get an insight request." );
+	}
+
+	/**
+	 * @dataProvider data_period_lengths
+	 *
+	 * @param int $period_days The period's length in days.
+	 */
+	public function test_get__has_no_low_traffic_with_3_visits_on_a_day_of_the_period_before_it( $period_days ) {
+		// A year of 2 visits a day, then 2 visits on each day of the period
+		// before the period but its first, which has 3, and 0 visits on each
+		// day of the period, as when a site loses its tag.
+		$availability = Typical_Traffic_Availability::get(
+			new Period_Baseline( $this->get_rows_with_visits( '2026-09-15', array_merge( array_fill( 0, 365, 2 ), array( 3 ), array_fill( 0, $period_days - 1, 2 ), array_fill( 0, $period_days, 0 ) ) ) ),
+			'2026-09-15',
+			$period_days
+		);
+
+		$this->assertFalse( $availability['low_traffic'], "A $period_days-day period whose previous period has 3 visits on one of its days should not have low traffic, so the band can show the drop." );
 		$this->assertTrue( $availability['band_available'], "A $period_days-day period should have its band." );
 		$this->assertTrue( $availability['key_factors_available'], "A $period_days-day period should have its key factors." );
 		$this->assertTrue( $availability['insight_request_allowed'], "A $period_days-day period should get an insight request." );
@@ -216,7 +237,7 @@ class Typical_Traffic_AvailabilityTest extends TestCase {
 		);
 	}
 
-	public function test_get__reads_only_the_days_of_the_period() {
+	public function test_get__has_no_low_traffic_with_3_visits_on_every_day_of_the_period() {
 		// A year of 1 visit a day, then 3 visits on each day of the period.
 		$availability = Typical_Traffic_Availability::get(
 			new Period_Baseline( $this->get_rows_with_visits( '2026-09-15', array_merge( array_fill( 0, 365, 1 ), array_fill( 0, 28, 3 ) ) ) ),
@@ -250,6 +271,32 @@ class Typical_Traffic_AvailabilityTest extends TestCase {
 		return array(
 			'2 visits a day' => array( 2, true ),
 			'3 visits a day' => array( 3, false ),
+		);
+	}
+
+	/**
+	 * @dataProvider data_history_starts_in_the_period_before_the_period
+	 *
+	 * @param int  $first_day_visits The visits on the first day of the history.
+	 * @param bool $low_traffic      Whether the site has low traffic.
+	 */
+	public function test_get__reads_a_period_before_the_period_that_starts_before_the_history_over_its_own_days( $first_day_visits, $low_traffic ) {
+		// 30 days of history for a 28-day period, so the period before it has
+		// 2 days of history: the first, then a day of 2 visits. The period has
+		// 2 visits on each day.
+		$availability = Typical_Traffic_Availability::get(
+			new Period_Baseline( $this->get_rows_with_visits( '2026-09-15', array_merge( array( $first_day_visits ), array_fill( 0, 29, 2 ) ) ) ),
+			'2026-09-15',
+			28
+		);
+
+		$this->assertSame( $low_traffic, $availability['low_traffic'], "$first_day_visits visits on the first day of history, in the period before the period, should have low traffic only under 3." );
+	}
+
+	public function data_history_starts_in_the_period_before_the_period() {
+		return array(
+			'2 visits on the first day' => array( 2, true ),
+			'3 visits on the first day' => array( 3, false ),
 		);
 	}
 

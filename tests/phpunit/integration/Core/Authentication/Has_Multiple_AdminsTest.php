@@ -169,6 +169,36 @@ class Has_Multiple_AdminsTest extends TestCase {
 		$this->assertEquals( 2, $this->transients->get( Has_Multiple_Admins::OPTION ), 'Transient should reflect two admins' );
 	}
 
+	/**
+	 * @group ms-required
+	 */
+	public function test_get__multisite_sparse_super_admins() {
+		// Verify we have only one admin user to start with.
+		$this->assertCount( 1, get_users( array( 'role' => 'administrator' ) ), 'There should be one admin user to begin with' );
+
+		$super_admin = $this->factory()->user->create_and_get( array( 'role' => 'administrator' ) );
+		$this->factory()->user->create( array( 'role' => 'administrator' ) );
+
+		// Force a super admin list that has no index `0`.
+		add_filter(
+			'pre_site_option_site_admins',
+			function () use ( $super_admin ) {
+				return array( 5 => $super_admin->user_login );
+			}
+		);
+
+		$has_multiple_admins = new Has_Multiple_Admins( $this->transients );
+		$has_multiple_admins->register();
+
+		// Should not trigger an "Undefined array key 0" warning, and should
+		// return TRUE since there is one super admin and other local admins.
+		$this->assertTrue( $has_multiple_admins->get(), 'Should return true when the super admin list has non-sequential keys' );
+
+		// One super admin (excluded from the local check) plus the default
+		// admin and the second local admin = three admins.
+		$this->assertEquals( 3, $this->transients->get( Has_Multiple_Admins::OPTION ), 'Transient should count the super admin only once' );
+	}
+
 	public function test_get__multisite_many_super_admins() {
 		if ( ! is_multisite() ) {
 			$this->markTestSkipped( 'This test only runs on multisite.' );

@@ -42,7 +42,7 @@ class WooCommerceTest extends TestCase {
 	}
 
 	public function tear_down() {
-		unset( $_SERVER['HTTP_REFERER'], $_SERVER['HTTP_RANGE'] );
+		unset( $_SERVER['HTTP_REFERER'], $_SERVER['HTTP_RANGE'], $_SERVER['HTTP_X_PLAYBACK_SESSION_ID'] );
 		// The test framework resets the permalink structure only for core tests. The reset also drops the endpoint
 		// that the referer test adds.
 		$this->set_permalink_structure( '' );
@@ -143,6 +143,26 @@ class WooCommerceTest extends TestCase {
 		do_action( 'woocommerce_download_product', 'customer@example.com', 'wc_order_abc123', 34, 12, 'a1b2c3d4', 56 );
 
 		$this->assertSame( array(), $this->added_events, 'A request for a later part of the file should add no `product_download`.' );
+	}
+
+	public function test_register_hooks__adds_product_download_event_for_range_from_first_byte() {
+		// Fails if the check for Apple's media player reads the `Range` header in place of `X-Playback-Session-Id`.
+		$this->woocommerce->register_hooks( $this->create_event_collector_mock() );
+		$_SERVER['HTTP_RANGE'] = 'bytes=0-';
+
+		do_action( 'woocommerce_download_product', 'customer@example.com', 'wc_order_abc123', 34, 12, 'a1b2c3d4', 56 );
+
+		$this->assertCount( 1, $this->added_events, 'A request from the first byte of the file, with no `X-Playback-Session-Id` header, should add one event.' );
+	}
+
+	public function test_register_hooks__adds_no_product_download_event_for_request_from_apple_media_player() {
+		$this->woocommerce->register_hooks( $this->create_event_collector_mock() );
+		$_SERVER['HTTP_RANGE']                 = 'bytes=0-1';
+		$_SERVER['HTTP_X_PLAYBACK_SESSION_ID'] = '7413D8AD-9E39-4817-884B-9DDF16DDF58F';
+
+		do_action( 'woocommerce_download_product', 'customer@example.com', 'wc_order_abc123', 34, 12, 'a1b2c3d4', 56 );
+
+		$this->assertSame( array(), $this->added_events, "A request from Apple's media player, with an `X-Playback-Session-Id` header, should add no `product_download`." );
 	}
 
 	/**

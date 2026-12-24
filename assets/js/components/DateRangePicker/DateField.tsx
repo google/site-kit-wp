@@ -19,12 +19,12 @@
 /**
  * External dependencies
  */
-import { FC, FocusEvent, MouseEvent } from 'react';
+import { FC, MouseEvent } from 'react';
 
 /**
  * WordPress dependencies
  */
-import { useCallback, useRef, useState } from '@wordpress/element';
+import { useCallback, useRef } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 
 /**
@@ -48,7 +48,6 @@ const DateField: FC< DateFieldProps > = ( { label, value, endpoint } ) => {
 	const inputRef = useRef< HTMLInputElement | HTMLTextAreaElement | null >(
 		null
 	);
-	const [ isFocused, setIsFocused ] = useState( false );
 
 	const { selection, setSelection, setFocusTarget } = useDraftDates();
 
@@ -64,21 +63,13 @@ const DateField: FC< DateFieldProps > = ( { label, value, endpoint } ) => {
 		[]
 	);
 
-	const showClearButton = isFocused && !! value;
+	// The clear button is only visible while focus is in the field, but it
+	// stays in the document so that Shift+Tab can reach it from outside.
+	const hasClearButton = !! value;
 
 	const onFocus = useCallback( () => {
 		setFocusTarget( endpoint );
-		setIsFocused( true );
 	}, [ endpoint, setFocusTarget ] );
-
-	// Focus moving between the input and its clear button stays in the field.
-	const onBlur = useCallback( ( event: FocusEvent< HTMLDivElement > ) => {
-		if (
-			! event.currentTarget.contains( event.relatedTarget as Node | null )
-		) {
-			setIsFocused( false );
-		}
-	}, [] );
 
 	const onClear = useCallback( () => {
 		if ( selection ) {
@@ -105,10 +96,7 @@ const DateField: FC< DateFieldProps > = ( { label, value, endpoint } ) => {
 	}, [] );
 
 	return (
-		<div
-			className="googlesitekit-date-range-picker__date-field"
-			onBlur={ onBlur }
-		>
+		<div className="googlesitekit-date-range-picker__date-field">
 			<TextField
 				label={ label }
 				value={ formatDate( value ) }
@@ -117,7 +105,7 @@ const DateField: FC< DateFieldProps > = ( { label, value, endpoint } ) => {
 				onChange={ () => {} }
 				onFocus={ onFocus }
 				trailingIcon={
-					showClearButton ? (
+					hasClearButton ? (
 						<button
 							type="button"
 							className="googlesitekit-date-range-picker__date-field-clear"
@@ -132,7 +120,7 @@ const DateField: FC< DateFieldProps > = ( { label, value, endpoint } ) => {
 						</button>
 					) : undefined
 				}
-				onTrailingIconSelect={ showClearButton ? onClear : undefined }
+				onTrailingIconSelect={ hasClearButton ? onClear : undefined }
 				outlined
 			/>
 		</div>
