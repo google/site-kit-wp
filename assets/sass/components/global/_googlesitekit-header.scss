@@ -283,6 +283,9 @@
 			overflow-y: auto;
 			overscroll-behavior: contain;
 			position: fixed;
+
+			// Keeps a focused day clear of the sticky footer, which is 72px tall.
+			scroll-padding-bottom: 80px;
 			width: auto;
 		}
 
