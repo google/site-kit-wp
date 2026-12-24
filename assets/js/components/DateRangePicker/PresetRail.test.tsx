@@ -246,6 +246,43 @@ describe( 'PresetRail', () => {
 			expect( getDraftValue( FORM_KEY_VISIBLE_MONTH ) ).toBe( '2026-08' );
 		} );
 
+		it.each( [
+			[ 'Enter', 13 ],
+			[ 'Space', 32 ],
+		] )(
+			'should set the preset in the draft when %s is pressed on a chip',
+			( _, keyCode ) => {
+				const { getByRole } = render( <PresetRail layout="chips" />, {
+					registry,
+				} );
+
+				fireEvent.keyDown(
+					getByRole( 'button', { name: 'Last 7 days' } ),
+					{ keyCode }
+				);
+
+				expect( getDraftValue( FORM_KEY_SELECTION ) ).toEqual( {
+					type: 'preset',
+					slug: 'last-7-days',
+				} );
+			}
+		);
+
+		it( 'should expose which chip is selected', () => {
+			setDraftSelection( { type: 'preset', slug: 'last-90-days' } );
+
+			const { getByRole } = render( <PresetRail layout="chips" />, {
+				registry,
+			} );
+
+			expect(
+				getByRole( 'button', { name: 'Last 90 days' } )
+			).toHaveAttribute( 'aria-pressed', 'true' );
+			expect(
+				getByRole( 'button', { name: 'Last 7 days' } )
+			).toHaveAttribute( 'aria-pressed', 'false' );
+		} );
+
 		it( 'should keep the preset when its selected chip is clicked again', () => {
 			const { container } = render( <PresetRail layout="chips" />, {
 				registry,

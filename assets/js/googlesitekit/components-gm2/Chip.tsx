@@ -28,6 +28,7 @@ interface ChipOwnProps {
 	className?: classnames.Argument;
 	id: string;
 	label: string;
+	role?: string;
 }
 
 type ChipProps = ChipOwnProps &

@@ -19,13 +19,14 @@
 /**
  * External dependencies
  */
-import { FC } from 'react';
+import { FC, KeyboardEvent } from 'react';
 
 /**
  * WordPress dependencies
  */
 import { useInstanceId } from '@wordpress/compose';
 import { __ } from '@wordpress/i18n';
+import { ENTER, SPACE } from '@wordpress/keycodes';
 
 /**
  * Internal dependencies
@@ -101,6 +102,19 @@ const PresetRail: FC< PresetRailProps > = ( { layout = 'list' } ) => {
 							}
 							selected={ activeSection === slug }
 							onClick={ () => selectPreset( slug ) }
+							// The chip is a `div`, so give it a button's
+							// semantics and keyboard support.
+							onKeyDown={ ( event: KeyboardEvent ) => {
+								if (
+									[ ENTER, SPACE ].includes( event.keyCode )
+								) {
+									// Keep Space from scrolling the panel.
+									event.preventDefault();
+									selectPreset( slug );
+								}
+							} }
+							role="button"
+							aria-pressed={ activeSection === slug }
 						/>
 					) ) }
 				</div>
