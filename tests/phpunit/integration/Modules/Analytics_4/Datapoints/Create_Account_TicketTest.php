@@ -196,6 +196,35 @@ class Create_Account_TicketTest extends TestCase {
 		$this->assertEquals( $expected_query_args, $actual_query_args, 'Redirect URI should include the nonce, service_version=v3 and optionally show_progress.' );
 	}
 
+	public function test_create_request__adds_feature_discovery_setup_to_the_redirect_uri() {
+		$this->provision_account_ticket_request = null;
+
+		$data_request = new Data_Request(
+			'POST',
+			'modules',
+			'analytics-4',
+			'create-account-ticket',
+			array(
+				'displayName'           => 'test account name',
+				'regionCode'            => 'US',
+				'propertyName'          => 'test property name',
+				'dataStreamName'        => 'test stream name',
+				'timezone'              => 'UTC',
+				'featureDiscoverySetup' => 'analytics',
+			)
+		);
+		$request      = $this->datapoint->create_request( $data_request );
+		$this->analytics->get_client()->execute( $request );
+
+		$account_ticket_request = new Analytics_4\GoogleAnalyticsAdmin\Proxy_GoogleAnalyticsAdminProvisionAccountTicketRequest(
+			json_decode( $this->provision_account_ticket_request->getBody()->getContents(), true ) // must be array to hydrate model.
+		);
+
+		parse_str( wp_parse_url( $account_ticket_request->getRedirectUri(), PHP_URL_QUERY ), $actual_query_args );
+
+		$this->assertEquals( 'analytics', $actual_query_args['feature_discovery_setup'], 'Redirect URI should include the feature_discovery_setup query arg.' );
+	}
+
 	public function test_create_request__adds_a_verifiable_nonce_to_the_redirect_uri() {
 		$this->provision_account_ticket_request = null;
 

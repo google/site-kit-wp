@@ -650,9 +650,15 @@ describe( 'core/feature-discovery features', () => {
 						.setupFeature( 'test-feature' )
 				).resolves.toEqual( {} );
 
+				// The setup is marked as launched from the hub through Google
+				// sign-in.
 				expect(
 					registry.dispatch( CORE_MODULES ).activateModule
-				).toHaveBeenCalledWith( 'test-module' );
+				).toHaveBeenCalledWith( 'test-module', {
+					redirectQueryArgs: {
+						featureDiscoverySetup: 'test-feature',
+					},
+				} );
 				expect(
 					registry
 						.select( CORE_FEATURE_DISCOVERY )
@@ -784,7 +790,11 @@ describe( 'core/feature-discovery features', () => {
 
 				expect(
 					registry.dispatch( CORE_MODULES ).activateModule
-				).toHaveBeenCalledWith( 'test-module' );
+				).toHaveBeenCalledWith( 'test-module', {
+					redirectQueryArgs: {
+						featureDiscoverySetup: 'test-feature',
+					},
+				} );
 				expect( navigateTo ).not.toHaveBeenCalled();
 				expect( await consumePendingSetup() ).toBeNull();
 			} );
@@ -823,6 +833,7 @@ describe( 'core/feature-discovery features', () => {
 				global.history.replaceState( {}, '', '/#/whats-new' );
 				const setupURL =
 					'http://example.com/wp-admin/admin.php?page=googlesitekit-ad-blocking-recovery';
+				const getSetupURL = jest.fn( () => setupURL );
 				const activateModuleSpy = jest.spyOn(
 					registry.dispatch( CORE_MODULES ),
 					'activateModule'
@@ -833,7 +844,7 @@ describe( 'core/feature-discovery features', () => {
 					createSettings( {
 						setup: {
 							type: FEATURE_SETUP_TYPES.SETUP_FLOW,
-							getSetupURL: () => setupURL,
+							getSetupURL,
 						},
 					} )
 				);
@@ -845,6 +856,12 @@ describe( 'core/feature-discovery features', () => {
 				).resolves.toEqual( {} );
 
 				expect( activateModuleSpy ).not.toHaveBeenCalled();
+				expect( getSetupURL ).toHaveBeenCalledWith(
+					expect.any( Function ),
+					{
+						featureDiscoverySetup: 'test-feature',
+					}
+				);
 				expect( navigateTo ).toHaveBeenCalledWith( setupURL );
 				expect( await consumePendingSetup() ).toEqual( {
 					featureSlug: 'test-feature',
@@ -884,14 +901,18 @@ describe( 'core/feature-discovery features', () => {
 					'http://example.com/wp-admin/admin.php?page=googlesitekit-dashboard&expressSetup=true';
 				const reauthURL = 'http://example.com/reauth';
 
+				let getSetupURL: jest.Mock;
+
 				function registerFeatureWithOverride() {
+					getSetupURL = jest.fn( () => overrideURL );
+
 					registry.dispatch( CORE_FEATURE_DISCOVERY ).registerFeature(
 						'test-feature',
 						createSettings( {
 							setup: {
 								type: FEATURE_SETUP_TYPES.SETUP_FLOW,
 								moduleSlug: 'test-module',
-								getSetupURL: () => overrideURL,
+								getSetupURL,
 							},
 						} )
 					);
@@ -920,7 +941,16 @@ describe( 'core/feature-discovery features', () => {
 					).resolves.toEqual( {} );
 
 					expect( activateModule ).toHaveBeenCalledWith(
-						'test-module'
+						'test-module',
+						{
+							redirectQueryArgs: {
+								featureDiscoverySetup: 'test-feature',
+							},
+						}
+					);
+					expect( getSetupURL ).toHaveBeenCalledWith(
+						expect.any( Function ),
+						{ featureDiscoverySetup: 'test-feature' }
 					);
 					expect( navigateTo ).toHaveBeenCalledTimes( 1 );
 					expect( navigateTo ).toHaveBeenCalledWith( overrideURL );
@@ -1339,7 +1369,8 @@ describe( 'core/feature-discovery features', () => {
 			}
 
 			it( 'should write the pending setup with the current tab, then navigate to the resume URL', async () => {
-				registerResumableFeature( () => resumeURL );
+				const getResumeURL = jest.fn( () => resumeURL );
+				registerResumableFeature( getResumeURL );
 				global.history.replaceState( {}, '', '/#/whats-new' );
 
 				await expect(
@@ -1350,6 +1381,11 @@ describe( 'core/feature-discovery features', () => {
 
 				expect( navigateTo ).toHaveBeenCalledTimes( 1 );
 				expect( navigateTo ).toHaveBeenCalledWith( resumeURL );
+				// The resume URL is marked as launched from the hub.
+				expect( getResumeURL ).toHaveBeenCalledWith(
+					expect.any( Function ),
+					{ featureDiscoverySetup: 'test-feature' }
+				);
 				expect( await consumePendingSetup() ).toEqual( {
 					featureSlug: 'test-feature',
 					returnTab: '/whats-new',

@@ -225,6 +225,11 @@ describe( 'useFinishSetup', () => {
 			await deleteItem( FEATURE_DISCOVERY_SETUP_CACHE_KEY );
 		} );
 
+		// Marks the current URL as a setup the hub launched for the feature.
+		function setHubLaunchedSetupURL( featureSlug: string ) {
+			global.location.href = `http://example.com/wp-admin/admin.php?page=googlesitekit-dashboard&reAuth=true&featureDiscoverySetup=${ featureSlug }`;
+		}
+
 		async function finish( moduleSlug: string, redirectURL?: string ) {
 			const { result } = renderHook( () => useFinishSetup( moduleSlug ), {
 				registry,
@@ -237,8 +242,9 @@ describe( 'useFinishSetup', () => {
 		}
 
 		it.each( Object.entries( MODULE_SLUG_TO_FEATURE_SLUG ) )(
-			'should return to the hub from %s when a matching record exists',
+			'should return to the hub from %s when a matching record exists and the URL names the feature',
 			async ( moduleSlug, featureSlug ) => {
+				setHubLaunchedSetupURL( featureSlug );
 				await setPendingSetup( featureSlug, '/whats-new' );
 				await finish( moduleSlug );
 
@@ -247,7 +253,31 @@ describe( 'useFinishSetup', () => {
 			}
 		);
 
+		it( 'should complete to the dashboard when a matching record exists but the URL does not name the feature', async () => {
+			global.location.href =
+				'http://example.com/wp-admin/admin.php?page=googlesitekit-dashboard&slug=adsense&reAuth=true';
+			await setPendingSetup( 'adsense', '/whats-new' );
+
+			await finish( 'adsense' );
+
+			expect( getLocationAssignURL() ).toContain(
+				'page=googlesitekit-dashboard'
+			);
+		} );
+
+		it( 'should complete to the dashboard when the URL names another feature', async () => {
+			setHubLaunchedSetupURL( 'ads' );
+			await setPendingSetup( 'adsense', '/whats-new' );
+
+			await finish( 'adsense' );
+
+			expect( getLocationAssignURL() ).toContain(
+				'page=googlesitekit-dashboard'
+			);
+		} );
+
 		it( 'should complete to the dashboard for a module that is not mapped', async () => {
+			setHubLaunchedSetupURL( 'adsense' );
 			await setPendingSetup( 'adsense', '/whats-new' );
 
 			await finish( 'test-module' );
@@ -258,6 +288,7 @@ describe( 'useFinishSetup', () => {
 		} );
 
 		it( 'should complete to the dashboard when the record belongs to a different feature', async () => {
+			setHubLaunchedSetupURL( 'adsense' );
 			await setPendingSetup( 'ads', '/whats-new' );
 
 			await finish( 'adsense' );
@@ -268,6 +299,7 @@ describe( 'useFinishSetup', () => {
 		} );
 
 		it( 'should complete to the dashboard when there is no record', async () => {
+			setHubLaunchedSetupURL( 'adsense' );
 			await finish( 'adsense' );
 
 			expect( getLocationAssignURL() ).toContain(
@@ -276,6 +308,7 @@ describe( 'useFinishSetup', () => {
 		} );
 
 		it( 'should complete to the dashboard when the record has expired', async () => {
+			setHubLaunchedSetupURL( 'adsense' );
 			await setItem(
 				FEATURE_DISCOVERY_SETUP_CACHE_KEY,
 				{ featureSlug: 'adsense', returnTab: '/whats-new' },

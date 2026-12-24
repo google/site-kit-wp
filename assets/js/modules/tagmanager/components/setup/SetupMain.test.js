@@ -342,7 +342,51 @@ describe( 'SetupMain', () => {
 		} );
 
 		afterEach( async () => {
+			global.history.replaceState( {}, '', '/' );
 			await consumePendingSetup();
+		} );
+
+		async function continueToAnalyticsSetup() {
+			const activateModule = jest.spyOn(
+				registry.dispatch( CORE_MODULES ),
+				'activateModule'
+			);
+
+			const finishSetup = jest.fn();
+
+			const { getByRole, waitForRegistry } = render(
+				<SetupMain finishSetup={ finishSetup } />,
+				{ registry }
+			);
+			await waitForRegistry();
+
+			fireEvent.click(
+				getByRole( 'button', { name: /continue to analytics setup/i } )
+			);
+
+			await waitFor( () => expect( finishSetup ).toHaveBeenCalled() );
+
+			return activateModule;
+		}
+
+		it( 'should mark the Analytics setup as launched from the hub when the Tag Manager setup was', async () => {
+			global.history.replaceState(
+				{},
+				'',
+				'/?featureDiscoverySetup=tagmanager'
+			);
+
+			expect( await continueToAnalyticsSetup() ).toHaveBeenCalledWith(
+				MODULE_SLUG_ANALYTICS_4,
+				{ redirectQueryArgs: { featureDiscoverySetup: 'analytics' } }
+			);
+		} );
+
+		it( 'should not mark the Analytics setup as launched from the hub when the Tag Manager setup was not', async () => {
+			expect( await continueToAnalyticsSetup() ).toHaveBeenCalledWith(
+				MODULE_SLUG_ANALYTICS_4,
+				{ redirectQueryArgs: {} }
+			);
 		} );
 
 		it( 'should move a pending Tag Manager setup record to Analytics before navigating to the Analytics setup', async () => {

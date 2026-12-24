@@ -157,12 +157,14 @@ const baseActions = {
 	 *
 	 * @since 1.98.0
 	 * @since 1.165.0 Add `showProgress` option.
+	 * @since n.e.x.t Add `featureDiscoverySetup` option.
 	 *
-	 * @param {Object}  [options={}]                 Optional options object.
-	 * @param {boolean} [options.showProgress=false] Whether to show the progress indicator.
+	 * @param {Object}  [options={}]                    Optional options object.
+	 * @param {boolean} [options.showProgress=false]    Whether to show the progress indicator.
+	 * @param {string}  [options.featureDiscoverySetup] Optional. Slug of the feature the feature discovery hub launched this setup for.
 	 * @return {Object} Object with `response` and `error`.
 	 */
-	*createAccount( { showProgress = false } = {} ) {
+	*createAccount( { showProgress = false, featureDiscoverySetup } = {} ) {
 		const registry = yield commonActions.getRegistry();
 
 		const { getValue } = registry.select( CORE_FORMS );
@@ -177,6 +179,7 @@ const baseActions = {
 				ENHANCED_MEASUREMENT_ENABLED
 			),
 			showProgress,
+			...( featureDiscoverySetup ? { featureDiscoverySetup } : {} ),
 		};
 
 		yield clearActionError( 'createAccount', [] );

@@ -327,6 +327,29 @@ describe( 'Reader Revenue Manager feature discovery', () => {
 				} );
 			} );
 
+			it( 'should add the query args to the newsletter express setup URL', () => {
+				provideUserAuthentication( registry, {
+					grantedScopes: EXPRESS_SETUP_SCOPES,
+				} );
+
+				const url = registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.getFeatureResumeURL( 'newsletter-signup', {
+						featureDiscoverySetup: 'newsletter-signup',
+					} );
+
+				expect(
+					Object.fromEntries( new URL( url! ).searchParams )
+				).toEqual( {
+					page: 'googlesitekit-dashboard',
+					slug: 'reader-revenue-manager',
+					reAuth: 'true',
+					expressSetup: 'true',
+					cta: 'newsletter-signup',
+					featureDiscoverySetup: 'newsletter-signup',
+				} );
+			} );
+
 			it( 'should request the express setup scopes when permissions are missing', () => {
 				provideUserAuthentication( registry );
 
@@ -364,6 +387,34 @@ describe( 'Reader Revenue Manager feature discovery', () => {
 					expressSetup: 'true',
 					cta: 'newsletter-signup',
 				} );
+			} );
+		} );
+
+		describe( 'setup URL', () => {
+			it( 'should keep the query args through Google sign-in', () => {
+				provideRRM( true );
+				provideUserAuthentication( registry );
+
+				registry
+					.dispatch( CORE_USER )
+					.receiveConnectURL( 'https://example.com/connect' );
+
+				const url = registry
+					.select( CORE_FEATURE_DISCOVERY )
+					.getFeature( 'newsletter-signup' )!.setup.getSetupURL!(
+					registry.select as Select,
+					{
+						featureDiscoverySetup: 'newsletter-signup',
+					}
+				);
+
+				const redirectURL = new URL(
+					new URL( url! ).searchParams.get( 'redirect' )!
+				);
+
+				expect(
+					redirectURL.searchParams.get( 'featureDiscoverySetup' )
+				).toBe( 'newsletter-signup' );
 			} );
 		} );
 
@@ -801,6 +852,21 @@ describe( 'Reader Revenue Manager feature discovery', () => {
 				expect( getURLParams( url ).additionalScopes ).toEqual(
 					EXPRESS_SETUP_SCOPES
 				);
+			} );
+
+			it( 'should add the query args to the survey express setup URL', () => {
+				provideUserAuthentication( registry, {
+					grantedScopes: [ ...EXPRESS_SETUP_SCOPES, EDIT_SCOPE ],
+				} );
+
+				const url = getFeature().setup.getSetupURL!(
+					registry.select as Select,
+					{ featureDiscoverySetup: 'survey' }
+				);
+
+				expect(
+					new URL( url! ).searchParams.get( 'featureDiscoverySetup' )
+				).toBe( 'survey' );
 			} );
 
 			it( 'should open the survey express setup when every scope has been granted', () => {

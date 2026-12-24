@@ -1536,6 +1536,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	 * @since 1.98.0 Extended to handle callback from Admin API (no UA entities).
 	 * @since 1.121.0 Migrated method from original Analytics class to Analytics_4 class.
 	 * @since 1.187.0 Added nonce verification and required a stored account ticket ID.
+	 * @since n.e.x.t Kept the `featureDiscoverySetup` query parameter on the redirect URLs.
 	 */
 	protected function handle_provisioning_callback() {
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
@@ -1557,13 +1558,17 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 		// URL when applicable.
 		$show_progress = (bool) $input->filter( INPUT_GET, 'show_progress' );
 
+		// `feature_discovery_setup` is set on the provisioning redirect URI by `Create_Account_Ticket`
+		// when the Feature Discovery hub launched the setup, and names the feature being set up.
+		$feature_discovery_setup = sanitize_key( $input->filter( INPUT_GET, 'feature_discovery_setup' ) ?? '' );
+
 		// Verify the nonce added to the provisioning redirect URI by
 		// `Create_Account_Ticket`, which confirms this user started the flow.
 		$nonce = $input->filter( INPUT_GET, 'nonce' ) ?? '';
 
 		if ( ! wp_verify_nonce( $nonce, self::PROVISION_ACCOUNT_TICKET_NONCE_ACTION ) ) {
 			wp_safe_redirect(
-				$this->get_provisioning_callback_error_redirect_url( 'invalid_nonce', $show_progress )
+				$this->get_provisioning_callback_error_redirect_url( 'invalid_nonce', $show_progress, $feature_discovery_setup )
 			);
 			exit;
 		}
@@ -1590,7 +1595,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 			|| $account_ticket->get_id() !== $account_ticket_id
 		) {
 			wp_safe_redirect(
-				$this->get_provisioning_callback_error_redirect_url( 'account_ticket_id_mismatch', $show_progress )
+				$this->get_provisioning_callback_error_redirect_url( 'account_ticket_id_mismatch', $show_progress, $feature_discovery_setup )
 			);
 			exit;
 		}
@@ -1599,7 +1604,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 		$error = $input->filter( INPUT_GET, 'error' );
 		if ( ! empty( $error ) ) {
 			wp_safe_redirect(
-				$this->get_provisioning_callback_error_redirect_url( htmlspecialchars( $error, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401 ), $show_progress )
+				$this->get_provisioning_callback_error_redirect_url( htmlspecialchars( $error, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401 ), $show_progress, $feature_discovery_setup )
 			);
 			exit;
 		}
@@ -1611,7 +1616,7 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 
 		if ( empty( $account_id ) ) {
 			wp_safe_redirect(
-				$this->get_provisioning_callback_error_redirect_url( 'callback_missing_parameter', $show_progress )
+				$this->get_provisioning_callback_error_redirect_url( 'callback_missing_parameter', $show_progress, $feature_discovery_setup )
 			);
 			exit;
 		}
@@ -1629,7 +1634,8 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 			$this->context->admin_url(
 				'key-metrics-setup',
 				array(
-					'showProgress' => $show_progress ? 'true' : null,
+					'showProgress'          => $show_progress ? 'true' : null,
+					'featureDiscoverySetup' => $feature_discovery_setup ? $feature_discovery_setup : null,
 				)
 			)
 		);
@@ -1644,13 +1650,16 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 	 * be surfaced inline.
 	 *
 	 * @since 1.180.0
+	 * @since n.e.x.t Added the `$feature_discovery_setup` parameter.
 	 *
-	 * @param string $error_code    The error code to surface.
-	 * @param bool   $show_progress Whether the initial setup flow's progress
-	 *                              bar should be retained on the redirect URL.
+	 * @param string $error_code              The error code to surface.
+	 * @param bool   $show_progress           Whether the initial setup flow's progress
+	 *                                        bar should be retained on the redirect URL.
+	 * @param string $feature_discovery_setup Optional. Slug of the feature the Feature Discovery
+	 *                                        hub launched the setup for. Default empty string.
 	 * @return string The URL to redirect to.
 	 */
-	private function get_provisioning_callback_error_redirect_url( $error_code, $show_progress ) {
+	private function get_provisioning_callback_error_redirect_url( $error_code, $show_progress, $feature_discovery_setup = '' ) {
 		// If the account creation was triggered from the settings edit screen,
 		// redirect back to the settings edit screen with the error code.
 		if ( $this->is_connected() ) {
@@ -1670,6 +1679,10 @@ final class Analytics_4 extends Module implements Module_With_Inline_Data, Modul
 
 		if ( $show_progress ) {
 			$args['showProgress'] = 'true';
+		}
+
+		if ( $feature_discovery_setup ) {
+			$args['featureDiscoverySetup'] = $feature_discovery_setup;
 		}
 
 		return $this->context->admin_url( 'dashboard', $args );

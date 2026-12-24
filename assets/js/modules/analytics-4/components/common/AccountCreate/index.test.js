@@ -357,6 +357,39 @@ describe( 'AccountCreate', () => {
 			}
 		);
 
+		it( 'should pass the `featureDiscoverySetup` query parameter to the `create-account-ticket` request', async () => {
+			global.location.href =
+				'http://example.com/wp-admin/admin.php?page=googlesitekit-dashboard&slug=analytics-4&reAuth=true&featureDiscoverySetup=analytics';
+
+			rerender( <AccountCreate /> );
+
+			fireEvent.click(
+				getByRole( 'button', { name: 'Create Account' } )
+			);
+
+			await waitForRegistry();
+
+			expect( fetchMock ).toHaveFetched(
+				new RegExp(
+					'^/google-site-kit/v1/modules/analytics-4/data/create-account-ticket'
+				),
+				{
+					body: {
+						data: {
+							displayName: 'My Site Name',
+							propertyName: 'example.com',
+							dataStreamName: 'example.com',
+							timezone: 'America/Detroit',
+							regionCode: 'US',
+							enhancedMeasurementStreamEnabled: true,
+							showProgress: false,
+							featureDiscoverySetup: 'analytics',
+						},
+					},
+				}
+			);
+		} );
+
 		it( 'should navigate to the Google Analytics Terms of Service', async () => {
 			fireEvent.click(
 				getByRole( 'button', { name: 'Create Account' } )

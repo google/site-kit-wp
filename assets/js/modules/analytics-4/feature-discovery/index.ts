@@ -477,8 +477,11 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 		setup: {
 			type: FEATURE_SETUP_TYPES.SETUP_FLOW,
 			ctaLabel: __( 'Set up Key metrics', 'google-site-kit' ),
-			getSetupURL: ( select ) =>
-				select( CORE_SITE ).getAdminURL( 'googlesitekit-user-input' ),
+			getSetupURL: ( select, queryArgs ) =>
+				select( CORE_SITE ).getAdminURL(
+					'googlesitekit-user-input',
+					queryArgs
+				),
 			isEnabled: ( select ) =>
 				select( CORE_SITE ).isKeyMetricsSetupCompleted(),
 		},

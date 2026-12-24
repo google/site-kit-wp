@@ -229,6 +229,7 @@ describe( 'SetupMain', () => {
 			'',
 			addQueryArgs( 'http://example.com/wp-admin/', {
 				[ PAX_PARAM_SETUP_STEP ]: PAX_SETUP_STEP.LAUNCH,
+				featureDiscoverySetup: 'ads',
 			} )
 		);
 
@@ -252,6 +253,45 @@ describe( 'SetupMain', () => {
 
 	it( 'should finish setup on the dashboard success URL when pending setup does not match Ads', async () => {
 		await setPendingSetup( 'analytics', ALL_SERVICES_TAB_PATH );
+
+		provideUserAuthentication( registry, {
+			grantedScopes: [ ADWORDS_SCOPE ],
+		} );
+		global.history.replaceState(
+			{},
+			'',
+			addQueryArgs( 'http://example.com/wp-admin/', {
+				[ PAX_PARAM_SETUP_STEP ]: PAX_SETUP_STEP.LAUNCH,
+				featureDiscoverySetup: 'ads',
+			} )
+		);
+
+		const finishSetup = jest.fn();
+
+		const { getByRole, waitForRegistry } = render(
+			<SetupMain finishSetup={ finishSetup } />,
+			{ registry }
+		);
+
+		await waitForRegistry();
+
+		await act( async () => {
+			await fireEvent.click(
+				getByRole( 'button', { name: /complete pax setup/i } )
+			);
+		} );
+
+		const dashboardSuccessURL = registry
+			.select( CORE_SITE )
+			.getAdminURL( 'googlesitekit-dashboard', {
+				notification: PAX_SETUP_SUCCESS_NOTIFICATION,
+			} );
+
+		expect( finishSetup ).toHaveBeenCalledWith( dashboardSuccessURL );
+	} );
+
+	it( 'should finish setup on the dashboard success URL when pending setup matches Ads but the URL does not mark the setup as launched from the hub', async () => {
+		await setPendingSetup( 'ads', ALL_SERVICES_TAB_PATH );
 
 		provideUserAuthentication( registry, {
 			grantedScopes: [ ADWORDS_SCOPE ],
