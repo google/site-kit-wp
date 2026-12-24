@@ -39,6 +39,14 @@
 		transition: box-shadow $t-default ease-in-out;
 		z-index: $z-index-sk-header;
 
+		// The date range picker is a modal here, so raise the header it sits in
+		// to the level of the other modals. Its backdrop then dims the admin menu.
+		@media (max-width: $bp-desktop) {
+			&:has(.googlesitekit-date-range-picker__backdrop) {
+				z-index: 10000; // Matches `.mdc-dialog`.
+			}
+		}
+
 		.wp-responsive-open & {
 			margin-left: -18px;
 			padding-left: 28px;
