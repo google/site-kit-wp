@@ -27,11 +27,11 @@
 		font-weight: 500;
 		letter-spacing: $ls-xs;
 		line-height: $lh-label-sm;
-		margin-top: 6px;
+		margin-block-start: 6px;
 		padding: 4px 8px;
 
 		@media (min-width: $bp-nonMobile) {
-			margin-top: 12px;
+			margin-block-start: 12px;
 		}
 
 		&.googlesitekit-change-badge--negative {

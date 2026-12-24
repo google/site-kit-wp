@@ -32,23 +32,23 @@
 
 		.mdc-button--dropdown {
 			.mdc-button__icon {
-				margin-right: 0;
+				margin-inline-end: 0;
 
 				@media (min-width: $bp-tablet) {
-					height: 16px;
-					margin-right: 8px;
-					width: 16px;
+					block-size: 16px;
+					inline-size: 16px;
+					margin-inline-end: 8px;
 				}
 			}
 
 			.mdc-button__icon--image {
-				height: inherit;
-				width: inherit;
+				block-size: inherit;
+				inline-size: inherit;
 			}
 		}
 
 		.mdc-menu {
-			width: 311px;
+			inline-size: 311px;
 		}
 
 		.mdc-list-divider {
@@ -57,14 +57,14 @@
 
 		.googlesitekit-view-only-menu__list-item {
 			@extend .mdc-list-item;
+			block-size: auto;
 
 			display: block;
-			height: auto;
 
 			padding: 0 $grid-gap-phone;
 
 			&:last-child {
-				margin-bottom: 23px;
+				margin-block-end: 23px;
 			}
 		}
 
@@ -81,12 +81,12 @@
 				font-size: $fs-body-md;
 				font-weight: $fw-medium;
 				line-height: $lh-body-md;
-				margin-bottom: 8px;
+				margin-block-end: 8px;
 				padding: 6px 14px;
 			}
 
 			p {
-				margin-bottom: 8px;
+				margin-block-end: 8px;
 			}
 
 			.mdc-button {
@@ -97,17 +97,17 @@
 		.googlesitekit-view-only-menu__service {
 			display: flex;
 			gap: 8px;
-			margin-bottom: 10px;
+			margin-block-end: 10px;
 
 			svg {
+				inline-size: 24px;
 				padding: 2px;
-				width: 24px;
 			}
 		}
 
 		.googlesitekit-view-only-menu__service--icon {
+			block-size: 26px;
 			flex: 0 0 24px;
-			height: 26px;
 		}
 
 		.googlesitekit-view-only-menu__service--name {
@@ -120,24 +120,24 @@
 			color: $c-primary;
 			font-size: $fs-body-md;
 			letter-spacing: $ls-s;
-			margin-left: auto;
+			margin-inline-start: auto;
 			overflow: hidden;
 			text-overflow: ellipsis;
 		}
 
 		.googlesitekit-view-only-menu__service--standard-item {
-			margin-top: 15px;
+			margin-block-start: 15px;
 		}
 
 		.googlesitekit-opt-in {
-			padding-top: 8px;
+			padding-block-start: 8px;
 		}
 	}
 
 	.googlesitekit-view-only-menu--user-can-authenticate {
 		.googlesitekit-view-only-menu__service--name {
 			flex: 1;
-			margin-right: 8px;
+			margin-inline-end: 8px;
 		}
 	}
 }

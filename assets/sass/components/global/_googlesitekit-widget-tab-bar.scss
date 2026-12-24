@@ -23,13 +23,13 @@
 		position: relative;
 
 		&::after {
-			border-bottom: 1px solid $c-utility-divider;
-			bottom: 0;
+			border-block-end: 1px solid $c-utility-divider;
 			content: "";
 			display: block;
-			left: 0;
+			inline-size: 100%;
+			inset-block-end: 0;
+			inset-inline-start: 0;
 			position: absolute;
-			width: 100%;
 			z-index: 0;
 		}
 
@@ -44,18 +44,18 @@
 				$margin: map.get($mdc-layout-grid-default-margin, $size);
 
 				.mdc-tab-scroller__scroll-content {
-					padding-left: var(--mdc-layout-grid-margin-#{$size}, #{$margin});
+					padding-inline-start: var(--mdc-layout-grid-margin-#{$size}, #{$margin});
 				}
 			}
 		}
 
 		.mdc-tab {
-			height: 54px;
+			block-size: 54px;
 			padding: 0 28px;
 		}
 
 		.mdc-tab .mdc-tab__content {
-			height: 52px;
+			block-size: 52px;
 		}
 
 		.mdc-tab .mdc-tab__text-label {
@@ -77,7 +77,7 @@
 		}
 
 		.mdc-tab .googlesitekit-badge {
-			margin-left: 10px;
+			margin-inline-start: 10px;
 		}
 	}
 }

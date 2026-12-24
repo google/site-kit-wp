@@ -31,8 +31,8 @@
 		@include mdc-layout-grid-media-query_($size) {
 			$margin: map.get($mdc-layout-grid-default-margin, $size);
 
-			margin-bottom: $margin;
-			margin-bottom: var(--mdc-layout-grid-margin-#{$size}, #{$margin});
+			margin-block-end: $margin;
+			margin-block-end: var(--mdc-layout-grid-margin-#{$size}, #{$margin});
 		}
 	}
 
@@ -54,8 +54,8 @@
 		}
 
 		.googlesitekit-new-badge {
-			height: 24px;
-			margin-left: 14px;
+			block-size: 24px;
+			margin-inline-start: 14px;
 		}
 	}
 
@@ -71,7 +71,7 @@
 		font-size: $fs-label-md;
 		font-weight: $fw-medium;
 		line-height: $lh-label-md;
-		padding-left: 6px; // Tweak the padding to ensure the link is aligned in its focus state.
+		padding-inline-start: 6px; // Tweak the padding to ensure the link is aligned in its focus state.
 		white-space: nowrap;
 	}
 }

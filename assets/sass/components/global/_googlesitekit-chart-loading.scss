@@ -17,15 +17,15 @@
  */
 
 .googlesitekit-chart-loading {
+	block-size: 100%;
 	display: flex;
 	flex-wrap: wrap;
-	height: 100%;
+	inline-size: 100%;
 	place-items: center center;
-	width: 100%;
 
 	.googlesitekit-chart-loading__wrapper {
+		inline-size: 100%;
 		margin: 0 auto;
 		text-align: center;
-		width: 100%;
 	}
 }

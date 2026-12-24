@@ -22,14 +22,14 @@
 		flex: 1 1 auto;
 
 		.googlesitekit-setup-module__step {
-			margin-bottom: $grid-gap-phone;
+			margin-block-end: $grid-gap-phone;
 
 			@media (min-width: $bp-desktop) {
-				margin-bottom: $grid-gap-desktop;
+				margin-block-end: $grid-gap-desktop;
 			}
 
 			&:last-child {
-				margin-bottom: 0;
+				margin-block-end: 0;
 			}
 		}
 
@@ -38,9 +38,9 @@
 			margin: 0 $grid-gap-phone 0 0;
 
 			img {
+				block-size: auto;
 				display: block;
-				height: auto;
-				width: 40px;
+				inline-size: 40px;
 			}
 		}
 
@@ -57,16 +57,16 @@
 		// Avoid paragraph's causing extra space
 		// after .googlesitekit-setup-module__inputs.
 		.googlesitekit-setup-module__inputs + p {
-			margin-top: 0;
+			margin-block-start: 0;
 		}
 
 		// Avoid paragraph's causing extra space
 		// before .googlesitekit-setup-module__inputs.
 		.googlesitekit-setup-module__title + p {
-			margin-bottom: 0;
+			margin-block-end: 0;
 
 			~ p {
-				margin-bottom: 0;
+				margin-block-end: 0;
 			}
 		}
 
@@ -76,10 +76,10 @@
 		}
 
 		.googlesitekit-setup-module__user-image {
+			block-size: 32px;
 			border-radius: 50%;
-			height: 32px;
-			margin-right: 10px;
-			width: 32px;
+			inline-size: 32px;
+			margin-inline-end: 10px;
 		}
 
 		.googlesitekit-setup-module__inputs {
@@ -101,10 +101,10 @@
 			}
 
 			+ .googlesitekit-error-text {
-				margin-top: $grid-gap-phone * -1;
+				margin-block-start: $grid-gap-phone * -1;
 
 				@media (min-width: $bp-desktop) {
-					margin-top: $grid-gap-desktop * -1;
+					margin-block-start: $grid-gap-desktop * -1;
 				}
 			}
 		}
@@ -113,7 +113,7 @@
 			align-items: flex-start;
 
 			> div {
-				margin-top: 0;
+				margin-block-start: 0;
 			}
 		}
 
@@ -121,8 +121,8 @@
 			display: block;
 
 			> div {
+				inline-size: 100%;
 				margin: 0;
-				width: 100%;
 			}
 		}
 
@@ -153,17 +153,17 @@
 			}
 
 			.mdc-button + .googlesitekit-cta-link {
-				margin-left: $grid-gap-desktop;
+				margin-inline-start: $grid-gap-desktop;
 			}
 		}
 
 		.googlesitekit-setup-module__sub-action {
 			display: flex;
-			margin-top: $grid-gap-phone;
+			margin-block-start: $grid-gap-phone;
 
 			@media (min-width: $bp-tablet) {
-				margin-left: $grid-gap-phone * 0.5;
-				margin-top: 0;
+				margin-block-start: 0;
+				margin-inline-start: $grid-gap-phone * 0.5;
 			}
 		}
 
@@ -174,24 +174,24 @@
 			padding: $grid-gap-phone;
 
 			@media (min-width: $bp-desktop) {
-				margin-top: $grid-gap-desktop;
+				margin-block-start: $grid-gap-desktop;
 			}
 		}
 
 		.googlesitekit-setup-module__cta {
-			margin-top: $grid-gap-phone;
+			margin-block-start: $grid-gap-phone;
 
 			@media (min-width: $bp-desktop) {
-				margin-top: $grid-gap-desktop;
+				margin-block-start: $grid-gap-desktop;
 			}
 		}
 
 		.googlesitekit-setup-module__cta-link {
 			display: inline-block;
-			margin-right: 50px;
+			margin-inline-end: 50px;
 
 			&:last-child {
-				margin-right: 0;
+				margin-inline-end: 0;
 			}
 		}
 
@@ -211,7 +211,7 @@
 
 			.googlesitekit-setup-module__logo,
 			.googlesitekit-setup-module__title {
-				margin-bottom: 0;
+				margin-block-end: 0;
 			}
 		}
 
@@ -223,7 +223,7 @@
 		}
 
 		.googlesitekit-notice--error:first-child {
-			margin-bottom: 1rem;
+			margin-block-end: 1rem;
 		}
 	}
 }

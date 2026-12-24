@@ -23,20 +23,20 @@
 .googlesitekit-plugin {
 
 	.googlesitekit-user-search-input {
-		margin-bottom: 6px;
+		margin-block-end: 6px;
 		position: relative;
 	}
 
 	.googlesitekit-user-search-input__input {
+		block-size: 32px;
 		border: 1px solid $c-utility-outline;
 		border-radius: $grid-gap-phone;
 		font-family: $f-primary;
 		font-size: $fs-body-sm;
-		height: 32px;
+		inline-size: calc(100% - 1px);
 		letter-spacing: $ls-s;
-		min-height: 32px;
+		min-block-size: 32px;
 		padding: 0 36px 0 $grid-gap-phone;
-		width: calc(100% - 1px);
 
 		&::placeholder {
 			color: $c-surfaces-on-surface-variant;
@@ -53,16 +53,16 @@
 	.googlesitekit-user-search-input__clear {
 		align-items: center;
 		background-color: $c-surfaces-surface-1;
+		block-size: 20px;
 		border-radius: 50%;
 		color: $c-surfaces-on-background-variant;
 		cursor: pointer;
 		display: flex;
-		height: 20px;
+		inline-size: 20px;
+		inset-block-start: 6px;
+		inset-inline-end: 6px;
 		justify-content: center;
 		position: absolute;
-		right: 6px;
-		top: 6px;
-		width: 20px;
 
 		&:hover {
 			color: $c-surfaces-on-surface;
@@ -71,7 +71,7 @@
 
 	.googlesitekit-user-list {
 		flex: 1 1 auto;
-		min-height: 0;
+		min-block-size: 0;
 		overflow-y: auto;
 	}
 
@@ -84,9 +84,9 @@
 		padding: $grid-gap-phone 0;
 
 		.googlesitekit-info-tooltip {
+			block-size: 18px;
 			color: $c-content-secondary;
 			flex-shrink: 0;
-			height: 18px;
 		}
 	}
 
@@ -105,7 +105,7 @@
 		}
 
 		&:not(:last-child) {
-			border-bottom: 1px solid $c-utility-divider;
+			border-block-end: 1px solid $c-utility-divider;
 		}
 	}
 
@@ -114,7 +114,7 @@
 		flex: 1;
 		flex-direction: column;
 		gap: 6px;
-		min-width: 0;
+		min-inline-size: 0;
 
 		@media (max-width: $bp-mobileOnly) {
 			gap: 1px;
@@ -132,7 +132,7 @@
 		color: $c-surfaces-on-surface-variant;
 		font-size: $fs-body-md;
 		font-weight: 400;
-		margin-left: 4px;
+		margin-inline-start: 4px;
 	}
 
 	.googlesitekit-user-row__email {
@@ -147,10 +147,10 @@
 
 	.googlesitekit-user-row__action {
 		flex-shrink: 0;
-		margin-left: $grid-gap-phone;
+		margin-inline-start: $grid-gap-phone;
 
 		@media (max-width: $bp-mobileOnly) {
-			margin-left: 0;
+			margin-inline-start: 0;
 		}
 
 		.mdc-button {
@@ -161,8 +161,8 @@
 			// Strip the button's own box on mobile so it sits flush with the
 			// name and email above it, as its own line in the stacked row.
 			@media (max-width: $bp-mobileOnly) {
-				height: auto;
-				min-height: 0;
+				block-size: auto;
+				min-block-size: 0;
 				padding: 0;
 			}
 		}

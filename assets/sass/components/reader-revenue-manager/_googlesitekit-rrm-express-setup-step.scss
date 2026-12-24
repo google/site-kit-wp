@@ -91,12 +91,12 @@
 		display: inherit;
 
 		.mdc-text-field {
-			width: 100%;
+			inline-size: 100%;
 		}
 
 		.mdc-text-field-helper-line {
+			inline-size: 100%;
 			padding: 0;
-			width: 100%;
 		}
 	}
 

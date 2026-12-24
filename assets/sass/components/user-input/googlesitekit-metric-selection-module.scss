@@ -21,34 +21,34 @@
 	.googlesitekit-metric-selection {
 
 		.googlesitekit-user-input__footer-container--fullscreen {
-			bottom: 0;
-			left: 160px;
+			inline-size: calc(100vw - 160px);
+			inset-block-end: 0;
+			inset-inline-start: 160px;
 			position: fixed;
-			width: calc(100vw - 160px);
 			z-index: 99;
 
 			.googlesitekit-selection-panel-footer {
 				background: $c-white;
-				border-top: 1px solid $c-mercury;
-				bottom: 0;
+				border-block-start: 1px solid $c-mercury;
+				inset-block-end: 0;
 				padding: 24px 36px;
 				position: static;
 
 				.googlesitekit-selection-panel-footer__content {
-					margin-top: 0;
+					margin-block-start: 0;
 				}
 
 				.googlesitekit-selection-panel-footer__item-count {
 					@media (max-width: $bp-mobileOnly) {
+						inline-size: 100%;
 						order: 1;
-						text-align: left;
-						width: 100%;
+						text-align: start;
 					}
 				}
 
 				.googlesitekit-selection-panel-footer__actions {
+					inline-size: 100%;
 					justify-content: space-between;
-					width: 100%;
 
 					@media (max-width: $bp-mobileOnly) {
 						flex-wrap: wrap;
@@ -71,8 +71,8 @@
 		.googlesitekit-module-page {
 
 			.googlesitekit-user-input__content {
-				margin-bottom: 30px;
-				padding-bottom: 30px;
+				margin-block-end: 30px;
+				padding-block-end: 30px;
 			}
 		}
 	}
@@ -86,8 +86,8 @@
 		.googlesitekit-metric-selection {
 
 			.googlesitekit-user-input__footer-container--fullscreen {
-				left: 0;
-				width: 100vw;
+				inline-size: 100vw;
+				inset-inline-start: 0;
 			}
 		}
 	}
@@ -100,16 +100,16 @@
 		.googlesitekit-metric-selection {
 
 			.googlesitekit-user-input__footer-container--fullscreen {
-				left: 0;
-				width: 100vw;
+				inline-size: 100vw;
+				inset-inline-start: 0;
 
 				@media (min-width: $bp-wpAdminBarTablet) {
-					left: 36px;
-					width: calc(100vw - 36px);
+					inline-size: calc(100vw - 36px);
+					inset-inline-start: 36px;
 				}
 				@media (min-width: $bp-desktop) {
-					left: 160px;
-					width: calc(100vw - 160px);
+					inline-size: calc(100vw - 160px);
+					inset-inline-start: 160px;
 				}
 			}
 		}
@@ -123,8 +123,8 @@
 		.googlesitekit-metric-selection {
 
 			.googlesitekit-user-input__footer-container--fullscreen {
-				left: 36px;
-				width: calc(100vw - 36px);
+				inline-size: calc(100vw - 36px);
+				inset-inline-start: 36px;
 			}
 		}
 	}

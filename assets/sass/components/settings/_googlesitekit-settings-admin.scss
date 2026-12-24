@@ -24,7 +24,7 @@
 			border: none;
 
 			.mdc-layout-grid {
-				padding-bottom: 0;
+				padding-block-end: 0;
 
 				h3.googlesitekit-layout__header-title {
 					font-size: $fs-title-lg;
@@ -37,7 +37,7 @@
 			.googlesitekit-settings-module__footer {
 
 				.mdc-layout-grid {
-					padding-top: 0;
+					padding-block-start: 0;
 				}
 			}
 		}

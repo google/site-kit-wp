@@ -21,11 +21,12 @@
 		align-items: center;
 		display: flex;
 		gap: 6px;
-		@include googlesitekit-feedback-prompt-margin;
 
 		// Position the "Help us improve" menu against the whole row, so on
 		// mobile it starts at the question instead of running past the card.
 		position: relative;
+
+		@include googlesitekit-feedback-prompt-margin;
 
 		.googlesitekit-thumbs-feedback.mdc-menu-surface--anchor {
 			position: static;

@@ -19,12 +19,11 @@
 .googlesitekit-plugin {
 
 	.googlesitekit-user-input {
-		margin-bottom: 30px;
+		margin-block-end: 30px;
 	}
 
 	.googlesitekit-user-input__header {
-		padding-bottom: 30px;
-		padding-top: 30px;
+		padding-block: 30px;
 
 		.mdc-layout-grid__inner {
 			align-items: center;
@@ -59,7 +58,7 @@
 		padding: 35px;
 
 		h1 {
-			margin-bottom: 0;
+			margin-block-end: 0;
 		}
 	}
 
@@ -73,15 +72,14 @@
 
 	.googlesitekit-user-input__error {
 		background-color: $c-utility-error-container;
-		bottom: 77px;
 		color: $c-utility-on-error-container;
 		display: flex;
 		gap: 7px;
-		left: 0;
+		inset-block-end: 77px;
+		inset-inline: 0;
 		margin: 42px 0 0;
 		padding: 1px 30px;
 		position: fixed;
-		right: 0;
 
 		.googlesitekit-error-text {
 			color: $c-utility-on-error-container;
@@ -89,12 +87,12 @@
 		}
 
 		@media (min-width: $bp-wpAdminBarTablet) {
-			left: 160px;
+			inset-inline-start: 160px;
 		}
 
 		@media (min-width: $bp-desktop) {
-			bottom: 97px;
-			left: 160px;
+			inset-block-end: 97px;
+			inset-inline-start: 160px;
 			padding: 1px 40px;
 		}
 	}
@@ -102,25 +100,24 @@
 	.googlesitekit-user-input__footer {
 		align-items: center;
 		background-color: $c-white;
-		border-top: 1px solid $c-mercury;
-		bottom: 0;
+		border-block-start: 1px solid $c-mercury;
 		display: flex;
 		flex-direction: column;
 		flex-direction: row-reverse;
+		inset-block-end: 0;
+		inset-inline: 0;
 		justify-content: space-between;
-		left: 0;
 		margin: 42px 0 0;
 		padding: 18px 14px;
 		position: fixed;
-		right: 0;
 		z-index: 1; // Required to prevent the WordPress version number from appearing over this section.
 
 		@media (min-width: $bp-wpAdminBarTablet) {
-			left: 160px;
+			inset-inline-start: 160px;
 		}
 
 		@media (min-width: $bp-desktop) {
-			left: 160px;
+			inset-inline-start: 160px;
 			padding: 23px 24px;
 		}
 	}
@@ -143,14 +140,14 @@
 		}
 		@media (min-width: $bp-xxxlarge) {
 			grid-column-start: 7;
-			padding-left: 60px;
+			padding-inline-start: 60px;
 		}
 	}
 
 	p.googlesitekit-user-input__select-instruction {
 		color: $c-surfaces-on-surface;
 		margin: 0;
-		padding-bottom: 15px;
+		padding-block-end: 15px;
 
 		@media (min-width: $bp-tablet) {
 			color: $c-surfaces-on-surface-variant;
@@ -170,13 +167,13 @@
 			display: flex;
 			font-size: $fs-body-sm;
 			letter-spacing: $ls-xs;
-			margin-top: 4px;
+			margin-block-start: 4px;
 
 			img {
+				block-size: 24px;
 				border-radius: 50%;
-				height: 24px;
-				margin-right: 8px;
-				width: 24px;
+				inline-size: 24px;
+				margin-inline-end: 8px;
 			}
 		}
 	}
@@ -185,32 +182,32 @@
 // Adapt the fixed position bar based on the folded state of the WordPress menu
 .sb-show-main .googlesitekit-plugin .googlesitekit-user-input__footer,
 .sb-show-main .googlesitekit-plugin .googlesitekit-user-input__error {
-	left: 0;
+	inset-inline-start: 0;
 }
 .auto-fold .googlesitekit-plugin .googlesitekit-user-input__footer {
 	@media (min-width: $bp-wpAdminBarTablet) {
-		left: 36px;
+		inset-inline-start: 36px;
 	}
 	@media (min-width: $bp-desktop) {
-		left: 160px;
+		inset-inline-start: 160px;
 		padding: 23px 24px;
 	}
 }
 .folded .googlesitekit-plugin .googlesitekit-user-input__question .googlesitekit-user-input__footer {
 	@media (min-width: $bp-wpAdminBarTablet) {
-		left: 36px;
+		inset-inline-start: 36px;
 	}
 }
 .auto-fold .googlesitekit-plugin .googlesitekit-user-input__error {
 	@media (min-width: $bp-wpAdminBarTablet) {
-		left: 36px;
+		inset-inline-start: 36px;
 	}
 	@media (min-width: $bp-desktop) {
-		left: 160px;
+		inset-inline-start: 160px;
 	}
 }
 .folded .googlesitekit-plugin .googlesitekit-user-input__question .googlesitekit-user-input__error {
 	@media (min-width: $bp-wpAdminBarTablet) {
-		left: 36px;
+		inset-inline-start: 36px;
 	}
 }

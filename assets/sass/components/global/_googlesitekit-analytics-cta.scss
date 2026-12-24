@@ -39,15 +39,15 @@
 		}
 
 		.mdc-button {
-			margin-top: var(--cta-analytics-gap-narrow);
-			width: 100%;
+			inline-size: 100%;
+			margin-block-start: var(--cta-analytics-gap-narrow);
 
 			@media (min-width: $bp-desktop) {
-				width: auto;
+				inline-size: auto;
 			}
 
 			@media (min-width: $bp-xxlarge) {
-				margin-top: var(--cta-analytics-gap);
+				margin-block-start: var(--cta-analytics-gap);
 			}
 		}
 
@@ -73,7 +73,7 @@
 			font-weight: $fw-medium;
 			letter-spacing: $ls-xs;
 			margin: 0 0 auto;
-			padding-bottom: var(--cta-analytics-gap-narrow);
+			padding-block-end: var(--cta-analytics-gap-narrow);
 		}
 
 		.googlesitekit-analytics-cta__preview-graph--icons {
@@ -81,18 +81,18 @@
 			color: $c-silver-2;
 			display: flex;
 			gap: 4px;
-			padding-top: var(--cta-analytics-gap-narrow);
+			padding-block-start: var(--cta-analytics-gap-narrow);
 		}
 
 		.googlesitekit-analytics-cta__preview-graph--up-arrow {
-			height: 12px;
+			block-size: 12px;
 		}
 
 		.googlesitekit-analytics-cta__preview-graph--bar {
 			background-color: $c-search-funnel-analytics-cta-icon;
+			block-size: 8px;
 			border-radius: 5px;
-			height: 8px;
-			width: 24px;
+			inline-size: 24px;
 		}
 
 		.googlesitekit-analytics-cta__preview-graphs,
@@ -118,7 +118,7 @@
 			align-items: center;
 			display: flex;
 			gap: 14px;
-			width: 100%;
+			inline-size: 100%;
 		}
 
 		.googlesitekit-activate-analytics-cta__icon {
@@ -152,23 +152,23 @@
 			display: flex;
 			flex-direction: column-reverse;
 			gap: 10px;
-			width: 100%;
+			inline-size: 100%;
 
 			@media (min-width: $bp-desktop) {
 				align-self: flex-end;
 				flex-direction: row;
-				width: auto;
+				inline-size: auto;
 			}
 
 			.mdc-button {
 				border-radius: $br-lg;
+				inline-size: 100%;
 				margin: 0;
-				min-height: 32px;
+				min-block-size: 32px;
 				padding: 6px $grid-gap-phone;
-				width: 100%;
 
 				@media (min-width: $bp-desktop) {
-					width: auto;
+					inline-size: auto;
 				}
 			}
 

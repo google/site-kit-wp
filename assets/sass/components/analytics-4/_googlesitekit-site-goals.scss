@@ -20,27 +20,27 @@
 	.googlesitekit-widget--analyticsLeadGenerationPerformance {
 
 		.googlesitekit-widget__header {
-			border-bottom: 0;
+			border-block-end: 0;
 		}
 
 		.googlesitekit-widget__body {
-			padding-top: 6px;
+			padding-block-start: 6px;
 
 			// $grid-gap-desktop repeats what the layout grid already sets. The
 			// extra 30px lines the sections up with the widget title, which the
 			// chevron indents: 4px padding, 4px margin, 12px chevron, 10px gap.
 			@media (min-width: $bp-nonTablet) {
-				padding-left: $grid-gap-desktop + 30px;
+				padding-inline-start: $grid-gap-desktop + 30px;
 			}
 		}
 
 		// When the whole widget fails, its report error notice needs the
 		// standard top space, not the tight 6px the tiles use.
 		.googlesitekit-widget__body:has(> .googlesitekit-cta--error) {
-			padding-top: $grid-gap-phone;
+			padding-block-start: $grid-gap-phone;
 
 			@media (min-width: $bp-tablet) {
-				padding-top: $grid-gap-desktop;
+				padding-block-start: $grid-gap-desktop;
 			}
 		}
 
@@ -58,19 +58,19 @@
 
 				// The row's gap already adds the space before the title
 				// (the flex `gap: 10px` this rule sets). IconWrapper's inline
-				// `margin-right: 10px` would move the title 10px right of
-				// the edge the sections align to. Only `!important`
+				// `margin-inline-end: 10px` would move the title 10px right
+				// of the edge the sections align to. Only `!important`
 				// overrides an inline style.
 				.googlesitekit-icon-wrapper {
-					margin-right: 0 !important;
+					margin-inline-end: 0 !important;
 				}
 			}
 
 			.googlesitekit-badge {
-				margin-top: 10px;
+				margin-block-start: 10px;
 
 				@media (min-width: $bp-tablet) {
-					margin-top: 0;
+					margin-block-start: 0;
 				}
 			}
 		}
@@ -87,7 +87,7 @@
 			padding: 0 4px 0 2px;
 
 			.googlesitekit-icon-wrapper {
-				margin-right: 0 !important; // To override the inline set margin.
+				margin-inline-end: 0 !important; // To override the inline set margin.
 			}
 		}
 	}
@@ -115,29 +115,29 @@
 	}
 
 	.googlesitekit-site-goals-removal-error-notice {
-		margin-top: $grid-gap-phone;
+		margin-block-start: $grid-gap-phone;
 	}
 
 	.googlesitekit-site-goals-other-sources-notice {
-		margin-bottom: 24px;
+		margin-block-end: 24px;
 	}
 
 	.googlesitekit-site-goals-breakdown-tabs {
-		margin-bottom: 18px;
+		margin-block-end: 18px;
 		position: relative;
 
 		@media (min-width: $bp-tablet) {
-			margin-bottom: 34px;
+			margin-block-end: 34px;
 		}
 
 		&::after {
-			border-bottom: 1px solid $c-utility-divider;
-    		bottom: 0.5px;
+			border-block-end: 1px solid $c-utility-divider;
 			content: " ";
 			display: block;
-    		left: 0;
+			inline-size: 100%;
+			inset-block-end: 0.5px;
+			inset-inline-start: 0;
 			position: absolute;
-    		width: 100%;
 			z-index: 0;
 		}
 
@@ -173,9 +173,9 @@
 			}
 
 			.googlesitekit-info-tooltip {
+				block-size: 16px;
 				color: $c-neutral-n-500;
-				height: 16px;
-				margin-left: 4px;
+				margin-inline-start: 4px;
 			}
 		}
 	}
@@ -202,13 +202,13 @@
 		}
 
 		.googlesitekit-site-goals-goal-drivers-section__tile {
-			min-height: 81px;
-			min-width: 0;
+			min-block-size: 81px;
+			min-inline-size: 0;
 			padding: 8px 0 8px $tile-content-offset;
 			position: relative;
 
 			@media (min-width: $bp-tablet) {
-				height: 100%;
+				block-size: 100%;
 			}
 
 			@include tile-connector(12px);
@@ -233,15 +233,14 @@
 			display: block;
 			font-size: $fs-label-sm;
 			font-weight: $fw-medium;
+			inline-size: fit-content;
 			letter-spacing: $ls-xs;
 			line-height: 16px;
-			margin-top: 18px;
-			width: fit-content;
+			margin-block-start: 18px;
 		}
 
 		.googlesitekit-site-goals-goal-drivers-section__show-more.googlesitekit-cta-link.googlesitekit-cta-link--link-button {
-			padding-left: 0;
-			padding-right: 0;
+			padding-inline: 0;
 
 			&:focus,
 			&:focus-visible {
@@ -250,7 +249,7 @@
 		}
 
 		.googlesitekit-site-goals-tiles-group__footer-cta {
-			margin-top: 10px;
+			margin-block-start: 10px;
 		}
 	}
 

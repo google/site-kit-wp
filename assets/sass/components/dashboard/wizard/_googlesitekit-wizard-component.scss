@@ -43,8 +43,8 @@
 		display: block;
 
 		> div {
+			inline-size: 100%;
 			margin: 0;
-			width: 100%;
 		}
 	}
 
@@ -66,15 +66,15 @@
 		display: flex;
 		flex: 1 1 auto;
 		justify-content: space-between;
-		margin-top: $grid-gap-phone;
+		margin-block-start: $grid-gap-phone;
 
 		@media (min-width: $bp-tablet) {
-			margin-left: $grid-gap-phone;
-			margin-top: 0;
+			margin-block-start: 0;
+			margin-inline-start: $grid-gap-phone;
 		}
 
 		@media (min-width: $bp-desktop) {
-			margin-left: $grid-gap-desktop;
+			margin-inline-start: $grid-gap-desktop;
 		}
 	}
 

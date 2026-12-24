@@ -9,18 +9,18 @@
 		text-transform: none;
 
 		@media (max-width: $bp-desktop) {
-			min-width: auto;
+			min-inline-size: auto;
 		}
 
 		.mdc-button__icon--image {
+			block-size: 18px;
 			border-radius: 50%;
 			display: block;
-			height: 18px;
-			width: 18px;
+			inline-size: 18px;
 		}
 
 		.mdc-button__trailing-icon {
-			margin-left: 8px;
+			margin-inline-start: 8px;
 		}
 	}
 
@@ -28,14 +28,13 @@
 
 		@include mdc-button-filled-accessible($c-content-primary);
 		@include mdc-button-shape-radius($br-lg);
+		block-size: auto;
 
 		box-shadow: none;
 		font-family: $f-primary;
-		height: auto;
 		letter-spacing: normal;
-		min-height: $mdc-button-min-height;
-		padding-bottom: 8px;
-		padding-top: 8px;
+		min-block-size: $mdc-button-min-height;
+		padding-block: 8px;
 		text-align: center;
 
 		&:hover {
@@ -62,11 +61,11 @@
 		background-repeat: no-repeat;
 		background-size: 9px 6px;
 		letter-spacing: normal;
-		padding-right: 12px;
+		padding-inline-end: 12px;
 		text-transform: none;
 
 		@media (min-width: $bp-tablet) {
-			padding-right: 25px;
+			padding-inline-end: 25px;
 		}
 
 		&:hover,
@@ -90,18 +89,18 @@
 		}
 
 		@media (min-width: $bp-tablet) {
-			max-width: 220px;
+			max-inline-size: 220px;
 			overflow: hidden;
 			text-overflow: ellipsis;
 			white-space: nowrap;
 		}
 
 		@media (min-width: $bp-desktop) {
-			max-width: 300px;
+			max-inline-size: 300px;
 		}
 
 		@media (min-width: $bp-xlarge) {
-			max-width: 450px;
+			max-inline-size: 450px;
 		}
 	}
 
@@ -113,11 +112,11 @@
 	.mdc-button--tertiary {
 
 		@include mdc-button-ink-color( $c-surfaces-on-surface-variant );
+		block-size: auto;
 
 		font-family: $f-primary;
-		height: auto;
 		letter-spacing: normal;
-		min-height: $mdc-button-min-height;
+		min-block-size: $mdc-button-min-height;
 		padding: 8px 16px;
 
 		&:hover {
@@ -139,10 +138,10 @@
 	}
 
 	.mdc-button--callout {
+		block-size: auto;
 		font-family: $f-primary;
-		height: auto;
 		letter-spacing: normal;
-		min-height: $mdc-button-callout-min-height;
+		min-block-size: $mdc-button-callout-min-height;
 		padding: 6px 16px;
 
 		&.mdc-button--callout-primary {

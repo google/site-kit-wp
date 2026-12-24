@@ -21,14 +21,14 @@
 		.googlesitekit-settings-email-reporting__switch {
 			text-wrap: nowrap;
 			.mdc-switch {
-				margin-top: 5px;
+				margin-block-start: 5px;
 				vertical-align: top;
 			}
 			.mdc-switch + label {
+				block-size: auto;
 				display: inline-block;
-				height: auto;
 				line-height: 25px;
-				padding-right: 35px;
+				padding-inline-end: 35px;
 				.googlesitekit-settings-email-reporting__label-description {
 					color: $c-surfaces-on-background-variant;
 					text-wrap: wrap;
@@ -37,11 +37,11 @@
 		}
 
 		.googlesitekit-settings-email-reporting__manage {
-			margin-top: $grid-gap-desktop;
+			margin-block-start: $grid-gap-desktop;
 		}
 
 		.googlesitekit-email-reporting__admin-settings-notice {
-			margin-top: $grid-gap-desktop;
+			margin-block-start: $grid-gap-desktop;
 		}
 
 		.googlesitekit-settings-email-reporting__confirm-disable-modal {

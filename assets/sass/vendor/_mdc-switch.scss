@@ -12,22 +12,22 @@
 	.mdc-switch__native-control {
 		appearance: none;
 		background: transparent;
+		block-size: 48px;
 		border: none;
 		box-shadow: none;
 		clear: none;
 		color: $c-primary;
 		cursor: pointer;
 		display: block;
-		height: 48px;
+		inline-size: 68px;
 		line-height: normal;
 		margin: 0;
-		min-width: auto;
+		min-inline-size: auto;
 		outline: 0;
 		padding: 0;
 		text-align: center;
 		transition: none;
 		vertical-align: middle;
-		width: 68px;
 
 		// Prevent the background checkbox from becoming visible when a switch
 		// loads or is set in the disabled state.
@@ -40,7 +40,7 @@
 		font-size: $fs-body-md;
 		letter-spacing: $ls-s;
 		line-height: $lh-body-md;
-		margin-left: $mdc-switch-label-margin-left;
+		margin-inline-start: $mdc-switch-label-margin-left;
 	}
 
 	.mdc-switch__track {

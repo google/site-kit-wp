@@ -24,11 +24,11 @@
 	margin: $grid-gap-phone;
 
 	@media (min-width: $bp-tablet) {
-		bottom: $grid-gap-desktop * 1.5;
 		box-shadow: 0 8px $grid-gap-desktop 0 rgba(0, 0, 0, 0.25);
+		inset-block-end: $grid-gap-desktop * 1.5;
 		inset-inline-end: $grid-gap-desktop * 1.5;
 		margin: 0;
-		max-width: 348px;
+		max-inline-size: 348px;
 		position: fixed;
 		z-index: $z-index-sk-overlay-notification;
 	}
@@ -46,9 +46,9 @@
 		text-align: center;
 
 		svg {
+			block-size: auto;
 			display: block;
-			height: auto;
-			max-width: 100%;
+			max-inline-size: 100%;
 		}
 	}
 
@@ -57,7 +57,7 @@
 		padding: $grid-gap-phone;
 
 		.googlesitekit-overlay-card__badge {
-			margin-bottom: 8px;
+			margin-block-end: 8px;
 		}
 
 		.googlesitekit-overlay-card__title {
@@ -84,12 +84,12 @@
 		gap: 8px;
 		justify-content: flex-end;
 		padding: $grid-gap-phone;
-		padding-top: 0;
+		padding-block-start: 0;
 
 		@media (min-width: $bp-tablet) {
 			flex-direction: row;
 			padding: $grid-gap-desktop;
-			padding-top: 0;
+			padding-block-start: 0;
 		}
 
 		.mdc-button--raised {
@@ -130,8 +130,8 @@
 // hides the caret's drop shadow along its base, leaving it on the edges only.
 .googlesitekit-overlay-card.googlesitekit-overlay-card--anchored {
 	@media (min-width: $bp-tablet) {
-		bottom: auto;
 		box-shadow: none;
+		inset-block-end: auto;
 		inset-inline-end: auto;
 		position: relative;
 	}

@@ -21,11 +21,11 @@
 	.googlesitekit-settings-module--sign-in-with-google {
 
 		.googlesitekit-settings-module__footer {
-			margin-top: 30px;
+			margin-block-start: 30px;
 		}
 
 		& > .mdc-layout-grid {
-			margin-bottom: 0;
+			margin-block-end: 0;
 		}
 
 		.googlesitekit-sign-in-with-google-settings-fields {
@@ -33,23 +33,23 @@
 			.googlesitekit-text-field-client-id,
 			.mdc-select,
 			.mdc-select__selected-text {
-				height: 52px;
+				block-size: 52px;
 			}
 
 			.mdc-select {
-				width: 100%;
+				inline-size: 100%;
 
 				.mdc-select__selected-text {
-					min-width: 100%;
-					padding-top: 12px;
+					min-inline-size: 100%;
+					padding-block-start: 12px;
 
 					@media (min-width: $bp-desktop) and (max-width: $bp-xlarge) {
-						padding-right: 28px;
+						padding-inline-end: 28px;
 					}
 				}
 
 				.mdc-select__dropdown-icon {
-					bottom: 14px;
+					inset-block-end: 14px;
 				}
 
 				&.mdc-select--focused {
@@ -61,16 +61,16 @@
 
 			.googlesitekit-settings-module__one-tap {
 				@media (min-width: $bp-desktop) {
-					margin-top: $grid-gap-desktop;
+					margin-block-start: $grid-gap-desktop;
 				}
 			}
 
 			.googlesitekit-settings-module__one-tap,
 			.googlesitekit-settings-module__show-next-to-comments {
-				border-bottom: none;
+				border-block-end: none;
 
 				.mdc-switch {
-					margin-left: 3px;
+					margin-inline-start: 3px;
 				}
 
 				p {
@@ -91,7 +91,7 @@
 			.googlesitekit-sign-in-with-google-settings-fields__button-preview {
 
 				@media (min-width: $bp-xlarge) {
-					margin-left: 30px;
+					margin-inline-start: 30px;
 				}
 
 				.mdc-layout-grid__inner {
@@ -106,32 +106,32 @@
 
 				.mdc-layout-grid {
 					.mdc-layout-grid__inner {
-						margin-bottom: $grid-gap-desktop;
+						margin-block-end: $grid-gap-desktop;
 
 						@media (min-width: $bp-nonTablet) {
-							margin-bottom: 0;
+							margin-block-end: 0;
 						}
 					}
 				}
 
 				&.googlesitekit-sign-in-with-google-settings-fields__stretch-form {
 					@media (min-width: $bp-nonTablet) {
+						block-size: 100%;
 						display: flex;
 						flex-direction: column;
-						height: 100%;
+						inline-size: 100%;
 						justify-content: space-between;
-						margin-right: 52px;
-						width: 100%;
+						margin-inline-end: 52px;
 					}
 
 					> .mdc-layout-grid__inner:last-child {
 						@media (min-width: $bp-nonTablet) {
-							margin-bottom: 0;
+							margin-block-end: 0;
 						}
 
 						.mdc-layout-grid__cell {
 							@media (min-width: $bp-xlarge) {
-								margin-right: 14px;
+								margin-inline-end: 14px;
 							}
 
 							&:last-child {
@@ -147,14 +147,14 @@
 
 		.googlesitekit-sign-in-with-google__preview {
 			background-color: $c-neutral-n-100;
+			block-size: 145px;
 			border-radius: 4px;
 			display: flex;
 			flex-direction: column;
-			height: 145px;
+			inline-size: 100%;
 			justify-content: center;
 			padding: 0 10%;
 			position: relative;
-			width: 100%;
 		}
 
 		.googlesitekit-sign-in-with-google__preview--label {
@@ -163,11 +163,11 @@
 		}
 
 		.googlesitekit-sign-in-with-google__preview--protector {
-			height: 100%;
-			left: 0;
+			block-size: 100%;
+			inline-size: 100%;
+			inset-block-start: 0;
+			inset-inline-start: 0;
 			position: absolute;
-			top: 0;
-			width: 100%;
 			z-index: 10;
 		}
 	}

@@ -26,12 +26,12 @@
 	&.nojs {
 
 		.googlesitekit-noscript {
-			border-left: 4px solid $c-selective-yellow;
+			border-inline-start: 4px solid $c-selective-yellow;
 			display: none;
-			left: 0;
+			inline-size: 100%;
+			inset-block-start: 32px;
+			inset-inline-start: 0;
 			position: absolute;
-			top: 32px;
-			width: 100%;
 		}
 
 		.googlesitekit-wp-adminbar:hover {
@@ -43,23 +43,22 @@
 	}
 
 	.googlesitekit-plugin.ab-sub-wrapper {
-		left: 0;
-		width: 100%;
+		inline-size: 100%;
+		inset-inline-start: 0;
 	}
 
 	.googlesitekit-plugin .googlesitekit-adminbar {
 		@include elevation-3;
 		background: $c-base;
 		color: $c-black;
-		left: 0;
+		inset-block-start: 46px;
+		inset-inline: 0;
 		padding: 0;
 		position: absolute;
-		right: 0;
-		top: 46px;
 		z-index: 9999;
 
 		@media (min-width: $bp-wpAdminBarTablet) {
-			top: 32px;
+			inset-block-start: 32px;
 		}
 
 		&.--has-error {
@@ -146,9 +145,9 @@
 
 	&.mobile .googlesitekit-plugin .googlesitekit-adminbar .googlesitekit-adminbar__link--mobile {
 		display: inline-block;
-		padding-left: $grid-gap-phone;
+		inset-block-start: -$grid-gap-phone;
+		padding-inline-start: $grid-gap-phone;
 		position: relative;
-		top: -$grid-gap-phone;
 
 		@media (min-width: $bp-desktop) {
 			display: none;

@@ -23,8 +23,7 @@
 			padding: $fs-body-sm 0 $grid-gap-desktop 0;
 
 			@media (min-width: $bp-desktop) {
-				padding-bottom: $fs-body-md;
-				padding-top: $fs-body-md;
+				padding-block: $fs-body-md;
 			}
 		}
 	}

@@ -19,18 +19,18 @@
 .googlesitekit-post-searcher {
 	display: flex;
 	flex-wrap: wrap;
+	inline-size: 100%;
 	position: relative;
-	width: 100%;
 
 	.googlesitekit-post-searcher__label {
 		background-color: $c-base;
 		color: $c-tertiary;
 		font-size: $fs-body-sm;
-		left: 12px;
+		inset-block-start: -8px;
+		inset-inline-start: 12px;
 		letter-spacing: $ls-xs;
 		padding: 0 4px;
 		position: absolute;
-		top: -8px;
 		z-index: 4; // Do not change, this prevents conflicts with PSI components.
 	}
 
@@ -38,7 +38,7 @@
 		flex: 0 0 auto;
 
 		.googlesitekit-post-searcher__button {
-			min-height: 100%;
+			min-block-size: 100%;
 		}
 	}
 }

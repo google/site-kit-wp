@@ -22,11 +22,11 @@
 	}
 
 	.googlesitekit-thumbs-feedback__button.mdc-button {
-		height: 32px;
-		min-height: 32px;
-		min-width: 32px;
+		block-size: 32px;
+		inline-size: 32px;
+		min-block-size: 32px;
+		min-inline-size: 32px;
 		padding: 0;
-		width: 32px;
 	}
 
 	.googlesitekit-thumbs-feedback--voted {
@@ -59,13 +59,13 @@
 
 	.googlesitekit-thumbs-feedback__popper-close {
 		background-color: transparent;
+		block-size: 14px;
 		box-shadow: none;
 		color: $c-white;
-		height: 14px;
-		min-height: 14px;
-		min-width: 14px;
+		inline-size: 14px;
+		min-block-size: 14px;
+		min-inline-size: 14px;
 		padding: 0;
-		width: 14px;
 
 		&:hover {
 			background-color: transparent;

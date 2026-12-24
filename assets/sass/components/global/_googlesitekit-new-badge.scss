@@ -17,16 +17,16 @@
  */
 
 .googlesitekit-new-badge {
-	margin-left: 6px;
+	margin-inline-start: 6px;
 	text-transform: none;
 
 	&.googlesitekit-new-badge--has-no-spacing {
-		margin-left: 0;
+		margin-inline-start: 0;
 	}
 }
 
 .googlesitekit-new-badge.googlesitekit-badge--has-left-spacing {
-	margin-left: 12px;
+	margin-inline-start: 12px;
 }
 
 .googlesitekit-tooltip.MuiTooltip-tooltip.googlesitekit-new-badge__tooltip {
@@ -36,7 +36,7 @@
 	font-weight: $fw-normal;
 	letter-spacing: $ls-xs;
 	line-height: $lh-body-sm;
-	max-width: 160px;
+	max-inline-size: 160px;
 	padding: 12px;
 
 	> a {

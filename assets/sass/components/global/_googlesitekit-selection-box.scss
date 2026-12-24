@@ -17,7 +17,7 @@
  */
 
 .googlesitekit-selection-box {
-	border-bottom: 2px solid $c-neutral-n-66;
+	border-block-end: 2px solid $c-neutral-n-66;
 	outline: 1px solid $c-white;
 	outline-offset: -1px;
 	padding: 6px 10px 6px 7px;
@@ -27,10 +27,10 @@
 	}
 
 	.mdc-checkbox__content {
-		padding-top: 9px;
+		padding-block-start: 9px;
 
 		&:has(.googlesitekit-badge) {
-			padding-top: 8px;
+			padding-block-start: 8px;
 		}
 	}
 
@@ -58,7 +58,7 @@
 	}
 
 	+ .googlesitekit-selection-box {
-		margin-top: $grid-gap-phone;
+		margin-block-start: $grid-gap-phone;
 	}
 
 	&.googlesitekit-selection-box--disabled {

@@ -26,20 +26,20 @@
 
 	.googlesitekit-banner-modal__graphic {
 		background-image: linear-gradient(to bottom, $c-site-kit-sk-50, $c-white);
-		max-height: 200px;
+		max-block-size: 200px;
 		position: relative;
 	}
 
 	.googlesitekit-banner-modal__close-button {
+		inset-block-start: 12px;
+		inset-inline-end: 12px;
 		position: absolute;
-		right: 12px;
-		top: 12px;
 
 		&.mdc-button {
-			height: 36px;
-			min-height: 36px;
-			min-width: 36px;
-			width: 36px;
+			block-size: 36px;
+			inline-size: 36px;
+			min-block-size: 36px;
+			min-inline-size: 36px;
 
 			@include mdc-button-filled-accessible( $c-site-kit-sk-200 );
 			@include mdc-button-ink-color( $c-surfaces-surface );
@@ -85,7 +85,7 @@
 		}
 
 		.googlesitekit-new-badge {
-			margin-bottom: 8px;
+			margin-block-end: 8px;
 		}
 	}
 
@@ -98,8 +98,8 @@
 	}
 
 	.googlesitekit-banner-modal__footer.mdc-dialog__actions {
-		border-top: none;
-		margin-top: 23px;
+		border-block-start: none;
+		margin-block-start: 23px;
 		padding: 0 $grid-gap-phone $grid-gap-phone $grid-gap-phone;
 
 		@media (min-width: $bp-tablet) {
@@ -113,31 +113,31 @@
 		}
 
 		.googlesitekit-banner-modal__title {
-			margin-top: 20px;
+			margin-block-start: 20px;
 		}
 
 		.googlesitekit-banner-modal__footer.mdc-dialog__actions {
-			margin-top: 16px;
+			margin-block-start: 16px;
 		}
 	}
 
 	.googlesitekit-banner-modal--welcome-modal {
 		.mdc-dialog__container {
-			max-width: 491px;
+			max-inline-size: 491px;
 		}
 
 		.googlesitekit-banner-modal__graphic > svg {
-			max-width: 491px;
+			max-inline-size: 491px;
 		}
 	}
 
 	.googlesitekit-banner-modal--site-goals-intro {
 		.mdc-dialog__container {
-			max-width: 650px;
+			max-inline-size: 650px;
 		}
 
 		.googlesitekit-banner-modal__graphic > svg {
-			max-width: 650px;
+			max-inline-size: 650px;
 		}
 	}
 }

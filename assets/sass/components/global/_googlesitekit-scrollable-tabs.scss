@@ -22,18 +22,18 @@
 	.googlesitekit-scrollable-tabs__arrow {
 		align-items: center;
 		background-color: $c-white;
+		block-size: 36px;
 		border: 0;
 		border-radius: 50%;
 		color: $c-surfaces-on-background;
 		cursor: pointer;
 		display: flex;
-		height: 36px;
+		inline-size: 36px;
+		inset-block-start: 50%;
 		justify-content: center;
 		padding: 0;
 		position: absolute;
-		top: 50%;
 		transform: translateY(-50%);
-		width: 36px;
 
 		// The Site Goals breakdown bar sets its divider to z-index 0 and its
 		// .mdc-tab-bar to z-index 1. The arrow needs a higher layer than both,
@@ -42,11 +42,11 @@
 	}
 
 	.googlesitekit-scrollable-tabs__arrow--left {
-		left: 0;
+		inset-inline-start: 0;
 	}
 
 	.googlesitekit-scrollable-tabs__arrow--right {
-		right: 0;
+		inset-inline-end: 0;
 	}
 
 	// The component disables this arrow at the end of the bar. Opacity hides

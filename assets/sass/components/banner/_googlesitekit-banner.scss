@@ -34,13 +34,13 @@
 		padding: $grid-gap-phone;
 
 		@media (min-width: $bp-nonMobile) {
-			min-height: 188px;
+			min-block-size: 188px;
 			padding: $grid-gap-desktop;
 		}
 	}
 
 	.googlesitekit-banner__footer {
-		border-top: 1px solid $c-utility-divider;
+		border-block-start: 1px solid $c-utility-divider;
 		grid-column: 1 / -1;
 		padding: $grid-gap-desktop;
 
@@ -53,9 +53,9 @@
 	}
 
 	.googlesitekit-banner__title-icon {
-		height: 52px;
-		margin-bottom: $grid-gap-phone * 0.25;
-		width: 52px;
+		block-size: 52px;
+		inline-size: 52px;
+		margin-block-end: $grid-gap-phone * 0.25;
 	}
 
 	p.googlesitekit-banner__title {
@@ -91,62 +91,62 @@
 	}
 
 	.googlesitekit-banner__description p {
-		margin-bottom: 10px;
+		margin-block-end: 10px;
 
 		&:first-child {
-			margin-top: 0;
+			margin-block-start: 0;
 		}
 		&:last-child {
-			margin-bottom: 0;
+			margin-block-end: 0;
 		}
 	}
 
 	p.googlesitekit-banner__help-text {
 		color: $c-surfaces-on-surface-variant;
-		margin-bottom: 0;
+		margin-block-end: 0;
 	}
 
 	// Errors are shown using a Notice component.
 	.googlesitekit-notice {
-		margin-top: 20px;
+		margin-block-start: 20px;
 	}
 
 	.googlesitekit-banner__notice--content-width {
 		@media (min-width: $bp-nonMobile) and (max-width: $bp-desktop) {
-			margin-right: auto;
-			max-width: 100%;
-			width: fit-content;
+			inline-size: fit-content;
+			margin-inline-end: auto;
+			max-inline-size: 100%;
 		}
 	}
 
 	// Setting the margin top on each button so that when they stack on mobile the spacing is consistent.
 	.googlesitekit-notice__action > .mdc-button {
 		gap: 0 6px;
-		margin-right: 10px;
-		margin-top: 20px;
+		margin-block-start: 20px;
+		margin-inline-end: 10px;
 	}
 
 	.googlesitekit-banner__svg-wrapper {
 		background-position: center bottom;
 		background-repeat: no-repeat;
 		background-size: contain;
-		height: 146px;
+		block-size: 146px;
+		inline-size: 90%;
 		margin: 0 auto;
-		width: 90%;
 
 		@media (min-width: $bp-nonTablet) {
 			// y axis positioning is set below based on the dynamic class added in the Banner component.
 			background-position-x: right;
 			background-repeat: no-repeat;
 			background-size: 100%;
-			height: 100%;
-			width: 100%;
+			block-size: 100%;
+			inline-size: 100%;
 		}
 	}
 
 	@media (min-width: $bp-nonTablet) {
 		.googlesitekit-notice__action {
-			margin-bottom: 10px;
+			margin-block-end: 10px;
 		}
 		.googlesitekit-banner__svg-wrapper--top {
 			background-position-y: top;
@@ -166,7 +166,7 @@
 
 .googlesitekit-banner__progress-bar {
 	// Prevent page shift between variants as the progress bar removes 10px padding from the widget context.
-	margin-bottom: 3px;
+	margin-block-end: 3px;
 
 	.mdc-linear-progress__buffer {
 		background-color: $c-site-kit-sk-50;
@@ -180,7 +180,7 @@
 // When a progress bar is rendered above the banner, remove the top padding to move the banner closer
 // to the progress bar.
 .googlesitekit-widget-context--with-progress-bar {
-	padding-top: 0;
+	padding-block-start: 0;
 }
 
 .googlesitekit-banner--express-setup-cta {

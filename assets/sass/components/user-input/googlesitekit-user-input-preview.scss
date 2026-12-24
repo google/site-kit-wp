@@ -28,14 +28,14 @@
 			color: $c-surfaces-on-surface;
 			display: block;
 			font-size: $fs-body-md;
+			inline-size: 100%;
 			letter-spacing: $ls-s;
 			line-height: $lh-body-md;
-			width: 100%;
 
 			@media (min-width: $bp-tablet) {
 				display: inline-block;
+				inline-size: auto;
 				margin: 0;
-				width: auto;
 			}
 		}
 	}
@@ -55,10 +55,10 @@
 	p.googlesitekit-user-input__preview-subheader {
 		@extend .googlesitekit-user-input__question-number;
 
-		margin-bottom: 14px;
+		margin-block-end: 14px;
 
 		@media (min-width: $bp-desktop) {
-			margin-bottom: 37px;
+			margin-block-end: 37px;
 		}
 	}
 
@@ -74,10 +74,10 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 18px 12px;
-		padding-bottom: 8px;
+		padding-block-end: 8px;
 
 		@media (min-width: $bp-desktop) {
-			padding-bottom: 11px;
+			padding-block-end: 11px;
 		}
 	}
 
@@ -103,19 +103,19 @@
 	}
 
 	.googlesitekit-user-input__preview-group + .googlesitekit-user-input__preview-group {
-		border-top: 1px solid $c-utility-divider;
-		margin-top: 12px;
-		padding-top: 12px;
+		border-block-start: 1px solid $c-utility-divider;
+		margin-block-start: 12px;
+		padding-block-start: 12px;
 	}
 
 	.googlesitekit-user-input__preview-group-title {
 		display: flex;
 		flex-direction: column-reverse;
 		justify-content: space-between;
-		margin-bottom: 14px;
+		margin-block-end: 14px;
 
 		&.googlesitekit-user-input__preview-group-title-with-subtitle {
-			margin-bottom: 0;
+			margin-block-end: 0;
 		}
 
 		@media (min-width: $bp-desktop) {
@@ -135,7 +135,7 @@
 			font-family: $f-secondary;
 			font-weight: $fw-medium;
 			gap: 4px;
-			margin-left: auto;
+			margin-inline-start: auto;
 			padding: 3px 7px 3px 12px; // Tweak the padding to ensure the button is aligned in its focus state.
 
 			&[disabled] {
@@ -157,7 +157,7 @@
 	.googlesitekit-user-input__preview-group-subtitle {
 
 		p {
-			margin-top: 0;
+			margin-block-start: 0;
 		}
 
 		.googlesitekit-user-input__preview-group-subtitle-component {
@@ -166,10 +166,10 @@
 	}
 
 	.googlesitekit-user-input__preview-group-answer-question {
-		margin-bottom: 8px;
+		margin-block-end: 8px;
 
 		button {
-			margin-bottom: 4px;
+			margin-block-end: 4px;
 		}
 	}
 
@@ -208,11 +208,11 @@
 
 				&::after {
 					background-color: $c-surfaces-surface-2;
+					block-size: calc(100% + 13px);
 					content: "";
-					height: calc(100% + 13px);
+					inset-block-start: 0;
 					opacity: 0.75;
 					position: absolute;
-					top: 0;
 					z-index: 1;
 
 					@each $size in map.keys($mdc-layout-grid-columns) {
@@ -220,20 +220,20 @@
 						@include mdc-layout-grid-media-query_($size) {
 							$padding: map.get($mdc-layout-grid-default-margin, $size);
 
-							margin-left: -$padding;
+							inline-size: calc(100% + #{$padding} * 2);
+							inline-size: calc(100% + var(--mdc-layout-grid-margin-#{$size}, #{$padding}) * 2);
+
+							margin-inline-start: -$padding;
 
 							// Use negative value of CSS variable.
-							margin-left: calc(var(--mdc-layout-grid-margin-#{$size}, #{$padding}) * -1);
-
-							width: calc(100% + #{$padding} * 2);
-							width: calc(100% + var(--mdc-layout-grid-margin-#{$size}, #{$padding}) * 2);
+							margin-inline-start: calc(var(--mdc-layout-grid-margin-#{$size}, #{$padding}) * -1);
 						}
 					}
 				}
 
 				&:first-child::after {
-					height: calc(100% + 26px);
-					top: -13px;
+					block-size: calc(100% + 26px);
+					inset-block-start: -13px;
 				}
 
 				&:last-child::after {
@@ -244,8 +244,8 @@
 						@include mdc-layout-grid-media-query_($size) {
 							$padding: map.get($mdc-layout-grid-default-margin, $size);
 
-							height: calc(100% + #{$padding});
-							height: calc(100% + var(--mdc-layout-grid-margin-#{$size}, #{$padding}));
+							block-size: calc(100% + #{$padding});
+								block-size: calc(100% + var(--mdc-layout-grid-margin-#{$size}, #{$padding}));
 						}
 					}
 				}
@@ -260,7 +260,7 @@
 			.googlesitekit-user-input__preview-group--individual-cta {
 
 				&:not(.googlesitekit-user-input__preview-group--editing) {
-					padding-top: 10px;
+					padding-block-start: 10px;
 				}
 			}
 		}

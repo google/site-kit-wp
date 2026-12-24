@@ -23,14 +23,14 @@
 		position: relative;
 
 		.googlesitekit-entity-search__actions {
+			inset-block-start: 50%;
+			inset-inline-end: 17px;
 			position: absolute;
-			right: 17px;
-			top: 50%;
 			transform: translateY(-50%);
 			z-index: 3;
 
 			@media (min-width: $bp-desktop) {
-				right: 2px;
+				inset-inline-end: 2px;
 			}
 
 			svg {
@@ -39,8 +39,8 @@
 		}
 
 		.googlesitekit-entity-search__close {
-			height: 30px;
-			width: 30px;
+			block-size: 30px;
+			inline-size: 30px;
 
 			@media (max-width: $bp-desktop) {
 				border-radius: 50%;
@@ -49,18 +49,17 @@
 
 		.googlesitekit-entity-search__loading {
 			border-radius: 0 0 $br-sm $br-sm;
-			bottom: -4px;
+			inline-size: calc(100% - 8px);
+			inset-block-end: -4px;
+			inset-inline-end: 4px;
 			position: absolute;
-			right: 4px;
-			width: calc(100% - 8px);
 			z-index: 4;
 
 			@media (min-width: $bp-wpAdminBarTablet) {
-				bottom: -4px;
-				left: 0;
+				inline-size: calc(100% - 25px);
+				inset-block-end: -4px;
+				inset-inline: 0;
 				margin: 0 auto;
-				right: 0;
-				width: calc(100% - 25px);
 			}
 		}
 
@@ -69,10 +68,10 @@
 		}
 
 		.autocomplete__input {
+			block-size: 34px;
 			border: none;
 			border-radius: $br-lg;
 			font-size: $fs-body-md;
-			height: 34px;
 			letter-spacing: $ls-s;
 			margin: 0;
 			padding: 0 32px 0 0;
@@ -97,16 +96,16 @@
 			@include elevation-3;
 			background-color: $c-surfaces-surface;
 			border-radius: $br-sm;
-			margin-left: -12px;
+			inline-size: calc(100% + 24px);
+			inset-block-start: calc(100% + 14px);
+			margin-inline-start: -12px;
 			overflow: hidden;
 			padding: 0;
-			top: calc(100% + 14px);
-			width: calc(100% + 24px);
 
 			@media (min-width: $bp-wpAdminBarTablet) {
+				inline-size: 100%;
+				inset-block-start: calc(100% + 1px);
 				margin: 0;
-				top: calc(100% + 1px);
-				width: 100%;
 			}
 		}
 
@@ -156,7 +155,7 @@
 			+ svg {
 
 				@media (min-width: $bp-tablet) {
-					margin-left: 8px;
+					margin-inline-start: 8px;
 				}
 			}
 		}
@@ -164,7 +163,7 @@
 		.mdc-button {
 			color: $c-entity-search-button;
 			letter-spacing: 0.3px;
-			min-width: auto;
+			min-inline-size: auto;
 			outline: none;
 			text-transform: none;
 
@@ -191,13 +190,12 @@
 		@media (max-width: $bp-wpAdminBarTablet) {
 			align-items: center;
 			display: flex;
-			left: 0;
+			inset-block-start: 0;
+			inset-inline: 0;
 			margin: 0;
-			max-height: 68px;
+			max-block-size: 68px;
 			padding: 14px 16px;
 			position: absolute;
-			right: 0;
-			top: 0;
 			z-index: 1;
 		}
 	}

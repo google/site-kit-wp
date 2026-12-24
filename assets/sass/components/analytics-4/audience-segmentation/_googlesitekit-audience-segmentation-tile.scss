@@ -18,18 +18,18 @@
 
 .googlesitekit-plugin {
 	.googlesitekit-audience-segmentation-tile {
-		margin-bottom: 16px;
+		margin-block-end: 16px;
 
 		.googlesitekit-audience-segmentation-tile__header {
 			align-items: center;
-			border-bottom: 1px solid $c-utility-divider;
+			border-block-end: 1px solid $c-utility-divider;
 			color: $c-surfaces-on-surface;
 			display: flex;
 			font-size: $fs-title-sm;
+			inline-size: 100%;
 			justify-content: space-between;
 			line-height: 16px;
 			padding: 25px;
-			width: 100%;
 
 			.googlesitekit-info-tooltip {
 				color: $c-neutral-n-500;
@@ -39,9 +39,9 @@
 				display: flex;
 
 				.googlesitekit-info-tooltip {
+					block-size: 16px;
 					display: inline-block;
-					height: 16px;
-					margin-left: 5px;
+					margin-inline-start: 5px;
 				}
 			}
 		}
@@ -54,7 +54,7 @@
 		}
 
 		.googlesitekit-audience-segmentation-tile-metric {
-			border-bottom: 1px solid $c-utility-divider;
+			border-block-end: 1px solid $c-utility-divider;
 			display: flex;
 			margin: 0 $grid-gap-phone;
 			padding: 12px 0;
@@ -64,26 +64,26 @@
 			}
 
 			&:last-child {
-				border-bottom: none;
+				border-block-end: none;
 			}
 
 			.googlesitekit-audience-segmentation-tile-metric__icon {
 				align-items: center;
 				color: $c-neutral-n-500;
 				display: flex;
-				margin-right: 4px;
-				min-width: 36px;
-				width: 36px;
+				inline-size: 36px;
+				margin-inline-end: 4px;
+				min-inline-size: 36px;
 
 				svg {
-					height: 20px;
-					width: 20px;
+					block-size: 20px;
+					inline-size: 20px;
 				}
 
 				@media (min-width: $width-desktop + 1 + px) {
+					inline-size: 52px;
 					justify-content: center;
-					min-width: 52px;
-					width: 52px;
+					min-inline-size: 52px;
 				}
 			}
 
@@ -113,14 +113,14 @@
 				flex-direction: row;
 
 				.googlesitekit-change-badge {
-					margin-top: 0;
+					margin-block-start: 0;
 				}
 			}
 
 			// Cities custom metric.
 			&.googlesitekit-audience-segmentation-tile-metric--cities {
 				.googlesitekit-audience-segmentation-tile-metric__container {
-					min-width: 0;
+					min-inline-size: 0;
 				}
 
 				.googlesitekit-audience-segmentation-tile-metric__content {
@@ -128,7 +128,7 @@
 					gap: $grid-gap-phone;
 					grid-auto-columns: minmax(0, 1fr);
 					grid-auto-flow: column;
-					margin-top: 12px;
+					margin-block-start: 12px;
 
 					@media (min-width: $width-desktop + 1 + px) {
 						gap: 10px; // Designs specify a non-standard grid gap.
@@ -140,7 +140,7 @@
 							font-size: $fs-title-sm;
 							font-weight: $fw-medium;
 							line-height: $lh-title-sm;
-							margin-bottom: 2px;
+							margin-block-end: 2px;
 
 							overflow: hidden;
 							text-overflow: ellipsis;
@@ -160,14 +160,14 @@
 			// Top content custom metric.
 			&.googlesitekit-audience-segmentation-tile-metric--top-content {
 				.googlesitekit-audience-segmentation-tile-metric__title {
-					height: 20px;
+					block-size: 20px;
 					line-height: 20px;
-					margin-bottom: 10px;
+					margin-block-end: 10px;
 
 					&:has(.googlesitekit-audience-segmentation-partial-data-badge) {
 						align-items: center;
+						block-size: auto;
 						display: flex;
-						height: auto;
 						justify-content: space-between;
 						margin: 4px 0 14px;
 					}
@@ -175,12 +175,12 @@
 
 				.googlesitekit-cta-link,
 				.googlesitekit-audience-segmentation-tile__top-content-metric-name {
-					margin-right: 30px;
+					margin-inline-end: 30px;
 				}
 
 				.googlesitekit-audience-segmentation-tile-metric__container,
 				.googlesitekit-cta-link {
-					min-width: 0;
+					min-inline-size: 0;
 
 					.googlesitekit-cta-link__contents,
 					.googlesitekit-audience-segmentation-tile__top-content-metric-name {
@@ -201,7 +201,7 @@
 				.googlesitekit-audience-segmentation-tile-metric__content {
 
 					.googlesitekit-audience-segmentation-partial-data-notice {
-						margin-top: 10px;
+						margin-block-start: 10px;
 					}
 
 					.googlesitekit-audience-segmentation-tile-metric__no-data {
@@ -214,8 +214,8 @@
 						}
 
 						.mdc-button {
-							margin-top: 8px;
-							min-height: 32px;
+							margin-block-start: 8px;
+							min-block-size: 32px;
 							padding: 6px $grid-gap-phone;
 						}
 					}
@@ -237,7 +237,7 @@
 			text-align: center;
 
 			.googlesitekit-audience-segmentation-tile__header {
-				border-bottom: none;
+				border-block-end: none;
 			}
 
 			.googlesitekit-audience-segmentation-tile__zero-data-content {
@@ -245,8 +245,8 @@
 			}
 
 			.googlesitekit-audience-segmentation-tile__zero-data-image {
-				margin-bottom: 20px;
-				width: 106px;
+				inline-size: 106px;
+				margin-block-end: 20px;
 			}
 
 			.googlesitekit-audience-segmentation-tile__zero-data-description {

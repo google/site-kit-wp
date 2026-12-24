@@ -33,8 +33,8 @@
 
 	.googlesitekit-table__wrapper {
 		border-collapse: collapse;
+		inline-size: 100%;
 		table-layout: fixed;
-		width: 100%;
 	}
 
 	.googlesitekit-table__wrapper--tabbed-layout {
@@ -42,7 +42,7 @@
 	}
 
 	.googlesitekit-table__head-row {
-		border-bottom: 1px solid $c-border-light;
+		border-block-end: 1px solid $c-border-light;
 	}
 
 	.googlesitekit-table__head-item {
@@ -55,7 +55,7 @@
 		outline: 0;
 		padding: 0 ($grid-gap-phone * 0.25) ($grid-gap-phone * 0.5) ($grid-gap-phone * 0.25);
 		position: relative;
-		text-align: right;
+		text-align: end;
 		text-decoration: none;
 		white-space: normal;
 
@@ -68,12 +68,12 @@
 		}
 
 		&:first-child {
-			padding-left: 0;
-			text-align: left;
+			padding-inline-start: 0;
+			text-align: start;
 		}
 
 		&:last-child {
-			padding-right: 0;
+			padding-inline-end: 0;
 		}
 
 		// Table headers within widgets with headers have smaller font size.
@@ -83,7 +83,7 @@
 		}
 
 		.googlesitekit-table-overflow &:last-child {
-			padding-right: 0;
+			padding-inline-end: 0;
 		}
 
 		&[data-tooltip]::before {
@@ -95,15 +95,15 @@
 				content: attr(data-tooltip);
 				display: none; // TODO Temp until we get updated verbiage.
 				font-size: $fs-body-sm;
+				inset-block-start: 100%;
+				inset-inline-end: 0;
 				letter-spacing: $ls-xs;
-				max-width: 250px;
+				max-inline-size: 250px;
 				opacity: 0;
 				padding: calc(#{$grid-gap-phone} / 2) $grid-gap-desktop;
 				pointer-events: none;
 				position: absolute;
-				right: 0;
 				text-align: center;
-				top: 100%;
 				transition: opacity $t-default ease-in-out, visibility $t-default ease-in-out;
 				visibility: hidden;
 			}
@@ -112,17 +112,17 @@
 		&:first-child[data-tooltip]::before {
 
 			@media (min-width: $bp-desktop) {
-				left: 0;
+				inset-inline-start: 0;
 			}
 		}
 	}
 
 	.googlesitekit-table__head-item--primary {
-		width: 50%;
+		inline-size: 50%;
 	}
 
 	.googlesitekit-table__wrapper--2-col .googlesitekit-table__head-item--primary {
-		width: 75%;
+		inline-size: 75%;
 	}
 
 	.googlesitekit-table__body {
@@ -131,7 +131,7 @@
 	}
 
 	.googlesitekit-table__body-row {
-		border-bottom: 1px solid $c-border-light;
+		border-block-end: 1px solid $c-border-light;
 	}
 
 	.googlesitekit-table__body-row--no-data {
@@ -142,7 +142,7 @@
 
 	.googlesitekit-table__body-item {
 		padding: ($grid-gap-phone * 0.5) ($grid-gap-phone * 0.25);
-		text-align: right;
+		text-align: end;
 
 		@media (min-width: $bp-tablet) {
 			padding: $grid-gap-phone * 0.5;
@@ -153,12 +153,12 @@
 		}
 
 		&:first-child {
-			padding-left: 0;
-			text-align: left;
+			padding-inline-start: 0;
+			text-align: start;
 		}
 
 		&:last-child {
-			padding-right: 0;
+			padding-inline-end: 0;
 		}
 
 		.googlesitekit-mini-chart {
@@ -170,7 +170,7 @@
 		}
 
 		.googlesitekit-table-overflow &:last-child {
-			padding-right: 0;
+			padding-inline-end: 0;
 		}
 	}
 
@@ -205,10 +205,10 @@
 	}
 
 	.googlesitekit-table__source {
-		margin-top: $grid-gap-phone;
+		margin-block-start: $grid-gap-phone;
 
 		@media (min-width: $bp-desktop) {
-			margin-top: $grid-gap-desktop;
+			margin-block-start: $grid-gap-desktop;
 		}
 	}
 }
@@ -219,7 +219,7 @@
 		transition: background-color $t-default ease-in-out;
 
 		&:last-child {
-			border-bottom: 0;
+			border-block-end: 0;
 		}
 
 		&:hover {
@@ -235,18 +235,18 @@
 	}
 
 	.googlesitekit-table__body-item:first-child .googlesitekit-table__body-item-content {
-		margin-left: $grid-gap-desktop;
+		margin-inline-start: $grid-gap-desktop;
 		position: relative;
 
 		&::before {
 			content: counter(table) ".";
 			counter-increment: table;
-			left: -$grid-gap-desktop;
+			inset-inline-start: -$grid-gap-desktop;
 			position: absolute;
 		}
 	}
 }
 
 .googlesitekit-table--gathering-data {
-	padding-bottom: 0;
+	padding-block-end: 0;
 }

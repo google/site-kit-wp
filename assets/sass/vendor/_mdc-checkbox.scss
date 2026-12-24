@@ -5,12 +5,12 @@
 		@include mdc-checkbox-container-colors($c-surfaces-on-surface, $c-base, $c-surfaces-on-surface, $c-black, true);
 		@include mdc-checkbox-ink-color($c-white);
 		@include mdc-checkbox-focus-indicator-color($c-content-on-primary-container);
+		block-size: 14px;
 
 		box-sizing: content-box;
 		flex: 0 0 14px;
-		height: 14px;
+		inline-size: 14px;
 		padding: 13px;
-		width: 14px;
 
 		&::before,
 		&::after {
@@ -20,11 +20,11 @@
 		&:hover {
 			&::before {
 				background-color: $c-interactive-primary-press;
-				height: 36px; // 40px - 4px (border).
-				left: 2px;
+				block-size: 36px; // 40px - 4px (border).
+				inline-size: 36px; // 40px - 4px (border).
+				inset-block-start: 2px;
+				inset-inline-start: 2px;
 				opacity: 1;
-				top: 2px;
-				width: 36px; // 40px - 4px (border).
 				z-index: 0;
 			}
 		}
@@ -35,14 +35,14 @@
 
 		.mdc-checkbox__background {
 			background-color: transparent;
-			left: 11px;
-			top: 11px;
+			inset-block-start: 11px;
+			inset-inline-start: 11px;
 
 			.mdc-checkbox__checkmark {
-				height: 9px;
-				left: 1px;
-				top: 2px;
-				width: 12px;
+				block-size: 9px;
+				inline-size: 12px;
+				inset-block-start: 2px;
+				inset-inline-start: 1px;
 			}
 			.mdc-checkbox__checkmark-path {
 				stroke-width: 2px;
@@ -50,12 +50,12 @@
 
 			&::before {
 				background-color: transparent;
+				block-size: 36px; // 40px - 4px (border).
 				border: 2px solid $c-black;
-				height: 36px; // 40px - 4px (border).
-				left: -11px;
-				top: -11px;
+				inline-size: 36px; // 40px - 4px (border).
+				inset-block-start: -11px;
+				inset-inline-start: -11px;
 				transform: scale(1);
-				width: 36px; // 40px - 4px (border).
 			}
 		}
 
@@ -63,6 +63,7 @@
 		.mdc-checkbox__native-control {
 			appearance: none;
 			background: transparent;
+			block-size: 100%;
 			border: none;
 			border-radius: 0;
 			box-shadow: none;
@@ -70,17 +71,16 @@
 			color: $c-primary;
 			cursor: inherit;
 			display: block;
-			height: 100%;
+			inline-size: 100%;
 			line-height: normal;
 			margin: 0;
-			min-width: auto;
+			min-inline-size: auto;
 			opacity: 0;
 			outline: 0;
 			padding: 0;
 			text-align: center;
 			transition: none;
 			vertical-align: middle;
-			width: 100%;
 			z-index: 1;
 
 			&:focus {
@@ -129,11 +129,11 @@
 		// to the absolute left when required. The following style compensates for the
 		// padding and aligns it to the absolute left.
 		&.mdc-checkbox--align-left {
-			margin-left: -11px;
+			margin-inline-start: -11px;
 		}
 
 		+ .mdc-checkbox__content {
-			padding-left: 4px;
+			padding-inline-start: 4px;
 		}
 	}
 
@@ -143,7 +143,7 @@
 		display: flex;
 
 		.googlesitekit-badge {
-			margin-left: 0;
+			margin-inline-start: 0;
 		}
 	}
 }

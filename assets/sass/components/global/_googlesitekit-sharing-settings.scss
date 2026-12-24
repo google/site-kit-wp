@@ -47,7 +47,7 @@
 	.googlesitekit-sharing-settings-dialog {
 
 		.googlesitekit-dialog__content {
-			padding-bottom: 0;
+			padding-block-end: 0;
 		}
 
 		.googlesitekit-dialog__footer {
@@ -76,20 +76,20 @@
 	}
 
 	.googlesitekit-user-role-select__button {
+		block-size: 48px;
 		border: 1px solid $c-content-primary;
 		border-radius: 50%;
 		box-shadow: none;
 		color: $c-content-primary;
 		display: flex;
-		height: 48px;
-		min-height: auto;
-		min-width: auto;
+		inline-size: 48px;
+		min-block-size: auto;
+		min-inline-size: auto;
 		padding: 0;
-		width: 48px;
 
 		@media (min-width: $bp-tablet) {
-			height: 28px;
-			width: 28px;
+			block-size: 28px;
+			inline-size: 28px;
 		}
 
 		&:not(:disabled) {
@@ -101,8 +101,8 @@
 			fill: $c-content-primary;
 
 			@media (min-width: $bp-tablet) {
-				height: 14px;
-				width: 14px;
+				block-size: 14px;
+				inline-size: 14px;
 			}
 		}
 	}
@@ -132,8 +132,8 @@
 		svg {
 
 			@media (max-width: $bp-desktop) {
-				height: 28px;
-				width: 28px;
+				block-size: 28px;
+				inline-size: 28px;
 			}
 		}
 	}
@@ -182,13 +182,13 @@
 
 		&::after {
 			background-color: rgba($c-white, 0.6);
+			block-size: 100%;
 			content: "";
 			display: block;
-			height: 100%;
-			left: 0;
+			inline-size: 100%;
+			inset-block-start: 0;
+			inset-inline-start: 0;
 			position: absolute;
-			top: 0;
-			width: 100%;
 			z-index: 1;
 		}
 	}
@@ -202,20 +202,20 @@
 		}
 
 		.googlesitekit-dashboard-sharing-settings__column--product {
-			min-height: 48px;
+			min-block-size: 48px;
 
 			@media (min-width: $bp-tablet) {
-				min-height: 28px;
+				min-block-size: 28px;
 			}
 		}
 	}
 
 	.googlesitekit-dashboard-sharing-settings__module {
-		border-bottom: 1px solid $c-mercury;
+		border-block-end: 1px solid $c-mercury;
 		padding: 16px 0;
 
 		&:last-child {
-			border-bottom: 0;
+			border-block-end: 0;
 		}
 
 		.googlesitekit-dashboard-sharing-settings__column--product {
@@ -242,38 +242,36 @@
 	}
 
 	.googlesitekit-dashboard-sharing-settings__select {
-		height: 48px;
-		width: 100%;
+		block-size: 48px;
+		inline-size: 100%;
 
 		@media (min-width: $bp-tablet) {
-			height: 30px;
+			block-size: 30px;
 		}
 
 		.mdc-select__selected-text {
-			min-width: 100px;
+			min-inline-size: 100px;
 
 			@media (min-width: $bp-tablet) {
-				min-width: 140px;
+				min-inline-size: 140px;
 			}
 		}
 
 		.mdc-select__native-control {
 			appearance: none;
 			background: none;
+			block-size: 48px !important;
 			font-size: $fs-title-sm;
-			height: 48px !important;
-			padding-bottom: 0;
-			padding-top: 0;
+			padding-block: 0;
 
 			@media (min-width: $bp-tablet) {
-				height: 30px !important;
-				min-height: 30px;
+				block-size: 30px !important;
+				min-block-size: 30px;
 			}
 		}
 
 		.mdc-select__dropdown-icon {
-			bottom: auto;
-			top: 50%;
+			inset-block: 50% auto;
 			transform: translateY(-50%);
 		}
 	}
@@ -293,11 +291,11 @@
 			flex-wrap: wrap;
 
 			span:not(.googlesitekit-dashboard-sharing-settings__tooltip-icon) {
-				width: 100%;
+				inline-size: 100%;
 
 				@media (min-width: $bp-tablet) {
-					margin-right: 4px;
-					width: auto;
+					inline-size: auto;
+					margin-inline-end: 4px;
 				}
 			}
 
@@ -307,8 +305,8 @@
 		}
 
 		.googlesitekit-dashboard-sharing-settings__tooltip-icon {
+			block-size: 18px;
 			display: block;
-			height: 18px;
 			line-height: 1;
 			margin: 0 0 0 4px;
 		}
@@ -319,15 +317,15 @@
 		flex-basis: 100%;
 		flex-direction: column;
 		gap: 24px;
-		width: 100%;
+		inline-size: 100%;
 
 		@media (min-width: $bp-tablet) {
 			align-items: center;
 			display: flex;
 			flex-direction: row;
 			gap: 32px;
+			inline-size: auto;
 			justify-content: flex-end;
-			width: auto;
 		}
 	}
 
@@ -375,9 +373,9 @@
 		background-color: $c-surfaces-surface-2;
 		border-radius: $br-xs;
 		color: $c-surfaces-on-surface;
+		inline-size: 100%;
 		margin: 0;
 		padding: 12px 24px;
-		width: 100%;
 
 		@media (min-width: $bp-tablet) {
 			padding: 8px;
@@ -406,12 +404,12 @@
 			align-items: flex-start;
 			flex-basis: 25%;
 			flex-direction: column;
-			max-width: 25%;
+			max-inline-size: 25%;
 
 			@media (min-width: $bp-tablet) {
 				align-items: center;
 				flex-direction: row;
-				max-width: none;
+				max-inline-size: none;
 			}
 		}
 	}

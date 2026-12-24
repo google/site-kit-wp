@@ -24,11 +24,11 @@
 			align-items: center;
 			display: flex;
 			gap: $grid-gap-phone * 0.5;
-			padding-bottom: $grid-gap-phone;
+			padding-block-end: $grid-gap-phone;
 
 			@media (min-width: $bp-desktop) {
 				gap: $grid-gap-desktop * 0.5;
-				padding-bottom: $grid-gap-desktop;
+				padding-block-end: $grid-gap-desktop;
 			}
 		}
 
@@ -37,14 +37,14 @@
 		}
 
 		&.googlesitekit-km-widget-tile {
-			min-height: auto;
+			min-block-size: auto;
 			padding: 0;
 
 			.googlesitekit-km-connect-module-cta-tile {
-				padding-top: $grid-gap-phone * 0.5;
+				padding-block-start: $grid-gap-phone * 0.5;
 
 				@media (min-width: $bp-tablet) {
-					padding-top: $grid-gap-desktop * 0.5;
+					padding-block-start: $grid-gap-desktop * 0.5;
 				}
 			}
 		}
@@ -56,19 +56,19 @@
 			flex-direction: row;
 
 			.googlesitekit-km-connect-module-cta-tile {
-				padding-top: $grid-gap-phone;
+				padding-block-start: $grid-gap-phone;
 
 				@media (min-width: $bp-tablet) {
-					padding-top: $grid-gap-desktop;
+					padding-block-start: $grid-gap-desktop;
 				}
 			}
 		}
 
 		.googlesitekit-km-connect-module-cta-tile__ghost-card {
+			block-size: 90px;
 			display: none;
-			height: 90px;
-			margin-right: $grid-gap-desktop * 0.5;
-			max-height: 90px;
+			margin-inline-end: $grid-gap-desktop * 0.5;
+			max-block-size: 90px;
 		}
 
 		// Show the 1st green ghost card when the container width exceeds 400px.
@@ -76,7 +76,7 @@
 		@container cta-tile (inline-size > 400px) {
 			.googlesitekit-km-connect-module-cta-tile__ghost-card:nth-child(2) {
 				display: flex;
-				margin-left: $grid-gap-desktop * 0.5;
+				margin-inline-start: $grid-gap-desktop * 0.5;
 			}
 		}
 

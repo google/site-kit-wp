@@ -22,7 +22,7 @@
 		--googlesitekit-feature-list-item-border: 1px solid #{$c-neutral-n-100};
 		--googlesitekit-feature-list-item-spacing: 30px;
 
-		border-bottom: var(--googlesitekit-feature-list-item-border);
+		border-block-end: var(--googlesitekit-feature-list-item-border);
 		padding-block: var(--googlesitekit-feature-list-item-spacing);
 	}
 
@@ -33,11 +33,11 @@
 
 	// Separates the highlight from a goal group heading directly above it.
 	.googlesitekit-feature-goal-group__heading + .googlesitekit-feature-list-item--in-progress {
-		border-top: var(--googlesitekit-feature-list-item-border);
+		border-block-start: var(--googlesitekit-feature-list-item-border);
 		margin-block-start: var(--googlesitekit-feature-list-item-spacing);
 	}
 
 	.googlesitekit-whats-new .googlesitekit-feature-list-item:last-child {
-		border-bottom: none;
+		border-block-end: none;
 	}
 }

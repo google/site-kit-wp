@@ -22,12 +22,13 @@
 
 	.googlesitekit-logo__logo-g,
 	.googlesitekit-svg-logo-g {
+		block-size: 25px;
+
 		// This rule hides the Google "G", which the Site Kit logo already holds.
 		// The "G" shows under 450px, where the style sheet hides the Site Kit logo.
 		display: none;
-		height: 25px;
+		inline-size: 25px;
 		vertical-align: middle;
-		width: 25px;
 
 		@media (max-width: $bp-xsmallOnly) {
 			display: inline;
@@ -36,10 +37,10 @@
 
 	.googlesitekit-logo__logo-sitekit,
 	.googlesitekit-svg-logo-sitekit {
+		block-size: 29px;
 		fill: currentColor;
-		height: 29px;
+		inline-size: 100px;
 		vertical-align: middle;
-		width: 100px;
 
 		@media (max-width: $bp-xsmallOnly) {
 			display: none;
@@ -51,15 +52,15 @@
 
 	.googlesitekit-logo__logo-g,
 	.googlesitekit-svg-logo-g {
-		height: 19px;
-		width: 19px;
+		block-size: 19px;
+		inline-size: 19px;
 	}
 
 	.googlesitekit-logo__logo-sitekit,
 	.googlesitekit-svg-logo-sitekit {
-		height: 17px;
-		margin-left: $grid-gap-phone * 0.25;
-		width: 78px;
+		block-size: 17px;
+		inline-size: 78px;
+		margin-inline-start: $grid-gap-phone * 0.25;
 	}
 }
 

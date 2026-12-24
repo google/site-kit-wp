@@ -20,7 +20,7 @@
 	background: $c-base;
 
 	.googlesitekit-layout__header {
-		border-bottom: 1px solid $c-border-light;
+		border-block-end: 1px solid $c-border-light;
 		font-size: $fs-body-lg;
 		letter-spacing: $ls-m;
 	}
@@ -33,7 +33,7 @@
 	}
 
 	.googlesitekit-layout__footer {
-		border-top: 1px solid $c-border-light;
+		border-block-start: 1px solid $c-border-light;
 		font-size: $fs-body-sm;
 		letter-spacing: $ls-xs;
 	}
@@ -48,13 +48,13 @@
 }
 
 .googlesitekit-layout--fill {
+	block-size: 100%;
 	display: flex;
 	flex-direction: column;
-	height: 100%;
 
 	> * {
 		flex: 1 1 auto;
-		width: 100%;
+		inline-size: 100%;
 	}
 
 	.googlesitekit-layout__header {

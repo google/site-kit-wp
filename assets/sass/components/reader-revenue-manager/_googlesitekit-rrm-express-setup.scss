@@ -24,7 +24,7 @@
 		--googlesitekit-rrm-express-setup-stepper-height: 50px;
 		--googlesitekit-rrm-express-setup-footer-height: 84px;
 
-		border-top: 1px solid $c-utility-divider;
+		border-block-start: 1px solid $c-utility-divider;
 
 		@media (min-width: $bp-wpAdminBarTablet) {
 			--googlesitekit-rrm-express-setup-admin-bar-height: 32px;
@@ -50,11 +50,11 @@
 			@media (min-width: $bp-nonTablet) {
 				align-self: start;
 				background-color: $c-surfaces-background;
+				block-size: calc(100vh - var(--googlesitekit-rrm-express-setup-admin-bar-height) - var(--googlesitekit-rrm-express-setup-header-height));
 				grid-column: 1;
-				height: calc(100vh - var(--googlesitekit-rrm-express-setup-admin-bar-height) - var(--googlesitekit-rrm-express-setup-header-height));
+				inset-block-start: calc(var(--googlesitekit-rrm-express-setup-admin-bar-height) + var(--googlesitekit-rrm-express-setup-header-height));
 				overflow: hidden;
 				position: sticky;
-				top: calc(var(--googlesitekit-rrm-express-setup-admin-bar-height) + var(--googlesitekit-rrm-express-setup-header-height));
 			}
 		}
 
@@ -62,9 +62,9 @@
 			padding: $grid-gap-phone;
 
 			@media (min-width: $bp-nonTablet) {
+				block-size: 100%;
 				display: flex;
 				flex-direction: column;
-				height: 100%;
 				justify-content: space-between;
 				padding: $grid-gap-desktop;
 			}

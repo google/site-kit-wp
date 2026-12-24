@@ -18,11 +18,11 @@
 .googlesitekit-survey__open-text {
 
 	.mdc-text-field {
-		margin-bottom: $grid-gap-phone;
+		margin-block-end: $grid-gap-phone;
 	}
 
 	.mdc-text-field-helper-line {
-		padding-left: 0;
+		padding-inline-start: 0;
 	}
 
 	.googlesitekit-survey__body {

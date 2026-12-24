@@ -30,8 +30,7 @@
 			padding: 0 $grid-gap-phone $grid-gap-phone 56px;
 
 			@media (min-width: $bp-desktop) {
-				padding-left: 70px; // to align content with where the Google logo ends.
-				padding-right: $grid-gap-desktop;
+				padding-inline: 70px $grid-gap-desktop; // to align content with where the Google logo ends.
 			}
 		}
 	}

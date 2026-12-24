@@ -21,7 +21,7 @@
 	.googlesitekit-acr-km-selection-panel {
 
 		@media (min-width: $bp-nonMobile) {
-			width: 578px;
+			inline-size: 578px;
 		}
 
 		.googlesitekit-selection-panel-items {
@@ -29,10 +29,10 @@
 		}
 
 		.googlesitekit-selection-panel-footer__actions {
-			width: 100%;
+			inline-size: 100%;
 
 			.googlesitekit-selection-panel-footer__item-count {
-				margin-right: auto;
+				margin-inline-end: auto;
 				order: 1;
 			}
 
@@ -45,7 +45,7 @@
 	.googlesitekit-km-selection-panel {
 
 		.googlesitekit-selection-panel-footer__actions {
-			width: 100%;
+			inline-size: 100%;
 
 			@media (max-width: $bp-mobileOnly) {
 				flex-wrap: wrap;
@@ -53,13 +53,13 @@
 			}
 
 			.googlesitekit-selection-panel-footer__item-count {
-				margin-right: auto;
+				margin-inline-end: auto;
 				order: 1;
 
 				@media (max-width: $bp-mobileOnly) {
+					inline-size: 100%;
 					order: 1;
-					text-align: left;
-					width: 100%;
+					text-align: start;
 				}
 			}
 

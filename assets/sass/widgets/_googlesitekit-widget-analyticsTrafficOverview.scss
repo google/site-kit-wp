@@ -33,16 +33,15 @@ $traffic-overview-column-gap: 42px;
 	.googlesitekit-widget--analyticsTrafficOverview .googlesitekit-traffic-overview__panel {
 		display: flex;
 		flex-direction: column;
-		padding-top: 20px;
+		padding-block-start: 20px;
 
 		@each $size in map.keys($mdc-layout-grid-columns) {
 
 			@include mdc-layout-grid-media-query_($size) {
 				$margin: map.get($mdc-layout-grid-default-margin, $size);
 
-				padding-bottom: var(--mdc-layout-grid-margin-#{$size}, #{$margin});
-				padding-left: var(--mdc-layout-grid-margin-#{$size}, #{$margin});
-				padding-right: var(--mdc-layout-grid-margin-#{$size}, #{$margin});
+				padding-block-end: var(--mdc-layout-grid-margin-#{$size}, #{$margin});
+				padding-inline: var(--mdc-layout-grid-margin-#{$size}, #{$margin});
 			}
 		}
 
@@ -68,10 +67,10 @@ $traffic-overview-column-gap: 42px;
 			display: flex;
 			flex-direction: column;
 			gap: 4px;
-			margin-top: 5px;
+			margin-block-start: 5px;
 
 			.googlesitekit-change-badge {
-				margin-top: 0;
+				margin-block-start: 0;
 			}
 		}
 
@@ -81,15 +80,15 @@ $traffic-overview-column-gap: 42px;
 		}
 
 		.googlesitekit-traffic-overview__chart {
-			margin-top: 70px;
+			margin-block-start: 70px;
 		}
 
 		.googlesitekit-traffic-overview__chart .googlesitekit-chart {
-			margin-left: -$grid-gap-phone;
+			margin-inline-start: -$grid-gap-phone;
 		}
 
 		.googlesitekit-traffic-overview__chart .googlesitekit-chart-loading {
-			margin-left: $grid-gap-phone;
+			margin-inline-start: $grid-gap-phone;
 		}
 
 		.googlesitekit-traffic-overview__chart svg text {
@@ -98,12 +97,12 @@ $traffic-overview-column-gap: 42px;
 
 		.googlesitekit-traffic-overview__chart div[dir]::after {
 			background-color: $c-neutral-n-200;
+			block-size: 12px;
 			content: "";
-			height: 12px;
+			inline-size: 1px;
+			inset-block-start: -4px;
+			inset-inline-end: 40px;
 			position: absolute;
-			right: 40px;
-			top: -4px;
-			width: 1px;
 		}
 
 		.googlesitekit-traffic-overview__chart-legend {
@@ -120,8 +119,8 @@ $traffic-overview-column-gap: 42px;
 		}
 
 		.googlesitekit-traffic-overview__chart-legend-line {
-			height: 3px;
-			width: 29px;
+			block-size: 3px;
+			inline-size: 29px;
 		}
 
 		.googlesitekit-traffic-overview__chart-legend-label.googlesitekit-typography {
@@ -132,7 +131,7 @@ $traffic-overview-column-gap: 42px;
 		}
 
 		.googlesitekit-traffic-overview__breakdown {
-			margin-top: 62px;
+			margin-block-start: 62px;
 		}
 
 		.googlesitekit-traffic-overview__breakdown-heading {
@@ -146,7 +145,7 @@ $traffic-overview-column-gap: 42px;
 
 			// Stacked through tablet; three columns from desktop up.
 			grid-template-columns: 1fr;
-			margin-top: 18px;
+			margin-block-start: 18px;
 
 			@media (min-width: $bp-desktop) {
 				gap: $traffic-overview-column-gap;
@@ -160,7 +159,7 @@ $traffic-overview-column-gap: 42px;
 		// dot the site goals goal drivers use, so the third column is marked the
 		// same way as the two that follow a neighbour.
 		.googlesitekit-traffic-overview__breakdown-column {
-			min-width: 0;
+			min-inline-size: 0;
 
 			// The dot is 9px and its gap to the text is 10px, so a row starts
 			// 19px past the column's left edge.
@@ -193,7 +192,7 @@ $traffic-overview-column-gap: 42px;
 
 		.googlesitekit-traffic-overview__breakdown-row
 			+ .googlesitekit-traffic-overview__breakdown-row {
-			margin-top: 4px;
+			margin-block-start: 4px;
 		}
 
 		.googlesitekit-traffic-overview__breakdown-row-label {
@@ -258,7 +257,7 @@ $traffic-overview-column-gap: 42px;
 
 			@media (min-width: $bp-tablet) {
 				border-inline-end: 1px solid $c-utility-divider;
-				min-width: 253px;
+				min-inline-size: 253px;
 				padding-inline-end: 36px;
 			}
 		}
@@ -268,9 +267,9 @@ $traffic-overview-column-gap: 42px;
 		// in the design: 6px shorter than its 64px line, so the label under it
 		// starts 6px before the line ends.
 		.googlesitekit-traffic-overview__total-visits-figure {
+			block-size: 58px;
 			color: $c-surfaces-on-surface;
 			display: block;
-			height: 58px;
 		}
 
 		.googlesitekit-traffic-overview__total-visits-label {
@@ -284,10 +283,10 @@ $traffic-overview-column-gap: 42px;
 			display: flex;
 			flex-direction: column;
 			gap: 3px;
-			padding-top: 9px;
+			padding-block-start: 9px;
 
 			.googlesitekit-change-badge {
-				margin-top: 0;
+				margin-block-start: 0;
 			}
 		}
 
@@ -306,7 +305,7 @@ $traffic-overview-column-gap: 42px;
 			gap: 2px;
 
 			@media (min-width: $bp-tablet) {
-				padding-top: 6px;
+				padding-block-start: 6px;
 			}
 
 			.googlesitekit-typography {
@@ -330,14 +329,14 @@ $traffic-overview-column-gap: 42px;
 		// The design puts the chart 36px under the 80px row of the visitor
 		// figures, which fill 78px of it.
 		.googlesitekit-traffic-overview__chart {
-			margin-top: 38px;
+			margin-block-start: 38px;
 		}
 
 		// While the panel gathers data, the chart draws nothing, but keeps its
 		// place, as tall as its placeholder, which covers the chart and its
 		// legend.
 		.googlesitekit-traffic-overview__chart--gathering-data {
-			height: 276px;
+			block-size: 276px;
 		}
 
 		// The design keeps the heading, the figures and the chart in a 407px
@@ -347,7 +346,7 @@ $traffic-overview-column-gap: 42px;
 		// 470px under the notice, as in the design.
 		.googlesitekit-traffic-overview__chart--gathering-data
 			+ .googlesitekit-traffic-overview__breakdown {
-			margin-top: 124px;
+			margin-block-start: 124px;
 		}
 
 		// Google Charts gives the typical traffic range's area a hover of its
@@ -369,9 +368,9 @@ $traffic-overview-column-gap: 42px;
 		// which keeps it under the sticky header.
 		.googlesitekit-traffic-overview__post-tooltip {
 			filter: drop-shadow(0 0.5px 0.875px rgba(0, 0, 0, 0.04)) drop-shadow(0 1.85px 3.125px rgba(0, 0, 0, 0.19));
+			inline-size: 244px;
 			position: absolute;
 			transform: translate(-50%, -100%);
-			width: 244px;
 			z-index: 8;
 		}
 
@@ -421,7 +420,7 @@ $traffic-overview-column-gap: 42px;
 		.googlesitekit-traffic-overview__post-tooltip-title {
 			@include googlesitekit-typography(label, small);
 			display: block;
-			min-width: 0;
+			min-inline-size: 0;
 			overflow: hidden;
 			text-overflow: ellipsis;
 			white-space: nowrap;
@@ -492,15 +491,15 @@ $traffic-overview-column-gap: 42px;
 		// The swatch is as opaque as the band, which `TYPICAL_TRAFFIC_CHART_OPTIONS`
 		// fills at 0.5.
 		.googlesitekit-traffic-overview__chart-legend-area {
-			height: 10px;
+			block-size: 10px;
+			inline-size: 25px;
 			opacity: 0.5;
-			width: 25px;
 		}
 
 		.googlesitekit-traffic-overview__chart-legend-dot {
+			block-size: 14px;
 			border-radius: 50%;
-			height: 14px;
-			width: 14px;
+			inline-size: 14px;
 		}
 
 		.googlesitekit-traffic-overview__chart-legend-item .googlesitekit-info-tooltip {
@@ -519,20 +518,20 @@ $traffic-overview-column-gap: 42px;
 		// which centers its 16px legend item. The chart ends at the bottom of
 		// that item, 6px above the bottom of the row, so the gap is 70px.
 		.googlesitekit-traffic-overview__key-factors {
-			margin-top: 70px;
+			margin-block-start: 70px;
 		}
 
 		// The error of a failed benchmarking request takes the place of the key
 		// factors, so it sits as far under the chart.
 		.googlesitekit-traffic-overview__benchmarking-error {
-			margin-top: 70px;
+			margin-block-start: 70px;
 		}
 
 		// Without cards, the design leaves 36px under the notice, so the
 		// breakdown sits about as far under the notice as it sits under the
 		// last attribute of the cards.
 		.googlesitekit-traffic-overview__key-factors--no-change {
-			padding-bottom: 36px;
+			padding-block-end: 36px;
 		}
 
 		// The title and the info icon flow as one line of text, so the icon
@@ -542,7 +541,7 @@ $traffic-overview-column-gap: 42px;
 		.googlesitekit-traffic-overview__key-factors-header {
 			font-size: $fs-title-md;
 			line-height: $lh-title-md;
-			margin-bottom: 16px;
+			margin-block-end: 16px;
 			padding-inline-end: 22px;
 
 			.googlesitekit-typography {
@@ -555,11 +554,11 @@ $traffic-overview-column-gap: 42px;
 			// the icon never wraps onto a line of its own. The 2px top margin
 			// centers the 16px icon on the title's 20px line.
 			.googlesitekit-info-tooltip {
+				block-size: 16px;
 				color: $c-surfaces-on-background-variant;
 				display: inline-flex;
-				height: 16px;
+				margin-block-start: 2px;
 				margin-inline: 6px -22px;
-				margin-top: 2px;
 				vertical-align: top;
 			}
 		}
@@ -582,16 +581,16 @@ $traffic-overview-column-gap: 42px;
 		.googlesitekit-notice-container:has(
 				> .googlesitekit-traffic-overview__key-factors-notice
 			):not(:last-child) {
-			margin-bottom: 24px;
+			margin-block-end: 24px;
 		}
 
 		.googlesitekit-traffic-overview__key-factors-insight {
-			margin-bottom: 24px;
+			margin-block-end: 24px;
 
 			// Without cards, the summary ends the section, whose bottom
 			// padding then spaces it from the breakdown, as it does the notice.
 			&:last-child {
-				margin-bottom: 0;
+				margin-block-end: 0;
 			}
 		}
 
@@ -615,7 +614,7 @@ $traffic-overview-column-gap: 42px;
 		// 12px gap, and the 28px row for the card's feedback buttons, which
 		// appear on hover.
 		.googlesitekit-traffic-overview__key-factor {
-			min-width: 0;
+			min-inline-size: 0;
 			padding: 8px 0 40px $tile-content-offset;
 			position: relative;
 
@@ -635,7 +634,7 @@ $traffic-overview-column-gap: 42px;
 		.googlesitekit-traffic-overview__key-factor-title {
 			color: $c-surfaces-on-surface;
 			margin: 2px 0 3px;
-			min-width: 0;
+			min-inline-size: 0;
 			overflow: hidden;
 			text-overflow: ellipsis;
 			white-space: nowrap;
@@ -648,7 +647,7 @@ $traffic-overview-column-gap: 42px;
 			border-radius: $br-xxs;
 			color: $c-green-g-700;
 			flex-shrink: 0;
-			margin-top: 1px;
+			margin-block-start: 1px;
 			padding: 4px 8px;
 			white-space: nowrap;
 		}
@@ -668,7 +667,7 @@ $traffic-overview-column-gap: 42px;
 		// The design leaves 12px under the title's row and 8px above the
 		// attributes' heading.
 		.googlesitekit-traffic-overview__key-factor-attributes {
-			margin-top: 20px;
+			margin-block-start: 20px;
 		}
 
 		.googlesitekit-traffic-overview__key-factor-attributes-heading {
@@ -694,7 +693,7 @@ $traffic-overview-column-gap: 42px;
 			display: flex;
 			gap: 12px;
 			margin: 0;
-			min-height: 24px;
+			min-block-size: 24px;
 		}
 
 		// A long value, such as a page path, is cut off with an ellipsis, so
@@ -702,7 +701,7 @@ $traffic-overview-column-gap: 42px;
 		.googlesitekit-traffic-overview__key-factor-attribute-value {
 			color: $c-surfaces-on-surface;
 			flex: 1;
-			min-width: 0;
+			min-inline-size: 0;
 			overflow: hidden;
 			text-overflow: ellipsis;
 			white-space: nowrap;
@@ -763,7 +762,7 @@ $traffic-overview-column-gap: 42px;
 			// narrow as the thumbs, so the message takes the width of its own
 			// text to stay on one line.
 			.googlesitekit-popper-root {
-				width: max-content;
+				inline-size: max-content;
 			}
 		}
 
@@ -799,23 +798,23 @@ $traffic-overview-column-gap: 42px;
 
 		.googlesitekit-traffic-overview__key-factor-change-badge-placeholder {
 			flex-shrink: 0;
-			margin-top: 1px;
+			margin-block-start: 1px;
 		}
 
 		.googlesitekit-traffic-overview__key-factor-attributes-heading-placeholder {
-			margin-bottom: 16px;
+			margin-block-end: 16px;
 		}
 
 		// The breakdown sits 48px under the key factors, which end with the
 		// space the cards keep for their feedback buttons.
 		.googlesitekit-traffic-overview__key-factors
 			+ .googlesitekit-traffic-overview__breakdown {
-			margin-top: 48px;
+			margin-block-start: 48px;
 		}
 
 		// The breakdown sits closer to its heading than in the panel above.
 		.googlesitekit-traffic-overview__breakdown-columns {
-			margin-top: 8px;
+			margin-block-start: 8px;
 		}
 
 		.googlesitekit-traffic-overview__breakdown-column-loading {
@@ -841,7 +840,7 @@ $traffic-overview-column-gap: 42px;
 
 		.googlesitekit-traffic-overview__breakdown-row
 			+ .googlesitekit-traffic-overview__breakdown-row {
-			margin-top: 8px;
+			margin-block-start: 8px;
 		}
 
 		.googlesitekit-traffic-overview__breakdown-row-text {
@@ -854,17 +853,17 @@ $traffic-overview-column-gap: 42px;
 		// The design draws the 3px bar in a 4px slot, so 1px stays under it.
 		.googlesitekit-traffic-overview__breakdown-row-bar {
 			background-color: $c-surfaces-surface-1;
+			block-size: 3px;
 			border-radius: 2px;
-			height: 3px;
-			margin-bottom: 1px;
+			margin-block-end: 1px;
 		}
 
 		// The fill's width is the row's share of the column, set on the
 		// element itself.
 		.googlesitekit-traffic-overview__breakdown-row-bar-fill {
 			background-color: $c-violet-v-200;
+			block-size: 100%;
 			border-radius: 2px;
-			height: 100%;
 		}
 
 		// The toggle starts 14px under the columns: the design's 8px gap plus
@@ -873,8 +872,8 @@ $traffic-overview-column-gap: 42px;
 		.googlesitekit-traffic-overview__breakdown-toggle.googlesitekit-cta-link {
 			@include googlesitekit-typography(label, small);
 			display: flex;
-			margin-top: 14px;
-			width: fit-content;
+			inline-size: fit-content;
+			margin-block-start: 14px;
 		}
 
 		// The two notices of the generated insight, above the visitor total
@@ -888,7 +887,7 @@ $traffic-overview-column-gap: 42px;
 			display: flex;
 			flex-direction: column;
 			gap: 10px;
-			min-height: 72px;
+			min-block-size: 72px;
 			padding: 12px $grid-gap-phone;
 			position: relative;
 
@@ -964,13 +963,13 @@ $traffic-overview-column-gap: 42px;
 		.googlesitekit-traffic-overview__insight-notice-icon {
 			align-items: center;
 			background-color: $c-blue-b-100;
+			block-size: 30px;
 			border-radius: 50%;
 			color: $c-blue-b-500;
 			display: flex;
 			flex-shrink: 0;
-			height: 30px;
+			inline-size: 30px;
 			justify-content: center;
-			width: 30px;
 		}
 	}
 
@@ -981,7 +980,7 @@ $traffic-overview-column-gap: 42px;
 			@include mdc-layout-grid-media-query_($size) {
 				$margin: map.get($mdc-layout-grid-default-margin, $size);
 
-				padding-top: var(--mdc-layout-grid-margin-#{$size}, #{$margin});
+				padding-block-start: var(--mdc-layout-grid-margin-#{$size}, #{$margin});
 			}
 		}
 
@@ -1011,7 +1010,7 @@ $traffic-overview-column-gap: 42px;
 			display: flex;
 			flex-direction: column;
 			gap: 10px;
-			min-height: 72px;
+			min-block-size: 72px;
 			padding: 12px $grid-gap-phone;
 
 			@media (min-width: $bp-tablet) {
@@ -1053,20 +1052,20 @@ $traffic-overview-column-gap: 42px;
 		.googlesitekit-traffic-overview__insight-notice-icon {
 			align-items: center;
 			background-color: $c-blue-b-100;
+			block-size: 30px;
 			border-radius: 50%;
 			color: $c-blue-b-500;
 			display: flex;
 			flex-shrink: 0;
-			height: 30px;
+			inline-size: 30px;
 			justify-content: center;
-			width: 30px;
 		}
 
 		.googlesitekit-traffic-overview__fresh-metrics-row:not(:first-child) {
-			margin-top: 48px;
+			margin-block-start: 48px;
 
 			@media (min-width: $bp-desktop) {
-				margin-top: 38px;
+				margin-block-start: 38px;
 			}
 		}
 
@@ -1076,12 +1075,12 @@ $traffic-overview-column-gap: 42px;
 			gap: 6px;
 
 			// The gap applies to the figures and to a report error alike.
-			margin-bottom: 12px;
+			margin-block-end: 12px;
 
 			// The icon's line box would make this header taller than the one
 			// without a tooltip.
 			.googlesitekit-info-tooltip {
-				height: 16px;
+				block-size: 16px;
 			}
 		}
 
@@ -1094,7 +1093,7 @@ $traffic-overview-column-gap: 42px;
 		// of its content rather than the height of the whole group.
 		.googlesitekit-traffic-overview__fresh-metrics-row .googlesitekit-cta {
 			align-self: start;
-			height: auto;
+			block-size: auto;
 		}
 
 		.googlesitekit-traffic-overview__fresh-metrics {
@@ -1113,12 +1112,12 @@ $traffic-overview-column-gap: 42px;
 
 			@media (min-width: $bp-tablet) {
 				flex: none;
-				min-width: 120px;
+				min-inline-size: 120px;
 			}
 		}
 
 		.googlesitekit-traffic-overview__fresh-metric:not(:last-child) {
-			border-right: 1px solid $c-utility-divider;
+			border-inline-end: 1px solid $c-utility-divider;
 		}
 
 		.googlesitekit-traffic-overview__fresh-metric-label {
@@ -1131,8 +1130,8 @@ $traffic-overview-column-gap: 42px;
 			display: flex;
 			flex-direction: column;
 			gap: 2px;
-			min-height: 80px;
-			padding-top: 6px;
+			min-block-size: 80px;
+			padding-block-start: 6px;
 
 			.googlesitekit-typography {
 				color: inherit;
@@ -1141,32 +1140,32 @@ $traffic-overview-column-gap: 42px;
 		}
 
 		.googlesitekit-traffic-overview__recent-traffic-breakdown {
-			margin-top: 50px;
+			margin-block-start: 50px;
 
 			@media (min-width: $bp-desktop) {
-				margin-top: 64px;
+				margin-block-start: 64px;
 			}
 		}
 
 		.googlesitekit-traffic-overview__latest-post-performance {
-			margin-top: 48px;
+			margin-block-start: 48px;
 
 			@media (min-width: $bp-desktop) {
-				margin-top: 80px;
+				margin-block-start: 80px;
 			}
 		}
 
 		.googlesitekit-traffic-overview__see-all-recent-posts {
 			@include googlesitekit-typography(label, small);
-			margin-top: 16px;
+			margin-block-start: 16px;
 
 			.googlesitekit-icon-wrapper {
 				background-color: $c-teal-t-10;
+				block-size: 20px;
 				border-radius: 50%;
-				height: 20px;
+				inline-size: 20px;
 				justify-content: center;
-				margin-left: 8px !important; // To override the inline set margin.
-				width: 20px;
+				margin-inline-start: 8px !important; // To override the inline set margin.
 			}
 		}
 
@@ -1176,11 +1175,11 @@ $traffic-overview-column-gap: 42px;
 			align-items: center;
 			display: flex;
 			flex-direction: column;
-			padding-top: 20px;
+			padding-block-start: 20px;
 			text-align: center;
 
 			@media (min-width: $bp-desktop) {
-				padding-top: 0;
+				padding-block-start: 0;
 			}
 		}
 
@@ -1189,24 +1188,24 @@ $traffic-overview-column-gap: 42px;
 		// a body 813px high. Where the latest post follows the message, the
 		// latest post's top margin sets the gap instead.
 		.googlesitekit-traffic-overview__recent-activity-message:last-child {
-			padding-bottom: 100px;
+			padding-block-end: 100px;
 
 			@media (min-width: $bp-desktop) {
 				justify-content: center;
-				min-height: 813px;
-				padding-bottom: 0;
+				min-block-size: 813px;
+				padding-block-end: 0;
 			}
 		}
 
 		// The design draws each illustration 162px high on phones and 192px
 		// high on desktop, and its width follows its own ratio.
 		.googlesitekit-traffic-overview__recent-activity-message-illustration svg {
+			block-size: 162px;
 			display: block;
-			height: 162px;
-			width: auto;
+			inline-size: auto;
 
 			@media (min-width: $bp-desktop) {
-				height: 192px;
+				block-size: 192px;
 			}
 		}
 
@@ -1215,7 +1214,7 @@ $traffic-overview-column-gap: 42px;
 			margin: 19px 0 12px;
 
 			@media (min-width: $bp-desktop) {
-				margin-top: 9px;
+				margin-block-start: 9px;
 			}
 		}
 
@@ -1255,19 +1254,19 @@ $traffic-overview-column-gap: 42px;
 			align-items: center;
 			display: flex;
 			gap: 18px;
-			margin-bottom: 18px;
+			margin-block-end: 18px;
 		}
 
 		.googlesitekit-traffic-overview__latest-post-icon {
 			align-items: center;
 			background: $c-blue-b-50;
+			block-size: 36px;
 			border-radius: 50%;
 			color: $c-blue-b-400;
 			display: flex;
 			flex-shrink: 0;
-			height: 36px;
+			inline-size: 36px;
 			justify-content: center;
-			width: 36px;
 
 			svg {
 				transform: rotate(45deg);
@@ -1310,13 +1309,13 @@ $traffic-overview-column-gap: 42px;
 			// The title's line is 16px tall, so the 16px icon lines up with it.
 			// Without this height, the icon's line box would be taller.
 			.googlesitekit-info-tooltip {
+				block-size: 16px;
 				color: $c-surfaces-on-background-variant;
-				height: 16px;
 			}
 		}
 
 		.googlesitekit-table-tile__title.googlesitekit-typography {
-			margin-bottom: 12px;
+			margin-block-end: 12px;
 		}
 
 		// When a tile is too narrow for a label and its number, the label wraps
@@ -1339,7 +1338,7 @@ $traffic-overview-column-gap: 42px;
 				text-overflow: ellipsis;
 
 				.googlesitekit-preview-block {
-					margin-left: auto;
+					margin-inline-start: auto;
 				}
 			}
 		}
@@ -1348,7 +1347,7 @@ $traffic-overview-column-gap: 42px;
 			display: block;
 
 			.googlesitekit-table-tile__error {
-				margin-top: 8px;
+				margin-block-start: 8px;
 			}
 		}
 	}
@@ -1366,7 +1365,7 @@ $traffic-overview-column-gap: 42px;
 
 			// The design stacks the columns on tablets too.
 			grid-template-columns: minmax(0, 1fr);
-			margin-top: 12px;
+			margin-block-start: 12px;
 
 			@media (min-width: $bp-desktop) {
 				gap: $traffic-overview-column-gap;
@@ -1389,7 +1388,7 @@ $traffic-overview-column-gap: 42px;
 			}
 
 			.googlesitekit-table-tile__row + .googlesitekit-table-tile__row {
-				margin-top: 4px;
+				margin-block-start: 4px;
 			}
 
 			// The 4px padding keeps a post link's focus outline visible, and
@@ -1413,9 +1412,9 @@ $traffic-overview-column-gap: 42px;
 			.googlesitekit-table-tile__secondary-value {
 				color: $c-surfaces-on-surface;
 				display: inline-block;
-				margin-left: 5px;
-				min-width: 7ch;
-				text-align: right;
+				margin-inline-start: 5px;
+				min-inline-size: 7ch;
+				text-align: end;
 			}
 		}
 	}
@@ -1452,10 +1451,10 @@ $traffic-overview-column-gap: 42px;
 // The padding comes on top, so the tooltip is 210px wide as in the design.
 .googlesitekit-tooltip.MuiTooltip-tooltip.googlesitekit-info-tooltip__content.googlesitekit-traffic-overview__fresh-metrics-tooltip,
 .googlesitekit-tooltip.MuiTooltip-tooltip.googlesitekit-info-tooltip__content.googlesitekit-traffic-overview__latest-post-tooltip {
-	max-width: 186px;
+	max-inline-size: 186px;
 }
 
 // The padding comes on top, so the tooltip is 235px wide as in the design.
 .googlesitekit-tooltip.MuiTooltip-tooltip.googlesitekit-info-tooltip__content.googlesitekit-traffic-overview__chart-legend-tooltip {
-	max-width: 211px;
+	max-inline-size: 211px;
 }

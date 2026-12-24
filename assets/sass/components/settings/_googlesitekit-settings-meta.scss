@@ -33,13 +33,13 @@
 	}
 
 	.googlesitekit-settings-meta__avatar {
+		block-size: 64px;
 		border-radius: 50%;
-		height: 64px;
-		margin-right: $grid-gap-phone;
-		width: 64px;
+		inline-size: 64px;
+		margin-inline-end: $grid-gap-phone;
 
 		@media (min-width: $bp-desktop) {
-			margin-right: $grid-gap-desktop;
+			margin-inline-end: $grid-gap-desktop;
 		}
 	}
 

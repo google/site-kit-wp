@@ -22,8 +22,8 @@
 	padding: 6px 10px;
 
 	.googlesitekit-info-tooltip {
-		height: 16px;
-		margin-left: 4px;
+		block-size: 16px;
+		margin-inline-start: 4px;
 
 		svg path {
 			// A custom property rather than `currentColor`: the audience tiles

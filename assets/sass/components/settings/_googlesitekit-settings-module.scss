@@ -19,7 +19,7 @@
 .googlesitekit-plugin {
 
 	.googlesitekit-settings-module {
-		border-bottom: 1px solid $c-border-light;
+		border-block-end: 1px solid $c-border-light;
 		position: relative;
 
 		.googlesitekit-settings-module__status {
@@ -27,7 +27,7 @@
 			color: $c-surfaces-on-surface;
 			display: flex;
 			margin: 0;
-			text-align: right;
+			text-align: end;
 		}
 
 		.googlesitekit-settings-module__status--not-connected {
@@ -37,13 +37,13 @@
 		.googlesitekit-settings-module__status-icon {
 			align-items: center;
 			background-color: $c-utility-success;
+			block-size: 19px;
 			border-radius: 50%;
 			color: $c-white;
 			display: flex;
-			height: 19px;
+			inline-size: 19px;
 			justify-content: center;
-			margin-left: $grid-gap-phone;
-			width: 19px;
+			margin-inline-start: $grid-gap-phone;
 		}
 
 		.googlesitekit-settings-module__status-icon--not-connected,
@@ -53,7 +53,7 @@
 		}
 
 		.googlesitekit-settings-module__content {
-			border-top: 1px solid $c-utility-divider;
+			border-block-start: 1px solid $c-utility-divider;
 			display: none;
 
 			.mdc-layout-grid__cell {
@@ -66,7 +66,7 @@
 		.googlesitekit-settings-module__content--open {
 			border: none;
 			display: block;
-			margin-top: -10px; // Remove some default duplicated <Grid> padding gap between header and content
+			margin-block-start: -10px; // Remove some default duplicated <Grid> padding gap between header and content
 		}
 
 		.googlesitekit-settings-module__heading {
@@ -83,9 +83,9 @@
 		}
 
 		.googlesitekit-settings-module__heading-icon {
-			height: auto;
-			margin-right: $grid-gap-phone;
-			width: 40px;
+			block-size: auto;
+			inline-size: 40px;
+			margin-inline-end: $grid-gap-phone;
 		}
 
 		.googlesitekit-settings-module__heading-badges {
@@ -96,7 +96,7 @@
 		}
 
 		.googlesitekit-settings-module__footer-cancel {
-			margin-left: $grid-gap-phone * 0.5;
+			margin-inline-start: $grid-gap-phone * 0.5;
 		}
 
 		.googlesitekit-settings-module__meta-header {
@@ -104,13 +104,13 @@
 		}
 
 		.googlesitekit-settings-module__fields-group {
-			border-bottom: 1px solid $c-mercury;
-			margin-bottom: 1em;
+			border-block-end: 1px solid $c-mercury;
+			margin-block-end: 1em;
 
 			&:last-child,
 			&:has(+ .googlesitekit-module-settings-group) {
-				border-bottom: none;
-				margin-bottom: 0;
+				border-block-end: none;
+				margin-block-end: 0;
 			}
 		}
 
@@ -153,11 +153,11 @@
 		}
 
 		.googlesitekit-settings-module__meta-item {
+			inline-size: 100%;
 			margin: 0 ($grid-gap-phone * 2) $grid-gap-phone 0;
-			width: 100%;
 
 			@media (min-width: $bp-tablet) {
-				width: auto;
+				inline-size: auto;
 			}
 
 			@media (min-width: $bp-desktop) {
@@ -200,10 +200,10 @@
 		}
 
 		.googlesitekit-setup-module--analytics .googlesitekit-settings-module__meta-item--data-only {
-			margin-top: -$grid-gap-phone;
+			margin-block-start: -$grid-gap-phone;
 
 			@media (min-width: $bp-tablet) {
-				margin-top: 0;
+				margin-block-start: 0;
 			}
 		}
 
@@ -241,15 +241,15 @@
 		.googlesitekit-settings-module__apikey-cancel {
 			font-size: $fs-body-sm;
 			letter-spacing: $ls-xs;
-			margin-left: 24px;
+			margin-inline-start: 24px;
 		}
 
 		.googlesitekit-settings-module__header {
 			cursor: pointer;
 			display: block;
+			inline-size: 100%;
 			padding: 0 ($grid-gap-phone * 2) 0 0;
 			position: relative;
-			width: 100%;
 
 			&:hover {
 				text-decoration: none;
@@ -260,18 +260,18 @@
 			}
 
 			.googlesitekit-icon-wrapper {
-				height: 20px;
+				block-size: 20px;
+				inline-size: 20px;
+				inset-block-start: 50%;
+				inset-inline-end: $grid-gap-phone;
 				justify-content: center;
 				position: absolute;
-				right: $grid-gap-phone;
-				top: 50%;
 				transform: translateY(-50%);
-				width: 20px;
 
 				svg {
+					block-size: 8px;
 					color: $c-davys-grey;
-					height: 8px;
-					width: 12px;
+					inline-size: 12px;
 				}
 			}
 
@@ -301,7 +301,7 @@
 			.googlesitekit-settings-module__status--loading {
 				align-items: center;
 				display: flex;
-				min-width: 150px;
+				min-inline-size: 150px;
 				padding: 0.5px 0;
 			}
 		}

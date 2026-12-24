@@ -152,6 +152,7 @@
 		"stylelint-declaration-strict-value": "^1.9.0",
 		"stylelint-order": "^6.0.0",
 		"stylelint-scss": "^6.0.0",
+		"stylelint-use-logical": "^2.1.3",
 		"tsc-files": "^1.1.4",
 		"typescript": "^6.0.3",
 		"webpack-cli": "^7.0.2"

@@ -19,16 +19,16 @@
 .googlesitekit-device-size-tab-bar {
 
 	border-radius: $br-lg;
+	inline-size: auto;
 	overflow: hidden;
-	width: auto;
 
 	.mdc-tab-scroller__scroll-content {
 
 		button.mdc-tab {
 
 			background: $c-surfaces-surface-1;
-			height: 32px;
-			width: 56px;
+			block-size: 32px;
+			inline-size: 56px;
 
 			&:first-child {
 				border-radius: $br-lg 0 0 $br-lg;

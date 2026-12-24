@@ -30,28 +30,28 @@
 		}
 
 		.mdc-dialog__container {
-			height: 100%;
-			max-width: 908px;
-			width: 100%;
+			block-size: 100%;
+			inline-size: 100%;
+			max-inline-size: 908px;
 
 			@media (min-width: $bp-tablet) {
-				height: auto;
-				max-height: calc(100vh - 120px);
-				width: 80%;
+				block-size: auto;
+				inline-size: 80%;
+				max-block-size: calc(100vh - 120px);
 			}
 		}
 
 		.mdc-dialog__surface {
 			border-radius: 0;
 			box-shadow: none;
-			max-height: 100%; // Height is programmatically set up to 100% on mobile.
-			max-width: 100%;
+			inline-size: 100%;
+			max-block-size: 100%; // Height is programmatically set up to 100% on mobile.
+			max-inline-size: 100%;
 			padding: 0;
-			width: 100%;
 
 			@media (min-width: $bp-tablet) {
+				block-size: auto;
 				border-radius: $br-md;
-				height: auto;
 			}
 		}
 
@@ -67,10 +67,10 @@
 			background-color: transparent;
 			border-radius: 0;
 			box-shadow: none;
-			min-height: auto;
-			min-width: auto;
+			inline-size: 24px;
+			min-block-size: auto;
+			min-inline-size: auto;
 			padding: 0;
-			width: 24px;
 
 			&:focus {
 				outline: 1px dotted $c-cornflower-blue;
@@ -78,7 +78,7 @@
 			}
 
 			.mdc-button__label {
-				height: 24px;
+				block-size: 24px;
 				line-height: 1;
 			}
 		}
@@ -104,12 +104,12 @@
 			span {
 				align-items: center;
 				background-color: $c-utility-success;
+				block-size: 36px;
 				border-radius: 50%;
 				color: $c-white;
 				display: flex;
-				height: 36px;
+				inline-size: 36px;
 				justify-content: center;
-				width: 36px;
 			}
 
 			&[aria-hidden="true"] {
@@ -132,7 +132,7 @@
 		}
 
 		.googlesitekit-dialog__footer {
-			border-top: 1px solid $c-utility-divider;
+			border-block-start: 1px solid $c-utility-divider;
 			justify-content: flex-end;
 			margin: 0;
 			padding: 16px;
@@ -154,15 +154,15 @@
 
 		@media (width < $bp-tablet) {
 			.mdc-dialog__container {
-				height: auto;
+				block-size: auto;
+				inline-size: auto;
 				margin: 0 24px;
-				max-height: calc(100vh - 32px);
-				width: auto;
+				max-block-size: calc(100vh - 32px);
 			}
 
 			.mdc-dialog__surface {
 				border-radius: $br-md;
-				max-height: calc(100vh - 32px);
+				max-block-size: calc(100vh - 32px);
 			}
 		}
 	}

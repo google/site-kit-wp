@@ -29,58 +29,56 @@
 
 	> .googlesitekit-wp-dashboard-stats__data-table {
 		align-self: stretch;
-		width: 48%;
+		inline-size: 48%;
 
 		@media (min-width: $bp-tablet) {
-			width: auto;
+			inline-size: auto;
 		}
 
 		@media (min-width: $bp-wpdb1) {
-			width: 48%;
+			inline-size: 48%;
 		}
 
 		@media (min-width: $bp-wpdb2) {
-			width: auto;
+			inline-size: auto;
 		}
 	}
 
 	> .googlesitekit-wp-dashboard-stats__cta {
-		padding-top: 12px;
-		width: 100%;
+		inline-size: 100%;
+		padding-block-start: 12px;
 
 		@media (min-width: $bp-tablet) {
-			width: 50%;
+			inline-size: 50%;
 		}
 
 		@media (min-width: $bp-wpdb1) {
-			width: 100%;
+			inline-size: 100%;
 		}
 
 		@media (min-width: $bp-wpdb2) {
-			width: 50%;
+			inline-size: 50%;
 		}
 	}
 
 	> :where(.googlesitekit-wp-dashboard-stats__cta) + .googlesitekit-wp-dashboard-stats__cta {
 
 		@media (min-width: $bp-tablet) {
-			margin-left: 1px;
-			margin-right: -1px;
+			margin-inline: 1px -1px;
 		}
 
 		@media (min-width: $bp-wpdb2) {
-			margin-left: 1px;
-			margin-right: -1px;
+			margin-inline: 1px -1px;
 		}
 	}
 
 	// Regular CTA shows up when data is zero
 	:where(.googlesitekit-cta) + .googlesitekit-wp-dashboard-stats__cta {
-		width: 100%;
+		inline-size: 100%;
 	}
 
 	> .googlesitekit-data-block--is-gathering-data {
-		margin-bottom: $grid-gap-phone;
+		margin-block-end: $grid-gap-phone;
 	}
 }
 
@@ -88,23 +86,23 @@
 #google_dashboard_widget .googlesitekit-wp-dashboard-stats--fourup > .googlesitekit-wp-dashboard-stats__data-table {
 
 	@media (min-width: $bp-tablet) {
-		width: auto;
+		inline-size: auto;
 	}
 
 	@media (min-width: $bp-wpdb1) {
-		width: 48%;
+		inline-size: 48%;
 	}
 
 	@media (min-width: $bp-wpdb2) {
-		width: auto;
+		inline-size: auto;
 	}
 
 	@media (min-width: $bp-wpdb3) {
-		width: 48%;
+		inline-size: 48%;
 	}
 
 	@media (min-width: $bp-wpdb4) {
-		width: auto;
+		inline-size: auto;
 	}
 }
 
@@ -112,18 +110,18 @@
 #google_dashboard_widget .googlesitekit-wp-dashboard-stats--twoup > {
 
 	.googlesitekit-wp-dashboard-stats__data-table {
-		width: 48%;
+		inline-size: 48%;
 	}
 
 	.googlesitekit-wp-dashboard-stats__cta {
-		width: 100%;
+		inline-size: 100%;
 
 		.mdc-button {
 			text-decoration: none;
 		}
 
 		.googlesitekit-activate-analytics-cta__title {
-			margin-bottom: 0;
+			margin-block-end: 0;
 		}
 	}
 }

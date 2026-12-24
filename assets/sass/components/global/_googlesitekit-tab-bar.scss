@@ -19,12 +19,12 @@
 .googlesitekit-plugin {
 
 	.googlesitekit-tab-bar__settings {
+		inline-size: calc(100% + (#{$grid-gap-phone} * 2));
 		margin: 0 $grid-gap-phone * -1;
-		width: calc(100% + (#{$grid-gap-phone} * 2));
 
 		@media (min-width: $bp-tablet) {
+			inline-size: 100%;
 			margin: 0;
-			width: 100%;
 		}
 
 		.mdc-tab-scroller__scroll-content {
@@ -71,16 +71,16 @@
 	}
 
 	.googlesitekit-tab-bar__subscriber-management {
-		margin-bottom: $grid-gap-phone;
+		margin-block-end: $grid-gap-phone;
 	}
 
 	.googlesitekit-tab-bar--start-aligned-high-contrast {
-		border-bottom: 1px solid $c-utility-divider;
+		border-block-end: 1px solid $c-utility-divider;
 
 		.mdc-tab-scroller__scroll-content {
 			.mdc-tab {
+				block-size: 56px;
 				flex: none;
-				height: 56px;
 
 				.mdc-tab__content {
 					color: $c-surfaces-on-surface;
@@ -88,7 +88,7 @@
 					font-weight: $fw-medium;
 					letter-spacing: -0.1px;
 					line-height: $lh-label-sm;
-					padding-top: 2px;
+					padding-block-start: 2px;
 				}
 
 				&.mdc-tab--active .mdc-tab__content {
@@ -98,7 +98,7 @@
 		}
 
 		.mdc-tab-indicator > .mdc-tab-indicator__content--underline {
-			height: 3px;
+			block-size: 3px;
 		}
 	}
 
@@ -108,13 +108,12 @@
 	.googlesitekit-tab-bar--start-aligned-high-contrast.googlesitekit-tab-bar__subscriber-management {
 		.mdc-tab-scroller__scroll-content {
 			.mdc-tab {
+				block-size: auto;
 				flex: 1 0 auto;
-				height: auto;
 
 				.mdc-tab__content {
 					letter-spacing: 0.2px;
-					padding-bottom: $grid-gap-phone;
-					padding-top: $grid-gap-phone;
+					padding-block: $grid-gap-phone;
 				}
 			}
 		}

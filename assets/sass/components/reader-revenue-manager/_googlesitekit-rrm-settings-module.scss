@@ -24,21 +24,21 @@
 		.googlesitekit-settings-module__meta-items:last-child {
 
 			.googlesitekit-settings-module__meta-item:last-child {
-				margin-bottom: 0;
+				margin-block-end: 0;
 			}
 
 			@media (min-width: $bp-tablet) {
 				.googlesitekit-settings-module__meta-item {
-					margin-bottom: 0;
+					margin-block-end: 0;
 				}
 			}
 		}
 
 		.googlesitekit-notice-container + .googlesitekit-settings-module__meta-items {
-			margin-top: $grid-gap-phone;
+			margin-block-start: $grid-gap-phone;
 
 			@media (min-width: $bp-desktop) {
-				margin-top: $grid-gap-desktop;
+				margin-block-start: $grid-gap-desktop;
 			}
 		}
 
@@ -46,12 +46,12 @@
 		.googlesitekit-setup-module--reader-revenue-manager:not(.googlesitekit-rrm-settings-edit) {
 			// Remove the extra margin-bottom from error notices to maintain the existing gap.
 			.googlesitekit-policy-violation-settings-notice.googlesitekit-notice--error {
-				margin-bottom: 0;
+				margin-block-end: 0;
 			}
 
 			// Add spacing between consecutive notice containers.
 			> .googlesitekit-notice-container + .googlesitekit-notice-container {
-				margin-top: $grid-gap-phone;
+				margin-block-start: $grid-gap-phone;
 			}
 		}
 	}
@@ -61,16 +61,16 @@
 		.googlesitekit-settings-module__fields-group:not(:last-child) {
 
 			.googlesitekit-publication-onboarding-state-notice {
-				margin-bottom: $grid-gap-phone;
+				margin-block-end: $grid-gap-phone;
 			}
 
 			.googlesitekit-publication-onboarding-state-notice:has(+ .googlesitekit-rrm-settings-edit__product-id-container) {
-				margin-bottom: 32px;
+				margin-block-end: 32px;
 			}
 		}
 
 		.googlesitekit-notice-container .googlesitekit-moduleaccess-warning-notice {
-			margin-bottom: 8px; // Override 24px bottom margin to match spacing before the below `id-warning-notice` refactoring.
+			margin-block-end: 8px; // Override 24px bottom margin to match spacing before the below `id-warning-notice` refactoring.
 		}
 
 		// Policy violation notice spacing.
@@ -78,7 +78,7 @@
 		// stylelint-disable-next-line no-descending-specificity
 		.googlesitekit-policy-violation-settings-notice.googlesitekit-notice--error,
 		.googlesitekit-policy-violation-settings-notice {
-			margin-bottom: $grid-gap-phone;
+			margin-block-end: $grid-gap-phone;
 		}
 
 		.googlesitekit-rrm-settings-edit__product-id-container {
@@ -86,12 +86,11 @@
 			display: flex;
 			flex-wrap: wrap;
 			gap: $grid-gap-phone;
-			margin-bottom: $grid-gap-phone;
-			margin-top: $grid-gap-phone;
+			margin-block: $grid-gap-phone;
 			position: relative;
 
 			.googlesitekit-rrm-settings-edit__product-id-info-notice {
-				width: 100%;
+				inline-size: 100%;
 			}
 
 			// stylelint-disable-next-line no-descending-specificity
@@ -106,10 +105,10 @@
 				inline-size: 100%;
 				
 				@media (min-width: $bp-wpAdminBarTablet) {
-					left: 220px;
-					max-width: 442px;
+					inset-block-start: 0;
+					inset-inline-start: 220px;
+					max-inline-size: 442px;
 					position: absolute;
-					top: 0;
 
 					.googlesitekit-notice {
 						align-items: center;
@@ -123,8 +122,8 @@
 						}
 
 						.googlesitekit-notice__action {
+							inline-size: auto;
 							justify-content: normal;
-							width: auto;
 						}
 					}
 				}
@@ -149,10 +148,10 @@
 		}
 
 		.googlesitekit-rrm-settings-edit__post-types {
-			margin-top: $grid-gap-phone;
+			margin-block-start: $grid-gap-phone;
 
 			@media (min-width: $bp-desktop) {
-				margin-top: $grid-gap-desktop;
+				margin-block-start: $grid-gap-desktop;
 			}
 		}
 

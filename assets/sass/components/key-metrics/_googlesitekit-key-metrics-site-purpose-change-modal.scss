@@ -25,7 +25,7 @@
 		}
 
 		.mdc-dialog__content {
-			margin-top: 15px;
+			margin-block-start: 15px;
 
 			h3 {
 				font-size: $fs-body-md;
@@ -38,7 +38,7 @@
 
 			li.mdc-list-item {
 				font-size: $fs-body-sm;
-				min-height: auto;
+				min-block-size: auto;
 				padding: 4px 0;
 
 				&::before {
@@ -52,14 +52,14 @@
 		}
 
 		.mdc-dialog__actions {
-			border-top: none;
+			border-block-start: none;
 
 			button {
 				@media (max-width: $bp-tablet) {
-					width: 100%;
+					inline-size: 100%;
 
 					&:last-child {
-						margin-top: 5px;
+						margin-block-start: 5px;
 					}
 				}
 			}

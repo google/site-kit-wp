@@ -21,17 +21,16 @@
 	.googlesitekit-ads-settings-fields {
 
 		.googlesitekit-settings-module__fields-group-title {
-			margin-bottom: 0;
+			margin-block-end: 0;
 		}
 
 		p.googlesitekit-settings-module__fields-group-helper-text {
 			color: $c-surfaces-on-surface-variant;
-			margin-bottom: 20px;
-			margin-top: 6px;
+			margin-block: 6px 20px;
 		}
 
 		.googlesitekit-setup-module__inputs {
-			margin-bottom: 34px;
+			margin-block-end: 34px;
 		}
 	}
 }

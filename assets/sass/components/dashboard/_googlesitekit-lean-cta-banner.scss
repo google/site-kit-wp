@@ -43,17 +43,17 @@
 
 			@media (min-width: $bp-nonTablet) {
 				flex: 0 1 auto;
-				margin-right: $grid-gap-desktop;
+				margin-inline-end: $grid-gap-desktop;
 				padding: 0;
 			}
 
 			.googlesitekit-lean-cta-banner__body-icon {
 				display: flex;
-				margin-bottom: 6px;
+				margin-block-end: 6px;
 
 				@media (min-width: $bp-nonMobile) {
 					justify-content: right;
-					margin-bottom: 0;
+					margin-block-end: 0;
 				}
 			}
 
@@ -64,11 +64,11 @@
 				}
 
 				@media (min-width: $bp-nonMobile) {
-					margin-left: 20px;
+					margin-inline-start: 20px;
 				}
 
 				@media (min-width: $bp-nonTablet) {
-					margin-left: $grid-gap-desktop;
+					margin-inline-start: $grid-gap-desktop;
 				}
 			}
 		}
@@ -79,15 +79,15 @@
 			padding-inline: $grid-gap-desktop;
 
 			svg {
-				max-height: 128px;
+				max-block-size: 128px;
 			}
 
 			@media (min-width: $bp-nonMobile) {
 				padding-inline: 0;
 
 				svg {
-					height: 150px;
-					max-height: unset;
+					block-size: 150px;
+					max-block-size: unset;
 				}
 			}
 

@@ -18,10 +18,10 @@
 
 .googlesitekit-plugin {
 	.mdc-layout-grid.googlesitekit-widget-area--mainDashboardTrafficAudienceSegmentation {
-		padding-top: 3px;
+		padding-block-start: 3px;
 
 		@media (min-width: $width-desktop + 1 + px) {
-			padding-top: 8px;
+			padding-block-start: 8px;
 		}
 	}
 }

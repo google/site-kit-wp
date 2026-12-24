@@ -20,15 +20,15 @@
 	.googlesitekit-text-field-icon--warning,
 	.googlesitekit-text-field-icon--error {
 		align-items: center;
+		block-size: 22px;
 		border-radius: 50%;
 		display: flex;
-		height: 22px;
+		inline-size: 22px;
 		justify-content: center;
-		width: 22px;
 
 		svg {
 			color: $c-white;
-			margin-bottom: 3px; // Move the icon a bit to the top to align with the circle visually.
+			margin-block-end: 3px; // Move the icon a bit to the top to align with the circle visually.
 		}
 	}
 

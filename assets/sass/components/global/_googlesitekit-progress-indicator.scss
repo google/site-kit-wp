@@ -18,16 +18,16 @@
 
 .googlesitekit-progress-indicator {
 	background-color: $c-site-kit-sk-100;
+	block-size: 14px;
 	display: grid;
-	height: 14px;
 	justify-content: space-between;
 	overflow: hidden;
 
 	.googlesitekit-progress-indicator__segment {
 		background-color: $c-site-kit-sk-400;
-		height: 100%;
+		block-size: 100%;
+		inline-size: 100%;
 		position: relative;
-		width: 100%;
 
 		&:not(.googlesitekit-progress-indicator__segment--final):last-child {
 			border-radius: 0 7px 7px 0;
@@ -36,13 +36,13 @@
 		// Add white dot to active segments when they are not the only child.
 		&:not(:only-child)::after {
 			background-color: $c-site-kit-sk-10;
+			block-size: 6px;
 			border-radius: 50%;
 			content: "";
-			height: 6px;
+			inline-size: 6px;
+			inset-block-start: 4px;
+			inset-inline-end: 5px;
 			position: absolute;
-			right: 5px;
-			top: 4px;
-			width: 6px;
 		}
 	}
 }

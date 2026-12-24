@@ -26,7 +26,7 @@
 			}
 
 			@media (min-width: $bp-desktop) {
-				max-width: 554px;
+				max-inline-size: 554px;
 			}
 		}
 
@@ -34,13 +34,13 @@
 
 			.mdc-dialog__surface {
 				@media (min-width: $bp-desktop) {
-					max-width: 608px;
+					max-inline-size: 608px;
 				}
 			}
 		}
 
 		.googlesitekit-dialog-woocommerce-redirect__svg-wrapper {
-			margin-bottom: 10px;
+			margin-block-end: 10px;
 			text-align: center;
 
 			svg {
@@ -70,7 +70,7 @@
 			.mdc-button--raised {
 
 				svg {
-					margin-left: 6px;
+					margin-inline-start: 6px;
 				}
 			}
 
@@ -78,7 +78,7 @@
 
 				.MuiCircularProgress-colorPrimary {
 					color: $c-white;
-					margin-right: 5px;
+					margin-inline-end: 5px;
 
 					svg {
 						margin: 0;
@@ -99,7 +99,7 @@
 					border-radius: 100px;
 
 					> svg {
-						margin-left: 5px;
+						margin-inline-start: 5px;
 					}
 				}
 			}

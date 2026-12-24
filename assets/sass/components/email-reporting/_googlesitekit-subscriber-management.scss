@@ -26,11 +26,11 @@
 		display: flex;
 		flex: 1 1 auto;
 		flex-direction: column;
-		margin-top: 70px;
-		min-height: 0;
+		margin-block-start: 70px;
+		min-block-size: 0;
 
 		@media (height < 800px) {
-			margin-top: $grid-gap-phone;
+			margin-block-start: $grid-gap-phone;
 		}
 	}
 
@@ -38,6 +38,6 @@
 		display: flex;
 		flex: 1 1 auto;
 		flex-direction: column;
-		min-height: 0;
+		min-block-size: 0;
 	}
 }

@@ -30,23 +30,23 @@
 // `filter: drop-shadow()` to the popper content wrapper, which shadows the
 // caret and the content as a single shape.
 .googlesitekit-popper__arrow {
+	block-size: 0;
 	border-inline-end: 16px solid transparent;
 	border-inline-start: 16px solid transparent;
 	color: $c-surfaces-on-surface;
-	height: 0;
+	inline-size: 0;
 	pointer-events: none;
 	position: absolute;
-	width: 0;
 }
 
 .googlesitekit-popper-root[x-placement^="bottom"] .googlesitekit-popper__arrow {
-	border-bottom: 16px solid currentcolor;
-	top: -16px;
+	border-block-end: 16px solid currentcolor;
+	inset-block-start: -16px;
 }
 
 .googlesitekit-popper-root[x-placement^="top"] .googlesitekit-popper__arrow {
-	border-top: 16px solid currentcolor;
-	bottom: -16px;
+	border-block-start: 16px solid currentcolor;
+	inset-block-end: -16px;
 }
 
 .googlesitekit-popper {

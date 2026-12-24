@@ -32,7 +32,7 @@
 			text-align: center;
 
 			.googlesitekit-audience-segmentation-tile-error__image {
-				width: 190px;
+				inline-size: 190px;
 			}
 
 			.googlesitekit-audience-segmentation-tile-error__body {
@@ -42,7 +42,7 @@
 					font-size: $fs-title-sm;
 					font-weight: $fw-medium;
 					line-height: $lh-title-sm;
-					margin-top: 0;
+					margin-block-start: 0;
 				}
 
 				.googlesitekit-audience-segmentation-tile-error__actions .googlesitekit-report-error-actions {
@@ -54,7 +54,7 @@
 					margin: 0 $grid-gap-phone;
 
 					.mdc-button {
-						min-height: 32px;
+						min-block-size: 32px;
 						padding: 6px $grid-gap-phone;
 					}
 				}

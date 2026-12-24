@@ -20,10 +20,10 @@
 	&.googlesitekit-notice--snackbar {
 		// Override the snackbar's base `padding-top` so content stays aligned with the progress bar pinned on top.
 		// = 2 × snackbar's base `padding-top` + bar height (8px)
-		padding-top: 36px;
+		padding-block-start: 36px;
 
 		@media (min-width: $bp-tablet) {
-			padding-top: 41px;
+			padding-block-start: 41px;
 		}
 
 		.mdc-button--tertiary:not(:disabled) {
@@ -35,13 +35,13 @@
 		@include mdc-linear-progress-bar-color($c-site-kit-sk-400);
 		@include mdc-linear-progress-buffer-color($c-site-kit-sk-100);
 		border-radius: $br-lg;
-		left: $grid-gap-phone;
+		inline-size: calc(100% - $grid-gap-phone * 2);
+		inset-block-start: 14px;
+		inset-inline-start: $grid-gap-phone;
 		position: absolute;
-		top: 14px;
-		width: calc(100% - $grid-gap-phone * 2);
 
 		@media (min-width: $bp-tablet) {
-			top: 16.5px;
+			inset-block-start: 16.5px;
 		}
 
 		.mdc-linear-progress__bar-inner {

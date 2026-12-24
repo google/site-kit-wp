@@ -19,14 +19,14 @@
 .googlesitekit-plugin {
 
 	.googlesitekit-sign-in-with-google-compatibility-notice {
-		margin-bottom: $grid-gap-phone;
+		margin-block-end: $grid-gap-phone;
 
 		@media (min-width: $bp-desktop) {
-			margin-right: $grid-gap-desktop;
+			margin-inline-end: $grid-gap-desktop;
 		}
 
 		.googlesitekit-notice__title {
-			margin-bottom: 4px;
+			margin-block-end: 4px;
 		}
 
 		.googlesitekit-notice__content {
@@ -43,29 +43,29 @@
 	.googlesitekit-setup-cta-banner__svg-wrapper--sign-in-with-google-setup-cta {
 
 		@media (min-width: $bp-xxxlarge) {
-			height: 100%;
+			block-size: 100%;
 			position: relative;
 		}
 
 		svg {
 			display: block;
 			justify-self: center;
-			max-height: 180px;
+			max-block-size: 180px;
 
 			@media (min-width: $bp-nonMobile) {
-				max-height: 210px;
+				max-block-size: 210px;
 			}
 
 			@media (min-width: $bp-xlarge) {
 				justify-self: flex-end;
-				max-height: 274px;
+				max-block-size: 274px;
 			}
 
 			@media (min-width: $bp-xxxlarge) {
-				max-height: 300px;
+				inset-block-start: 50%;
+				inset-inline-end: 0;
+				max-block-size: 300px;
 				position: absolute;
-				right: 0;
-				top: 50%;
 				transform: translateY(-50%);
 			}
 		}
@@ -79,10 +79,10 @@
 		}
 
 		.mdc-text-field {
-			height: 48px;
+			block-size: 48px;
 
 			.mdc-floating-label {
-				top: 15px;
+				inset-block-start: 15px;
 			}
 		}
 
@@ -92,11 +92,11 @@
 
 		.googlesitekit-sign-in-with-google-client-id-cta {
 			font-weight: $fw-medium;
-			min-height: 32px;
+			min-block-size: 32px;
 			padding: 3px 18px;
 
 			svg {
-				margin-left: 6px;
+				margin-inline-start: 6px;
 			}
 		}
 
@@ -111,47 +111,47 @@
 				flex: 2;
 
 				@media (min-width: $bp-desktop) {
-					max-width: 510px;
+					max-inline-size: 510px;
 				}
 
 				@media (min-width: $bp-xlarge) {
-					max-width: 670px;
+					max-inline-size: 670px;
 				}
 			}
 
 			.googlesitekit-setup-module__panel-item--with-svg {
 				flex: 1;
-				margin-bottom: -16px;
+				margin-block-end: -16px;
 				overflow: hidden;
 				position: relative;
 				text-align: center;
 
 				@media (min-width: $bp-desktop) {
-					bottom: unset;
-					margin-bottom: -25px;
-					min-width: 40%;
-					top: -30px;
+					inset-block-end: unset;
+					inset-block-start: -30px;
+					margin-block-end: -25px;
+					min-inline-size: 40%;
 				}
 
 				svg {
+					block-size: 100%;
 					display: none;
-					height: 100%;
+					inline-size: 100%;
 					position: relative;
-					width: 100%;
 
 					@media (min-width: $bp-tablet) {
-						bottom: -60px;
 						display: inline-block;
-						max-height: 260px;
+						inset-block-end: -60px;
+						max-block-size: 260px;
 					}
 
 					@media (min-width: $bp-desktop) {
-						bottom: unset;
-						max-height: 248px;
+						inset-block-end: unset;
+						max-block-size: 248px;
 					}
 
 					@media (min-width: $bp-xlarge) {
-						max-height: 300px;
+						max-block-size: 300px;
 					}
 				}
 			}
@@ -159,23 +159,23 @@
 
 		.googlesitekit-settings-module__fields-group,
 		.googlesitekit-text-field-client-id {
-			width: 100%;
+			inline-size: 100%;
 		}
 
 		.googlesitekit-setup-module__step {
 			p {
 				@media (min-width: $bp-desktop) {
-					max-width: 610px;
+					max-inline-size: 610px;
 				}
 			}
 		}
 	}
 
 	.googlesitekit-setup__footer--sign-in-with-google {
-		margin-top: 32px;
+		margin-block-start: 32px;
 
 		@media (min-width: $bp-tablet) {
-			margin-top: 0;
+			margin-block-start: 0;
 		}
 
 		.mdc-layout-grid {
@@ -198,7 +198,7 @@
 
 					@media (max-width: $width-tablet - 1 + px) {
 						justify-self: start;
-						margin-left: 0;
+						margin-inline-start: 0;
 					}
 
 					@media (min-width: $bp-tablet) {

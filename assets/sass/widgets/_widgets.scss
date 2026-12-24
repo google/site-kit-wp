@@ -21,10 +21,10 @@
 .googlesitekit-plugin {
 	.googlesitekit-widget {
 		background: $c-base;
+		block-size: 100%;
 		border-radius: $br-sm;
 		display: flex;
 		flex-direction: column;
-		height: 100%;
 		overflow: hidden;
 		padding: 0;
 
@@ -62,7 +62,7 @@
 	 * Widget header styles.
 	 */
 	.googlesitekit-widget__header {
-		border-bottom: 1px solid $c-border-light;
+		border-block-end: 1px solid $c-border-light;
 
 		@media (min-width: $bp-tablet) {
 			display: flex;
@@ -150,7 +150,7 @@
 	 * Widget footer styles.
 	 */
 	.googlesitekit-widget__footer {
-		border-top: 1px solid $c-border-light;
+		border-block-start: 1px solid $c-border-light;
 	}
 
 	.googlesitekit-widget--hidden-footer .googlesitekit-widget__footer {
@@ -160,13 +160,13 @@
 	}
 
 	.googlesitekit-widget.googlesitekit-widget--footer-v2 .googlesitekit-widget__footer {
-		border-top: 0;
+		border-block-start: 0;
 		display: flex;
 		justify-content: flex-end;
 	}
 
 	.googlesitekit-widget__footer .googlesitekit-source-link {
-		text-align: right;
+		text-align: end;
 	}
 
 	/**
@@ -181,15 +181,14 @@
 		.googlesitekit-widget__header,
 		.googlesitekit-widget__body,
 		.googlesitekit-widget__footer {
-			padding-left: 0;
-			padding-right: 0;
+			padding-inline: 0;
 
 			&:first-child {
-				padding-top: 0;
+				padding-block-start: 0;
 			}
 
 			&:last-child {
-				padding-bottom: 0;
+				padding-block-end: 0;
 			}
 		}
 	}

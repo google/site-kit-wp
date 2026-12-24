@@ -27,7 +27,7 @@
 	}
 
 	.googlesitekit-page-header__icon + .googlesitekit-page-header__title {
-		margin-left: $grid-gap-phone * 0.5;
+		margin-inline-start: $grid-gap-phone * 0.5;
 	}
 
 	.googlesitekit-page-header__icon {
@@ -54,12 +54,12 @@
 
 		.googlesitekit-icon-wrapper {
 			align-items: center;
+			block-size: 19px;
 			border-radius: 50%;
 			display: flex;
-			height: 19px;
+			inline-size: 19px;
 			justify-content: center;
-			margin-left: $grid-gap-phone * 0.5;
-			width: 19px;
+			margin-inline-start: $grid-gap-phone * 0.5;
 		}
 	}
 
@@ -80,11 +80,11 @@
 	}
 
 	.googlesitekit-page-header__status + .googlesitekit-page-header__range {
-		margin-left: $grid-gap-phone;
-		margin-top: -3px;
+		margin-block-start: -3px;
+		margin-inline-start: $grid-gap-phone;
 
 		@media (min-width: $bp-desktop) {
-			margin-left: $grid-gap-desktop;
+			margin-inline-start: $grid-gap-desktop;
 		}
 	}
 }

@@ -4,7 +4,7 @@
 	background-color: $c-base;
 
 	@media (min-width: $bp-tablet) {
-		border-bottom: 1px solid $c-border-light;
+		border-block-end: 1px solid $c-border-light;
 	}
 
 	.googlesitekit-wizard-progress__subtitle {

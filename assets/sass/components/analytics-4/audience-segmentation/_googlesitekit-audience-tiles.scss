@@ -32,9 +32,10 @@
 
 		.googlesitekit-widget-audience-tiles__tabs {
 			.mdc-tab-scroller {
+				border-start-end-radius: $br-sm;
+
 				// Fix ripple escaping the curved corners of the widget.
-				border-top-left-radius: $br-sm;
-				border-top-right-radius: $br-sm;
+				border-start-start-radius: $br-sm;
 
 				.mdc-tab-scroller__scroll-content {
 					.mdc-tab {
@@ -51,8 +52,8 @@
 							pointer-events: all;
 
 							.googlesitekit-info-tooltip {
-								height: 18px;
-								margin-left: 5px;
+								block-size: 18px;
+								margin-inline-start: 5px;
 							}
 						}
 					}
@@ -81,8 +82,8 @@
 				// For mobile remove the border radius on the top corners so the tile fits seamlessly with the tabs above.
 				& > :not(.googlesitekit-audience-segmentation-error-widget) {
 					@media (max-width: $bp-desktop) {
-						border-top-left-radius: 0;
-						border-top-right-radius: 0;
+						border-start-end-radius: 0;
+						border-start-start-radius: 0;
 					}
 				}
 
@@ -99,7 +100,7 @@
 	}
 
 	.googlesitekit-audience-widget__source {
-		float: right;
+		float: inline-end;
 		margin: 14px 0;
 		padding: 4px 0;
 	}

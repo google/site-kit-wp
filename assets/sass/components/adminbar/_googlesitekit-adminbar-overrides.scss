@@ -252,15 +252,15 @@
 			@extend .googlesitekit-cta-link;
 
 			background-color: transparent;
+			block-size: auto;
 			font-size: $fs-body-lg;
-			height: auto;
+			inline-size: max-content;
 			letter-spacing: $ls-m;
-			width: max-content;
 		}
 
 		.googlesitekit-error-cta-wrapper .mdc-button {
 
-			margin-bottom: 24px;
+			margin-block-end: 24px;
 		}
 
 		// Activate Analytics CTA styles.

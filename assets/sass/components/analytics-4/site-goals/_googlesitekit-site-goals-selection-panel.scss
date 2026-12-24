@@ -21,7 +21,7 @@
 	.googlesitekit-site-goals-selection-panel {
 
 		@media (min-width: $bp-tablet) {
-			width: 578px;
+			inline-size: 578px;
 		}
 
 		.googlesitekit-selection-panel-header {
@@ -30,7 +30,7 @@
 
 		.googlesitekit-selection-panel__content {
 			flex: 1 1 auto;
-			min-height: 0;
+			min-block-size: 0;
 			overflow-y: auto;
 
 			// When the user scrolls the panel, the thumbs feedback tooltip can slide
@@ -41,7 +41,7 @@
 		}
 
 		.googlesitekit-site-goals-selection-panel__footer-container {
-			margin-top: auto;
+			margin-block-start: auto;
 		}
 
 		.googlesitekit-site-goals-selection-panel__custom-dimensions-notice {
@@ -60,7 +60,7 @@
 		.googlesitekit-notice-container:has(
 				.googlesitekit-site-goals-selection-panel__breakdown-notice
 			) {
-			margin-bottom: $grid-gap-desktop;
+			margin-block-end: $grid-gap-desktop;
 		}
 
 		.googlesitekit-selection-panel-footer {
@@ -70,7 +70,7 @@
 		.googlesitekit-selection-panel-footer__content {
 			display: flex;
 			justify-content: flex-end;
-			margin-top: 0;
+			margin-block-start: 0;
 		}
 
 		.googlesitekit-selection-panel-footer__item-count {
@@ -78,28 +78,28 @@
 		}
 
 		.googlesitekit-selection-panel-item {
-			border-bottom: 1px solid $c-utility-divider;
+			border-block-end: 1px solid $c-utility-divider;
 			margin: 0;
 			outline: none;
 
 			&:last-child {
-				border-bottom: 0;
+				border-block-end: 0;
 			}
 		}
 	}
 
 	.googlesitekit-site-goals-selection-panel__content {
-		margin-top: 16px;
+		margin-block-start: 16px;
 		padding: $grid-gap-phone;
 
 		@media (min-width: $bp-tablet) {
-			margin-top: 32px;
+			margin-block-start: 32px;
 			padding: 0 $grid-gap-desktop $grid-gap-desktop;
 		}
 	}
 
 	.googlesitekit-site-goals-selection-panel__section + .googlesitekit-site-goals-selection-panel__section {
-		margin-top: $grid-gap-desktop;
+		margin-block-start: $grid-gap-desktop;
 	}
 
 	.googlesitekit-site-goals-selection-panel__section-header {
@@ -114,10 +114,10 @@
 		}
 
 		.googlesitekit-badge {
-			margin-top: 10px;
+			margin-block-start: 10px;
 
 			@media (min-width: $bp-tablet) {
-				margin-top: 0;
+				margin-block-start: 0;
 			}
 		}
 	}
@@ -129,7 +129,7 @@
 		cursor: pointer;
 		display: inline-flex;
 		padding: 0;
-		text-align: left;
+		text-align: start;
 	}
 
 	.googlesitekit-site-goals-selection-panel__section-toggle-content {
@@ -153,18 +153,18 @@
 	}
 
 	.googlesitekit-site-goals-selection-panel__items {
-		margin-top: 18px;
+		margin-block-start: 18px;
 
 		@media (min-width: $bp-tablet) {
-			padding-left: 30px;
+			padding-inline-start: 30px;
 		}
 
 		.googlesitekit-selection-box {
-			padding-left: 0;
+			padding-inline-start: 0;
 		}
 
 		.mdc-checkbox + .mdc-checkbox__content {
-			padding-left: 0;
+			padding-inline-start: 0;
 		}
 	}
 
@@ -174,7 +174,7 @@
 	}
 
 	.googlesitekit-site-goals-selection-panel__subsection {
-		margin-bottom: 14px;
+		margin-block-end: 14px;
 	}
 
 	.googlesitekit-site-goals-selection-panel__primary-action-row {
@@ -182,7 +182,7 @@
 		display: flex;
 		gap: 12px;
 		justify-content: space-between;
-		margin-bottom: $grid-gap-desktop;
+		margin-block-end: $grid-gap-desktop;
 	}
 
 	.googlesitekit-site-goals-selection-panel__primary-action-row-label {
@@ -206,15 +206,15 @@
 		align-self: flex-end;
 		display: flex;
 		gap: 8px;
-		margin-top: 10px;
+		margin-block-start: 10px;
 	}
 
 	.googlesitekit-site-goals-selection-panel__primary-action-row-prompt {
 		color: $c-surfaces-on-surface-variant;
 
 		@media (max-width: $bp-mobileOnly) {
-			max-width: 65px;
-			text-align: right;
+			max-inline-size: 65px;
+			text-align: end;
 		}
 	}
 }

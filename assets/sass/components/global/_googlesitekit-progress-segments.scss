@@ -18,17 +18,17 @@
 
 .googlesitekit-progress-segments {
 	background-color: $c-white;
+	block-size: 8px;
 	border-radius: 4px;
 	display: flex;
 	gap: 4px;
-	height: 8px;
 	justify-content: space-between;
 	overflow: hidden;
 
 	.googlesitekit-progress-segments__segment {
 		background-color: $c-surfaces-surface-1;
-		height: 8px;
-		width: 100%;
+		block-size: 8px;
+		inline-size: 100%;
 	}
 
 	// Custom changing colors which loop for each 3 segments.

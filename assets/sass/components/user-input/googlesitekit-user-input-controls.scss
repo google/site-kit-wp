@@ -19,9 +19,9 @@
 .googlesitekit-plugin {
 
 	.googlesitekit-user-input__select-options {
+		inline-size: max-content;
 		margin: 0 0 20px;
-		max-width: 100%;
-		width: max-content;
+		max-inline-size: 100%;
 	}
 
 	.googlesitekit-user-input__select-option {
@@ -33,7 +33,7 @@
 			padding: 10px 0;
 		}
 		.mdc-radio {
-			margin-right: 8px;
+			margin-inline-end: 8px;
 		}
 
 		label {
@@ -45,7 +45,7 @@
 	}
 
 	.googlesitekit-user-input__select-option:not(:last-child) {
-		border-bottom: 1px solid $c-mercury;
+		border-block-end: 1px solid $c-mercury;
 	}
 
 	.googlesitekit-user-input__text-options {
@@ -55,12 +55,12 @@
 		padding: 0 12px;
 
 		@media (min-width: $bp-tablet) {
-			margin-top: 0;
+			margin-block-start: 0;
 		}
 
 		> div {
 			margin: 12px;
-			margin-left: 0;
+			margin-inline-start: 0;
 		}
 
 		svg {
@@ -73,8 +73,8 @@
 		}
 
 		.mdc-text-field {
-			height: 32px;
-			width: 100%;
+			block-size: 32px;
+			inline-size: 100%;
 		}
 
 		.mdc-text-field__input {
@@ -108,7 +108,7 @@
 		button {
 			border-radius: 100px;
 			margin: 0;
-			min-width: 35px;
+			min-inline-size: 35px;
 			padding: 0 12px;
 
 			svg {
@@ -120,7 +120,7 @@
 		}
 
 		.mdc-text-field {
-			width: auto;
+			inline-size: auto;
 
 			.mdc-text-field__input {
 				color: $c-user-input-color;
@@ -130,11 +130,11 @@
 	}
 
 	.googlesitekit-user-input__text-option + div {
-		margin-top: 0;
+		margin-block-start: 0;
 	}
 
 	.googlesitekit-user-input__text-options > div:last-child {
-		margin-right: 0;
+		margin-inline-end: 0;
 	}
 
 	.googlesitekit-user-input__buttons {

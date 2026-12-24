@@ -31,7 +31,7 @@ body.googlesitekit-showing-feature-tour--site-goals-feature-tour-insight {
 	// to leave the heading outside it.
 	.react-joyride__spotlight {
 		@media (max-width: $bp-mobileOnly) {
-			padding-bottom: 14px !important; // Override the step's inline style.
+			padding-block-end: 14px !important; // Override the step's inline style.
 		}
 	}
 }

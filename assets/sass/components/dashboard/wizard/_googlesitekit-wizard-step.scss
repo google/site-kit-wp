@@ -3,12 +3,10 @@
 	@include googlesitekit-inner-padding;
 	background-color: $c-base;
 	overflow: hidden;
-	padding-bottom: $grid-gap-phone;
-	padding-top: $grid-gap-phone;
+	padding-block: $grid-gap-phone;
 
 	@media (min-width: $bp-desktop) {
-		padding-bottom: $grid-gap-desktop;
-		padding-top: $grid-gap-desktop;
+		padding-block: $grid-gap-desktop;
 	}
 
 	.googlesitekit-wizard-step__title {
@@ -23,7 +21,7 @@
 		margin: $grid-gap-phone 0 0 0;
 
 		@media (min-width: $bp-desktop) {
-			margin-top: $grid-gap-desktop;
+			margin-block-start: $grid-gap-desktop;
 		}
 	}
 
@@ -51,15 +49,15 @@
 	}
 
 	.googlesitekit-wizard-step__inputs--multiline > div {
+		inline-size: 100%;
 		margin: 0;
-		width: 100%;
 	}
 
 	.googlesitekit-wizard-step__action {
-		margin-top: $grid-gap-phone;
+		margin-block-start: $grid-gap-phone;
 
 		@media (min-width: $bp-desktop) {
-			margin-top: $grid-gap-desktop;
+			margin-block-start: $grid-gap-desktop;
 		}
 	}
 
@@ -68,29 +66,29 @@
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: space-between;
-		margin-top: 0;
+		margin-block-start: 0;
 
 		> *:first-child {
-			margin-right: $grid-gap-phone;
-			margin-top: $grid-gap-phone;
+			margin-block-start: $grid-gap-phone;
+			margin-inline-end: $grid-gap-phone;
 
 			@media (min-width: $bp-desktop) {
-				margin-right: $grid-gap-desktop;
-				margin-top: $grid-gap-desktop;
+				margin-block-start: $grid-gap-desktop;
+				margin-inline-end: $grid-gap-desktop;
 			}
 		}
 
 		> *:last-child {
 			flex: 0 0 auto;
-			margin-top: $grid-gap-phone;
+			margin-block-start: $grid-gap-phone;
 
 			@media (min-width: $bp-desktop) {
-				margin-top: $grid-gap-desktop;
+				margin-block-start: $grid-gap-desktop;
 			}
 		}
 	}
 
 	.googlesitekit-wizard-step__back {
-		margin-left: 8px;
+		margin-inline-start: 8px;
 	}
 }

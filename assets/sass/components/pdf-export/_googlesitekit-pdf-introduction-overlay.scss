@@ -23,12 +23,12 @@
 	// intrinsic ratio (viewBox 296x182) has to be restated for CSS sizing.
 	aspect-ratio: 296 / 182;
 	background: linear-gradient(180deg, #bae6cb 0%, #f0fff6 100%);
+	block-size: auto;
 	border-radius: 0 0 $br-sm $br-sm;
 	box-sizing: border-box;
 	display: block;
-	height: auto;
+	inline-size: 100%;
 	padding: 12px 26px 0;
-	width: 100%;
 }
 
 .googlesitekit-pdf-introduction-overlay .googlesitekit-overlay-card__graphic {
@@ -40,6 +40,6 @@
 
 .googlesitekit-pdf-introduction-overlay .googlesitekit-overlay-card__graphic svg {
 	aspect-ratio: 296 / 182;
-	height: auto;
-	width: 100%;
+	block-size: auto;
+	inline-size: 100%;
 }

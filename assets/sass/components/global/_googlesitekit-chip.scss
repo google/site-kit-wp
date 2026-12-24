@@ -29,7 +29,7 @@
 		letter-spacing: $ls-xs;
 		line-height: $lh-body-sm;
 		margin: 0;
-		min-width: 80px;
+		min-inline-size: 80px;
 		padding: 13px 12px;
 
 		@media (min-width: $bp-tablet) {
@@ -58,8 +58,8 @@
 			}
 
 			.mdc-chip__checkmark-svg {
-				height: 18px;
-				width: 18px;
+				block-size: 18px;
+				inline-size: 18px;
 			}
 
 			.mdc-chip__text {

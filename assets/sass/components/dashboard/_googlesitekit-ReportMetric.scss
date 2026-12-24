@@ -27,12 +27,12 @@
 		justify-content: center;
 		letter-spacing: $ls-s;
 		line-height: $lh-body-md;
-		text-align: right;
+		text-align: end;
 	}
 
 	.googlesitekit-pagespeed-report-metric-value__display-value,
 	.googlesitekit-pagespeed-report-metric-value__rating {
-		width: auto;
+		inline-size: auto;
 	}
 
 	.googlesitekit-pagespeed-report-metric-value__display-value {
@@ -73,7 +73,7 @@
 }
 
 .googlesitekit-pagespeed-report-metric__badge {
-	margin-left: 6px;
+	margin-inline-start: 6px;
 	vertical-align: bottom;
 }
 
@@ -81,7 +81,7 @@
 	color: $c-surfaces-on-background-variant;
 	letter-spacing: $ls-s;
 	line-height: $lh-body-lg;
-	margin-top: 0.5em;
+	margin-block-start: 0.5em;
 }
 
 .googlesitekit-pagespeed-report__row--unavailable {

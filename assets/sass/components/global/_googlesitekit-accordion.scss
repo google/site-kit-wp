@@ -29,10 +29,10 @@
 		font-family: $f-secondary;
 		font-size: $fs-title-sm;
 		font-weight: $fw-bold;
+		inline-size: 100%;
 		line-height: $lh-title-sm;
-		padding-right: $grid-gap-phone * 2;
+		padding-inline-end: $grid-gap-phone * 2;
 		position: relative;
-		width: 100%;
 
 		&:hover {
 			text-decoration: none;
@@ -45,12 +45,12 @@
 		.googlesitekit-icon-wrapper {
 			align-items: center;
 			display: flex;
+			inline-size: 20px;
+			inset-block-start: 50%;
+			inset-inline-end: $grid-gap-phone;
 			justify-content: center;
 			position: absolute;
-			right: $grid-gap-phone;
-			top: 50%;
 			transform: translateY(-50%);
-			width: 20px;
 
 			svg {
 				color: $c-davys-grey;
@@ -77,7 +77,7 @@
 		}
 
 		p {
-			margin-top: 0;
+			margin-block-start: 0;
 		}
 	}
 
@@ -97,5 +97,5 @@
 }
 
 .googlesitekit-accordion + .googlesitekit-accordion {
-	border-top-width: 0;
+	border-block-start-width: 0;
 }

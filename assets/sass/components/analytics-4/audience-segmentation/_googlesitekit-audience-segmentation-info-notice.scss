@@ -28,7 +28,7 @@
 	flex-grow: 1;
 	flex-wrap: wrap;
 	gap: 0 60px;
-	min-width: 0;
+	min-inline-size: 0;
 
 	p {
 		flex-basis: 400px;
@@ -38,5 +38,5 @@
 
 .googlesitekit-audience-segmentation-info-notice__dismiss {
 	flex-shrink: 0;
-	margin-left: auto;
+	margin-inline-start: auto;
 }
