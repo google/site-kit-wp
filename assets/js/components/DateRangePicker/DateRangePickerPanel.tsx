@@ -58,6 +58,7 @@ import {
 } from './constants';
 import DateFields from './DateFields';
 import PresetRail from './PresetRail';
+import { useAdminBarOffset } from './useAdminBarOffset';
 import { getMonthMenu } from './utils';
 
 interface DateRangePickerPanelProps {
@@ -81,6 +82,7 @@ const DateRangePickerPanel: FC< DateRangePickerPanelProps > = ( {
 
 	const breakpoint = useBreakpoint();
 	const isPhone = breakpoint === BREAKPOINT_SMALL;
+	const adminBarOffset = useAdminBarOffset();
 
 	const [ focusTrapContainers, setFocusTrapContainers ] = useState<
 		HTMLElement[] | undefined // eslint-disable-line sitekit/acronym-case -- Native DOM type name.
@@ -151,6 +153,7 @@ const DateRangePickerPanel: FC< DateRangePickerPanelProps > = ( {
 							'--googlesitekit-date-picker-panel-min-height': `${ DATE_RANGE_PICKER_PANEL_MIN_HEIGHT }px`,
 							'--googlesitekit-date-picker-panel-top': `${ anchorTop }px`,
 							'--googlesitekit-date-picker-panel-left': `${ anchorLeft }px`,
+							'--googlesitekit-date-picker-panel-admin-bar-offset': `${ adminBarOffset }px`,
 						} as CSSProperties
 					}
 				>

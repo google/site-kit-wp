@@ -270,7 +270,7 @@
 			display: grid;
 			grid-template-columns: minmax(0, 1fr);
 			grid-template-rows: auto auto 1fr;
-			inset: 0;
+			inset: var(--googlesitekit-date-picker-panel-admin-bar-offset, 0) 0 0;
 			min-height: 0;
 			overflow-y: auto;
 			overscroll-behavior: contain;

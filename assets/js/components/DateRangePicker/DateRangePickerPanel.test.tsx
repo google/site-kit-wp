@@ -276,6 +276,36 @@ describe( 'DateRangePickerPanel', () => {
 		expect( onClose ).toHaveBeenCalledTimes( 1 );
 	} );
 
+	it( 'should follow the admin bar as it scrolls out of view', () => {
+		const adminBar = document.createElement( 'div' );
+		adminBar.id = 'wpadminbar';
+		document.body.appendChild( adminBar );
+
+		let bottom = 46;
+		adminBar.getBoundingClientRect = () => ( { bottom } as DOMRect );
+
+		function getOffset() {
+			return screen
+				.getByRole( 'dialog' )
+				.style.getPropertyValue(
+					'--googlesitekit-date-picker-panel-admin-bar-offset'
+				);
+		}
+
+		renderPanel();
+		expect( getOffset() ).toBe( '46px' );
+
+		bottom = 10;
+		fireEvent.scroll( window );
+		expect( getOffset() ).toBe( '10px' );
+
+		bottom = -200;
+		fireEvent.scroll( window );
+		expect( getOffset() ).toBe( '0px' );
+
+		adminBar.remove();
+	} );
+
 	describe( 'at each viewport width', () => {
 		const originalViewportWidth = getViewportWidth();
 
