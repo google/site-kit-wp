@@ -114,6 +114,8 @@ export interface TextFieldProps {
 	onKeyDown?: ( event: KeyboardEvent< HTMLInputElement > ) => void;
 	/** Called when the input gets focus. */
 	onFocus?: ( event: FocusEvent< HTMLInputElement > ) => void;
+	/** Called when the input loses focus. */
+	onBlur?: ( event: FocusEvent< HTMLInputElement > ) => void;
 }
 
 const TextField: FC< TextFieldProps > = ( {
@@ -141,6 +143,7 @@ const TextField: FC< TextFieldProps > = ( {
 	onChange,
 	onKeyDown,
 	onFocus,
+	onBlur,
 } ) => {
 	const [ inputComponent, setInputComponent ] = useState< Input<
 		HTMLInputElement | HTMLTextAreaElement
@@ -235,6 +238,7 @@ const TextField: FC< TextFieldProps > = ( {
 					onChange={ onChange }
 					onKeyDown={ onKeyDown }
 					onFocus={ onFocus }
+					onBlur={ onBlur }
 					aria-invalid={ isInvalid || undefined }
 					aria-errormessage={ linkedErrorMessageID }
 					aria-describedby={ linkedErrorMessageID }

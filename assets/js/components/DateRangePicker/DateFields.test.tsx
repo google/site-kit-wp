@@ -21,7 +21,7 @@
  */
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
-import { DateRangeSelection } from '@/js/util/dates';
+import { DateRangeSelection, formatDate } from '@/js/util/dates';
 import {
 	act,
 	createTestRegistry,
@@ -32,8 +32,10 @@ import {
 import CalendarMonthSelect from './CalendarMonthSelect';
 import {
 	FORM_DATE_RANGE_PICKER,
+	FORM_KEY_END_DATE_INVALID,
 	FORM_KEY_FOCUS_TARGET,
 	FORM_KEY_SELECTION,
+	FORM_KEY_START_DATE_INVALID,
 	FORM_KEY_VISIBLE_MONTH,
 } from './constants';
 import DateFields from './DateFields';
@@ -214,5 +216,291 @@ describe( 'DateFields', () => {
 
 		// The pointer press does not take focus from the input.
 		expect( fireEvent.mouseDown( clearButton ) ).toBe( false );
+	} );
+
+	describe( 'typed dates', () => {
+		const errorMessage =
+			'Enter a date between Jul 1, 2025 and Aug 31, 2026';
+
+		function typeInto( name: string, text: string ) {
+			act( () => {
+				getField( name ).focus();
+			} );
+			fireEvent.change( getField( name ), { target: { value: text } } );
+		}
+
+		function blurField( name: string ) {
+			act( () => {
+				getField( name ).blur();
+			} );
+		}
+
+		// Text is resolved after focus finishes moving from or to a clear button.
+		async function waitForFocusMove() {
+			await act( async () => {
+				await new Promise( ( resolve ) => setTimeout( resolve ) );
+			} );
+		}
+
+		function pressEnter( name: string ) {
+			fireEvent.keyDown( getField( name ), { key: 'Enter' } );
+		}
+
+		it.each( [
+			[ 'the field loses focus', blurField ],
+			[ 'the user presses Enter', pressEnter ],
+		] )( 'should only resolve what is typed when %s', ( _, resolve ) => {
+			render( <DateFields />, { registry } );
+
+			typeInto( 'Start date', '7/9/2026' );
+
+			expect( getField( 'Start date' ).value ).toBe( '7/9/2026' );
+			expect( getDraftValue( FORM_KEY_SELECTION ) ).toEqual( {
+				type: 'preset',
+				slug: 'last-28-days',
+			} );
+
+			resolve( 'Start date' );
+
+			expect( getDraftValue( FORM_KEY_SELECTION ) ).toEqual( {
+				type: 'custom',
+				startDate: '2026-07-09',
+				endDate: '2026-08-31',
+			} );
+			expect( getDraftValue( FORM_KEY_VISIBLE_MONTH ) ).toBe( '2026-07' );
+			expect( getDraftValue( FORM_KEY_FOCUS_TARGET ) ).toBe(
+				'startDate'
+			);
+			expect( getField( 'Start date' ).value ).toBe( 'Jul 9, 2026' );
+			expect( getField( 'End date' ).value ).toBe( 'Aug 31, 2026' );
+		} );
+
+		it.each( [
+			[ 'Start date', '8/20/2026', '2026-08-20', '', 'endDate' ],
+			[ 'End date', '7/1/2026', '', '2026-07-01', 'startDate' ],
+		] )(
+			'should empty the other field and make it the focus target when the typed %s inverts the range',
+			( name, text, startDate, endDate, focusTarget ) => {
+				setDraftSelection( {
+					type: 'custom',
+					startDate: '2026-08-04',
+					endDate: '2026-08-10',
+				} );
+				render( <DateFields />, { registry } );
+
+				typeInto( name, text );
+				pressEnter( name );
+
+				expect( getDraftValue( FORM_KEY_SELECTION ) ).toEqual( {
+					type: 'custom',
+					startDate,
+					endDate,
+				} );
+				expect( getDraftValue( FORM_KEY_FOCUS_TARGET ) ).toBe(
+					focusTarget
+				);
+			}
+		);
+
+		it.each( [ 'not a date', 'Sep 1, 2026', 'Jun 30, 2025' ] )(
+			'should show the error and leave the draft unchanged for "%s"',
+			( text ) => {
+				render( <DateFields />, { registry } );
+
+				typeInto( 'Start date', text );
+				blurField( 'Start date' );
+
+				const input = getField( 'Start date' );
+				const message = screen.getByText( errorMessage );
+
+				expect( input.value ).toBe( text );
+				expect( input ).toHaveAttribute( 'aria-invalid', 'true' );
+				expect( input ).toHaveAttribute(
+					'aria-errormessage',
+					message.id
+				);
+				expect( input ).toHaveAttribute(
+					'aria-describedby',
+					message.id
+				);
+				expect( getField( 'End date' ) ).not.toHaveAttribute(
+					'aria-invalid'
+				);
+				expect( getDraftValue( FORM_KEY_START_DATE_INVALID ) ).toBe(
+					true
+				);
+				expect( getDraftValue( FORM_KEY_SELECTION ) ).toEqual( {
+					type: 'preset',
+					slug: 'last-28-days',
+				} );
+			}
+		);
+
+		it( 'should clear the error when a valid date is typed', () => {
+			render( <DateFields />, { registry } );
+
+			typeInto( 'End date', 'not a date' );
+			pressEnter( 'End date' );
+			expect( screen.getByText( errorMessage ) ).toBeInTheDocument();
+
+			typeInto( 'End date', 'aug 20, 2026' );
+			pressEnter( 'End date' );
+
+			expect(
+				screen.queryByText( errorMessage )
+			).not.toBeInTheDocument();
+			expect( getDraftValue( FORM_KEY_END_DATE_INVALID ) ).toBe( false );
+			expect( getField( 'End date' ).value ).toBe( 'Aug 20, 2026' );
+		} );
+
+		it.each( [
+			[ 'a different preset', 'Last 7 days', 'Aug 25, 2026' ],
+			[ 'the preset already chosen', 'Last 28 days', 'Aug 4, 2026' ],
+		] )(
+			'should clear the error when the user chooses %s',
+			( _, preset, startDate ) => {
+				render(
+					<div>
+						<PresetRail />
+						<DateFields />
+					</div>,
+					{ registry }
+				);
+
+				typeInto( 'Start date', 'not a date' );
+				blurField( 'Start date' );
+				expect( screen.getByText( errorMessage ) ).toBeInTheDocument();
+
+				fireEvent.click(
+					screen.getByRole( 'button', { name: preset } )
+				);
+
+				expect(
+					screen.queryByText( errorMessage )
+				).not.toBeInTheDocument();
+				expect( getField( 'Start date' ).value ).toBe( startDate );
+			}
+		);
+
+		it( 'should clear the error when a preset replaces a custom range with the same dates', () => {
+			setDraftSelection( {
+				type: 'custom',
+				startDate: '2026-08-04',
+				endDate: '2026-08-31',
+			} );
+			render( <DateFields />, { registry } );
+
+			typeInto( 'Start date', 'not a date' );
+			blurField( 'Start date' );
+
+			act( () => {
+				setDraftSelection( { type: 'preset', slug: 'last-28-days' } );
+			} );
+
+			expect(
+				screen.queryByText( errorMessage )
+			).not.toBeInTheDocument();
+			expect( getField( 'Start date' ).value ).toBe( 'Aug 4, 2026' );
+		} );
+
+		it( "should show the draft's date again when the text is deleted", () => {
+			render( <DateFields />, { registry } );
+
+			typeInto( 'Start date', ' ' );
+			blurField( 'Start date' );
+
+			expect( getField( 'Start date' ).value ).toBe( 'Aug 4, 2026' );
+			expect(
+				screen.queryByText( errorMessage )
+			).not.toBeInTheDocument();
+			expect( getDraftValue( FORM_KEY_SELECTION ) ).toEqual( {
+				type: 'preset',
+				slug: 'last-28-days',
+			} );
+		} );
+
+		it( 'should resolve what is typed only once focus leaves the clear button too', async () => {
+			render( <DateFields />, { registry } );
+
+			typeInto( 'Start date', 'not a date' );
+			act( () => {
+				screen
+					.getByRole( 'button', { name: 'Clear Start date' } )
+					.focus();
+			} );
+
+			expect(
+				screen.queryByText( errorMessage )
+			).not.toBeInTheDocument();
+
+			act( () => {
+				getField( 'End date' ).focus();
+			} );
+
+			// Not resolved while focus is still moving.
+			expect(
+				screen.queryByText( errorMessage )
+			).not.toBeInTheDocument();
+
+			await waitForFocusMove();
+
+			expect( screen.getByText( errorMessage ) ).toBeInTheDocument();
+			expect( getField( 'End date' ) ).toHaveFocus();
+		} );
+
+		it( 'should keep focus in a field emptied by a typed date when focus moves to its clear button', async () => {
+			setDraftSelection( {
+				type: 'custom',
+				startDate: '2026-08-04',
+				endDate: '2026-08-10',
+			} );
+			render( <DateFields />, { registry } );
+
+			typeInto( 'End date', '7/1/2026' );
+			// Shift+Tab from the End date field.
+			act( () => {
+				screen
+					.getByRole( 'button', { name: 'Clear Start date' } )
+					.focus();
+			} );
+
+			// The button is not removed while focus is still moving to it.
+			expect(
+				screen.getByRole( 'button', { name: 'Clear Start date' } )
+			).toHaveFocus();
+
+			await waitForFocusMove();
+
+			expect( getDraftValue( FORM_KEY_SELECTION ) ).toEqual( {
+				type: 'custom',
+				startDate: '',
+				endDate: '2026-07-01',
+			} );
+			expect(
+				screen.queryByRole( 'button', { name: 'Clear Start date' } )
+			).not.toBeInTheDocument();
+			expect( getField( 'Start date' ) ).toHaveFocus();
+		} );
+
+		it( 'should resolve the form the field shows when the browser has no date formats for the locale', () => {
+			const legacyData = global._googlesitekitLegacyData;
+			// A valid language tag that no language uses.
+			global._googlesitekitLegacyData = { ...legacyData, locale: 'qaa' };
+
+			try {
+				render( <DateFields />, { registry } );
+
+				typeInto( 'Start date', formatDate( '2026-07-09' ) );
+				blurField( 'Start date' );
+
+				expect( getDraftValue( FORM_KEY_SELECTION ) ).toEqual( {
+					type: 'custom',
+					startDate: '2026-07-09',
+					endDate: '2026-08-31',
+				} );
+			} finally {
+				global._googlesitekitLegacyData = legacyData;
+			}
+		} );
 	} );
 } );

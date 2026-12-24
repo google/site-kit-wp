@@ -184,9 +184,9 @@
 				right: 0;
 			}
 
-			// The icon margin above is for the trigger, not for the clear
-			// buttons in the date range picker's date fields.
-			.googlesitekit-date-range-picker__date-field-clear svg {
+			// The icon margin above is for the trigger, not for the icons in the
+			// date range picker's date fields.
+			.googlesitekit-date-range-picker__date-field svg {
 				margin-right: 0;
 			}
 		}
@@ -352,7 +352,7 @@
 	}
 
 	.googlesitekit-date-range-picker__date-fields {
-		align-items: center;
+		align-items: flex-start;
 		display: flex;
 		gap: 12px;
 		padding: 20px 24px 0;
@@ -360,6 +360,7 @@
 
 	.googlesitekit-date-range-picker__date-field {
 		flex: 0 0 180px;
+		min-width: 0;
 
 		.mdc-text-field {
 			height: 48px;
@@ -370,13 +371,25 @@
 			letter-spacing: $ls-s;
 		}
 
+		// Center the 22px icon in the 48px field; MDC's offset assumes a 56px field.
+		.googlesitekit-text-field-icon--error {
+			top: 13px;
+		}
+
+		// Wrap the error message under its own field.
+		.mdc-text-field-helper-line {
+			box-sizing: border-box;
+			width: 100%;
+		}
+
 		.mdc-text-field:not(.mdc-text-field--focused) .mdc-floating-label {
 			color: $c-surfaces-on-surface-variant;
 		}
 
 		// Only leave room for the clear button while it is visible, so that
-		// longer dates are not cut off, such as "28 de ago. de 2026".
-		&:not(:focus-within) .mdc-text-field__input {
+		// longer dates are not cut off, such as "28 de ago. de 2026". The error
+		// icon is always visible, so it keeps its room.
+		&:not(:focus-within) .mdc-text-field:not(.mdc-text-field--error) .mdc-text-field__input {
 			padding-left: 16px;
 			padding-right: 16px;
 		}
@@ -415,6 +428,10 @@
 	.googlesitekit-date-range-picker__date-fields-separator {
 		color: $c-surfaces-on-surface-variant;
 		font-size: $fs-body-md;
+
+		// Centers the dash on the 48px fields, whether or not an error message
+		// is shown under them.
+		line-height: 48px;
 	}
 
 	.googlesitekit-date-range-picker__calendar-pane {

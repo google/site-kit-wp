@@ -55,8 +55,13 @@ const DateRangePicker: FC = () => {
 	const [ isOpen, setIsOpen ] = useState( false );
 	const [ anchor, setAnchor ] = useState( { top: 0, left: 0 } );
 
-	const { isDraftValid, seedDraft, discardDraft, applyDraft } =
-		useDraftDates();
+	const {
+		isDraftValid,
+		hasInvalidField,
+		seedDraft,
+		discardDraft,
+		applyDraft,
+	} = useDraftDates();
 
 	const selection = useSelect(
 		( select: Select ) => select( CORE_USER ).getDateRangeSelection(),
@@ -161,7 +166,7 @@ const DateRangePicker: FC = () => {
 				<DateRangePickerPanel
 					anchorTop={ anchor.top }
 					anchorLeft={ anchor.left }
-					isApplyDisabled={ ! isDraftValid }
+					isApplyDisabled={ ! isDraftValid || hasInvalidField }
 					triggerWrapperRef={ triggerWrapperRef }
 					onApply={ handleApply }
 					onClose={ closePanel }

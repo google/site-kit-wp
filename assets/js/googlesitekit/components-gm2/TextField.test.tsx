@@ -390,6 +390,25 @@ describe( 'TextField', () => {
 		expect( onFocus ).toHaveBeenCalledTimes( 1 );
 	} );
 
+	it( 'should call `onBlur` when the input loses focus', () => {
+		const onBlur = jest.fn();
+		const { getByRole } = render(
+			<TextField { ...defaultProps } onBlur={ onBlur } />
+		);
+
+		act( () => {
+			getByRole( 'textbox' ).focus();
+		} );
+
+		expect( onBlur ).not.toHaveBeenCalled();
+
+		act( () => {
+			getByRole( 'textbox' ).blur();
+		} );
+
+		expect( onBlur ).toHaveBeenCalledTimes( 1 );
+	} );
+
 	it( 'calls `onTrailingIconSelect` when the trailing icon is clicked', () => {
 		const onTrailingIconSelect = jest.fn();
 		const { getByRole } = render(

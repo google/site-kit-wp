@@ -30,21 +30,31 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
-import { Select, useSelect } from 'googlesitekit-data';
+import { Select, useDispatch, useSelect } from 'googlesitekit-data';
+import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import {
 	getAvailableDateRanges,
 	resolveDateRangeSelection,
 } from '@/js/util/dates';
 import CalendarMonthSelect from './CalendarMonthSelect';
-import { DATE_PICKER_PRESET_SLUGS, FOCUS_TARGET_START_DATE } from './constants';
+import {
+	DATE_PICKER_PRESET_SLUGS,
+	FOCUS_TARGET_START_DATE,
+	FORM_DATE_RANGE_PICKER,
+	FORM_KEY_END_DATE_INVALID,
+	FORM_KEY_FOCUS_TARGET,
+	FORM_KEY_SELECTION,
+	FORM_KEY_START_DATE_INVALID,
+	FORM_KEY_VISIBLE_MONTH,
+} from './constants';
 import PresetRailItem from './PresetRailItem';
 import { useDraftDates } from './useDraftDates';
 import { getActiveRailSection } from './utils';
 
 const PresetRail: FC = () => {
-	const { selection, setSelection, setFocusTarget, setVisibleMonth } =
-		useDraftDates();
+	const { selection } = useDraftDates();
+	const { setValues } = useDispatch( CORE_FORMS );
 
 	const referenceDate = useSelect(
 		( select: Select ) => select( CORE_USER ).getReferenceDate(),
@@ -64,9 +74,13 @@ const PresetRail: FC = () => {
 			referenceDate
 		);
 
-		setSelection( { type: 'preset', slug } );
-		setFocusTarget( FOCUS_TARGET_START_DATE );
-		setVisibleMonth( startDate.slice( 0, 7 ) );
+		setValues( FORM_DATE_RANGE_PICKER, {
+			[ FORM_KEY_SELECTION ]: { type: 'preset', slug },
+			[ FORM_KEY_FOCUS_TARGET ]: FOCUS_TARGET_START_DATE,
+			[ FORM_KEY_VISIBLE_MONTH ]: startDate.slice( 0, 7 ),
+			[ FORM_KEY_START_DATE_INVALID ]: false,
+			[ FORM_KEY_END_DATE_INVALID ]: false,
+		} );
 	}
 
 	return (
