@@ -267,7 +267,7 @@ describe( 'DateRangePickerPanel', () => {
 	it( 'should call onClose when the backdrop is clicked', () => {
 		const { container } = renderPanel();
 
-		fireEvent.mouseDown(
+		fireEvent.click(
 			container.querySelector(
 				'.googlesitekit-date-range-picker__backdrop'
 			) as Element

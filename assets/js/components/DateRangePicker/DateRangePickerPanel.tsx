@@ -122,8 +122,13 @@ const DateRangePickerPanel: FC< DateRangePickerPanelProps > = ( {
 
 	return (
 		<Fragment>
-			{ /* Outside the panel, so a click on it closes the panel. */ }
-			<div className="googlesitekit-date-range-picker__backdrop" />
+			{ /* The backdrop is inside the trigger's wrapper, which the
+			click-away handler ignores, so it closes the panel itself. */ }
+			<div
+				className="googlesitekit-date-range-picker__backdrop"
+				onClick={ onClose }
+				role="presentation"
+			/>
 			<FocusTrap
 				containerElements={ focusTrapContainers }
 				focusTrapOptions={ {
