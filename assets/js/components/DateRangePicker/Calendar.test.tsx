@@ -635,6 +635,42 @@ describe( 'Calendar', () => {
 			] );
 		} );
 
+		it.each( [
+			[
+				'scroll back to the visible month when a preset that starts in it is chosen',
+				{ type: 'preset', slug: 'last-28-days' },
+				[ { block: 'start' } ],
+			],
+			[
+				'not scroll when a custom range is chosen in the visible month',
+				{
+					type: 'custom',
+					startDate: '2026-08-11',
+					endDate: '2026-08-12',
+				},
+				[],
+			],
+		] )( 'should %s', ( _, selection, expectedScrolls ) => {
+			seedDraft();
+
+			render( <Calendar layout="list" />, { registry } );
+
+			scrolled = [];
+
+			act( () => {
+				registry
+					.dispatch( CORE_FORMS )
+					.setValues( FORM_DATE_RANGE_PICKER, {
+						[ FORM_KEY_SELECTION ]: selection,
+						[ FORM_KEY_VISIBLE_MONTH ]: '2026-08',
+					} );
+			} );
+
+			expect( scrolled.map( ( [ , options ] ) => options ) ).toEqual(
+				expectedScrolls
+			);
+		} );
+
 		it( 'should keep the start date tabbable wherever it is in the list', () => {
 			// The list shows every month, so the visible month does not limit
 			// which day can be tabbed to.

@@ -159,15 +159,30 @@ const Calendar: FC< CalendarProps > = ( {
 		[]
 	);
 
+	const scrolledMonthRef = useRef< string | null >( null );
+
 	// In the list, show the start date's month at the top of the pane when the
-	// panel opens, and when the rail or the month select changes the month.
+	// panel opens, and when the rail or the month select changes the range. The
+	// new range can start in the same month, which the user may have scrolled
+	// away from. A custom range only scrolls the list if it changes the month.
 	useEffect( () => {
-		if ( layout === 'list' ) {
-			monthRefs.current[ visibleMonth ]?.scrollIntoView( {
-				block: 'start',
-			} );
+		if ( layout !== 'list' ) {
+			scrolledMonthRef.current = null;
+			return;
 		}
-	}, [ layout, visibleMonth ] );
+
+		if (
+			scrolledMonthRef.current === visibleMonth &&
+			selection?.type === 'custom'
+		) {
+			return;
+		}
+
+		scrolledMonthRef.current = visibleMonth;
+		monthRefs.current[ visibleMonth ]?.scrollIntoView( {
+			block: 'start',
+		} );
+	}, [ layout, visibleMonth, selection ] );
 
 	// Every month is displayed in the list, so moving the focus scrolls instead
 	// of changing the displayed months.
