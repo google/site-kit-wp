@@ -246,7 +246,7 @@
 		position: fixed;
 		z-index: $z-index-sk-header + 1;
 
-		@media (min-width: $bp-desktop) {
+		@media (min-width: $bp-nonTablet) {
 			display: none;
 		}
 	}
