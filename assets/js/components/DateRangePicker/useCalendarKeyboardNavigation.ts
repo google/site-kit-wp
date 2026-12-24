@@ -29,17 +29,25 @@ import { useCallback, useEffect, useRef } from '@wordpress/element';
 /**
  * Internal dependencies
  */
-import { addDays, addMonths, getWeekStart, shiftMonth } from '@/js/util/dates';
+import {
+	addDays,
+	addMonths,
+	getMonthsInRange,
+	getWeekStart,
+	shiftMonth,
+} from '@/js/util/dates';
 
 export interface CalendarKeyboardNavigationOptions {
 	focusedDate: string;
 	setFocusedDate: ( date: string ) => void;
-	visibleMonth: string;
+	firstDisplayedMonth: string;
+	lastDisplayedMonth: string;
 	setVisibleMonth: ( month: string ) => void;
 	earliestSelectableDate: string;
 	latestSelectableDate: string;
 	startOfWeek: number;
 	dayRefs: MutableRefObject< Record< string, HTMLButtonElement | null > >;
+	onFocusMove?: ( date: string ) => void;
 }
 
 /**
@@ -91,44 +99,58 @@ function getMovedDate(
  * Arrow keys move by a day or a week, with Left and Right mirrored in a
  * right-to-left layout, Page Up and Page Down by a month, and
  * Home and End to the start and end of the week. The new day is kept within
- * the selectable window, brought into view, and focused.
+ * the selectable window, brought into view, and focused. When it falls outside
+ * the displayed months, the displayed months move so that it is the first or
+ * last of them.
  *
  * @since n.e.x.t
  *
  * @param {Object}   options                        Navigation options.
  * @param {string}   options.focusedDate            The focused date, as `YYYY-MM-DD`.
  * @param {Function} options.setFocusedDate         Sets the focused date.
- * @param {string}   options.visibleMonth           The left-hand month, as `YYYY-MM`.
- * @param {Function} options.setVisibleMonth        Sets the left-hand month.
+ * @param {string}   options.firstDisplayedMonth    The first month displayed, as `YYYY-MM`.
+ * @param {string}   options.lastDisplayedMonth     The last month displayed, as `YYYY-MM`.
+ * @param {Function} options.setVisibleMonth        Sets the first month displayed.
  * @param {string}   options.earliestSelectableDate First day of the selectable window, as `YYYY-MM-DD`.
  * @param {string}   options.latestSelectableDate   Last day of the selectable window, as `YYYY-MM-DD`.
  * @param {number}   options.startOfWeek            Day the week starts on, from 0 (Sunday) to 6 (Saturday).
  * @param {Object}   options.dayRefs                Ref holding the day buttons, keyed by date.
+ * @param {Function} [options.onFocusMove]          Called with the new date after its day is focused.
  * @return {Function} A keydown handler for the day grids.
  */
 export function useCalendarKeyboardNavigation( {
 	focusedDate,
 	setFocusedDate,
-	visibleMonth,
+	firstDisplayedMonth,
+	lastDisplayedMonth,
 	setVisibleMonth,
 	earliestSelectableDate,
 	latestSelectableDate,
 	startOfWeek,
 	dayRefs,
+	onFocusMove,
 }: CalendarKeyboardNavigationOptions ): (
 	event: KeyboardEvent< Element >
 ) => void {
 	const pendingFocusDateRef = useRef< string | null >( null );
+
+	const focusDay = useCallback(
+		( date: string ) => {
+			pendingFocusDateRef.current = null;
+			dayRefs.current[ date ]?.focus();
+			onFocusMove?.( date );
+		},
+		[ dayRefs, onFocusMove ]
+	);
 
 	// Focus the new day once it has rendered, which can be in a new month.
 	useEffect( () => {
 		const date = pendingFocusDateRef.current;
 
 		if ( date && date === focusedDate ) {
-			pendingFocusDateRef.current = null;
-			dayRefs.current[ date ]?.focus();
+			focusDay( date );
 		}
-	}, [ focusedDate, visibleMonth, dayRefs ] );
+	}, [ focusedDate, firstDisplayedMonth, focusDay ] );
 
 	return useCallback(
 		( event: KeyboardEvent< Element > ) => {
@@ -163,10 +185,18 @@ export function useCalendarKeyboardNavigation( {
 
 			const newMonth = newDate.slice( 0, 7 );
 
-			if ( newMonth < visibleMonth ) {
+			// Bring the new day's month in at the edge it was moved past,
+			// keeping the same number of months displayed.
+			if ( newMonth < firstDisplayedMonth ) {
 				setVisibleMonth( newMonth );
-			} else if ( newMonth > shiftMonth( visibleMonth, 1 ) ) {
-				setVisibleMonth( shiftMonth( newMonth, -1 ) );
+			} else if ( newMonth > lastDisplayedMonth ) {
+				const monthsAfterFirst =
+					getMonthsInRange(
+						`${ firstDisplayedMonth }-01`,
+						`${ lastDisplayedMonth }-01`
+					).length - 1;
+
+				setVisibleMonth( shiftMonth( newMonth, -monthsAfterFirst ) );
 			}
 
 			pendingFocusDateRef.current = newDate;
@@ -175,8 +205,7 @@ export function useCalendarKeyboardNavigation( {
 			// The day may already be focused state-wise, in which case no
 			// re-render runs the effect above.
 			if ( newDate === focusedDate ) {
-				pendingFocusDateRef.current = null;
-				dayRefs.current[ newDate ]?.focus();
+				focusDay( newDate );
 			}
 		},
 		[
@@ -184,10 +213,11 @@ export function useCalendarKeyboardNavigation( {
 			startOfWeek,
 			earliestSelectableDate,
 			latestSelectableDate,
-			visibleMonth,
+			firstDisplayedMonth,
+			lastDisplayedMonth,
 			setVisibleMonth,
 			setFocusedDate,
-			dayRefs,
+			focusDay,
 		]
 	);
 }

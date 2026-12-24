@@ -30,7 +30,10 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
+import { Chip } from 'googlesitekit-components';
 import { Select, useSelect } from 'googlesitekit-data';
+import Typography from '@/js/components/Typography';
+import { SIZE_SMALL, TYPE_LABEL } from '@/js/components/Typography/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import {
 	getAvailableDateRanges,
@@ -42,7 +45,14 @@ import PresetRailItem from './PresetRailItem';
 import { useDraftDates } from './useDraftDates';
 import { getActiveRailSection } from './utils';
 
-const PresetRail: FC = () => {
+export interface PresetRailProps {
+	layout?: 'chips' | 'list';
+}
+
+// The selected chip is shown by its fill alone.
+const NoCheckMark: FC = () => null;
+
+const PresetRail: FC< PresetRailProps > = ( { layout = 'list' } ) => {
 	const { selection, setSelection, setFocusTarget, setVisibleMonth } =
 		useDraftDates();
 
@@ -71,16 +81,41 @@ const PresetRail: FC = () => {
 
 	return (
 		<div className="googlesitekit-date-range-picker__rail-sections">
-			<div className="googlesitekit-date-range-picker__rail-section">
-				{ DATE_PICKER_PRESET_SLUGS.map( ( slug ) => (
-					<PresetRailItem
-						key={ slug }
-						label={ dateRanges[ slug ].label }
-						isActive={ activeSection === slug }
-						onClick={ () => selectPreset( slug ) }
-					/>
-				) ) }
-			</div>
+			{ layout === 'chips' ? (
+				<div className="googlesitekit-date-range-picker__preset-chips">
+					{ DATE_PICKER_PRESET_SLUGS.map( ( slug ) => (
+						<Chip
+							key={ slug }
+							id={ `googlesitekit-date-range-picker-preset-${ slug }` }
+							className="googlesitekit-date-range-picker__preset-chip"
+							CheckMark={ NoCheckMark }
+							// @ts-expect-error - The chip renders its label as a child, so it takes an element as well as text.
+							label={
+								<Typography
+									as="span"
+									size={ SIZE_SMALL }
+									type={ TYPE_LABEL }
+								>
+									{ dateRanges[ slug ].label }
+								</Typography>
+							}
+							selected={ activeSection === slug }
+							onClick={ () => selectPreset( slug ) }
+						/>
+					) ) }
+				</div>
+			) : (
+				<div className="googlesitekit-date-range-picker__rail-section">
+					{ DATE_PICKER_PRESET_SLUGS.map( ( slug ) => (
+						<PresetRailItem
+							key={ slug }
+							label={ dateRanges[ slug ].label }
+							isActive={ activeSection === slug }
+							onClick={ () => selectPreset( slug ) }
+						/>
+					) ) }
+				</div>
+			) }
 			<div className="googlesitekit-date-range-picker__rail-section">
 				<PresetRailItem
 					id={ calendarMonthLabelID }
@@ -95,12 +130,14 @@ const PresetRail: FC = () => {
 					<CalendarMonthSelect />
 				</div>
 			</div>
-			<div className="googlesitekit-date-range-picker__rail-section">
-				<PresetRailItem
-					label={ __( 'Custom', 'google-site-kit' ) }
-					isActive={ activeSection === 'custom' }
-				/>
-			</div>
+			{ layout === 'list' && (
+				<div className="googlesitekit-date-range-picker__rail-section">
+					<PresetRailItem
+						label={ __( 'Custom', 'google-site-kit' ) }
+						isActive={ activeSection === 'custom' }
+					/>
+				</div>
+			) }
 		</div>
 	);
 };

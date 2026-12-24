@@ -24,7 +24,7 @@ import { FC } from 'react';
 /**
  * WordPress dependencies
  */
-import { useCallback, useRef, useState } from '@wordpress/element';
+import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
 /**
@@ -38,12 +38,20 @@ import {
 	resolveDateRangeSelection,
 	shiftMonth,
 } from '@/js/util/dates';
-import CalendarMonth from './CalendarMonth';
+import CalendarMonth, { CalendarMonthNavigation } from './CalendarMonth';
 import { FOCUS_TARGET_END_DATE } from './constants';
 import { useCalendarKeyboardNavigation } from './useCalendarKeyboardNavigation';
 import { useDraftDates } from './useDraftDates';
 
-const Calendar: FC = () => {
+export interface CalendarProps {
+	layout?: 'list' | 'columns';
+	columns?: number;
+}
+
+const Calendar: FC< CalendarProps > = ( {
+	layout = 'columns',
+	columns = 2,
+} ) => {
 	const {
 		visibleMonth: draftVisibleMonth,
 		setVisibleMonth,
@@ -76,11 +84,24 @@ const Calendar: FC = () => {
 		[]
 	) as number | undefined;
 
-	// Without a start date to show, put the current month on the right.
+	// Without a start date to show, show the current month in the last column.
 	const visibleMonth =
-		draftVisibleMonth || shiftMonth( referenceDate.slice( 0, 7 ), -1 );
+		draftVisibleMonth ||
+		shiftMonth(
+			referenceDate.slice( 0, 7 ),
+			layout === 'columns' ? 1 - columns : 0
+		);
 
-	const rightMonth = shiftMonth( visibleMonth, 1 );
+	const displayedMonths =
+		layout === 'list'
+			? // The selector lists the newest month first.
+			  [ ...selectableMonths ].reverse()
+			: Array.from( { length: columns }, ( _, index ) =>
+					shiftMonth( visibleMonth, index )
+			  );
+
+	const firstDisplayedMonth = displayedMonths[ 0 ];
+	const lastDisplayedMonth = displayedMonths[ displayedMonths.length - 1 ];
 
 	const [ focusedDate, setFocusedDate ] = useState( () => {
 		if ( ! selection ) {
@@ -97,10 +118,10 @@ const Calendar: FC = () => {
 			: startDate;
 	} );
 
-	// Keep one day tabbable: a focused day outside the visible months, or
+	// Keep one day tabbable: a focused day outside the displayed months, or
 	// outside the selectable window, moves to the nearest day that is in both.
-	const firstVisibleDate = `${ visibleMonth }-01`;
-	const lastVisibleDate = getMonthEnd( `${ rightMonth }-01` );
+	const firstVisibleDate = `${ firstDisplayedMonth }-01`;
+	const lastVisibleDate = getMonthEnd( `${ lastDisplayedMonth }-01` );
 
 	const firstFocusableDate =
 		firstVisibleDate > earliestSelectableDate
@@ -129,6 +150,38 @@ const Calendar: FC = () => {
 		[]
 	);
 
+	const monthRefs = useRef< Record< string, HTMLDivElement | null > >( {} );
+
+	const setMonthRef = useCallback(
+		( month: string, element: HTMLDivElement | null ) => {
+			monthRefs.current[ month ] = element;
+		},
+		[]
+	);
+
+	// In the list, show the start date's month at the top of the pane when the
+	// panel opens, and when the rail or the month select changes the month.
+	useEffect( () => {
+		if ( layout === 'list' ) {
+			monthRefs.current[ visibleMonth ]?.scrollIntoView( {
+				block: 'start',
+			} );
+		}
+	}, [ layout, visibleMonth ] );
+
+	// Every month is displayed in the list, so moving the focus scrolls instead
+	// of changing the displayed months.
+	const onFocusMove = useCallback(
+		( date: string ) => {
+			if ( layout === 'list' ) {
+				monthRefs.current[ date.slice( 0, 7 ) ]?.scrollIntoView( {
+					block: 'nearest',
+				} );
+			}
+		},
+		[ layout ]
+	);
+
 	const onClickNext = useCallback( () => {
 		setVisibleMonth( shiftMonth( visibleMonth, 1 ) );
 	}, [ setVisibleMonth, visibleMonth ] );
@@ -140,50 +193,68 @@ const Calendar: FC = () => {
 	const onKeyDown = useCalendarKeyboardNavigation( {
 		focusedDate: activeDate,
 		setFocusedDate,
-		visibleMonth,
+		firstDisplayedMonth,
+		lastDisplayedMonth,
 		setVisibleMonth,
 		earliestSelectableDate,
 		latestSelectableDate,
 		startOfWeek: startOfWeek ?? 0,
 		dayRefs,
+		onFocusMove,
 	} );
+
+	const previousNavigation: CalendarMonthNavigation = {
+		direction: 'previous',
+		isDisabled: ! selectableMonths.includes(
+			shiftMonth( firstDisplayedMonth, -1 )
+		),
+		label: __( 'Previous month', 'google-site-kit' ),
+		onClick: onClickPrevious,
+	};
+
+	const nextNavigation: CalendarMonthNavigation = {
+		direction: 'next',
+		isDisabled: ! selectableMonths.includes(
+			shiftMonth( lastDisplayedMonth, 1 )
+		),
+		label: __( 'Next month', 'google-site-kit' ),
+		onClick: onClickNext,
+	};
+
+	function getNavigation( month: string ) {
+		if ( layout === 'list' ) {
+			return [];
+		}
+
+		return [
+			...( month === firstDisplayedMonth ? [ previousNavigation ] : [] ),
+			...( month === lastDisplayedMonth ? [ nextNavigation ] : [] ),
+		];
+	}
 
 	const sharedProps = {
 		dayRef: setDayRef,
 		earliestSelectableDate,
 		focusedDate: activeDate,
 		latestSelectableDate,
+		monthRef: setMonthRef,
 		onKeyDown,
 		referenceDate,
 		startOfWeek: startOfWeek ?? 0,
 	};
 
 	return (
-		<div className="googlesitekit-calendar">
-			<CalendarMonth
-				{ ...sharedProps }
-				month={ visibleMonth }
-				navigation={ {
-					direction: 'previous',
-					isDisabled: ! selectableMonths.includes(
-						shiftMonth( visibleMonth, -1 )
-					),
-					label: __( 'Previous month', 'google-site-kit' ),
-					onClick: onClickPrevious,
-				} }
-			/>
-			<CalendarMonth
-				{ ...sharedProps }
-				month={ rightMonth }
-				navigation={ {
-					direction: 'next',
-					isDisabled: ! selectableMonths.includes(
-						shiftMonth( visibleMonth, 2 )
-					),
-					label: __( 'Next month', 'google-site-kit' ),
-					onClick: onClickNext,
-				} }
-			/>
+		<div
+			className={ `googlesitekit-calendar googlesitekit-calendar--${ layout }` }
+		>
+			{ displayedMonths.map( ( month ) => (
+				<CalendarMonth
+					{ ...sharedProps }
+					key={ month }
+					month={ month }
+					navigation={ getNavigation( month ) }
+				/>
+			) ) }
 		</div>
 	);
 };

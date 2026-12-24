@@ -197,4 +197,92 @@ describe( 'PresetRail', () => {
 			) as HTMLElement // eslint-disable-line sitekit/acronym-case
 		);
 	} );
+
+	describe( 'chips layout', () => {
+		function getChip( container: Element, label: string ) {
+			return Array.from( container.querySelectorAll( '.mdc-chip' ) ).find(
+				( chip ) => chip.textContent === label
+			) as Element;
+		}
+
+		it( 'should show the three presets as chips', () => {
+			const { container } = render( <PresetRail layout="chips" />, {
+				registry,
+			} );
+
+			expect(
+				Array.from( container.querySelectorAll( '.mdc-chip' ) ).map(
+					( chip ) => chip.textContent
+				)
+			).toEqual( [ 'Last 7 days', 'Last 28 days', 'Last 90 days' ] );
+		} );
+
+		it( 'should select the chip that matches the draft', () => {
+			setDraftSelection( { type: 'preset', slug: 'last-90-days' } );
+
+			const { container } = render( <PresetRail layout="chips" />, {
+				registry,
+			} );
+
+			expect(
+				Array.from(
+					container.querySelectorAll( '.mdc-chip--selected' )
+				).map( ( chip ) => chip.textContent )
+			).toEqual( [ 'Last 90 days' ] );
+		} );
+
+		it( 'should set the preset in the draft when a chip is clicked', () => {
+			const { container } = render( <PresetRail layout="chips" />, {
+				registry,
+			} );
+
+			fireEvent.click( getChip( container, 'Last 7 days' ) );
+
+			expect( getDraftValue( FORM_KEY_SELECTION ) ).toEqual( {
+				type: 'preset',
+				slug: 'last-7-days',
+			} );
+			// The 7 days ending on August 31 start on August 25.
+			expect( getDraftValue( FORM_KEY_VISIBLE_MONTH ) ).toBe( '2026-08' );
+		} );
+
+		it( 'should keep the preset when its selected chip is clicked again', () => {
+			const { container } = render( <PresetRail layout="chips" />, {
+				registry,
+			} );
+
+			fireEvent.click( getChip( container, 'Last 28 days' ) );
+
+			expect( getDraftValue( FORM_KEY_SELECTION ) ).toEqual( {
+				type: 'preset',
+				slug: 'last-28-days',
+			} );
+			// Choosing a preset resets the focus target, so the click was handled.
+			expect( getDraftValue( FORM_KEY_FOCUS_TARGET ) ).toBe(
+				'startDate'
+			);
+		} );
+
+		it( 'should still show the Calendar month select', () => {
+			const { getByRole } = render( <PresetRail layout="chips" />, {
+				registry,
+			} );
+
+			expect(
+				getByRole( 'group', { name: 'Calendar month' } )
+			).toContainElement(
+				document.querySelector(
+					'.mdc-select__selected-text'
+				) as HTMLElement // eslint-disable-line sitekit/acronym-case
+			);
+		} );
+
+		it( 'should not show Custom', () => {
+			const { queryByText } = render( <PresetRail layout="chips" />, {
+				registry,
+			} );
+
+			expect( queryByText( 'Custom' ) ).not.toBeInTheDocument();
+		} );
+	} );
 } );

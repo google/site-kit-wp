@@ -82,15 +82,11 @@ Default.args = {
 		endDate: '2026-07-19',
 	},
 };
-Default.scenario = {};
 
 export const StartDateFocused = Template.bind( {} );
 StartDateFocused.storyName = 'Start date, focused';
 StartDateFocused.args = Default.args;
 StartDateFocused.play = focusStartDate;
-StartDateFocused.scenario = {
-	clickSelector: '.googlesitekit-date-range-picker__date-field input',
-};
 
 export const EmptyStartDate = Template.bind( {} );
 EmptyStartDate.storyName = 'Empty start date';
@@ -101,7 +97,6 @@ EmptyStartDate.args = {
 		endDate: '2026-07-19',
 	},
 };
-EmptyStartDate.scenario = {};
 
 export default {
 	title: 'Components/DateRangePicker/DateFields',

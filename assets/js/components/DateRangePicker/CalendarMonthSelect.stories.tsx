@@ -68,7 +68,6 @@ Default.storyName = 'Default';
 Default.args = {
 	selection: { type: 'preset', slug: 'last-28-days' },
 };
-Default.scenario = {};
 
 export default {
 	title: 'Components/DateRangePicker/CalendarMonthSelect',

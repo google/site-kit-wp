@@ -23,6 +23,7 @@ import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { DateRangeSelection } from '@/js/util/dates';
 import {
+	act,
 	createTestRegistry,
 	fireEvent,
 	provideSiteInfo,
@@ -383,6 +384,303 @@ describe( 'Calendar', () => {
 
 			expect( months[ 0 ] ).toContainElement( previous );
 			expect( months[ 1 ] ).toContainElement( next );
+		} );
+	} );
+
+	describe( 'one column', () => {
+		it( 'should move the focused day to the last day of the month when it is after it', () => {
+			// The start date is 4 August 2026.
+			seedDraft( { visibleMonth: '2026-05' } );
+
+			const { container } = render( <Calendar columns={ 1 } />, {
+				registry,
+			} );
+
+			expect( getTabbableDay( container ) ).toHaveAccessibleName(
+				'Sunday, May 31, 2026'
+			);
+		} );
+
+		it( 'should move the focused day to the first day of the month when it is before it', () => {
+			seedDraft( { visibleMonth: '2026-09' } );
+
+			const { container } = render( <Calendar columns={ 1 } />, {
+				registry,
+			} );
+
+			expect( getTabbableDay( container ) ).toHaveAccessibleName(
+				'Tuesday, September 1, 2026'
+			);
+		} );
+
+		it( 'should show the visible month on its own with both controls in its header', () => {
+			seedDraft( { visibleMonth: '2026-06' } );
+
+			const { container, getByRole } = render(
+				<Calendar columns={ 1 } />,
+				{ registry }
+			);
+
+			expect( getMonthTitles( container ) ).toEqual( [ 'June 2026' ] );
+
+			const month = container.querySelector(
+				'.googlesitekit-calendar__month'
+			);
+
+			expect( month ).toContainElement(
+				getByRole( 'button', { name: 'Previous month' } )
+			);
+			expect( month ).toContainElement(
+				getByRole( 'button', { name: 'Next month' } )
+			);
+		} );
+
+		it( 'should show the current month when there is no visible month', () => {
+			const { container } = render( <Calendar columns={ 1 } />, {
+				registry,
+			} );
+
+			expect( getMonthTitles( container ) ).toEqual( [
+				'September 2026',
+			] );
+		} );
+
+		it( 'should move the month back and forward by one', () => {
+			seedDraft( { visibleMonth: '2026-06' } );
+
+			const { container, getByRole } = render(
+				<Calendar columns={ 1 } />,
+				{ registry }
+			);
+
+			fireEvent.click(
+				getByRole( 'button', { name: 'Previous month' } )
+			);
+
+			expect( getMonthTitles( container ) ).toEqual( [ 'May 2026' ] );
+
+			fireEvent.click( getByRole( 'button', { name: 'Next month' } ) );
+			fireEvent.click( getByRole( 'button', { name: 'Next month' } ) );
+
+			expect( getMonthTitles( container ) ).toEqual( [ 'July 2026' ] );
+		} );
+
+		it.each( [
+			[ 'the first selectable month', '2025-08', true, false ],
+			[ 'a month in the middle', '2026-01', false, false ],
+			[ 'the current month', '2026-09', false, true ],
+		] )(
+			'should disable only the controls past the selectable window for %s',
+			( _, visibleMonth, isPreviousDisabled, isNextDisabled ) => {
+				seedDraft( { visibleMonth: visibleMonth as string } );
+
+				const { getByRole } = render( <Calendar columns={ 1 } />, {
+					registry,
+				} );
+
+				const previous = getByRole( 'button', {
+					name: 'Previous month',
+				} );
+				const next = getByRole( 'button', { name: 'Next month' } );
+
+				expect( ( previous as HTMLButtonElement ).disabled ).toBe(
+					isPreviousDisabled
+				);
+				expect( ( next as HTMLButtonElement ).disabled ).toBe(
+					isNextDisabled
+				);
+			}
+		);
+	} );
+
+	describe( 'three columns', () => {
+		it( 'should show three consecutive months, with the previous control on the first and the next control on the last', () => {
+			seedDraft( { visibleMonth: '2026-04' } );
+
+			const { container, getByRole } = render(
+				<Calendar columns={ 3 } />,
+				{ registry }
+			);
+
+			expect( getMonthTitles( container ) ).toEqual( [
+				'April 2026',
+				'May 2026',
+				'June 2026',
+			] );
+
+			const months = container.querySelectorAll(
+				'.googlesitekit-calendar__month'
+			);
+
+			expect( months[ 0 ] ).toContainElement(
+				getByRole( 'button', { name: 'Previous month' } )
+			);
+			expect(
+				months[ 1 ].querySelector(
+					'.googlesitekit-calendar__month-nav'
+				)
+			).not.toBeInTheDocument();
+			expect( months[ 2 ] ).toContainElement(
+				getByRole( 'button', { name: 'Next month' } )
+			);
+		} );
+
+		it( 'should show the current month in the last column when there is no visible month', () => {
+			const { container } = render( <Calendar columns={ 3 } />, {
+				registry,
+			} );
+
+			expect( getMonthTitles( container ) ).toEqual( [
+				'July 2026',
+				'August 2026',
+				'September 2026',
+			] );
+		} );
+	} );
+
+	describe( 'list layout', () => {
+		let scrolled: Array< [ Element, ScrollIntoViewOptions ] >;
+
+		beforeEach( () => {
+			scrolled = [];
+
+			// jsdom does not implement `scrollIntoView()`.
+			Element.prototype.scrollIntoView = jest.fn( function (
+				this: Element,
+				options: ScrollIntoViewOptions
+			) {
+				scrolled.push( [ this, options ] );
+			} );
+		} );
+
+		afterEach( () => {
+			// @ts-expect-error - Restores jsdom, which has no `scrollIntoView()`.
+			delete Element.prototype.scrollIntoView;
+		} );
+
+		function getMonth( container: Element, title: string ) {
+			return Array.from(
+				container.querySelectorAll( '.googlesitekit-calendar__month' )
+			).find(
+				( month ) =>
+					month.querySelector(
+						'.googlesitekit-calendar__month-title'
+					)?.textContent === title
+			);
+		}
+
+		it( 'should show every selectable month, oldest first, without controls', () => {
+			seedDraft();
+
+			const { container, queryByRole } = render(
+				<Calendar layout="list" />,
+				{ registry }
+			);
+
+			expect( getMonthTitles( container ) ).toEqual( [
+				'August 2025',
+				'September 2025',
+				'October 2025',
+				'November 2025',
+				'December 2025',
+				'January 2026',
+				'February 2026',
+				'March 2026',
+				'April 2026',
+				'May 2026',
+				'June 2026',
+				'July 2026',
+				'August 2026',
+				'September 2026',
+			] );
+			expect(
+				queryByRole( 'button', { name: 'Previous month' } )
+			).not.toBeInTheDocument();
+			expect(
+				queryByRole( 'button', { name: 'Next month' } )
+			).not.toBeInTheDocument();
+		} );
+
+		it( "should scroll the start date's month to the top when it opens", () => {
+			seedDraft();
+
+			const { container } = render( <Calendar layout="list" />, {
+				registry,
+			} );
+
+			expect( scrolled ).toEqual( [
+				[ getMonth( container, 'August 2026' ), { block: 'start' } ],
+			] );
+		} );
+
+		it( 'should scroll a month to the top when the rail or the month select changes the visible month', () => {
+			seedDraft();
+
+			const { container } = render( <Calendar layout="list" />, {
+				registry,
+			} );
+
+			scrolled = [];
+
+			act( () => {
+				registry
+					.dispatch( CORE_FORMS )
+					.setValues( FORM_DATE_RANGE_PICKER, {
+						[ FORM_KEY_VISIBLE_MONTH ]: '2026-03',
+					} );
+			} );
+
+			expect( scrolled ).toEqual( [
+				[ getMonth( container, 'March 2026' ), { block: 'start' } ],
+			] );
+		} );
+
+		it( 'should keep the start date tabbable wherever it is in the list', () => {
+			// The list shows every month, so the visible month does not limit
+			// which day can be tabbed to.
+			seedDraft( { visibleMonth: '2026-01' } );
+
+			const { container } = render( <Calendar layout="list" />, {
+				registry,
+			} );
+
+			expect( getTabbableDay( container ) ).toHaveAccessibleName(
+				'Tuesday, August 4, 2026'
+			);
+		} );
+
+		it( 'should scroll the month of a day focused from the keyboard into view, without changing the visible month', () => {
+			seedDraft( {
+				selection: {
+					type: 'custom',
+					startDate: '2026-08-01',
+					endDate: '2026-08-10',
+				},
+			} );
+
+			const { container, getByRole } = render(
+				<Calendar layout="list" />,
+				{ registry }
+			);
+
+			scrolled = [];
+
+			fireEvent.keyDown(
+				getByRole( 'button', { name: 'Saturday, August 1, 2026' } ),
+				{ key: 'ArrowLeft' }
+			);
+
+			expect(
+				getByRole( 'button', { name: 'Friday, July 31, 2026' } )
+			).toHaveFocus();
+			expect( scrolled ).toEqual( [
+				[ getMonth( container, 'July 2026' ), { block: 'nearest' } ],
+			] );
+			expect(
+				registry
+					.select( CORE_FORMS )
+					.getValue( FORM_DATE_RANGE_PICKER, FORM_KEY_VISIBLE_MONTH )
+			).toBe( '2026-08' );
 		} );
 	} );
 } );

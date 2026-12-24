@@ -68,14 +68,12 @@ Preset.storyName = 'Preset';
 Preset.args = {
 	selection: { type: 'preset', slug: 'last-28-days' },
 };
-Preset.scenario = {};
 
 export const CalendarMonth = Template.bind( {} );
 CalendarMonth.storyName = 'Calendar month';
 CalendarMonth.args = {
 	selection: { type: 'calendarMonth', month: '2026-06' },
 };
-CalendarMonth.scenario = {};
 
 export const Custom = Template.bind( {} );
 Custom.storyName = 'Custom range';
@@ -86,7 +84,6 @@ Custom.args = {
 		endDate: '2026-07-19',
 	},
 };
-Custom.scenario = {};
 
 export default {
 	title: 'Components/DateRangePicker/PresetRail',

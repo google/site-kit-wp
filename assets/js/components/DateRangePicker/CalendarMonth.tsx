@@ -57,8 +57,9 @@ export interface CalendarMonthProps {
 	latestSelectableDate: string;
 	focusedDate: string;
 	startOfWeek: number;
-	navigation?: CalendarMonthNavigation;
+	navigation?: CalendarMonthNavigation[];
 	dayRef: ( date: string, element: HTMLButtonElement | null ) => void;
+	monthRef?: ( month: string, element: HTMLDivElement | null ) => void;
 	onKeyDown: ( event: KeyboardEvent< Element > ) => void;
 }
 
@@ -69,8 +70,9 @@ const CalendarMonth: FC< CalendarMonthProps > = ( {
 	latestSelectableDate,
 	focusedDate,
 	startOfWeek,
-	navigation,
+	navigation = [],
 	dayRef,
+	monthRef,
 	onKeyDown,
 } ) => {
 	const titleID = `googlesitekit-calendar-month-${ useInstanceId(
@@ -79,26 +81,42 @@ const CalendarMonth: FC< CalendarMonthProps > = ( {
 
 	const weeks = chunk( getCalendarDays( month, startOfWeek ), 7 );
 
-	const navigationButton = navigation && (
-		<Button
-			aria-label={ navigation.label }
-			// @ts-expect-error - The `Button` component is not typed yet.
-			className={ classNames(
-				'googlesitekit-calendar__month-nav',
-				`googlesitekit-calendar__month-nav--${ navigation.direction }`
-			) }
-			disabled={ navigation.isDisabled }
-			icon={ <CalendarChevron height="20" width="20" /> }
-			onClick={ navigation.onClick }
-			hideTooltipTitle
-			text
-		/>
-	);
+	function renderNavigation(
+		direction: CalendarMonthNavigation[ 'direction' ]
+	) {
+		const control = navigation.find(
+			( { direction: controlDirection } ) =>
+				controlDirection === direction
+		);
+
+		if ( ! control ) {
+			return null;
+		}
+
+		return (
+			<Button
+				aria-label={ control.label }
+				// @ts-expect-error - The `Button` component is not typed yet.
+				className={ classNames(
+					'googlesitekit-calendar__month-nav',
+					`googlesitekit-calendar__month-nav--${ control.direction }`
+				) }
+				disabled={ control.isDisabled }
+				icon={ <CalendarChevron height="20" width="20" /> }
+				onClick={ control.onClick }
+				hideTooltipTitle
+				text
+			/>
+		);
+	}
 
 	return (
-		<div className="googlesitekit-calendar__month">
+		<div
+			className="googlesitekit-calendar__month"
+			ref={ ( element ) => monthRef?.( month, element ) }
+		>
 			<div className="googlesitekit-calendar__month-header">
-				{ navigation?.direction === 'previous' && navigationButton }
+				{ renderNavigation( 'previous' ) }
 				<Typography
 					as="h3"
 					className="googlesitekit-calendar__month-title"
@@ -111,7 +129,7 @@ const CalendarMonth: FC< CalendarMonthProps > = ( {
 						day: undefined,
 					} ) }
 				</Typography>
-				{ navigation?.direction === 'next' && navigationButton }
+				{ renderNavigation( 'next' ) }
 			</div>
 			<div
 				aria-labelledby={ titleID }

@@ -49,7 +49,9 @@ describe( 'useCalendarKeyboardNavigation', () => {
 				// Wednesday.
 				focusedDate: '2026-07-15',
 				setFocusedDate,
-				visibleMonth: '2026-07',
+				// Two months displayed, as in the desktop layout.
+				firstDisplayedMonth: '2026-07',
+				lastDisplayedMonth: '2026-08',
 				setVisibleMonth,
 				earliestSelectableDate: '2025-08-01',
 				latestSelectableDate: '2026-09-07',
@@ -136,7 +138,8 @@ describe( 'useCalendarKeyboardNavigation', () => {
 	it( 'should clamp a move past the latest selectable date to that date', () => {
 		pressKey( 'ArrowDown', {
 			focusedDate: '2026-09-03',
-			visibleMonth: '2026-08',
+			firstDisplayedMonth: '2026-08',
+			lastDisplayedMonth: '2026-09',
 		} );
 
 		expect( setFocusedDate ).toHaveBeenCalledWith( '2026-09-07' );
@@ -145,7 +148,8 @@ describe( 'useCalendarKeyboardNavigation', () => {
 	it( 'should clamp a move before the earliest selectable date to that date', () => {
 		pressKey( 'PageUp', {
 			focusedDate: '2025-08-20',
-			visibleMonth: '2025-08',
+			firstDisplayedMonth: '2025-08',
+			lastDisplayedMonth: '2025-09',
 		} );
 
 		expect( setFocusedDate ).toHaveBeenCalledWith( '2025-08-01' );
@@ -164,6 +168,73 @@ describe( 'useCalendarKeyboardNavigation', () => {
 
 		expect( setFocusedDate ).toHaveBeenCalledWith( '2026-09-07' );
 		expect( setVisibleMonth ).toHaveBeenCalledWith( '2026-08' );
+	} );
+
+	describe( 'with one month displayed', () => {
+		const oneMonth = {
+			firstDisplayedMonth: '2026-07',
+			lastDisplayedMonth: '2026-07',
+		};
+
+		it( 'should display the previous month when moving before it', () => {
+			pressKey( 'ArrowLeft', { ...oneMonth, focusedDate: '2026-07-01' } );
+
+			expect( setFocusedDate ).toHaveBeenCalledWith( '2026-06-30' );
+			expect( setVisibleMonth ).toHaveBeenCalledWith( '2026-06' );
+		} );
+
+		it( 'should display the next month when moving past it', () => {
+			pressKey( 'ArrowRight', {
+				...oneMonth,
+				focusedDate: '2026-07-31',
+			} );
+
+			expect( setFocusedDate ).toHaveBeenCalledWith( '2026-08-01' );
+			expect( setVisibleMonth ).toHaveBeenCalledWith( '2026-08' );
+		} );
+	} );
+
+	describe( 'with every selectable month displayed', () => {
+		const everyMonth = {
+			firstDisplayedMonth: '2025-08',
+			lastDisplayedMonth: '2026-09',
+		};
+
+		it.each( [
+			[ 'ArrowLeft', '2026-07-01', '2026-06-30' ],
+			[ 'PageDown', '2026-07-15', '2026-08-15' ],
+			[ 'PageUp', '2026-07-15', '2026-06-15' ],
+		] )(
+			'should move the focused day for %s without changing the displayed months',
+			( key, focusedDate, expected ) => {
+				pressKey( key, { ...everyMonth, focusedDate } );
+
+				expect( setFocusedDate ).toHaveBeenCalledWith( expected );
+				expect( setVisibleMonth ).not.toHaveBeenCalled();
+			}
+		);
+	} );
+
+	it( 'should focus the new day and report the move', () => {
+		const onFocusMove = jest.fn();
+		const day = document.createElement( 'button' );
+
+		document.body.appendChild( day );
+
+		// Moving past the latest selectable date stays on the focused day, so
+		// the day is focused straight away.
+		pressKey( 'ArrowRight', {
+			focusedDate: '2026-09-07',
+			firstDisplayedMonth: '2026-08',
+			lastDisplayedMonth: '2026-09',
+			dayRefs: { current: { '2026-09-07': day } },
+			onFocusMove,
+		} );
+
+		expect( day ).toHaveFocus();
+		expect( onFocusMove ).toHaveBeenCalledWith( '2026-09-07' );
+
+		day.remove();
 	} );
 
 	it( 'should ignore other keys', () => {

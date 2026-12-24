@@ -20,26 +20,43 @@
 
 	.googlesitekit-calendar {
 		--googlesitekit-calendar-month-nav-scale: 1;
+		--googlesitekit-calendar-month-row-size: 32px;
 
 		align-items: start;
 		display: grid;
-		gap: 48px;
-		grid-template-columns: 1fr 1fr;
+		gap: 24px;
 
 		&:dir(rtl) {
 			--googlesitekit-calendar-month-nav-scale: -1;
 		}
 	}
 
+	.googlesitekit-calendar--columns {
+		display: flex;
+		gap: 48px;
+	}
+
 	.googlesitekit-calendar__month {
 		display: grid;
-		flex: 1 1 auto;
+		flex: 1 1 0%;
+		grid-template-columns: repeat(7, 1fr);
 		row-gap: 8px;
+	}
+
+	.googlesitekit-calendar--list .googlesitekit-calendar__month {
+		max-inline-size: calc(var(--googlesitekit-calendar-month-row-size) * 7);
 	}
 
 	.googlesitekit-calendar__month-header {
 		align-items: center;
 		display: flex;
+		grid-auto-rows: max-content;
+		grid-column: 1 / -1;
+
+		&:has(.googlesitekit-calendar__month-nav ~ .googlesitekit-calendar__month-nav) {
+			justify-content: center;
+			min-block-size: var(--googlesitekit-calendar-month-row-size);
+		}
 	}
 
 	.googlesitekit-calendar__month-nav {
@@ -77,8 +94,8 @@
 	.googlesitekit-calendar__day-grid {
 		display: grid;
 		grid-auto-rows: max-content;
-		grid-template-columns: repeat(7, 1fr);
-		row-gap: 8px;
+		grid-column: 1 / -1;
+		grid-template-columns: subgrid;
 	}
 
 	.googlesitekit-calendar__weekday-row,
@@ -111,7 +128,7 @@
 		aspect-ratio: 1 / 1;
 		background: none;
 		background-clip: content-box;
-		block-size: 32px;
+		block-size: var(--googlesitekit-calendar-month-row-size);
 		border: 1px solid transparent;
 		border-radius: 50%;
 		color: inherit;
