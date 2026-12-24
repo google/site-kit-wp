@@ -19,6 +19,7 @@
  */
 import invariant from 'invariant';
 import { isDate, isString } from 'lodash';
+import memize from 'memize';
 
 /**
  * WordPress dependencies
@@ -603,6 +604,23 @@ export function isValidDateRangeSelection(
 }
 
 /**
+ * Gets a date formatter, reusing one per locale and set of options.
+ *
+ * Creating an `Intl.DateTimeFormat` is far slower than formatting with one, and
+ * the calendar formats a label for every day it shows on each render.
+ *
+ * @since n.e.x.t
+ *
+ * @param {string} locale      Locale to format in.
+ * @param {string} optionsJSON The `Intl.DateTimeFormat` options as JSON, so that equal options share a formatter.
+ * @return {Intl.DateTimeFormat} The date formatter.
+ */
+const getDateFormatter = memize(
+	( locale: string, optionsJSON: string ): Intl.DateTimeFormat =>
+		new Intl.DateTimeFormat( locale, JSON.parse( optionsJSON ) )
+);
+
+/**
  * Formats a date as a localized date in the site locale, e.g. "Jul 28, 2026".
  *
  * Returns an empty string for a missing or invalid date, so the caller can
@@ -628,10 +646,10 @@ export function formatDate(
 		return '';
 	}
 
-	return new Intl.DateTimeFormat( getLocale(), {
-		...DATE_FORMAT_OPTIONS,
-		...options,
-	} ).format( dateInstance );
+	return getDateFormatter(
+		getLocale(),
+		JSON.stringify( { ...DATE_FORMAT_OPTIONS, ...options } )
+	).format( dateInstance );
 }
 
 /**

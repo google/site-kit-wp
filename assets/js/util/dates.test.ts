@@ -558,6 +558,18 @@ describe( 'formatDate', () => {
 		Object.assign( global._googlesitekitLegacyData, { locale: 'de_DE' } );
 		expect( formatDate( '2026-08-04' ) ).toBe( '4. Aug. 2026' );
 	} );
+
+	it( 'should reuse the formatter for the same locale and options', () => {
+		const dateTimeFormatSpy = jest.spyOn( Intl, 'DateTimeFormat' );
+
+		// No other test uses these options, so the first call creates a formatter.
+		formatDate( '2026-08-04', { weekday: 'narrow' } );
+		formatDate( '2026-08-05', { weekday: 'narrow' } );
+
+		expect( dateTimeFormatSpy ).toHaveBeenCalledTimes( 1 );
+
+		dateTimeFormatSpy.mockRestore();
+	} );
 } );
 
 describe( 'addDays', () => {
