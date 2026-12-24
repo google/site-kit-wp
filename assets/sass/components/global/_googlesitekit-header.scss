@@ -320,10 +320,12 @@
 
 	.googlesitekit-date-range-picker__rail {
 		border-right: 1px solid $c-utility-divider;
+		flex: 0 0 210px;
+		min-width: 0;
 
-
+		// Fit the month select, which is as wide as its widest month.
 		@media (min-width: $bp-nonMobile) and (max-width: $bp-desktop) {
-			flex-basis: 188px;
+			flex-basis: auto;
 			overflow-y: auto;
 			overscroll-behavior: contain;
 		}
@@ -331,7 +333,6 @@
 		@media (max-width: $bp-tablet) {
 			border-bottom: 1px solid $c-utility-divider;
 			border-right: 0;
-			flex-basis: 210px;
 			padding: $grid-gap-phone;
 		}
 	}
@@ -475,6 +476,9 @@
 			line-height: $lh-body-md;
 			min-inline-size: 0;
 			padding-bottom: 16px;
+
+			// Leaves room for the icon, and for "September 2026" on desktop.
+			padding-inline: 16px 44px;
 			padding-top: 16px;
 		}
 
@@ -491,6 +495,21 @@
 
 		.mdc-select:has(.mdc-select__selected-text[aria-expanded="true"]) .mdc-select__dropdown-icon {
 			transform: rotate(180deg);
+		}
+	}
+
+	// Holds the select open to the width of its widest month, without showing.
+	.googlesitekit-date-range-picker__month-select-sizer::before {
+
+		@media (min-width: $bp-nonMobile) and (max-width: $bp-desktop) {
+			content: attr(data-month-labels);
+			display: block;
+			height: 0;
+			letter-spacing: $ls-s;
+			overflow: hidden;
+			padding-inline: 16px 44px; // Matches the select's text.
+			visibility: hidden;
+			white-space: pre;
 		}
 	}
 
