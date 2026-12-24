@@ -124,11 +124,10 @@ export default function useExpressSetupFlowEvents( {
 		trackEvent( 'start_setup', label );
 	}, [ hasRequiredScopes, publicationID, trackEvent ] );
 
-	// Each step's start is tracked once, when it is first in view, even when
-	// the user goes back to it. Tracked by slug rather than event label, as the
-	// publication setup step's label changes when its form is switched.
+	// A step's start is tracked once each time the user arrives at it, when it
+	// is first in view, so going back to a step tracks its start again.
 	const [ stepInView, setStepInView ] = useState< string >();
-	const trackedStartStepsRef = useRef( new Set< string >() );
+	const trackedStartStepRef = useRef< string >();
 
 	// Waits for the label as well as the step being in view, as the publication
 	// setup step only knows its label once its publications have loaded.
@@ -139,12 +138,12 @@ export default function useExpressSetupFlowEvents( {
 			! slug ||
 			! stepEventLabel ||
 			stepInView !== slug ||
-			trackedStartStepsRef.current.has( slug )
+			trackedStartStepRef.current === slug
 		) {
 			return;
 		}
 
-		trackedStartStepsRef.current.add( slug );
+		trackedStartStepRef.current = slug;
 
 		trackEvent( 'start_step', stepEventLabel );
 	}, [ currentStep?.slug, stepEventLabel, stepInView, trackEvent ] );

@@ -351,7 +351,7 @@ describe( 'useExpressSetupFlowEvents', () => {
 			] );
 		} );
 
-		it( 'should not be tracked again when going back to a step and forward again', () => {
+		it( 'should be tracked again when going back to a step and forward again', () => {
 			const { result, rerender } = renderUseExpressSetupFlowEvents( {
 				currentStep: surveyQuestionsStep,
 			} );
@@ -371,6 +371,8 @@ describe( 'useExpressSetupFlowEvents', () => {
 			);
 
 			expect( getTrackedEvents( 'start_step' ) ).toEqual( [
+				[ EVENT_CATEGORY, 'start_step', 'survey-questions' ],
+				[ EVENT_CATEGORY, 'start_step', 'survey-cta' ],
 				[ EVENT_CATEGORY, 'start_step', 'survey-questions' ],
 				[ EVENT_CATEGORY, 'start_step', 'survey-cta' ],
 			] );
