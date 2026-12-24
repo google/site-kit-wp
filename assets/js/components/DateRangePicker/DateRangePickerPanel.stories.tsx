@@ -68,18 +68,19 @@ function WithoutInitialFocusRing( { children }: { children: ReactNode } ) {
 }
 
 interface StoryArgs {
+	referenceDate?: string;
 	selection: DateRangeSelection;
 }
 
-function Template( { selection }: StoryArgs ) {
+function Template( { referenceDate = REFERENCE_DATE, selection }: StoryArgs ) {
 	function setupRegistry( registry: WPDataRegistry ) {
 		provideSiteInfo( registry, { startOfWeek: 0 } );
-		registry.dispatch( CORE_USER ).setReferenceDate( REFERENCE_DATE );
+		registry.dispatch( CORE_USER ).setReferenceDate( referenceDate );
 
 		// Open on the start date's month, as the panel does.
 		const { startDate } = resolveDateRangeSelection(
 			selection,
-			REFERENCE_DATE
+			referenceDate
 		);
 
 		registry.dispatch( CORE_FORMS ).setValues( FORM_DATE_RANGE_PICKER, {
@@ -137,6 +138,9 @@ Last90Days.scenario = {
 export const CurrentCalendarMonth = Template.bind( {} );
 CurrentCalendarMonth.storyName = 'Current calendar month';
 CurrentCalendarMonth.args = {
+	// On 7 September the month so far is also the last 7 days, which the rail
+	// would highlight instead of the calendar month.
+	referenceDate: '2026-09-16',
 	// The month after the current one is shown, with every day unavailable.
 	selection: { type: 'calendarMonth', month: '2026-09' },
 };
