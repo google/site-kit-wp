@@ -238,6 +238,111 @@ export function getErrorNoticeMessage(
 }
 
 /**
+ * Creates the error for a response whose body is not valid JSON.
+ *
+ * The message is always the same sentence, so no text from the server's
+ * response is shown to the user. A block page can contain the site's domain
+ * and the visitor's IP address, for example in its deactivation link.
+ *
+ * What could be read from the response goes into `data.responseStatus` and
+ * `data.responseDetail`, which `siteKitRequest()` logs to the browser console
+ * for a REST request. It stays out of `data.status` and `data.reason`, because:
+ * - A 429 in `data.status` or a rate limit reason in `data.reason` makes
+ *   `isRateLimitError()` true, and the error notice then has no Retry button.
+ * - `trackAPIError()` sends both in the `api_error` event.
+ *
+ * @since n.e.x.t
+ *
+ * @param {Object} response The response whose body is not valid JSON.
+ * @param {string} body     The text of the response body.
+ * @return {Object} Error object with the `invalid_json` code.
+ */
+export function getInvalidJSONResponseError(
+	response: Pick< Response, 'status' | 'statusText' >,
+	body: string
+): ErrorObject {
+	// `DOMParser` doesn't run the scripts of the page or load its images.
+	const page = new DOMParser().parseFromString( body, 'text/html' );
+
+	// The code of a script or a style sheet isn't text that a reader of the
+	// page sees.
+	page.querySelectorAll( 'script, style' ).forEach( ( element ) =>
+		element.remove()
+	);
+
+	// Only this text is cut to 200 characters. The deactivation URL is added
+	// after it in full, because a cut URL can't be opened.
+	const summary = [
+		page.title,
+		page.querySelector( 'h1' )?.textContent,
+		page.body.textContent,
+		response.statusText,
+	]
+		.map( ( candidate ) => candidate?.replace( /\s+/g, ' ' ).trim() )
+		.find( Boolean )
+		?.slice( 0, 200 );
+
+	// A ModSecurity block page often links to the hosting provider's page
+	// that turns the blocking rule off. The link is kept as the page wrote it,
+	// without the line breaks that some block pages put inside it.
+	const deactivationURL = page
+		.querySelector( 'a[href*="modsec" i]' )
+		?.getAttribute( 'href' )
+		?.replace( /\s+/g, '' );
+
+	let responseDetail = [ summary, deactivationURL ]
+		.filter( Boolean )
+		.join( ' ' );
+
+	// A ModSecurity block page names ModSecurity ("Mod_Security" on the
+	// default Apache page) or says that a security policy blocked the request.
+	if ( /mod_?sec|security policy/i.test( body ) ) {
+		responseDetail = responseDetail
+			? `ModSecurity: ${ responseDetail }`
+			: 'ModSecurity';
+	}
+
+	return {
+		code: ERROR_INVALID_JSON,
+		message: __(
+			'The server provided an invalid response',
+			'google-site-kit'
+		),
+		data: {
+			responseStatus: response.status,
+			...( responseDetail && { responseDetail } ),
+		},
+	};
+}
+
+/**
+ * Parses the body of a response as JSON.
+ *
+ * `response.json()` would use up the body and keep none of it when the body
+ * isn't JSON, so the body is read as text first. The error for a body that
+ * isn't JSON is then built from that text, and so has the same message as
+ * every other response that isn't JSON, without any text from the response.
+ *
+ * @since n.e.x.t
+ *
+ * @param {Response} response The response to parse.
+ * @return {Promise<*>} Promise resolving to the parsed body, or rejecting with an `invalid_json` error when the body can't be read or isn't JSON.
+ */
+export async function parseJSONResponse(
+	response: Response
+): Promise< unknown > {
+	let body = '';
+
+	try {
+		body = await response.text();
+
+		return JSON.parse( body );
+	} catch {
+		throw getInvalidJSONResponseError( response, body );
+	}
+}
+
+/**
  * Sets the error message for specific error codes.
  *
  * @since 1.92.0

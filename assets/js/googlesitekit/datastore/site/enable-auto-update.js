@@ -32,6 +32,7 @@ import {
 import { actions as errorStoreActions } from '@/js/googlesitekit/data/create-error-store';
 import { createFetchStore } from '@/js/googlesitekit/data/create-fetch-store';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import { parseJSONResponse } from '@/js/util/errors';
 import { CORE_SITE } from './constants';
 
 const { setErrorForAction, clearActionError } = errorStoreActions;
@@ -53,7 +54,7 @@ const fetchEnableAutoUpdateStore = createFetchStore( {
 			body: data,
 		} );
 
-		return response.json();
+		return parseJSONResponse( response );
 	},
 	argsToParams: ( { nonce, pluginBasename } ) => {
 		return {
