@@ -2776,7 +2776,7 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 				'.googlesitekit-site-goals-widget__footer'
 			)
 		).toHaveTextContent(
-			/^AI-generatedThis section contains data created using AI and may contain mistakes\. Learn more.*Is this section helpful\?/
+			/^AI-generatedSome insights on this page are created using AI and may contain mistakes\. Learn more.*Is this section helpful\?/
 		);
 	} );
 
@@ -2816,7 +2816,7 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 			'Leads are up 60% over the past 28 days.'
 		);
 		expect(
-			getByText( /This section contains data created using AI/ )
+			getByText( /Some insights on this page are created using AI/ )
 		).toBeInTheDocument();
 	} );
 
@@ -2863,7 +2863,7 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 				'.googlesitekit-site-goals-widget__footer'
 			)
 		).not.toHaveTextContent(
-			/This section contains data created using AI/
+			/Some insights on this page are created using AI/
 		);
 		expect( fetchMock ).not.toHaveFetched( conversionInsightsEndpoint );
 	} );
@@ -2898,7 +2898,7 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 			'Contact form completions are up 25% over the past 28 days.'
 		);
 		expect(
-			getByText( /This section contains data created using AI/ )
+			getByText( /Some insights on this page are created using AI/ )
 		).toBeInTheDocument();
 	} );
 
@@ -2992,7 +2992,7 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 		expect( getByText( 'Is this section helpful?' ) ).toBeInTheDocument();
 		expect( getByRole( 'status' ) ).toBeEmptyDOMElement();
 		expect(
-			queryByText( /This section contains data created using AI/ )
+			queryByText( /Some insights on this page are created using AI/ )
 		).not.toBeInTheDocument();
 	} );
 
@@ -3024,7 +3024,7 @@ describe( 'LeadGenerationPerformanceWidget', () => {
 			} )
 		).not.toBeInTheDocument();
 		expect(
-			queryByText( /This section contains data created using AI/ )
+			queryByText( /Some insights on this page are created using AI/ )
 		).not.toBeInTheDocument();
 		expect(
 			container.querySelector(

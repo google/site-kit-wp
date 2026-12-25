@@ -22,15 +22,8 @@
 import { FC } from 'react';
 
 /**
- * WordPress dependencies
- */
-import { createInterpolateElement } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
-
-/**
  * Internal dependencies
  */
-import DocumentationLink from '@/js/components/DocumentationLink';
 import AIDisclosure from '@/js/modules/analytics-4/components/ai-insight/AIDisclosure';
 import SourcesLinks from '@/js/modules/analytics-4/components/traffic-overview/components/SourcesLinks';
 import { useBenchmarkingInsight } from '@/js/modules/analytics-4/components/traffic-overview/hooks/useBenchmarkingInsight';
@@ -70,19 +63,7 @@ const TypicalTrafficOverviewFooter: FC = () => {
 	// only while the panel shows one.
 	return (
 		<div className="googlesitekit-traffic-overview__footer">
-			{ !! insight && (
-				<AIDisclosure>
-					{ createInterpolateElement(
-						__(
-							'Some insights on this page are created using AI and may contain mistakes. <a>Learn more</a>',
-							'google-site-kit'
-						),
-						{
-							a: <DocumentationLink slug="ai-insights" />,
-						}
-					) }
-				</AIDisclosure>
-			) }
+			{ !! insight && <AIDisclosure /> }
 			<SourcesLinks
 				startDate={ startDate }
 				endDate={ endDate }

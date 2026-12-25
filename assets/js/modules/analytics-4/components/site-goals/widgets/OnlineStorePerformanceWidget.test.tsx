@@ -2667,7 +2667,7 @@ describe( 'OnlineStorePerformanceWidget', () => {
 				'.googlesitekit-site-goals-widget__footer'
 			)
 		).toHaveTextContent(
-			/^AI-generatedThis section contains data created using AI and may contain mistakes\. Learn more.*Is this section helpful\?/
+			/^AI-generatedSome insights on this page are created using AI and may contain mistakes\. Learn more.*Is this section helpful\?/
 		);
 	} );
 
@@ -2721,7 +2721,7 @@ describe( 'OnlineStorePerformanceWidget', () => {
 				'.googlesitekit-site-goals-widget__footer'
 			)
 		).not.toHaveTextContent(
-			/This section contains data created using AI/
+			/Some insights on this page are created using AI/
 		);
 		expect( fetchMock ).not.toHaveFetched( conversionInsightsEndpoint );
 	} );
@@ -2759,7 +2759,7 @@ describe( 'OnlineStorePerformanceWidget', () => {
 			'WooCommerce purchases are up 30% over the past 28 days.'
 		);
 		expect(
-			getByText( /This section contains data created using AI/ )
+			getByText( /Some insights on this page are created using AI/ )
 		).toBeInTheDocument();
 	} );
 
@@ -2788,7 +2788,7 @@ describe( 'OnlineStorePerformanceWidget', () => {
 		expect( getByText( 'Is this section helpful?' ) ).toBeInTheDocument();
 		expect( getByRole( 'status' ) ).toBeEmptyDOMElement();
 		expect(
-			queryByText( /This section contains data created using AI/ )
+			queryByText( /Some insights on this page are created using AI/ )
 		).not.toBeInTheDocument();
 	} );
 
@@ -2824,7 +2824,7 @@ describe( 'OnlineStorePerformanceWidget', () => {
 			} )
 		).not.toBeInTheDocument();
 		expect(
-			queryByText( /This section contains data created using AI/ )
+			queryByText( /Some insights on this page are created using AI/ )
 		).not.toBeInTheDocument();
 		expect(
 			container.querySelector(

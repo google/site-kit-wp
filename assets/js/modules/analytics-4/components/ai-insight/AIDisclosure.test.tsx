@@ -40,22 +40,15 @@ describe( 'AIDisclosure', () => {
 		);
 	} );
 
-	it( 'should render its children in place of the default disclosure', () => {
+	it( 'should say that some insights on the page are created using AI and may contain mistakes', () => {
 		const registry = createTestRegistry();
 
 		provideSiteInfo( registry );
 
-		const { container, queryByRole } = render(
-			<AIDisclosure>
-				Some insights on this page are created using AI.
-			</AIDisclosure>,
-			{ registry }
-		);
+		const { container } = render( <AIDisclosure />, { registry } );
 
 		expect( container ).toHaveTextContent(
-			'Some insights on this page are created using AI.'
+			'Some insights on this page are created using AI and may contain mistakes. Learn more'
 		);
-		expect( container ).not.toHaveTextContent( 'This section' );
-		expect( queryByRole( 'link' ) ).not.toBeInTheDocument();
 	} );
 } );
