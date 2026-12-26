@@ -24,6 +24,7 @@ import { ComponentType } from 'react';
 /**
  * Internal dependencies
  */
+import type { SITE_GOALS_BREAKDOWN_STATES } from '@/js/modules/analytics-4/components/site-goals/constants';
 import { GOAL_DRIVER_IDS, GOAL_TYPES } from './constants';
 
 export type GoalDriverID =
@@ -31,6 +32,19 @@ export type GoalDriverID =
 export type GoalType = typeof GOAL_TYPES[ keyof typeof GOAL_TYPES ];
 
 export type BreakdownScope = GoalType | 'both';
+
+export type SiteGoalsBreakdownState =
+	typeof SITE_GOALS_BREAKDOWN_STATES[ keyof typeof SITE_GOALS_BREAKDOWN_STATES ];
+
+export interface SiteGoalsBreakdownConfig {
+	/** The custom dimension the breakdown tabs come from. */
+	customDimension: string;
+	/** The events the breakdown values are read from, or none for every event. */
+	eventNames: string[];
+	/** The values that get a tab. Without it, every value gets a tab. */
+	acceptedValues?: string[];
+}
+
 export type GoalDriverSelectionState = Record< GoalType, GoalDriverID[] >;
 
 export type GoalDriverRow = {

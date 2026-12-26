@@ -42,6 +42,7 @@ import { useHasBeenViewed } from '@/js/googlesitekit/notifications/hooks/useHasB
 import useNotificationEvents from '@/js/googlesitekit/notifications/hooks/useNotificationEvents';
 import { useBreakpoint } from '@/js/hooks/useBreakpoint';
 import { useFeature } from '@/js/hooks/useFeature';
+import useViewOnly from '@/js/hooks/useViewOnly';
 import {
 	SITE_GOALS_INSIGHT_NOTICE_SELECTOR,
 	getSiteGoalsTour,
@@ -49,8 +50,8 @@ import {
 	waitForSiteGoalsInsight,
 } from '@/js/modules/analytics-4/components/site-goals/feature-tours/site-goals';
 import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
-import { isSiteGoalsWidgetShowingContent } from '@/js/modules/analytics-4/components/site-goals/utils/isSiteGoalsWidgetShowingContent';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
+import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import { useSiteGoalsSectionReady } from '@/js/modules/analytics-4/hooks/useSiteGoalsSectionReady';
 import { getNavigationalScrollTop } from '@/js/util/scroll';
 import { hasGoalTypeBreakdownNotice } from './hasGoalTypeBreakdownNotice';
@@ -121,6 +122,7 @@ const IntroModal: FC< IntroModalProps > = ( { id, Notification } ) => {
 	const { setValue } = useDispatch( CORE_UI );
 
 	const breakpoint = useBreakpoint();
+	const isViewOnly = useViewOnly();
 
 	const isSiteGoalsInsightsEnabled = useFeature( 'siteGoalsInsights' );
 
@@ -136,27 +138,34 @@ const IntroModal: FC< IntroModalProps > = ( { id, Notification } ) => {
 	// that doesn't render or shows the removal notice.
 	const isEcommerceWidgetShowingContent = useSelect(
 		( select: Select ) =>
-			isSiteGoalsWidgetShowingContent( select, GOAL_TYPES.ECOMMERCE ),
+			select( MODULES_ANALYTICS_4 ).isSiteGoalsWidgetShowingContent(
+				GOAL_TYPES.ECOMMERCE
+			),
 		[]
 	);
 
 	const isLeadWidgetShowingContent = useSelect(
 		( select: Select ) =>
-			isSiteGoalsWidgetShowingContent( select, GOAL_TYPES.LEAD ),
+			select( MODULES_ANALYTICS_4 ).isSiteGoalsWidgetShowingContent(
+				GOAL_TYPES.LEAD
+			),
 		[]
 	);
 
 	// Read the notice per widget, so the tour's breakdown step knows which one
-	// it lands on and takes that widget's copy.
+	// it lands on and takes that widget's copy. A view-only user never sees the
+	// notice, so their tour leaves the step out.
 	const hasEcommerceBreakdownNotice = useSelect(
 		( select: Select ) =>
+			! isViewOnly &&
 			hasGoalTypeBreakdownNotice( select, GOAL_TYPES.ECOMMERCE ),
-		[]
+		[ isViewOnly ]
 	);
 	const hasLeadBreakdownNotice = useSelect(
 		( select: Select ) =>
+			! isViewOnly &&
 			hasGoalTypeBreakdownNotice( select, GOAL_TYPES.LEAD ),
-		[]
+		[ isViewOnly ]
 	);
 
 	const hasInsufficientAnalyticsAccess = useSelect( ( select: Select ) => {

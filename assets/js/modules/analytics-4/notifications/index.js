@@ -63,7 +63,6 @@ import IntroModal, {
 	SITE_GOALS_INTRO_MODAL_BANNER,
 } from '@/js/modules/analytics-4/components/site-goals/notifications/IntroModalBanner';
 import { getSiteGoalsEventCountReportOptions } from '@/js/modules/analytics-4/components/site-goals/utils/getSiteGoalsEventCountReportOptions';
-import { isSiteGoalsWidgetShowingContent } from '@/js/modules/analytics-4/components/site-goals/utils/isSiteGoalsWidgetShowingContent';
 import {
 	LEGACY_ENHANCED_MEASUREMENT_ACTIVATION_BANNER_DISMISSED_ITEM_KEY as LEGACY_ENHANCED_MEASUREMENT_SETUP_CTA_DISMISSED_ITEM_KEY,
 	MODULE_SLUG_ANALYTICS_4,
@@ -288,8 +287,9 @@ export const ANALYTICS_4_NOTIFICATIONS = {
 									MODULES_ANALYTICS_4
 								).isSiteGoalsWidgetRenderable( goalType ) ===
 									true &&
-								isSiteGoalsWidgetShowingContent(
-									select,
+								select(
+									MODULES_ANALYTICS_4
+								).isSiteGoalsWidgetShowingContent(
 									goalType
 								) === undefined
 						)
@@ -305,8 +305,9 @@ export const ANALYTICS_4_NOTIFICATIONS = {
 
 				return goalTypes.some(
 					( goalType ) =>
-						isSiteGoalsWidgetShowingContent( select, goalType ) ===
-						true
+						select(
+							MODULES_ANALYTICS_4
+						).isSiteGoalsWidgetShowingContent( goalType ) === true
 				);
 			},
 			async ( { select, resolveSelect } ) => {

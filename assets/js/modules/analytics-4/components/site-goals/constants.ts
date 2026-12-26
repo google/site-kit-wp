@@ -17,10 +17,19 @@
  */
 
 /**
+ * External dependencies
+ */
+import { mapValues } from 'lodash';
+
+/**
  * Internal dependencies
  */
-import { ENUM_CONVERSION_EVENTS } from '@/js/modules/analytics-4/datastore/constants';
+import {
+	CONVERSION_REPORTING_ECOMMERCE_EVENTS,
+	ENUM_CONVERSION_EVENTS,
+} from '@/js/modules/analytics-4/datastore/constants';
 import { GOAL_DRIVER_IDS, GOAL_TYPES } from './goal-drivers/constants';
+import { GoalType, SiteGoalsBreakdownConfig } from './goal-drivers/types';
 
 export const SITE_GOALS_SELECTION_PANEL_OPENED_KEY =
 	'googlesitekit-site-goals-selection-panel-opened';
@@ -35,20 +44,6 @@ export const SITE_GOALS_MAX_SELECTED_DRIVERS = 6;
 
 export const SITE_GOALS_BREAKDOWN_NOTICE = 'site-goals-breakdown-notice';
 
-export const SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE: Record<
-	string,
-	string
-> = {
-	[ GOAL_TYPES.ECOMMERCE ]: 'googlesitekit_event_provider',
-	[ GOAL_TYPES.LEAD ]: 'googlesitekit_form_id',
-};
-
-export const SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSIONS = Object.values(
-	SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE
-);
-
-export const SITE_GOALS_BREAKDOWN_OTHER_SOURCES_TAB_ID = 'other-sources';
-
 export const SITE_GOALS_BREAKDOWN_ECOMMERCE_PROVIDER_LABELS: Record<
 	string,
 	string
@@ -60,6 +55,54 @@ export const SITE_GOALS_BREAKDOWN_ECOMMERCE_PROVIDER_LABELS: Record<
 export const SITE_GOALS_BREAKDOWN_ECOMMERCE_PROVIDERS = Object.keys(
 	SITE_GOALS_BREAKDOWN_ECOMMERCE_PROVIDER_LABELS
 );
+
+export const SITE_GOALS_BREAKDOWN_CONFIG_BY_GOAL_TYPE: Record<
+	GoalType,
+	SiteGoalsBreakdownConfig
+> = {
+	// Discovery is scoped to the known ecommerce events. The accepted values
+	// then restrict the tabs to supported ecommerce plugins.
+	[ GOAL_TYPES.ECOMMERCE ]: {
+		customDimension: 'googlesitekit_event_provider',
+		eventNames: CONVERSION_REPORTING_ECOMMERCE_EVENTS,
+		acceptedValues: SITE_GOALS_BREAKDOWN_ECOMMERCE_PROVIDERS,
+	},
+	// The form ID dimension is set only on form events, so discovery needs no
+	// event scoping.
+	[ GOAL_TYPES.LEAD ]: {
+		customDimension: 'googlesitekit_form_id',
+		eventNames: [],
+	},
+};
+
+export const SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE: Record<
+	string,
+	string
+> = mapValues(
+	SITE_GOALS_BREAKDOWN_CONFIG_BY_GOAL_TYPE,
+	( { customDimension } ) => customDimension
+);
+
+export const SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSIONS = Object.values(
+	SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE
+);
+
+export const SITE_GOALS_BREAKDOWN_STATES = {
+	/** The widget doesn't render or shows the removal notice, so it has no breakdown. */
+	UNAVAILABLE: 'unavailable',
+	/** The breakdown is not enabled and has no tab values. */
+	NOT_ENABLED: 'not_enabled',
+	/** The breakdown is enabled and its dimension is still gathering data. */
+	GATHERING_DATA: 'gathering_data',
+	/** The breakdown is enabled and has finished gathering data, but has no tab values yet. */
+	NO_VALUES: 'no_values',
+	/** The breakdown is enabled and has tab values. */
+	ACTIVE: 'active',
+	/** Plugin conversion tracking is off, but the tab values from before are kept. */
+	PAUSED: 'paused',
+} as const;
+
+export const SITE_GOALS_BREAKDOWN_OTHER_SOURCES_TAB_ID = 'other-sources';
 
 export const SITE_GOALS_BREAKDOWN_LEAD_PROVIDER_LABELS: Record<
 	string,

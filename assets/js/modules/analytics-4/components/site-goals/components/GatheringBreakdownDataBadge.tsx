@@ -30,13 +30,19 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
-import { Select, useSelect } from 'googlesitekit-data';
+import { Select, useInViewSelect, useSelect } from 'googlesitekit-data';
 import BadgeWithTooltip from '@/js/components/BadgeWithTooltip';
 import Link from '@/js/components/Link';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
-import { SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE } from '@/js/modules/analytics-4/components/site-goals/constants';
-import { GoalType } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
-import { useIsSiteGoalsBreakdownEnabled } from '@/js/modules/analytics-4/components/site-goals/hooks/useIsSiteGoalsBreakdownEnabled';
+import { CORE_UI } from '@/js/googlesitekit/datastore/ui/constants';
+import {
+	SITE_GOALS_BREAKDOWN_STATES,
+	SITE_GOALS_SELECTION_PANEL_OPENED_KEY,
+} from '@/js/modules/analytics-4/components/site-goals/constants';
+import {
+	GoalType,
+	SiteGoalsBreakdownState,
+} from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 
 interface GatheringBreakdownDataBadgeProps {
@@ -48,31 +54,36 @@ const GatheringBreakdownDataBadge: FC< GatheringBreakdownDataBadgeProps > = ( {
 	goalType,
 	variant = 'panel',
 } ) => {
-	// Gate on this section's own breakdown being enabled, matching the
-	// per-goal-type "New" notice (the ecommerce dimension for the store, the
-	// form dimension for lead generation, plus plugin conversion tracking).
-	const requiredDimension =
-		SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE[ goalType ];
-	const hasBreakdownDimension = useSelect(
-		( select: Select ) =>
-			select( MODULES_ANALYTICS_4 ).hasCustomDimensions(
-				requiredDimension
-			),
-		[ requiredDimension ]
-	);
-	const isBreakdownEnabled = useIsSiteGoalsBreakdownEnabled(
-		hasBreakdownDimension
-	);
+	const isWidgetVariant = variant === 'widget';
 
-	const isGatheringData = useSelect(
+	// Gate on this section's own breakdown state, which covers the goal type's
+	// dimension, plugin conversion tracking and the dimension's data. In a
+	// widget header the state waits for the widget to be in view, like the
+	// widget's own reports. The selection panel sits outside every widget's
+	// in-view context, and renders its content while closed, so its badge waits
+	// for the panel to open.
+	const widgetBreakdownState = useInViewSelect(
 		( select: Select ) =>
-			isBreakdownEnabled
-				? select(
-						MODULES_ANALYTICS_4
-				  ).areCustomDimensionsGatheringData( [ requiredDimension ] )
+			isWidgetVariant
+				? select( MODULES_ANALYTICS_4 ).getSiteGoalsBreakdownState(
+						goalType
+				  )
 				: undefined,
-		[ isBreakdownEnabled, requiredDimension ]
-	);
+		[ goalType, isWidgetVariant ]
+	) as SiteGoalsBreakdownState | undefined;
+	const panelBreakdownState = useSelect(
+		( select: Select ) =>
+			! isWidgetVariant &&
+			select( CORE_UI ).getValue( SITE_GOALS_SELECTION_PANEL_OPENED_KEY )
+				? select( MODULES_ANALYTICS_4 ).getSiteGoalsBreakdownState(
+						goalType
+				  )
+				: undefined,
+		[ goalType, isWidgetVariant ]
+	) as SiteGoalsBreakdownState | undefined;
+	const breakdownState = isWidgetVariant
+		? widgetBreakdownState
+		: panelBreakdownState;
 
 	const isSyncing = useSelect(
 		( select: Select ) =>
@@ -88,19 +99,13 @@ const GatheringBreakdownDataBadge: FC< GatheringBreakdownDataBadgeProps > = ( {
 		[]
 	);
 
-	// Avoid a flash while either gating selector is still resolving, or while a
-	// dimensions sync is in flight.
+	// Render only while the breakdown is still gathering data, and not while a
+	// dimensions sync is in flight; the widget transitions to the breakdown view
+	// once enough data accumulates.
 	if (
-		isBreakdownEnabled === undefined ||
-		isGatheringData === undefined ||
+		breakdownState !== SITE_GOALS_BREAKDOWN_STATES.GATHERING_DATA ||
 		isSyncing
 	) {
-		return null;
-	}
-
-	// Render only while the dimension exists but is still gathering data; the
-	// widget transitions to the breakdown view once enough data accumulates.
-	if ( ! isGatheringData ) {
 		return null;
 	}
 

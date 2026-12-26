@@ -166,6 +166,42 @@ describe( 'getOnlineStorePerformancePDFData', () => {
 		} );
 	} );
 
+	it( 'requests no grouped report when the breakdown dimension holds no supported ecommerce plugin', async () => {
+		provideDetectedEvents( registry, [ 'purchase' ] );
+		provideSiteGoalsPDFReports( {
+			...ONLINE_STORE_PDF_REPORT_FIXTURES,
+			discoveryReport: {
+				rows: [
+					{
+						dimensionValues: [ { value: 'shopify' } ],
+						metricValues: [ { value: '9' } ],
+					},
+				],
+			},
+		} );
+
+		await runSiteGoalsPDFLoader(
+			getOnlineStorePerformancePDFData,
+			registry
+		);
+
+		// Only the discovery report, which lists the values, groups by the
+		// breakdown dimension.
+		const groupedURLs = fetchMock
+			.calls( analyticsReportEndpoint )
+			.map( ( [ requestURL ] ) =>
+				decodeURIComponent( String( requestURL ) )
+			)
+			.filter( ( requestURL ) => ! requestURL.includes( 'emptyFilter' ) )
+			.filter( ( requestURL ) =>
+				requestURL.includes(
+					'customEvent:googlesitekit_event_provider'
+				)
+			);
+
+		expect( groupedURLs ).toHaveLength( 0 );
+	} );
+
 	it( 'returns no data when every Analytics report is empty', async () => {
 		provideDetectedEvents( registry, [ 'purchase' ] );
 		provideSiteGoalsPDFReports( {

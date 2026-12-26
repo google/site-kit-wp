@@ -25,13 +25,20 @@ import fetchMock from 'fetch-mock';
  * Internal dependencies
  */
 import { Registry } from 'googlesitekit-data';
+import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import {
+	buildSiteGoalsEventCountReportOptions,
+	seedSiteGoalsEventCountReport,
+} from '@/js/modules/analytics-4/components/site-goals/test-utils';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
-import { waitFor } from '@tests/js/test-utils';
+import { freezeFetch, muteFetch, waitFor } from '@tests/js/test-utils';
 import {
 	createTestRegistry,
 	provideModules,
+	provideSiteInfo,
 	subscribeUntil,
 	untilResolved,
+	waitForDefaultTimeouts,
 } from '@tests/js/utils';
 import { MODULES_ANALYTICS_4 } from './constants';
 
@@ -49,6 +56,9 @@ describe( 'modules/analytics-4 site goals settings', () => {
 	);
 	const settingsEndpoint = new RegExp(
 		'^/google-site-kit/v1/modules/analytics-4/data/settings'
+	);
+	const reportEndpoint = new RegExp(
+		'^/google-site-kit/v1/modules/analytics-4/data/report'
 	);
 
 	const goalDrivers = {
@@ -717,6 +727,179 @@ describe( 'modules/analytics-4 site goals settings', () => {
 					registry,
 					MODULES_ANALYTICS_4
 				).getSettings();
+			} );
+		} );
+
+		describe( 'isSiteGoalsWidgetShowingContent', () => {
+			beforeEach( () => {
+				registry.dispatch( CORE_USER ).setReferenceDate( '2020-09-08' );
+				registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSettings( {
+					detectedEvents: [ 'purchase', 'contact' ],
+				} );
+			} );
+
+			/**
+			 * Stores Site Goals settings with the `ecommerce` and `lead` widgets active.
+			 *
+			 * @since 1.190.0
+			 *
+			 * @return {void}
+			 */
+			function provideActiveWidgets() {
+				registry
+					.dispatch( MODULES_ANALYTICS_4 )
+					.receiveGetSiteGoalsSettings( {
+						activeWidgets: [ 'ecommerce', 'lead' ],
+					} );
+			}
+
+			it( "should return `false` for a goal type whose widget isn't active", () => {
+				registry
+					.dispatch( MODULES_ANALYTICS_4 )
+					.receiveGetSiteGoalsSettings( {
+						activeWidgets: [ 'ecommerce' ],
+					} );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.isSiteGoalsWidgetShowingContent( 'lead' )
+				).toBe( false );
+			} );
+
+			it( 'should return `undefined` while the Site Goals settings load', async () => {
+				muteFetch( getSiteGoalsSettingsEndpoint );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.isSiteGoalsWidgetShowingContent( 'ecommerce' )
+				).toBeUndefined();
+
+				// Wait for the settings request, so it can't finish after fetch-mock
+				// resets for the next test.
+				await untilResolved(
+					registry,
+					MODULES_ANALYTICS_4
+				).getSiteGoalsSettings();
+			} );
+
+			it( 'should return `true` without requesting the event report when a plugin for the goal type is active', async () => {
+				provideActiveWidgets();
+				provideSiteInfo( registry, {
+					hasActiveEcommerceEventProviders: true,
+				} );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.isSiteGoalsWidgetShowingContent( 'ecommerce' )
+				).toBe( true );
+
+				await waitForDefaultTimeouts();
+
+				expect( fetchMock ).not.toHaveFetched( reportEndpoint );
+			} );
+
+			it( "should return `true` while Site Kit doesn't know whether a plugin for the goal type is active", () => {
+				provideActiveWidgets();
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.isSiteGoalsWidgetShowingContent( 'ecommerce' )
+				).toBe( true );
+			} );
+
+			it( 'should return `undefined` without requesting the event report when no plugin for the goal type is active and `shouldFetchReport` is `false`', async () => {
+				provideActiveWidgets();
+				provideSiteInfo( registry, {
+					hasActiveEcommerceEventProviders: false,
+				} );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.isSiteGoalsWidgetShowingContent( 'ecommerce', {
+							shouldFetchReport: false,
+						} )
+				).toBeUndefined();
+
+				await waitForDefaultTimeouts();
+
+				expect( fetchMock ).not.toHaveFetched( reportEndpoint );
+			} );
+
+			it( 'should return `undefined` while no plugin for the goal type is active and the event report loads', () => {
+				freezeFetch( reportEndpoint );
+				provideActiveWidgets();
+				provideSiteInfo( registry, {
+					hasActiveEcommerceEventProviders: false,
+				} );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.isSiteGoalsWidgetShowingContent( 'ecommerce' )
+				).toBeUndefined();
+			} );
+
+			it( 'should return `false` when no plugin for the goal type is active and the event report counts no events', () => {
+				provideActiveWidgets();
+				provideSiteInfo( registry, {
+					hasActiveLeadEventProviders: false,
+				} );
+				seedSiteGoalsEventCountReport( registry, 'lead', '0' );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.isSiteGoalsWidgetShowingContent( 'lead' )
+				).toBe( false );
+			} );
+
+			it( 'should return `true` when no plugin for the goal type is active and the event report counts at least one event', () => {
+				provideActiveWidgets();
+				provideSiteInfo( registry, {
+					hasActiveLeadEventProviders: false,
+				} );
+				seedSiteGoalsEventCountReport( registry, 'lead', '12' );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.isSiteGoalsWidgetShowingContent( 'lead' )
+				).toBe( true );
+			} );
+
+			it( 'should return `true` when no plugin for the goal type is active and the event report fails', () => {
+				provideActiveWidgets();
+				provideSiteInfo( registry, {
+					hasActiveEcommerceEventProviders: false,
+				} );
+
+				const options = buildSiteGoalsEventCountReportOptions(
+					registry,
+					'ecommerce'
+				);
+				registry.dispatch( MODULES_ANALYTICS_4 ).setErrorForSelector(
+					{
+						code: 'internal_server_error',
+						message: 'Internal server error',
+						data: { status: 500 },
+					},
+					'getReport',
+					[ options ]
+				);
+				registry
+					.dispatch( MODULES_ANALYTICS_4 )
+					.finishResolution( 'getReport', [ options ] );
+
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.isSiteGoalsWidgetShowingContent( 'ecommerce' )
+				).toBe( true );
 			} );
 		} );
 

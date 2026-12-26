@@ -26,17 +26,10 @@ import { __ } from '@wordpress/i18n';
  */
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { GetPDFDataParams } from '@/js/googlesitekit/widgets/types';
-import {
-	SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE,
-	SITE_GOALS_BREAKDOWN_ECOMMERCE_PROVIDERS,
-	SITE_GOALS_BREAKDOWN_ECOMMERCE_PROVIDER_LABELS,
-} from '@/js/modules/analytics-4/components/site-goals/constants';
+import { SITE_GOALS_BREAKDOWN_ECOMMERCE_PROVIDER_LABELS } from '@/js/modules/analytics-4/components/site-goals/constants';
 import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
 import { EcommerceKeyActionEvent } from '@/js/modules/analytics-4/components/site-goals/utils/keyActionText';
-import {
-	CONVERSION_REPORTING_ECOMMERCE_EVENTS,
-	MODULES_ANALYTICS_4,
-} from '@/js/modules/analytics-4/datastore/constants';
+import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import fetchSiteGoalsPDFReports from './pdf/fetchSiteGoalsPDFReports';
 import {
 	getStoreAggregatedReportOptions,
@@ -95,19 +88,6 @@ export default async function getOnlineStorePerformancePDFData( {
 		.select( MODULES_ANALYTICS_4 )
 		.getPrimaryEcommerceEvent();
 
-	const breakdownDimension =
-		SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE[
-			GOAL_TYPES.ECOMMERCE
-		];
-
-	const hasBreakdownDimension =
-		registry
-			.select( MODULES_ANALYTICS_4 )
-			.hasCustomDimensions( breakdownDimension ) === true;
-
-	const groupedReportOptions = hasBreakdownDimension
-		? getStoreGroupedReportOptions( dates, primaryEvent )
-		: null;
 	const aggregatedReportOptions = getStoreAggregatedReportOptions(
 		dates,
 		primaryEvent
@@ -119,18 +99,23 @@ export default async function getOnlineStorePerformancePDFData( {
 		return { data: null };
 	}
 
-	const breakdownValues: string[] = hasBreakdownDimension
-		? ( await registry
-				.resolveSelect( MODULES_ANALYTICS_4 )
-				.getBreakdownValues(
-					breakdownDimension,
-					CONVERSION_REPORTING_ECOMMERCE_EVENTS
-				) ) || []
-		: [];
+	// Only a supported ecommerce plugin gets a tab, on the dashboard and in the
+	// PDF report. The "Other sources" group renders every other value the
+	// provider dimension has.
+	const breakdownValues: string[] =
+		( await registry
+			.resolveSelect( MODULES_ANALYTICS_4 )
+			.getSiteGoalsBreakdownTabValues( GOAL_TYPES.ECOMMERCE ) ) ?? [];
 
 	if ( signal.aborted ) {
 		return { data: null };
 	}
+
+	// Without a tab value the section renders a single group for the whole
+	// site, so it needs no report grouped by the breakdown dimension.
+	const groupedReportOptions = breakdownValues.length
+		? getStoreGroupedReportOptions( dates, primaryEvent )
+		: null;
 
 	const reports = await fetchSiteGoalsPDFReports( {
 		registry,
@@ -145,12 +130,7 @@ export default async function getOnlineStorePerformancePDFData( {
 
 	const groups = shapeSiteGoalsPDFData( {
 		...reports,
-		// The dashboard only renders a tab for a known, supported ecommerce
-		// plugin. The "Other sources" group renders every other value the
-		// provider dimension has, on the dashboard and in the PDF report.
-		breakdownValues: breakdownValues.filter( ( value ) =>
-			SITE_GOALS_BREAKDOWN_ECOMMERCE_PROVIDERS.includes( value )
-		),
+		breakdownValues,
 		labels: SITE_GOALS_BREAKDOWN_ECOMMERCE_PROVIDER_LABELS,
 		aggregatedLabel: __( 'Online store performance', 'google-site-kit' ),
 	} );

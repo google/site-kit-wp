@@ -38,7 +38,17 @@ import {
 } from 'googlesitekit-data';
 import { createFetchStore } from '@/js/googlesitekit/data/create-fetch-store';
 import { combineStores } from '@/js/googlesitekit/data/utils';
+import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import {
+	SITE_GOALS_BREAKDOWN_CONFIG_BY_GOAL_TYPE,
+	SITE_GOALS_BREAKDOWN_STATES,
+} from '@/js/modules/analytics-4/components/site-goals/constants';
+import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
+import {
+	GoalType,
+	SiteGoalsBreakdownState,
+} from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { getPreviousDate } from '@/js/util';
 import { MODULES_ANALYTICS_4 } from './constants';
@@ -338,9 +348,19 @@ interface BreakdownRegistry {
 		} ) => DateRange;
 		getReferenceDate: () => string;
 		getFormMetadataForID: ( formID: string ) => FormMetadata | undefined;
+		hasCustomDimensions: (
+			customDimensions: string | string[]
+		) => boolean | undefined;
 	};
 	resolveSelect: ( store: string ) => {
 		getSettings: () => Promise< unknown >;
+		getAvailableCustomDimensions: () => Promise<
+			string[] | null | undefined
+		>;
+		getBreakdownValues: (
+			customDimensionSlug: string,
+			eventNames: string[]
+		) => Promise< string[] | undefined >;
 		getReport: (
 			options:
 				| BreakdownReportOptions
@@ -452,6 +472,39 @@ const baseResolvers = {
 						eventNames
 					)
 				)
+		);
+	},
+
+	*getSiteGoalsBreakdownTabValues(
+		goalType: GoalType
+	): Generator< unknown, void, unknown > {
+		const { customDimension, eventNames } =
+			SITE_GOALS_BREAKDOWN_CONFIG_BY_GOAL_TYPE[ goalType ];
+
+		const registry =
+			( yield commonActions.getRegistry() ) as BreakdownRegistry;
+
+		// Waits for the settings, and for an admin to sync the property's
+		// dimensions when they were never synced.
+		yield commonActions.await(
+			registry
+				.resolveSelect( MODULES_ANALYTICS_4 )
+				.getAvailableCustomDimensions()
+		);
+
+		// Analytics answers 400 for a dimension the property does not have.
+		if (
+			registry
+				.select( MODULES_ANALYTICS_4 )
+				.hasCustomDimensions( customDimension ) !== true
+		) {
+			return;
+		}
+
+		yield commonActions.await(
+			registry
+				.resolveSelect( MODULES_ANALYTICS_4 )
+				.getBreakdownValues( customDimension, eventNames )
 		);
 	},
 
@@ -685,6 +738,267 @@ const baseSelectors = {
 						),
 					]
 				)
+	),
+
+	/**
+	 * Checks whether a goal type's Site Goals breakdown is enabled.
+	 *
+	 * The breakdown needs its custom dimension on the property and plugin
+	 * conversion tracking switched on, since Site Kit has to track the events
+	 * itself to attach the dimension. The dimension may have been created by
+	 * another custom dimensions CTA, which leaves conversion tracking alone.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param {Object}   state    Data store's state.
+	 * @param {GoalType} goalType The goal type whose breakdown to check.
+	 * @return {(boolean|undefined)} Whether the breakdown is enabled, or `undefined` while the dimension or the conversion tracking setting loads.
+	 */
+	isSiteGoalsBreakdownEnabled: createRegistrySelector(
+		( select: Select ) =>
+			( _state: State, goalType: GoalType ): boolean | undefined => {
+				const hasBreakdownDimension = select(
+					MODULES_ANALYTICS_4
+				).hasCustomDimensions(
+					SITE_GOALS_BREAKDOWN_CONFIG_BY_GOAL_TYPE[ goalType ]
+						.customDimension
+				);
+
+				// Without the dimension there is nothing more to wait for.
+				if ( hasBreakdownDimension !== true ) {
+					return hasBreakdownDimension;
+				}
+
+				return select( CORE_SITE ).isConversionTrackingEnabled();
+			}
+	),
+
+	/**
+	 * Gets the breakdown values of a goal type that get a tab.
+	 *
+	 * Reads the values of the goal type's custom dimension from its events,
+	 * and keeps only the accepted ones, as the goal type's breakdown config
+	 * sets them. A value that is not accepted, such as an unrelated plugin
+	 * sharing the provider dimension, counts towards "Other sources" instead.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param {Object}   state    Data store's state.
+	 * @param {GoalType} goalType The goal type whose tab values to get.
+	 * @return {(Array<string>|undefined)} The tab values, an empty array when the dimension is missing, the property's dimensions are never synced, or the values report fails, or `undefined` while loading.
+	 */
+	getSiteGoalsBreakdownTabValues: createRegistrySelector(
+		( select: Select ) =>
+			( _state: State, goalType: GoalType ): string[] | undefined => {
+				const { customDimension, eventNames, acceptedValues } =
+					SITE_GOALS_BREAKDOWN_CONFIG_BY_GOAL_TYPE[ goalType ];
+
+				// Analytics answers 400 for a dimension the property does not
+				// have, so the values report waits for it.
+				const hasBreakdownDimension =
+					select( MODULES_ANALYTICS_4 ).hasCustomDimensions(
+						customDimension
+					);
+
+				// The property's list of custom dimensions stays unset when it was
+				// never synced and the current user can't sync it. Once its lookup
+				// has finished, an unset list means no tabs, like a property
+				// without the dimension.
+				if ( hasBreakdownDimension === undefined ) {
+					return select( MODULES_ANALYTICS_4 ).hasFinishedResolution(
+						'getAvailableCustomDimensions'
+					)
+						? []
+						: undefined;
+				}
+
+				if ( ! hasBreakdownDimension ) {
+					return [];
+				}
+
+				const values = select( MODULES_ANALYTICS_4 ).getBreakdownValues(
+					customDimension,
+					eventNames
+				) as string[] | undefined;
+
+				// The values stay `undefined` until the report has loaded, even
+				// while it reloads.
+				if (
+					select( MODULES_ANALYTICS_4 ).isLoadingBreakdownValues(
+						customDimension,
+						eventNames
+					)
+				) {
+					return undefined;
+				}
+
+				// A failed values report means no tabs.
+				if ( values === undefined ) {
+					return [];
+				}
+
+				if ( ! acceptedValues ) {
+					return values;
+				}
+
+				return values.filter( ( value ) =>
+					acceptedValues.includes( value )
+				);
+			}
+	),
+
+	/**
+	 * Gets the breakdown state of a goal type's Site Goals widget.
+	 *
+	 * The gathering data badges, the view events, the conversion tracking
+	 * disabled notice and the tour read the breakdown state from here.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param {Object}   state    Data store's state.
+	 * @param {GoalType} goalType The goal type whose breakdown state to get.
+	 * @return {(string|undefined)} One of `SITE_GOALS_BREAKDOWN_STATES`, or `undefined` while loading.
+	 */
+	getSiteGoalsBreakdownState: createRegistrySelector(
+		( select: Select ) =>
+			(
+				_state: State,
+				goalType: GoalType
+			): SiteGoalsBreakdownState | undefined => {
+				const isShowingContent =
+					select(
+						MODULES_ANALYTICS_4
+					).isSiteGoalsWidgetShowingContent( goalType );
+
+				if ( isShowingContent === undefined ) {
+					return undefined;
+				}
+
+				// A widget that shows the removal notice has no breakdown.
+				if ( ! isShowingContent ) {
+					return SITE_GOALS_BREAKDOWN_STATES.UNAVAILABLE;
+				}
+
+				const isEnabled =
+					select( MODULES_ANALYTICS_4 ).isSiteGoalsBreakdownEnabled(
+						goalType
+					);
+
+				if ( isEnabled === undefined ) {
+					return undefined;
+				}
+
+				// This state reads no values report while the breakdown gathers
+				// data.
+				if ( isEnabled ) {
+					const isGatheringData = select(
+						MODULES_ANALYTICS_4
+					).areCustomDimensionsGatheringData( [
+						SITE_GOALS_BREAKDOWN_CONFIG_BY_GOAL_TYPE[ goalType ]
+							.customDimension,
+					] );
+
+					if ( isGatheringData !== false ) {
+						return isGatheringData
+							? SITE_GOALS_BREAKDOWN_STATES.GATHERING_DATA
+							: undefined;
+					}
+				}
+
+				const tabValues = select(
+					MODULES_ANALYTICS_4
+				).getSiteGoalsBreakdownTabValues( goalType ) as
+					| string[]
+					| undefined;
+
+				if ( tabValues === undefined ) {
+					return undefined;
+				}
+
+				if ( isEnabled ) {
+					return tabValues.length
+						? SITE_GOALS_BREAKDOWN_STATES.ACTIVE
+						: SITE_GOALS_BREAKDOWN_STATES.NO_VALUES;
+				}
+
+				// When conversion tracking is switched off after the breakdown
+				// was in use, the tabs stay, built from the data collected so
+				// far. When it was never on, the dimension holds no values.
+				return tabValues.length
+					? SITE_GOALS_BREAKDOWN_STATES.PAUSED
+					: SITE_GOALS_BREAKDOWN_STATES.NOT_ENABLED;
+			}
+	),
+
+	/**
+	 * Checks whether the conversion tracking disabled notice shows above the
+	 * Site Goals widgets.
+	 *
+	 * The notice shows while the breakdown of any goal type is paused: plugin
+	 * conversion tracking is off, and the widget keeps the tabs from before.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @return {(boolean|undefined)} `true` when the notice shows, `false` when it does not, and `undefined` while loading or when a failed values report leaves it unknown.
+	 */
+	shouldShowSiteGoalsConversionTrackingDisabledNotice: createRegistrySelector(
+		( select: Select ) => (): boolean | undefined => {
+			const isConversionTrackingEnabled =
+				select( CORE_SITE ).isConversionTrackingEnabled();
+
+			// No breakdown is paused while conversion tracking is on, so the
+			// breakdown states need not load.
+			if ( isConversionTrackingEnabled !== false ) {
+				return isConversionTrackingEnabled === undefined
+					? undefined
+					: false;
+			}
+
+			let isUnknown = false;
+
+			for ( const goalType of Object.values( GOAL_TYPES ) ) {
+				// Only a breakdown whose dimension exists can be paused, so a
+				// goal type without one needs no breakdown state to load.
+				const { customDimension, eventNames } =
+					SITE_GOALS_BREAKDOWN_CONFIG_BY_GOAL_TYPE[ goalType ];
+				const hasBreakdownDimension =
+					select( MODULES_ANALYTICS_4 ).hasCustomDimensions(
+						customDimension
+					);
+
+				if ( hasBreakdownDimension === false ) {
+					continue;
+				}
+
+				const breakdownState =
+					select( MODULES_ANALYTICS_4 ).getSiteGoalsBreakdownState(
+						goalType
+					);
+
+				if ( breakdownState === SITE_GOALS_BREAKDOWN_STATES.PAUSED ) {
+					return true;
+				}
+
+				if ( breakdownState === undefined ) {
+					isUnknown = true;
+				}
+
+				// A failed values report reads as no tab values, so a breakdown
+				// that was in use looks like one that was never enabled.
+				if (
+					breakdownState ===
+						SITE_GOALS_BREAKDOWN_STATES.NOT_ENABLED &&
+					select( MODULES_ANALYTICS_4 ).getBreakdownValues(
+						customDimension,
+						eventNames
+					) === undefined
+				) {
+					isUnknown = true;
+				}
+			}
+
+			return isUnknown ? undefined : false;
+		}
 	),
 
 	/**

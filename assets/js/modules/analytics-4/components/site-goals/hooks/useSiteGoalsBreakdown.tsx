@@ -48,9 +48,7 @@ export interface SiteGoalsBreakdown {
 }
 
 export interface UseSiteGoalsBreakdownOptions {
-	eventNames?: string[];
 	detectionEventNames?: string[];
-	supportedValues?: string[];
 }
 
 /**
@@ -61,89 +59,54 @@ export interface UseSiteGoalsBreakdownOptions {
  * @since 1.190.0 Held every breakdown report back until plugin conversion tracking is enabled too.
  * @since 1.192.0 Stopped holding the breakdown reports back for plugin conversion tracking, so the tabs stay when it is switched off later.
  * @since 1.194.0 Added `knownActiveTabID`.
+ * @since n.e.x.t Read the tab values from `getSiteGoalsBreakdownTabValues()`, so the goal type's breakdown config sets the events and the accepted values.
  *
- * @param {string} goalType                      The goal type whose breakdown dimension to resolve.
- * @param {Object} [options]                     Discovery, detection and allowlist options.
- * @param {Array}  [options.eventNames]          Events to scope the discovered values to.
- * @param {Array}  [options.detectionEventNames] Events used to detect "Other sources" data; defaults to `eventNames`.
- * @param {Array}  [options.supportedValues]     Allowlist of values that get a tab; any other value is excluded.
+ * @param {string} goalType                      The goal type whose breakdown to resolve.
+ * @param {Object} [options]                     Optional. Detection options.
+ * @param {Array}  [options.detectionEventNames] Optional. Events used to detect "Other sources" data.
  * @return {Object} The breakdown state.
  */
 export function useSiteGoalsBreakdown(
 	goalType: GoalType,
-	{
-		eventNames = [],
-		detectionEventNames = eventNames,
-		supportedValues,
-	}: UseSiteGoalsBreakdownOptions = {}
+	{ detectionEventNames = [] }: UseSiteGoalsBreakdownOptions = {}
 ): SiteGoalsBreakdown {
 	const breakdownDimension =
 		SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE[ goalType ];
 
-	// Analytics answers 400 for a dimension the property does not have, so
-	// every report below waits for it to appear in the synced dimensions.
-	// Plugin conversion tracking is not part of this check: when it is
-	// switched off after the breakdown was in use, the tabs stay, built from
-	// the data collected so far, and `ConversionTrackingDisabledNotice` warns
-	// that the breakdown has stopped updating. When conversion tracking was
-	// never on, the dimension holds no values, so no tabs appear.
-	const hasBreakdownDimension = useInViewSelect(
-		( select: Select ) =>
-			select( MODULES_ANALYTICS_4 ).hasCustomDimensions(
-				breakdownDimension
-			),
-		[ breakdownDimension ]
-	) as boolean | undefined;
-
 	// The tab structure (the values below and `hasUnattributedEvents`) is
 	// evaluated over a fixed 90-day discovery window in the datastore, so it is
 	// stable for the session — changing the dashboard date range never adds or
-	// removes tabs, only the metrics follow the selected range.
+	// removes tabs, only the metrics follow the selected range. The tabs stay
+	// when plugin conversion tracking is switched off after the breakdown was
+	// in use, and `ConversionTrackingDisabledNotice` warns that the breakdown
+	// has stopped updating.
 	const breakdownValues = useInViewSelect(
-		( select: Select ) => {
-			if ( ! hasBreakdownDimension ) {
-				return undefined;
-			}
-
-			const values = select( MODULES_ANALYTICS_4 ).getBreakdownValues(
-				breakdownDimension,
-				eventNames
-			) as string[] | undefined;
-
-			// Restrict the tabs to the allowlist so values that aren't supported
-			// (e.g. an unrelated plugin sharing the provider dimension) surface in
-			// "Other sources" instead of as their own tab.
-			if ( ! values || ! supportedValues ) {
-				return values;
-			}
-
-			return values.filter( ( value ) =>
-				supportedValues.includes( value )
-			);
-		},
-		[
-			breakdownDimension,
-			eventNames,
-			supportedValues,
-			hasBreakdownDimension,
-		]
+		( select: Select ) =>
+			select( MODULES_ANALYTICS_4 ).getSiteGoalsBreakdownTabValues(
+				goalType
+			),
+		[ goalType ]
 	) as string[] | undefined;
 
+	const hasBreakdownTabs = !! breakdownValues?.length;
+
+	// Without tab values there is no "Other sources" tab, so its reports wait
+	// for them, and for the dimension they are scoped by.
 	const hasOtherSources =
 		( useInViewSelect(
 			( select: Select ) =>
-				hasBreakdownDimension
+				hasBreakdownTabs
 					? select( MODULES_ANALYTICS_4 ).hasUnattributedEvents(
 							breakdownDimension,
 							detectionEventNames,
-							breakdownValues ?? []
+							breakdownValues
 					  )
 					: undefined,
 			[
 				breakdownDimension,
 				detectionEventNames,
 				breakdownValues,
-				hasBreakdownDimension,
+				hasBreakdownTabs,
 			]
 		) as boolean | undefined ) ?? false;
 
@@ -155,7 +118,7 @@ export function useSiteGoalsBreakdown(
 				? select( MODULES_ANALYTICS_4 ).getUnattributedEventCounts(
 						breakdownDimension,
 						detectionEventNames,
-						breakdownValues ?? []
+						breakdownValues
 				  )
 				: undefined,
 		[
@@ -169,43 +132,17 @@ export function useSiteGoalsBreakdown(
 	const otherSourcesCount = otherSourceCounts?.currentCount ?? 0;
 	const otherSourcesPreviousCount = otherSourceCounts?.previousCount ?? 0;
 
-	const hasBreakdownTabs = !! breakdownValues?.length;
 	const [ selectedTab, setSelectedTab ] = useState< string | null >( null );
 
 	const activeTabID = selectedTab ?? breakdownValues?.[ 0 ] ?? '';
-
-	const isLoadingBreakdownValues = useInViewSelect(
-		( select: Select ) =>
-			hasBreakdownDimension
-				? select( MODULES_ANALYTICS_4 ).isLoadingBreakdownValues(
-						breakdownDimension,
-						eventNames
-				  )
-				: false,
-		[ breakdownDimension, eventNames, hasBreakdownDimension ]
-	) as boolean | undefined;
-
-	// The property's list of custom dimensions stays unset when it was never
-	// synced and the current user can't sync it. Once its lookup has finished,
-	// an unset list means no tabs, like a property without the dimension.
-	const isLoadingCustomDimensions = useInViewSelect(
-		( select: Select ) =>
-			! select( MODULES_ANALYTICS_4 ).hasFinishedResolution(
-				'getAvailableCustomDimensions'
-			),
-		[]
-	);
 
 	// While the tabs load, `activeTabID` is an empty string, which can't be
 	// told apart from a widget without tabs, so `knownActiveTabID` stays
 	// `undefined` until it is known whether the widget has tabs. Otherwise the
 	// insight notice would request the insight of the whole widget and then
-	// the one of the first tab. A failed report of breakdown values also
-	// means no tabs.
-	const isLoadingBreakdown =
-		isLoadingCustomDimensions !== false ||
-		isLoadingBreakdownValues !== false;
-	const knownActiveTabID = isLoadingBreakdown ? undefined : activeTabID;
+	// the one of the first tab.
+	const knownActiveTabID =
+		breakdownValues === undefined ? undefined : activeTabID;
 
 	const isOtherSourcesTab =
 		activeTabID === SITE_GOALS_BREAKDOWN_OTHER_SOURCES_TAB_ID;
