@@ -1419,6 +1419,109 @@ describe( 'SetupCTASurvey', () => {
 			);
 		} );
 
+		describe( 'Analytics gate error screens', () => {
+			function provideDisconnectedAnalytics() {
+				provideModules( registry, [
+					{
+						slug: MODULE_SLUG_READER_REVENUE_MANAGER,
+						active: true,
+						connected: false,
+					},
+					{
+						slug: MODULE_SLUG_ANALYTICS_4,
+						active: false,
+						connected: false,
+					},
+				] );
+			}
+
+			function provideNoPropertyAccess() {
+				providePropertyAccess( false );
+			}
+
+			function provideFailedAccessCheck() {
+				// Clears the access provided in the outer `beforeEach()`, so the
+				// check runs.
+				registry
+					.dispatch( CORE_MODULES )
+					.receiveCheckModuleAccess(
+						{ access: undefined },
+						{ slug: MODULE_SLUG_ANALYTICS_4 }
+					);
+
+				fetchMock.postOnce( checkAccessEndpoint, {
+					body: {
+						code: 'internal_server_error',
+						message: 'Access check failed',
+						data: { status: 500 },
+					},
+					status: 500,
+				} );
+			}
+
+			beforeEach( () => {
+				global.location.href =
+					'http://example.com/?cta=survey&step=connect-publication';
+
+				provideUserCapabilities( registry );
+			} );
+
+			it.each( [
+				[
+					'Analytics is not connected',
+					provideDisconnectedAnalytics,
+					false,
+				],
+				[
+					'the user has no access to the property',
+					provideNoPropertyAccess,
+					false,
+				],
+				[ 'the access check fails', provideFailedAccessCheck, true ],
+			] )(
+				'should track the start of the setup once when %s',
+				async ( _, provideGateState, logsError ) => {
+					// The Analytics edit scope isn't needed on these screens.
+					provideUserAuthentication( registry, {
+						grantedScopes: EXPRESS_SETUP_SCOPES,
+					} );
+					provideGateState();
+
+					const { container, waitForRegistry } = render(
+						<SetupCTASurvey />,
+						{ registry, viewContext: VIEW_CONTEXT_MODULE_SETUP }
+					);
+
+					await waitForRegistry();
+
+					expectErrorScreen( container );
+
+					if ( logsError ) {
+						expect( console ).toHaveErrored();
+					}
+
+					expect( getTrackedEvents( 'start_setup' ) ).toEqual( [
+						[ eventCategory, 'start_setup', 'no-publication' ],
+					] );
+				}
+			);
+
+			it( 'should not track the start of the setup without the express setup scopes', async () => {
+				provideUserAuthentication( registry, { grantedScopes: [] } );
+				provideDisconnectedAnalytics();
+
+				const { container, waitForRegistry } = render(
+					<SetupCTASurvey />,
+					{ registry, viewContext: VIEW_CONTEXT_MODULE_SETUP }
+				);
+
+				await waitForRegistry();
+
+				expectErrorScreen( container );
+				expect( getTrackedEvents( 'start_setup' ) ).toHaveLength( 0 );
+			} );
+		} );
+
 		it( 'should track the start of the setup on the existing CTA step', async () => {
 			global.location.href =
 				'http://example.com/?cta=survey&step=terms-of-service';

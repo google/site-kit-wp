@@ -124,7 +124,8 @@ export default function useExpressSetupFlowEvents( {
 		trackEvent( 'start_setup', label );
 	}, [ hasRequiredScopes, publicationID, trackEvent ] );
 
-	// Each step's start is tracked once, when it is first in view.
+	// A step's start is tracked once each time the user arrives at it, when it
+	// is first in view, so going back to a step tracks its start again.
 	const [ stepInView, setStepInView ] = useState< string >();
 	const trackedStartStepRef = useRef< string >();
 

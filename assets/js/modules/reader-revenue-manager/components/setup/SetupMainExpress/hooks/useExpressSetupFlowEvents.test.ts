@@ -351,6 +351,33 @@ describe( 'useExpressSetupFlowEvents', () => {
 			] );
 		} );
 
+		it( 'should be tracked again when going back to a step and forward again', () => {
+			const { result, rerender } = renderUseExpressSetupFlowEvents( {
+				currentStep: surveyQuestionsStep,
+			} );
+
+			act( () => {
+				result.current.trackStepInView();
+			} );
+
+			[ surveyCTAStep, surveyQuestionsStep, surveyCTAStep ].forEach(
+				( currentStep ) => {
+					rerender( { currentStep, hasRequiredScopes: true } );
+
+					act( () => {
+						result.current.trackStepInView();
+					} );
+				}
+			);
+
+			expect( getTrackedEvents( 'start_step' ) ).toEqual( [
+				[ EVENT_CATEGORY, 'start_step', 'survey-questions' ],
+				[ EVENT_CATEGORY, 'start_step', 'survey-cta' ],
+				[ EVENT_CATEGORY, 'start_step', 'survey-questions' ],
+				[ EVENT_CATEGORY, 'start_step', 'survey-cta' ],
+			] );
+		} );
+
 		it( 'should not track the completion of the setup with the setup complete step', () => {
 			const { result } = renderUseExpressSetupFlowEvents( {
 				currentStep: setupCompleteStep,
