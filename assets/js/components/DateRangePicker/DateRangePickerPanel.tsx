@@ -23,6 +23,7 @@ import FocusTrap from 'focus-trap-react';
 import {
 	CSSProperties,
 	FC,
+	Fragment,
 	RefObject,
 	useCallback,
 	useRef,
@@ -39,8 +40,17 @@ import { ESCAPE } from '@wordpress/keycodes';
 /**
  * Internal dependencies
  */
+import Typography from '@/js/components/Typography';
+import { SIZE_LARGE, TYPE_TITLE } from '@/js/components/Typography/constants';
 import { Button } from '@/js/googlesitekit-components';
+import {
+	BREAKPOINT_SMALL,
+	BREAKPOINT_TABLET,
+	useBreakpoint,
+} from '@/js/hooks/useBreakpoint';
 import { useKeyCodesInside } from '@/js/hooks/useKeyCodesInside';
+import CloseIcon from '@/svg/icons/close.svg';
+import Calendar from './Calendar';
 import {
 	DATE_RANGE_PICKER_PANEL_ID,
 	DATE_RANGE_PICKER_PANEL_MIN_HEIGHT,
@@ -48,6 +58,7 @@ import {
 } from './constants';
 import DateFields from './DateFields';
 import PresetRail from './PresetRail';
+import { useAdminBarOffset } from './useAdminBarOffset';
 import { getMonthMenu } from './utils';
 
 interface DateRangePickerPanelProps {
@@ -68,6 +79,11 @@ const DateRangePickerPanel: FC< DateRangePickerPanelProps > = ( {
 	onClose,
 } ) => {
 	const panelRef = useRef< HTMLDivElement >( null );
+
+	const breakpoint = useBreakpoint();
+	const isPhone = breakpoint === BREAKPOINT_SMALL;
+	const adminBarOffset = useAdminBarOffset();
+
 	const [ focusTrapContainers, setFocusTrapContainers ] = useState<
 		HTMLElement[] | undefined // eslint-disable-line sitekit/acronym-case -- Native DOM type name.
 	>();
@@ -107,53 +123,93 @@ const DateRangePickerPanel: FC< DateRangePickerPanelProps > = ( {
 	useKeyCodesInside( [ ESCAPE ], panelRef, onClose );
 
 	return (
-		<FocusTrap
-			containerElements={ focusTrapContainers }
-			focusTrapOptions={ {
-				allowOutsideClick: () => true,
-				fallbackFocus: () => panelRef.current || document.body,
-			} }
-		>
+		<Fragment>
+			{ /* The backdrop is inside the trigger's wrapper, which the
+			click-away handler ignores, so it closes the panel itself. */ }
 			<div
-				ref={ panelRef }
-				id={ DATE_RANGE_PICKER_PANEL_ID }
-				onFocus={ addMonthMenuToFocusTrap }
-				className="googlesitekit-date-range-picker__panel"
-				role="dialog"
-				aria-modal="true"
-				aria-label={ __( 'Select date range', 'google-site-kit' ) }
-				tabIndex={ -1 }
-				style={
-					{
-						'--googlesitekit-date-picker-panel-width': `${ DATE_RANGE_PICKER_PANEL_WIDTH }px`,
-						'--googlesitekit-date-picker-panel-min-height': `${ DATE_RANGE_PICKER_PANEL_MIN_HEIGHT }px`,
-						'--googlesitekit-date-picker-panel-top': `${ anchorTop }px`,
-						'--googlesitekit-date-picker-panel-left': `${ anchorLeft }px`,
-					} as CSSProperties
-				}
+				className="googlesitekit-date-range-picker__backdrop"
+				onClick={ onClose }
+				role="presentation"
+			/>
+			<FocusTrap
+				containerElements={ focusTrapContainers }
+				focusTrapOptions={ {
+					allowOutsideClick: () => true,
+					fallbackFocus: () => panelRef.current || document.body,
+				} }
 			>
-				<div className="googlesitekit-date-range-picker__rail">
-					<PresetRail />
-				</div>
-				<div className="googlesitekit-date-range-picker__calendar-pane">
-					<DateFields />
-					<div className="googlesitekit-date-range-picker__calendar" />
-					<div className="googlesitekit-date-range-picker__footer">
-						{ /* @ts-expect-error - The `Button` component is not typed yet. */ }
-						<Button onClick={ onClose } tertiary>
-							{ __( 'Cancel', 'google-site-kit' ) }
-						</Button>
-						{ /* @ts-expect-error - The `Button` component is not typed yet. */ }
-						<Button
-							onClick={ onApply }
-							disabled={ isApplyDisabled }
-						>
-							{ __( 'Apply', 'google-site-kit' ) }
-						</Button>
+				<div
+					ref={ panelRef }
+					id={ DATE_RANGE_PICKER_PANEL_ID }
+					onFocus={ addMonthMenuToFocusTrap }
+					className="googlesitekit-date-range-picker__panel"
+					role="dialog"
+					aria-modal="true"
+					aria-label={ __( 'Select date range', 'google-site-kit' ) }
+					tabIndex={ -1 }
+					style={
+						{
+							'--googlesitekit-date-picker-panel-width': `${ DATE_RANGE_PICKER_PANEL_WIDTH }px`,
+							'--googlesitekit-date-picker-panel-min-height': `${ DATE_RANGE_PICKER_PANEL_MIN_HEIGHT }px`,
+							'--googlesitekit-date-picker-panel-top': `${ anchorTop }px`,
+							'--googlesitekit-date-picker-panel-left': `${ anchorLeft }px`,
+							'--googlesitekit-date-picker-panel-admin-bar-offset': `${ adminBarOffset }px`,
+						} as CSSProperties
+					}
+				>
+					{ isPhone && (
+						<div className="googlesitekit-date-range-picker__header">
+							<Typography
+								as="h2"
+								className="googlesitekit-date-range-picker__title"
+								size={ SIZE_LARGE }
+								type={ TYPE_TITLE }
+							>
+								{ __( 'Date range', 'google-site-kit' ) }
+							</Typography>
+							<Button
+								// @ts-expect-error - The `Button` component is not typed yet.
+								className="googlesitekit-date-range-picker__close"
+								icon={
+									<CloseIcon width={ 14 } height={ 14 } />
+								}
+								onClick={ onClose }
+								aria-label={ __( 'Close', 'google-site-kit' ) }
+								hideTooltipTitle
+								text
+							/>
+						</div>
+					) }
+					<div className="googlesitekit-date-range-picker__rail">
+						<PresetRail layout={ isPhone ? 'chips' : 'list' } />
+					</div>
+					<div className="googlesitekit-date-range-picker__calendar-pane">
+						<DateFields />
+						<Calendar
+							layout={
+								breakpoint === BREAKPOINT_TABLET
+									? 'list'
+									: 'columns'
+							}
+							columns={ isPhone ? 1 : 2 }
+						/>
+						<div className="googlesitekit-date-range-picker__footer">
+							{ /* @ts-expect-error - The `Button` component is not typed yet. */ }
+							<Button onClick={ onClose } tertiary>
+								{ __( 'Cancel', 'google-site-kit' ) }
+							</Button>
+							{ /* @ts-expect-error - The `Button` component is not typed yet. */ }
+							<Button
+								onClick={ onApply }
+								disabled={ isApplyDisabled }
+							>
+								{ __( 'Apply', 'google-site-kit' ) }
+							</Button>
+						</div>
 					</div>
 				</div>
-			</div>
-		</FocusTrap>
+			</FocusTrap>
+		</Fragment>
 	);
 };
 

@@ -146,6 +146,16 @@ describe( 'DateRangePicker', () => {
 			],
 			[ 'an outside click', () => fireEvent.mouseDown( document.body ) ],
 			[
+				'a click on the backdrop',
+				() => {
+					const backdrop = document.querySelector(
+						'.googlesitekit-date-range-picker__backdrop'
+					) as Element;
+					fireEvent.mouseDown( backdrop );
+					fireEvent.click( backdrop );
+				},
+			],
+			[
 				'the trigger being pressed again',
 				( getByRole: ReturnType< typeof render >[ 'getByRole' ] ) => {
 					const trigger = getByRole( 'button', {

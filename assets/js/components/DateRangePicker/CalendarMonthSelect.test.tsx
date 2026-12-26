@@ -90,6 +90,17 @@ describe( 'CalendarMonthSelect', () => {
 		delete global._googlesitekitLegacyData.locale;
 	} );
 
+	it( 'should give the styles every month label to size the select with', () => {
+		const { container } = render( <CalendarMonthSelect />, { registry } );
+
+		expect(
+			container
+				.querySelector( '[data-month-labels]' )
+				?.getAttribute( 'data-month-labels' )
+				?.split( '\n' )
+		).toEqual( getOptionLabels() );
+	} );
+
 	it( 'should list the current month and the 13 months before it, newest first', () => {
 		render( <CalendarMonthSelect />, {
 			registry,

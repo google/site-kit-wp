@@ -19,7 +19,7 @@
 /**
  * Internal dependencies
  */
-import { getLocale } from './i18n';
+import { dayFormat, getLocale, weekdayFormat } from './i18n';
 
 function createGlobal( locale: string ) {
 	return {
@@ -207,5 +207,81 @@ describe( 'getLocale', () => {
 
 	it( 'should return the browser language for an empty locale', () => {
 		expect( getLocale( createGlobal( '' ) ) ).toBe( 'fr-CA' );
+	} );
+} );
+
+describe( 'weekdayFormat', () => {
+	// 7 September 2026 is a Monday.
+	const monday = new Date( 2026, 8, 7 );
+
+	afterEach( () => {
+		Object.assign( global._googlesitekitLegacyData, { locale: 'en_US' } );
+	} );
+
+	it.each( [
+		[ 'long', 'Monday' ],
+		[ 'narrow', 'M' ],
+	] )( 'should format the weekday in the %s format', ( format, expected ) => {
+		expect(
+			weekdayFormat(
+				monday,
+				format as Intl.DateTimeFormatOptions[ 'weekday' ]
+			)
+		).toBe( expected );
+	} );
+
+	it( 'should default to the long format', () => {
+		expect( weekdayFormat( monday ) ).toBe( 'Monday' );
+		expect( weekdayFormat( monday, undefined ) ).toBe( 'Monday' );
+	} );
+
+	it( 'should format the weekday in the user locale', () => {
+		Object.assign( global._googlesitekitLegacyData, { locale: 'de_DE' } );
+
+		expect( weekdayFormat( monday, 'long' ) ).toBe( 'Montag' );
+	} );
+} );
+
+describe( 'dayFormat', () => {
+	const date = new Date( 2026, 8, 7 );
+
+	afterEach( () => {
+		Object.assign( global._googlesitekitLegacyData, { locale: 'en_US' } );
+	} );
+
+	it.each( [
+		[ 'numeric', '7' ],
+		[ '2-digit', '07' ],
+	] )( 'should format the day in the %s format', ( format, expected ) => {
+		expect(
+			dayFormat( date, format as Intl.DateTimeFormatOptions[ 'day' ] )
+		).toBe( expected );
+	} );
+
+	it( 'should reuse one formatter for each locale and format', () => {
+		const dateTimeFormatSpy = jest.spyOn( Intl, 'DateTimeFormat' );
+
+		Object.assign( global._googlesitekitLegacyData, { locale: 'fr_FR' } );
+
+		dayFormat( date, '2-digit' );
+		dayFormat( new Date( 2026, 8, 8 ), '2-digit' );
+
+		weekdayFormat( date, 'short' );
+		weekdayFormat( new Date( 2026, 8, 8 ), 'short' );
+
+		expect( dateTimeFormatSpy ).toHaveBeenCalledTimes( 2 );
+
+		dateTimeFormatSpy.mockRestore();
+	} );
+
+	it( 'should default to the numeric format', () => {
+		expect( dayFormat( date ) ).toBe( '7' );
+		expect( dayFormat( date, undefined ) ).toBe( '7' );
+	} );
+
+	it( 'should format the day with the digits of the user locale', () => {
+		Object.assign( global._googlesitekitLegacyData, { locale: 'ar_EG' } );
+
+		expect( dayFormat( date, 'numeric' ) ).toBe( '٧' );
 	} );
 } );

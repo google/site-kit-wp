@@ -42,6 +42,10 @@ import { getOpenMonthMenu } from './utils';
 
 const SELECT_TRIGGER_SELECTOR = '.mdc-select__selected-text';
 
+function getMonthLabel( month: string ) {
+	return formatDate( `${ month }-01`, { month: 'long', day: undefined } );
+}
+
 const CalendarMonthSelect: FC = () => {
 	const { selection, setSelection, setFocusTarget, setVisibleMonth } =
 		useDraftDates();
@@ -145,7 +149,13 @@ const CalendarMonthSelect: FC = () => {
 	);
 
 	return (
-		<div ref={ wrapperRef }>
+		<div
+			ref={ wrapperRef }
+			className="googlesitekit-date-range-picker__month-select-sizer"
+			// The menu is rendered outside the panel, so give the styles every
+			// label, one per line, to size the select to the widest.
+			data-month-labels={ months.map( getMonthLabel ).join( '\n' ) }
+		>
 			<Select
 				id="googlesitekit-date-range-picker-month-select"
 				className="googlesitekit-date-range-picker__month-select"
@@ -161,10 +171,7 @@ const CalendarMonthSelect: FC = () => {
 						value={ month }
 						className={ DATE_RANGE_PICKER_MONTH_OPTION_CLASS }
 					>
-						{ formatDate( `${ month }-01`, {
-							month: 'long',
-							day: undefined,
-						} ) }
+						{ getMonthLabel( month ) }
 					</Option>
 				) ) }
 			</Select>

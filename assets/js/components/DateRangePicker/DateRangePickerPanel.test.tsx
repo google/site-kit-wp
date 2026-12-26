@@ -25,20 +25,28 @@ import {
 	act,
 	createTestRegistry,
 	fireEvent,
+	provideSiteInfo,
 	render,
 	screen,
 	waitFor,
 } from '@tests/js/test-utils';
+import { waitForTimeouts } from '@tests/js/utils';
+import { getViewportWidth, setViewportWidth } from '@tests/js/viewport-utils';
 import { FORM_DATE_RANGE_PICKER, FORM_KEY_SELECTION } from './constants';
 import DateRangePickerPanel from './DateRangePickerPanel';
 
 describe( 'DateRangePickerPanel', () => {
 	const onApply = jest.fn();
 	const onClose = jest.fn();
+	let registry: ReturnType< typeof createTestRegistry >;
 
 	beforeEach( () => {
 		onApply.mockClear();
 		onClose.mockClear();
+
+		registry = createTestRegistry();
+		provideSiteInfo( registry );
+		registry.dispatch( CORE_USER ).setReferenceDate( '2026-08-31' );
 	} );
 
 	function renderPanel() {
@@ -54,7 +62,8 @@ describe( 'DateRangePickerPanel', () => {
 				triggerWrapperRef={ { current: triggerWrapper } }
 				onApply={ onApply }
 				onClose={ onClose }
-			/>
+			/>,
+			{ registry }
 		);
 
 		return { ...result, trigger };
@@ -111,6 +120,11 @@ describe( 'DateRangePickerPanel', () => {
 		expect( dialog.contains( dialog.ownerDocument.activeElement ) ).toBe(
 			true
 		);
+
+		// Let the tooltip of a focused icon-only control finish opening.
+		await act( async () => {
+			await waitForTimeouts( 200 );
+		} );
 	} );
 
 	it( 'should call onClose when Cancel is pressed', () => {
@@ -171,8 +185,6 @@ describe( 'DateRangePickerPanel', () => {
 	} );
 
 	describe( 'month select', () => {
-		let registry: ReturnType< typeof createTestRegistry >;
-
 		beforeEach( () => {
 			registry = createTestRegistry();
 			registry.dispatch( CORE_USER ).setReferenceDate( '2026-08-20' );
@@ -250,5 +262,121 @@ describe( 'DateRangePickerPanel', () => {
 				).not.toBeNull()
 			);
 		} );
+	} );
+
+	it( 'should call onClose when the backdrop is clicked', () => {
+		const { container } = renderPanel();
+
+		fireEvent.click(
+			container.querySelector(
+				'.googlesitekit-date-range-picker__backdrop'
+			) as Element
+		);
+
+		expect( onClose ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	it( 'should follow the admin bar as it scrolls out of view', () => {
+		const adminBar = document.createElement( 'div' );
+		adminBar.id = 'wpadminbar';
+		document.body.appendChild( adminBar );
+
+		let bottom = 46;
+		adminBar.getBoundingClientRect = () => ( { bottom } as DOMRect );
+
+		function getOffset() {
+			return screen
+				.getByRole( 'dialog' )
+				.style.getPropertyValue(
+					'--googlesitekit-date-picker-panel-admin-bar-offset'
+				);
+		}
+
+		renderPanel();
+		expect( getOffset() ).toBe( '46px' );
+
+		bottom = 10;
+		fireEvent.scroll( window );
+		expect( getOffset() ).toBe( '10px' );
+
+		bottom = -200;
+		fireEvent.scroll( window );
+		expect( getOffset() ).toBe( '0px' );
+
+		adminBar.remove();
+	} );
+
+	describe( 'at each viewport width', () => {
+		const originalViewportWidth = getViewportWidth();
+
+		beforeEach( () => {
+			// jsdom does not implement `scrollIntoView()`, which the tablet
+			// layout's month list uses.
+			Element.prototype.scrollIntoView = jest.fn();
+		} );
+
+		afterEach( () => {
+			setViewportWidth( originalViewportWidth );
+			// @ts-expect-error - Restores jsdom, which has no `scrollIntoView()`.
+			delete Element.prototype.scrollIntoView;
+		} );
+
+		it( 'should show a header with the title and a close button at phone width', () => {
+			setViewportWidth( 420 );
+
+			const { getByRole } = renderPanel();
+
+			expect(
+				getByRole( 'heading', { name: 'Date range' } )
+			).toBeInTheDocument();
+
+			fireEvent.click( getByRole( 'button', { name: 'Close' } ) );
+
+			expect( onClose ).toHaveBeenCalledTimes( 1 );
+		} );
+
+		it.each( [
+			[ 'tablet', 868 ],
+			[ 'desktop', 1124 ],
+		] )( 'should not show the header at %s width', ( _, width ) => {
+			setViewportWidth( width );
+
+			const { queryByRole } = renderPanel();
+
+			expect(
+				queryByRole( 'heading', { name: 'Date range' } )
+			).not.toBeInTheDocument();
+			expect(
+				queryByRole( 'button', { name: 'Close' } )
+			).not.toBeInTheDocument();
+		} );
+
+		it.each( [
+			// The reference date's selectable window holds 14 months.
+			[ 'phone', 420, 'columns', 1, true ],
+			[ 'tablet', 868, 'list', 14, false ],
+			[ 'desktop', 1124, 'columns', 2, false ],
+		] )(
+			'should lay out the rail and the calendar for %s width',
+			( _, width, calendarLayout, monthCount, hasChips ) => {
+				setViewportWidth( width as number );
+
+				const { container } = renderPanel();
+
+				expect(
+					container.querySelector(
+						`.googlesitekit-calendar--${ calendarLayout }`
+					)
+				).toBeInTheDocument();
+				expect(
+					container.querySelectorAll(
+						'.googlesitekit-calendar__month'
+					)
+				).toHaveLength( monthCount as number );
+				expect(
+					container.querySelectorAll( '.mdc-chip' ).length > 0
+				).toBe( hasChips );
+			}
+		);
 	} );
 } );
