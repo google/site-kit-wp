@@ -1,9 +1,9 @@
 # Design-doc tooling reference
 
 How to set up the workspace, fetch the template, examples and feature documents, and commands
-for checking a design doc and exporting it to Google Docs. Read this when the workspace,
-template, examples or a feature's documents are missing, when finishing a pass over a doc, or
-when preparing it for review.
+for checking a design doc, exporting it to Google Docs and editing it there. Read this when the
+workspace, template, examples or a feature's documents are missing, when finishing a pass over
+a doc, when preparing it for review, or when changing it during review.
 
 ## Setting up the workspace
 
@@ -213,3 +213,21 @@ The hand-written source `.md` is canonical; regenerate the rendered/embedded cop
 rather than editing them. Pasting back from Google Docs leaves Markdown specials
 backslash-escaped (`\+`, `\!`, `\#`, `\[`) — expect and preserve these when syncing edits
 into the source.
+
+## Editing the doc in Google Docs
+
+Once the doc is in review, make each change in the source `.md` first, then the same change in
+Google Docs. With a Google Docs connector that exposes the Docs API's `documents.batchUpdate`,
+ask the user, then add it as suggestions rather than having them paste it:
+
+- **Suggest, don't edit.** Set `writeControl.writeMode` to `SUGGEST`, and `requiredRevisionId`
+  to the revision you read, so the batch fails if the doc has changed since.
+- **Replace phrases, not paragraphs**, so each suggestion reads as a small diff.
+- **Work from the end of the tab backwards**, so a request doesn't move the text later ones
+  point to. Insert the new text at the end of the old, then delete the old: a suggested
+  deletion stays in the doc, so it moves nothing.
+- **Style every inserted run.** Inserted text takes the style of the text before it, so follow
+  each `insertText` with an `updateTextStyle` per run, listing every property the doc uses in
+  `fields` so a plain run drops an inherited code or bold style.
+- **Check the result** by reading the doc again. A suggested run keeps its old style in
+  `textStyle`, and its new one in `suggestedTextStyleChanges`.
