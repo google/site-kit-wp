@@ -532,7 +532,7 @@ describe( 'SettingsEdit', () => {
 
 			await waitForRegistry();
 
-			expect( getByText( 'CTA Placement' ) ).toBeInTheDocument();
+			expect( getByText( 'CTA placement' ) ).toBeInTheDocument();
 			expect( getByText( 'Display CTAs' ) ).toBeInTheDocument();
 		} );
 	} );
@@ -643,7 +643,7 @@ describe( 'SettingsEdit', () => {
 
 		await waitForRegistry();
 
-		expect( getByText( 'CTA Placement' ) ).toBeInTheDocument();
+		expect( getByText( 'CTA placement' ) ).toBeInTheDocument();
 	} );
 
 	it( 'should display the snippet mode setting', async () => {

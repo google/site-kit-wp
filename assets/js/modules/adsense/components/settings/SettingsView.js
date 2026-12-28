@@ -151,7 +151,7 @@ export default function SettingsView() {
 						type="label"
 						className="googlesitekit-settings-module__meta-item-type"
 					>
-						{ __( 'Site Status', 'google-site-kit' ) }
+						{ __( 'Site status', 'google-site-kit' ) }
 					</Typography>
 					<P
 						className="googlesitekit-settings-module__meta-item-data"
@@ -181,7 +181,7 @@ export default function SettingsView() {
 						type="label"
 						className="googlesitekit-settings-module__meta-item-type"
 					>
-						{ __( 'Account Status', 'google-site-kit' ) }
+						{ __( 'Account status', 'google-site-kit' ) }
 					</Typography>
 					<P
 						className="googlesitekit-settings-module__meta-item-data"
@@ -200,7 +200,7 @@ export default function SettingsView() {
 						type="label"
 						className="googlesitekit-settings-module__meta-item-type"
 					>
-						{ __( 'AdSense Code', 'google-site-kit' ) }
+						{ __( 'AdSense code', 'google-site-kit' ) }
 					</Typography>
 					<P
 						className="googlesitekit-settings-module__meta-item-data"
@@ -239,7 +239,7 @@ export default function SettingsView() {
 							type="label"
 							className="googlesitekit-settings-module__meta-item-type"
 						>
-							{ __( 'Web Stories Ad Unit', 'google-site-kit' ) }
+							{ __( 'Web Stories ad unit', 'google-site-kit' ) }
 						</Typography>
 						<P
 							className="googlesitekit-settings-module__meta-item-data"

@@ -177,7 +177,7 @@ describe( 'SettingsView', () => {
 
 		await waitForRegistry();
 
-		expect( getByText( 'Default Product ID' ) ).toBeInTheDocument();
+		expect( getByText( 'Default product ID' ) ).toBeInTheDocument();
 		expect( getByText( 'Display CTAs' ) ).toBeInTheDocument();
 		expect(
 			getByText( 'Content type to display CTAs' )

@@ -147,7 +147,7 @@ export default function SettingsView() {
 						type="label"
 						className="googlesitekit-settings-module__meta-item-type"
 					>
-						{ __( 'Default Product ID', 'google-site-kit' ) }
+						{ __( 'Default product ID', 'google-site-kit' ) }
 					</Typography>
 					<P
 						className="googlesitekit-settings-module__meta-item-data"

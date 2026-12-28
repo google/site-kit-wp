@@ -44,7 +44,7 @@ export default function SettingsView() {
 				type="label"
 				className="googlesitekit-settings-module__meta-item-type"
 			>
-				{ __( 'Connected Property', 'google-site-kit' ) }
+				{ __( 'Connected property', 'google-site-kit' ) }
 			</Typography>
 			<P
 				className="googlesitekit-settings-module__meta-item-data"

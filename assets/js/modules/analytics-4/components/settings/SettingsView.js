@@ -227,7 +227,7 @@ export default function SettingsView() {
 							type="label"
 							className="googlesitekit-settings-module__meta-item-type"
 						>
-							{ __( 'Google Tag ID', 'google-site-kit' ) }
+							{ __( 'Google tag ID', 'google-site-kit' ) }
 						</Typography>
 						<P
 							className="googlesitekit-settings-module__meta-item-data"
@@ -265,7 +265,7 @@ export default function SettingsView() {
 						type="label"
 						className="googlesitekit-settings-module__meta-item-type"
 					>
-						{ __( 'Code Snippet', 'google-site-kit' ) }
+						{ __( 'Code snippet', 'google-site-kit' ) }
 					</Typography>
 					<P
 						className="googlesitekit-settings-module__meta-item-data"
@@ -297,7 +297,7 @@ export default function SettingsView() {
 			<SettingsStatuses
 				statuses={ [
 					{
-						label: __( 'Enhanced Measurement', 'google-site-kit' ),
+						label: __( 'Enhanced measurement', 'google-site-kit' ),
 						status: isEnhancedMeasurementStreamEnabled,
 					},
 					{

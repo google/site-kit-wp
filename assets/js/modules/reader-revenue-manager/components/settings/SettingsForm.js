@@ -281,7 +281,7 @@ export default function SettingsForm( { hasModuleAccess } ) {
 					type="title"
 					className="googlesitekit-settings-module__fields-group-title"
 				>
-					{ __( 'CTA Placement', 'google-site-kit' ) }
+					{ __( 'CTA placement', 'google-site-kit' ) }
 				</Typography>
 				<div className="googlesitekit-rrm-settings-edit__snippet-mode">
 					<SnippetModeSelect
