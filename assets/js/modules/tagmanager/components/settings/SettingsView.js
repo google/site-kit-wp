@@ -138,7 +138,7 @@ export default function SettingsView() {
 								{ isSecondaryAMP && (
 									<span>
 										{ __(
-											'Web Container ID',
+											'Web container ID',
 											'google-site-kit'
 										) }
 									</span>
@@ -208,7 +208,7 @@ export default function SettingsView() {
 								{ isSecondaryAMP && (
 									<span>
 										{ __(
-											'AMP Container ID',
+											'AMP container ID',
 											'google-site-kit'
 										) }
 									</span>
@@ -275,7 +275,7 @@ export default function SettingsView() {
 						type="label"
 						className="googlesitekit-settings-module__meta-item-type"
 					>
-						{ __( 'Tag Manager Code Snippet', 'google-site-kit' ) }
+						{ __( 'Tag Manager code snippet', 'google-site-kit' ) }
 					</Typography>
 
 					<P
