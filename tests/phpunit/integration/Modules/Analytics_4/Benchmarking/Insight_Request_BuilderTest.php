@@ -1598,4 +1598,73 @@ class Insight_Request_BuilderTest extends TestCase {
 		$this->assertSame( array(), array_keys( array_filter( $decimals, fn( $value ) => ! is_float( $value ) ) ), 'Every share and excess change of the request should be a float.' );
 		$this->assertSame( 'a.example.com', $request['contextual_data']['referrers'][0]['referrer'], 'A label should be sent as a string.' );
 	}
+
+	public function test_build_uses_injected_post_categories_lookup() {
+		$calls   = array();
+		$builder = new Insight_Request_Builder(
+			function ( $path, $last_date ) use ( &$calls ) {
+				$calls[] = array( $path, $last_date );
+
+				if ( '/garlic/' === $path ) {
+					return array( 'Gardening', 'Gardening', 'Autumn' );
+				}
+
+				if ( '/invalid/' === $path ) {
+					return 'not-an-array';
+				}
+
+				return array();
+			}
+		);
+
+		$visits          = array(
+			'current'  => 200,
+			'previous' => 100,
+		);
+		$contextual_data = array(
+			'channelPages' => array(
+				array(
+					'channel'  => 'Organic Search',
+					'page'     => '/garlic/',
+					'current'  => 150,
+					'previous' => 80,
+				),
+				array(
+					'channel'  => 'Organic Search',
+					'page'     => '/invalid/',
+					'current'  => 50,
+					'previous' => 20,
+				),
+			),
+		);
+
+		$request = $builder->build(
+			self::START_DATE,
+			self::END_DATE,
+			$this->get_period_baseline( self::SERIES_START_DATE, self::END_DATE, fn() => 100 ),
+			$visits,
+			$contextual_data
+		);
+
+		$this->assertSame(
+			array(
+				array( '/garlic/', self::END_DATE ),
+				array( '/invalid/', self::END_DATE ),
+				array( '/garlic/', '2026-08-18' ),
+				array( '/invalid/', '2026-08-18' ),
+			),
+			$calls,
+			'The injected lookup should receive each top page path with the current and compare period end dates.'
+		);
+		$this->assertSame(
+			array( 'Gardening', 'Autumn' ),
+			$request['contextual_data']['top_pages'][0]['categories'],
+			'Duplicate categories returned by the lookup should be removed.'
+		);
+		$this->assertArrayNotHasKey(
+			'categories',
+			$request['contextual_data']['top_pages'][1],
+			'Non-array lookup results should be ignored rather than added as categories.'
+		);
+	}
 }

@@ -140,7 +140,7 @@ final class Page_Classifier {
 	 * @return string The key, an empty string for the root.
 	 */
 	public static function get_page_key( $url ) {
-		return strtolower( untrailingslashit( self::get_path( $url ) ) );
+		return strtolower( rtrim( self::get_path( $url ), '/\\' ) );
 	}
 
 	/**
@@ -152,7 +152,8 @@ final class Page_Classifier {
 	 * @return string The path, such as `/plant-garlic/`, or an empty string for a URL without one.
 	 */
 	public static function get_path( $url ) {
-		$path = wp_parse_url( trim( (string) $url ), PHP_URL_PATH );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- Keep benchmarking computation free of WordPress runtime helpers.
+		$path = parse_url( trim( (string) $url ), PHP_URL_PATH );
 
 		return is_string( $path ) ? $path : '';
 	}
