@@ -117,6 +117,8 @@ Read **only** what the issue touches. Map:
 
 | If the issue involves… | Read |
 | --- | --- |
+| A new PHP class, a hook callback, or wiring in `Plugin` or a module's `register()` | `architecture.md` |
+| A PHP feature flag check (`Feature_Flags`) | `feature-flags.md` |
 | A module class / lifecycle / interfaces | `module-architecture.md` |
 | Class/method/file naming | `naming-conventions.md` |
 | Constructor DI | `dependency-injection.md` |

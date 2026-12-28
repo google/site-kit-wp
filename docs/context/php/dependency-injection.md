@@ -2,88 +2,71 @@
 
 Site Kit uses constructor-based dependency injection throughout the PHP codebase to achieve loose coupling, testability, and maintainable code architecture.
 
+For how the plugin is wired as a whole, and for the legacy patterns that new code must not copy, see [architecture.md](architecture.md).
+
 ## What is Dependency Injection?
 
-Dependency Injection (DI) is a design pattern where a class receives its dependencies from external sources rather than creating them internally. In Site Kit, dependencies are injected through class constructors, making them explicit and allowing for easy testing with mock objects.
+Dependency Injection (DI) is a design pattern where a class receives its dependencies from external sources rather than creating them internally. In Site Kit, dependencies are injected through class constructors, making them explicit and allowing for easy testing with test doubles.
 
 ## Core Principles
 
 ### 1. Constructor Injection
 
-All dependencies are passed through the constructor, making requirements explicit and immutable.
+All dependencies are passed through the constructor, making requirements explicit.
 
-**Location**: `includes/Plugin.php` (the `init` action closure)
+`Plugin::register()` (`includes/Plugin.php`) is where Site Kit builds its shared services. On the `init` action it creates `Options`, `User_Options`, `Transients`, `Assets`, `Authentication`, `Modules`, and other services once, and passes them to the constructors of the classes that need them. `Modules` then passes `Context`, `Options`, `User_Options`, `Authentication`, and `Assets` to every module it creates.
+
+A class that needs one of these services receives it as a constructor argument. It never builds its own copy and never looks it up.
+
+### 2. Required Arguments in New Classes
+
+A new class takes every collaborator as a required constructor argument:
 
 ```php
-add_action(
-    'init',
-    function () use ( $options, $activation_flag ) {
-        $transients   = new Core\Storage\Transients( $this->context );
-        $user_options = new Core\Storage\User_Options( $this->context, get_current_user_id() );
-        $assets       = new Core\Assets\Assets( $this->context );
+final class Example_Feature {
 
-        $survey_queue = new Core\User_Surveys\Survey_Queue( $user_options );
-        $survey_queue->register();
+    private $context;
+    private $user_options;
+    private $settings;
 
-        $user_input = new Core\User_Input\User_Input( $this->context, $options, $user_options, $survey_queue );
-
-        $authentication = new Core\Authentication\Authentication( $this->context, $options, $user_options, $transients, $user_input );
-        $authentication->register();
-
-        $modules = new Core\Modules\Modules( $this->context, $options, $user_options, $authentication, $assets );
-        $modules->register();
+    public function __construct(
+        Context $context,
+        User_Options $user_options,
+        Example_Settings $settings
+    ) {
+        $this->context      = $context;
+        $this->user_options = $user_options;
+        $this->settings     = $settings;
     }
-);
-```
-
-### 2. Optional Dependencies with Null Coalescing
-
-Dependencies can be optional, with default instances created if not provided. This pattern is used extensively in modules.
-
-**Location**: `includes/Core/Modules/Module.php`
-
-```php
-public function __construct(
-    Context $context,
-    ?Options $options = null,
-    ?User_Options $user_options = null,
-    ?Authentication $authentication = null,
-    ?Assets $assets = null
-) {
-    $this->context        = $context;
-    $this->options        = $options ?: new Options( $this->context );
-    $this->user_options   = $user_options ?: new User_Options( $this->context );
-    $this->authentication = $authentication ?: new Authentication( $this->context, $this->options, $this->user_options );
-    $this->assets         = $assets ?: new Assets( $this->context );
-    $this->transients     = new Transients( $this->context );
-    $this->info           = $this->parse_info( (array) $this->setup_info() );
 }
 ```
 
-Note that `$transients` is **not** a constructor parameter: the base `Module` always
-constructs its own `Transients` instance internally from the context. Only `$options`,
-`$user_options`, `$authentication`, and `$assets` are injectable (optional with defaults).
+`REST_Conversion_Tracking_Controller` is an existing class that follows this pattern: its constructor takes a required `Conversion_Tracking_Settings`.
 
-**Why this pattern is used**:
+Do not give a new class optional arguments with `?: new` fallbacks. A fallback hides a missing argument, and for a shared service it creates a second instance whose state differs from the one the rest of the plugin uses.
 
--   **Testing**: Allows injection of mock dependencies for unit tests
--   **Flexibility**: Easy to swap implementations without modifying the class
--   **Default behavior**: Production code works without explicit dependency provision
--   **Type safety**: PHP 7.4+ nullable type hints ensure correct types
+### 3. Changing Existing Classes
 
-### 3. Type Hinting
-
-All dependencies use strict type hinting to ensure type safety and provide IDE autocomplete support.
+Many existing classes, such as `Module`, `Modules`, `Authentication`, and `Conversion_Tracking`, take optional arguments and fall back to a new instance:
 
 ```php
-public function __construct(
-    Context $context,              // Required dependency
-    ?Options $options = null,      // Optional with default
-    ?User_Options $user_options = null
-) {
-    // Implementation
+public function __construct( Context $context, ?Options $options = null ) {
+    $this->options = $options ?: new Options( $context );
 }
 ```
+
+Code outside Site Kit may construct these classes, so their signatures must not change in a breaking way. When you change an existing class:
+
+-   Keep its existing optional arguments and their `?: new` fallbacks.
+-   Add a new argument at the end of the signature, as an optional argument.
+-   Pass every argument from Site Kit code, including the optional ones. The fallbacks only exist for code outside Site Kit.
+-   Never add a new `?: new` fallback for a shared service: `User_Options`, `Authentication`, `Modules`, or `Assets`. If the class needs one of them, Site Kit code passes the shared instance. When the new argument is optional for compatibility, the class handles `null` without building its own instance, for example by skipping the behavior that needs it.
+
+`Email_Reporting` shows the shape: its required arguments (`Context`, `Modules`, `Email_Reporting_Data_Requests`, `Golinks`, `Authentication`) come first, and its optional `Options` and `User_Options` come last.
+
+### 4. Type Hinting
+
+All dependencies use type hints to ensure type safety and provide IDE autocomplete support. A nullable type (`?Options`) appears only on an optional argument of an existing class.
 
 ## Common Dependency Patterns
 
@@ -102,9 +85,8 @@ class SomeClass {
     }
 
     public function some_method() {
-        // Access context services
         $plugin_url = $this->context->url( 'assets/js/file.js' );
-        $is_amp = $this->context->is_amp();
+        $is_amp     = $this->context->is_amp();
     }
 }
 ```
@@ -118,69 +100,21 @@ class SomeClass {
 -   Environment information
 -   Request data
 
+`Plugin` creates the `Context` once. Other Site Kit classes receive it through their constructors. They never call `new Context(` and never call `Plugin::instance()->context()`. See [context-pattern.md](context-pattern.md).
+
 ### Pattern 2: Storage Dependencies
 
-Classes that need to read/write settings depend on `Options` and `User_Options`.
+Classes that need to read or write settings depend on `Options` and `User_Options`. `User_Options` is a shared service: it holds the current user ID, which `Plugin` updates when the user changes. Always receive it through the constructor.
 
 **Location**: `includes/Core/Authentication/Authentication.php`
 
-```php
-final class Authentication implements Provides_Feature_Metrics {
-    private $context;
-    private $options;
-    private $user_options;
-
-    public function __construct(
-        Context $context,
-        ?Options $options = null,
-        ?User_Options $user_options = null,
-        ?Transients $transients = null,
-        ?User_Input $user_input = null
-    ) {
-        $this->context      = $context;
-        $this->options      = $options ?: new Options( $this->context );
-        $this->user_options = $user_options ?: new User_Options( $this->context );
-        $this->transients   = $transients ?: new Transients( $this->context );
-        $this->user_input   = $user_input ?: new User_Input( $context, $this->options, $this->user_options );
-    }
-}
-```
+`Authentication` takes `Context`, then optional `Options`, `User_Options`, `Transients`, and `User_Input`. `Plugin::register()` passes all five.
 
 ### Pattern 3: Internally Constructed Dependencies
 
-Not every collaborator is injected. Some dependencies that have no meaningful test
-substitution, or that are always built from another already-available dependency, are
-constructed inside the constructor. The base `Module` class does this with `Transients`:
-it is always built from the context rather than passed in.
+Not every collaborator is injected. A class may build a collaborator with `new` when the collaborator holds no state of its own that other code must see. `Options`, `Transients`, `Setting` subclasses, value objects, and small helpers belong here, because they read through to WordPress, which caches the data itself.
 
-**Location**: `includes/Core/Modules/Module.php`
-
-```php
-abstract class Module {
-    protected $context;
-    protected $options;
-    protected $user_options;
-    protected $transients;
-
-    public function __construct(
-        Context $context,
-        ?Options $options = null,
-        ?User_Options $user_options = null,
-        ?Authentication $authentication = null,
-        ?Assets $assets = null
-    ) {
-        $this->context      = $context;
-        $this->options      = $options ?: new Options( $this->context );
-        $this->user_options = $user_options ?: new User_Options( $this->context );
-        // Transients is built internally, not injected.
-        $this->transients   = new Transients( $this->context );
-        // ...
-    }
-}
-```
-
-Subclasses then read and write the cache through the internally-built `$this->transients`,
-which exposes `get( $transient )` and `set( $transient, $value, $expiration )`:
+The base `Module` class builds its `Transients` from the context instead of receiving it. Subclasses read and write the cache through `$this->transients`, which exposes `get( $transient )` and `set( $transient, $value, $expiration )`:
 
 ```php
 $cached = $this->transients->get( 'some_cache_key' );
@@ -190,10 +124,7 @@ if ( false === $cached ) {
 }
 ```
 
-**Note**: Because `Transients` is constructed internally in `Module`, subclasses cannot swap
-it through the constructor. Prefer injecting dependencies you need to mock in tests; reserve
-the internal-construction pattern for collaborators (like `Transients`) that are cheap to
-build from the context and do not need substitution.
+Never build a shared service this way. `User_Options`, `Authentication`, `Modules`, and `Assets` always come from the constructor.
 
 ### Pattern 4: Service Dependencies
 
@@ -201,78 +132,15 @@ Complex services depend on other services to build hierarchies.
 
 **Location**: `includes/Core/Modules/Modules.php`
 
-```php
-final class Modules implements Provides_Feature_Metrics {
-    private $context;
-    private $options;
-    private $user_options;
-    private $authentication;
-    private $assets;
-
-    public function __construct(
-        Context $context,
-        ?Options $options = null,
-        ?User_Options $user_options = null,
-        ?Authentication $authentication = null,
-        ?Assets $assets = null
-    ) {
-        $this->context        = $context;
-        $this->options        = $options ?: new Options( $this->context );
-        $this->user_options   = $user_options ?: new User_Options( $this->context );
-        $this->authentication = $authentication ?: new Authentication( $this->context, $this->options, $this->user_options );
-        $this->assets         = $assets ?: new Assets( $this->context );
-    }
-
-    public function get_available_modules() {
-        $module_classes = $this->get_registry()->get_all();
-        foreach ( $module_classes as $module_class ) {
-            // Pass dependencies to each module.
-            $instance = new $module_class(
-                $this->context,
-                $this->options,
-                $this->user_options,
-                $this->authentication,
-                $this->assets
-            );
-
-            $this->modules[ $instance->slug ] = $instance;
-        }
-    }
-}
-```
+`Modules` receives `Context`, `Options`, `User_Options`, `Authentication`, and `Assets`, and passes the same instances to each module it creates. Every module therefore shares the plugin's `Authentication` and `User_Options`.
 
 ### Pattern 5: Lazy Initialization
 
-Some dependencies are created lazily when first needed, but still injected through the constructor.
+Some dependencies are created when first needed, from dependencies the class already received.
 
 **Location**: `includes/Core/Modules/Module_With_Owner_Trait.php`
 
-```php
-trait Module_With_Owner_Trait {
-    protected $owner_oauth_client;
-
-    public function get_owner_oauth_client() {
-        if ( $this->owner_oauth_client instanceof OAuth_Client ) {
-            return $this->owner_oauth_client;
-        }
-
-        // Build using already-injected dependencies plus the owner's user options.
-        $user_options = new User_Options( $this->context, $this->get_owner_id() );
-
-        $this->owner_oauth_client = new OAuth_Client(
-            $this->context,
-            $this->options,
-            $user_options,
-            $this->authentication->credentials(),
-            $this->authentication->get_google_proxy(),
-            new Profile( $user_options ),
-            new Token( $user_options )
-        );
-
-        return $this->owner_oauth_client;
-    }
-}
-```
+`get_owner_oauth_client()` builds an `OAuth_Client` for the module owner on first use, from the injected `Options` and `Authentication`, and stores it for later calls. It creates a `User_Options` for the owner's user ID. That instance is separate on purpose: it belongs to the owner, not to the current user, so it does not replace the shared `User_Options`.
 
 ## Dependency Graphs
 
@@ -309,13 +177,13 @@ Modules (constructor-injected)
 
 Module (base class)
     ├── Context              (injected)
-    ├── Options              (injected, default if omitted)
+    ├── Options              (injected; Site Kit always passes it)
     │   └── Context
-    ├── User_Options         (injected, default if omitted)
+    ├── User_Options         (injected; Site Kit always passes it)
     │   └── Context
-    ├── Authentication       (injected, default if omitted)
+    ├── Authentication       (injected; Site Kit always passes it)
     │   └── (see above)
-    ├── Assets               (injected, default if omitted)
+    ├── Assets               (injected; Site Kit always passes it)
     │   └── Context
     └── Transients           (built internally from Context, not injected)
         └── Context
@@ -323,36 +191,19 @@ Module (base class)
 
 ## Testing with Dependency Injection
 
-Dependency injection makes testing straightforward by allowing mock objects.
-
-### Example Test Setup
+Constructor injection lets a test pass the collaborators it needs. Prefer real instances of storage classes (`Options`, `User_Options`), because the WordPress test suite rolls the database back after each test. Use a test double only for a boundary, such as an HTTP client. See [phpunit.md](phpunit.md).
 
 ```php
-class Module_Test extends TestCase {
-    public function test_module_registration() {
-        // Create mock dependencies
-        $context        = $this->createMock( Context::class );
-        $options        = $this->createMock( Options::class );
-        $user_options   = $this->createMock( User_Options::class );
-        $authentication = $this->createMock( Authentication::class );
-        $assets         = $this->createMock( Assets::class );
+class Example_FeatureTest extends TestCase {
 
-        // Configure mock behavior
-        $context->method( 'is_network_mode' )->willReturn( false );
+    public function test_feature_reads_user_setting() {
+        $context      = new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE );
+        $user_options = new User_Options( $context, $this->factory()->user->create() );
+        $settings     = new Example_Settings( new Options( $context ) );
 
-        // Inject mocks into the class under test. Module subclasses such as
-        // Analytics_4 accept five constructor arguments (Transients is built
-        // internally, so it is not passed here).
-        $module = new Analytics_4(
-            $context,
-            $options,
-            $user_options,
-            $authentication,
-            $assets
-        );
+        $feature = new Example_Feature( $context, $user_options, $settings );
 
-        // Test module behavior
-        $this->assertTrue( $module->is_connected() );
+        // Assert on the feature's behavior.
     }
 }
 ```
@@ -360,8 +211,6 @@ class Module_Test extends TestCase {
 ## Implementation Guidelines
 
 ### Creating New Classes
-
-When creating new classes, follow these guidelines:
 
 #### 1. When Context is required, always require it as the first parameter
 
@@ -381,19 +230,21 @@ public function __construct( Context $context, Options $options ) { }
 public function __construct( $context, $options ) { }
 ```
 
-#### 3. Make dependencies optional only when reasonable defaults exist
+#### 3. Make every dependency required
 
 ```php
-// Good - has sensible default
-public function __construct( Context $context, ?Options $options = null ) {
-    $this->options = $options ?: new Options( $context );
+// Good
+public function __construct( Context $context, User_Options $user_options ) {
+    $this->user_options = $user_options;
 }
 
-// Bad - no reasonable default, should be required
-public function __construct( Context $context, ?Google_Client $client = null ) {
-    $this->client = $client; // What if null?
+// Bad - a fallback builds a second User_Options for the wrong user state
+public function __construct( Context $context, ?User_Options $user_options = null ) {
+    $this->user_options = $user_options ?: new User_Options( $context );
 }
 ```
+
+Optional arguments belong only on existing classes, for backward compatibility. See [Changing Existing Classes](#3-changing-existing-classes).
 
 #### 4. Store dependencies as private properties
 
@@ -415,18 +266,16 @@ class MyClass {
 /**
  * Constructor.
  *
- * \@since 1.0.0
+ * @since n.e.x.t
  *
- * \@param Context        $context        Plugin context.
- * \@param Options        $options        Optional. Option API instance. Default is a new instance.
- * \@param User_Options   $user_options   Optional. User Option API instance. Default is a new instance.
- * \@param Authentication $authentication Optional. Authentication instance. Default is a new instance.
+ * @param Context          $context      Plugin context.
+ * @param User_Options     $user_options User option API instance.
+ * @param Example_Settings $settings     Example settings instance.
  */
 public function __construct(
     Context $context,
-    ?Options $options = null,
-    ?User_Options $user_options = null,
-    ?Authentication $authentication = null
+    User_Options $user_options,
+    Example_Settings $settings
 ) {
     // Implementation
 }
@@ -445,47 +294,56 @@ public function __construct(
     }
     ```
 
-2. **Use type hints for all dependencies**
+2. **Make dependencies required in new classes**
 
-    ```php
-    public function __construct( Context $context, ?Options $options = null ) { }
-    ```
+3. **Pass every argument from Site Kit code**, including the optional arguments of existing classes.
 
-3. **Document all constructor parameters**
+4. **Add new arguments to existing classes at the end**, as optional arguments.
+
+5. **Document all constructor parameters**
 
     ```php
     /**
-     * \@param Context $context Plugin context.
-     * \@param Options $options Settings storage.
+     * @param Context $context Plugin context.
+     * @param Options $options Option API instance.
      */
     ```
 
-4. **Keep the dependency list reasonable (5-7 max)**
+6. **Keep the dependency list reasonable (5-7 max)**
 
-    - If you need more, consider creating a service that groups related functionality
-
-5. **Use nullable types for optional dependencies**
-    ```php
-    public function __construct( Context $context, ?Options $options = null ) { }
-    ```
+    - If you need more, the class probably has more than one role. Split it. See [architecture.md](architecture.md#class-roles).
 
 ### DON'T
 
-1. **Don't create dependencies inside the class**
+1. **Don't create shared services inside the class**
 
     ```php
     // Bad
     public function __construct( Context $context ) {
-        $this->options = new Options( $context ); // Hard to test
+        $this->user_options = new User_Options( $context ); // A second instance with its own user ID
     }
 
     // Good
-    public function __construct( Context $context, Options $options ) {
-        $this->options = $options; // Easy to test
+    public function __construct( Context $context, User_Options $user_options ) {
+        $this->user_options = $user_options;
     }
     ```
 
-2. **Don't use global state or static methods for dependencies**
+2. **Don't add a new `?: new` fallback for a shared service** (`User_Options`, `Authentication`, `Modules`, `Assets`), not even on an existing class.
+
+3. **Don't call `Plugin::instance()` from Site Kit code**
+
+    ```php
+    // Bad
+    $path = Plugin::instance()->context()->path( 'dist/manifest.php' );
+
+    // Good - Context comes from the constructor
+    $path = $this->context->path( 'dist/manifest.php' );
+    ```
+
+    `Plugin::instance()` stays public for code outside Site Kit. A few existing classes still call it; do not add more.
+
+4. **Don't use global state or static methods for dependencies**
 
     ```php
     // Bad
@@ -499,7 +357,7 @@ public function __construct(
     }
     ```
 
-3. **Don't use service locators**
+5. **Don't use service locators**
 
     ```php
     // Bad
@@ -509,5 +367,4 @@ public function __construct(
     public function __construct( SomeService $service ) { }
     ```
 
-4. **Don't make everything optional**
-    - Only make dependencies optional when there's a sensible default
+6. **Don't do work in the constructor.** Assign the arguments, and leave option reads, HTTP requests, and hooks to `register()`, hook callbacks, or first use.

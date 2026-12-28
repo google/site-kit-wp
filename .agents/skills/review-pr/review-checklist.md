@@ -34,7 +34,7 @@ the file + section when flagging a violation.
 - **Widgets** — correct context/area registration and component structure (`widgets.md`).
 - **Notifications** — correct area, priority, dismissal (`notifications.md`).
 - **Data requirements** — positive `require*` checks negated with `asyncRequire( false, … )`; combined inline, not wrapped in new `require*` functions; defined next to the store they read; no side effects (`data-requirements.md`).
-- **Feature flags** — defined in `feature-flags.json`; gated via the documented helper (`feature-flags.md`).
+- **Feature flags** — defined in `feature-flags.json`; gated via the documented helper (`js/feature-flags.md`).
 - **Feature tours** — required fields (slug, version, contexts, gaEventCategory); correct steps (`feature-tours.md`).
 - **Event tracking** — correct `trackEvent`/`trackEventOnce` category/label usage (`event-tracking.md`).
 - **Storybook** — stories present for new/changed UI components (`storybook.md`).
@@ -43,7 +43,9 @@ the file + section when flagging a violation.
 **PHP** (see `docs/context/php/`)
 
 - **Naming** — PascalCase classes, snake_case methods, file names match class names (`naming-conventions.md`).
-- **Dependency injection** — `Context` injected first; dependencies via constructor (`dependency-injection.md`).
+- **Architecture** — each new class has one role; hook callbacks are named methods, with closures only as adapters of three lines or fewer; no new instance of a legacy pattern from the *Patterns in transition* table, such as a raw `exit` after a redirect or markup echoed from logic (`architecture.md`).
+- **Dependency injection** — `Context` injected first; dependencies via constructor. New classes take required arguments; new arguments on existing classes go at the end as optional, and Site Kit code passes every argument. No new `?: new` fallback for `User_Options`, `Authentication`, `Modules`, or `Assets`; no `Plugin::instance()` and no `new Context(` in `includes/` outside `Plugin` (`dependency-injection.md`).
+- **Feature flags (PHP)** — a flag is decided once, where the feature is wired (`Plugin::register()` or the module class), never inside a helper or shared class; the decision is passed in; new flags are listed in `feature-flags.json` (`php/feature-flags.md`).
 - **Module architecture** — correct interfaces, lifecycle, trait usage (`module-architecture.md`).
 - **REST API** — route registered via filter; permission callbacks; schema validation (`rest-api.md`).
 - **Settings** — extends the correct base; `get_default()` implemented; sanitization (`settings-management.md`).
@@ -52,7 +54,7 @@ the file + section when flagging a violation.
 - **Asset management** — assets registered via the module interface, not hardcoded enqueues (`asset-management.md`).
 - **Prompts & dismissals** — correct system used and stored (`prompts-and-dismissals.md`).
 - **Server-side events** — a provider adds its actions with `add_action_safely()` and gets the parameters of an event that has a `method` from `get_event_params()`. It gives each event the dedupe key `<event name>:<object type>:<object ID>` (`server-side-events.md`).
-- **Tests** — integration tests (not unit mocks); correct test traits/fakes (`phpunit.md`).
+- **Tests** — integration tests (not unit mocks); correct test traits/fakes; behavior asserted first; hook assertions pass the callback to `has_action()`/`has_filter()`; no new `force_get_property()`/`force_set_property()`; flags enabled before the class under test is built. In a pull request that moves code, behavior assertions are unchanged and every removed wiring assertion has a new home (`phpunit.md`).
 
 **User-facing copy** (see `docs/context/terminology.md`)
 

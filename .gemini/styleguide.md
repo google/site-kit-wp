@@ -25,6 +25,8 @@ JavaScript (`docs/context/js/`):
 
 PHP (`docs/context/php/`):
 
+- `architecture.md` — how the plugin is wired, class roles, and the legacy patterns new code must not copy.
+- `feature-flags.md` — where PHP feature flag checks belong, and how to test flagged code.
 - `naming-conventions.md` — class, method, hook, and file naming.
 - `dependency-injection.md`, `context-pattern.md` — DI and the Context object.
 - `module-architecture.md`, `trait-composition.md` — module and trait structure.
