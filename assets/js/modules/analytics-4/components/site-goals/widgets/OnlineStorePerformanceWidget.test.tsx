@@ -22,7 +22,7 @@ import fetchMock from 'fetch-mock';
 /**
  * Internal dependencies
  */
-import { Registry } from 'googlesitekit-data';
+import { Registry, Select } from 'googlesitekit-data';
 import { setItem } from '@/js/googlesitekit/api/cache';
 import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
 import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
@@ -48,6 +48,7 @@ import {
 	conversionInsightsEndpoint,
 	seedSiteGoalsEventCountReport,
 } from '@/js/modules/analytics-4/components/site-goals/test-utils';
+import { selectSiteGoalsDateRangeDates } from '@/js/modules/analytics-4/components/site-goals/utils/dateRange';
 import { buildKeyActionSessionsReportOptions } from '@/js/modules/analytics-4/components/site-goals/utils/headlineMetrics';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { conversionInsight } from '@/js/modules/analytics-4/datastore/__fixtures__';
@@ -127,9 +128,10 @@ describe( 'OnlineStorePerformanceWidget', () => {
 	 * @return {void}
 	 */
 	function receiveKeyActionSessionsReports() {
-		const dates = registry
-			.select( CORE_USER )
-			.getDateRangeDates( { compare: true } );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		[
 			ENUM_CONVERSION_EVENTS.PURCHASE,
@@ -186,7 +188,9 @@ describe( 'OnlineStorePerformanceWidget', () => {
 				provideAnalytics4MockReport(
 					registry,
 					getKeyActionChartReportOptions( {
-						dates: registry.select( CORE_USER ).getDateRangeDates(),
+						dates: selectSiteGoalsDateRangeDates(
+							registry.select as Select
+						),
 						eventNames: [ eventName ],
 						goalType: GOAL_TYPES.ECOMMERCE,
 						breakdownFilter,
@@ -208,7 +212,9 @@ describe( 'OnlineStorePerformanceWidget', () => {
 			breakdownFilter?: Record< string, unknown >;
 		} = {}
 	) {
-		const dates = registry.select( CORE_USER ).getDateRangeDates();
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select
+		);
 
 		const dimensionFilters = {
 			eventName: {
@@ -762,9 +768,10 @@ describe( 'OnlineStorePerformanceWidget', () => {
 		} );
 
 		// Displayed count over the current compare range.
-		const compareDates = registry
-			.select( CORE_USER )
-			.getDateRangeDates( { compare: true } );
+		const compareDates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 		seedReport(
 			buildOtherSourcesOptions( compareDates, 'all' ),
 			compareTotals( allCount )
@@ -866,9 +873,10 @@ describe( 'OnlineStorePerformanceWidget', () => {
 			.dispatch( MODULES_ANALYTICS_4 )
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.PURCHASE ] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		const primaryEventReport = buildPrimaryEventReportOptions(
 			dates,
@@ -938,9 +946,10 @@ describe( 'OnlineStorePerformanceWidget', () => {
 			.dispatch( MODULES_ANALYTICS_4 )
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.PURCHASE ] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		const primaryEventReport = buildPrimaryEventReportOptions(
 			dates,
@@ -1002,9 +1011,10 @@ describe( 'OnlineStorePerformanceWidget', () => {
 			.dispatch( MODULES_ANALYTICS_4 )
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.PURCHASE ] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		provideAnalytics4MockReport(
 			registry,
@@ -1033,14 +1043,57 @@ describe( 'OnlineStorePerformanceWidget', () => {
 		).toBeInTheDocument();
 	} );
 
+	it( 'should show "Total sales in the last 27 days" for a 28-day custom range that ends today', async () => {
+		registry.dispatch( CORE_USER ).setDateRangeSelection( {
+			type: 'custom',
+			startDate: '2020-08-12',
+			endDate: '2020-09-08',
+		} );
+		registry
+			.dispatch( MODULES_ANALYTICS_4 )
+			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.PURCHASE ] );
+
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
+
+		provideAnalytics4MockReport(
+			registry,
+			buildPrimaryEventReportOptions(
+				dates,
+				ENUM_CONVERSION_EVENTS.PURCHASE
+			)
+		);
+		provideAnalytics4MockReport(
+			registry,
+			buildEngagementReportOptions( dates )
+		);
+		seedGoalDriverReports( [ ENUM_CONVERSION_EVENTS.PURCHASE ] );
+		seedSiteGoalsEventCountReport( registry, 'ecommerce', '5' );
+		receiveKeyActionChartReports();
+		receiveKeyActionSessionsReports();
+
+		const { getByText, waitForRegistry } = render(
+			<OnlineStorePerformanceWidget { ...widgetProps } />,
+			{ registry }
+		);
+		await waitForRegistry();
+
+		expect(
+			getByText( 'Total sales in the last 27 days' )
+		).toBeInTheDocument();
+	} );
+
 	it( 'renders a collapsible widget', async () => {
 		registry
 			.dispatch( MODULES_ANALYTICS_4 )
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.PURCHASE ] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		const primaryEventReport = buildPrimaryEventReportOptions(
 			dates,
@@ -1070,9 +1123,10 @@ describe( 'OnlineStorePerformanceWidget', () => {
 			.dispatch( MODULES_ANALYTICS_4 )
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.ADD_TO_CART ] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		const primaryEventReport = buildPrimaryEventReportOptions(
 			dates,
@@ -1113,9 +1167,10 @@ describe( 'OnlineStorePerformanceWidget', () => {
 				ENUM_CONVERSION_EVENTS.ADD_TO_CART,
 			] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		const primaryEventReport = buildPrimaryEventReportOptions(
 			dates,
@@ -1154,9 +1209,10 @@ describe( 'OnlineStorePerformanceWidget', () => {
 			.dispatch( MODULES_ANALYTICS_4 )
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.PURCHASE ] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		const primaryEventReport = buildPrimaryEventReportOptions(
 			dates,
@@ -1198,9 +1254,10 @@ describe( 'OnlineStorePerformanceWidget', () => {
 			.dispatch( MODULES_ANALYTICS_4 )
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.PURCHASE ] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		const primaryEventReport = buildPrimaryEventReportOptions(
 			dates,
@@ -1244,9 +1301,10 @@ describe( 'OnlineStorePerformanceWidget', () => {
 			.dispatch( MODULES_ANALYTICS_4 )
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.PURCHASE ] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 		seedGoalDriverReports( [ ENUM_CONVERSION_EVENTS.PURCHASE ] );
 
 		const primaryReport = buildPrimaryEventReportOptions(
@@ -1292,9 +1350,10 @@ describe( 'OnlineStorePerformanceWidget', () => {
 			.dispatch( MODULES_ANALYTICS_4 )
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.PURCHASE ] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 		seedGoalDriverReports( [ ENUM_CONVERSION_EVENTS.PURCHASE ] );
 
 		const primaryReport = buildPrimaryEventReportOptions(
@@ -1361,9 +1420,10 @@ describe( 'OnlineStorePerformanceWidget', () => {
 			{ body: [], status: 200 }
 		);
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 		// The breakdown notice in the widget only renders once the primary
 		// section has loaded (it shows a skeleton while loading), so seed the
 		// reports as loaded.
@@ -1404,9 +1464,10 @@ describe( 'OnlineStorePerformanceWidget', () => {
 			.dispatch( MODULES_ANALYTICS_4 )
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.PURCHASE ] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		const primaryEventReport = buildPrimaryEventReportOptions(
 			dates,
@@ -1449,12 +1510,13 @@ describe( 'OnlineStorePerformanceWidget', () => {
 			.dispatch( MODULES_ANALYTICS_4 )
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.PURCHASE ] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
-		const goalDriverDates = registry
-			.select( CORE_USER )
-			.getDateRangeDates();
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
+		const goalDriverDates = selectSiteGoalsDateRangeDates(
+			registry.select as Select
+		);
 
 		const primaryEventReport = buildPrimaryEventReportOptions(
 			dates,
@@ -1529,9 +1591,10 @@ describe( 'OnlineStorePerformanceWidget', () => {
 			.dispatch( MODULES_ANALYTICS_4 )
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.PURCHASE ] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		const primaryEventReport = buildPrimaryEventReportOptions(
 			dates,
@@ -1563,9 +1626,10 @@ describe( 'OnlineStorePerformanceWidget', () => {
 				ENUM_CONVERSION_EVENTS.ADD_TO_CART,
 			] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		const primaryEventReport = buildPrimaryEventReportOptions(
 			dates,
@@ -1625,9 +1689,10 @@ describe( 'OnlineStorePerformanceWidget', () => {
 				ENUM_CONVERSION_EVENTS.ADD_TO_CART,
 			] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		const primaryEventReport = buildPrimaryEventReportOptions(
 			dates,
@@ -1672,9 +1737,10 @@ describe( 'OnlineStorePerformanceWidget', () => {
 				ENUM_CONVERSION_EVENTS.ADD_TO_CART,
 			] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		const primaryEventReport = buildPrimaryEventReportOptions(
 			dates,
@@ -1733,9 +1799,10 @@ describe( 'OnlineStorePerformanceWidget', () => {
 			},
 		} );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		const primaryEventReport = buildPrimaryEventReportOptions(
 			dates,
@@ -1765,9 +1832,10 @@ describe( 'OnlineStorePerformanceWidget', () => {
 			.dispatch( MODULES_ANALYTICS_4 )
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.ADD_TO_CART ] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		const primaryEventReport = buildPrimaryEventReportOptions(
 			dates,
@@ -1806,9 +1874,10 @@ describe( 'OnlineStorePerformanceWidget', () => {
 			.dispatch( MODULES_ANALYTICS_4 )
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.PURCHASE ] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		const primaryEventReport = buildPrimaryEventReportOptions(
 			dates,
@@ -1863,9 +1932,10 @@ describe( 'OnlineStorePerformanceWidget', () => {
 			.dispatch( MODULES_ANALYTICS_4 )
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.PURCHASE ] );
 
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		const primaryEventReport = buildPrimaryEventReportOptions(
 			dates,
@@ -1911,9 +1981,10 @@ describe( 'OnlineStorePerformanceWidget', () => {
 	} );
 
 	function seedReadyReports() {
-		const dates = registry.select( CORE_USER ).getDateRangeDates( {
-			compare: true,
-		} );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		provideAnalytics4MockReport(
 			registry,
@@ -2012,9 +2083,10 @@ describe( 'OnlineStorePerformanceWidget', () => {
 	// Seeds the Key action, visitor engagement, and goal driver reports for a
 	// breakdown tab whose section reports use the given provider filter.
 	function seedTabbedReports( breakdownFilter: Record< string, unknown > ) {
-		const dates = registry
-			.select( CORE_USER )
-			.getDateRangeDates( { compare: true } );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		provideAnalytics4MockReport(
 			registry,
@@ -2063,9 +2135,10 @@ describe( 'OnlineStorePerformanceWidget', () => {
 			.dispatch( MODULES_ANALYTICS_4 )
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.PURCHASE ] );
 
-		const dates = registry
-			.select( CORE_USER )
-			.getDateRangeDates( { compare: true } );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 		provideAnalytics4MockReport(
 			registry,
 			buildPrimaryEventReportOptions(
@@ -2128,9 +2201,10 @@ describe( 'OnlineStorePerformanceWidget', () => {
 		const breakdownFilter = { [ PROVIDER_DIMENSION ]: 'woocommerce' };
 		seedTabbedReports( breakdownFilter );
 
-		const dates = registry
-			.select( CORE_USER )
-			.getDateRangeDates( { compare: true } );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 
 		function totals( current: string[], previous: string[] ) {
 			return {
@@ -2271,9 +2345,10 @@ describe( 'OnlineStorePerformanceWidget', () => {
 		// section filter (its single metric comes from the breakdown report seeded
 		// above), so it falls back to the unfiltered primary/engagement reports.
 		seedTabbedReports( { [ PROVIDER_DIMENSION ]: 'woocommerce' } );
-		const dates = registry
-			.select( CORE_USER )
-			.getDateRangeDates( { compare: true } );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 		provideAnalytics4MockReport(
 			registry,
 			buildPrimaryEventReportOptions(
@@ -2398,9 +2473,10 @@ describe( 'OnlineStorePerformanceWidget', () => {
 			.setDetectedEvents( [ ENUM_CONVERSION_EVENTS.PURCHASE ] );
 		seedBreakdown( { providerValues: [ 'woocommerce' ] } );
 		seedTabbedReports( { [ PROVIDER_DIMENSION ]: 'woocommerce' } );
-		const dates = registry
-			.select( CORE_USER )
-			.getDateRangeDates( { compare: true } );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 		provideAnalytics4MockReport(
 			registry,
 			buildPrimaryEventReportOptions(
@@ -2441,9 +2517,10 @@ describe( 'OnlineStorePerformanceWidget', () => {
 			.setDetectedEvents( [ 'purchase' ] );
 		seedSiteGoalsEventCountReport( registry, 'ecommerce', '0' );
 
-		const dates = registry
-			.select( CORE_USER )
-			.getDateRangeDates( { compare: true } );
+		const dates = selectSiteGoalsDateRangeDates(
+			registry.select as Select,
+			{ compare: true }
+		);
 		provideAnalytics4MockReport(
 			registry,
 			buildPrimaryEventReportOptions( dates, 'purchase' )

@@ -24,7 +24,9 @@ import { ReactElement } from 'react';
 /**
  * Internal dependencies
  */
+import { Select } from 'googlesitekit-data';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import { selectSiteGoalsDateRangeDates } from '@/js/modules/analytics-4/components/site-goals/utils/dateRange';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import { Story } from '@/js/types/Story';
@@ -87,7 +89,7 @@ function setupAnalytics4(
 		},
 	] );
 
-	registry.dispatch( CORE_USER ).setReferenceDate( '2020-09-07' );
+	registry.dispatch( CORE_USER ).setReferenceDate( '2020-09-08' );
 	registry.dispatch( MODULES_ANALYTICS_4 ).receiveIsGatheringData( false );
 	registry.dispatch( MODULES_ANALYTICS_4 ).setSettings( {
 		propertyID: '12345',
@@ -107,7 +109,7 @@ function setupAnalytics4(
 function getTopAuthorsReportOptions(
 	registry: Parameters< typeof provideModules >[ 0 ]
 ) {
-	const dates = registry.select( CORE_USER ).getDateRangeDates();
+	const dates = selectSiteGoalsDateRangeDates( registry.select as Select );
 	const dimensionFilters = {
 		eventName: {
 			filterType: 'inListFilter',

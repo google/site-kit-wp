@@ -31,7 +31,6 @@ import { __ } from '@wordpress/i18n';
  * Internal dependencies
  */
 import { Select, useSelect } from 'googlesitekit-data';
-import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { TableTile } from '@/js/modules/analytics-4/components/common/tiles';
 import {
 	GOAL_DRIVER_IDS,
@@ -44,6 +43,7 @@ import {
 	mapTopPagesRows,
 } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/report-utils/topPages';
 import { GoalDriverComponentProps } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
+import { selectSiteGoalsDateRangeDates } from '@/js/modules/analytics-4/components/site-goals/utils/dateRange';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import { decodeAmpersand } from '@/js/modules/analytics-4/utils';
 
@@ -60,7 +60,7 @@ const TopPagesGoalDriver: FC< GoalDriverComponentProps > = ( {
 } ) => {
 	const headerLabel = __( 'Events', 'google-site-kit' );
 	const dates = useSelect(
-		( select: Select ) => select( CORE_USER ).getDateRangeDates(),
+		( select: Select ) => selectSiteGoalsDateRangeDates( select ),
 		[]
 	);
 	const reportOptions = useMemo(
@@ -152,12 +152,6 @@ const TopPagesGoalDriver: FC< GoalDriverComponentProps > = ( {
 				return {};
 			}
 
-			const reportDates = select( CORE_USER ).getDateRangeDates();
-
-			if ( ! reportDates ) {
-				return {};
-			}
-
 			const analytics4Store = select( MODULES_ANALYTICS_4 );
 
 			return pagePaths.reduce(
@@ -172,7 +166,7 @@ const TopPagesGoalDriver: FC< GoalDriverComponentProps > = ( {
 								filters: {
 									unifiedPagePathScreen: pagePath,
 								},
-								dates: reportDates,
+								dates,
 							}
 						);
 
@@ -181,7 +175,7 @@ const TopPagesGoalDriver: FC< GoalDriverComponentProps > = ( {
 				{}
 			);
 		},
-		[ pagePaths ]
+		[ dates, pagePaths ]
 	);
 
 	const rowsWithURLs = useMemo(

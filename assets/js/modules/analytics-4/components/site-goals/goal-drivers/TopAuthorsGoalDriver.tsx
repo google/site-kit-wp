@@ -48,6 +48,7 @@ import {
 } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/report-utils/rowMapperHelpers';
 import { buildTopAuthorsReportOptions } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/report-utils/topAuthors';
 import { GoalDriverComponentProps } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
+import { selectSiteGoalsDateRangeDates } from '@/js/modules/analytics-4/components/site-goals/utils/dateRange';
 import {
 	EDIT_SCOPE,
 	FORM_CUSTOM_DIMENSIONS_CREATE,
@@ -66,7 +67,7 @@ const TopAuthorsGoalDriver: FC< GoalDriverComponentProps > = ( {
 	onExpandableRowsChange,
 } ) => {
 	const dates = useSelect(
-		( select: Select ) => select( CORE_USER ).getDateRangeDates(),
+		( select: Select ) => selectSiteGoalsDateRangeDates( select ),
 		[]
 	);
 	const candidateReportOptions = useMemo(

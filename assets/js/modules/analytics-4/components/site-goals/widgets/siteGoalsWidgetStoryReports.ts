@@ -31,7 +31,8 @@ import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constant
 import { ReportOptions } from '@/js/modules/analytics-4/datastore/types';
 import { getPreviousDate } from '@/js/util';
 
-// Reference date: 2020-09-07, 28-day range with comparison.
+// The 28 days that end on the day before the stories' reference date,
+// 2020-09-08, with comparison.
 export const dates = {
 	startDate: '2020-08-11',
 	endDate: '2020-09-07',
@@ -41,8 +42,8 @@ export const dates = {
 
 // The fixed 90-day window the breakdown tab structure is evaluated over.
 export const discoveryDates = {
-	startDate: getPreviousDate( '2020-09-07', 90 ),
-	endDate: '2020-09-07',
+	startDate: getPreviousDate( '2020-09-08', 90 ),
+	endDate: '2020-09-08',
 };
 
 export const engagementReportOptions = {

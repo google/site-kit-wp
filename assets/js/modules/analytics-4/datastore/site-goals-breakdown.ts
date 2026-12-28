@@ -39,6 +39,7 @@ import {
 import { createFetchStore } from '@/js/googlesitekit/data/create-fetch-store';
 import { combineStores } from '@/js/googlesitekit/data/utils';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import { selectSiteGoalsDateRangeDates } from '@/js/modules/analytics-4/components/site-goals/utils/dateRange';
 import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { getPreviousDate } from '@/js/util';
 import { MODULES_ANALYTICS_4 } from './constants';
@@ -332,10 +333,6 @@ interface UnattributedEventCounts {
 
 interface BreakdownRegistry {
 	select: ( store: string ) => {
-		getDateRangeDates: ( options: {
-			offsetDays?: number;
-			compare?: boolean;
-		} ) => DateRange;
 		getReferenceDate: () => string;
 		getFormMetadataForID: ( formID: string ) => FormMetadata | undefined;
 	};
@@ -513,9 +510,9 @@ const baseResolvers = {
 			registry.resolveSelect( MODULES_ANALYTICS_4 ).getSettings()
 		);
 
-		const dates = registry
-			.select( CORE_USER )
-			.getDateRangeDates( { compare: true } );
+		const dates = selectSiteGoalsDateRangeDates( registry.select, {
+			compare: true,
+		} );
 
 		yield commonActions.await(
 			Promise.all( [
@@ -832,6 +829,7 @@ const baseSelectors = {
 	 * total rather than filtering for the unattributed events directly.
 	 *
 	 * @since 1.182.0
+	 * @since n.e.x.t Ended the date range on the day before the reference date.
 	 *
 	 * @param {Object}        state                 Data store's state.
 	 * @param {string}        customDimensionSlug   Breakdown custom dimension slug.
@@ -854,7 +852,7 @@ const baseSelectors = {
 					return { currentCount: 0, previousCount: 0 };
 				}
 
-				const dates = select( CORE_USER ).getDateRangeDates( {
+				const dates = selectSiteGoalsDateRangeDates( select, {
 					compare: true,
 				} );
 				const allReport = select( MODULES_ANALYTICS_4 ).getReport(

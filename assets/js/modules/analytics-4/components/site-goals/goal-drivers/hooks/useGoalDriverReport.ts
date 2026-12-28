@@ -25,7 +25,6 @@ import { useEffect, useMemo } from '@wordpress/element';
  * Internal dependencies
  */
 import { Select, useSelect } from 'googlesitekit-data';
-import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { MetricLabel } from '@/js/modules/analytics-4/components/common/tiles';
 import {
 	GOAL_DRIVER_ROW_LIMIT_COLLAPSED,
@@ -41,6 +40,7 @@ import {
 	GoalDriverID,
 	GoalDriverRow,
 } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
+import { selectSiteGoalsDateRangeDates } from '@/js/modules/analytics-4/components/site-goals/utils/dateRange';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 
 export interface UseGoalDriverReportArgs extends GoalDriverComponentProps {
@@ -69,6 +69,7 @@ export interface UseGoalDriverReportResult {
  *
  * @since 1.188.0
  * @since 1.190.0 Added the optional `buildSecondaryReportOptions` argument.
+ * @since n.e.x.t Ended the date range on the day before the reference date.
  *
  * @param {Object}          args                               Hook args.
  * @param {string}          args.id                            The driver's `GOAL_DRIVER_IDS` id.
@@ -98,7 +99,7 @@ export default function useGoalDriverReport( {
 	onExpandableRowsChange,
 }: UseGoalDriverReportArgs ): UseGoalDriverReportResult {
 	const dates = useSelect(
-		( select: Select ) => select( CORE_USER ).getDateRangeDates(),
+		( select: Select ) => selectSiteGoalsDateRangeDates( select ),
 		[]
 	);
 	const builderArgs = useMemo(

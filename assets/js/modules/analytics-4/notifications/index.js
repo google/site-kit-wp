@@ -62,6 +62,7 @@ import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-
 import IntroModal, {
 	SITE_GOALS_INTRO_MODAL_BANNER,
 } from '@/js/modules/analytics-4/components/site-goals/notifications/IntroModalBanner';
+import { selectSiteGoalsDateRangeDates } from '@/js/modules/analytics-4/components/site-goals/utils/dateRange';
 import { getSiteGoalsEventCountReportOptions } from '@/js/modules/analytics-4/components/site-goals/utils/getSiteGoalsEventCountReportOptions';
 import { isSiteGoalsWidgetShowingContent } from '@/js/modules/analytics-4/components/site-goals/utils/isSiteGoalsWidgetShowingContent';
 import {
@@ -274,9 +275,7 @@ export const ANALYTICS_4_NOTIFICATIONS = {
 				] );
 
 				const goalTypes = [ GOAL_TYPES.ECOMMERCE, GOAL_TYPES.LEAD ];
-				const dates = select( CORE_USER ).getDateRangeDates( {
-					compare: false,
-				} );
+				const dates = selectSiteGoalsDateRangeDates( select );
 
 				// A widget that renders with no plugin for its goal type waits
 				// on its event report, so load that report before the check.

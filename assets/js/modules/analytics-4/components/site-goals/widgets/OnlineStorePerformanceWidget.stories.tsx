@@ -165,7 +165,7 @@ function commonSetup( registry: WPDataRegistry ) {
 		activeWidgets: [ GOAL_TYPES.ECOMMERCE ],
 	} );
 
-	registry.dispatch( CORE_USER ).setReferenceDate( '2020-09-07' );
+	registry.dispatch( CORE_USER ).setReferenceDate( '2020-09-08' );
 	registry
 		.dispatch( CORE_USER )
 		.receiveGetDismissedItems( [ SITE_GOALS_INTRO_MODAL_BANNER ] );

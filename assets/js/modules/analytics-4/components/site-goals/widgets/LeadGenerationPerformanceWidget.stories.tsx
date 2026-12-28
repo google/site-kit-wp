@@ -145,7 +145,7 @@ function commonSetup( registry: WPDataRegistry ) {
 		activeWidgets: [ GOAL_TYPES.LEAD ],
 	} );
 
-	registry.dispatch( CORE_USER ).setReferenceDate( '2020-09-07' );
+	registry.dispatch( CORE_USER ).setReferenceDate( '2020-09-08' );
 	registry
 		.dispatch( CORE_USER )
 		.receiveGetDismissedItems( [ SITE_GOALS_INTRO_MODAL_BANNER ] );
@@ -946,7 +946,7 @@ ReadyWithInsight.args = {
 				...conversionInsight,
 				text: 'Leads are up **60%** over the past 28 days.',
 			},
-			{ goalType: GOAL_TYPES.LEAD, tabID: '', endDate: '2020-09-06' }
+			{ goalType: GOAL_TYPES.LEAD, tabID: '', endDate: '2020-09-07' }
 		);
 	},
 };

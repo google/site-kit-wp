@@ -35,7 +35,7 @@ import PreviewBlock from '@/js/components/PreviewBlock';
 import ReportError from '@/js/components/ReportError';
 import { SIZE_SMALL } from '@/js/components/Typography/constants';
 import P from '@/js/components/Typography/P';
-import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import { selectSiteGoalsDateRangeDays } from '@/js/modules/analytics-4/components/site-goals/utils/dateRange';
 import { numFmt } from '@/js/util';
 import TileShell from './TileShell';
 
@@ -69,7 +69,7 @@ export const Tile: FC< TileProps > = ( {
 	primary,
 } ) => {
 	const comparisonDays = useSelect(
-		( select: Select ) => select( CORE_USER ).getDateRangeNumberOfDays(),
+		( select: Select ) => selectSiteGoalsDateRangeDays( select ),
 		[]
 	);
 

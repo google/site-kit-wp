@@ -30,7 +30,6 @@ import { useEffect, useMemo } from '@wordpress/element';
  * Internal dependencies
  */
 import { Select, useSelect } from 'googlesitekit-data';
-import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { TableTile } from '@/js/modules/analytics-4/components/common/tiles';
 import {
 	GOAL_DRIVER_IDS,
@@ -46,6 +45,7 @@ import {
 } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/report-utils/rowMapperHelpers';
 import { buildTopTrafficChannelsReportOptions } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/report-utils/topTrafficChannels';
 import { GoalDriverComponentProps } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
+import { selectSiteGoalsDateRangeDates } from '@/js/modules/analytics-4/components/site-goals/utils/dateRange';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import { ReportRow } from '@/js/modules/analytics-4/datastore/types';
 
@@ -61,7 +61,7 @@ const TopTrafficChannelsGoalDriver: FC< GoalDriverComponentProps > = ( {
 	onExpandableRowsChange,
 } ) => {
 	const dates = useSelect(
-		( select: Select ) => select( CORE_USER ).getDateRangeDates(),
+		( select: Select ) => selectSiteGoalsDateRangeDates( select ),
 		[]
 	);
 	const reportOptions = useMemo(
