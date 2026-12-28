@@ -326,6 +326,9 @@ describe( 'StepSurveyQuestions', () => {
 			screen.queryByRole( 'region', { name: 'Selected questions' } )
 		).not.toBeInTheDocument();
 		expect( screen.getByRole( 'button', { name: 'Next' } ) ).toBeDisabled();
+		expect(
+			screen.getByRole( 'button', { name: 'Save draft' } )
+		).toBeDisabled();
 
 		fetchMock.getOnce( catalogEndpoint, {
 			body: surveyQuestionCatalog,
@@ -340,6 +343,9 @@ describe( 'StepSurveyQuestions', () => {
 			} )
 		).toBeInTheDocument();
 		expect( fetchMock ).toHaveFetchedTimes( 2 );
+		expect(
+			screen.getByRole( 'button', { name: 'Save draft' } )
+		).toBeEnabled();
 
 		// Retry sits inside the step's form, so its click submits the form.
 		expect( onComplete ).not.toHaveBeenCalled();
