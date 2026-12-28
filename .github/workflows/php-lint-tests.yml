@@ -71,7 +71,7 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7
 
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # ratchet:shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # ratchet:shivammathur/setup-php@v2
         with:
           php-version: '8.5'
           coverage: none
@@ -113,7 +113,7 @@ jobs:
 
       # Using PHP 8.5 here for Composer install to trigger PHP Scoper as the latest supported active version of PHP.
       - name: Setup PHP for Composer
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # ratchet:shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # ratchet:shivammathur/setup-php@v2
         with:
           php-version: '8.5'
           coverage: none
@@ -197,7 +197,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y subversion
 
       - name: Setup PHP for Composer
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # ratchet:shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # ratchet:shivammathur/setup-php@v2
         with:
           php-version: '8.5'
           coverage: none
@@ -224,7 +224,7 @@ jobs:
         run: composer install --no-interaction --no-progress -vv
 
       - name: Setup PHP for Tests
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # ratchet:shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # ratchet:shivammathur/setup-php@v2
         with:
           extensions: mysqli
           php-version: ${{ matrix.php_version }}

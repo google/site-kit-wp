@@ -129,7 +129,7 @@ jobs:
         run: npm run build:test
 
       # E2E tests use a dedicated container, this is just for Composer.
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # ratchet:shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # ratchet:shivammathur/setup-php@v2
         with:
           php-version: '8.5'
         env:

@@ -49,7 +49,7 @@ jobs:
       - name: Install SVN
         run: sudo apt-get update && sudo apt-get install -y subversion
       - name: Setup PHP
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # ratchet:shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # ratchet:shivammathur/setup-php@v2
         with:
           php-version: "8.5"
           extensions: mysqli
@@ -119,7 +119,7 @@ jobs:
         run: git apply implementation.patch
       - name: Create Pull Request
         id: create-pr
-        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # ratchet:peter-evans/create-pull-request@v8
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # ratchet:peter-evans/create-pull-request@v8
         with:
           commit-message: "Implement issue #${{ inputs.issue_number }}"
           branch: gemini/issue-${{ inputs.issue_number }}
