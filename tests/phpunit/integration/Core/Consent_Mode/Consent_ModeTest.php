@@ -12,7 +12,6 @@ namespace Google\Site_Kit\Tests\Core\Consent_Mode;
 use Google\Site_Kit\Context;
 use Google\Site_Kit\Core\Consent_Mode\Consent_Mode;
 use Google\Site_Kit\Core\Consent_Mode\Consent_Mode_Settings;
-use Google\Site_Kit\Core\Modules\Modules;
 use Google\Site_Kit\Core\Storage\Options;
 use Google\Site_Kit\Tests\TestCase;
 
@@ -45,8 +44,7 @@ class Consent_ModeTest extends TestCase {
 		$this->context = new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE );
 		$this->options = new Options( $this->context );
 
-		$modules            = new Modules( $this->context );
-		$this->consent_mode = new Consent_Mode( $this->context, $modules, $this->options );
+		$this->consent_mode = new Consent_Mode( $this->context, $this->options );
 	}
 
 	public function test_register__feature_metrics() {

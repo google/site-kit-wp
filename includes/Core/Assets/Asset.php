@@ -25,8 +25,14 @@ abstract class Asset {
 	const CONTEXT_ADMIN_GLOBAL       = 'admin-global';
 	const CONTEXT_ADMIN_POST_EDITOR  = 'admin-post-editor';
 	const CONTEXT_ADMIN_BLOCK_EDITOR = 'admin-block-editor';
-	const CONTEXT_ADMIN_POSTS        = 'admin-posts';
 	const CONTEXT_ADMIN_SITEKIT      = 'admin-sitekit';
+
+	/**
+	 * Posts list context.
+	 *
+	 * @deprecated n.e.x.t No asset uses this context, and it no longer enqueues anything.
+	 */
+	const CONTEXT_ADMIN_POSTS = 'admin-posts';
 
 	/**
 	 * Unique asset handle.

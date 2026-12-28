@@ -13,7 +13,6 @@ use Google\Site_Kit\Context;
 use Google\Site_Kit\Core\Authentication\Authentication;
 use Google\Site_Kit\Core\Consent_Mode\Consent_Mode_Settings;
 use Google\Site_Kit\Core\Consent_Mode\REST_Consent_Mode_Controller;
-use Google\Site_Kit\Core\Modules\Modules;
 use Google\Site_Kit\Core\REST_API\REST_Routes;
 use Google\Site_Kit\Core\Storage\Options;
 use Google\Site_Kit\Tests\Fake_Site_Connection_Trait;
@@ -49,13 +48,6 @@ class REST_Consent_Mode_ControllerTest extends TestCase {
 	 */
 	private $context;
 
-	/**
-	 * Modules instance.
-	 *
-	 * @var Modules
-	 */
-	private $modules;
-
 	public function set_up() {
 		parent::set_up();
 		// Avoid unexpected results when running locally.
@@ -68,8 +60,7 @@ class REST_Consent_Mode_ControllerTest extends TestCase {
 		$options       = new Options( $this->context );
 
 		$this->settings   = new Consent_Mode_Settings( $options );
-		$this->modules    = new Modules( $this->context );
-		$this->controller = new REST_Consent_Mode_Controller( $this->modules, $this->settings, $options );
+		$this->controller = new REST_Consent_Mode_Controller( $this->settings, $options );
 	}
 
 	public function tear_down() {
