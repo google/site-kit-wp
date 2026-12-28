@@ -63,12 +63,14 @@ final class Encrypted_Options implements Options_Interface {
 	 * Gets the value of the given option.
 	 *
 	 * @since 1.0.0
+	 * @since n.e.x.t Accepts a default value.
 	 *
-	 * @param string $option Option name.
-	 * @return mixed Value set for the option, or false if not set.
+	 * @param string $option           Option name.
+	 * @param mixed  ...$default_value Optional. Value to return if the option is not set. It is not decrypted.
+	 * @return mixed Value set for the option, or the default (false if none is given) if not set.
 	 */
-	public function get( $option ) {
-		$raw_value = $this->options->get( $option );
+	public function get( $option, ...$default_value ) {
+		$raw_value = $this->options->get( $option, ...$default_value );
 
 		// If there is no value stored, return the default which will not be encrypted.
 		if ( ! $this->options->has( $option ) ) {

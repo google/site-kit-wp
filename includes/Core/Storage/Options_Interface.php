@@ -33,11 +33,13 @@ interface Options_Interface {
 	 * Gets the value of the given option.
 	 *
 	 * @since 1.2.0
+	 * @since n.e.x.t Accepts a default value.
 	 *
-	 * @param string $option Option name.
-	 * @return mixed Value set for the option, or false if not set.
+	 * @param string $option           Option name.
+	 * @param mixed  ...$default_value Optional. Value to return if the option is not set.
+	 * @return mixed Value set for the option, or the default (false if none is given) if not set.
 	 */
-	public function get( $option );
+	public function get( $option, ...$default_value );
 
 	/**
 	 * Sets the value for a option.

@@ -110,7 +110,9 @@ abstract class Setting {
 	 * @return mixed Value set for the option, or registered default if not set.
 	 */
 	public function get() {
-		return $this->options->get( static::OPTION );
+		// Pass the default instead of relying on `register_setting()`, so the setting
+		// returns its default before it is registered too.
+		return $this->options->get( static::OPTION, $this->get_default() );
 	}
 
 	/**
