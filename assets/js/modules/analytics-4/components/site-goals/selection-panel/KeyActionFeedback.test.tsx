@@ -87,7 +87,7 @@ describe( 'KeyActionFeedback', () => {
 		);
 	} );
 
-	it( 'should open the "Help us improve" menu below the thumbs, so the panel can scroll to it', async () => {
+	it( 'should open the "Help us improve" menu with the `auto-end` placement, so it opens above the thumbs where it doesn’t fit below them', async () => {
 		const { getByRole, waitForRegistry } = render(
 			<KeyActionFeedback goalType={ GOAL_TYPES.ECOMMERCE } />,
 			{ registry, viewContext: VIEW_CONTEXT_MAIN_DASHBOARD }
@@ -99,7 +99,7 @@ describe( 'KeyActionFeedback', () => {
 
 		expect(
 			getByRole( 'menu' ).closest( '.googlesitekit-feedback-menu' )
-		).toHaveClass( 'googlesitekit-feedback-menu--bottom-end' );
+		).toHaveClass( 'googlesitekit-feedback-menu--auto-end' );
 
 		await waitForRegistry();
 	} );

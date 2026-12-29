@@ -87,6 +87,11 @@ const FEEDBACK_OPTIONS: Record< VoteDirection, FeedbackMenuOption[] > = {
 	],
 };
 
+// MDC measures the space below the thumbs down to the edge of the window. This
+// margin takes off the part the menu can't use: the panel's sticky footer (89px)
+// and the gap the `auto-end` placement keeps from the thumbs (10px).
+const FEEDBACK_MENU_ANCHOR_MARGIN = { bottom: 89 + 10 };
+
 interface KeyActionFeedbackProps {
 	goalType: GoalType;
 }
@@ -97,7 +102,7 @@ interface KeyActionFeedbackProps {
  * each vote.
  *
  * @since 1.194.0
- * @since n.e.x.t Named the thumbs with the answers to the question.
+ * @since n.e.x.t Named the thumbs with the answers to the question, and opened the menu above the thumbs when it doesn't fit below them.
  *
  * @param props          Component props.
  * @param props.goalType Goal type (`ecommerce` or `lead`).
@@ -146,7 +151,8 @@ const KeyActionFeedback: FC< KeyActionFeedbackProps > = ( { goalType } ) => {
 					'google-site-kit'
 				) }
 				popperPlacement="bottom-end"
-				feedbackMenuPlacement="bottom-end"
+				feedbackMenuPlacement="auto-end"
+				feedbackMenuAnchorMargin={ FEEDBACK_MENU_ANCHOR_MARGIN }
 			/>
 		</div>
 	);
