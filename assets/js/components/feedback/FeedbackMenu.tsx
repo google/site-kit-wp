@@ -26,7 +26,7 @@ import { useClickAway, useKey } from 'react-use';
 /**
  * WordPress dependencies
  */
-import { useCallback, useRef } from '@wordpress/element';
+import { useCallback, useEffect, useRef } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
 /**
@@ -41,8 +41,14 @@ import {
 	TYPE_LABEL,
 } from '@/js/components/Typography/constants';
 import P from '@/js/components/Typography/P';
+import { useBreakpoint } from '@/js/hooks/useBreakpoint';
 import { useKeyInside } from '@/js/hooks/useKeyInside';
 import { Corner } from '@/js/material-components';
+import { getStickyHeaderHeight } from '@/js/util/scroll';
+
+// The space, in pixels, left between the sticky header and a menu the page
+// scrolls to.
+const STICKY_HEADER_GAP = 8;
 
 export interface FeedbackMenuOption {
 	id: string;
@@ -82,6 +88,8 @@ const FeedbackMenu: FC< FeedbackMenuProps > = ( {
 	heading = __( 'Help us improve', 'google-site-kit' ),
 	notice,
 } ) => {
+	const breakpoint = useBreakpoint();
+
 	const menuRef = useRef< HTMLDivElement >( null );
 	const containerRef = wrapperRef || menuRef;
 	const headingID = `${ id }-heading`;
@@ -112,6 +120,40 @@ const FeedbackMenu: FC< FeedbackMenuProps > = ( {
 		},
 		[ onClose, onSelect, options, sourceRef ]
 	);
+
+	// A menu above its anchor stays there even without room for it, so its top
+	// can open behind the sticky header. MDC places the menu a frame after it
+	// renders, so its position is only known once MDC reports it open.
+	useEffect( () => {
+		const menuElement = menuRef.current;
+
+		if ( ! menuElement || ! placement?.startsWith( 'top' ) ) {
+			return () => {};
+		}
+
+		function scrollBelowStickyHeader() {
+			const hiddenHeight =
+				getStickyHeaderHeight( breakpoint ) +
+				STICKY_HEADER_GAP -
+				( menuElement as HTMLDivElement ).getBoundingClientRect().top;
+
+			if ( hiddenHeight > 0 ) {
+				global.scrollBy( { top: -hiddenHeight, behavior: 'smooth' } );
+			}
+		}
+
+		menuElement.addEventListener(
+			'MDCMenuSurface:opened',
+			scrollBelowStickyHeader
+		);
+
+		return () => {
+			menuElement.removeEventListener(
+				'MDCMenuSurface:opened',
+				scrollBelowStickyHeader
+			);
+		};
+	}, [ breakpoint, placement ] );
 
 	useClickAway( containerRef, onClickAway );
 

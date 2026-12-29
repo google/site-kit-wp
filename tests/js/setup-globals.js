@@ -82,8 +82,9 @@ if ( global.document ) {
 	} );
 }
 
-// Provide a stub for scrollTo, as it's not implemented by JSDOM. See https://github.com/jsdom/jsdom/pull/2626.
+// Provide stubs for scrollTo and scrollBy, as they're not implemented by JSDOM. See https://github.com/jsdom/jsdom/pull/2626.
 global.scrollTo = () => {};
+global.scrollBy = () => {};
 
 // Provide a stub for ResizeObserver, as it's not implemented by JSDOM.
 global.ResizeObserver = class ResizeObserver {

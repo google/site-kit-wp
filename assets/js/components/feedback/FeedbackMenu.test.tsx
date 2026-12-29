@@ -26,8 +26,12 @@ import { DOWN, ENTER } from '@wordpress/keycodes';
  * Internal dependencies
  */
 import { Corner, MDCMenu } from '@/js/material-components';
+import * as scroll from '@/js/util/scroll';
 import { act, fireEvent, render, waitFor } from '@tests/js/test-utils';
-import FeedbackMenu, { FeedbackMenuOption } from './FeedbackMenu';
+import FeedbackMenu, {
+	FeedbackMenuOption,
+	FeedbackMenuProps,
+} from './FeedbackMenu';
 
 const options: FeedbackMenuOption[] = [
 	{ id: 'hide', label: 'Just hide this suggestion' },
@@ -186,6 +190,95 @@ describe( 'FeedbackMenu', () => {
 
 			expect( setAnchorCorner ).not.toHaveBeenCalled();
 		} );
+	} );
+
+	describe( 'sticky header', () => {
+		const STICKY_HEADER_HEIGHT = 150;
+
+		let getBoundingClientRect: jest.SpyInstance;
+		let getStickyHeaderHeight: jest.SpyInstance;
+		let scrollBy: jest.SpyInstance;
+
+		beforeEach( () => {
+			getBoundingClientRect = jest.spyOn(
+				Element.prototype,
+				'getBoundingClientRect'
+			);
+			getStickyHeaderHeight = jest
+				.spyOn( scroll, 'getStickyHeaderHeight' )
+				.mockReturnValue( STICKY_HEADER_HEIGHT );
+			scrollBy = jest
+				.spyOn( global, 'scrollBy' )
+				.mockImplementation( () => {} );
+		} );
+
+		afterEach( () => {
+			getBoundingClientRect.mockRestore();
+			getStickyHeaderHeight.mockRestore();
+			scrollBy.mockRestore();
+		} );
+
+		async function renderOpenMenu(
+			placement: FeedbackMenuProps[ 'placement' ],
+			menuTop: number
+		) {
+			getBoundingClientRect.mockReturnValue( {
+				top: menuTop,
+				right: 306,
+				bottom: menuTop + 200,
+				left: 0,
+				width: 306,
+				height: 200,
+			} );
+
+			const { getByRole } = render(
+				<FeedbackMenu
+					id="feedback-menu"
+					onClose={ jest.fn() }
+					options={ options }
+					placement={ placement }
+					isOpen
+				/>
+			);
+
+			// MDC adds this class, and reports the menu open, a frame after
+			// React renders the menu.
+			await waitFor( () =>
+				expect(
+					getByRole( 'menu' ).closest(
+						'.googlesitekit-feedback-menu'
+					)
+				).toHaveClass( 'mdc-menu-surface--open' )
+			);
+		}
+
+		it.each( [ 'top-start', 'top-end' ] as const )(
+			'should scroll the page until a `%s` menu that opens under the header sits 8px below it',
+			async ( placement ) => {
+				await renderOpenMenu( placement, 100 );
+
+				expect( scrollBy ).toHaveBeenCalledTimes( 1 );
+				expect( scrollBy ).toHaveBeenCalledWith( {
+					top: -58,
+					behavior: 'smooth',
+				} );
+			}
+		);
+
+		it( 'should not scroll the page for a `top-start` menu that opens clear of the header', async () => {
+			await renderOpenMenu( 'top-start', 158 );
+
+			expect( scrollBy ).not.toHaveBeenCalled();
+		} );
+
+		it.each( [ 'bottom-end', 'auto-end', undefined ] as const )(
+			'should not scroll the page for a menu with the `%s` placement',
+			async ( placement ) => {
+				await renderOpenMenu( placement, 100 );
+
+				expect( scrollBy ).not.toHaveBeenCalled();
+			}
+		);
 	} );
 
 	it.each( [
