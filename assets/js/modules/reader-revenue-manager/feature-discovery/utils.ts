@@ -136,13 +136,15 @@ export function getExpressSetupDocumentationURL(
  *
  * @since n.e.x.t
  *
- * @param ctaType Express setup CTA type.
- * @param ctaID   Optional. The ID of the CTA for the setup to open.
+ * @param ctaType   Express setup CTA type.
+ * @param ctaID     Optional. The ID of the CTA for the setup to open.
+ * @param queryArgs Optional. Additional query arguments for the setup screen's URL.
  * @return Options for `getAdminReauthURL()`.
  */
 export function getExpressSetupReauthOptions(
 	ctaType: ExpressSetupCTAType,
-	ctaID?: string
+	ctaID?: string,
+	queryArgs: Record< string, string > = {}
 ): ExpressSetupReauthOptions {
 	return {
 		additionalScopes: [
@@ -150,6 +152,7 @@ export function getExpressSetupReauthOptions(
 			...EXPRESS_SETUP_ADDITIONAL_SCOPES[ ctaType ],
 		],
 		redirectQueryArgs: {
+			...queryArgs,
 			cta: ctaType,
 			expressSetup: 'true',
 			...( ctaID ? { ctaID } : {} ),
@@ -165,13 +168,15 @@ export function getExpressSetupReauthOptions(
  *
  * @since n.e.x.t
  *
- * @param select  Data store select function.
- * @param ctaType Express setup CTA type.
+ * @param select    Data store select function.
+ * @param ctaType   Express setup CTA type.
+ * @param queryArgs Optional. Additional query arguments for the setup screen's URL.
  * @return The resume URL, or `undefined` while loading.
  */
 export function getExpressSetupResumeURL(
 	select: Select,
-	ctaType: ExpressSetupCTAType
+	ctaType: ExpressSetupCTAType,
+	queryArgs?: Record< string, string >
 ): string | undefined {
 	const lastActionedExpressSetups = getLastActionedExpressSetups( select );
 
@@ -180,7 +185,11 @@ export function getExpressSetupResumeURL(
 	}
 
 	const ctaID = getExpressSetupCTAID( lastActionedExpressSetups, ctaType );
-	const reauthOptions = getExpressSetupReauthOptions( ctaType, ctaID );
+	const reauthOptions = getExpressSetupReauthOptions(
+		ctaType,
+		ctaID,
+		queryArgs
+	);
 
 	return select( MODULES_READER_REVENUE_MANAGER ).getAdminReauthURL(
 		reauthOptions
@@ -195,15 +204,21 @@ export function getExpressSetupResumeURL(
  *
  * @since n.e.x.t
  *
- * @param select  Data store select function.
- * @param ctaType Express setup CTA type.
+ * @param select    Data store select function.
+ * @param ctaType   Express setup CTA type.
+ * @param queryArgs Optional. Additional query arguments for the setup screen's URL.
  * @return The setup URL, or `undefined` while loading.
  */
 export function getExpressSetupURL(
 	select: Select,
-	ctaType: ExpressSetupCTAType
+	ctaType: ExpressSetupCTAType,
+	queryArgs?: Record< string, string >
 ): string | undefined {
-	const reauthOptions = getExpressSetupReauthOptions( ctaType );
+	const reauthOptions = getExpressSetupReauthOptions(
+		ctaType,
+		undefined,
+		queryArgs
+	);
 
 	return select( MODULES_READER_REVENUE_MANAGER ).getAdminReauthURL(
 		reauthOptions

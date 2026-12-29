@@ -31,7 +31,12 @@ import {
 	waitForDefaultTimeouts,
 } from '@tests/js/utils';
 import { properties } from './__fixtures__';
-import { MODULES_ANALYTICS_4, RESOURCE_TYPE_AUDIENCE } from './constants';
+import {
+	MODULES_ANALYTICS_4,
+	RESOURCE_TYPE_AUDIENCE,
+	RESOURCE_TYPE_CUSTOM_DIMENSION,
+	RESOURCE_TYPE_PROPERTY,
+} from './constants';
 
 const testAudience1 = {
 	name: 'properties/12345/audiences/12345',
@@ -317,6 +322,439 @@ describe( 'modules/analytics-4 partial data', () => {
 							RESOURCE_TYPE_AUDIENCE
 						)
 				).toEqual( 0 );
+			} );
+
+			describe( 'when no date is stored', () => {
+				beforeEach( () => {
+					fetchMock.post( saveResourceDataAvailabilityDate, {
+						body: true,
+						status: 200,
+					} );
+					provideUserAuthentication( registry );
+					registry
+						.dispatch( MODULES_ANALYTICS_4 )
+						.setPropertyCreateTime(
+							new Date( 2024, 0, 1 ).getTime()
+						);
+					registry
+						.dispatch( MODULES_ANALYTICS_4 )
+						.receiveModuleData( {
+							resourceAvailabilityDates: {
+								audience: {},
+								customDimension: {},
+								property: {},
+							},
+						} );
+				} );
+
+				it( 'should save the date of the first report row for the property', async () => {
+					const options = registry
+						.select( MODULES_ANALYTICS_4 )
+						.getPartialDataReportOptions(
+							testPropertyID,
+							RESOURCE_TYPE_PROPERTY
+						);
+					expect( options ).toMatchObject( {
+						dimensions: [ 'date', 'deviceCategory' ],
+						orderby: [ { dimension: { dimensionName: 'date' } } ],
+					} );
+					registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetReport(
+						{
+							rows: [
+								{
+									dimensionValues: [
+										{ value: '20240115' },
+										{ value: 'desktop' },
+									],
+									metricValues: [ { value: '12' } ],
+								},
+								{
+									dimensionValues: [
+										{ value: '20240116' },
+										{ value: 'desktop' },
+									],
+									metricValues: [ { value: '40' } ],
+								},
+							],
+						},
+						{ options }
+					);
+
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getResourceDataAvailabilityDate(
+							testPropertyID,
+							RESOURCE_TYPE_PROPERTY
+						);
+					await untilResolved(
+						registry,
+						MODULES_ANALYTICS_4
+					).getResourceDataAvailabilityDate(
+						testPropertyID,
+						RESOURCE_TYPE_PROPERTY
+					);
+
+					expect(
+						registry
+							.select( MODULES_ANALYTICS_4 )
+							.getResourceDataAvailabilityDate(
+								testPropertyID,
+								RESOURCE_TYPE_PROPERTY
+							)
+					).toBe( 20240115 );
+					expect( fetchMock ).toHaveFetched(
+						saveResourceDataAvailabilityDate,
+						{
+							body: {
+								data: {
+									resourceSlug: testPropertyID,
+									resourceType: 'property',
+									date: 20240115,
+								},
+							},
+						}
+					);
+				} );
+
+				it( 'should save the date of the first report row for a custom dimension', async () => {
+					const options = registry
+						.select( MODULES_ANALYTICS_4 )
+						.getPartialDataReportOptions(
+							testCustomDimension,
+							RESOURCE_TYPE_CUSTOM_DIMENSION
+						);
+					expect( options ).toMatchObject( {
+						dimensionFilters: {
+							'customEvent:googlesitekit_post_type': {
+								filterType: 'emptyFilter',
+								notExpression: true,
+							},
+						},
+						orderby: [ { dimension: { dimensionName: 'date' } } ],
+					} );
+					registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetReport(
+						{
+							rows: [
+								{
+									dimensionValues: [
+										{ value: '20240115' },
+										{ value: 'post' },
+									],
+									metricValues: [ { value: '12' } ],
+								},
+								{
+									dimensionValues: [
+										{ value: '20240116' },
+										{ value: 'post' },
+									],
+									metricValues: [ { value: '40' } ],
+								},
+							],
+						},
+						{ options }
+					);
+
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getResourceDataAvailabilityDate(
+							testCustomDimension,
+							RESOURCE_TYPE_CUSTOM_DIMENSION
+						);
+					await untilResolved(
+						registry,
+						MODULES_ANALYTICS_4
+					).getResourceDataAvailabilityDate(
+						testCustomDimension,
+						RESOURCE_TYPE_CUSTOM_DIMENSION
+					);
+
+					expect(
+						registry
+							.select( MODULES_ANALYTICS_4 )
+							.getResourceDataAvailabilityDate(
+								testCustomDimension,
+								RESOURCE_TYPE_CUSTOM_DIMENSION
+							)
+					).toBe( 20240115 );
+					expect( fetchMock ).toHaveFetched(
+						saveResourceDataAvailabilityDate,
+						{
+							body: {
+								data: {
+									resourceSlug: testCustomDimension,
+									resourceType: 'customDimension',
+									date: 20240115,
+								},
+							},
+						}
+					);
+				} );
+
+				it( 'should return 0 and not save a date when the custom dimension report has no rows', async () => {
+					const options = registry
+						.select( MODULES_ANALYTICS_4 )
+						.getPartialDataReportOptions(
+							testCustomDimension,
+							RESOURCE_TYPE_CUSTOM_DIMENSION
+						);
+					expect( options ).toMatchObject( {
+						dimensionFilters: {
+							'customEvent:googlesitekit_post_type': {
+								filterType: 'emptyFilter',
+								notExpression: true,
+							},
+						},
+						orderby: [ { dimension: { dimensionName: 'date' } } ],
+					} );
+					registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetReport(
+						{
+							dimensionHeaders: [
+								{ name: 'date' },
+								{ name: 'customEvent:googlesitekit_post_type' },
+							],
+							metricHeaders: [
+								{ name: 'eventCount', type: 'TYPE_INTEGER' },
+							],
+							kind: 'analyticsData#runReport',
+						},
+						{ options }
+					);
+
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getResourceDataAvailabilityDate(
+							testCustomDimension,
+							RESOURCE_TYPE_CUSTOM_DIMENSION
+						);
+					await untilResolved(
+						registry,
+						MODULES_ANALYTICS_4
+					).getResourceDataAvailabilityDate(
+						testCustomDimension,
+						RESOURCE_TYPE_CUSTOM_DIMENSION
+					);
+
+					expect(
+						registry
+							.select( MODULES_ANALYTICS_4 )
+							.getResourceDataAvailabilityDate(
+								testCustomDimension,
+								RESOURCE_TYPE_CUSTOM_DIMENSION
+							)
+					).toBe( 0 );
+					expect( fetchMock ).not.toHaveFetched(
+						saveResourceDataAvailabilityDate
+					);
+				} );
+
+				it( 'should use the date of the first report row for a view-only user and not save it', async () => {
+					provideUserAuthentication( registry, {
+						authenticated: false,
+					} );
+					// The settings a view-only user gets have no `propertyID`.
+					registry
+						.dispatch( MODULES_ANALYTICS_4 )
+						.setSettings( { propertyID: undefined } );
+					const options = registry
+						.select( MODULES_ANALYTICS_4 )
+						.getPartialDataReportOptions(
+							testCustomDimension,
+							RESOURCE_TYPE_CUSTOM_DIMENSION
+						);
+					registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetReport(
+						{
+							rows: [
+								{
+									dimensionValues: [
+										{ value: '20240115' },
+										{ value: 'post' },
+									],
+									metricValues: [ { value: '12' } ],
+								},
+								{
+									dimensionValues: [
+										{ value: '20240116' },
+										{ value: 'post' },
+									],
+									metricValues: [ { value: '40' } ],
+								},
+							],
+						},
+						{ options }
+					);
+
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getResourceDataAvailabilityDate(
+							testCustomDimension,
+							RESOURCE_TYPE_CUSTOM_DIMENSION
+						);
+					await untilResolved(
+						registry,
+						MODULES_ANALYTICS_4
+					).getResourceDataAvailabilityDate(
+						testCustomDimension,
+						RESOURCE_TYPE_CUSTOM_DIMENSION
+					);
+
+					expect(
+						registry
+							.select( MODULES_ANALYTICS_4 )
+							.getResourceDataAvailabilityDate(
+								testCustomDimension,
+								RESOURCE_TYPE_CUSTOM_DIMENSION
+							)
+					).toBe( 20240115 );
+					expect( fetchMock ).not.toHaveFetched(
+						saveResourceDataAvailabilityDate
+					);
+				} );
+
+				it( 'should return no date for a signed-in user when the property creation time is unknown', async () => {
+					registry
+						.dispatch( MODULES_ANALYTICS_4 )
+						.setSettings( { propertyCreateTime: 0 } );
+					registry
+						.dispatch( MODULES_ANALYTICS_4 )
+						.finishResolution( 'getPropertyCreateTime', [] );
+
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getResourceDataAvailabilityDate(
+							testCustomDimension,
+							RESOURCE_TYPE_CUSTOM_DIMENSION
+						);
+					await untilResolved(
+						registry,
+						MODULES_ANALYTICS_4
+					).getResourceDataAvailabilityDate(
+						testCustomDimension,
+						RESOURCE_TYPE_CUSTOM_DIMENSION
+					);
+
+					expect(
+						registry
+							.select( MODULES_ANALYTICS_4 )
+							.getResourceDataAvailabilityDate(
+								testCustomDimension,
+								RESOURCE_TYPE_CUSTOM_DIMENSION
+							)
+					).toBeUndefined();
+				} );
+
+				it( 'should return 0 for a view-only user when the property creation time is not stored', async () => {
+					provideUserAuthentication( registry, {
+						authenticated: false,
+					} );
+					registry
+						.dispatch( MODULES_ANALYTICS_4 )
+						.setSettings( { propertyCreateTime: 0 } );
+
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getResourceDataAvailabilityDate(
+							testCustomDimension,
+							RESOURCE_TYPE_CUSTOM_DIMENSION
+						);
+					await untilResolved(
+						registry,
+						MODULES_ANALYTICS_4
+					).getResourceDataAvailabilityDate(
+						testCustomDimension,
+						RESOURCE_TYPE_CUSTOM_DIMENSION
+					);
+
+					expect(
+						registry
+							.select( MODULES_ANALYTICS_4 )
+							.getResourceDataAvailabilityDate(
+								testCustomDimension,
+								RESOURCE_TYPE_CUSTOM_DIMENSION
+							)
+					).toBe( 0 );
+					expect( fetchMock ).not.toHaveFetched(
+						saveResourceDataAvailabilityDate
+					);
+				} );
+			} );
+		} );
+
+		describe( 'getPartialDataReportOptions', () => {
+			beforeEach( () => {
+				registry
+					.dispatch( MODULES_ANALYTICS_4 )
+					.setPropertyCreateTime( new Date( 2024, 0, 1 ).getTime() );
+				registry.dispatch( CORE_USER ).setReferenceDate( '2024-03-28' );
+			} );
+
+			it( 'should ask for the first day with at least one user for the property', () => {
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getPartialDataReportOptions(
+							testPropertyID,
+							RESOURCE_TYPE_PROPERTY
+						)
+				).toEqual( {
+					startDate: '2024-01-01',
+					endDate: '2024-03-28',
+					dimensions: [ 'date', 'deviceCategory' ],
+					metrics: [ 'totalUsers' ],
+					orderby: [ { dimension: { dimensionName: 'date' } } ],
+					limit: 1,
+					reportID:
+						'analytics-4_get-partial-data-report-options_store:selector_RESOURCE_TYPE_PROPERTY',
+				} );
+			} );
+
+			it( 'should ask for the first day with a value other than `(not set)` or empty for a custom dimension', () => {
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getPartialDataReportOptions(
+							'googlesitekit_form_id',
+							RESOURCE_TYPE_CUSTOM_DIMENSION
+						)
+				).toEqual( {
+					startDate: '2024-01-01',
+					endDate: '2024-03-28',
+					dimensions: [ 'date', 'customEvent:googlesitekit_form_id' ],
+					dimensionFilters: {
+						'customEvent:googlesitekit_form_id': {
+							filterType: 'emptyFilter',
+							notExpression: true,
+						},
+					},
+					metrics: [ 'eventCount' ],
+					orderby: [ { dimension: { dimensionName: 'date' } } ],
+					limit: 1,
+					reportID:
+						'analytics-4_get-partial-data-report-options_store:selector_RESOURCE_TYPE_CUSTOM_DIMENSION',
+				} );
+			} );
+
+			it( 'should ask for the first day with at least one user in the audience', () => {
+				expect(
+					registry
+						.select( MODULES_ANALYTICS_4 )
+						.getPartialDataReportOptions(
+							testAudience1ResourceName,
+							RESOURCE_TYPE_AUDIENCE
+						)
+				).toEqual( {
+					startDate: '2024-01-01',
+					endDate: '2024-03-28',
+					dimensions: [ 'date', 'audienceResourceName' ],
+					dimensionFilters: {
+						audienceResourceName:
+							'properties/12345/audiences/12345',
+					},
+					metrics: [ 'totalUsers' ],
+					orderby: [ { dimension: { dimensionName: 'date' } } ],
+					limit: 1,
+					reportID:
+						'analytics-4_get-partial-data-report-options_store:selector_RESOURCE_TYPE_AUDIENCE',
+				} );
 			} );
 		} );
 

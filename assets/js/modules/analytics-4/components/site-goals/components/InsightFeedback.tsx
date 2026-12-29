@@ -165,6 +165,10 @@ const InsightFeedback: FC< InsightFeedbackProps > = ( {
 	return (
 		<ThumbsFeedback
 			ariaLabel={ __( 'Is this accurate?', 'google-site-kit' ) }
+			downvoteAriaLabel={ __(
+				'No, this is not accurate',
+				'google-site-kit'
+			) }
 			feedbackGroup={
 				SITE_GOALS_INSIGHT_FEEDBACK_GROUPS_BY_GOAL_TYPE[ goalType ]
 			}
@@ -179,6 +183,7 @@ const InsightFeedback: FC< InsightFeedbackProps > = ( {
 			onSelectFeedback={ handleSelectFeedback }
 			onVote={ handleVote }
 			popperPlacement="bottom-end"
+			upvoteAriaLabel={ __( 'Yes, this is accurate', 'google-site-kit' ) }
 			voteDirection={ vote }
 		/>
 	);

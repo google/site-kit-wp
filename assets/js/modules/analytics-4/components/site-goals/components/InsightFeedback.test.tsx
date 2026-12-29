@@ -46,6 +46,7 @@ import {
 	waitFor,
 	waitForDefaultTimeouts,
 	waitForTimeouts,
+	within,
 } from '@tests/js/test-utils';
 import InsightFeedback from './InsightFeedback';
 
@@ -70,6 +71,23 @@ describe( 'InsightFeedback', () => {
 		mockTrackEvent.mockClear();
 	} );
 
+	it( 'should name the thumbs with the answers to “Is this accurate?”', () => {
+		const { getByRole } = render(
+			<InsightFeedback
+				goalType={ GOAL_TYPES.LEAD }
+				insight={ conversionInsight }
+			/>,
+			{ registry, viewContext: VIEW_CONTEXT_MAIN_DASHBOARD }
+		);
+
+		const [ thumbUp, thumbDown ] = within(
+			getByRole( 'group', { name: 'Is this accurate?' } )
+		).getAllByRole( 'button' );
+
+		expect( thumbUp ).toHaveAccessibleName( 'Yes, this is accurate' );
+		expect( thumbDown ).toHaveAccessibleName( 'No, this is not accurate' );
+	} );
+
 	it( 'should send one vote with POSITIVE and no reasons on a thumbs up', async () => {
 		fetchMock.post( conversionInsightsFeedbackEndpoint, {
 			body: { success: true },
@@ -84,7 +102,7 @@ describe( 'InsightFeedback', () => {
 		);
 
 		fireEvent.click(
-			getByRole( 'button', { name: 'Yes, this was helpful' } )
+			getByRole( 'button', { name: 'Yes, this is accurate' } )
 		);
 
 		await waitFor( () =>
@@ -109,7 +127,7 @@ describe( 'InsightFeedback', () => {
 
 	it.each( [
 		[
-			'Yes, this was helpful',
+			'Yes, this is accurate',
 			[
 				'Saved me time — I didn’t have to dig through the numbers',
 				'Told me something I hadn’t noticed',
@@ -117,7 +135,7 @@ describe( 'InsightFeedback', () => {
 			],
 		],
 		[
-			'No, this was not helpful',
+			'No, this is not accurate',
 			[
 				'Doesn’t match the numbers shown below',
 				'Too obvious / Just restates the numbers',
@@ -166,7 +184,7 @@ describe( 'InsightFeedback', () => {
 		);
 
 		fireEvent.click(
-			getByRole( 'button', { name: 'Yes, this was helpful' } )
+			getByRole( 'button', { name: 'Yes, this is accurate' } )
 		);
 
 		expect(
@@ -201,12 +219,12 @@ describe( 'InsightFeedback', () => {
 		);
 
 		fireEvent.click(
-			getByRole( 'button', { name: 'No, this was not helpful' } )
+			getByRole( 'button', { name: 'No, this is not accurate' } )
 		);
 
 		expect(
 			getByRole( 'button', {
-				name: 'No, this was not helpful',
+				name: 'No, this is not accurate',
 				pressed: true,
 			} )
 		).toBeInTheDocument();
@@ -226,10 +244,10 @@ describe( 'InsightFeedback', () => {
 		);
 
 		fireEvent.click(
-			getByRole( 'button', { name: 'No, this was not helpful' } )
+			getByRole( 'button', { name: 'No, this is not accurate' } )
 		);
 		fireEvent.click(
-			getByRole( 'button', { name: 'Yes, this was helpful' } )
+			getByRole( 'button', { name: 'Yes, this is accurate' } )
 		);
 
 		await waitForRegistry();
@@ -247,13 +265,13 @@ describe( 'InsightFeedback', () => {
 	it.each( [
 		[
 			'Doesn’t match the numbers shown below',
-			'No, this was not helpful',
+			'No, this is not accurate',
 			'NEGATIVE',
 			'INACCURATE_DATA',
 		],
 		[
 			'Saved me time — I didn’t have to dig through the numbers',
-			'Yes, this was helpful',
+			'Yes, this is accurate',
 			'POSITIVE',
 			'SAVED_TIME',
 		],
@@ -321,7 +339,7 @@ describe( 'InsightFeedback', () => {
 			);
 
 			fireEvent.click(
-				getByRole( 'button', { name: 'Yes, this was helpful' } )
+				getByRole( 'button', { name: 'Yes, this is accurate' } )
 			);
 			closeMenu( getByRole( 'menu' ) );
 
@@ -348,7 +366,7 @@ describe( 'InsightFeedback', () => {
 		);
 
 		fireEvent.click(
-			getByRole( 'button', { name: 'Yes, this was helpful' } )
+			getByRole( 'button', { name: 'Yes, this is accurate' } )
 		);
 
 		// The menu moves the focus to its list once it opened.
@@ -391,7 +409,7 @@ describe( 'InsightFeedback', () => {
 		);
 
 		fireEvent.click(
-			getByRole( 'button', { name: 'Yes, this was helpful' } )
+			getByRole( 'button', { name: 'Yes, this is accurate' } )
 		);
 
 		// The second click comes once the service accepted the first vote.
@@ -400,7 +418,7 @@ describe( 'InsightFeedback', () => {
 		);
 
 		fireEvent.click(
-			getByRole( 'button', { name: 'No, this was not helpful' } )
+			getByRole( 'button', { name: 'No, this is not accurate' } )
 		);
 		fireEvent.click(
 			getByRole( 'menuitem', {
@@ -436,7 +454,7 @@ describe( 'InsightFeedback', () => {
 		);
 
 		fireEvent.click(
-			getByRole( 'button', { name: 'Yes, this was helpful' } )
+			getByRole( 'button', { name: 'Yes, this is accurate' } )
 		);
 		fireEvent.click(
 			getByRole( 'menuitem', {
@@ -450,7 +468,7 @@ describe( 'InsightFeedback', () => {
 		);
 
 		fireEvent.click(
-			getByRole( 'button', { name: 'Yes, this was helpful' } )
+			getByRole( 'button', { name: 'Yes, this is accurate' } )
 		);
 
 		expect( queryByRole( 'menu' ) ).not.toBeInTheDocument();
@@ -487,13 +505,13 @@ describe( 'InsightFeedback', () => {
 
 		expect(
 			getByRole( 'button', {
-				name: 'No, this was not helpful',
+				name: 'No, this is not accurate',
 				pressed: true,
 			} )
 		).toBeInTheDocument();
 
 		fireEvent.click(
-			getByRole( 'button', { name: 'No, this was not helpful' } )
+			getByRole( 'button', { name: 'No, this is not accurate' } )
 		);
 		fireEvent.click(
 			getByRole( 'menuitem', {
@@ -538,7 +556,7 @@ describe( 'InsightFeedback', () => {
 		);
 
 		fireEvent.click(
-			getByRole( 'button', { name: 'Yes, this was helpful' } )
+			getByRole( 'button', { name: 'Yes, this is accurate' } )
 		);
 
 		await waitFor( () =>
@@ -551,7 +569,7 @@ describe( 'InsightFeedback', () => {
 		expect( console ).toHaveErrored();
 
 		fireEvent.click(
-			getByRole( 'button', { name: 'No, this was not helpful' } )
+			getByRole( 'button', { name: 'No, this is not accurate' } )
 		);
 		await waitForRegistry();
 
@@ -583,7 +601,7 @@ describe( 'InsightFeedback', () => {
 
 		fireEvent.click(
 			nextLoad.getByRole( 'button', {
-				name: 'Yes, this was helpful',
+				name: 'Yes, this is accurate',
 				pressed: false,
 			} )
 		);
@@ -620,13 +638,13 @@ describe( 'InsightFeedback', () => {
 
 		expect(
 			getByRole( 'button', {
-				name: 'Yes, this was helpful',
+				name: 'Yes, this is accurate',
 				pressed: false,
 			} )
 		).toBeInTheDocument();
 
 		fireEvent.click(
-			getByRole( 'button', { name: 'No, this was not helpful' } )
+			getByRole( 'button', { name: 'No, this is not accurate' } )
 		);
 
 		await waitFor( () =>
@@ -647,14 +665,14 @@ describe( 'InsightFeedback', () => {
 		[
 			VIEW_CONTEXT_MAIN_DASHBOARD,
 			GOAL_TYPES.LEAD,
-			'Yes, this was helpful',
+			'Yes, this is accurate',
 			'vote_up',
 			'lead:GROWTH_VOL_UP_CR_UP_NOT_SEASONAL',
 		],
 		[
 			VIEW_CONTEXT_ENTITY_DASHBOARD,
 			GOAL_TYPES.ECOMMERCE,
-			'No, this was not helpful',
+			'No, this is not accurate',
 			'vote_down',
 			'ecommerce:GROWTH_VOL_UP_CR_UP_NOT_SEASONAL',
 		],
@@ -698,7 +716,7 @@ describe( 'InsightFeedback', () => {
 		);
 
 		fireEvent.click(
-			getByRole( 'button', { name: 'Yes, this was helpful' } )
+			getByRole( 'button', { name: 'Yes, this is accurate' } )
 		);
 
 		mockTrackEvent.mockClear();
@@ -739,7 +757,7 @@ describe( 'InsightFeedback', () => {
 			);
 
 			fireEvent.click(
-				getByRole( 'button', { name: 'Yes, this was helpful' } )
+				getByRole( 'button', { name: 'Yes, this is accurate' } )
 			);
 			fireEvent.click(
 				getByRole( 'menuitem', {

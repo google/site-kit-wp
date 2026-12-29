@@ -19,11 +19,11 @@
 /**
  * Internal dependencies
  */
+import { PLACEHOLDER_TRAFFIC_INSIGHT } from '@/js/modules/analytics-4/components/traffic-overview/__fixtures__';
 import { provideTrafficFeedback } from '@/js/modules/analytics-4/components/traffic-overview/test-utils';
 import { benchmarkingInsight } from '@/js/modules/analytics-4/datastore/__factories__/benchmarking';
 import { Story } from '@/js/types/Story';
 import WithRegistrySetup from '@tests/js/WithRegistrySetup';
-import { PLACEHOLDER_TRAFFIC_INSIGHT } from './placeholderTrafficInsight';
 import TrafficInsightNotice, {
 	TrafficInsightNoticeProps,
 } from './TrafficInsightNotice';

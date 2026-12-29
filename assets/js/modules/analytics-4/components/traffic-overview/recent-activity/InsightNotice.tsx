@@ -70,7 +70,7 @@ function getInsightCopy( { classification, changePercent }: Insight ): string {
 		return sprintf(
 			/* translators: %s: the increase in visitors, e.g. "32%" */
 			__(
-				'Your site’s traffic since yesterday is up %s compared to how it performed at the same time over the past few weeks',
+				'Your site’s traffic since yesterday is up %s compared to most days over the past few weeks',
 				'google-site-kit'
 			),
 			change
@@ -81,7 +81,7 @@ function getInsightCopy( { classification, changePercent }: Insight ): string {
 		return sprintf(
 			/* translators: %s: the decrease in visitors, e.g. "32%" */
 			__(
-				'Your site’s traffic since yesterday is down %s compared to how it performed at the same time over the past few weeks',
+				'Your site’s traffic since yesterday is down %s compared to most days over the past few weeks',
 				'google-site-kit'
 			),
 			change
@@ -89,7 +89,7 @@ function getInsightCopy( { classification, changePercent }: Insight ): string {
 	}
 
 	return __(
-		'Your site’s traffic since yesterday is typical compared to how it performed at the same time over the past few weeks',
+		'Your site’s traffic since yesterday is typical compared to most days over the past few weeks',
 		'google-site-kit'
 	);
 }

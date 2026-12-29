@@ -153,13 +153,17 @@ const InsightNotice: FC< InsightNoticeProps > = forwardRef<
 			aria-atomic="false"
 		>
 			{ insight === undefined && (
+				// An insight of usual length, 180 to 240 characters, is about this
+				// tall at most window widths. Windows wider than 1280px get
+				// `height`, because `PreviewBlock` reads their height from
+				// `desktopWidth` instead of `desktopHeight`.
 				<PreviewBlock
 					className={ AI_INSIGHT_PREVIEW_CLASS }
 					width="100%"
 					height="72px"
-					// On phones the icon sits above the text, so the notice of
-					// a usual insight is 140px tall.
-					smallHeight="140px"
+					smallHeight="160px"
+					tabletHeight="112px"
+					desktopHeight="92px"
 				/>
 			) }
 			{ !! insight && (

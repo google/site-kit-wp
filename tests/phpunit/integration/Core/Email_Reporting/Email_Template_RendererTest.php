@@ -212,6 +212,29 @@ class Email_Template_RendererTest extends TestCase {
 		$this->assertStringNotContainsString( 'class="badge-negative"', $html_output_without_change, 'Expected no change badge when the change value is null.' );
 	}
 
+	public function test_change_badge__shows_a_neutral_zero_when_a_negative_change_rounds_to_zero() {
+		$context = new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE );
+		$golinks = new Golinks( $context );
+		$golinks->register_handler( 'dashboard', new Dashboard_Golink_Handler() );
+
+		$payload = array(
+			'total_visitors' => array(
+				'label'          => 'Total visitors',
+				'value'          => '120',
+				'change'         => -0.03,
+				'change_context' => 'Compared to previous 7 days',
+			),
+		);
+
+		$sections_map = new Sections_Map( $context, $payload, $golinks );
+		$renderer     = new Email_Template_Renderer( $sections_map );
+
+		$html_output = $renderer->render( 'email-report', $this->get_minimal_template_data() );
+
+		$this->assertMatchesRegularExpression( '/<span class="badge-positive"[^>]*>\s*0%\s*<\/span>/', $html_output, 'Expected the badge to show 0% with the same class as a change of exactly zero.' );
+		$this->assertStringNotContainsString( '-0%', $html_output, 'Expected no minus sign on a change that rounds to zero, in the Outlook markup either.' );
+	}
+
 	public function test_metrics_section_hides_change_column_when_no_metric_has_a_comparison() {
 		$context = new Context( GOOGLESITEKIT_PLUGIN_MAIN_FILE );
 		$golinks = new Golinks( $context );

@@ -28,7 +28,9 @@ import {
 	fireEvent,
 	render,
 	screen,
+	waitFor,
 } from '@tests/js/test-utils';
+import { waitForTimeouts } from '@tests/js/utils';
 import CalendarMonthSelect from './CalendarMonthSelect';
 import {
 	FORM_DATE_RANGE_PICKER,
@@ -36,6 +38,7 @@ import {
 	FORM_KEY_SELECTION,
 	FORM_KEY_VISIBLE_MONTH,
 } from './constants';
+import { getMonthMenu } from './utils';
 
 describe( 'CalendarMonthSelect', () => {
 	let registry: ReturnType< typeof createTestRegistry >;
@@ -212,6 +215,154 @@ describe( 'CalendarMonthSelect', () => {
 		expect( getDraftValue( FORM_KEY_SELECTION ) ).toEqual( {
 			type: 'calendarMonth',
 			month: '2026-05',
+		} );
+	} );
+
+	describe( 'month menu', () => {
+		function openMenu( container: Element ) {
+			const selectedText = container.querySelector(
+				'.mdc-select__selected-text'
+			) as Element;
+
+			act( () => {
+				fireEvent.focus( selectedText );
+				fireEvent.click( selectedText );
+			} );
+
+			return selectedText;
+		}
+
+		it( 'should keep the menu open when the select is pressed and held, then released', async () => {
+			const { container } = render( <CalendarMonthSelect />, {
+				registry,
+			} );
+
+			const selectedText = container.querySelector(
+				'.mdc-select__selected-text'
+			) as Element;
+
+			// Press the select and hold it until the menu has finished opening.
+			act( () => {
+				fireEvent.focus( selectedText );
+				fireEvent.pointerDown( selectedText );
+				fireEvent.mouseDown( selectedText );
+			} );
+
+			await waitFor( () =>
+				expect( getMonthMenu() ).toHaveClass( 'mdc-menu-surface--open' )
+			);
+			await waitFor( () =>
+				expect( getMonthMenu() ).not.toHaveClass(
+					'mdc-menu-surface--animating-open'
+				)
+			);
+
+			// Release it.
+			act( () => {
+				fireEvent.mouseUp( selectedText );
+				fireEvent.click( selectedText );
+			} );
+
+			// The menu would close on the next animation frame.
+			await act( async () => {
+				await waitForTimeouts( 100 );
+			} );
+
+			expect( selectedText ).toHaveAttribute( 'aria-expanded', 'true' );
+			expect( getMonthMenu() ).toHaveClass( 'mdc-menu-surface--open' );
+		} );
+
+		it( 'should close the menu and move focus back to the select when the page scrolls', async () => {
+			const { container } = render( <CalendarMonthSelect />, {
+				registry,
+			} );
+
+			const selectedText = openMenu( container );
+
+			await waitFor( () =>
+				expect( selectedText ).toHaveAttribute(
+					'aria-expanded',
+					'true'
+				)
+			);
+
+			act( () => {
+				fireEvent.scroll( document );
+			} );
+
+			await waitFor( () =>
+				expect( selectedText ).not.toHaveAttribute(
+					'aria-expanded',
+					'true'
+				)
+			);
+			expect( selectedText ).toHaveFocus();
+
+			// Let the menu finish closing before the test ends.
+			await waitFor( () =>
+				expect( getMonthMenu() ).not.toHaveClass(
+					'mdc-menu-surface--animating-closed'
+				)
+			);
+		} );
+
+		it( 'should close the menu when the window is resized', async () => {
+			const { container } = render( <CalendarMonthSelect />, {
+				registry,
+			} );
+
+			const selectedText = openMenu( container );
+
+			await waitFor( () =>
+				expect( selectedText ).toHaveAttribute(
+					'aria-expanded',
+					'true'
+				)
+			);
+
+			act( () => {
+				fireEvent( window, new Event( 'resize' ) );
+			} );
+
+			await waitFor( () =>
+				expect( selectedText ).not.toHaveAttribute(
+					'aria-expanded',
+					'true'
+				)
+			);
+
+			// Let the menu finish closing before the test ends.
+			await waitFor( () =>
+				expect( getMonthMenu() ).not.toHaveClass(
+					'mdc-menu-surface--animating-closed'
+				)
+			);
+		} );
+
+		it( 'should keep the menu open when its list scrolls', async () => {
+			const { container } = render( <CalendarMonthSelect />, {
+				registry,
+			} );
+
+			const selectedText = openMenu( container );
+
+			await waitFor( () =>
+				expect( selectedText ).toHaveAttribute(
+					'aria-expanded',
+					'true'
+				)
+			);
+
+			act( () => {
+				fireEvent.scroll( getMonthMenu() as Element );
+			} );
+
+			// The menu would close on the next animation frame.
+			await act( async () => {
+				await waitForTimeouts( 100 );
+			} );
+
+			expect( selectedText ).toHaveAttribute( 'aria-expanded', 'true' );
 		} );
 	} );
 } );

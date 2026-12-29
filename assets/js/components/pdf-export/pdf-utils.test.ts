@@ -24,7 +24,7 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
-import { getPDFFilename } from './pdf-utils';
+import { capitalizeWords, getPDFFilename } from './pdf-utils';
 
 jest.mock( '@wordpress/i18n', () => {
 	const actual = jest.requireActual( '@wordpress/i18n' );
@@ -138,5 +138,35 @@ describe( 'getPDFFilename', () => {
 				endDate: '',
 			} )
 		).toBe( 'Site Kit Dashboard - example.com.pdf' );
+	} );
+} );
+
+describe( 'capitalizeWords', () => {
+	it( 'should capitalize the first letter of each word', () => {
+		expect( capitalizeWords( 'smart tv' ) ).toBe( 'Smart Tv' );
+	} );
+
+	it( 'should capitalize a word that starts with punctuation', () => {
+		expect( capitalizeWords( '(not set)' ) ).toBe( '(Not Set)' );
+	} );
+
+	it( 'should capitalize the letter after a hyphen', () => {
+		expect( capitalizeWords( 'Cross-network' ) ).toBe( 'Cross-Network' );
+	} );
+
+	it( 'should capitalize a word that starts with a non-ASCII letter', () => {
+		expect( capitalizeWords( 'Övrigt' ) ).toBe( 'Övrigt' );
+		expect( capitalizeWords( 'notre école' ) ).toBe( 'Notre École' );
+	} );
+
+	it( 'should not capitalize the letter after an apostrophe or a digit', () => {
+		expect( capitalizeWords( "l'autre" ) ).toBe( "L'autre" );
+		expect( capitalizeWords( 'l’autre' ) ).toBe( 'L’autre' );
+		expect( capitalizeWords( '2nd screen' ) ).toBe( '2nd Screen' );
+	} );
+
+	it( 'should leave letters after the first one unchanged', () => {
+		expect( capitalizeWords( 'Organic Search' ) ).toBe( 'Organic Search' );
+		expect( capitalizeWords( 'cpc ADS' ) ).toBe( 'Cpc ADS' );
 	} );
 } );

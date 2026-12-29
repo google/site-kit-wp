@@ -372,15 +372,23 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 					'google-site-kit'
 				),
 				moduleSlug: MODULE_SLUG_READER_REVENUE_MANAGER,
-				getSetupURL: ( select: Select ) =>
+				getSetupURL: (
+					select: Select,
+					queryArgs?: Record< string, string >
+				) =>
 					getExpressSetupURL(
 						select,
-						EXPRESS_SETUP_CTAS.NEWSLETTER_SIGNUP
+						EXPRESS_SETUP_CTAS.NEWSLETTER_SIGNUP,
+						queryArgs
 					),
-				getResumeURL: ( select: Select ) =>
+				getResumeURL: (
+					select: Select,
+					queryArgs?: Record< string, string >
+				) =>
 					getExpressSetupResumeURL(
 						select,
-						EXPRESS_SETUP_CTAS.NEWSLETTER_SIGNUP
+						EXPRESS_SETUP_CTAS.NEWSLETTER_SIGNUP,
+						queryArgs
 					),
 				isInProgress: ( select: Select ) =>
 					isExpressSetupInProgress(
@@ -548,12 +556,23 @@ export function registerFeatures( featureDiscoveryAPI: FeatureDiscoveryAPI ) {
 						'google-site-kit'
 					),
 					moduleSlug: MODULE_SLUG_READER_REVENUE_MANAGER,
-					getSetupURL: ( select: Select ) =>
-						getExpressSetupURL( select, EXPRESS_SETUP_CTAS.SURVEY ),
-					getResumeURL: ( select: Select ) =>
+					getSetupURL: (
+						select: Select,
+						queryArgs?: Record< string, string >
+					) =>
+						getExpressSetupURL(
+							select,
+							EXPRESS_SETUP_CTAS.SURVEY,
+							queryArgs
+						),
+					getResumeURL: (
+						select: Select,
+						queryArgs?: Record< string, string >
+					) =>
 						getExpressSetupResumeURL(
 							select,
-							EXPRESS_SETUP_CTAS.SURVEY
+							EXPRESS_SETUP_CTAS.SURVEY,
+							queryArgs
 						),
 					isInProgress: ( select: Select ) =>
 						isExpressSetupInProgress(

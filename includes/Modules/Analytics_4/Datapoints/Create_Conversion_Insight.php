@@ -18,6 +18,7 @@ use Google\Site_Kit\Core\REST_API\Data_Request;
 use Google\Site_Kit\Core\REST_API\Exception\Invalid_Param_Exception;
 use Google\Site_Kit\Core\Util\Date;
 use Google\Site_Kit\Modules\Analytics_4\Site_Goals\Insight_Payload_Builder;
+use Google\Site_Kit\Modules\Analytics_4\Site_Goals\Metric_Labels;
 use WP_Error;
 
 /**
@@ -26,7 +27,7 @@ use WP_Error;
  *
  * The browser sends only the goal type, the tab and the end date. The site
  * builds the numbers the insight is written from, so the model only ever
- * reads the site's own Analytics data.
+ * reads the site's own Analytics data and the labels of the widget's tiles.
  *
  * The datapoint is shareable, so on a view-only dashboard of a role that
  * Analytics is shared with, the request runs with the module owner's Google
@@ -149,6 +150,7 @@ class Create_Conversion_Insight extends AI_Insight_Datapoint implements Schema_A
 	 * Creates a request object.
 	 *
 	 * @since 1.193.0
+	 * @since n.e.x.t Sends the labels of the widget's tiles to the service, as `count_label` and `rate_label`.
 	 *
 	 * @param Data_Request $data_request Data request object.
 	 * @return callable Closure that asks the service for the insight. It returns the ID of the operation that generates the insight as `operationID`, with the seconds to wait before its first read as `retryAfter` when the service sent them; the insight as `insight` when the service had one in its cache; `insight` as null when there is no insight to write; or an error.
@@ -186,10 +188,18 @@ class Create_Conversion_Insight extends AI_Insight_Datapoint implements Schema_A
 				return $access_token;
 			}
 
+			// WordPress translates the labels into the language of the current user,
+			// because the browser sends `_locale=user` with each request.
+			$labels = Metric_Labels::get( $goal_type, $entry['event_name'] );
+
 			$response = $this->get_google_proxy()->send_conversion_insight_request(
 				$this->get_credentials(),
 				$access_token,
-				array( 'events' => array( $entry ) ),
+				array(
+					'events'      => array( $entry ),
+					'count_label' => $labels['total'],
+					'rate_label'  => $labels['rate'],
+				),
 				$this->context->get_locale( 'user', 'language-variant' )
 			);
 

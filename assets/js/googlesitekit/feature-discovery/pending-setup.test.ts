@@ -24,8 +24,11 @@ import { getItem } from '@/js/googlesitekit/api/cache';
 import { createTestRegistry, provideSiteInfo } from '@tests/js/test-utils';
 import {
 	FEATURE_DISCOVERY_SETUP_CACHE_KEY,
+	FEATURE_DISCOVERY_SETUP_QUERY_ARG,
 	consumePendingSetup,
+	getFeatureDiscoverySetupQueryArgs,
 	getPendingSetupReturnURL,
+	isFeatureDiscoverySetupURL,
 	setPendingSetup,
 	transferPendingSetup,
 } from './pending-setup';
@@ -62,15 +65,55 @@ describe( 'feature-discovery pending setup', () => {
 		} );
 	} );
 
+	describe( 'getFeatureDiscoverySetupQueryArgs', () => {
+		it( 'should return the query arg naming the feature', () => {
+			expect( getFeatureDiscoverySetupQueryArgs( 'adsense' ) ).toEqual( {
+				featureDiscoverySetup: 'adsense',
+			} );
+		} );
+	} );
+
+	describe( 'isFeatureDiscoverySetupURL', () => {
+		it( 'should return true when the URL names the feature', () => {
+			global.history.replaceState(
+				{},
+				'',
+				`/?${ FEATURE_DISCOVERY_SETUP_QUERY_ARG }=adsense`
+			);
+
+			expect( isFeatureDiscoverySetupURL( 'adsense' ) ).toBe( true );
+		} );
+
+		it( 'should return false when the URL names another feature', () => {
+			global.history.replaceState(
+				{},
+				'',
+				`/?${ FEATURE_DISCOVERY_SETUP_QUERY_ARG }=ads`
+			);
+
+			expect( isFeatureDiscoverySetupURL( 'adsense' ) ).toBe( false );
+		} );
+
+		it( 'should return false when the URL has no query arg', () => {
+			expect( isFeatureDiscoverySetupURL( 'adsense' ) ).toBe( false );
+		} );
+	} );
+
 	describe( 'getPendingSetupReturnURL', () => {
 		let registry: Registry;
 
 		beforeEach( () => {
 			registry = createTestRegistry();
 			provideSiteInfo( registry );
+
+			global.history.replaceState(
+				{},
+				'',
+				`/?${ FEATURE_DISCOVERY_SETUP_QUERY_ARG }=adsense`
+			);
 		} );
 
-		it( 'should return the hub URL when the record belongs to the feature', async () => {
+		it( 'should return the hub URL when both the record and the URL name the feature', async () => {
 			await setPendingSetup( 'adsense', '/whats-new' );
 
 			const url = await getPendingSetupReturnURL(
@@ -85,6 +128,36 @@ describe( 'feature-discovery pending setup', () => {
 
 		it( 'should return undefined when the record belongs to another feature', async () => {
 			await setPendingSetup( 'ads', '/whats-new' );
+
+			expect(
+				await getPendingSetupReturnURL(
+					registry.select as Select,
+					'adsense'
+				)
+			).toBeUndefined();
+		} );
+
+		it( 'should return undefined when the URL has no query arg', async () => {
+			global.history.replaceState( {}, '', '/' );
+
+			await setPendingSetup( 'adsense', '/whats-new' );
+
+			expect(
+				await getPendingSetupReturnURL(
+					registry.select as Select,
+					'adsense'
+				)
+			).toBeUndefined();
+		} );
+
+		it( 'should return undefined when the URL names another feature', async () => {
+			global.history.replaceState(
+				{},
+				'',
+				`/?${ FEATURE_DISCOVERY_SETUP_QUERY_ARG }=ads`
+			);
+
+			await setPendingSetup( 'adsense', '/whats-new' );
 
 			expect(
 				await getPendingSetupReturnURL(

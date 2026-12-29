@@ -90,9 +90,8 @@ export interface TypicalTrafficOverviewReports {
  * Resolves the GA4 reports and the benchmarking response the Typical Traffic
  * Overview panel needs.
  *
- * The benchmarking response covers the whole site, and only the
- * `typicalTraffic` feature adds its datapoint, so the hook requests it only
- * where the panel has the key factors. When its request fails, the hook
+ * The benchmarking response covers the whole site, so the hook requests it
+ * only where the panel has the key factors. When its request fails, the hook
  * requests the daily visits report, which the panel draws and adds up in its
  * place, so a failed benchmarking request never leaves the panel without its
  * figures.

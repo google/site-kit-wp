@@ -29,11 +29,11 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
 /**
  * Internal dependencies
  */
+import { PLACEHOLDER_KEY_FACTORS_INSIGHT } from '@/js/modules/analytics-4/components/traffic-overview/__fixtures__';
 import {
 	KEY_FACTORS,
 	provideTrafficFeedback,
 } from '@/js/modules/analytics-4/components/traffic-overview/test-utils';
-import { PLACEHOLDER_KEY_FACTORS_INSIGHT } from '@/js/modules/analytics-4/components/traffic-overview/utils';
 import { benchmarkingInsight } from '@/js/modules/analytics-4/datastore/__factories__/benchmarking';
 import {
 	BenchmarkingInsight,

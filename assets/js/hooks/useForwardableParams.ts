@@ -24,6 +24,7 @@ import { useMemo } from '@wordpress/element';
 /**
  * Internal dependencies
  */
+import { FEATURE_DISCOVERY_SETUP_QUERY_ARG } from '@/js/googlesitekit/feature-discovery/pending-setup';
 import useQueryArg from '@/js/hooks/useQueryArg';
 
 export interface ForwardableParams {
@@ -32,6 +33,7 @@ export interface ForwardableParams {
 	intent?: string;
 	// eslint-disable-next-line camelcase -- The keys are query argument names passed to `addQueryArgs()`.
 	intent_code?: string;
+	[ FEATURE_DISCOVERY_SETUP_QUERY_ARG ]?: string;
 }
 
 /**
@@ -39,6 +41,7 @@ export interface ForwardableParams {
  *
  * @since 1.174.0
  * @since 1.190.0 Added the `intent` and `intent_code` params.
+ * @since n.e.x.t Added the `featureDiscoverySetup` param.
  *
  * @return {Object} Forwardable query params.
  */
@@ -47,6 +50,9 @@ export default function useForwardableParams(): ForwardableParams {
 	const [ panel ] = useQueryArg( 'panel' );
 	const [ intent ] = useQueryArg( 'intent' );
 	const [ intentCode ] = useQueryArg( 'intent_code' );
+	const [ featureDiscoverySetup ] = useQueryArg(
+		FEATURE_DISCOVERY_SETUP_QUERY_ARG
+	);
 
 	// `useMemo` is used here to avoid unnecessary re-renders of
 	// components that consume this hook when the query params
@@ -70,6 +76,12 @@ export default function useForwardableParams(): ForwardableParams {
 			params.intent_code = intentCode;
 		}
 
+		// Marks a setup the feature discovery hub launched, so that it is kept
+		// when the setup continues on another screen.
+		if ( featureDiscoverySetup ) {
+			params[ FEATURE_DISCOVERY_SETUP_QUERY_ARG ] = featureDiscoverySetup;
+		}
+
 		return params;
-	}, [ notification, panel, intent, intentCode ] );
+	}, [ notification, panel, intent, intentCode, featureDiscoverySetup ] );
 }

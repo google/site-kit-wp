@@ -184,6 +184,11 @@ class Plain_Text_FormatterTest extends TestCase {
 		$this->assertEquals( '(-5.3%)', $result, 'Negative change should have minus prefix.' );
 	}
 
+	public function test_format_change__shows_no_sign_when_the_change_rounds_to_zero() {
+		$this->assertSame( '(0%)', Plain_Text_Formatter::format_change( -0.03 ), 'A small negative change that rounds to zero should have no minus prefix.' );
+		$this->assertSame( '(0%)', Plain_Text_Formatter::format_change( 0.03 ), 'A small positive change that rounds to zero should have no plus prefix.' );
+	}
+
 	public function test_format_change_null() {
 		$result = Plain_Text_Formatter::format_change( null );
 		$this->assertEquals( '', $result, 'Null change should return empty string.' );

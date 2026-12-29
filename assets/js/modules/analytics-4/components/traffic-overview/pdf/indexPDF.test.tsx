@@ -212,6 +212,12 @@ describe( 'Traffic Overview PDF', () => {
 					[ '(not set)', 10 ],
 				] )
 			),
+			locationBreakdown: getBreakdownRows(
+				createBreakdownReport( [
+					[ 'Singapore', 80 ],
+					[ 'Bonaire, Sint Eustatius and Saba', 20 ],
+				] )
+			),
 			deviceBreakdown: getBreakdownRows(
 				createBreakdownReport( [
 					[ 'desktop', 60 ],
@@ -223,6 +229,7 @@ describe( 'Traffic Overview PDF', () => {
 
 		const texts = renderPDFText( <TrafficOverviewPDF data={ data } /> );
 		const channelsIndex = texts.indexOf( 'Visitors by channels' );
+		const locationsIndex = texts.indexOf( 'Visitors by locations' );
 		const devicesIndex = texts.indexOf( 'Visitors by devices' );
 
 		expect( texts.slice( channelsIndex + 1, channelsIndex + 5 ) ).toEqual( [
@@ -231,6 +238,9 @@ describe( 'Traffic Overview PDF', () => {
 			'(not set)',
 			'10%',
 		] );
+		expect( texts.slice( locationsIndex + 1, locationsIndex + 5 ) ).toEqual(
+			[ 'Singapore', '80%', 'Bonaire, Sint Eustatius and Saba', '20%' ]
+		);
 		expect( texts.slice( devicesIndex + 1, devicesIndex + 7 ) ).toEqual( [
 			'Desktop',
 			'60%',

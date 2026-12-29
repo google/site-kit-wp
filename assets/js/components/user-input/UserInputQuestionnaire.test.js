@@ -121,6 +121,7 @@ describe( 'UserInputQuestionnaire', () => {
 	}
 
 	it( 'should return to the hub when the pending setup belongs to Key Metrics', async () => {
+		global.location.href = `http://example.com/wp-admin/admin.php?page=googlesitekit-user-input&question=${ USER_INPUT_QUESTIONS_GOALS }&featureDiscoverySetup=${ KEY_METRICS_FEATURE_SLUG }`;
 		await setPendingSetup(
 			KEY_METRICS_FEATURE_SLUG,
 			ALL_SERVICES_TAB_PATH
@@ -160,6 +161,14 @@ describe( 'UserInputQuestionnaire', () => {
 		[
 			'the pending setup belongs to another feature',
 			() => setPendingSetup( 'ads', ALL_SERVICES_TAB_PATH ),
+		],
+		[
+			'the URL does not mark the setup as launched from the hub',
+			() =>
+				setPendingSetup(
+					KEY_METRICS_FEATURE_SLUG,
+					ALL_SERVICES_TAB_PATH
+				),
 		],
 	] )(
 		'should complete on the dashboard when %s',

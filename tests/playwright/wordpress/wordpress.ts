@@ -307,7 +307,12 @@ export class WordPress {
 	): Promise< unknown > {
 		return this.page.evaluate(
 			async ( { url, method: m, init: index } ) => {
-				const response = await fetch( url, { method: m, ...index } );
+				const response = await fetch( url, {
+					method: m,
+					// `page.evaluate()` unboxes its argument, which loses the
+					// `RequestInit` type of the body.
+					...( index as RequestInit ),
+				} );
 				return response.json();
 			},
 			{

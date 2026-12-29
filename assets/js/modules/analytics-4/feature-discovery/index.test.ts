@@ -103,6 +103,21 @@ describe( 'Analytics feature discovery', () => {
 						.getAdminURL( 'googlesitekit-user-input' )
 				);
 			} );
+
+			it( 'should add the query args to the user input questionnaire URL', () => {
+				expect(
+					getFeature().setup.getSetupURL?.(
+						registry.select as Select,
+						{ featureDiscoverySetup: KEY_METRICS_FEATURE_SLUG }
+					)
+				).toBe(
+					registry
+						.select( CORE_SITE )
+						.getAdminURL( 'googlesitekit-user-input', {
+							featureDiscoverySetup: KEY_METRICS_FEATURE_SLUG,
+						} )
+				);
+			} );
 		} );
 
 		describe( 'isEnabled', () => {

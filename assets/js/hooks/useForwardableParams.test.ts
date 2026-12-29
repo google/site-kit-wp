@@ -87,6 +87,18 @@ describe( 'useForwardableParams', () => {
 		} );
 	} );
 
+	it( 'should return `featureDiscoverySetup` when it is present', () => {
+		queryArgs = {
+			featureDiscoverySetup: 'analytics',
+		};
+
+		const { result } = renderHook( () => useForwardableParams() );
+
+		expect( result.current ).toEqual( {
+			featureDiscoverySetup: 'analytics',
+		} );
+	} );
+
 	it( 'should add `intent` and `intent_code` when only they change between renders', () => {
 		queryArgs = {
 			notification: 'initial_setup_success',

@@ -27,6 +27,7 @@ import { FC } from 'react';
  */
 import { createPDFStyles } from '@/js/components/pdf-export/pdf-scale';
 import { PDF_COLORS } from '@/js/components/pdf-export/pdf-theme';
+import { capitalizeWords } from '@/js/components/pdf-export/pdf-utils';
 import type { PDFChangeType } from '@/js/components/pdf-export/types';
 import PDFCard from './PDFCard';
 import PDFChangeBadge from './PDFChangeBadge';
@@ -101,8 +102,10 @@ const PDFMetricTileText: FC< PDFMetricTileTextProps > = ( {
 			<PDFTypography type="body" size="small" style={ styles.title }>
 				{ title }
 			</PDFTypography>
+			{ /* The dashboard tile capitalizes GA4's value, such as "(not set)",
+			     so the PDF prints it the same way. */ }
 			<PDFTypography type="title" size="medium" style={ styles.value }>
-				{ value }
+				{ capitalizeWords( value ) }
 			</PDFTypography>
 			{ !! subtext && (
 				<PDFTypography style={ styles.subtext }>
