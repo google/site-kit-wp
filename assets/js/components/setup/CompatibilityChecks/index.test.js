@@ -106,8 +106,18 @@ describe( 'CompatibilityChecks', () => {
 		muteFetch(
 			new RegExp( '^/google-site-kit/v1/core/site/data/developer-plugin' )
 		);
-		muteFetch(
-			new RegExp( '^/google-site-kit/v1/core/site/data/health-checks' )
+		// Mock passing health-checks, as they run before the setup-tag check.
+		fetchMock.getOnce(
+			new RegExp( '^/google-site-kit/v1/core/site/data/health-checks' ),
+			{
+				body: {
+					checks: {
+						googleAPI: { pass: true },
+						skService: { pass: true },
+					},
+				},
+				status: 200,
+			}
 		);
 		muteFetch(
 			new RegExp( '^/google-site-kit/v1/core/site/data/connection' )
@@ -131,6 +141,12 @@ describe( 'CompatibilityChecks', () => {
 		expect( container ).toHaveTextContent(
 			'Your site may not be ready for Site Kit'
 		);
+		expect( container ).toHaveTextContent(
+			'Site Kit may be unable to place or detect tags on your site. This can be caused by certain caching or maintenance mode plugins, or your site’s frontend configuration being on a different host or infrastructure than your administrative dashboard.'
+		);
+
+		// The failed setup-tag request is logged to the console.
+		expect( console ).toHaveErrored();
 	} );
 
 	it( 'should make API requests to "setup-checks, health-checks and AMP Project test URL', async () => {
