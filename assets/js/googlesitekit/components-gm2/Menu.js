@@ -43,6 +43,7 @@ const Menu = forwardRef(
 	(
 		{
 			anchorCorner,
+			anchorMargin,
 			'aria-describedby': ariaDescribedBy,
 			'aria-labelledby': ariaLabelledBy,
 			children,
@@ -101,6 +102,14 @@ const Menu = forwardRef(
 			};
 		}, [ menuRef, handleMenuSelected, nonInteractive, anchorCorner ] );
 
+		// MDC reads the margin as the menu opens, so this effect has to stay
+		// above the one that opens it.
+		useEffect( () => {
+			if ( menu && anchorMargin ) {
+				menu.setAnchorMargin( anchorMargin );
+			}
+		}, [ menu, anchorMargin ] );
+
 		useEffect( () => {
 			if ( menu ) {
 				menu.open = menuOpen;
@@ -154,6 +163,12 @@ Menu.displayName = 'Menu';
 
 Menu.propTypes = {
 	anchorCorner: PropTypes.number,
+	anchorMargin: PropTypes.shape( {
+		top: PropTypes.number,
+		bottom: PropTypes.number,
+		left: PropTypes.number,
+		right: PropTypes.number,
+	} ),
 	'aria-describedby': PropTypes.string,
 	'aria-labelledby': PropTypes.string,
 	className: PropTypes.string,
