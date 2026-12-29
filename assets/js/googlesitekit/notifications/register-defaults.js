@@ -126,7 +126,6 @@ import { isZeroReport } from '@/js/modules/analytics-4/utils';
 import { MODULE_SLUG_SEARCH_CONSOLE } from '@/js/modules/search-console/constants';
 import { MODULES_SEARCH_CONSOLE } from '@/js/modules/search-console/datastore/constants';
 import { READ_SCOPE as TAGMANAGER_READ_SCOPE } from '@/js/modules/tagmanager/datastore/constants';
-import { MINUTE_IN_SECONDS } from '@/js/util';
 import {
 	asyncRequire,
 	asyncRequireAll,
@@ -476,41 +475,6 @@ export const DEFAULT_NOTIFICATIONS = {
 			VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY,
 		],
 		checkRequirements: asyncRequireAll(
-			// If the user just set up Site Kit (i.e. just returned from the
-			// initial OAuth sign-in flow) and is seeing the dashboard for the
-			// first time, we want to hide (dismiss) this notification for 10
-			// minutes so they aren't immediately bothered by this CTA.
-			async ( registry, viewContext ) => {
-				if (
-					! ( await requireInitialSetupSuccess()(
-						registry,
-						viewContext
-					) )
-				) {
-					return true;
-				}
-
-				const { select, dispatch } = registry;
-
-				const alreadyDismissed =
-					select( CORE_USER ).isDismissingItem(
-						ENABLE_AUTO_UPDATES_BANNER_SLUG
-					) ||
-					select( CORE_NOTIFICATIONS ).isNotificationDismissed(
-						ENABLE_AUTO_UPDATES_BANNER_SLUG
-					);
-
-				if ( ! alreadyDismissed ) {
-					await dispatch( CORE_NOTIFICATIONS ).dismissNotification(
-						ENABLE_AUTO_UPDATES_BANNER_SLUG,
-						{
-							expiresInSeconds: MINUTE_IN_SECONDS * 10,
-						}
-					);
-				}
-
-				return false;
-			},
 			// Don't render anything if the user has no permission to update plugin,
 			// auto-updates can not be enabled for Site Kit, or auto updates are already
 			// enabled for Site Kit.
