@@ -44,6 +44,7 @@ import {
 	ContainerNames,
 	FormInstructions,
 	TagCheckProgress,
+	TrackingOverlapNotice,
 	WebContainerSelect,
 } from '@/js/modules/tagmanager/components/common';
 import { MODULE_SLUG_TAGMANAGER } from '@/js/modules/tagmanager/constants';
@@ -78,6 +79,8 @@ export default function SettingsForm( { hasModuleAccess } ) {
 
 				<TagCheckProgress />
 			</div>
+
+			{ hasModuleAccess !== false && <TrackingOverlapNotice /> }
 
 			{ hasModuleAccess === false && (
 				<Notice

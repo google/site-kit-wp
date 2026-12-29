@@ -26,7 +26,11 @@ import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
 import {
 	AMP_MODE_PRIMARY,
 	AMP_MODE_SECONDARY,
+	CORE_SITE,
 } from '@/js/googlesitekit/datastore/site/constants';
+import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
+import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
+import { MODULE_SLUG_TAGMANAGER } from '@/js/modules/tagmanager/constants';
 import * as fixtures from '@/js/modules/tagmanager/datastore/__fixtures__';
 import {
 	CONTAINER_CREATE,
@@ -36,6 +40,7 @@ import {
 import {
 	freezeFetch,
 	provideModuleRegistrations,
+	provideModules,
 	provideSiteInfo,
 	provideUserAuthentication,
 } from '@tests/js/utils';
@@ -248,6 +253,64 @@ ExistingGoogleTagInContainer.decorators = [
 				fixtures.liveContainerVersions.web.googleTag;
 			const accountID = webContainerVersion.accountId; // eslint-disable-line sitekit/acronym-case
 			const internalContainerID = webContainerVersion.containerId; // eslint-disable-line sitekit/acronym-case
+			registry
+				.dispatch( MODULES_TAGMANAGER )
+				.receiveGetAccounts( fixtures.accounts );
+			registry
+				.dispatch( MODULES_TAGMANAGER )
+				.receiveGetContainers( [ webContainerVersion.container ], {
+					accountID,
+				} );
+			registry
+				.dispatch( MODULES_TAGMANAGER )
+				.receiveGetLiveContainerVersion( webContainerVersion, {
+					accountID,
+					internalContainerID,
+				} );
+
+			registry.dispatch( MODULES_TAGMANAGER ).setAccountID( accountID );
+			selectFirstWebContainer( registry, accountID );
+		}
+
+		return (
+			<WithRegistrySetup func={ setupRegistry }>
+				<Story />
+			</WithRegistrySetup>
+		);
+	},
+];
+
+export const TrackingOverlapWithSiteKit = Template.bind( null );
+TrackingOverlapWithSiteKit.storyName = 'Tracking overlap with Site Kit';
+TrackingOverlapWithSiteKit.scenario = {};
+TrackingOverlapWithSiteKit.decorators = [
+	( Story ) => {
+		function setupRegistry( registry ) {
+			const webContainerVersion =
+				fixtures.liveContainerVersions.web.customEventTriggers;
+			const accountID = webContainerVersion.accountId; // eslint-disable-line sitekit/acronym-case
+			const internalContainerID = webContainerVersion.containerId; // eslint-disable-line sitekit/acronym-case
+
+			provideModules( registry, [
+				{
+					slug: MODULE_SLUG_TAGMANAGER,
+					active: true,
+					connected: false,
+				},
+				{
+					slug: MODULE_SLUG_ANALYTICS_4,
+					active: true,
+					connected: true,
+				},
+			] );
+			registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSettings( {
+				measurementID: 'G-ABC12DE34F',
+				googleTagID: 'GT-ABC1234',
+			} );
+			registry
+				.dispatch( CORE_SITE )
+				.receiveGetConversionTrackingSettings( { enabled: true } );
+
 			registry
 				.dispatch( MODULES_TAGMANAGER )
 				.receiveGetAccounts( fixtures.accounts );

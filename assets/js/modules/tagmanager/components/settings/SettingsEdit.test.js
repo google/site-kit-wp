@@ -23,10 +23,15 @@ import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
 import {
 	AMP_MODE_PRIMARY,
 	AMP_MODE_SECONDARY,
+	CORE_SITE,
 } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
+import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
+import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import { MODULE_SLUG_TAGMANAGER } from '@/js/modules/tagmanager/constants';
 import { buildAccountWithContainers } from '@/js/modules/tagmanager/datastore/__factories__';
+import { receiveAndSelectLiveContainer } from '@/js/modules/tagmanager/datastore/__factories__/utils';
+import * as fixtures from '@/js/modules/tagmanager/datastore/__fixtures__';
 import {
 	CONTAINER_CREATE,
 	CONTEXT_AMP,
@@ -420,6 +425,64 @@ describe( 'SettingsEdit', () => {
 					)
 				).toHaveClass( 'mdc-text-field--error' );
 			} );
+		} );
+	} );
+
+	describe( 'tracking overlap notice', () => {
+		const noticeTitle = 'Avoid tracking the same events twice';
+
+		beforeEach( () => {
+			provideModules( registry, [
+				{ slug: MODULE_SLUG_TAGMANAGER, active: true },
+				{
+					slug: MODULE_SLUG_ANALYTICS_4,
+					active: true,
+					connected: true,
+				},
+			] );
+			registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSettings( {
+				measurementID: 'G-ABC12DE34F',
+				googleTagID: 'GT-ABC1234',
+			} );
+			registry
+				.dispatch( CORE_SITE )
+				.receiveGetConversionTrackingSettings( { enabled: true } );
+		} );
+
+		it( 'should display the notice when the container has a Google tag for the connected Analytics property', async () => {
+			receiveAndSelectLiveContainer(
+				registry,
+				fixtures.liveContainerVersions.web.googleTag
+			);
+
+			const { getByText, waitForRegistry } = render( <SettingsEdit />, {
+				registry,
+			} );
+			await waitForRegistry();
+
+			expect( getByText( noticeTitle ) ).toBeInTheDocument();
+		} );
+
+		it( 'should not display the notice when the current user does not have access to the module', async () => {
+			receiveAndSelectLiveContainer(
+				registry,
+				fixtures.liveContainerVersions.web.googleTag
+			);
+			// Ensure the module is owned by another user.
+			registry.dispatch( MODULES_TAGMANAGER ).setOwnerID( 99 );
+			registry
+				.dispatch( CORE_MODULES )
+				.receiveCheckModuleAccess(
+					{ access: false },
+					{ slug: MODULE_SLUG_TAGMANAGER }
+				);
+
+			const { queryByText, waitForRegistry } = render( <SettingsEdit />, {
+				registry,
+			} );
+			await waitForRegistry();
+
+			expect( queryByText( noticeTitle ) ).not.toBeInTheDocument();
 		} );
 	} );
 } );

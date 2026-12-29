@@ -25,6 +25,7 @@ export { default as ContainerNameTextField } from './ContainerNameTextField';
 export { default as ContainerSelect } from './ContainerSelect';
 export { default as FormInstructions } from './FormInstructions';
 export { default as TagCheckProgress } from './TagCheckProgress';
+export { default as TrackingOverlapNotice } from './TrackingOverlapNotice';
 export { default as UseSnippetSwitch } from './UseSnippetSwitch';
 export { default as WebContainerNameTextField } from './WebContainerNameTextField';
 export { default as WebContainerSelect } from './WebContainerSelect';
