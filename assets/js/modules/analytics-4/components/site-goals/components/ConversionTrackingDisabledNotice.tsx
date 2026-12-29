@@ -39,7 +39,7 @@ import Link from '@/js/components/Link';
 import Notice from '@/js/components/Notice';
 import { NOTICE_TYPES } from '@/js/components/Notice/constants';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
-import { useShouldShowConversionTrackingDisabledNotice } from '@/js/modules/analytics-4/components/site-goals/hooks/useShouldShowConversionTrackingDisabledNotice';
+import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import { useConversionTrackingSetting } from '@/js/modules/analytics-4/hooks/useConversionTrackingSetting';
 
 interface ConversionTrackingDisabledNoticeProps {
@@ -50,7 +50,13 @@ interface ConversionTrackingDisabledNoticeProps {
 const ConversionTrackingDisabledNotice: FC<
 	ConversionTrackingDisabledNoticeProps
 > = ( { Widget, WidgetNull } ) => {
-	const shouldShowNotice = useShouldShowConversionTrackingDisabledNotice();
+	const shouldShowNotice = useSelect(
+		( select: Select ) =>
+			select(
+				MODULES_ANALYTICS_4
+			).shouldShowSiteGoalsConversionTrackingDisabledNotice(),
+		[]
+	) as boolean | undefined;
 	const { canManageOptions } = useConversionTrackingSetting();
 
 	const [ isSaving, setIsSaving ] = useState( false );

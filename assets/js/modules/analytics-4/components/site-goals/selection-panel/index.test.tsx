@@ -152,6 +152,11 @@ describe( 'SiteGoalsSelectionPanel', () => {
 		registry.dispatch( MODULES_ANALYTICS_4 ).setSettings( {
 			availableCustomDimensions: SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSIONS,
 		} );
+		// The badge follows each widget's breakdown state, so both widgets
+		// render.
+		registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSiteGoalsSettings( {
+			activeWidgets: [ GOAL_TYPES.ECOMMERCE, GOAL_TYPES.LEAD ],
+		} );
 		SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSIONS.forEach( ( customDimension ) => {
 			registry
 				.dispatch( MODULES_ANALYTICS_4 )

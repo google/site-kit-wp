@@ -25,11 +25,10 @@ import { WPDataRegistry } from '@wordpress/data/build-types/registry';
  * Internal dependencies
  */
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
-import { SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE } from '@/js/modules/analytics-4/components/site-goals/constants';
+import { SITE_GOALS_BREAKDOWN_CONFIG_BY_GOAL_TYPE } from '@/js/modules/analytics-4/components/site-goals/constants';
 import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
 import { GoalType } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
 import {
-	CONVERSION_REPORTING_ECOMMERCE_EVENTS,
 	MODULES_ANALYTICS_4,
 	SITE_GOALS_WIDGET_EVENTS,
 } from '@/js/modules/analytics-4/datastore/constants';
@@ -111,9 +110,10 @@ export function seedSiteGoalsEventCountReport(
 
 /**
  * Builds the options of the discovery report that lists a goal type's breakdown
- * values, with the event scoping its Site Goals widget uses.
+ * values, with the event scoping its breakdown config sets.
  *
  * @since 1.192.0
+ * @since n.e.x.t Read the dimension and the events from the goal type's breakdown config.
  *
  * @param {WPDataRegistry} registry Test registry whose reference date ends the 90-day discovery window.
  * @param {GoalType}       goalType Goal type whose breakdown dimension the report groups by.
@@ -123,8 +123,8 @@ export function buildSiteGoalsBreakdownValuesReportOptions(
 	registry: WPDataRegistry,
 	goalType: GoalType
 ): ReportOptions {
-	const customDimensionSlug =
-		SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE[ goalType ];
+	const { customDimension: customDimensionSlug, eventNames } =
+		SITE_GOALS_BREAKDOWN_CONFIG_BY_GOAL_TYPE[ goalType ];
 	const dimension = `customEvent:${ customDimensionSlug }`;
 	const endDate = registry.select( CORE_USER ).getReferenceDate();
 
@@ -137,11 +137,11 @@ export function buildSiteGoalsBreakdownValuesReportOptions(
 				filterType: 'emptyFilter',
 				notExpression: true,
 			},
-			...( goalType === GOAL_TYPES.ECOMMERCE
+			...( eventNames.length
 				? {
 						eventName: {
 							filterType: 'inListFilter',
-							value: CONVERSION_REPORTING_ECOMMERCE_EVENTS,
+							value: eventNames,
 						},
 				  }
 				: {} ),
@@ -152,21 +152,30 @@ export function buildSiteGoalsBreakdownValuesReportOptions(
 	};
 }
 
+interface SeedSiteGoalsBreakdownValuesReportOptions {
+	/** Event count of each row, as the string Analytics sends, in the order of the values. A row without one counts `'1'`. */
+	eventCounts?: string[];
+}
+
 /**
  * Stores a finished discovery report listing a goal type's breakdown values,
  * so the code under test reads them without a request.
  *
  * @since 1.192.0
+ * @since n.e.x.t Added the `eventCounts` option.
  *
- * @param {WPDataRegistry} registry Test registry whose reference date ends the 90-day discovery window.
- * @param {GoalType}       goalType Goal type whose breakdown dimension the report groups by.
- * @param {Array<string>}  values   Breakdown values the report returns, e.g. form IDs or provider slugs.
+ * @param {WPDataRegistry} registry              Test registry whose reference date ends the 90-day discovery window.
+ * @param {GoalType}       goalType              Goal type whose breakdown dimension the report groups by.
+ * @param {Array<string>}  values                Breakdown values the report returns, e.g. form IDs or provider slugs.
+ * @param {Object}         [options]             Optional. The report options.
+ * @param {Array<string>}  [options.eventCounts] Optional. Event count of each row, in the order of the values, e.g. `[ '12', '3' ]`. A row without one counts `'1'`.
  * @return {void}
  */
 export function seedSiteGoalsBreakdownValuesReport(
 	registry: WPDataRegistry,
 	goalType: GoalType,
-	values: string[]
+	values: string[],
+	{ eventCounts = [] }: SeedSiteGoalsBreakdownValuesReportOptions = {}
 ): void {
 	const options = buildSiteGoalsBreakdownValuesReportOptions(
 		registry,
@@ -175,9 +184,9 @@ export function seedSiteGoalsBreakdownValuesReport(
 
 	registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetReport(
 		{
-			rows: values.map( ( value ) => ( {
+			rows: values.map( ( value, index ) => ( {
 				dimensionValues: [ { value } ],
-				metricValues: [ { value: '1' } ],
+				metricValues: [ { value: eventCounts[ index ] ?? '1' } ],
 			} ) ),
 		},
 		{ options }

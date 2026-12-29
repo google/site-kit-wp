@@ -248,6 +248,24 @@ describe( 'SiteGoalsSurveyTriggers', () => {
 		expect( fetchMock.calls( surveyTriggerEndpoint ) ).toHaveLength( 1 );
 	} );
 
+	it( 'dispatches the no-breakdown trigger, not the breakdown-enabled one, when the breakdown is enabled for one goal type only', async () => {
+		setup( {
+			dismissedItems: [
+				SITE_GOALS_INTRO_MODAL_BANNER,
+				SITE_GOALS_INTRO_MODAL_BANNER_CONFIRMED,
+			],
+			availableCustomDimensions: [ 'googlesitekit_form_id' ],
+		} );
+		mockSurveyEndpoints();
+
+		const { waitForRegistry } = renderComponent();
+
+		await waitForRegistry();
+		await expectTriggerFetch( SITE_GOALS_SURVEY_TRIGGER_NO_BREAKDOWN );
+
+		expect( fetchMock.calls( surveyTriggerEndpoint ) ).toHaveLength( 1 );
+	} );
+
 	it( 'dispatches no trigger when no Site Goals widget renders', async () => {
 		// The custom dimensions belong to the Analytics property and the
 		// dismissed items are permanent, so both outlive the widgets. With no

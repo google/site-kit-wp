@@ -37,8 +37,8 @@ interface FetchAnalyticsReportResult {
  * The Analytics reports one Site Goals PDF section needs. The Key action
  * events, the sessions with a Key action and the engagement metrics are each
  * requested with no dimension, for the section's whole-site fallback card and
- * for the site's total sessions. When the property has the breakdown
- * dimension, each is requested again grouped by that dimension, so the section
+ * for the site's total sessions. When the section has a breakdown tab value,
+ * each is requested again grouped by the breakdown dimension, so the section
  * can render a card per group.
  */
 export type SiteGoalsPDFReports = Pick<

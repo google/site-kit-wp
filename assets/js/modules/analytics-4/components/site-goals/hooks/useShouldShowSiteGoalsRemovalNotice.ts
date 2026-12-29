@@ -22,7 +22,7 @@
 import { Select, useSelect } from 'googlesitekit-data';
 import { useInView } from '@/js/hooks/useInView';
 import { GoalType } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/types';
-import { isSiteGoalsWidgetShowingContent } from '@/js/modules/analytics-4/components/site-goals/utils/isSiteGoalsWidgetShowingContent';
+import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 
 /**
  * Checks whether the removal notice replaces a Site Goals widget.
@@ -42,9 +42,10 @@ export function useShouldShowSiteGoalsRemovalNotice(
 
 	const isShowingContent = useSelect(
 		( select: Select ) =>
-			isSiteGoalsWidgetShowingContent( select, goalType, {
-				shouldFetchReport: isInView,
-			} ),
+			select( MODULES_ANALYTICS_4 ).isSiteGoalsWidgetShowingContent(
+				goalType,
+				{ shouldFetchReport: isInView }
+			),
 		[ goalType, isInView ]
 	) as boolean | undefined;
 

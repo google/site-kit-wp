@@ -24,7 +24,11 @@ import fetchMock from 'fetch-mock';
 /**
  * Internal dependencies
  */
-import { VIEW_CONTEXT_MAIN_DASHBOARD } from '@/js/googlesitekit/constants';
+import {
+	VIEW_CONTEXT_MAIN_DASHBOARD,
+	VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY,
+} from '@/js/googlesitekit/constants';
+import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import {
 	ACTIVE_CONTEXT_ID,
 	CORE_UI,
@@ -205,6 +209,9 @@ describe( 'IntroModal', () => {
 		registry
 			.dispatch( MODULES_ANALYTICS_4 )
 			.receiveGetSettings( { availableCustomDimensions: [] } );
+		registry
+			.dispatch( CORE_SITE )
+			.receiveGetConversionTrackingSettings( { enabled: true } );
 		// Both widgets on the dashboard, so each one can show the notice.
 		registry.dispatch( MODULES_ANALYTICS_4 ).receiveGetSiteGoalsSettings( {
 			activeWidgets: [ GOAL_TYPES.ECOMMERCE, GOAL_TYPES.LEAD ],
@@ -244,17 +251,19 @@ describe( 'IntroModal', () => {
 	 * keeps going after the modal unmounts.
 	 *
 	 * @since 1.184.0
-	 * @since n.e.x.t Added the `features` param.
+	 * @since n.e.x.t Added the `features` and `viewContext` params.
 	 *
-	 * @param {Array<string>} features The feature flags to enable.
+	 * @param {Array<string>} features      The feature flags to enable.
+	 * @param {string}        [viewContext] Optional. The view context to render the modal in.
 	 * @return {Promise<Object>} The tour the modal started.
 	 */
-	async function confirmModalAndGetTour( features = [] ) {
+	async function confirmModalAndGetTour( features = [], viewContext ) {
 		appendTourTarget();
 
 		const { getByRole, unmount } = render( <IntroModalComponent />, {
 			registry,
 			features,
+			viewContext,
 		} );
 
 		await waitForIntroModalToShow( getByRole );
@@ -610,6 +619,22 @@ describe( 'IntroModal', () => {
 				} )
 			);
 			expect( tour.steps ).toHaveLength( 2 );
+		} );
+
+		it( 'should leave the breakdown step out for a view-only user', async () => {
+			provideUserAuthentication( registry, { authenticated: false } );
+
+			const tour = await confirmModalAndGetTour(
+				[],
+				VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY
+			);
+
+			expect( tour ).toEqual(
+				getSiteGoalsTour( {
+					hasEcommerceBreakdownNotice: false,
+					hasLeadBreakdownNotice: false,
+				} )
+			);
 		} );
 	} );
 

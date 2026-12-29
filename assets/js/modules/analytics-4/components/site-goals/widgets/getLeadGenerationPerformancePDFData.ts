@@ -26,7 +26,6 @@ import { __ } from '@wordpress/i18n';
  */
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
 import { GetPDFDataParams } from '@/js/googlesitekit/widgets/types';
-import { SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE } from '@/js/modules/analytics-4/components/site-goals/constants';
 import { GOAL_TYPES } from '@/js/modules/analytics-4/components/site-goals/goal-drivers/constants';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import fetchSiteGoalsPDFReports from './pdf/fetchSiteGoalsPDFReports';
@@ -86,17 +85,6 @@ export default async function getLeadGenerationPerformancePDFData( {
 	const leadEvents: string[] =
 		registry.select( MODULES_ANALYTICS_4 ).getDetectedLeadEvents() || [];
 
-	const breakdownDimension =
-		SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSION_BY_GOAL_TYPE[ GOAL_TYPES.LEAD ];
-
-	const hasBreakdownDimension =
-		registry
-			.select( MODULES_ANALYTICS_4 )
-			.hasCustomDimensions( breakdownDimension ) === true;
-
-	const groupedReportOptions = hasBreakdownDimension
-		? getLeadGroupedReportOptions( dates, leadEvents )
-		: null;
 	const aggregatedReportOptions = getLeadAggregatedReportOptions(
 		dates,
 		leadEvents
@@ -106,15 +94,20 @@ export default async function getLeadGenerationPerformancePDFData( {
 		return { data: null };
 	}
 
-	const breakdownValues: string[] = hasBreakdownDimension
-		? ( await registry
-				.resolveSelect( MODULES_ANALYTICS_4 )
-				.getBreakdownValues( breakdownDimension, [] ) ) || []
-		: [];
+	const breakdownValues: string[] =
+		( await registry
+			.resolveSelect( MODULES_ANALYTICS_4 )
+			.getSiteGoalsBreakdownTabValues( GOAL_TYPES.LEAD ) ) ?? [];
 
 	if ( signal.aborted ) {
 		return { data: null };
 	}
+
+	// Without a tab value the section renders a single group for the whole
+	// site, so it needs no report grouped by the breakdown dimension.
+	const groupedReportOptions = breakdownValues.length
+		? getLeadGroupedReportOptions( dates, leadEvents )
+		: null;
 
 	await registry
 		.resolveSelect( MODULES_ANALYTICS_4 )

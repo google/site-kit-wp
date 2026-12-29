@@ -32,13 +32,11 @@ import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import { DAY_IN_SECONDS } from '@/js/util';
 import {
-	SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSIONS,
 	SITE_GOALS_SURVEY_TRIGGER_BREAKDOWN_ENABLED,
 	SITE_GOALS_SURVEY_TRIGGER_NOT_INTERACTED,
 	SITE_GOALS_SURVEY_TRIGGER_NO_BREAKDOWN,
 } from './constants';
 import { GOAL_TYPES } from './goal-drivers/constants';
-import { useIsSiteGoalsBreakdownEnabled } from './hooks/useIsSiteGoalsBreakdownEnabled';
 import {
 	SITE_GOALS_INTRO_MODAL_BANNER,
 	SITE_GOALS_INTRO_MODAL_BANNER_CONFIRMED,
@@ -99,23 +97,31 @@ const SiteGoalsSurveyTriggers: FC = () => {
 		},
 		[ isGA4Connected ]
 	);
-	const hasBreakdownDimensions = useSelect(
+	const isBreakdownEnabled = useSelect(
 		( select: Select ) => {
-			// Skip the dimension check until Analytics is connected, so this
+			// Skip the breakdown check until Analytics is connected, so this
 			// never requests Analytics data for a disconnected module.
 			if ( ! isGA4Connected ) {
 				return undefined;
 			}
 
-			return select( MODULES_ANALYTICS_4 ).hasCustomDimensions(
-				SITE_GOALS_BREAKDOWN_CUSTOM_DIMENSIONS
+			// The breakdown counts as enabled only when it is enabled for both
+			// goal types.
+			const isEnabledByGoalType = Object.values( GOAL_TYPES ).map(
+				( goalType ) =>
+					select( MODULES_ANALYTICS_4 ).isSiteGoalsBreakdownEnabled(
+						goalType
+					)
 			);
+
+			if ( isEnabledByGoalType.includes( false ) ) {
+				return false;
+			}
+
+			return isEnabledByGoalType.includes( undefined ) ? undefined : true;
 		},
 		[ isGA4Connected ]
-	);
-	const isBreakdownEnabled = useIsSiteGoalsBreakdownEnabled(
-		hasBreakdownDimensions
-	);
+	) as boolean | undefined;
 
 	// Render nothing until Analytics is connected. `isGA4Connected` is
 	// `undefined` while loading and `false` when not connected.
