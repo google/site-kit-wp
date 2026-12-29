@@ -920,6 +920,30 @@ describe( 'modules/tagmanager versions', () => {
 					} );
 			}
 
+			function selectContainerWithTrigger( type, parameters ) {
+				selectContainer( {
+					...customEventTriggersContainer,
+					trigger: [
+						{
+							type: 'customEvent',
+							customEventFilter: [
+								{
+									type,
+									parameter: [
+										{
+											type: 'template',
+											key: 'arg0',
+											value: '{{_event}}',
+										},
+										...parameters,
+									],
+								},
+							],
+						},
+					],
+				} );
+			}
+
 			function provideAnalytics( {
 				connected = true,
 				measurementID = 'G-ABC12DE34F',
@@ -1004,11 +1028,21 @@ describe( 'modules/tagmanager versions', () => {
 				expect( hasOverlap() ).toBe( false );
 			} );
 
-			it( 'returns true when the container has a custom event trigger for a conversion event and conversion tracking is on', () => {
-				selectContainer( customEventTriggersContainer );
+			it.each( [
+				'purchase',
+				'add_to_cart',
+				'submit_lead_form',
+				'contact',
+			] )(
+				'returns true when the only custom event trigger is for `%s` and conversion tracking is on',
+				( eventName ) => {
+					selectContainerWithTrigger( 'equals', [
+						{ type: 'template', key: 'arg1', value: eventName },
+					] );
 
-				expect( hasOverlap() ).toBe( true );
-			} );
+					expect( hasOverlap() ).toBe( true );
+				}
+			);
 
 			it( 'returns false when the container has a custom event trigger for a conversion event but conversion tracking is off', () => {
 				provideConversionTracking( false );
