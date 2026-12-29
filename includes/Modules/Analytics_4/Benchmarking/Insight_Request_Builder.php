@@ -121,6 +121,25 @@ class Insight_Request_Builder {
 	private $post_ids = array();
 
 	/**
+	 * Optional lookup returning category names for a post path and cutoff date.
+	 *
+	 * @since n.e.x.t
+	 * @var callable|null
+	 */
+	private $post_categories_lookup;
+
+	/**
+	 * Constructor.
+	 *
+	 * @since n.e.x.t
+	 *
+	 * @param callable|null $post_categories_lookup Optional. Callback `( string $path, string $last_date ): string[]` overriding the WordPress post lookup. Default null.
+	 */
+	public function __construct( $post_categories_lookup = null ) {
+		$this->post_categories_lookup = is_callable( $post_categories_lookup ) ? $post_categories_lookup : null;
+	}
+
+	/**
 	 * Builds the request for the selected period.
 	 *
 	 * The request has no `baseline` while the site has too little recorded
@@ -512,7 +531,8 @@ class Insight_Request_Builder {
 			$delta = (int) $row['current'] - (int) $row['previous'];
 
 			if ( 0 !== $delta ) {
-				$rows_by_direction[ wp_json_encode( array( $row['channel'], $delta > 0 ) ) ][] = $row;
+				$channel_key                         = sprintf( '%d:%s:%d', strlen( (string) $row['channel'] ), (string) $row['channel'], $delta > 0 ? 1 : 0 );
+				$rows_by_direction[ $channel_key ][] = $row;
 			}
 		}
 
@@ -637,6 +657,12 @@ class Insight_Request_Builder {
 	 * @return array List of the names of the post's categories, or an empty list when the page isn't a post published by `$last_date`.
 	 */
 	private function get_post_categories( $path, $last_date ) {
+		if ( null !== $this->post_categories_lookup ) {
+			$categories = call_user_func( $this->post_categories_lookup, $path, $last_date );
+
+			return is_array( $categories ) ? array_values( array_unique( $categories ) ) : array();
+		}
+
 		if ( ! isset( $this->post_ids[ $path ] ) ) {
 			// phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.url_to_postid_url_to_postid -- A page that isn't a post simply has no categories.
 			$this->post_ids[ $path ] = url_to_postid( self::get_site_origin() . $path );
@@ -735,9 +761,6 @@ class Insight_Request_Builder {
 	 * @return bool True when the page is the home page, false otherwise.
 	 */
 	public static function is_home_page( $url ) {
-		$path = wp_parse_url( $url, PHP_URL_PATH );
-		$path = is_string( $path ) ? strtolower( untrailingslashit( $path ) ) : '';
-
-		return in_array( $path, self::HOME_PAGE_PATHS, true );
+		return in_array( Page_Classifier::get_page_key( $url ), self::HOME_PAGE_PATHS, true );
 	}
 }

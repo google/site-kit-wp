@@ -1001,7 +1001,7 @@ final class Key_Factors {
 
 		// The service names at least two primary cards for a diffuse change,
 		// so a diffuse change with fewer reads as a concentrated one.
-		if ( 'DIFFUSE' === $shape && count( wp_list_filter( array_column( $cards, 'wire' ), array( 'role' => 'PRIMARY' ) ) ) < 2 ) {
+		if ( 'DIFFUSE' === $shape && count( array_filter( array_column( $cards, 'wire' ), fn( $card ) => 'PRIMARY' === ( $card['role'] ?? null ) ) ) < 2 ) {
 			$shape = 'CONCENTRATED';
 		}
 
@@ -3216,7 +3216,9 @@ final class Key_Factors {
 
 		// A tag written with HTML characters is a tag once they are decoded.
 		for ( $pass = 0; $pass < 2; $pass++ ) {
-			$text = html_entity_decode( wp_strip_all_tags( $text ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+			$stripped = (string) preg_replace( '@<(script|style)[^>]*?>.*?</\\1>@si', '', $text );
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags, WordPressVIPMinimum.Functions.StripTags.StripTagsOneParameter -- Script/style blocks are stripped on the line above; keep benchmarking free of WordPress runtime helpers.
+			$text = html_entity_decode( trim( strip_tags( $stripped ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		}
 
 		$text = str_replace( array( '<', '>' ), ' ', $text );
