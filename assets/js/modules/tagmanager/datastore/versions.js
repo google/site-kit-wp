@@ -100,9 +100,7 @@ function resolveGoogleTagID(
 		const constantVariable = select(
 			MODULES_TAGMANAGER
 		).getLiveContainerVariable( accountID, internalContainerID, tagID );
-		tagID = constantVariable?.parameter.find(
-			( { key } ) => key === 'value'
-		)?.value;
+		tagID = getParameterValue( constantVariable?.parameter || [], 'value' );
 	}
 
 	// Finally, check that whatever was found is a valid Google Tag ID.

@@ -712,6 +712,33 @@ describe( 'modules/tagmanager versions', () => {
 				expect( googleTagIDs ).toEqual( [ 'G-ABC12DE34F' ] );
 			} );
 
+			it( 'ignores Google tags whose variable has no parameters', () => {
+				const liveContainerVersion =
+					fixtures.liveContainerVersions.web.googleTagWithVariable;
+				const { accountID, internalContainerID } =
+					parseIDs( liveContainerVersion );
+				registry
+					.dispatch( MODULES_TAGMANAGER )
+					.receiveGetLiveContainerVersion(
+						{
+							...liveContainerVersion,
+							variable: liveContainerVersion.variable.map(
+								( { parameter, ...variable } ) => variable
+							),
+						},
+						{ accountID, internalContainerID }
+					);
+
+				const googleTagIDs = registry
+					.select( MODULES_TAGMANAGER )
+					.getLiveContainerGoogleTagIDs(
+						accountID,
+						internalContainerID
+					);
+
+				expect( googleTagIDs ).toEqual( [] );
+			} );
+
 			it.each( [
 				[
 					'the live container version has no Google tags',
