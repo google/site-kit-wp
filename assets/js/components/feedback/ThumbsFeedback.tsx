@@ -71,6 +71,8 @@ export interface ThumbsFeedbackProps {
 	downvoteAriaLabel?: string;
 	popperPlacement?: PopperPlacement;
 	feedbackMenuPlacement?: FeedbackMenuProps[ 'placement' ];
+	/** The space to keep free next to the thumbs when an `auto-end` feedback menu picks its side. */
+	feedbackMenuAnchorMargin?: FeedbackMenuProps[ 'anchorMargin' ];
 	/** The heading of the feedback menu. */
 	feedbackMenuHeading?: FeedbackMenuProps[ 'heading' ];
 	/** A line below the options of the feedback menu. */
@@ -92,23 +94,24 @@ export interface ThumbsFeedbackProps {
  * @since 1.182.0
  * @since 1.192.0 Replaced the `voteID` prop with `feedbackNamespace` and `feedbackGroup`, and send votes to the feedback endpoint instead of triggering a survey.
  * @since 1.194.0 Sent the selected feedback option's value to the feedback endpoint, added the `feedbackMenuPlacement`, `feedbackMenuHeading`, and `feedbackMenuNotice` props, passed `onSelectFeedback` the direction of the menu, and closed an open feedback menu when its thumb is clicked again. Added the `onFeedbackMessageClose` prop, sent a vote and ran `onVote` only when its direction differs from the last vote, and disabled the thumbs once the thank-you message shows.
- * @since n.e.x.t Added the `upvoteAriaLabel` and `downvoteAriaLabel` props, and opened the other thumb's menu when the user switches thumbs while a menu is open.
+ * @since n.e.x.t Added the `upvoteAriaLabel`, `downvoteAriaLabel`, and `feedbackMenuAnchorMargin` props, and opened the other thumb's menu when the user switches thumbs while a menu is open.
  *
- * @param props                        Component props.
- * @param props.feedbackNamespace      Optional product area the feedback is about. Without it and `feedbackGroup`, nothing is sent to the feedback endpoint, and only `onVote` and `onSelectFeedback` get the feedback.
- * @param props.feedbackGroup          Optional item within the namespace the feedback is about.
- * @param props.onVote                 Optional callback run after the user votes in a direction other than the last vote's.
- * @param props.ariaLabel              Accessible label for the button group.
- * @param props.upvoteAriaLabel        Accessible label for the thumbs-up button, defaults to `Yes, this was helpful`.
- * @param props.downvoteAriaLabel      Accessible label for the thumbs-down button, defaults to `No, this was not helpful`.
- * @param props.popperPlacement        Popper position, defaults to `top-end`.
- * @param props.feedbackMenuPlacement  Feedback menu position, defaults to `top-start`.
- * @param props.feedbackMenuHeading    Feedback menu heading, defaults to `Help us improve`.
- * @param props.feedbackMenuNotice     Optional line below the feedback menu's options.
- * @param props.voteDirection          Controlled vote; null selects neither thumb. Omit to manage selection internally.
- * @param props.feedbackOptions        Feedback options for each vote direction.
- * @param props.onSelectFeedback       Callback run with the chosen option's value, or `undefined` for an option without one, and the direction of its menu. With a namespace and a group, the value is already sent as `vote_reason` feedback.
- * @param props.onFeedbackMessageClose Optional callback run when the thank-you message closes, on its own or by the user.
+ * @param props                          Component props.
+ * @param props.feedbackNamespace        Optional product area the feedback is about. Without it and `feedbackGroup`, nothing is sent to the feedback endpoint, and only `onVote` and `onSelectFeedback` get the feedback.
+ * @param props.feedbackGroup            Optional item within the namespace the feedback is about.
+ * @param props.onVote                   Optional callback run after the user votes in a direction other than the last vote's.
+ * @param props.ariaLabel                Accessible label for the button group.
+ * @param props.upvoteAriaLabel          Accessible label for the thumbs-up button, defaults to `Yes, this was helpful`.
+ * @param props.downvoteAriaLabel        Accessible label for the thumbs-down button, defaults to `No, this was not helpful`.
+ * @param props.popperPlacement          Popper position, defaults to `top-end`.
+ * @param props.feedbackMenuPlacement    Feedback menu position, defaults to `top-start`.
+ * @param props.feedbackMenuAnchorMargin Optional space in pixels to keep free next to the thumbs when an `auto-end` feedback menu picks the side it opens on.
+ * @param props.feedbackMenuHeading      Feedback menu heading, defaults to `Help us improve`.
+ * @param props.feedbackMenuNotice       Optional line below the feedback menu's options.
+ * @param props.voteDirection            Controlled vote; null selects neither thumb. Omit to manage selection internally.
+ * @param props.feedbackOptions          Feedback options for each vote direction.
+ * @param props.onSelectFeedback         Callback run with the chosen option's value, or `undefined` for an option without one, and the direction of its menu. With a namespace and a group, the value is already sent as `vote_reason` feedback.
+ * @param props.onFeedbackMessageClose   Optional callback run when the thank-you message closes, on its own or by the user.
  * @return React element.
  */
 const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
@@ -120,6 +123,7 @@ const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
 	downvoteAriaLabel = __( 'No, this was not helpful', 'google-site-kit' ),
 	popperPlacement = 'top-end',
 	feedbackMenuPlacement = 'top-start',
+	feedbackMenuAnchorMargin,
 	feedbackMenuHeading,
 	feedbackMenuNotice,
 	voteDirection,
@@ -368,6 +372,7 @@ const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
 						onClose={ closeFeedbackMenu }
 						onSelect={ selectFeedback }
 						placement={ feedbackMenuPlacement }
+						anchorMargin={ feedbackMenuAnchorMargin }
 						options={ selectedFeedbackOptions }
 						sourceRef={ sourceRef }
 						wrapperRef={ wrapperRef }

@@ -67,6 +67,17 @@ export interface FeedbackMenuProps {
 	 * anchor where the space under it runs out, with the right edges lined up.
 	 */
 	placement?: 'top-start' | 'top-end' | 'bottom-end' | 'auto-end'; // TODO: Flesh out with more options.
+	/**
+	 * Space in pixels to keep free next to the anchor when MDC picks the side an
+	 * `auto-end` menu opens on, such as the height of a footer that would cover
+	 * the menu.
+	 */
+	anchorMargin?: {
+		top?: number;
+		bottom?: number;
+		left?: number;
+		right?: number;
+	};
 	sourceRef?: RefObject< HTMLButtonElement | HTMLAnchorElement >;
 	// eslint-disable-next-line sitekit/acronym-case -- Native DOM type.
 	wrapperRef?: RefObject< HTMLElement >;
@@ -83,6 +94,7 @@ const FeedbackMenu: FC< FeedbackMenuProps > = ( {
 	onSelect,
 	options,
 	placement,
+	anchorMargin,
 	sourceRef,
 	wrapperRef,
 	heading = __( 'Help us improve', 'google-site-kit' ),
@@ -175,6 +187,7 @@ const FeedbackMenu: FC< FeedbackMenuProps > = ( {
 			anchorCorner={
 				placement === 'auto-end' ? Corner.BOTTOM_START : undefined
 			}
+			anchorMargin={ anchorMargin }
 			aria-describedby={ notice ? noticeID : undefined }
 			aria-labelledby={ headingID }
 			className={ classnames(

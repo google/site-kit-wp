@@ -192,6 +192,40 @@ describe( 'FeedbackMenu', () => {
 		} );
 	} );
 
+	it( 'should pass its anchor margin to MDC before the menu opens', () => {
+		const setAnchorMargin = jest.spyOn(
+			MDCMenu.prototype,
+			'setAnchorMargin'
+		);
+		const setOpen = jest.spyOn( MDCMenu.prototype, 'open', 'set' );
+
+		render(
+			<FeedbackMenu
+				id="feedback-menu"
+				anchorMargin={ { bottom: 99 } }
+				onClose={ jest.fn() }
+				options={ options }
+				placement="auto-end"
+				isOpen
+			/>
+		);
+
+		expect( setAnchorMargin ).toHaveBeenCalledWith( { bottom: 99 } );
+
+		// The menu of an earlier test can still be closing, so look for the
+		// call that opens this one.
+		const openCallIndex = setOpen.mock.calls.findIndex(
+			( [ isOpen ] ) => isOpen
+		);
+
+		expect( setAnchorMargin.mock.invocationCallOrder[ 0 ] ).toBeLessThan(
+			setOpen.mock.invocationCallOrder[ openCallIndex ]
+		);
+
+		setAnchorMargin.mockRestore();
+		setOpen.mockRestore();
+	} );
+
 	describe( 'sticky header', () => {
 		const STICKY_HEADER_HEIGHT = 150;
 
