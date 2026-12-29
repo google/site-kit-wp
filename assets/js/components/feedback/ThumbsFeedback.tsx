@@ -92,7 +92,7 @@ export interface ThumbsFeedbackProps {
  * @since 1.182.0
  * @since 1.192.0 Replaced the `voteID` prop with `feedbackNamespace` and `feedbackGroup`, and send votes to the feedback endpoint instead of triggering a survey.
  * @since 1.194.0 Sent the selected feedback option's value to the feedback endpoint, added the `feedbackMenuPlacement`, `feedbackMenuHeading`, and `feedbackMenuNotice` props, passed `onSelectFeedback` the direction of the menu, and closed an open feedback menu when its thumb is clicked again. Added the `onFeedbackMessageClose` prop, sent a vote and ran `onVote` only when its direction differs from the last vote, and disabled the thumbs once the thank-you message shows.
- * @since n.e.x.t Added the `upvoteAriaLabel` and `downvoteAriaLabel` props.
+ * @since n.e.x.t Added the `upvoteAriaLabel` and `downvoteAriaLabel` props, and opened the other thumb's menu when the user switches thumbs while a menu is open.
  *
  * @param props                        Component props.
  * @param props.feedbackNamespace      Optional product area the feedback is about. Without it and `feedbackGroup`, nothing is sent to the feedback endpoint, and only `onVote` and `onSelectFeedback` get the feedback.
@@ -356,6 +356,11 @@ const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
 				/>
 				{ !! selectedFeedbackOptions?.length && (
 					<FeedbackMenu
+						// The menu only opens when it mounts or when `isOpen`
+						// turns `true`, which it already is when the user
+						// switches thumbs. A key per direction mounts a new
+						// menu for the other thumb, so that one opens too.
+						key={ feedbackDirection }
 						heading={ feedbackMenuHeading }
 						id={ menuID }
 						isOpen={ isFeedbackMenuOpen }

@@ -629,6 +629,78 @@ describe( 'ThumbsFeedback', () => {
 		expect( fetchMock ).toHaveFetchedTimes( 1, feedbackEndpoint );
 	} );
 
+	it( 'should open the menu of the other thumb, with its own reasons, when that thumb is clicked while a menu is open', async () => {
+		mockSendFeedback();
+
+		const { getByRole, queryByRole } = render(
+			<ThumbsFeedback
+				feedbackNamespace="analytics"
+				feedbackGroup="site_goals_widget_online_store"
+				feedbackOptions={ {
+					up: [ { id: 'up-reason', label: 'Up reason' } ],
+					down: [ { id: 'down-reason', label: 'Down reason' } ],
+				} }
+			/>,
+			{ registry }
+		);
+
+		const upButton = getByRole( 'button', {
+			name: 'Yes, this was helpful',
+		} );
+		const downButton = getByRole( 'button', {
+			name: 'No, this was not helpful',
+		} );
+
+		// MDC shows the menu by adding this class, a frame after React renders
+		// the menu.
+		async function waitForOpenMenu() {
+			await waitFor( () =>
+				expect(
+					getByRole( 'menu' ).closest(
+						'.googlesitekit-feedback-menu'
+					)
+				).toHaveClass( 'mdc-menu-surface--open' )
+			);
+		}
+
+		fireEvent.click( upButton );
+		await waitForOpenMenu();
+
+		expect( upButton ).toHaveAttribute( 'aria-expanded', 'true' );
+		expect( downButton ).toHaveAttribute( 'aria-expanded', 'false' );
+
+		fireEvent.click( downButton );
+
+		// Wait for MDC to close the first menu, which also takes a frame.
+		await act( async () => {
+			await waitForTimeouts( 50 );
+		} );
+		await waitForOpenMenu();
+
+		expect(
+			getByRole( 'menuitem', { name: 'Down reason' } )
+		).toBeInTheDocument();
+		expect(
+			queryByRole( 'menuitem', { name: 'Up reason' } )
+		).not.toBeInTheDocument();
+		expect( upButton ).toHaveAttribute( 'aria-expanded', 'false' );
+		expect( downButton ).toHaveAttribute( 'aria-expanded', 'true' );
+
+		await waitFor( () =>
+			expect( fetchMock ).toHaveFetchedTimes( 2, feedbackEndpoint )
+		);
+		expect( fetchMock ).toHaveLastFetched( feedbackEndpoint, {
+			body: {
+				data: {
+					namespace: 'analytics',
+					group: 'site_goals_widget_online_store',
+					key: 'vote',
+					value: 'down',
+				},
+			},
+		} );
+	} );
+
 	describe( 'feedback reasons', () => {
 		function renderAndDownvote() {
 			const renderResult = render(
