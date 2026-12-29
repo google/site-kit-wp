@@ -52,7 +52,6 @@ import GoogleTagGatewaySetupBanner from '@/js/components/notifications/GoogleTag
 import GoogleTagGatewayWarningNotification from '@/js/components/notifications/GoogleTagGatewayWarningNotification';
 import ModuleSetupSuccessNotification from '@/js/components/notifications/ModuleSetupSuccessNotification';
 import SetupErrorMessageNotification from '@/js/components/notifications/SetupErrorMessageNotification';
-import SiteKitSetupSuccessNotification from '@/js/components/notifications/SiteKitSetupSuccessNotification';
 import UnsatisfiedScopesAlert from '@/js/components/notifications/UnsatisfiedScopesAlert';
 import UnsatisfiedScopesAlertGTE from '@/js/components/notifications/UnsatisfiedScopesAlertGTE';
 import ZeroDataNotification from '@/js/components/notifications/ZeroDataNotification';
@@ -141,28 +140,8 @@ import {
 	NOTIFICATION_AREAS,
 	NOTIFICATION_GROUPS,
 	PRIORITY,
-	SITE_KIT_SETUP_SUCCESS_NOTIFICATION,
 } from './constants';
 import { CORE_NOTIFICATIONS } from './datastore/constants';
-
-/**
- * Requires the current page load to be the one directly following the initial
- * Site Kit setup.
- *
- * The module setup success notification is identified by the same query
- * argument plus a module `slug`, so the absence of a `slug` is what makes this
- * check specific to the initial Site Kit setup.
- *
- * @since 1.187.0
- *
- * @return {function(): Promise<boolean>} Whether this page load follows the initial setup or not.
- */
-function requireInitialSetupSuccess() {
-	return asyncRequireAll(
-		requireQueryArg( 'notification', 'authentication_success' ),
-		asyncRequire( false, requireQueryArg( 'slug' ) )
-	);
-}
 
 /**
  * Requires the given module's data to be viewable in the current view context.
@@ -436,12 +415,6 @@ export const DEFAULT_NOTIFICATIONS = {
 			}
 		),
 		isDismissible: true,
-	},
-	[ SITE_KIT_SETUP_SUCCESS_NOTIFICATION ]: {
-		Component: SiteKitSetupSuccessNotification,
-		areaSlug: NOTIFICATION_AREAS.HEADER,
-		viewContexts: [ VIEW_CONTEXT_MAIN_DASHBOARD ],
-		checkRequirements: requireInitialSetupSuccess(),
 	},
 	'setup-success-notification-module': {
 		Component: ModuleSetupSuccessNotification,
