@@ -57,7 +57,7 @@ const TrackingOverlapNotice: FC = () => {
 
 	return (
 		<Notice
-			className="googlesitekit-notice--bottom-margin googlesitekit-tagmanager-tracking-overlap-notice"
+			className="googlesitekit-notice--bottom-margin"
 			type={ NOTICE_TYPES.WARNING }
 			title={ __(
 				'Avoid tracking the same events twice',
