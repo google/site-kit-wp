@@ -110,6 +110,8 @@ function resolveGoogleTagID(
 /**
  * Checks whether a live container has a Google Tag for the connected Analytics property.
  *
+ * Expects the live container version to be loaded already.
+ *
  * @since n.e.x.t
  * @private
  *
@@ -133,25 +135,20 @@ function hasAnalyticsGoogleTag( select, accountID, internalContainerID ) {
 
 	const measurementID = select( MODULES_ANALYTICS_4 ).getMeasurementID();
 	const googleTagID = select( MODULES_ANALYTICS_4 ).getGoogleTagID();
-	const containerGoogleTagIDs = select(
-		MODULES_TAGMANAGER
-	).getLiveContainerGoogleTagIDs( accountID, internalContainerID );
 
-	if (
-		measurementID === undefined ||
-		googleTagID === undefined ||
-		containerGoogleTagIDs === undefined
-	) {
+	if ( measurementID === undefined || googleTagID === undefined ) {
 		return undefined;
 	}
 
-	return containerGoogleTagIDs.some( ( tagID ) =>
-		[ measurementID, googleTagID ].includes( tagID )
-	);
+	return select( MODULES_TAGMANAGER )
+		.getLiveContainerGoogleTagIDs( accountID, internalContainerID )
+		.some( ( tagID ) => [ measurementID, googleTagID ].includes( tagID ) );
 }
 
 /**
  * Checks whether a live container has a custom event trigger for a conversion event Site Kit sends.
+ *
+ * Expects the live container version to be loaded already.
  *
  * @since n.e.x.t
  * @private
@@ -173,17 +170,11 @@ function hasConversionEventTrigger( select, accountID, internalContainerID ) {
 		return false;
 	}
 
-	const customEventNames = select(
-		MODULES_TAGMANAGER
-	).getLiveContainerCustomEventNames( accountID, internalContainerID );
-
-	if ( customEventNames === undefined ) {
-		return undefined;
-	}
-
-	return customEventNames.some( ( eventName ) =>
-		OVERLAPPING_CONVERSION_EVENTS.includes( eventName )
-	);
+	return select( MODULES_TAGMANAGER )
+		.getLiveContainerCustomEventNames( accountID, internalContainerID )
+		.some( ( eventName ) =>
+			OVERLAPPING_CONVERSION_EVENTS.includes( eventName )
+		);
 }
 
 const fetchGetLiveContainerVersionStore = createFetchStore( {
