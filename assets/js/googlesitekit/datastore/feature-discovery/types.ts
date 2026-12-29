@@ -111,9 +111,17 @@ export interface FeatureSetup {
 	moduleSlug?: string;
 	// The setup destination for `setup-flow` features. Where `moduleSlug` is also
 	// set, the module is activated first and this replaces its own setup URL.
-	getSetupURL?: ( select: Select ) => string | undefined;
-	// Target override for in-progress setups that can be resumed.
-	getResumeURL?: ( select: Select ) => string | undefined;
+	// `queryArgs` must reach the setup screen, including through Google sign-in.
+	getSetupURL?: (
+		select: Select,
+		queryArgs?: Record< string, string >
+	) => string | undefined;
+	// Target override for in-progress setups that can be resumed. `queryArgs`
+	// must reach the setup screen, including through Google sign-in.
+	getResumeURL?: (
+		select: Select,
+		queryArgs?: Record< string, string >
+	) => string | undefined;
 	// In-progress check for setups that have started but are unfinished.
 	isInProgress?: ( select: Select ) => boolean | undefined;
 	// The enable routine for `background-toggle` features.

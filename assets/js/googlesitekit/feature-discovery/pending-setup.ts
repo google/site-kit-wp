@@ -17,6 +17,11 @@
  */
 
 /**
+ * WordPress dependencies
+ */
+import { getQueryArg } from '@wordpress/url';
+
+/**
  * Internal dependencies
  */
 import type { Select } from 'googlesitekit-data';
@@ -29,6 +34,44 @@ import type { PendingSetup } from '@/js/googlesitekit/datastore/feature-discover
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 
 export const FEATURE_DISCOVERY_SETUP_CACHE_KEY = 'feature_discovery_setup';
+
+// Marks the URL of a setup the hub launched, with the feature's slug as its
+// value, so that a leftover record from an abandoned hub setup can't send a
+// later setup of the same feature, started elsewhere, back to the hub.
+export const FEATURE_DISCOVERY_SETUP_QUERY_ARG = 'featureDiscoverySetup';
+
+/**
+ * Gets the query arguments that mark a URL as a setup the hub launched for a
+ * feature.
+ *
+ * @since n.e.x.t
+ *
+ * @param {string} featureSlug Feature's slug.
+ * @return {Object} Query arguments to add to the setup URL.
+ */
+export function getFeatureDiscoverySetupQueryArgs(
+	featureSlug: string
+): Record< string, string > {
+	return { [ FEATURE_DISCOVERY_SETUP_QUERY_ARG ]: featureSlug };
+}
+
+/**
+ * Determines whether the current URL marks a setup the hub launched for a
+ * feature.
+ *
+ * @since n.e.x.t
+ *
+ * @param {string} featureSlug Feature's slug.
+ * @return {boolean} `true` if the current URL's query argument names the feature.
+ */
+export function isFeatureDiscoverySetupURL( featureSlug: string ): boolean {
+	return (
+		getQueryArg(
+			global.location.href,
+			FEATURE_DISCOVERY_SETUP_QUERY_ARG
+		) === featureSlug
+	);
+}
 
 /**
  * Gets the path of the hub tab the user is currently on.
@@ -90,12 +133,14 @@ export async function consumePendingSetup(): Promise< PendingSetup | null > {
 
 /**
  * Gets the hub URL a setup flow should complete to, where the pending setup
- * record belongs to the feature that just completed.
+ * record belongs to the feature that just completed and the current URL marks
+ * the setup as launched from the hub for that feature.
  *
  * The record is only read, not deleted, so it is left for
  * `consumePendingSetup()` to pick up once the hub mounts.
  *
  * @since 1.190.0
+ * @since n.e.x.t Required the current URL to mark the setup as launched from the hub.
  *
  * @param {Function} select      Registry `select` function.
  * @param {string}   featureSlug Slug of the feature whose setup has completed.
@@ -105,6 +150,10 @@ export async function getPendingSetupReturnURL(
 	select: Select,
 	featureSlug: string
 ): Promise< string | undefined > {
+	if ( ! isFeatureDiscoverySetupURL( featureSlug ) ) {
+		return undefined;
+	}
+
 	const { cacheHit, value } = await getItem(
 		FEATURE_DISCOVERY_SETUP_CACHE_KEY
 	);
@@ -125,7 +174,8 @@ export async function getPendingSetupReturnURL(
  *
  * This is for a setup flow that continues into the setup of another feature,
  * so that the user returns to the hub once that second setup completes,
- * rather than when the first one does.
+ * rather than when the first one does. The second setup's URL must also be
+ * marked for the new feature, with `getFeatureDiscoverySetupQueryArgs()`.
  *
  * @since 1.194.0
  *

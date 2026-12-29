@@ -65,6 +65,10 @@ export interface ThumbsFeedbackProps {
 	feedbackGroup?: string;
 	onVote?: ( direction: VoteDirection ) => void;
 	ariaLabel?: string;
+	/** The accessible label of the thumbs-up button. */
+	upvoteAriaLabel?: string;
+	/** The accessible label of the thumbs-down button. */
+	downvoteAriaLabel?: string;
 	popperPlacement?: PopperPlacement;
 	feedbackMenuPlacement?: FeedbackMenuProps[ 'placement' ];
 	/** The heading of the feedback menu. */
@@ -88,12 +92,15 @@ export interface ThumbsFeedbackProps {
  * @since 1.182.0
  * @since 1.192.0 Replaced the `voteID` prop with `feedbackNamespace` and `feedbackGroup`, and send votes to the feedback endpoint instead of triggering a survey.
  * @since 1.194.0 Sent the selected feedback option's value to the feedback endpoint, added the `feedbackMenuPlacement`, `feedbackMenuHeading`, and `feedbackMenuNotice` props, passed `onSelectFeedback` the direction of the menu, and closed an open feedback menu when its thumb is clicked again. Added the `onFeedbackMessageClose` prop, sent a vote and ran `onVote` only when its direction differs from the last vote, and disabled the thumbs once the thank-you message shows.
+ * @since n.e.x.t Added the `upvoteAriaLabel` and `downvoteAriaLabel` props.
  *
  * @param props                        Component props.
  * @param props.feedbackNamespace      Optional product area the feedback is about. Without it and `feedbackGroup`, nothing is sent to the feedback endpoint, and only `onVote` and `onSelectFeedback` get the feedback.
  * @param props.feedbackGroup          Optional item within the namespace the feedback is about.
  * @param props.onVote                 Optional callback run after the user votes in a direction other than the last vote's.
  * @param props.ariaLabel              Accessible label for the button group.
+ * @param props.upvoteAriaLabel        Accessible label for the thumbs-up button, defaults to `Yes, this was helpful`.
+ * @param props.downvoteAriaLabel      Accessible label for the thumbs-down button, defaults to `No, this was not helpful`.
  * @param props.popperPlacement        Popper position, defaults to `top-end`.
  * @param props.feedbackMenuPlacement  Feedback menu position, defaults to `top-start`.
  * @param props.feedbackMenuHeading    Feedback menu heading, defaults to `Help us improve`.
@@ -109,6 +116,8 @@ const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
 	feedbackGroup,
 	onVote,
 	ariaLabel,
+	upvoteAriaLabel = __( 'Yes, this was helpful', 'google-site-kit' ),
+	downvoteAriaLabel = __( 'No, this was not helpful', 'google-site-kit' ),
 	popperPlacement = 'top-end',
 	feedbackMenuPlacement = 'top-start',
 	feedbackMenuHeading,
@@ -298,10 +307,7 @@ const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
 				<Button
 					// @ts-expect-error - The `Button` component is not typed yet.
 					icon={ <ThumbUpIcon width={ 20 } height={ 20 } /> }
-					aria-label={ __(
-						'Yes, this was helpful',
-						'google-site-kit'
-					) }
+					aria-label={ upvoteAriaLabel }
 					aria-controls={
 						hasUpvoteFeedbackOptions ? menuID : undefined
 					}
@@ -326,10 +332,7 @@ const ThumbsFeedback: FC< ThumbsFeedbackProps > = ( {
 				<Button
 					// @ts-expect-error - The `Button` component is not typed yet.
 					icon={ <ThumbDownIcon width={ 20 } height={ 20 } /> }
-					aria-label={ __(
-						'No, this was not helpful',
-						'google-site-kit'
-					) }
+					aria-label={ downvoteAriaLabel }
 					aria-controls={
 						hasDownvoteFeedbackOptions ? menuID : undefined
 					}

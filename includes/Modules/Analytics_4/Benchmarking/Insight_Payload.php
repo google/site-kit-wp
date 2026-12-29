@@ -19,12 +19,18 @@ namespace Google\Site_Kit\Modules\Analytics_4\Benchmarking;
  * which forwards it to the service. No request holds both a report call and a
  * call to the model, so a slow or failed generation never costs the widget its
  * numbers. The payload is the request and its locale, as base64url-encoded
- * JSON, signed with a keyed hash of the site's `auth` salt and the user it was
- * built for. So a payload that a user wrote by hand, or that was built for
- * another user, is refused rather than forwarded into the model's prompt. The
- * browser re-encodes nothing, so the request reaches the service byte for byte
- * as it was built, and the service's cache key, which hashes the request's
- * values, stays the same for the same figures.
+ * JSON, signed with a keyed hash of the site's `auth` salt, the site and the
+ * user it was built for. So a payload that a user wrote by hand, or that was
+ * built for another user or on another site of the network, is refused rather
+ * than forwarded into the model's prompt. The browser re-encodes nothing, so
+ * the request reaches the service byte for byte as it was built, and the
+ * service's cache key, which hashes the request's values, stays the same for
+ * the same figures.
+ *
+ * The payload has nothing that changes from one build to the next, such as
+ * the time it was built, so the same figures always give the same payload:
+ * the browser keeps the generated insight, and any failure it holds back,
+ * under the payload.
  *
  * @since 1.194.0
  * @access private
@@ -51,9 +57,10 @@ final class Insight_Payload {
 	const MAX_LENGTH = 1048576;
 
 	/**
-	 * Encodes and signs a request for the given user.
+	 * Encodes and signs a request for the given user on the current site.
 	 *
 	 * @since 1.194.0
+	 * @since n.e.x.t Signs the payload for the current site too.
 	 *
 	 * @param array  $request The request, as `Insight_Request_Builder::build()` returns it.
 	 * @param string $locale  The locale the insight is to be written in, such as `de_DE`.
@@ -78,9 +85,11 @@ final class Insight_Payload {
 	}
 
 	/**
-	 * Checks a payload's signature for the given user, and decodes it.
+	 * Checks a payload's signature for the given user on the current site, and
+	 * decodes it.
 	 *
 	 * @since 1.194.0
+	 * @since n.e.x.t Refuses a payload built on another site.
 	 *
 	 * @param mixed $payload The payload, as the browser sent it back.
 	 * @param int   $user_id The ID of the user who sent it.
@@ -141,9 +150,14 @@ final class Insight_Payload {
 	}
 
 	/**
-	 * Signs an encoded body for the given user.
+	 * Signs an encoded body for the given user on the current site.
+	 *
+	 * The sites of a network share the `auth` salt and their users, so the
+	 * signature has the site's ID too: a payload built on one site is refused
+	 * on another.
 	 *
 	 * @since 1.194.0
+	 * @since n.e.x.t The signature has the site's ID too.
 	 *
 	 * @param string $body    The base64url-encoded body.
 	 * @param int    $user_id The ID of the user.
@@ -151,7 +165,7 @@ final class Insight_Payload {
 	 */
 	private static function sign( $body, $user_id ) {
 		return self::base64url_encode(
-			hash_hmac( self::SIGNATURE_ALGORITHM, (int) $user_id . '.' . $body, wp_salt( 'auth' ), true )
+			hash_hmac( self::SIGNATURE_ALGORITHM, get_current_blog_id() . '.' . (int) $user_id . '.' . $body, wp_salt( 'auth' ), true )
 		);
 	}
 

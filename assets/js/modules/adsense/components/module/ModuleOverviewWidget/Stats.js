@@ -140,7 +140,9 @@ export default function Stats( props ) {
 		isZeroReport( currentRangeData, selectedStats + 1 ) &&
 		isZeroReport( previousRangeData, selectedStats + 1 )
 	) {
-		options.vAxis.viewWindow.max = 100;
+		// The `percent` format shows `1` as 100%.
+		options.vAxis.viewWindow.max =
+			options.vAxis.format === 'percent' ? 1 : 100;
 	} else {
 		options.vAxis.viewWindow.max = undefined;
 	}

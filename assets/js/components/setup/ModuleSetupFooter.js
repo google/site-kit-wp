@@ -20,6 +20,7 @@
  * External dependencies
  */
 import classnames from 'classnames';
+import { omit } from 'lodash';
 import PropTypes from 'prop-types';
 
 /**
@@ -36,6 +37,7 @@ import { useSelect } from 'googlesitekit-data';
 import { MODULE_SLUG_TO_FEATURE_SLUG } from '@/js/components/feature-discovery/constants';
 import Link from '@/js/components/Link';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
+import { FEATURE_DISCOVERY_SETUP_QUERY_ARG } from '@/js/googlesitekit/feature-discovery/pending-setup';
 import { CORE_MODULES } from '@/js/googlesitekit/modules/datastore/constants';
 import useForwardableParams from '@/js/hooks/useForwardableParams';
 import usePendingSetupReturnURL from '@/js/hooks/usePendingSetupReturnURL';
@@ -45,10 +47,12 @@ export default function ModuleSetupFooter( { module, onCancel, onComplete } ) {
 	const [ isSaving, setIsSaving ] = useState( false );
 	const forwardableParams = useForwardableParams();
 
+	// A setup cancelled to the Settings screen is no longer one the hub
+	// launched, so the URL is not marked as such.
 	const settingsPageURL = useSelect( ( select ) =>
 		select( CORE_SITE ).getAdminURL(
 			'googlesitekit-settings',
-			forwardableParams
+			omit( forwardableParams, FEATURE_DISCOVERY_SETUP_QUERY_ARG )
 		)
 	);
 	// Where the setup was started from the hub, cancelling returns the user

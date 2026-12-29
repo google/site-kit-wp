@@ -40,6 +40,7 @@ import {
 	provideUserCapabilities,
 	render,
 	waitFor,
+	within,
 } from '@tests/js/test-utils';
 import KeyActionFeedback from './KeyActionFeedback';
 
@@ -70,6 +71,22 @@ describe( 'KeyActionFeedback', () => {
 		mockTrackEvent.mockClear();
 	} );
 
+	it( 'should name the thumbs with the answers to "Is this a key action?"', () => {
+		const { getByRole } = render(
+			<KeyActionFeedback goalType={ GOAL_TYPES.ECOMMERCE } />,
+			{ registry }
+		);
+
+		const [ thumbUp, thumbDown ] = within(
+			getByRole( 'group', { name: 'Is this a key action?' } )
+		).getAllByRole( 'button' );
+
+		expect( thumbUp ).toHaveAccessibleName( 'Yes, this is a key action' );
+		expect( thumbDown ).toHaveAccessibleName(
+			'No, this is not a key action'
+		);
+	} );
+
 	it( 'should open the "Help us improve" menu below the thumbs, so the panel can scroll to it', async () => {
 		const { getByRole, waitForRegistry } = render(
 			<KeyActionFeedback goalType={ GOAL_TYPES.ECOMMERCE } />,
@@ -77,7 +94,7 @@ describe( 'KeyActionFeedback', () => {
 		);
 
 		fireEvent.click(
-			getByRole( 'button', { name: 'Yes, this was helpful' } )
+			getByRole( 'button', { name: 'Yes, this is a key action' } )
 		);
 
 		expect(
@@ -107,7 +124,7 @@ describe( 'KeyActionFeedback', () => {
 			);
 
 			fireEvent.click(
-				getByRole( 'button', { name: 'Yes, this was helpful' } )
+				getByRole( 'button', { name: 'Yes, this is a key action' } )
 			);
 
 			expect( mockTrackEvent ).toHaveBeenCalledWith(
@@ -135,7 +152,7 @@ describe( 'KeyActionFeedback', () => {
 
 	describe.each( [
 		[
-			'Yes, this was helpful',
+			'Yes, this is a key action',
 			'up',
 			[
 				[ 'It’s what matters most', 'matters_most' ],
@@ -144,7 +161,7 @@ describe( 'KeyActionFeedback', () => {
 			],
 		],
 		[
-			'No, this was not helpful',
+			'No, this is not a key action',
 			'down',
 			[
 				[ 'Some are missing or wrong', 'missing_or_wrong' ],

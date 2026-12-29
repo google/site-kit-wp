@@ -120,12 +120,12 @@ describe( 'InsightNotice', () => {
 		await waitForRegistry();
 
 		expect( container ).toHaveTextContent(
-			'Your site’s traffic since yesterday is typical compared to how it performed at the same time over the past few weeks'
+			'Your site’s traffic since yesterday is typical compared to most days over the past few weeks'
 		);
 	} );
 
 	it( 'should render the "up" copy naming the increase when the visitors are more than 25% above the median of the previous four weeks', async () => {
-		provideInsightReport( registry, 132, [ 100, 100, 100, 100 ] );
+		provideInsightReport( registry, 1282, [ 1000, 1000, 1000, 1000 ] );
 
 		const { container, waitForRegistry } = render( <InsightNotice />, {
 			registry,
@@ -134,7 +134,7 @@ describe( 'InsightNotice', () => {
 		await waitForRegistry();
 
 		expect( container ).toHaveTextContent(
-			'Your site’s traffic since yesterday is up 32% compared to how it performed at the same time over the past few weeks'
+			'Your site’s traffic since yesterday is up 28.2% compared to most days over the past few weeks'
 		);
 	} );
 
@@ -148,7 +148,7 @@ describe( 'InsightNotice', () => {
 		await waitForRegistry();
 
 		expect( container ).toHaveTextContent(
-			'Your site’s traffic since yesterday is down 32% compared to how it performed at the same time over the past few weeks'
+			'Your site’s traffic since yesterday is down 32% compared to most days over the past few weeks'
 		);
 	} );
 
@@ -307,7 +307,7 @@ describe( 'InsightNotice', () => {
 		} );
 
 		expect( container ).toHaveTextContent(
-			'Your site’s traffic since yesterday is up 32% compared to how it performed at the same time over the past few weeks'
+			'Your site’s traffic since yesterday is up 32% compared to most days over the past few weeks'
 		);
 		expect(
 			getByRole( 'button', { name: 'Yes, this was helpful' } )

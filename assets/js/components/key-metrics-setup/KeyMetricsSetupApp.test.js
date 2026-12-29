@@ -305,6 +305,8 @@ describe( 'KeyMetricsSetupApp', () => {
 	} );
 
 	it( 'should navigate back to the Feature Discovery Hub when pending setup matches Analytics', async () => {
+		global.location.href =
+			'http://example.com/wp-admin/admin.php?page=googlesitekit-key-metrics-setup&featureDiscoverySetup=analytics';
 		await setPendingSetup( 'analytics', ALL_SERVICES_TAB_PATH );
 
 		const featuresURL = registry
@@ -349,7 +351,59 @@ describe( 'KeyMetricsSetupApp', () => {
 	} );
 
 	it( 'should navigate on the dashboard success URL when pending setup does not match Analytics', async () => {
+		global.location.href =
+			'http://example.com/wp-admin/admin.php?page=googlesitekit-key-metrics-setup';
 		await setPendingSetup( 'ads', ALL_SERVICES_TAB_PATH );
+
+		fetchMock.postOnce( coreUserInputSettingsEndpointRegExp, {
+			body: {
+				purpose: {
+					values: [ 'publish_blog' ],
+					scope: 'site',
+				},
+			},
+			status: 200,
+		} );
+
+		fetchMock.postOnce( initialSetupSettingsEndpoint, {
+			body: {
+				settings: {
+					isAnalyticsSetupComplete: true,
+					hasSitePurposeAnswer: true,
+				},
+			},
+			status: 200,
+		} );
+
+		const { getByRole, waitForRegistry } = render( <KeyMetricsSetupApp />, {
+			registry,
+			viewContext: VIEW_CONTEXT_KEY_METRICS_SETUP,
+		} );
+
+		await waitForRegistry();
+
+		fireEvent.click( getByRole( 'radio', { name: 'Publish a blog' } ) );
+		fireEvent.click( getByRole( 'button', { name: 'Complete setup' } ) );
+
+		const dashboardURL = registry
+			.select( CORE_SITE )
+			.getAdminURL( 'googlesitekit-dashboard' );
+		const expectedURL = addQueryArgs( dashboardURL, {
+			notification: 'authentication_success',
+			slug: 'analytics-4',
+		} );
+
+		await waitFor( () => {
+			expect( global.location.assign ).toHaveBeenCalledWith(
+				expectedURL
+			);
+		} );
+	} );
+
+	it( 'should navigate on the dashboard success URL when pending setup matches Analytics but the URL does not mark the setup as launched from the hub', async () => {
+		global.location.href =
+			'http://example.com/wp-admin/admin.php?page=googlesitekit-key-metrics-setup';
+		await setPendingSetup( 'analytics', ALL_SERVICES_TAB_PATH );
 
 		fetchMock.postOnce( coreUserInputSettingsEndpointRegExp, {
 			body: {

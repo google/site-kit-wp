@@ -335,6 +335,7 @@ class Plain_Text_Formatter {
 	 * Formats a change value with sign prefix.
 	 *
 	 * @since 1.170.0
+	 * @since n.e.x.t Shows a change that rounds to zero without a sign.
 	 *
 	 * @param float|null $change The percentage change value, or null.
 	 * @return string Formatted change text (e.g., "(+12%)" or "(-5%)"), or empty string if null.
@@ -344,10 +345,18 @@ class Plain_Text_Formatter {
 			return '';
 		}
 
-		$prefix        = $change > 0 ? '+' : '';
-		$display_value = $prefix . round( $change, 1 ) . '%';
+		// Round first, so the sign matches the value the email shows.
+		$rounded_change = round( $change, 1 );
+		$prefix         = '';
 
-		return '(' . $display_value . ')';
+		if ( $rounded_change > 0 ) {
+			$prefix = '+';
+		} elseif ( $rounded_change < 0 ) {
+			$prefix = '-';
+		}
+
+		// `round()` can return `-0.0`, which PHP writes as `-0`, so `abs()` drops the sign.
+		return '(' . $prefix . abs( $rounded_change ) . '%)';
 	}
 
 	/**

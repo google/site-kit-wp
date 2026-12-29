@@ -23,9 +23,10 @@ module.exports = {
 	moduleNameMapper: {
 		'^@/(.*)$': '<rootDir>/../../assets/$1',
 	},
-	// Exclude uuid package from transformation ignore patterns because it uses ESM syntax
-	// that needs to be transformed by Babel for Jest to process correctly.
-	transformIgnorePatterns: [ '/node_modules/(?!(uuid)/)' ],
+	// Exclude these packages from transformation ignore patterns because they use ESM syntax
+	// that needs to be transformed by Babel for Jest to process correctly. `parse5` and its
+	// `entities` dependency are loaded through `jsdom`.
+	transformIgnorePatterns: [ '/node_modules/(?!(uuid|parse5|entities)/)' ],
 	testPathIgnorePatterns: [ '.git', 'node_modules' ],
 	verbose: true,
 };

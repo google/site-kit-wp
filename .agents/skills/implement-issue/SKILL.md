@@ -137,6 +137,12 @@ Read **only** what the issue touches. Map:
 | --- | --- |
 | Any user-facing string: labels, headings, notices, help text, errors | `terminology.md` |
 
+**Prose for engineers (`docs/context/`)**
+
+| If the issue involves… | Read |
+| --- | --- |
+| Issue descriptions, acceptance criteria, implementation briefs, or context docs | `writing.md` |
+
 ### Context docs the change makes out of date
 
 Judge each doc the map gives for this change against the changed code once you have made that
@@ -211,7 +217,13 @@ Run, and fix anything that fails:
 ## Step 7 — Wrap up
 
 Summarize what changed: files created/modified/deleted, how acceptance criteria are met,
-and verification results.
+and verification results. Name each difference from an acceptance criterion, with which of the two
+looks wrong.
+
+Then stop, and ask the user to check the change. Offer to draft the issue's QA Brief once they are
+happy with it. A change they ask for now would make a brief out of date.
+
+When they agree, draft it by the steps in `.agents/skills/implement-issue/qa-brief.md`.
 
 ---
 

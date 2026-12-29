@@ -24,7 +24,7 @@ import { FC } from 'react';
 /**
  * WordPress dependencies
  */
-import { useCallback, useState } from '@wordpress/element';
+import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 
 /**
  * Internal dependencies
@@ -38,6 +38,9 @@ import {
 	FOCUS_TARGET_START_DATE,
 } from './constants';
 import { useDraftDates } from './useDraftDates';
+import { getOpenMonthMenu } from './utils';
+
+const SELECT_TRIGGER_SELECTOR = '.mdc-select__selected-text';
 
 const CalendarMonthSelect: FC = () => {
 	const { selection, setSelection, setFocusTarget, setVisibleMonth } =
@@ -54,6 +57,75 @@ const CalendarMonthSelect: FC = () => {
 	const [ shownMonth, setShownMonth ] = useState< string >( () =>
 		selection?.type === 'calendarMonth' ? selection.month : months[ 0 ]
 	);
+
+	const wrapperRef = useRef< HTMLDivElement >( null );
+
+	// The select opens its menu when it is pressed, and the menu closes on a
+	// click outside it once it has finished opening. A long press ends with
+	// its click after that, so keep that click from reaching the menu, which
+	// listens on the window.
+	useEffect( () => {
+		const wrapper = wrapperRef.current;
+		let isOpeningPress = false;
+
+		function onPointerDown( event: Event ) {
+			isOpeningPress =
+				!! ( event.target as Element ).closest(
+					SELECT_TRIGGER_SELECTOR
+				) && ! getOpenMonthMenu();
+		}
+
+		function onClick( event: Event ) {
+			if ( isOpeningPress ) {
+				isOpeningPress = false;
+				event.stopPropagation();
+			}
+		}
+
+		wrapper?.addEventListener( 'pointerdown', onPointerDown );
+		wrapper?.addEventListener( 'click', onClick );
+
+		return () => {
+			wrapper?.removeEventListener( 'pointerdown', onPointerDown );
+			wrapper?.removeEventListener( 'click', onClick );
+		};
+	}, [] );
+
+	// The menu does not move with the panel when the page scrolls or the
+	// window is resized, so close it instead. Scrolling the menu's own list
+	// keeps it open.
+	useEffect( () => {
+		function closeMenu( event: Event ) {
+			const menu = getOpenMonthMenu();
+
+			if (
+				! menu ||
+				( event.target instanceof Node &&
+					menu.contains( event.target ) )
+			) {
+				return;
+			}
+
+			// Move focus out of the menu first, so the panel's focus trap
+			// does not send it to the first preset.
+			if ( menu.contains( menu.ownerDocument.activeElement ) ) {
+				wrapperRef.current
+					?.querySelector< HTMLDivElement >( SELECT_TRIGGER_SELECTOR )
+					?.focus();
+			}
+
+			// The menu closes on a click outside it.
+			document.body.click();
+		}
+
+		global.addEventListener( 'scroll', closeMenu, true );
+		global.addEventListener( 'resize', closeMenu );
+
+		return () => {
+			global.removeEventListener( 'scroll', closeMenu, true );
+			global.removeEventListener( 'resize', closeMenu );
+		};
+	}, [] );
 
 	const onEnhancedChange = useCallback(
 		// eslint-disable-next-line sitekit/acronym-case -- Native DOM type name.
@@ -73,28 +145,30 @@ const CalendarMonthSelect: FC = () => {
 	);
 
 	return (
-		<Select
-			id="googlesitekit-date-range-picker-month-select"
-			className="googlesitekit-date-range-picker__month-select"
-			helperText={ null }
-			value={ shownMonth }
-			onEnhancedChange={ onEnhancedChange }
-			enhanced
-			outlined
-		>
-			{ months.map( ( month ) => (
-				<Option
-					key={ month }
-					value={ month }
-					className={ DATE_RANGE_PICKER_MONTH_OPTION_CLASS }
-				>
-					{ formatDate( `${ month }-01`, {
-						month: 'long',
-						day: undefined,
-					} ) }
-				</Option>
-			) ) }
-		</Select>
+		<div ref={ wrapperRef }>
+			<Select
+				id="googlesitekit-date-range-picker-month-select"
+				className="googlesitekit-date-range-picker__month-select"
+				helperText={ null }
+				value={ shownMonth }
+				onEnhancedChange={ onEnhancedChange }
+				enhanced
+				outlined
+			>
+				{ months.map( ( month ) => (
+					<Option
+						key={ month }
+						value={ month }
+						className={ DATE_RANGE_PICKER_MONTH_OPTION_CLASS }
+					>
+						{ formatDate( `${ month }-01`, {
+							month: 'long',
+							day: undefined,
+						} ) }
+					</Option>
+				) ) }
+			</Select>
+		</div>
 	);
 };
 

@@ -14,19 +14,24 @@ if ( null === $value ) {
 	return;
 }
 
-$change_value = (float) $value;
-$color        = '#1F4C04';
-$background   = '#D8FFC0';
-$badge_class  = 'badge-positive';
+// Round first, so the sign and the color match the value the badge shows.
+$rounded_value = round( (float) $value, 1 );
+$prefix        = '';
+$color         = '#1F4C04';
+$background    = '#D8FFC0';
+$badge_class   = 'badge-positive';
 
-if ( $change_value < 0 ) {
+if ( $rounded_value > 0 ) {
+	$prefix = '+';
+} elseif ( $rounded_value < 0 ) {
+	$prefix      = '-';
 	$color       = '#7A1E00';
 	$background  = '#FFDED3';
 	$badge_class = 'badge-negative';
 }
 
-$prefix        = $change_value > 0 ? '+' : '';
-$display_value = $prefix . round( $change_value, 1 ) . '%';
+// `round()` can return `-0.0`, which PHP writes as `-0`, so `abs()` drops the sign.
+$display_value = $prefix . abs( $rounded_value ) . '%';
 ?>
 <?php /* Outlook requires custom VML for rounded corners. */ ?>
 <!--[if mso]>

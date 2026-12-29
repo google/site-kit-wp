@@ -209,7 +209,7 @@ describe( 'StepSetupComplete', () => {
 		] )(
 			'should return to the hub when the %s setup was started there',
 			async ( _, cta ) => {
-				global.location.href = `http://example.com/?cta=${ cta }`;
+				global.location.href = `http://example.com/?cta=${ cta }&featureDiscoverySetup=${ cta }`;
 				await setPendingSetup( cta, '/whats-new' );
 
 				const { findByRole, queryByRole } = render(
@@ -235,6 +235,26 @@ describe( 'StepSetupComplete', () => {
 				expect( global.location.assign ).toHaveBeenCalledTimes( 1 );
 			}
 		);
+
+		it( 'should go to the dashboard when the URL does not mark the setup as launched from the hub', async () => {
+			global.location.href = 'http://example.com/?cta=newsletter-signup';
+			await setPendingSetup( 'newsletter-signup', '/whats-new' );
+
+			const { findByRole } = render(
+				<StepSetupComplete onComplete={ onComplete } />,
+				{ registry }
+			);
+
+			fireEvent.click(
+				await findByRole( 'button', { name: /Return to dashboard/i } )
+			);
+
+			await waitFor( () =>
+				expect( global.location.assign ).toHaveBeenCalledWith(
+					dashboardURL
+				)
+			);
+		} );
 
 		it( 'should go to the dashboard when there is no pending setup', async () => {
 			global.location.href = 'http://example.com/?cta=newsletter-signup';

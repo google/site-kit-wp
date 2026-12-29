@@ -56,6 +56,11 @@ describe( 'AdBlockingRecoverySetupCTAWidget - SetupMain', () => {
 	let queryByRole;
 
 	beforeEach( () => {
+		// The URL the hub opens the setup at, so that a pending setup record
+		// for the feature returns the user there.
+		global.location.href =
+			'http://example.com/wp-admin/admin.php?page=googlesitekit-ad-blocking-recovery&featureDiscoverySetup=ad-blocking-recovery';
+
 		mockTrackEvent.mockClear();
 		registry = createTestRegistry();
 		provideSiteInfo( registry );
@@ -758,6 +763,57 @@ describe( 'AdBlockingRecoverySetupCTAWidget - SetupMain', () => {
 			expect( global.location.assign ).toHaveBeenCalled();
 			expect( global.location.assign ).toHaveBeenCalledWith(
 				adSenseSettingsURL
+			);
+		} );
+	} );
+
+	describe( 'when a pending setup record exists but the URL does not mark the setup as launched from the hub', () => {
+		it( 'should not return to the hub when `Cancel` is clicked on the Place Tag step', async () => {
+			global.location.href =
+				'http://example.com/wp-admin/admin.php?page=googlesitekit-ad-blocking-recovery';
+			await setPendingSetup(
+				'ad-blocking-recovery',
+				ALL_SERVICES_TAB_PATH
+			);
+
+			const otherRegistry = createTestRegistry();
+			provideSiteInfo( otherRegistry );
+			provideModules( otherRegistry, [
+				{
+					active: true,
+					connected: true,
+					slug: MODULE_SLUG_ADSENSE,
+				},
+			] );
+			otherRegistry.dispatch( MODULES_ADSENSE ).setSettings( {
+				adBlockingRecoverySetupStatus: '',
+			} );
+
+			const { container: otherContainer } = render( <SetupMain />, {
+				registry: otherRegistry,
+				viewContext: VIEW_CONTEXT_AD_BLOCKING_RECOVERY,
+			} );
+
+			// Let the pending setup lookup, which runs on mount, settle.
+			// eslint-disable-next-line require-await
+			await act( async () => {
+				await new Promise( ( resolve ) => setTimeout( resolve, 0 ) );
+			} );
+
+			// eslint-disable-next-line require-await
+			await act( async () => {
+				fireEvent.click(
+					within( otherContainer ).getByRole( 'button', {
+						name: 'Cancel',
+					} )
+				);
+			} );
+
+			expect( global.location.assign ).toHaveBeenCalled();
+			expect( global.location.assign ).not.toHaveBeenCalledWith(
+				otherRegistry
+					.select( CORE_SITE )
+					.getAdminURL( 'googlesitekit-features' )
 			);
 		} );
 	} );

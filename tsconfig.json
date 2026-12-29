@@ -62,7 +62,7 @@
   },
   "include": [
     "assets",
-    "scripts/design-doc",
+    "scripts",
     "storybook",
     "tests/e2e",
     "tests/js",

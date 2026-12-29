@@ -834,6 +834,71 @@ class Analytics_4Test extends TestCase {
 		);
 	}
 
+	public function test_handle_provisioning_callback__success_with_feature_discovery_setup() {
+		$test_variables              = $this->set_up_handle_provisioning_callback_test();
+		$method                      = $test_variables['method'];
+		$analytics                   = $test_variables['analytics'];
+		$account_ticked_id_transient = $test_variables['account_ticked_id_transient'];
+
+		// Intercept Google API requests to avoid failures.
+		FakeHttp::fake_google_http_handler(
+			$analytics->get_client()
+		);
+
+		set_transient( $account_ticked_id_transient, $_GET['accountTicketId'] );
+		$_GET['accountId']               = '12345678';
+		$_GET['feature_discovery_setup'] = 'analytics';
+
+		try {
+			$method->invokeArgs( $analytics, array() );
+			$this->fail( 'Expected redirect to the Key Metrics Setup screen' );
+		} catch ( RedirectException $redirect ) {
+			$this->assertEquals(
+				add_query_arg(
+					array(
+						'page'                  => 'googlesitekit-key-metrics-setup',
+						'featureDiscoverySetup' => 'analytics',
+					),
+					admin_url( 'admin.php' )
+				),
+				$redirect->get_location(),
+				'Should redirect to the Key Metrics Setup screen, keeping the featureDiscoverySetup query arg.'
+			);
+		} finally {
+			unset( $_GET['feature_discovery_setup'] );
+		}
+	}
+
+	public function test_handle_provisioning_callback__error_redirect_with_feature_discovery_setup() {
+		$test_variables = $this->set_up_handle_provisioning_callback_test();
+		$method         = $test_variables['method'];
+		$analytics      = $test_variables['analytics'];
+		$dashboard_url  = $test_variables['dashboard_url'];
+
+		$_GET['feature_discovery_setup'] = 'analytics';
+
+		try {
+			$method->invokeArgs( $analytics, array() );
+			$this->fail( 'Expected redirect to Analytics setup screen with "account_ticket_id_mismatch" error' );
+		} catch ( RedirectException $redirect ) {
+			$this->assertEquals(
+				add_query_arg(
+					array(
+						'slug'                     => 'analytics-4',
+						'reAuth'                   => 'true',
+						'accountCreationErrorCode' => 'account_ticket_id_mismatch',
+						'featureDiscoverySetup'    => 'analytics',
+					),
+					$dashboard_url
+				),
+				$redirect->get_location(),
+				'Should redirect to Analytics setup screen, keeping the featureDiscoverySetup query arg.'
+			);
+		} finally {
+			unset( $_GET['feature_discovery_setup'] );
+		}
+	}
+
 	/**
 	 * @dataProvider data_handle_provisioning_callback_error_redirect_show_progress
 	 */
@@ -1682,6 +1747,10 @@ class Analytics_4Test extends TestCase {
 			$data['showProgress'] = $params['showProgressProvidedValue'];
 		}
 
+		if ( isset( $params['featureDiscoverySetupProvidedValue'] ) ) {
+			$data['featureDiscoverySetup'] = $params['featureDiscoverySetupProvidedValue'];
+		}
+
 		$response = $this->analytics->set_data( 'create-account-ticket', $data );
 		// Assert that the Analytics edit scope is required.
 		$this->assertWPError( $response, 'Should return error when required parameter is missing.' );
@@ -1705,6 +1774,10 @@ class Analytics_4Test extends TestCase {
 
 		if ( $params['showProgressExpectedValue'] ) {
 			$expected_query_args['show_progress'] = '1';
+		}
+
+		if ( ! empty( $params['featureDiscoverySetupExpectedValue'] ) ) {
+			$expected_query_args['feature_discovery_setup'] = $params['featureDiscoverySetupExpectedValue'];
 		}
 
 		// Compare the query arguments rather than the whole URI, as their order is
@@ -1744,9 +1817,16 @@ class Analytics_4Test extends TestCase {
 				),
 			),
 			// When the value for `showProgress` is not provided, it should default to `false`.
-			'with showProgress not provided' => array(
+			'with showProgress not provided'      => array(
 				array(
 					'showProgressExpectedValue' => false,
+				),
+			),
+			'with featureDiscoverySetup provided' => array(
+				array(
+					'showProgressExpectedValue'          => false,
+					'featureDiscoverySetupProvidedValue' => 'analytics',
+					'featureDiscoverySetupExpectedValue' => 'analytics',
 				),
 			),
 		);

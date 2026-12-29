@@ -498,7 +498,7 @@ describe( 'SiteGoalsSelectionPanel', () => {
 		} );
 
 		const upButtons = await findAllByRole( 'button', {
-			name: 'Yes, this was helpful',
+			name: 'Yes, this is a key action',
 		} );
 
 		fireEvent.click( upButtons[ 0 ] );
@@ -525,7 +525,7 @@ describe( 'SiteGoalsSelectionPanel', () => {
 		} );
 
 		const downButtons = await findAllByRole( 'button', {
-			name: 'No, this was not helpful',
+			name: 'No, this is not a key action',
 		} );
 
 		fireEvent.click( downButtons[ 1 ] );

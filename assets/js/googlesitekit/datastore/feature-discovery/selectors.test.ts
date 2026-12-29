@@ -478,6 +478,46 @@ describe( 'core/feature-discovery selectors', () => {
 			).toBe( 'https://example.test/resume' );
 		} );
 
+		it( 'should pass the query args to getResumeURL', () => {
+			const getResumeURL = jest.fn( () => 'https://example.test/resume' );
+
+			registerFeature( 'resume-query-args', {
+				setup: {
+					type: FEATURE_SETUP_TYPES.SETUP_FLOW,
+					getResumeURL,
+				},
+			} );
+
+			registry
+				.select( CORE_FEATURE_DISCOVERY )
+				.getFeatureResumeURL( 'resume-query-args', { foo: 'bar' } );
+
+			expect( getResumeURL ).toHaveBeenCalledWith(
+				expect.any( Function ),
+				{ foo: 'bar' }
+			);
+		} );
+
+		it( 'should pass the query args to getSetupURL when no getResumeURL exists', () => {
+			const getSetupURL = jest.fn( () => 'https://example.test/setup' );
+
+			registerFeature( 'setup-query-args', {
+				setup: {
+					type: FEATURE_SETUP_TYPES.SETUP_FLOW,
+					getSetupURL,
+				},
+			} );
+
+			registry
+				.select( CORE_FEATURE_DISCOVERY )
+				.getFeatureResumeURL( 'setup-query-args', { foo: 'bar' } );
+
+			expect( getSetupURL ).toHaveBeenCalledWith(
+				expect.any( Function ),
+				{ foo: 'bar' }
+			);
+		} );
+
 		it( 'should fall back to getSetupURL when no getResumeURL exists', () => {
 			registerFeature( 'setup-fallback', {
 				setup: {

@@ -105,25 +105,9 @@ no doc checkbox.
 
 ## Referencing another issue — always ask for the number
 
-Every reference to another issue is a real GitHub number (`#12345`) — prerequisites, siblings in
-the same epic, the extension point this brief leaves open, the follow-up that lands the rest.
-There is no acceptable indirect form: not "issue 5" from a design doc's ordering, not "the next
-issue", not "the issue that adds the datastore".
-
-**Ask the user for the number.** Never infer it from a design doc's ordering, never guess it from
-a nearby issue number, and never leave a placeholder to be filled in later:
-
-- **The issue is already in GitHub** — ask the user for its number, then confirm it is the issue
-  you mean with `gh issue view <number> --json title` before citing it.
-- **The issue only exists locally** — a markdown file that has not been filed yet. Say so, and
-  ask the user to create it in GitHub and give you the new number. Wait for it: a cross-reference
-  is the one thing you cannot write around.
-- **The user has no number to give** — drop the cross-reference and name the deliverable instead
-  (``the store introduced with `getAudienceSettings` ``). Report the dropped reference in Step 7.
-
-Work out every issue you will need to cite before you start writing, and ask for all of the
-numbers in one message — together with the issue and design doc you already have to ask for
-(Steps 1 and 2) — rather than stopping repeatedly.
+Every reference to another issue is a real GitHub number that the user gave you. Before you write,
+read `.agents/skills/write-issue-requirements/issue-references.md` and follow it. Ask for the
+numbers together with the issue and design doc (Steps 1 and 2).
 
 ## Step 5 — Write the Implementation Brief
 
@@ -199,34 +183,12 @@ size the work. Cut the *how* at each place, never the *where*:
   `LeadGenerationPerformanceWidget`, `PrimaryActionRow` and the Recent activity `InsightNotice`."
 
 **Write in plain, simple words — this matters more than anything else in this section.** The
-brief is read by people: the engineer who implements it, the reviewer who grades the PR against
-it, and a moderator who has never read the design doc. Many of them do not speak English as a
-first language. Every sentence must be clear on the first reading:
-
-- **Use the simplest word that is still accurate.** Short sentences. One idea per sentence. No
-  decoration, no "notably", "crucially", "simply", "of course", "elegant", "robust".
-- **No idioms, metaphors, or cultural references.** Not "standard furniture", "dead weight",
-  "burns the flag", "under the hood", "out of the box", "for free", "a natural no-op". Write what
-  actually happens instead: "the listener finds no matching elements, so it does nothing".
-- **Explain a technical term the first time you use it, or do not use it.** "the value lands in
-  an opaque `pathname`" says nothing to the reader. "`hostname` is empty and the whole recipient
-  stays in `pathname` as one unsplit string with no leading slash — `tel:+15551234567` gives
-  `pathname` `+15551234567`" says all of it.
-- **Finish every sentence.** "`https://notwa.me/1555` must not classify" leaves out *as what*.
-  Write "…is not a contact link, so nothing is emitted".
-- **Name who does what to what.** "the classifier short-circuits `outbound_link_click`" can be
-  read in two opposite directions. "when a link is classified as a contact link, the listener
-  emits `contact_link_click` and returns, so the outbound handler never receives that anchor"
-  can be read in only one.
-- **List the members of any set you name.** If you write "an allowlist", "the excluded hosts",
-  "the usual guards", write out what is in it, inline. A set the reader has to guess at is the
-  same as no set at all.
+engineer who implements the brief, the reviewer who grades the PR against it, and a moderator who
+has never read the design doc all read it. Before you write, read `docs/context/writing.md` and
+follow it, in the brief and in your reply to the user (Step 7).
 
 Delete every bullet the engineer would do anyway, and check that every area the change touches
 is named.
-
-Read each bullet once more before you finish, and rewrite every sentence that needs a second
-reading. This applies to your reply to the user (Step 7) as much as to the issue text.
 
 **Say what to do, and nothing else.** Every bullet is an instruction. Leave a genuine
 implementation choice open rather than inventing a detail, but never leave the implementer to
@@ -388,24 +350,8 @@ reply to the user — not in the issue:
 
 ## Guardrails
 
-- **Write only the two sections.** Leave Feature Description, Acceptance criteria, QA Brief and
-  Changelog entry untouched.
-- **Direction, not steps.** Leave out what the engineer would do anyway; name every area the
-  change touches — see Step 5.
-- **Plain, simple words.** No idioms, no metaphors, no unexplained jargon, no half sentences.
-  Name who does what to what, and list the members of every set you name — see Step 5.
-- **New frontend files are TypeScript.** `.ts` / `.tsx` sources, `.test.ts` / `.test.tsx` tests,
-  and a build-config change whenever the bundle cannot compile them yet.
-- **Names are full words.** Name a new thing only when other code depends on it, in full words
-  — no `Pct`, no `Min`, no initials — see Step 5.
-- **Don't publish.** Do not edit the GitHub issue or post a comment unless the user explicitly
-  asks. Produce the text — or update the local issue file you were given — and let them place it.
+- **Produce the text, don't publish.** Write the two sections, or update the local issue file you
+  were given, and let the user place them. Do not edit the GitHub issue or post a comment unless
+  the user asks.
 - **Don't expand scope.** If a change looks necessary but no acceptance criterion covers it,
   raise it in Step 7 instead of adding it silently.
-- **Context doc checkboxes are in scope.** Give each out-of-date doc its checkbox, also where no
-  criterion names the doc (Step 4).
-- **No indirect issue references.** Every cross-reference is a real GitHub number you asked the
-  user for, never a design-doc position, a relative pointer or a placeholder.
-- **No plain-text line numbers.** Every pointer into the code is a GitHub permalink pinned to a
-  commit SHA, never `path/to/File.php:212` and never a `/blob/<branch>/` URL — see Step 5.
-- **Verify before naming.** Never reference a symbol, path or hook you have not opened.

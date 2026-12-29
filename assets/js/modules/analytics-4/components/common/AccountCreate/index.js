@@ -47,6 +47,7 @@ import { CORE_FORMS } from '@/js/googlesitekit/datastore/forms/constants';
 import { CORE_LOCATION } from '@/js/googlesitekit/datastore/location/constants';
 import { CORE_SITE } from '@/js/googlesitekit/datastore/site/constants';
 import { CORE_USER } from '@/js/googlesitekit/datastore/user/constants';
+import { FEATURE_DISCOVERY_SETUP_QUERY_ARG } from '@/js/googlesitekit/feature-discovery/pending-setup';
 import useFormValue from '@/js/hooks/useFormValue';
 import useQueryArg from '@/js/hooks/useQueryArg';
 import useViewContext from '@/js/hooks/useViewContext';
@@ -71,9 +72,11 @@ import TimezoneSelect from './TimezoneSelect';
 import WebDataStreamField from './WebDataStreamField';
 
 export default function AccountCreate( { className } ) {
-	const { accountCreationErrorCode, showProgress } = getQueryArgs(
-		location.href
-	);
+	const {
+		accountCreationErrorCode,
+		showProgress,
+		[ FEATURE_DISCOVERY_SETUP_QUERY_ARG ]: featureDiscoverySetup,
+	} = getQueryArgs( location.href );
 
 	const [ isNavigating, setIsNavigating ] = useState( false );
 	const accounts = useSelect( ( select ) =>
@@ -232,6 +235,7 @@ export default function AccountCreate( { className } ) {
 
 		const { error } = await createAccount( {
 			showProgress: showProgress === 'true',
+			featureDiscoverySetup,
 		} );
 		if ( ! error ) {
 			setConversionTrackingEnabled( true );
@@ -245,6 +249,7 @@ export default function AccountCreate( { className } ) {
 		isInitialSetupFlow,
 		createAccount,
 		showProgress,
+		featureDiscoverySetup,
 		setPermissionScopeError,
 		viewContext,
 		setConversionTrackingEnabled,

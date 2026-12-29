@@ -23,7 +23,7 @@ import { Registry } from 'googlesitekit-data';
 import { CORE_FEATURE_DISCOVERY } from '@/js/googlesitekit/datastore/feature-discovery/constants';
 import { createFeatureDiscovery } from '@/js/googlesitekit/feature-discovery';
 import { MODULES_ADSENSE } from '@/js/modules/adsense/datastore/constants';
-import { createTestRegistry } from '@tests/js/utils';
+import { createTestRegistry, provideSiteInfo } from '@tests/js/utils';
 import { registerFeatures } from './index';
 
 describe( 'AdSense feature discovery registration', () => {
@@ -52,5 +52,22 @@ describe( 'AdSense feature discovery registration', () => {
 		expect(
 			adBlockingRecoveryFeature.setup.isEnabled( registry.select )
 		).toBe( true );
+	} );
+
+	it( 'should add the query args to the ad blocking recovery setup URL', () => {
+		provideSiteInfo( registry );
+		registerFeatures( createFeatureDiscovery( registry ) );
+
+		const { setup } = registry
+			.select( CORE_FEATURE_DISCOVERY )
+			.getFeature( 'ad-blocking-recovery' );
+
+		expect(
+			setup.getSetupURL( registry.select, {
+				featureDiscoverySetup: 'ad-blocking-recovery',
+			} )
+		).toBe(
+			'http://example.com/wp-admin/admin.php?page=googlesitekit-ad-blocking-recovery&featureDiscoverySetup=ad-blocking-recovery'
+		);
 	} );
 } );
