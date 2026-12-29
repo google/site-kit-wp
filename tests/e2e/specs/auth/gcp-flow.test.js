@@ -98,12 +98,6 @@ describe( 'Site Kit set up flow for the first time', () => {
 			await expect( page ).toMatchElement(
 				'#js-googlesitekit-main-dashboard'
 			);
-			await expect( page ).toMatchElement(
-				'.googlesitekit-banner__title',
-				{
-					text: /Congrats on completing the setup for Site Kit!/i,
-				}
-			);
 		} );
 	} );
 

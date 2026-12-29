@@ -21,9 +21,6 @@ export const GTG_HEALTH_CHECK_WARNING_NOTIFICATION_ID =
 
 export const GTG_SETUP_CTA_BANNER_NOTIFICATION = 'gtg-setup-cta';
 
-export const SITE_KIT_SETUP_SUCCESS_NOTIFICATION =
-	'setup-success-notification-site-kit';
-
 export const ACTIVATE_ANALYTICS_NOTIFICATION =
 	'activate-analytics-notification';
 

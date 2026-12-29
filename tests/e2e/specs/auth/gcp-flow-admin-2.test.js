@@ -114,8 +114,5 @@ describe( 'the set up flow for the second administrator', () => {
 		await expect( page ).toMatchElement(
 			'#js-googlesitekit-main-dashboard'
 		);
-		await expect( page ).toMatchElement( '.googlesitekit-banner__title', {
-			text: /Congrats on completing the setup for Site Kit!/i,
-		} );
 	} );
 } );

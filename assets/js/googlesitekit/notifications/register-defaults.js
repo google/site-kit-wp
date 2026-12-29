@@ -52,7 +52,6 @@ import GoogleTagGatewaySetupBanner from '@/js/components/notifications/GoogleTag
 import GoogleTagGatewayWarningNotification from '@/js/components/notifications/GoogleTagGatewayWarningNotification';
 import ModuleSetupSuccessNotification from '@/js/components/notifications/ModuleSetupSuccessNotification';
 import SetupErrorMessageNotification from '@/js/components/notifications/SetupErrorMessageNotification';
-import SiteKitSetupSuccessNotification from '@/js/components/notifications/SiteKitSetupSuccessNotification';
 import UnsatisfiedScopesAlert from '@/js/components/notifications/UnsatisfiedScopesAlert';
 import UnsatisfiedScopesAlertGTE from '@/js/components/notifications/UnsatisfiedScopesAlertGTE';
 import ZeroDataNotification from '@/js/components/notifications/ZeroDataNotification';
@@ -126,7 +125,6 @@ import { isZeroReport } from '@/js/modules/analytics-4/utils';
 import { MODULE_SLUG_SEARCH_CONSOLE } from '@/js/modules/search-console/constants';
 import { MODULES_SEARCH_CONSOLE } from '@/js/modules/search-console/datastore/constants';
 import { READ_SCOPE as TAGMANAGER_READ_SCOPE } from '@/js/modules/tagmanager/datastore/constants';
-import { MINUTE_IN_SECONDS } from '@/js/util';
 import {
 	asyncRequire,
 	asyncRequireAll,
@@ -142,28 +140,8 @@ import {
 	NOTIFICATION_AREAS,
 	NOTIFICATION_GROUPS,
 	PRIORITY,
-	SITE_KIT_SETUP_SUCCESS_NOTIFICATION,
 } from './constants';
 import { CORE_NOTIFICATIONS } from './datastore/constants';
-
-/**
- * Requires the current page load to be the one directly following the initial
- * Site Kit setup.
- *
- * The module setup success notification is identified by the same query
- * argument plus a module `slug`, so the absence of a `slug` is what makes this
- * check specific to the initial Site Kit setup.
- *
- * @since 1.187.0
- *
- * @return {function(): Promise<boolean>} Whether this page load follows the initial setup or not.
- */
-function requireInitialSetupSuccess() {
-	return asyncRequireAll(
-		requireQueryArg( 'notification', 'authentication_success' ),
-		asyncRequire( false, requireQueryArg( 'slug' ) )
-	);
-}
 
 /**
  * Requires the given module's data to be viewable in the current view context.
@@ -438,12 +416,6 @@ export const DEFAULT_NOTIFICATIONS = {
 		),
 		isDismissible: true,
 	},
-	[ SITE_KIT_SETUP_SUCCESS_NOTIFICATION ]: {
-		Component: SiteKitSetupSuccessNotification,
-		areaSlug: NOTIFICATION_AREAS.HEADER,
-		viewContexts: [ VIEW_CONTEXT_MAIN_DASHBOARD ],
-		checkRequirements: requireInitialSetupSuccess(),
-	},
 	'setup-success-notification-module': {
 		Component: ModuleSetupSuccessNotification,
 		areaSlug: NOTIFICATION_AREAS.DASHBOARD_TOP,
@@ -476,41 +448,6 @@ export const DEFAULT_NOTIFICATIONS = {
 			VIEW_CONTEXT_MAIN_DASHBOARD_VIEW_ONLY,
 		],
 		checkRequirements: asyncRequireAll(
-			// If the user just set up Site Kit (i.e. just returned from the
-			// initial OAuth sign-in flow) and is seeing the dashboard for the
-			// first time, we want to hide (dismiss) this notification for 10
-			// minutes so they aren't immediately bothered by this CTA.
-			async ( registry, viewContext ) => {
-				if (
-					! ( await requireInitialSetupSuccess()(
-						registry,
-						viewContext
-					) )
-				) {
-					return true;
-				}
-
-				const { select, dispatch } = registry;
-
-				const alreadyDismissed =
-					select( CORE_USER ).isDismissingItem(
-						ENABLE_AUTO_UPDATES_BANNER_SLUG
-					) ||
-					select( CORE_NOTIFICATIONS ).isNotificationDismissed(
-						ENABLE_AUTO_UPDATES_BANNER_SLUG
-					);
-
-				if ( ! alreadyDismissed ) {
-					await dispatch( CORE_NOTIFICATIONS ).dismissNotification(
-						ENABLE_AUTO_UPDATES_BANNER_SLUG,
-						{
-							expiresInSeconds: MINUTE_IN_SECONDS * 10,
-						}
-					);
-				}
-
-				return false;
-			},
 			// Don't render anything if the user has no permission to update plugin,
 			// auto-updates can not be enabled for Site Kit, or auto updates are already
 			// enabled for Site Kit.

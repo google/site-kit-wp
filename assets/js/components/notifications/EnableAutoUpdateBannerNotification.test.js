@@ -35,12 +35,10 @@ import { useHasBeenViewed } from '@/js/googlesitekit/notifications/hooks/useHasB
 import { DEFAULT_NOTIFICATIONS } from '@/js/googlesitekit/notifications/register-defaults';
 import { withNotificationComponentProps } from '@/js/googlesitekit/notifications/util/component-props';
 import * as tracking from '@/js/util/tracking';
-import { mockLocation } from '@tests/js/mock-browser-utils';
 import {
 	act,
 	createTestRegistry,
 	fireEvent,
-	provideNotifications,
 	provideSiteInfo,
 	provideUserCapabilities,
 	render,
@@ -63,7 +61,6 @@ const EnableAutoUpdateBannerNotificationComponent =
 const notification = DEFAULT_NOTIFICATIONS[ ENABLE_AUTO_UPDATES_BANNER_SLUG ];
 
 describe( 'EnableAutoUpdateBannerNotification', () => {
-	mockLocation();
 	const registry = createTestRegistry();
 
 	beforeEach( () => {
@@ -128,7 +125,7 @@ describe( 'EnableAutoUpdateBannerNotification', () => {
 	} );
 
 	describe( 'checkRequirements', () => {
-		it( 'is active when Site Kit was not recently set up and user can update plugins', async () => {
+		it( 'is active when user can update plugins and auto updates are not enabled for Site Kit', async () => {
 			provideSiteInfo( registry, {
 				changePluginAutoUpdatesCapacity: true,
 				siteKitAutoUpdatesEnabled: false,
@@ -194,36 +191,6 @@ describe( 'EnableAutoUpdateBannerNotification', () => {
 			);
 			expect( isActive ).toBe( false );
 		} );
-
-		it( 'is not active and dismisses the notification temporarily when Site Kit is set up', async () => {
-			const dismissItemEndpoint = new RegExp(
-				'^/google-site-kit/v1/core/user/data/dismiss-item'
-			);
-			fetchMock.post( dismissItemEndpoint, {
-				body: JSON.stringify( [ ENABLE_AUTO_UPDATES_BANNER_SLUG ] ),
-				status: 200,
-			} );
-
-			provideSiteInfo( registry, {
-				changePluginAutoUpdatesCapacity: true,
-				siteKitAutoUpdatesEnabled: false,
-			} );
-
-			provideUserCapabilities( registry, {
-				googlesitekit_update_plugins: true,
-			} );
-
-			provideNotifications( registry );
-
-			global.location.href =
-				'http://example.com/wp-admin/admin.php?notification=authentication_success';
-
-			const isActive = await notification.checkRequirements(
-				registry,
-				VIEW_CONTEXT_MAIN_DASHBOARD
-			);
-			expect( isActive ).toBe( false );
-		} );
 	} );
 
 	describe( 'Feature Discovery hub variant', () => {
@@ -234,8 +201,6 @@ describe( 'EnableAutoUpdateBannerNotification', () => {
 
 		const eventCategory = `${ VIEW_CONTEXT_FEATURE_DISCOVERY }_${ FEATURE_DISCOVERY_AUTO_UPDATES_BANNER_SLUG }`;
 
-		// Use a registry of the hub tests' own, as the file-level one has the
-		// default notifications registered by earlier tests.
 		let hubRegistry;
 
 		beforeEach( () => {
