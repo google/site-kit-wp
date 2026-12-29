@@ -552,6 +552,9 @@ TrackingOverlapWithSiteKit.args = {
 		registry
 			.dispatch( MODULES_TAGMANAGER )
 			.receiveGetSettings( defaultSettings );
+
+		// Clear the default existing tag, so that only the overlap notice is shown.
+		registry.dispatch( MODULES_TAGMANAGER ).receiveGetExistingTag( null );
 	},
 };
 
