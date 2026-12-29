@@ -31,7 +31,7 @@ import WithRegistrySetup from '@tests/js/WithRegistrySetup';
 import ModuleSetupSuccessNotification from './ModuleSetupSuccessNotification';
 
 const NotificationWithComponentProps = withNotificationComponentProps(
-	'setup-success-notification-site-kit'
+	'setup-success-notification-module'
 )( ModuleSetupSuccessNotification );
 
 function Template() {
