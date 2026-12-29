@@ -70,6 +70,59 @@ function getParameterValue( parameters, key ) {
 }
 
 /**
+ * Gets the parameter lists of the event name conditions in a live container's custom event triggers.
+ *
+ * @since n.e.x.t
+ * @private
+ *
+ * @param {(Object|null)} liveContainerVersion Live container version object, or `null` if none exists.
+ * @param {string}        conditionType        Condition type to get, e.g. `equals` or `matchRegex`.
+ * @return {Array.<Array.<Object>>} Parameter list of each condition of the given type on the built-in `{{_event}}` variable.
+ */
+function getEventNameConditions( liveContainerVersion, conditionType ) {
+	if ( ! Array.isArray( liveContainerVersion?.trigger ) ) {
+		return [];
+	}
+
+	return liveContainerVersion.trigger
+		.filter( ( { type } ) => type === 'customEvent' )
+		.flatMap( ( { customEventFilter = [] } ) => customEventFilter )
+		.filter(
+			( { type, parameter = [] } ) =>
+				type === conditionType &&
+				getParameterValue( parameter, 'arg0' ) === '{{_event}}'
+		)
+		.map( ( { parameter } ) => parameter );
+}
+
+/**
+ * Checks whether an event name matches a Tag Manager `matchRegex` condition.
+ *
+ * @since n.e.x.t
+ * @private
+ *
+ * @param {Array.<Object>} parameters Parameter list of the condition.
+ * @param {string}         eventName  Event name to check.
+ * @return {boolean} `true` if the event name matches, `false` if not or if the pattern is missing or invalid.
+ */
+function matchesRegexCondition( parameters, eventName ) {
+	const pattern = getParameterValue( parameters, 'arg1' );
+
+	if ( ! pattern ) {
+		return false;
+	}
+
+	const ignoreCase =
+		getParameterValue( parameters, 'ignore_case' ) === 'true';
+
+	try {
+		return new RegExp( pattern, ignoreCase ? 'i' : '' ).test( eventName );
+	} catch {
+		return false;
+	}
+}
+
+/**
  * Resolves the Google Tag ID of a Google Tag object within a live container.
  *
  * @since n.e.x.t
@@ -170,11 +223,24 @@ function hasConversionEventTrigger( select, accountID, internalContainerID ) {
 		return false;
 	}
 
-	return select( MODULES_TAGMANAGER )
-		.getLiveContainerCustomEventNames( accountID, internalContainerID )
-		.some( ( eventName ) =>
-			OVERLAPPING_CONVERSION_EVENTS.includes( eventName )
-		);
+	const customEventNames = select(
+		MODULES_TAGMANAGER
+	).getLiveContainerCustomEventNames( accountID, internalContainerID );
+	const regexConditions = getEventNameConditions(
+		select( MODULES_TAGMANAGER ).getLiveContainerVersion(
+			accountID,
+			internalContainerID
+		),
+		'matchRegex'
+	);
+
+	return OVERLAPPING_CONVERSION_EVENTS.some(
+		( eventName ) =>
+			customEventNames.includes( eventName ) ||
+			regexConditions.some( ( parameters ) =>
+				matchesRegexCondition( parameters, eventName )
+			)
+	);
 }
 
 const fetchGetLiveContainerVersionStore = createFetchStore( {
@@ -383,23 +449,9 @@ const baseSelectors = {
 					return undefined;
 				}
 
-				if ( ! Array.isArray( liveContainerVersion?.trigger ) ) {
-					return [];
-				}
-
-				return liveContainerVersion.trigger
-					.filter( ( { type } ) => type === 'customEvent' )
-					.flatMap( ( { customEventFilter = [] } ) =>
-						customEventFilter
-							.filter(
-								( { type, parameter = [] } ) =>
-									type === 'equals' &&
-									getParameterValue( parameter, 'arg0' ) ===
-										'{{_event}}'
-							)
-							.map( ( { parameter } ) =>
-								getParameterValue( parameter, 'arg1' )
-							)
+				return getEventNameConditions( liveContainerVersion, 'equals' )
+					.map( ( parameters ) =>
+						getParameterValue( parameters, 'arg1' )
 					)
 					.filter( Boolean );
 			}
@@ -440,7 +492,8 @@ const baseSelectors = {
 	 *
 	 * The container overlaps when it has a Google Tag for the connected Analytics property's
 	 * measurement ID or Google Tag ID, or, while plugin conversion tracking is on, a custom
-	 * event trigger for one of the conversion events Site Kit sends.
+	 * event trigger that fires on one of the conversion events Site Kit sends, matched either
+	 * by its exact name or by a regular expression.
 	 *
 	 * @since n.e.x.t
 	 *

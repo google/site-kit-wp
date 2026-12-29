@@ -1044,6 +1044,38 @@ describe( 'modules/tagmanager versions', () => {
 				}
 			);
 
+			it.each( [
+				[ true, 'matches a conversion event', 'purchase|refund' ],
+				[
+					true,
+					'matches a conversion event when ignoring case',
+					'^Purchase$',
+					'true',
+				],
+				[
+					false,
+					'only matches a conversion event in another case',
+					'^Purchase$',
+					'false',
+				],
+				[ false, 'matches no conversion event', '^newsletter_' ],
+				[ false, 'is invalid', 'purchase|(' ],
+			] )(
+				'returns %s when the only custom event trigger uses a regular expression that %s',
+				( expected, _, pattern, ignoreCase = 'false' ) => {
+					selectContainerWithTrigger( 'matchRegex', [
+						{ type: 'template', key: 'arg1', value: pattern },
+						{
+							type: 'boolean',
+							key: 'ignore_case',
+							value: ignoreCase,
+						},
+					] );
+
+					expect( hasOverlap() ).toBe( expected );
+				}
+			);
+
 			it( 'returns false when the container has a custom event trigger for a conversion event but conversion tracking is off', () => {
 				provideConversionTracking( false );
 				selectContainer( customEventTriggersContainer );
@@ -1066,7 +1098,14 @@ describe( 'modules/tagmanager versions', () => {
 							...customEventTriggersContainer,
 							// Keep only the `newsletter_signup` and the non-matching triggers.
 							trigger:
-								customEventTriggersContainer.trigger.slice( 2 ),
+								customEventTriggersContainer.trigger.filter(
+									( { name } ) =>
+										! [
+											'Add to cart',
+											'Purchase',
+											'Contact (regex)',
+										].includes( name )
+								),
 						},
 						{ accountID, internalContainerID }
 					);
