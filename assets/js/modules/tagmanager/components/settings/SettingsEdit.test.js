@@ -30,6 +30,7 @@ import { MODULE_SLUG_ANALYTICS_4 } from '@/js/modules/analytics-4/constants';
 import { MODULES_ANALYTICS_4 } from '@/js/modules/analytics-4/datastore/constants';
 import { MODULE_SLUG_TAGMANAGER } from '@/js/modules/tagmanager/constants';
 import { buildAccountWithContainers } from '@/js/modules/tagmanager/datastore/__factories__';
+import { receiveAndSelectLiveContainer } from '@/js/modules/tagmanager/datastore/__factories__/utils';
 import * as fixtures from '@/js/modules/tagmanager/datastore/__fixtures__';
 import {
 	CONTAINER_CREATE,
@@ -430,34 +431,6 @@ describe( 'SettingsEdit', () => {
 	describe( 'tracking overlap notice', () => {
 		const noticeTitle = 'Avoid tracking the same events twice';
 
-		function selectContainer( liveContainerVersion ) {
-			const accountID = liveContainerVersion.accountId; // eslint-disable-line sitekit/acronym-case
-			const internalContainerID = liveContainerVersion.containerId; // eslint-disable-line sitekit/acronym-case
-
-			registry
-				.dispatch( MODULES_TAGMANAGER )
-				.receiveGetAccounts( fixtures.accounts );
-			registry
-				.dispatch( MODULES_TAGMANAGER )
-				.receiveGetContainers( [ liveContainerVersion.container ], {
-					accountID,
-				} );
-			registry
-				.dispatch( MODULES_TAGMANAGER )
-				.receiveGetLiveContainerVersion( liveContainerVersion, {
-					accountID,
-					internalContainerID,
-				} );
-			registry.dispatch( MODULES_TAGMANAGER ).setAccountID( accountID );
-			registry
-				.dispatch( MODULES_TAGMANAGER )
-				// eslint-disable-next-line sitekit/acronym-case
-				.setContainerID( liveContainerVersion.container.publicId );
-			registry
-				.dispatch( MODULES_TAGMANAGER )
-				.setInternalContainerID( internalContainerID );
-		}
-
 		beforeEach( () => {
 			provideModules( registry, [
 				{ slug: MODULE_SLUG_TAGMANAGER, active: true },
@@ -477,7 +450,10 @@ describe( 'SettingsEdit', () => {
 		} );
 
 		it( 'should display the notice when the container has a Google tag for the connected Analytics property', async () => {
-			selectContainer( fixtures.liveContainerVersions.web.googleTag );
+			receiveAndSelectLiveContainer(
+				registry,
+				fixtures.liveContainerVersions.web.googleTag
+			);
 
 			const { getByText, waitForRegistry } = render( <SettingsEdit />, {
 				registry,
@@ -488,7 +464,10 @@ describe( 'SettingsEdit', () => {
 		} );
 
 		it( 'should not display the notice when the current user does not have access to the module', async () => {
-			selectContainer( fixtures.liveContainerVersions.web.googleTag );
+			receiveAndSelectLiveContainer(
+				registry,
+				fixtures.liveContainerVersions.web.googleTag
+			);
 			// Ensure the module is owned by another user.
 			registry.dispatch( MODULES_TAGMANAGER ).setOwnerID( 99 );
 			registry

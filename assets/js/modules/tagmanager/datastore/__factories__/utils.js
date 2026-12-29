@@ -19,6 +19,7 @@
 /**
  * Internal dependencies
  */
+import * as fixtures from '@/js/modules/tagmanager/datastore/__fixtures__';
 import { MODULES_TAGMANAGER } from '@/js/modules/tagmanager/datastore/constants';
 import {
 	buildLiveContainerVersionAMP,
@@ -40,6 +41,42 @@ export function parseLiveContainerVersionIDs(
 		callback( ids );
 	}
 	return ids;
+}
+
+/**
+ * Receives a live container version along with its account and container, and selects them.
+ *
+ * @since n.e.x.t
+ *
+ * @param {Object} registry             Data registry.
+ * @param {Object} liveContainerVersion Live container version of a web container.
+ */
+export function receiveAndSelectLiveContainer(
+	registry,
+	liveContainerVersion
+) {
+	const { accountID, containerID, internalContainerID } =
+		parseLiveContainerVersionIDs( liveContainerVersion );
+
+	registry
+		.dispatch( MODULES_TAGMANAGER )
+		.receiveGetAccounts( fixtures.accounts );
+	registry
+		.dispatch( MODULES_TAGMANAGER )
+		.receiveGetContainers( [ liveContainerVersion.container ], {
+			accountID,
+		} );
+	registry
+		.dispatch( MODULES_TAGMANAGER )
+		.receiveGetLiveContainerVersion( liveContainerVersion, {
+			accountID,
+			internalContainerID,
+		} );
+	registry.dispatch( MODULES_TAGMANAGER ).setAccountID( accountID );
+	registry.dispatch( MODULES_TAGMANAGER ).setContainerID( containerID );
+	registry
+		.dispatch( MODULES_TAGMANAGER )
+		.setInternalContainerID( internalContainerID );
 }
 
 export function createBuildAndReceivers( registry ) {
